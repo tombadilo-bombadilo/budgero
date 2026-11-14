@@ -31,12 +31,13 @@ func cspDirectives(t *testing.T) map[string]string {
 	return out
 }
 
-// PostHog (proxy + EU ingest/assets) stays allowed; no ad or tag-manager hosts.
+// PostHog (proxy + EU ingest) stays reachable; it loads no scripts, so it is
+// not in script-src. No ad or tag-manager hosts.
 func TestCSP_AnalyticsHostsOnly(t *testing.T) {
 	csp := cspDirectives(t)
 	for _, host := range []string{"https://s.budgero.app", "https://eu-assets.i.posthog.com"} {
-		if !strings.Contains(csp["script-src"], host) {
-			t.Errorf("script-src lacks %s", host)
+		if strings.Contains(csp["script-src"], host) {
+			t.Errorf("script-src allows %s", host)
 		}
 	}
 	for _, host := range []string{"https://s.budgero.app", "https://eu.i.posthog.com"} {

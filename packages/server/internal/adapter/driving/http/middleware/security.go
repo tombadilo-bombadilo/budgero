@@ -32,9 +32,10 @@ func SecurityHeaders(cfg *config.Config) echo.MiddlewareFunc {
 		// ONNX runtime for voice input; all served from our origin), Clerk and
 		// its Cloudflare Turnstile challenge, and the Quackback feedback SDK.
 		// No 'unsafe-inline' (index.html has no inline scripts), no 'unsafe-eval'
-		// (nothing we ship needs eval), no CDN. s.budgero.app (PostHog proxy) and
-		// eu-assets.i.posthog.com for PostHog extension scripts.
-		"script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.com https://clerk.budgero.app https://accounts.budgero.app https://s.budgero.app https://eu-assets.i.posthog.com https://feedback.budgero.app",
+		// (nothing we ship needs eval), no CDN. PostHog is bundled and loads no
+		// scripts (disable_external_dependency_loading), so its hosts are only
+		// in connect-src.
+		"script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.com https://clerk.budgero.app https://accounts.budgero.app https://feedback.budgero.app",
 		// Allow API/WebSocket connections to our Clerk instance as well
 		// Also allow http: for local LLM endpoints (e.g., LM Studio, Ollama on local network)
 		"connect-src 'self' https: http: wss: ws: https://clerk.budgero.app https://accounts.budgero.app https://s.budgero.app https://eu.i.posthog.com https://eu-assets.i.posthog.com",
