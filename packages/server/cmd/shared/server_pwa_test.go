@@ -19,6 +19,7 @@ func TestSetPWAHeadersDoesNotCacheHTMLShell(t *testing.T) {
 		{name: "root shell", path: "/index.html", want: "no-cache, no-store, must-revalidate"},
 		{name: "hashed asset", path: "/assets/index-abc123.js", want: "public, max-age=31536000"},
 		{name: "service worker", path: "/sw.js", want: "no-cache, no-store, must-revalidate"},
+		{name: "boot script", path: "/boot/startup-intent.js", want: "no-cache"},
 	}
 
 	for _, tt := range tests {
