@@ -3,6 +3,7 @@ package middleware_test
 import (
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -48,5 +49,25 @@ func TestCSP_AnalyticsHostsOnly(t *testing.T) {
 		if strings.Contains(all, banned) {
 			t.Errorf("CSP mentions %q", banned)
 		}
+	}
+}
+
+// The CSP is the second line of defense against XSS (which could read the
+// encryption keys): no inline scripts, no eval, no public CDNs.
+func TestCSP_ScriptSrcIsStrict(t *testing.T) {
+	csp := cspDirectives(t)
+	tokens := strings.Fields(csp["script-src"])
+	for _, banned := range []string{"'unsafe-inline'", "'unsafe-eval'", "https://cdn.jsdelivr.net", "https:", "http:", "*"} {
+		if slices.Contains(tokens, banned) {
+			t.Errorf("script-src contains %s", banned)
+		}
+	}
+	for _, want := range []string{"'self'", "'wasm-unsafe-eval'", "https://challenges.cloudflare.com", "https://clerk.budgero.app", "https://feedback.budgero.app"} {
+		if !slices.Contains(tokens, want) {
+			t.Errorf("script-src lacks %s", want)
+		}
+	}
+	if !strings.Contains(csp["worker-src"], "'self'") || !strings.Contains(csp["worker-src"], "blob:") {
+		t.Errorf("worker-src = %q, want 'self' and blob:", csp["worker-src"])
 	}
 }
