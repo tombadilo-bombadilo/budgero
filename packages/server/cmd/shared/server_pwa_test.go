@@ -35,6 +35,21 @@ func TestSetPWAHeadersDoesNotCacheHTMLShell(t *testing.T) {
 	}
 }
 
+func TestGetContentTypeForScriptsAndWasm(t *testing.T) {
+	tests := map[string]string{
+		"/assets/index-abc123.js":                         "application/javascript",
+		"/workers/pdf.worker.min.mjs":                     "application/javascript",
+		"/assets/ort-wasm-simd-threaded.jsep-abc123.wasm": "application/wasm",
+		"/sql.js/sql-wasm.wasm":                           "application/wasm",
+		"/index.html":                                     "text/html; charset=utf-8",
+	}
+	for path, want := range tests {
+		if got := getContentType(path); got != want {
+			t.Errorf("getContentType(%q) = %q, want %q", path, got, want)
+		}
+	}
+}
+
 func TestPWAStaticServesTheAppForRoutesThatAreAlsoDirectories(t *testing.T) {
 	previous := webAssets
 	webAssets = fstest.MapFS{

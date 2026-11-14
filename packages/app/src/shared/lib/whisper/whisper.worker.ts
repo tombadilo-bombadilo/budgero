@@ -1,10 +1,22 @@
 import { pipeline, env, type AutomaticSpeechRecognitionPipeline } from '@huggingface/transformers';
 import { getErrorMessage } from '@shared/lib/errors';
+// '@transformers-dist' is a Vite alias for @huggingface/transformers/dist.
+import ortWasmUrl from '@transformers-dist/ort-wasm-simd-threaded.jsep.wasm?url';
 import type { WhisperModelSize } from './whisper-service';
 
 // Configure transformers.js for worker context
 env.allowLocalModels = false;
 env.useBrowserCache = true;
+
+// Serve the ONNX runtime from our own origin: transformers.js points
+// wasmPaths at cdn.jsdelivr.net, which the CSP does not allow. With only the
+// .wasm URL set, the bundled onnxruntime-web uses its embedded JS loader and
+// fetches this hashed asset (cached on demand by the service worker). It is
+// the same file the CDN served (transformers' dist matches its pinned
+// onnxruntime-web version).
+if (env.backends.onnx.wasm) {
+  env.backends.onnx.wasm.wasmPaths = { wasm: ortWasmUrl };
+}
 
 const MODEL_IDS: Record<WhisperModelSize, string> = {
   tiny: 'Xenova/whisper-tiny',

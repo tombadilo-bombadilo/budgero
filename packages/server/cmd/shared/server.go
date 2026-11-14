@@ -562,7 +562,8 @@ func getContentType(path string) string {
 	switch {
 	case strings.HasSuffix(path, ".webmanifest"):
 		return "application/manifest+json"
-	case strings.HasSuffix(path, ".js"):
+	case strings.HasSuffix(path, ".js"), strings.HasSuffix(path, ".mjs"):
+		// Module workers (e.g. the pdf.js worker) refuse non-JS types under nosniff.
 		return "application/javascript"
 	case strings.HasSuffix(path, ".css"):
 		return "text/css"
