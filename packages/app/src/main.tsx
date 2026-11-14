@@ -1,3 +1,4 @@
+import '@shared/lib/zod-jitless';
 import { createRoot } from 'react-dom/client';
 import { AppErrorBoundary } from '@app/system/AppErrorBoundary';
 import '@/fonts';
