@@ -17,6 +17,8 @@ type Config struct {
 	Database     DatabaseConfig
 	LemonSqueezy LemonSqueezyConfig
 	Paddle       PaddleConfig
+	Creem        CreemConfig
+	Billing      BillingConfig
 	Features     FeatureConfig
 	RateLimit    RateLimitConfig
 	External     ExternalConfig
@@ -159,6 +161,32 @@ func (c *PaddleConfig) IsSandbox() bool {
 	return strings.EqualFold(strings.TrimSpace(c.Environment), "sandbox")
 }
 
+// CreemConfig contains Creem settings. The API key's prefix picks the
+// environment: creem_test_… is test mode (test-api.creem.io).
+type CreemConfig struct {
+	APIKey        string `env:"CREEM_API_KEY"`
+	WebhookSecret string `env:"CREEM_WEBHOOK_SECRET"`
+	// VisibleProductIDs lists the products offered in the plan picker and
+	// allowed for checkout and plan changes. Empty allows every active
+	// recurring product.
+	VisibleProductIDs []string `env:"CREEM_VISIBLE_PRODUCT_IDS" envSeparator:","`
+	// APIBaseURL overrides the API host picked from the key (tests).
+	APIBaseURL string `env:"CREEM_API_BASE_URL"`
+}
+
+// Enabled reports whether Creem is configured.
+func (c *CreemConfig) Enabled() bool { return c.APIKey != "" }
+
+// IsTest reports whether the key is a test-mode key.
+func (c *CreemConfig) IsTest() bool { return strings.HasPrefix(c.APIKey, "creem_test_") }
+
+// BillingConfig picks the provider for new checkouts.
+type BillingConfig struct {
+	// CheckoutProvider is "paddle", "creem" or "lemonsqueezy". Empty picks the
+	// first configured of Paddle, Creem, Lemon Squeezy.
+	CheckoutProvider string `env:"BILLING_CHECKOUT_PROVIDER"`
+}
+
 // FeatureConfig contains feature flags and feature-specific settings.
 type FeatureConfig struct {
 
@@ -258,6 +286,9 @@ func Load() (*Config, error) {
 	}
 	for i, id := range cfg.Paddle.VisiblePriceIDs {
 		cfg.Paddle.VisiblePriceIDs[i] = strings.TrimSpace(id)
+	}
+	for i, id := range cfg.Creem.VisibleProductIDs {
+		cfg.Creem.VisibleProductIDs[i] = strings.TrimSpace(id)
 	}
 
 	// Default WebSocket origins to AppURL if not specified

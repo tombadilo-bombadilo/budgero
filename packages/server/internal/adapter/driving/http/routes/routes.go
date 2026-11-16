@@ -44,6 +44,7 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	if !opts.SelfHost {
 		api.POST("/webhooks/lemonsqueezy", h.HandleLemonSqueezyWebhook)
 		api.POST("/webhooks/paddle", h.HandlePaddleWebhook)
+		api.POST("/webhooks/creem", h.HandleCreemWebhook)
 		// Paddle.js client token (public by design) for the /checkout page
 		// that Paddle's emails link to.
 		api.GET("/billing/paddle-config", h.GetPaddleConfig)

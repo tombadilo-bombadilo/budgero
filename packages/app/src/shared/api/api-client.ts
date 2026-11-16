@@ -299,7 +299,7 @@ export const authApi = {
   }) => apiClient.post('/profile/onboarding', payload),
 };
 
-export type PaymentProvider = 'lemonsqueezy' | 'paddle';
+export type PaymentProvider = 'lemonsqueezy' | 'paddle' | 'creem';
 
 export const subscriptionApi = {
   getStatus: () =>

@@ -280,19 +280,21 @@ func (s *AdminService) populateSubscription(details *repository.AdminUserDetails
 		return
 	}
 	var provider external.PaymentProvider
-	switch {
-	case user.PaymentProvider == domain.PaymentProviderPaddle && s.paddle != nil:
-		provider = s.paddle
-	case user.PaymentProvider == domain.PaymentProviderPaddle:
-		details.Subscription = subscription
-		details.SectionErrors["subscription"] = "Paddle is not configured"
-		return
-	case s.lsClient != nil:
+	switch user.PaymentProvider {
+	case "", domain.PaymentProviderLemonSqueezy:
+		if s.lsClient == nil {
+			details.Subscription = subscription
+			details.SectionErrors["subscription"] = "LemonSqueezy is not configured"
+			return
+		}
 		provider = lemonsqueezy.NewPaymentProvider(s.lsClient)
 	default:
-		details.Subscription = subscription
-		details.SectionErrors["subscription"] = "LemonSqueezy is not configured"
-		return
+		provider = s.providers[user.PaymentProvider]
+		if provider == nil {
+			details.Subscription = subscription
+			details.SectionErrors["subscription"] = user.PaymentProvider + " is not configured"
+			return
+		}
 	}
 
 	var invoices []external.Invoice

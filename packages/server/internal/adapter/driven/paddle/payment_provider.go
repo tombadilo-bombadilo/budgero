@@ -24,7 +24,7 @@ func NewPaymentProvider(client *Client) *PaymentProvider {
 	return &PaymentProvider{client: client}
 }
 
-var _ external.PaymentProvider = (*PaymentProvider)(nil)
+var _ external.SubscriptionManager = (*PaymentProvider)(nil)
 
 // Client returns the underlying API client.
 func (p *PaymentProvider) Client() *Client { return p.client }
@@ -326,4 +326,75 @@ func formatMoney(cents int, currency string) string {
 		sign, cents = "-", -cents
 	}
 	return fmt.Sprintf("%s%s%d.%02d", sign, symbol, cents/100, cents%100)
+}
+
+// IsSandbox reports whether this is the sandbox environment.
+func (p *PaymentProvider) IsSandbox() bool { return p.client.IsSandbox() }
+
+// Snapshot returns the subscription's current state.
+func (p *PaymentProvider) Snapshot(ctx context.Context, subscriptionID string) (*external.SubscriptionSnapshot, error) {
+	sub, err := p.client.GetSubscription(ctx, subscriptionID)
+	if err != nil {
+		return nil, err
+	}
+	return SnapshotOf(sub), nil
+}
+
+// ScheduleCancel cancels at the end of the billing period.
+func (p *PaymentProvider) ScheduleCancel(ctx context.Context, subscriptionID string) (*external.SubscriptionSnapshot, error) {
+	sub, err := p.client.CancelSubscription(ctx, subscriptionID)
+	if err != nil {
+		return nil, err
+	}
+	return SnapshotOf(sub), nil
+}
+
+// Resume removes a scheduled cancel.
+func (p *PaymentProvider) Resume(ctx context.Context, subscriptionID string) (*external.SubscriptionSnapshot, error) {
+	sub, err := p.client.ResumeSubscription(ctx, subscriptionID)
+	if err != nil {
+		return nil, err
+	}
+	return SnapshotOf(sub), nil
+}
+
+// ChangePlan switches to another price, prorated immediately.
+func (p *PaymentProvider) ChangePlan(ctx context.Context, subscriptionID, variantID string) (*external.SubscriptionSnapshot, error) {
+	sub, err := p.client.UpdateSubscriptionPlan(ctx, subscriptionID, variantID)
+	if err != nil {
+		return nil, err
+	}
+	return SnapshotOf(sub), nil
+}
+
+// PortalURL creates a customer portal session. Without a customer ID it is
+// looked up from the subscription.
+func (p *PaymentProvider) PortalURL(ctx context.Context, customerID, subscriptionID string) (string, error) {
+	if customerID == "" && subscriptionID != "" {
+		sub, err := p.client.GetSubscription(ctx, subscriptionID)
+		if err != nil {
+			return "", err
+		}
+		customerID = sub.CustomerID
+	}
+	if customerID == "" {
+		return "", fmt.Errorf("paddle: no customer for portal")
+	}
+	return p.client.CreatePortalURL(ctx, customerID, subscriptionID)
+}
+
+// SnapshotOf maps a Paddle subscription onto Budgero's columns.
+func SnapshotOf(sub *Subscription) *external.SubscriptionSnapshot {
+	st := MapState(sub)
+	return &external.SubscriptionSnapshot{
+		ID:               sub.ID,
+		CustomerID:       sub.CustomerID,
+		VariantID:        sub.PriceID(),
+		UserID:           sub.UserID(),
+		Interval:         sub.BillingCycle.Interval,
+		Status:           st.Status,
+		EndsAt:           st.EndsAt,
+		CurrentPeriodEnd: st.CurrentPeriodEnd,
+		TrialEndsAt:      st.TrialEndsAt,
+	}
 }

@@ -101,8 +101,8 @@ export function useUpdateSubscriptionPlan() {
 }
 
 // Create checkout session mutation. Paddle checkouts open as an overlay on
-// this page (and land on /subscription/success); Lemon Squeezy opens its
-// hosted checkout in a new tab.
+// this page, Creem's hosted checkout replaces it (both land on
+// /subscription/success); Lemon Squeezy opens in a new tab.
 export function useCreateCheckout() {
   const { t } = useLingui();
   const queryClient = useQueryClient();
@@ -124,6 +124,9 @@ export function useCreateCheckout() {
             }
           }
         );
+      } else if (data.provider === 'creem') {
+        // Hosted checkout; Creem returns to /subscription/success.
+        window.location.assign(data.url);
       } else {
         window.open(data.url, '_blank');
       }

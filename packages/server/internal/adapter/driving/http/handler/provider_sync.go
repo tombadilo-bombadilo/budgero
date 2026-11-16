@@ -27,7 +27,7 @@ type ClerkSyncResult struct {
 }
 
 // LemonSqueezySyncResult captures the outcome of syncing subscription state
-// (Lemon Squeezy and Paddle users alike, despite the name).
+// (users of every provider, despite the name).
 type LemonSqueezySyncResult struct {
 	Checked int `json:"checked"`
 	Updated int `json:"updated"`
@@ -149,13 +149,9 @@ func (h *Handlers) syncLemonSqueezySubscriptions(ctx context.Context) (LemonSque
 	for _, u := range users {
 		res.Checked++
 
-		if u.PaymentProvider == domain.PaymentProviderPaddle {
-			if !h.subscriptionSvc.PaddleEnabled() {
-				res.Failed++
-				continue
-			}
-			if err := h.subscriptionSvc.SyncPaddleUser(ctx, u.ID, u.SubscriptionID); err != nil {
-				log.Warn().Err(err).Str("user_id", u.ID).Msg("Paddle subscription sync failed")
+		if movedOffLemonSqueezy(u.PaymentProvider) {
+			if err := h.subscriptionSvc.SyncManagedUser(ctx, u.ID, u.PaymentProvider, u.SubscriptionID); err != nil {
+				log.Warn().Err(err).Str("user_id", u.ID).Str("provider", u.PaymentProvider).Msg("Subscription sync failed")
 				res.Failed++
 				continue
 			}

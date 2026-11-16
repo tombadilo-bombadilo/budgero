@@ -35,14 +35,15 @@ func (h *Handlers) ensureSubscriptionsEnabled() error {
 //     grandfathered plans — no choice paralysis, no accidental upgrades.
 //   - Otherwise (normal user), only the visible catalog is allowed.
 //
-// Paddle prices are checked against PADDLE_VISIBLE_PRICE_IDS only (no legacy
-// universe there yet).
+// Paddle prices and Creem products are checked against PADDLE_VISIBLE_PRICE_IDS
+// / CREEM_VISIBLE_PRODUCT_IDS only (no legacy universe there).
 func (h *Handlers) isVariantAllowedForUser(userID, provider, variantID string) error {
-	if provider == domain.PaymentProviderPaddle {
-		if len(h.paddlePriceIDs) == 0 {
+	if provider != domain.PaymentProviderLemonSqueezy {
+		visible := h.visiblePlans[provider]
+		if len(visible) == 0 {
 			return nil
 		}
-		if _, ok := h.paddlePriceIDs[variantID]; ok {
+		if _, ok := visible[variantID]; ok {
 			return nil
 		}
 		return echo.NewHTTPError(http.StatusForbidden, "variant not available")
@@ -270,6 +271,14 @@ func (h *Handlers) HandlePaddleWebhook(c echo.Context) error {
 	return h.subscriptionSvc.HandlePaddleWebhook(c)
 }
 
+// HandleCreemWebhook handles webhook events from Creem.
+func (h *Handlers) HandleCreemWebhook(c echo.Context) error {
+	if err := h.ensureSubscriptionsEnabled(); err != nil {
+		return err
+	}
+	return h.subscriptionSvc.HandleCreemWebhook(c)
+}
+
 // GetPaddleConfig returns what Paddle.js needs to initialize. Public: the
 // client-side token is meant to be shipped to browsers.
 func (h *Handlers) GetPaddleConfig(c echo.Context) error {
@@ -305,9 +314,9 @@ func (h *Handlers) CancelSubscription(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, "no active subscription")
 	}
 
-	if user.PaymentProvider == domain.PaymentProviderPaddle {
-		if err := h.subscriptionSvc.PaddleCancel(ctx, user); err != nil {
-			log.Error().Err(err).Msg("Failed to cancel Paddle subscription")
+	if h.subscriptionSvc.IsManaged(user) {
+		if err := h.subscriptionSvc.ManagedCancel(ctx, user); err != nil {
+			log.Error().Err(err).Str("provider", user.PaymentProvider).Msg("Failed to cancel subscription")
 			return echo.NewHTTPError(http.StatusInternalServerError, "failed to cancel subscription")
 		}
 		return c.JSON(http.StatusOK, map[string]string{"message": "Subscription cancelled successfully"})
@@ -353,9 +362,9 @@ func (h *Handlers) ResumeSubscription(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, "subscription is not cancelled")
 	}
 
-	if user.PaymentProvider == domain.PaymentProviderPaddle {
-		if err := h.subscriptionSvc.PaddleResume(ctx, user); err != nil {
-			log.Error().Err(err).Msg("Failed to resume Paddle subscription")
+	if h.subscriptionSvc.IsManaged(user) {
+		if err := h.subscriptionSvc.ManagedResume(ctx, user); err != nil {
+			log.Error().Err(err).Str("provider", user.PaymentProvider).Msg("Failed to resume subscription")
 			return echo.NewHTTPError(http.StatusInternalServerError, "failed to resume subscription")
 		}
 		return c.JSON(http.StatusOK, map[string]string{"message": "Subscription resumed successfully"})
@@ -410,9 +419,9 @@ func (h *Handlers) UpdateSubscriptionPlan(c echo.Context) error {
 		return err
 	}
 
-	if user.PaymentProvider == domain.PaymentProviderPaddle {
-		if err := h.subscriptionSvc.PaddleUpdatePlan(ctx, user, req.VariantID); err != nil {
-			log.Error().Err(err).Msg("Failed to update Paddle subscription plan")
+	if h.subscriptionSvc.IsManaged(user) {
+		if err := h.subscriptionSvc.ManagedChangePlan(ctx, user, req.VariantID); err != nil {
+			log.Error().Err(err).Str("provider", user.PaymentProvider).Msg("Failed to update subscription plan")
 			return echo.NewHTTPError(http.StatusInternalServerError, "failed to update subscription plan")
 		}
 		return c.JSON(http.StatusOK, map[string]string{"message": "Subscription plan updated successfully"})
