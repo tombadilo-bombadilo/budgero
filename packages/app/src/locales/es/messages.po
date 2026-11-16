@@ -5729,6 +5729,10 @@ msgstr "Dólar canadiense"
 msgid "Cancel"
 msgstr "Cancelar"
 
+#: src/pages/settings/subscription/PlanSelection.tsx
+msgid "Cancel anytime"
+msgstr "Cancela cuando quieras"
+
 #: src/pages/settings/subscription/CancelDialog.tsx
 msgid "Cancel Subscription"
 msgstr "Cancelar suscripción"
@@ -17171,6 +17175,7 @@ msgid "Recent users"
 msgstr "Usuarios recientes"
 
 #: src/features/reports/ui/notebook/viz/ChartTypePicker.tsx
+#: src/pages/settings/subscription/PlanSelection.tsx
 msgid "Recommended"
 msgstr "Recomendados"
 
