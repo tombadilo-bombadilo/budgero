@@ -27,14 +27,14 @@ func SecurityHeaders(cfg *config.Config) echo.MiddlewareFunc {
 		"frame-ancestors 'none'",
 		"img-src 'self' data: blob: https:",
 		"font-src 'self' data:",
-		"style-src 'self' 'unsafe-inline' https://cdn.paddle.com",
+		"style-src 'self' 'unsafe-inline' https://cdn.paddle.com https://sandbox-cdn.paddle.com",
 		// Allow Clerk assets and loaders
 		// Also allow cdn.jsdelivr.net for HuggingFace transformers.js (Whisper WASM)
 		// Also allow s.budgero.app (PostHog reverse proxy) and eu-assets.i.posthog.com for PostHog
 		// scripts (posthog-js lazy-loads extensions such as exception capture from the assets host)
 		// Also allow feedback.budgero.app for the Quackback feedback widget SDK
 		// Also allow cdn.paddle.com for Paddle.js (overlay checkout)
-		"script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.com https://clerk.budgero.app https://accounts.budgero.app https://cdn.jsdelivr.net https://s.budgero.app https://eu-assets.i.posthog.com https://feedback.budgero.app https://cdn.paddle.com",
+		"script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.com https://clerk.budgero.app https://accounts.budgero.app https://cdn.jsdelivr.net https://s.budgero.app https://eu-assets.i.posthog.com https://feedback.budgero.app https://cdn.paddle.com https://sandbox-cdn.paddle.com",
 		// Allow API/WebSocket connections to our Clerk instance as well
 		// Also allow http: for local LLM endpoints (e.g., LM Studio, Ollama on local network)
 		"connect-src 'self' https: http: wss: ws: https://clerk.budgero.app https://accounts.budgero.app https://s.budgero.app https://eu.i.posthog.com https://eu-assets.i.posthog.com",
