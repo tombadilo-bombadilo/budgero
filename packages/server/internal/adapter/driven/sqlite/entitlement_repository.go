@@ -32,7 +32,7 @@ func (r *EntitlementRepository) MarkUserSubscribedIfFirstTime(ctx context.Contex
 }
 
 // UpdateSubscription updates subscription details for a user.
-func (r *EntitlementRepository) UpdateSubscription(ctx context.Context, userID string, update domain.SubscriptionUpdate) error {
+func (r *EntitlementRepository) UpdateSubscription(ctx context.Context, userID string, update *domain.SubscriptionUpdate) error {
 	return r.queries.UpdateSubscription(ctx, sqlc.UpdateSubscriptionParams{
 		SubscriptionStatus: sql.NullString{String: update.Status, Valid: update.Status != ""},
 		SubscriptionID:     ToNullString(update.SubscriptionID),
@@ -41,6 +41,7 @@ func (r *EntitlementRepository) UpdateSubscription(ctx context.Context, userID s
 		SubscriptionEndsAt: ToNullTime(update.SubscriptionEnds),
 		CurrentPeriodEnd:   ToNullTime(update.CurrentPeriodEnd),
 		TrialEndsAt:        ToNullTime(update.TrialEnds),
+		PaymentProvider:    update.PaymentProvider,
 		ID:                 userID,
 	})
 }

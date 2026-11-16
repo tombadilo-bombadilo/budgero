@@ -228,6 +228,7 @@ type User struct {
 	IsAnalyticsDisabled         bool           `json:"is_analytics_disabled"`
 	SubscribedAt                sql.NullTime   `json:"subscribed_at"`
 	WhereHeardAbout             string         `json:"where_heard_about"`
+	PaymentProvider             string         `json:"payment_provider"`
 }
 
 type UserDailyActivity struct {

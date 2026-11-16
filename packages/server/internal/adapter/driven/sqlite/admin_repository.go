@@ -233,7 +233,8 @@ func (r *AdminRepository) ListUsersWithSubscription(ctx context.Context) ([]repo
 	users := make([]repository.UserWithSubscription, 0, len(rows))
 	for _, row := range rows {
 		user := repository.UserWithSubscription{
-			ID: row.ID,
+			ID:              row.ID,
+			PaymentProvider: row.PaymentProvider,
 		}
 		if row.SubscriptionID.Valid {
 			user.SubscriptionID = row.SubscriptionID.String
@@ -342,6 +343,7 @@ type adminUserRow struct {
 	SubscriptionID         sql.NullString
 	CustomerID             sql.NullString
 	VariantID              sql.NullString
+	PaymentProvider        string
 	SubscriptionEndsAt     sql.NullTime
 	TrialEndsAt            sql.NullTime
 	CurrentPeriodEnd       sql.NullTime
@@ -375,6 +377,7 @@ func adminUserFromRow(row *adminUserRow) repository.AdminUser {
 		HasCollaborationAccess: row.HasCollaborationAccess,
 		IsBlocked:              row.IsBlocked,
 		IsAdmin:                row.IsAdmin,
+		PaymentProvider:        row.PaymentProvider,
 	}
 	if row.CreatedAt.Valid {
 		user.CreatedAt = row.CreatedAt.Time

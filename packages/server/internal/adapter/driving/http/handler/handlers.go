@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"budgero-server/internal/adapter/driven/lemonsqueezy"
+	"budgero-server/internal/adapter/driven/paddle"
 	"budgero-server/internal/adapter/driving/http/bankrelay"
 	"budgero-server/internal/adapter/driving/http/middleware"
 	synchub "budgero-server/internal/adapter/driving/http/websocket"
@@ -57,6 +58,7 @@ type Handlers struct {
 	allowedVariantIDs    map[string]struct{}
 	legacyUserIDs        map[string]struct{}
 	legacyVariantIDs     map[string]struct{}
+	paddlePriceIDs       map[string]struct{}
 	subscriptionsEnabled bool
 	selfHostMode         bool
 	latestVersion        LatestVersionSource
@@ -89,7 +91,9 @@ func NewHandlers(services *application.Services, syncHub *synchub.Hub, opts Opti
 	var variantIDs map[string]struct{}
 	var legacyUsers map[string]struct{}
 	var legacyVariants map[string]struct{}
+	var paddlePrices map[string]struct{}
 	if opts.Config != nil {
+		paddlePrices = parseVariantIDList(opts.Config.Paddle.VisiblePriceIDs)
 		variantIDs = parseVariantIDList(opts.Config.LemonSqueezy.VisibleVariantIDs)
 		legacyUsers = parseVariantIDList(opts.Config.LemonSqueezy.LegacyUserIDs)
 		legacyVariants = parseVariantIDList(opts.Config.LemonSqueezy.LegacyVariantIDs)
@@ -116,6 +120,7 @@ func NewHandlers(services *application.Services, syncHub *synchub.Hub, opts Opti
 		allowedVariantIDs:    variantIDs,
 		legacyUserIDs:        legacyUsers,
 		legacyVariantIDs:     legacyVariants,
+		paddlePriceIDs:       paddlePrices,
 		subscriptionsEnabled: !opts.SelfHost,
 		selfHostMode:         opts.SelfHost,
 		registrationDisabled: opts.RegistrationDisabled,
@@ -233,11 +238,16 @@ func internalErr(publicMsg string, cause error) *echo.HTTPError {
 
 // SubscriptionService handles subscription-related operations.
 type SubscriptionService struct {
-	entitlements         driving.EntitlementService
-	users                driving.UserService
-	cfg                  *config.Config
-	client               *lemonsqueezy.Client
-	cache                *lemonsqueezy.ProductCache
+	entitlements driving.EntitlementService
+	users        driving.UserService
+	cfg          *config.Config
+	client       *lemonsqueezy.Client
+	cache        *lemonsqueezy.ProductCache
+	ls           external.PaymentProvider
+	// paddle is nil unless PADDLE_API_KEY is set. When set, new checkouts go
+	// to Paddle; users.payment_provider routes everything else.
+	paddle               *paddle.PaymentProvider
+	paddleVariants       variantCache
 	subscriptionsEnabled bool
 	analytics            driving.AnalyticsTracker
 }
@@ -268,7 +278,12 @@ func NewSubscriptionService(entitlements driving.EntitlementService, users drivi
 		cfg:                  cfg,
 		client:               client,
 		cache:                cache,
+		ls:                   lemonsqueezy.NewPaymentProvider(client),
 		subscriptionsEnabled: true,
+	}
+	if cfg != nil && cfg.Paddle.Enabled() {
+		svc.paddle = paddle.NewPaymentProvider(paddle.NewClientWithConfig(cfg))
+		log.Info().Bool("sandbox", cfg.Paddle.IsSandbox()).Msg("Paddle enabled: new checkouts go to Paddle")
 	}
 
 	// Prefetch products on startup (non-blocking)
@@ -332,27 +347,35 @@ func (s *SubscriptionService) GetPortalURL(user *domain.User) string {
 	return url
 }
 
-// CreateCheckout creates a new checkout session for a user.
-func (s *SubscriptionService) CreateCheckout(userID, userEmail, variantID string) (string, error) {
-	if !s.subscriptionsEnabled {
-		return "", errors.New("subscriptions are not enabled")
-	}
-	return s.client.CreateCheckout(userID, userEmail, variantID)
-}
-
-// GetSubscription fetches subscription details from LemonSqueezy.
-func (s *SubscriptionService) GetSubscription(subscriptionID string) (*lemonsqueezy.SubscriptionDetails, error) {
+// CreateCheckout starts a checkout with the checkout provider.
+func (s *SubscriptionService) CreateCheckout(userID, userEmail, variantID string) (*external.Checkout, error) {
 	if !s.subscriptionsEnabled {
 		return nil, errors.New("subscriptions are not enabled")
 	}
-	return s.client.GetSubscription(subscriptionID)
+	if s.CheckoutProvider() == domain.PaymentProviderPaddle {
+		return s.paddle.CreateCheckout(userID, userEmail, variantID)
+	}
+	return s.ls.CreateCheckout(userID, userEmail, variantID)
 }
 
-// GetCustomerPortalURL gets a customer portal URL.
-func (s *SubscriptionService) GetCustomerPortalURL(subscriptionID, customerID *string) (string, error) {
+// GetSubscription fetches subscription details from the user's provider.
+func (s *SubscriptionService) GetSubscription(user *domain.User) (*external.SubscriptionDetails, error) {
+	p, err := s.providerFor(user)
+	if err != nil {
+		return nil, err
+	}
+	return p.GetSubscription(*user.SubscriptionID)
+}
+
+// GetCustomerPortalURL gets a customer portal URL from the user's provider.
+func (s *SubscriptionService) GetCustomerPortalURL(ctx context.Context, user *domain.User) (string, error) {
 	if !s.subscriptionsEnabled {
 		return "", errors.New("subscriptions are not enabled")
 	}
+	if user.PaymentProvider == domain.PaymentProviderPaddle {
+		return s.paddlePortalURL(ctx, user)
+	}
+	subscriptionID, customerID := user.SubscriptionID, user.CustomerID
 
 	// Try subscription ID first
 	if subscriptionID != nil && *subscriptionID != "" {
@@ -437,30 +460,57 @@ func (s *SubscriptionService) UpdatePlan(ctx context.Context, userID, subscripti
 	}
 
 	// Update local variant ID
-	return s.entitlements.UpdateSubscription(ctx, userID, domain.SubscriptionUpdate{
+	return s.entitlements.UpdateSubscription(ctx, userID, &domain.SubscriptionUpdate{
 		Status:           currentStatus,
 		SubscriptionID:   currentSubID,
 		CustomerID:       currentCustomerID,
 		VariantID:        &newVariantID,
 		SubscriptionEnds: currentEnds,
 		TrialEnds:        currentTrialEnds,
+		PaymentProvider:  domain.PaymentProviderLemonSqueezy,
 	})
 }
 
-// GetInvoices retrieves all invoices for a subscription.
-func (s *SubscriptionService) GetInvoices(subscriptionID string) ([]lemonsqueezy.Invoice, error) {
-	if !s.subscriptionsEnabled {
-		return nil, errors.New("subscriptions are not enabled")
+// GetInvoices retrieves all invoices for the user's subscription.
+func (s *SubscriptionService) GetInvoices(user *domain.User) ([]external.Invoice, error) {
+	p, err := s.providerFor(user)
+	if err != nil {
+		return nil, err
 	}
-	return s.client.GetSubscriptionInvoices(subscriptionID)
+	return p.GetSubscriptionInvoices(*user.SubscriptionID)
 }
 
-// GetVariants returns cached variants.
-func (s *SubscriptionService) GetVariants() ([]lemonsqueezy.Variant, error) {
+// GetVariants returns the plans of the given provider (cached).
+func (s *SubscriptionService) GetVariants(provider string) ([]external.Variant, error) {
 	if !s.subscriptionsEnabled {
 		return nil, errors.New("subscriptions are not enabled")
 	}
-	return s.cache.GetVariants()
+	if provider == domain.PaymentProviderPaddle {
+		if s.paddle == nil {
+			return nil, errPaddleNotConfigured
+		}
+		return s.paddleVariants.get(func() ([]external.Variant, error) { return s.paddle.GetVariants("") })
+	}
+	variants, err := s.cache.GetVariants()
+	if err != nil {
+		return nil, err
+	}
+	out := make([]external.Variant, len(variants))
+	for i, v := range variants {
+		out[i] = external.Variant{
+			ID:             v.ID,
+			ProductID:      v.ProductID,
+			Name:           v.Name,
+			Description:    v.Description,
+			Price:          v.Price,
+			PriceFormatted: v.PriceFormatted,
+			Interval:       v.Interval,
+			IntervalCount:  v.IntervalCount,
+			IsSubscription: v.IsSubscription,
+			Sort:           v.Sort,
+		}
+	}
+	return out, nil
 }
 
 // maxWebhookBodyBytes caps how much of an unauthenticated webhook body is read
@@ -535,6 +585,14 @@ func (s *SubscriptionService) HandleWebhook(c echo.Context) error {
 		log.Info().Str("event", event.Meta.EventName).Msg("Unhandled webhook event type")
 	}
 
+	if errors.Is(err, errOtherProvider) {
+		log.Info().
+			Str("event", event.Meta.EventName).
+			Str("user_id", event.Meta.CustomData.UserID).
+			Str("subscription_id", event.Data.ID).
+			Msg("Ignoring LemonSqueezy webhook for a user now billed by Paddle")
+		return c.JSON(http.StatusOK, map[string]bool{"success": true})
+	}
 	if err != nil {
 		log.Error().
 			Err(err).
@@ -631,11 +689,20 @@ func (s *SubscriptionService) webhookUserID(ctx context.Context, event *lemonsqu
 		if err != nil {
 			return "", fmt.Errorf("no user_id in custom data and no user for customer %d: %w", customerID, err)
 		}
+		if user.PaymentProvider == domain.PaymentProviderPaddle {
+			return "", errOtherProvider
+		}
 		return user.ID, nil
 	}
 	if s.users != nil {
-		if _, err := s.users.GetByID(ctx, userID); err != nil {
+		user, err := s.users.GetByID(ctx, userID)
+		if err != nil {
 			return "", fmt.Errorf("webhook user %s: %w", userID, err)
+		}
+		// The user moved to Paddle: late events for the old Lemon Squeezy
+		// subscription must not touch the Paddle state.
+		if user.PaymentProvider == domain.PaymentProviderPaddle {
+			return "", errOtherProvider
 		}
 	}
 	return userID, nil
@@ -667,7 +734,7 @@ func (s *SubscriptionService) handleSubscriptionCreated(ctx context.Context, eve
 	customerID := fmt.Sprintf("%d", event.Data.Attributes.CustomerID)
 	variantID := fmt.Sprintf("%d", event.Data.Attributes.VariantID)
 
-	if err := s.entitlements.UpdateSubscription(ctx, userID, domain.SubscriptionUpdate{
+	if err := s.entitlements.UpdateSubscription(ctx, userID, &domain.SubscriptionUpdate{
 		Status:           status,
 		SubscriptionID:   &subID,
 		CustomerID:       &customerID,
@@ -675,6 +742,7 @@ func (s *SubscriptionService) handleSubscriptionCreated(ctx context.Context, eve
 		SubscriptionEnds: endsAt,
 		CurrentPeriodEnd: endsAt,
 		TrialEnds:        trialEndsAt,
+		PaymentProvider:  domain.PaymentProviderLemonSqueezy,
 	}); err != nil {
 		return err
 	}

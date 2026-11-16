@@ -2,6 +2,10 @@
 package lemonsqueezy
 
 import (
+	"fmt"
+	"strconv"
+
+	"budgero-server/internal/domain"
 	"budgero-server/internal/port/driven/external"
 )
 
@@ -17,9 +21,16 @@ func NewPaymentProvider(client *Client) *PaymentProvider {
 
 var _ external.PaymentProvider = (*PaymentProvider)(nil)
 
-// CreateCheckout creates a new checkout session for the given user and variant.
-func (p *PaymentProvider) CreateCheckout(userID, userEmail, variantID string) (string, error) {
-	return p.client.CreateCheckout(userID, userEmail, variantID)
+// Name returns domain.PaymentProviderLemonSqueezy.
+func (p *PaymentProvider) Name() string { return domain.PaymentProviderLemonSqueezy }
+
+// CreateCheckout creates a new hosted checkout for the given user and variant.
+func (p *PaymentProvider) CreateCheckout(userID, userEmail, variantID string) (*external.Checkout, error) {
+	url, err := p.client.CreateCheckout(userID, userEmail, variantID)
+	if err != nil {
+		return nil, err
+	}
+	return &external.Checkout{URL: url}, nil
 }
 
 // VerifyWebhookSignature verifies the signature of a LemonSqueezy webhook payload.
@@ -115,8 +126,12 @@ func (p *PaymentProvider) GetVariants(_ string) ([]external.Variant, error) {
 }
 
 // GetVariantByID retrieves a specific variant by its ID.
-func (p *PaymentProvider) GetVariantByID(variantID int) (*external.Variant, error) {
-	v, err := p.client.GetVariantByID(variantID)
+func (p *PaymentProvider) GetVariantByID(variantID string) (*external.Variant, error) {
+	id, err := strconv.Atoi(variantID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid variant id %q: %w", variantID, err)
+	}
+	v, err := p.client.GetVariantByID(id)
 	if err != nil {
 		return nil, err
 	}

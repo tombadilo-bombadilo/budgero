@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"budgero-server/internal/adapter/driven/lemonsqueezy"
+	"budgero-server/internal/adapter/driven/paddle"
 	"budgero-server/internal/adapter/driven/sqlite/sqlc"
 	"budgero-server/internal/config"
 	"budgero-server/internal/port/driven/repository"
@@ -19,6 +20,7 @@ type AdminService struct {
 	queries      *sqlc.Queries
 	cfg          *config.Config
 	lsClient     *lemonsqueezy.Client
+	paddle       *paddle.PaymentProvider
 }
 
 // NewAdminService creates a new AdminService.
@@ -38,6 +40,9 @@ func NewAdminService(adminRepo repository.AdminRepository, extras ...interface{}
 	}
 	if svc.cfg != nil && svc.cfg.LemonSqueezy.APIKey != "" {
 		svc.lsClient = lemonsqueezy.NewClientWithConfig(svc.cfg)
+	}
+	if svc.cfg != nil && svc.cfg.Paddle.Enabled() {
+		svc.paddle = paddle.NewPaymentProvider(paddle.NewClientWithConfig(svc.cfg))
 	}
 	return svc
 }

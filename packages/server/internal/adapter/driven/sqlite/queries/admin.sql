@@ -27,7 +27,7 @@ WHERE is_founding_member = 1;
 SELECT
        u.id, u.name, u.email, u.created_at,
        c.last_login_at,
-       subscription_status, subscription_id, customer_id, variant_id,
+       subscription_status, subscription_id, customer_id, variant_id, payment_provider,
        subscription_ends_at, trial_ends_at, current_period_end,
        has_beta_access, beta_expires_at, is_founding_member,
        is_master_password_set, has_collaboration_access, is_blocked,
@@ -40,7 +40,7 @@ ORDER BY u.created_at DESC;
 SELECT
        u.id, u.name, u.email, u.created_at,
        c.last_login_at,
-       subscription_status, subscription_id, customer_id, variant_id,
+       subscription_status, subscription_id, customer_id, variant_id, payment_provider,
        subscription_ends_at, trial_ends_at, current_period_end,
        has_beta_access, beta_expires_at, is_founding_member,
        is_master_password_set, has_collaboration_access, is_blocked,
@@ -60,7 +60,7 @@ SET subscription_status = 'inactive',
 WHERE id = ?;
 
 -- name: ListUsersWithSubscription :many
-SELECT id, subscription_id FROM users
+SELECT id, subscription_id, payment_provider FROM users
 WHERE subscription_id IS NOT NULL AND subscription_id <> '';
 
 -- name: UpdateUserSubscriptionFull :exec

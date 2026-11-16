@@ -6,6 +6,7 @@ import "time"
 type SubscriptionDetails struct {
 	ID               string
 	Status           string
+	CustomerID       string
 	VariantID        string
 	VariantName      string
 	ProductName      string
@@ -89,10 +90,22 @@ type WebhookEvent struct {
 	RenewsAt       *time.Time
 }
 
-// PaymentProvider defines methods for payment provider integrations (e.g., LemonSqueezy).
+// Checkout is a started checkout. Hosted-page providers (Lemon Squeezy) return
+// URL; overlay providers (Paddle) return TransactionID for the client-side
+// checkout to open.
+type Checkout struct {
+	URL           string
+	TransactionID string
+}
+
+// PaymentProvider defines methods for payment provider integrations
+// (Lemon Squeezy, Paddle).
 type PaymentProvider interface {
-	// CreateCheckout creates a new checkout session and returns the URL.
-	CreateCheckout(userID, userEmail, variantID string) (checkoutURL string, err error)
+	// Name returns the provider stored in users.payment_provider.
+	Name() string
+
+	// CreateCheckout starts a checkout for the user and variant (price).
+	CreateCheckout(userID, userEmail, variantID string) (*Checkout, error)
 
 	// VerifyWebhookSignature verifies the webhook signature.
 	VerifyWebhookSignature(payload []byte, signature string) bool
@@ -125,5 +138,5 @@ type PaymentProvider interface {
 	GetVariants(productID string) ([]Variant, error)
 
 	// GetVariantByID retrieves a specific variant.
-	GetVariantByID(variantID int) (*Variant, error)
+	GetVariantByID(variantID string) (*Variant, error)
 }

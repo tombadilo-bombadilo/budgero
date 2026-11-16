@@ -16,6 +16,7 @@ type Config struct {
 	Auth         AuthConfig
 	Database     DatabaseConfig
 	LemonSqueezy LemonSqueezyConfig
+	Paddle       PaddleConfig
 	Features     FeatureConfig
 	RateLimit    RateLimitConfig
 	External     ExternalConfig
@@ -128,6 +129,36 @@ type LemonSqueezyConfig struct {
 	LegacyVariantIDs []string `env:"LEMONSQUEEZY_LEGACY_VARIANT_IDS" envSeparator:","`
 }
 
+// PaddleConfig contains Paddle Billing settings. Paddle replaces Lemon
+// Squeezy (which stops processing on 2027-03-31): when APIKey is set, new
+// checkouts go to Paddle while existing Lemon Squeezy subscriptions keep
+// working through LemonSqueezyConfig.
+type PaddleConfig struct {
+	APIKey string `env:"PADDLE_API_KEY"`
+	// Environment is "sandbox" or "production"; it picks the API host and is
+	// handed to Paddle.js.
+	Environment string `env:"PADDLE_ENV" envDefault:"production"`
+	// WebhookSecret is the notification destination's secret key (pdl_ntfset_…).
+	WebhookSecret string `env:"PADDLE_WEBHOOK_SECRET"`
+	// ClientToken is the client-side token Paddle.js initializes with.
+	ClientToken string `env:"PADDLE_CLIENT_TOKEN"`
+	// VisiblePriceIDs lists the prices offered in the plan picker and allowed
+	// for checkout and plan changes. Empty allows every active recurring price.
+	VisiblePriceIDs []string `env:"PADDLE_VISIBLE_PRICE_IDS" envSeparator:","`
+	// APIBaseURL overrides the API host picked by Environment (tests).
+	APIBaseURL string `env:"PADDLE_API_BASE_URL"`
+}
+
+// Enabled reports whether Paddle is configured.
+func (c *PaddleConfig) Enabled() bool {
+	return c.APIKey != ""
+}
+
+// IsSandbox reports whether the sandbox environment is configured.
+func (c *PaddleConfig) IsSandbox() bool {
+	return strings.EqualFold(strings.TrimSpace(c.Environment), "sandbox")
+}
+
 // FeatureConfig contains feature flags and feature-specific settings.
 type FeatureConfig struct {
 
@@ -224,6 +255,9 @@ func Load() (*Config, error) {
 	}
 	for i, id := range cfg.LemonSqueezy.LegacyVariantIDs {
 		cfg.LemonSqueezy.LegacyVariantIDs[i] = strings.TrimSpace(id)
+	}
+	for i, id := range cfg.Paddle.VisiblePriceIDs {
+		cfg.Paddle.VisiblePriceIDs[i] = strings.TrimSpace(id)
 	}
 
 	// Default WebSocket origins to AppURL if not specified

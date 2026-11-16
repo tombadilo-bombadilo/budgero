@@ -313,7 +313,7 @@ func TestEntitlementService_UpdateSubscription(t *testing.T) {
 			tt.setup(userRepo)
 
 			svc := application.NewEntitlementService(entitlementRepo, userRepo, &config.Config{})
-			err := svc.UpdateSubscription(ctx, tt.userID, tt.update)
+			err := svc.UpdateSubscription(ctx, tt.userID, &tt.update)
 
 			if tt.wantErr != nil {
 				if err == nil {

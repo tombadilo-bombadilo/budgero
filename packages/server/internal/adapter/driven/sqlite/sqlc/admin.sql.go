@@ -218,7 +218,7 @@ const getUserForAdmin = `-- name: GetUserForAdmin :one
 SELECT
        u.id, u.name, u.email, u.created_at,
        c.last_login_at,
-       subscription_status, subscription_id, customer_id, variant_id,
+       subscription_status, subscription_id, customer_id, variant_id, payment_provider,
        subscription_ends_at, trial_ends_at, current_period_end,
        has_beta_access, beta_expires_at, is_founding_member,
        is_master_password_set, has_collaboration_access, is_blocked,
@@ -239,6 +239,7 @@ type GetUserForAdminRow struct {
 	SubscriptionID         sql.NullString `json:"subscription_id"`
 	CustomerID             sql.NullString `json:"customer_id"`
 	VariantID              sql.NullString `json:"variant_id"`
+	PaymentProvider        string         `json:"payment_provider"`
 	SubscriptionEndsAt     sql.NullTime   `json:"subscription_ends_at"`
 	TrialEndsAt            sql.NullTime   `json:"trial_ends_at"`
 	CurrentPeriodEnd       sql.NullTime   `json:"current_period_end"`
@@ -264,6 +265,7 @@ func (q *Queries) GetUserForAdmin(ctx context.Context, id string) (GetUserForAdm
 		&i.SubscriptionID,
 		&i.CustomerID,
 		&i.VariantID,
+		&i.PaymentProvider,
 		&i.SubscriptionEndsAt,
 		&i.TrialEndsAt,
 		&i.CurrentPeriodEnd,
@@ -428,7 +430,7 @@ const listUsersForAdmin = `-- name: ListUsersForAdmin :many
 SELECT
        u.id, u.name, u.email, u.created_at,
        c.last_login_at,
-       subscription_status, subscription_id, customer_id, variant_id,
+       subscription_status, subscription_id, customer_id, variant_id, payment_provider,
        subscription_ends_at, trial_ends_at, current_period_end,
        has_beta_access, beta_expires_at, is_founding_member,
        is_master_password_set, has_collaboration_access, is_blocked,
@@ -448,6 +450,7 @@ type ListUsersForAdminRow struct {
 	SubscriptionID         sql.NullString `json:"subscription_id"`
 	CustomerID             sql.NullString `json:"customer_id"`
 	VariantID              sql.NullString `json:"variant_id"`
+	PaymentProvider        string         `json:"payment_provider"`
 	SubscriptionEndsAt     sql.NullTime   `json:"subscription_ends_at"`
 	TrialEndsAt            sql.NullTime   `json:"trial_ends_at"`
 	CurrentPeriodEnd       sql.NullTime   `json:"current_period_end"`
@@ -479,6 +482,7 @@ func (q *Queries) ListUsersForAdmin(ctx context.Context) ([]ListUsersForAdminRow
 			&i.SubscriptionID,
 			&i.CustomerID,
 			&i.VariantID,
+			&i.PaymentProvider,
 			&i.SubscriptionEndsAt,
 			&i.TrialEndsAt,
 			&i.CurrentPeriodEnd,
@@ -504,13 +508,14 @@ func (q *Queries) ListUsersForAdmin(ctx context.Context) ([]ListUsersForAdminRow
 }
 
 const listUsersWithSubscription = `-- name: ListUsersWithSubscription :many
-SELECT id, subscription_id FROM users
+SELECT id, subscription_id, payment_provider FROM users
 WHERE subscription_id IS NOT NULL AND subscription_id <> ''
 `
 
 type ListUsersWithSubscriptionRow struct {
-	ID             string         `json:"id"`
-	SubscriptionID sql.NullString `json:"subscription_id"`
+	ID              string         `json:"id"`
+	SubscriptionID  sql.NullString `json:"subscription_id"`
+	PaymentProvider string         `json:"payment_provider"`
 }
 
 func (q *Queries) ListUsersWithSubscription(ctx context.Context) ([]ListUsersWithSubscriptionRow, error) {
@@ -522,7 +527,7 @@ func (q *Queries) ListUsersWithSubscription(ctx context.Context) ([]ListUsersWit
 	items := []ListUsersWithSubscriptionRow{}
 	for rows.Next() {
 		var i ListUsersWithSubscriptionRow
-		if err := rows.Scan(&i.ID, &i.SubscriptionID); err != nil {
+		if err := rows.Scan(&i.ID, &i.SubscriptionID, &i.PaymentProvider); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

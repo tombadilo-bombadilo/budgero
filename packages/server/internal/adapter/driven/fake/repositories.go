@@ -272,7 +272,7 @@ func (r *EntitlementRepository) MarkUserSubscribedIfFirstTime(ctx context.Contex
 }
 
 // UpdateSubscription updates the subscription details for a user.
-func (r *EntitlementRepository) UpdateSubscription(ctx context.Context, userID string, update domain.SubscriptionUpdate) error {
+func (r *EntitlementRepository) UpdateSubscription(ctx context.Context, userID string, update *domain.SubscriptionUpdate) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.userRepo.mu.Lock()
@@ -289,6 +289,7 @@ func (r *EntitlementRepository) UpdateSubscription(ctx context.Context, userID s
 	u.SubscriptionEndsAt = update.SubscriptionEnds
 	u.CurrentPeriodEnd = update.CurrentPeriodEnd
 	u.TrialEndsAt = update.TrialEnds
+	u.PaymentProvider = update.PaymentProvider
 	return nil
 }
 
@@ -1541,10 +1542,11 @@ func (r *AdminRepository) ListUsersWithSubscription(ctx context.Context) ([]repo
 	for _, u := range r.userRepo.users {
 		if u.SubscriptionID != nil && u.CustomerID != nil {
 			result = append(result, repository.UserWithSubscription{
-				ID:             u.ID,
-				Email:          u.Email,
-				SubscriptionID: *u.SubscriptionID,
-				CustomerID:     *u.CustomerID,
+				ID:              u.ID,
+				Email:           u.Email,
+				SubscriptionID:  *u.SubscriptionID,
+				CustomerID:      *u.CustomerID,
+				PaymentProvider: u.PaymentProvider,
 			})
 		}
 	}

@@ -41,6 +41,7 @@ type AdminUser struct {
 	SubscriptionID         *string    `json:"subscription_id,omitempty"`
 	CustomerID             *string    `json:"customer_id,omitempty"`
 	VariantID              *string    `json:"variant_id,omitempty"`
+	PaymentProvider        string     `json:"payment_provider,omitempty"`
 	SubscriptionEndsAt     *time.Time `json:"subscription_ends_at,omitempty"`
 	TrialEndsAt            *time.Time `json:"trial_ends_at,omitempty"`
 	CurrentPeriodEnd       *time.Time `json:"current_period_end,omitempty"`
@@ -191,6 +192,8 @@ type UserWithSubscription struct {
 	Email          string
 	SubscriptionID string
 	CustomerID     string
+	// PaymentProvider is users.payment_provider (domain.PaymentProvider*).
+	PaymentProvider string
 }
 
 // AdminRepository defines methods for admin-specific data access.

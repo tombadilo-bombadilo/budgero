@@ -49,6 +49,7 @@ func ToUser(u *sqlc.User) *domain.User {
 	if u.VariantID.Valid {
 		user.VariantID = &u.VariantID.String
 	}
+	user.PaymentProvider = u.PaymentProvider
 	if u.SubscriptionEndsAt.Valid {
 		user.SubscriptionEndsAt = &u.SubscriptionEndsAt.Time
 	}

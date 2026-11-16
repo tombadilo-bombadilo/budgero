@@ -29,7 +29,7 @@ func TestEntitlementRepository_UpdateSubscription(t *testing.T) {
 		CurrentPeriodEnd: &periodEnd,
 	}
 
-	err := repo.UpdateSubscription(ctx, userID, update)
+	err := repo.UpdateSubscription(ctx, userID, &update)
 	if err != nil {
 		t.Fatalf("UpdateSubscription() error = %v", err)
 	}

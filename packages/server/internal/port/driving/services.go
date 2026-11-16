@@ -194,7 +194,7 @@ type EntitlementService interface {
 	CheckAndRevokeExpiredBeta(ctx context.Context, user *domain.User)
 
 	// UpdateSubscription updates subscription details for a user.
-	UpdateSubscription(ctx context.Context, userID string, update domain.SubscriptionUpdate) error
+	UpdateSubscription(ctx context.Context, userID string, update *domain.SubscriptionUpdate) error
 
 	// MarkSubscribedIfFirstTime stamps users.subscribed_at = at if currently
 	// NULL. Called from the LemonSqueezy subscription_created webhook so we

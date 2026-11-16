@@ -11,6 +11,7 @@ import (
 
 	"budgero-server/internal/adapter/driven/lemonsqueezy"
 	"budgero-server/internal/domain"
+	"budgero-server/internal/port/driven/external"
 	"budgero-server/internal/port/driven/repository"
 
 	clerk "github.com/clerk/clerk-sdk-go/v2"
@@ -278,15 +279,25 @@ func (s *AdminService) populateSubscription(details *repository.AdminUserDetails
 		details.Subscription = subscription
 		return
 	}
-	if s.lsClient == nil {
+	var provider external.PaymentProvider
+	switch {
+	case user.PaymentProvider == domain.PaymentProviderPaddle && s.paddle != nil:
+		provider = s.paddle
+	case user.PaymentProvider == domain.PaymentProviderPaddle:
+		details.Subscription = subscription
+		details.SectionErrors["subscription"] = "Paddle is not configured"
+		return
+	case s.lsClient != nil:
+		provider = lemonsqueezy.NewPaymentProvider(s.lsClient)
+	default:
 		details.Subscription = subscription
 		details.SectionErrors["subscription"] = "LemonSqueezy is not configured"
 		return
 	}
 
-	var invoices []lemonsqueezy.Invoice
+	var invoices []external.Invoice
 	if user.SubscriptionID != nil && *user.SubscriptionID != "" {
-		subDetails, err := s.lsClient.GetSubscription(*user.SubscriptionID)
+		subDetails, err := provider.GetSubscription(*user.SubscriptionID)
 		if err != nil {
 			details.SectionErrors["subscription"] = "Failed to load subscription details"
 		} else {
@@ -298,7 +309,7 @@ func (s *AdminService) populateSubscription(details *repository.AdminUserDetails
 			subscription.PlanName = firstNonEmpty(subDetails.VariantName, subDetails.ProductName)
 		}
 
-		invoiceRows, err := s.lsClient.GetSubscriptionInvoices(*user.SubscriptionID)
+		invoiceRows, err := provider.GetSubscriptionInvoices(*user.SubscriptionID)
 		if err != nil && details.SectionErrors["subscription"] == "" {
 			details.SectionErrors["subscription"] = "Failed to load transactions"
 		} else {
@@ -306,7 +317,9 @@ func (s *AdminService) populateSubscription(details *repository.AdminUserDetails
 		}
 	}
 
-	if user.CustomerID != nil && *user.CustomerID != "" {
+	// Lemon Squeezy reports lifetime revenue per customer; for Paddle the
+	// LTV falls back to the sum of invoices below.
+	if provider.Name() == domain.PaymentProviderLemonSqueezy && user.CustomerID != nil && *user.CustomerID != "" {
 		customer, err := s.lsClient.GetCustomer(*user.CustomerID)
 		if err == nil && customer != nil {
 			subscription.LtvCents = int64(customer.Attributes.TotalRevenueCents)
@@ -318,7 +331,9 @@ func (s *AdminService) populateSubscription(details *repository.AdminUserDetails
 
 	if subscription.LtvCents == 0 && len(invoices) > 0 {
 		for i := range invoices {
-			subscription.LtvCents += int64(invoices[i].Total)
+			if invoices[i].Status == "paid" && !invoices[i].Refunded {
+				subscription.LtvCents += int64(invoices[i].Total)
+			}
 		}
 		subscription.LtvFormatted = formatUSD(subscription.LtvCents)
 	}
