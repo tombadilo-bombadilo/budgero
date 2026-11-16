@@ -41,8 +41,8 @@ func SecurityHeaders(cfg *config.Config) echo.MiddlewareFunc {
 		"worker-src 'self' blob:",
 		"form-action 'self' https:",
 		// Allow Clerk-hosted iframes (verification, user widgets), the Quackback feedback widget
-		// and the Paddle checkout overlay (live and sandbox)
-		"frame-src https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.com https://clerk.budgero.app https://accounts.budgero.app https://feedback.budgero.app https://buy.paddle.com https://sandbox-buy.paddle.com",
+		// and the Paddle and Creem checkout overlays
+		"frame-src https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.com https://clerk.budgero.app https://accounts.budgero.app https://feedback.budgero.app https://buy.paddle.com https://sandbox-buy.paddle.com https://creem.io https://www.creem.io",
 	}, "; ")
 
 	return func(next echo.HandlerFunc) echo.HandlerFunc {

@@ -141,6 +141,7 @@
     "zustand": "^5.0.15"
   },
   "dependencies": {
+    "@creem_io/embed": "0.3.4",
     "@lingui/core": "^6.6.0",
     "@lingui/react": "^6.6.0",
     "libcurl.js": "0.7.4"

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { subscriptionApi } from '@shared/api/api-client';
 import { toast } from 'sonner';
 import { openPaddleCheckout } from '@features/subscription/lib/paddle';
+import { openCreemCheckout } from '@features/subscription/lib/creem';
 
 export function useSubscriptionPlans() {
   return useQuery({
@@ -100,9 +101,9 @@ export function useUpdateSubscriptionPlan() {
   });
 }
 
-// Create checkout session mutation. Paddle checkouts open as an overlay on
-// this page, Creem's hosted checkout replaces it (both land on
-// /subscription/success); Lemon Squeezy opens in a new tab.
+// Create checkout session mutation. Paddle and Creem checkouts open as an
+// overlay on this page (both land on /subscription/success after payment);
+// Lemon Squeezy opens its hosted checkout in a new tab.
 export function useCreateCheckout() {
   const { t } = useLingui();
   const queryClient = useQueryClient();
@@ -125,8 +126,13 @@ export function useCreateCheckout() {
           }
         );
       } else if (data.provider === 'creem') {
-        // Hosted checkout; Creem returns to /subscription/success.
-        window.location.assign(data.url);
+        await openCreemCheckout({
+          checkoutUrl: data.url,
+          onComplete: () => {
+            void queryClient.invalidateQueries({ queryKey: ['profile'] });
+            void queryClient.invalidateQueries({ queryKey: ['subscription'] });
+          },
+        });
       } else {
         window.open(data.url, '_blank');
       }
