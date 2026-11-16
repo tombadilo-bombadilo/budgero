@@ -4,6 +4,7 @@ import { Copy } from 'lucide-react';
 import { Button } from '@shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shared/ui/card';
 import type { AdminUserDetails, User } from '@features/admin/model/admin-users';
+import { paymentProviderName } from '@features/admin/model/admin-users';
 import { TabSection } from './TabSection';
 import { ActivityHeatmap } from './ActivityHeatmap';
 import {
@@ -58,6 +59,10 @@ export function OverviewTab({
           <KeyValue
             label={t`Subscription Status`}
             value={resolvedUser.subscription_status || 'inactive'}
+          />
+          <KeyValue
+            label={t`Payment Provider`}
+            value={paymentProviderName(resolvedUser.payment_provider) || 'None'}
           />
           <KeyValue label={t`Customer ID`} value={resolvedUser.customer_id || 'None'} />
           <KeyValue label={t`Subscription ID`} value={resolvedUser.subscription_id || 'None'} />

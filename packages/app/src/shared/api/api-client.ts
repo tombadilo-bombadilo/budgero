@@ -299,6 +299,8 @@ export const authApi = {
   }) => apiClient.post('/profile/onboarding', payload),
 };
 
+export type PaymentProvider = 'lemonsqueezy' | 'paddle';
+
 export const subscriptionApi = {
   getStatus: () =>
     apiClient.get<{
@@ -309,6 +311,7 @@ export const subscriptionApi = {
       trial_ends_at?: string;
       subscription_ends_at?: string;
       current_period_end?: string;
+      payment_provider?: PaymentProvider | '';
     }>('/subscription/status'),
   getPlans: () =>
     apiClient.get<{
@@ -321,11 +324,24 @@ export const subscriptionApi = {
         interval: string;
         interval_count: number;
       }[];
+      provider?: PaymentProvider;
+      client_token?: string;
+      environment?: 'sandbox' | 'production';
     }>('/subscription/plans'),
   createCheckout: (variantId: string) =>
-    apiClient.post<{ url: string }>('/subscription/checkout', {
+    apiClient.post<{
+      provider?: PaymentProvider;
+      url: string;
+      transaction_id?: string;
+      client_token?: string;
+      environment?: 'sandbox' | 'production';
+    }>('/subscription/checkout', {
       variant_id: variantId,
     }),
+  getPaddleConfig: () =>
+    apiClient.get<{ client_token: string; environment: 'sandbox' | 'production' }>(
+      '/billing/paddle-config'
+    ),
   getCustomerPortal: () => apiClient.get<{ url: string }>('/subscription/portal'),
   cancelSubscription: () => apiClient.post<{ message: string }>('/subscription/cancel'),
   resumeSubscription: () => apiClient.post<{ message: string }>('/subscription/resume'),
@@ -349,6 +365,7 @@ export const subscriptionApi = {
     apiClient.get<{
       subscription: {
         id: string;
+        provider?: PaymentProvider;
         status: string;
         variant_id: string;
         variant_name?: string;

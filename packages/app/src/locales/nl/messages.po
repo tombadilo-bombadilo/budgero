@@ -12547,13 +12547,13 @@ msgstr "Koppelingen, openstaande controles en de opgeslagen Enable Banking-sleut
 msgid "List all tables"
 msgstr "Alle tabellen weergeven"
 
-#: src/pages/admin/admin-users/user-details/BillingTab.tsx
-msgid "Live LemonSqueezy plan details with recent invoice history."
-msgstr "Actuele LemonSqueezy-abonnementsgegevens met recente factuurgeschiedenis."
-
 #: src/pages/admin/sql-explorer/QueryCard.tsx
 msgid "Live Mode"
 msgstr "Live modus"
+
+#: src/pages/admin/admin-users/user-details/BillingTab.tsx
+msgid "Live plan details from the payment provider with recent invoice history."
+msgstr "Actuele abonnementsgegevens van de betaalprovider met recente factuurgeschiedenis."
 
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
 msgid "Live SaaS account details across activity, mutations, workspaces, and billing."
@@ -13427,8 +13427,8 @@ msgid "Mortgage"
 msgstr "Hypotheek"
 
 #: src/pages/admin/admin-users/user-details/BillingTab.tsx
-msgid "Most recent LemonSqueezy invoices, capped at ten records."
-msgstr "Meest recente LemonSqueezy-facturen, maximaal tien records."
+msgid "Most recent invoices, capped at ten records."
+msgstr "Meest recente facturen, maximaal tien regels."
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Most used category"
@@ -15268,6 +15268,10 @@ msgstr "Openen als vraag"
 #: src/pages/settlement/components/SettlementPeriodPicker.tsx
 msgid "Open balance"
 msgstr "Openstaand saldo"
+#: src/pages/PaddleCheckoutPage.tsx
+msgid "Open Budgero"
+msgstr "Budgero openen"
+
 
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Open Budgero tomorrow and record yesterday’s spending."
@@ -15360,6 +15364,10 @@ msgstr "Beginsaldo voor deze rekening."
 #: src/pages/settings/subscription/PlanSelection.tsx
 msgid "Opening checkout..."
 msgstr "Checkout openen..."
+
+#: src/pages/PaddleCheckoutPage.tsx
+msgid "Opening secure checkout…"
+msgstr "Beveiligde checkout wordt geopend…"
 
 #: src/features/bank-sync/model/bank-auth-popup.ts
 msgid "Opening your bank…"
@@ -15921,14 +15929,18 @@ msgstr "Betaling mislukt"
 msgid "Payment method:"
 msgstr "Betaalmethode:"
 
-#. placeholder {0}: portalMutation.isPending ? ( t`Preparing portal...` ) : ( <> <ExternalLink className="w-4 h-4" /> Open Lemon Squeezy portal </> )
+#. placeholder {0}: portalMutation.isPending ? ( t`Preparing portal...` ) : ( <> <ExternalLink className="w-4 h-4" /> Open billing portal </> )
 #: src/pages/settings/subscription/PlanSelection.tsx
-msgid "Payment methods, invoice downloads, and billing info updates are handled in your Lemon Squeezy customer portal. Click below to generate a secure, pre-signed session.<0>{0}</0>"
-msgstr "Betaalmethoden, factuurdownloads en updates van factuurgegevens worden afgehandeld in je Lemon Squeezy-klantportaal. Klik hieronder om een beveiligde, voorondertekende sessie te genereren.<0>{0}</0>"
+msgid "Payment methods, invoice downloads, and billing info updates are handled in your billing portal. Click below to generate a secure, pre-signed session.<0>{0}</0>"
+msgstr "Betaalmethoden, het downloaden van facturen en het bijwerken van factuurgegevens regel je in je factuurportaal. Klik hieronder om een veilige, vooraf ondertekende sessie te starten.<0>{0}</0>"
 
 #: src/features/debt/ui/PayoffPlanSheet.tsx
 msgid "Payment Plan"
 msgstr "Betalingsplan"
+
+#: src/pages/admin/admin-users/user-details/OverviewTab.tsx
+msgid "Payment Provider"
+msgstr "Betaalprovider"
 
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Payment Required"
@@ -21505,6 +21517,10 @@ msgstr "Deze wijziging zorgt voor een negatief Beschikbaar in toekomstige maande
 msgid "This changes an amount that is already reconciled. Saving marks it as uncleared, so you'll need to reconcile the account again."
 msgstr "Hiermee wijzig je een bedrag dat al is afgestemd. Als je opslaat, wordt het als niet bevestigd gemarkeerd en moet je de rekening opnieuw afstemmen."
 
+#: src/pages/PaddleCheckoutPage.tsx
+msgid "This checkout link is not available. Manage billing from Settings."
+msgstr "Deze checkoutlink is niet beschikbaar. Beheer je facturering via Instellingen."
+
 #. placeholder {0}: inUse.length > 0 && ( <Trans> {' '} {inUse.length === 1 ? 'One of them is' : `${inUse.length} of them are`} still in use, affecting {affected.toLocaleString()}{' '} {affected === 1 ? 'transaction' : 'transactions'}. </Trans> )
 #: src/pages/settings/PayeesPage.tsx
 msgid "This clears the selected payees from your transactions in this budget.{0} You can add them back later if needed."
@@ -23495,8 +23511,8 @@ msgid "We switched you to the new workspace automatically."
 msgstr "We hebben je automatisch overgezet naar de nieuwe werkruimte."
 
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
-msgid "We were unable to collect your subscription payment. Update your billing details in the Lemon Squeezy portal below to restore access."
-msgstr "We konden je abonnementsbetaling niet innen. Werk je betaalgegevens bij in de Lemon Squeezy-portal hieronder om je toegang te herstellen."
+msgid "We were unable to collect your subscription payment. Update your billing details in the billing portal below to restore access."
+msgstr "We konden je abonnementsbetaling niet innen. Werk je factuurgegevens bij in het factuurportaal hieronder om weer toegang te krijgen."
 
 #. placeholder {0}: occurrence.dueDate
 #: src/pages/settings/recurring/components/RecurringOccurrenceRow.tsx
@@ -24505,7 +24521,7 @@ msgstr "Jouw versleutelingssleutel (Base64)"
 msgid "Your first steps"
 msgstr "Je eerste stappen"
 
-#. placeholder {0}: user.customer_id ? ( <> We'll process your first subscription charge on{' '} <span className="font-semibold"> {trialEndsAt ? format(trialEndsAt, 'MMM dd, yyyy') : t`your trial end date`} </span>{' '} when your trial ends. You can review or change your billing details anytime from the Lemon Squeezy portal below. </> ) : ( <> Enjoy full access to Budgero during your trial. When your trial ends, you'll need to subscribe to continue using the app. </> )
+#. placeholder {0}: user.customer_id ? ( <> We'll process your first subscription charge on{' '} <span className="font-semibold"> {trialEndsAt ? format(trialEndsAt, 'MMM dd, yyyy') : t`your trial end date`} </span>{' '} when your trial ends. You can review or change your billing details anytime from the billing portal below. </> ) : ( <> Enjoy full access to Budgero during your trial. When your trial ends, you'll need to subscribe to continue using the app. </> )
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Your free trial expires in {trialTimeLeftLabel}. {0}"
 msgstr "Je gratis proefperiode verloopt over {trialTimeLeftLabel}. {0}"

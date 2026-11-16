@@ -27,20 +27,22 @@ func SecurityHeaders(cfg *config.Config) echo.MiddlewareFunc {
 		"frame-ancestors 'none'",
 		"img-src 'self' data: blob: https:",
 		"font-src 'self' data:",
-		"style-src 'self' 'unsafe-inline'",
+		"style-src 'self' 'unsafe-inline' https://cdn.paddle.com",
 		// Allow Clerk assets and loaders
 		// Also allow cdn.jsdelivr.net for HuggingFace transformers.js (Whisper WASM)
 		// Also allow s.budgero.app (PostHog reverse proxy) and eu-assets.i.posthog.com for PostHog
 		// scripts (posthog-js lazy-loads extensions such as exception capture from the assets host)
 		// Also allow feedback.budgero.app for the Quackback feedback widget SDK
-		"script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.com https://clerk.budgero.app https://accounts.budgero.app https://cdn.jsdelivr.net https://s.budgero.app https://eu-assets.i.posthog.com https://feedback.budgero.app",
+		// Also allow cdn.paddle.com for Paddle.js (overlay checkout)
+		"script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.com https://clerk.budgero.app https://accounts.budgero.app https://cdn.jsdelivr.net https://s.budgero.app https://eu-assets.i.posthog.com https://feedback.budgero.app https://cdn.paddle.com",
 		// Allow API/WebSocket connections to our Clerk instance as well
 		// Also allow http: for local LLM endpoints (e.g., LM Studio, Ollama on local network)
 		"connect-src 'self' https: http: wss: ws: https://clerk.budgero.app https://accounts.budgero.app https://s.budgero.app https://eu.i.posthog.com https://eu-assets.i.posthog.com",
 		"worker-src 'self' blob:",
 		"form-action 'self' https:",
-		// Allow Clerk-hosted iframes (verification, user widgets) and the Quackback feedback widget
-		"frame-src https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.com https://clerk.budgero.app https://accounts.budgero.app https://feedback.budgero.app",
+		// Allow Clerk-hosted iframes (verification, user widgets), the Quackback feedback widget
+		// and the Paddle checkout overlay (live and sandbox)
+		"frame-src https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.com https://clerk.budgero.app https://accounts.budgero.app https://feedback.budgero.app https://buy.paddle.com https://sandbox-buy.paddle.com",
 	}, "; ")
 
 	return func(next echo.HandlerFunc) echo.HandlerFunc {

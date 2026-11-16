@@ -249,6 +249,21 @@ func (h *Handlers) HandlePaddleWebhook(c echo.Context) error {
 	return h.subscriptionSvc.HandlePaddleWebhook(c)
 }
 
+// GetPaddleConfig returns what Paddle.js needs to initialize. Public: the
+// client-side token is meant to be shipped to browsers.
+func (h *Handlers) GetPaddleConfig(c echo.Context) error {
+	if err := h.ensureSubscriptionsEnabled(); err != nil {
+		return err
+	}
+	if !h.subscriptionSvc.PaddleEnabled() || h.cfg.Paddle.ClientToken == "" {
+		return echo.NewHTTPError(http.StatusNotFound, "paddle is not enabled")
+	}
+	return c.JSON(http.StatusOK, map[string]string{
+		"client_token": h.cfg.Paddle.ClientToken,
+		"environment":  paddleEnvironment(h.cfg.Paddle.IsSandbox()),
+	})
+}
+
 // CancelSubscription cancels the user's subscription
 func (h *Handlers) CancelSubscription(c echo.Context) error {
 	if err := h.ensureSubscriptionsEnabled(); err != nil {

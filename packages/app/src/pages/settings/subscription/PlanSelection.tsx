@@ -149,7 +149,7 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
             <div className="text-sm text-gray-600 dark:text-gray-400">
               <Trans>
                 Payment methods, invoice downloads, and billing info updates are handled in your
-                Lemon Squeezy customer portal. Click below to generate a secure, pre-signed session.
+                billing portal. Click below to generate a secure, pre-signed session.
                 <Button
                   onClick={handleManageSubscription}
                   disabled={portalMutation.isPending}
@@ -162,7 +162,7 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
                   ) : (
                     <>
                       <ExternalLink className="w-4 h-4" />
-                      Open Lemon Squeezy portal
+                      Open billing portal
                     </>
                   )}
                 </Button>

@@ -17,7 +17,15 @@ export interface User {
   current_period_end?: string;
   customer_id?: string;
   variant_id?: string;
+  payment_provider?: 'lemonsqueezy' | 'paddle' | '';
   is_master_password_set?: boolean;
+}
+
+/** Display name of a payment provider (brand names, not translated). */
+export function paymentProviderName(provider?: string): string {
+  if (provider === 'paddle') return 'Paddle';
+  if (provider === 'lemonsqueezy') return 'Lemon Squeezy';
+  return '';
 }
 
 export interface AdminDayCount {

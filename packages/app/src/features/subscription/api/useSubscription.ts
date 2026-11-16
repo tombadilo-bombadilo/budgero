@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { subscriptionApi } from '@shared/api/api-client';
 import { toast } from 'sonner';
+import { openPaddleCheckout } from '@features/subscription/lib/paddle';
 
 export function useSubscriptionPlans() {
   return useQuery({
@@ -99,14 +100,34 @@ export function useUpdateSubscriptionPlan() {
   });
 }
 
-// Create checkout session mutation.
+// Create checkout session mutation. Paddle checkouts open as an overlay on
+// this page (and land on /subscription/success); Lemon Squeezy opens its
+// hosted checkout in a new tab.
 export function useCreateCheckout() {
   const { t } = useLingui();
+  const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ variantId }: { variantId: string }) => subscriptionApi.createCheckout(variantId),
-    onSuccess: (data) => {
-      window.open(data.url, '_blank');
+    mutationFn: async ({ variantId }: { variantId: string }) => {
+      const data = await subscriptionApi.createCheckout(variantId);
+      if (data.provider === 'paddle') {
+        if (!data.transaction_id || !data.client_token) {
+          throw new Error('Paddle checkout response is missing transaction_id or client_token');
+        }
+        await openPaddleCheckout(
+          { clientToken: data.client_token, environment: data.environment ?? 'production' },
+          data.transaction_id,
+          (event) => {
+            if (event.name === 'checkout.completed') {
+              void queryClient.invalidateQueries({ queryKey: ['profile'] });
+              void queryClient.invalidateQueries({ queryKey: ['subscription'] });
+            }
+          }
+        );
+      } else {
+        window.open(data.url, '_blank');
+      }
+      return data;
     },
     onError: () => {
       toast.error(t`Error`, {

@@ -15,7 +15,7 @@ export default function SubscriptionSuccess() {
     // Invalidate profile query to refresh subscription status
     void queryClient.invalidateQueries({ queryKey: ['profile'] });
 
-    // Fire Purchase event from the post-LemonSqueezy success page. We rely on
+    // Fire Purchase event from the post-checkout success page. We rely on
     // the localStorage payload that SubscriptionRequired writes pre-checkout
     // because the redirect strips any in-memory state.
     const raw = localStorage.getItem('budgero:last_checkout_plan');

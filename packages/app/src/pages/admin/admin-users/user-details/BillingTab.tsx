@@ -29,7 +29,7 @@ export function BillingTab({
             <Trans>Subscription Summary</Trans>
           </CardTitle>
           <CardDescription>
-            <Trans>Live LemonSqueezy plan details with recent invoice history.</Trans>
+            <Trans>Live plan details from the payment provider with recent invoice history.</Trans>
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -52,7 +52,7 @@ export function BillingTab({
             <Trans>Recent Transactions</Trans>
           </CardTitle>
           <CardDescription>
-            <Trans>Most recent LemonSqueezy invoices, capped at ten records.</Trans>
+            <Trans>Most recent invoices, capped at ten records.</Trans>
           </CardDescription>
         </CardHeader>
         <CardContent>
