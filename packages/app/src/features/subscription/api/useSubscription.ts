@@ -4,6 +4,7 @@ import { subscriptionApi } from '@shared/api/api-client';
 import { toast } from 'sonner';
 import { openPaddleCheckout } from '@features/subscription/lib/paddle';
 import { openCreemCheckout } from '@features/subscription/lib/creem';
+import { openPolarCheckout } from '@features/subscription/lib/polar';
 
 export function useSubscriptionPlans() {
   return useQuery({
@@ -101,7 +102,7 @@ export function useUpdateSubscriptionPlan() {
   });
 }
 
-// Create checkout session mutation. Paddle and Creem checkouts open as an
+// Create checkout session mutation. Paddle, Polar and Creem checkouts open as an
 // overlay on this page (both land on /subscription/success after payment);
 // Lemon Squeezy opens its hosted checkout in a new tab.
 export function useCreateCheckout() {
@@ -125,6 +126,14 @@ export function useCreateCheckout() {
             }
           }
         );
+      } else if (data.provider === 'polar') {
+        await openPolarCheckout({
+          checkoutUrl: data.url,
+          onComplete: () => {
+            void queryClient.invalidateQueries({ queryKey: ['profile'] });
+            void queryClient.invalidateQueries({ queryKey: ['subscription'] });
+          },
+        });
       } else if (data.provider === 'creem') {
         await openCreemCheckout({
           checkoutUrl: data.url,

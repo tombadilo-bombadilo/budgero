@@ -17,7 +17,7 @@ export interface User {
   current_period_end?: string;
   customer_id?: string;
   variant_id?: string;
-  payment_provider?: 'lemonsqueezy' | 'paddle' | 'creem' | '';
+  payment_provider?: 'lemonsqueezy' | 'paddle' | 'polar' | 'creem' | '';
   is_master_password_set?: boolean;
 }
 
@@ -25,6 +25,7 @@ export interface User {
 export function paymentProviderName(provider?: string): string {
   if (provider === 'paddle') return 'Paddle';
   if (provider === 'creem') return 'Creem';
+  if (provider === 'polar') return 'Polar';
   if (provider === 'lemonsqueezy') return 'Lemon Squeezy';
   return '';
 }

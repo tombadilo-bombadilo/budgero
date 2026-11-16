@@ -18,6 +18,7 @@ type Config struct {
 	LemonSqueezy LemonSqueezyConfig
 	Paddle       PaddleConfig
 	Creem        CreemConfig
+	Polar        PolarConfig
 	Billing      BillingConfig
 	Features     FeatureConfig
 	RateLimit    RateLimitConfig
@@ -180,10 +181,31 @@ func (c *CreemConfig) Enabled() bool { return c.APIKey != "" }
 // IsTest reports whether the key is a test-mode key.
 func (c *CreemConfig) IsTest() bool { return strings.HasPrefix(c.APIKey, "creem_test_") }
 
+// PolarConfig contains Polar settings.
+type PolarConfig struct {
+	AccessToken string `env:"POLAR_ACCESS_TOKEN"`
+	// Environment is "sandbox" or "production"; it picks the API host.
+	Environment   string `env:"POLAR_ENV" envDefault:"production"`
+	WebhookSecret string `env:"POLAR_WEBHOOK_SECRET"`
+	// VisibleProductIDs lists the products offered and allowed for checkout
+	// and plan changes. Empty allows every active recurring product.
+	VisibleProductIDs []string `env:"POLAR_VISIBLE_PRODUCT_IDS" envSeparator:","`
+	// APIBaseURL overrides the API host picked by Environment (tests).
+	APIBaseURL string `env:"POLAR_API_BASE_URL"`
+}
+
+// Enabled reports whether Polar is configured.
+func (c *PolarConfig) Enabled() bool { return c.AccessToken != "" }
+
+// IsSandbox reports whether the sandbox environment is configured.
+func (c *PolarConfig) IsSandbox() bool {
+	return strings.EqualFold(strings.TrimSpace(c.Environment), "sandbox")
+}
+
 // BillingConfig picks the provider for new checkouts.
 type BillingConfig struct {
-	// CheckoutProvider is "paddle", "creem" or "lemonsqueezy". Empty picks the
-	// first configured of Paddle, Creem, Lemon Squeezy.
+	// CheckoutProvider is "paddle", "polar", "creem" or "lemonsqueezy". Empty
+	// picks the first configured of Paddle, Polar, Creem, Lemon Squeezy.
 	CheckoutProvider string `env:"BILLING_CHECKOUT_PROVIDER"`
 }
 
@@ -289,6 +311,9 @@ func Load() (*Config, error) {
 	}
 	for i, id := range cfg.Creem.VisibleProductIDs {
 		cfg.Creem.VisibleProductIDs[i] = strings.TrimSpace(id)
+	}
+	for i, id := range cfg.Polar.VisibleProductIDs {
+		cfg.Polar.VisibleProductIDs[i] = strings.TrimSpace(id)
 	}
 
 	// Default WebSocket origins to AppURL if not specified

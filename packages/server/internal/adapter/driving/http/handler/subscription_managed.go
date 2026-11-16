@@ -18,9 +18,9 @@ import (
 // subscription has moved, providers run side by side: users.payment_provider
 // routes each user's subscription calls, and new checkouts go to the checkout
 // provider (BILLING_CHECKOUT_PROVIDER, else the first configured of Paddle,
-// Creem, Lemon Squeezy).
+// Polar, Creem, Lemon Squeezy).
 //
-// Paddle and Creem are "managed" providers (external.SubscriptionManager):
+// Paddle, Polar and Creem are "managed" providers (external.SubscriptionManager):
 // after every action and webhook Budgero re-reads the subscription and writes
 // its current state to the users row.
 

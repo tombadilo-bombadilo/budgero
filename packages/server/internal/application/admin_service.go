@@ -7,6 +7,7 @@ import (
 	"budgero-server/internal/adapter/driven/creem"
 	"budgero-server/internal/adapter/driven/lemonsqueezy"
 	"budgero-server/internal/adapter/driven/paddle"
+	"budgero-server/internal/adapter/driven/polar"
 	"budgero-server/internal/adapter/driven/sqlite/sqlc"
 	"budgero-server/internal/config"
 	"budgero-server/internal/domain"
@@ -48,6 +49,9 @@ func NewAdminService(adminRepo repository.AdminRepository, extras ...interface{}
 	svc.providers = map[string]external.PaymentProvider{}
 	if svc.cfg != nil && svc.cfg.Paddle.Enabled() {
 		svc.providers[domain.PaymentProviderPaddle] = paddle.NewPaymentProvider(paddle.NewClientWithConfig(svc.cfg))
+	}
+	if svc.cfg != nil && svc.cfg.Polar.Enabled() {
+		svc.providers[domain.PaymentProviderPolar] = polar.NewPaymentProvider(polar.NewClientWithConfig(svc.cfg), svc.cfg.Server.AppURL)
 	}
 	if svc.cfg != nil && svc.cfg.Creem.Enabled() {
 		svc.providers[domain.PaymentProviderCreem] = creem.NewPaymentProvider(creem.NewClientWithConfig(svc.cfg), svc.cfg.Server.AppURL)

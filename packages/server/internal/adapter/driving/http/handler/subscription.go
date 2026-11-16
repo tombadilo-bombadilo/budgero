@@ -279,6 +279,14 @@ func (h *Handlers) HandleCreemWebhook(c echo.Context) error {
 	return h.subscriptionSvc.HandleCreemWebhook(c)
 }
 
+// HandlePolarWebhook handles webhook events from Polar.
+func (h *Handlers) HandlePolarWebhook(c echo.Context) error {
+	if err := h.ensureSubscriptionsEnabled(); err != nil {
+		return err
+	}
+	return h.subscriptionSvc.HandlePolarWebhook(c)
+}
+
 // GetPaddleConfig returns what Paddle.js needs to initialize. Public: the
 // client-side token is meant to be shipped to browsers.
 func (h *Handlers) GetPaddleConfig(c echo.Context) error {
