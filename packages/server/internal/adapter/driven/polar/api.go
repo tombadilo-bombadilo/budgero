@@ -136,7 +136,7 @@ const SignatureTolerance = 5 * time.Minute
 // VerifyWebhook checks a Standard Webhooks signature, as Polar sends it:
 // webhook-signature holds space-separated "v1,<base64 HMAC-SHA256>" values
 // over "<webhook-id>.<webhook-timestamp>.<body>", keyed with the endpoint
-// secret's raw bytes.
+// secret (see signingKey).
 func (c *Client) VerifyWebhook(payload []byte, id, timestamp, signatures string) bool {
 	if c.webhookSecret == "" {
 		log.Warn().Msg("Polar webhook secret not configured; rejecting webhook")
@@ -163,9 +163,21 @@ func (c *Client) VerifyWebhook(payload []byte, id, timestamp, signatures string)
 	return false
 }
 
+// signingKey derives the HMAC key from an endpoint secret. Standard Webhooks
+// secrets ("whsec_<base64>") carry the key base64-encoded; other secrets
+// are used as raw bytes (as Polar's SDK does).
+func signingKey(secret string) []byte {
+	if rest, ok := strings.CutPrefix(secret, "whsec_"); ok {
+		if key, err := base64.StdEncoding.DecodeString(rest); err == nil {
+			return key
+		}
+	}
+	return []byte(secret)
+}
+
 // SignPayload returns the base64 v1 signature (tests, local QA).
 func SignPayload(secret, id, timestamp string, payload []byte) string {
-	mac := hmac.New(sha256.New, []byte(secret))
+	mac := hmac.New(sha256.New, signingKey(secret))
 	mac.Write([]byte(id + "." + timestamp + "."))
 	mac.Write(payload)
 	return base64.StdEncoding.EncodeToString(mac.Sum(nil))

@@ -76,3 +76,13 @@ func TestVerifyWebhook(t *testing.T) {
 		}
 	}
 }
+
+func TestSigningKeyStandardSecret(t *testing.T) {
+	// whsec_ secrets carry the key base64-encoded: "key" -> a2V5.
+	if got := string(signingKey("whsec_a2V5")); got != "key" {
+		t.Errorf("whsec_ key = %q", got)
+	}
+	if got := string(signingKey("polar_whs_raw")); got != "polar_whs_raw" {
+		t.Errorf("raw key = %q", got)
+	}
+}
