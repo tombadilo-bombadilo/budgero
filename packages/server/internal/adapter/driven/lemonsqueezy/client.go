@@ -49,8 +49,10 @@ type CheckoutResponse struct {
 // CreateCheckout creates a new checkout session.
 func (c *Client) CreateCheckout(userID, userEmail, variantID string) (string, error) {
 	checkoutData := map[string]interface{}{
-		"email":  userEmail,
 		"custom": map[string]interface{}{"user_id": userID},
+	}
+	if userEmail != "" {
+		checkoutData["email"] = userEmail
 	}
 
 	payload := map[string]interface{}{

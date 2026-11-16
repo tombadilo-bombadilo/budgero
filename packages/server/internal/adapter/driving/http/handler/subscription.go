@@ -1,7 +1,9 @@
 package handler
 
 import (
+	"context"
 	"net/http"
+	"strings"
 	"time"
 
 	"budgero-server/internal/adapter/driving/http/middleware"
@@ -189,7 +191,7 @@ func (h *Handlers) CreateCheckoutSession(c echo.Context) error {
 		}
 	}
 
-	checkout, err := h.subscriptionSvc.CreateCheckout(userID, user.Email, req.VariantID)
+	checkout, err := h.subscriptionSvc.CreateCheckout(userID, h.checkoutEmail(ctx, user), req.VariantID)
 	if err != nil {
 		log.Error().Err(err).Str("provider", provider).Msg("Failed to create checkout session")
 		return echo.NewHTTPError(http.StatusInternalServerError, "failed to create checkout session")
@@ -205,6 +207,25 @@ func (h *Handlers) CreateCheckoutSession(c echo.Context) error {
 		resp["environment"] = paddleEnvironment(h.cfg.Paddle.IsSandbox())
 	}
 	return c.JSON(http.StatusOK, resp)
+}
+
+// checkoutEmail returns the email to prefill at checkout. New users start with
+// a clerkID@clerk.user placeholder until the background Clerk sync runs, so a
+// placeholder is resolved from Clerk first; if that fails, no email is sent
+// and the checkout asks the customer for it (never the placeholder, which
+// would become the provider's customer record).
+func (h *Handlers) checkoutEmail(ctx context.Context, user *domain.User) string {
+	if !strings.HasSuffix(strings.ToLower(user.Email), "@clerk.user") {
+		return user.Email
+	}
+	if h.usecases != nil && h.usecases.ClerkSync != nil && h.cfg != nil && h.cfg.Auth.ClerkSecretKey != "" {
+		if synced, err := h.usecases.ClerkSync.SyncOrCreateUser(ctx, user.ID); err == nil &&
+			!strings.HasSuffix(strings.ToLower(synced.Email), "@clerk.user") {
+			return synced.Email
+		}
+	}
+	log.Warn().Str("user_id", user.ID).Msg("Checkout without email: Clerk email not available yet")
+	return ""
 }
 
 // GetCustomerPortal returns a customer portal URL
