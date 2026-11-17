@@ -15946,6 +15946,14 @@ msgstr "Betalingsplan"
 msgid "Payment Provider"
 msgstr "Betaalprovider"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Payment received. Activating your subscription…"
+msgstr "Betaling ontvangen. Je abonnement wordt geactiveerd…"
+
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Payment received. Activation is taking longer than usual; it will show up within a few minutes."
+msgstr "Betaling ontvangen. Het activeren duurt langer dan normaal; het verschijnt binnen een paar minuten."
+
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Payment Required"
 msgstr "Betaling vereist"

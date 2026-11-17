@@ -15946,6 +15946,14 @@ msgstr "Plan de paiement"
 msgid "Payment Provider"
 msgstr "Prestataire de paiement"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Payment received. Activating your subscription…"
+msgstr "Paiement reçu. Activation de votre abonnement…"
+
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Payment received. Activation is taking longer than usual; it will show up within a few minutes."
+msgstr "Paiement reçu. L’activation prend plus de temps que d’habitude ; elle apparaîtra d’ici quelques minutes."
+
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Payment Required"
 msgstr "Paiement requis"
