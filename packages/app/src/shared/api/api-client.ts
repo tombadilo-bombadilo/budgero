@@ -313,7 +313,7 @@ export const subscriptionApi = {
       current_period_end?: string;
       payment_provider?: PaymentProvider | '';
     }>('/subscription/status'),
-  getPlans: () =>
+  getPlans: (provider?: PaymentProvider) =>
     apiClient.get<{
       plans: {
         id: string;
@@ -327,8 +327,10 @@ export const subscriptionApi = {
       provider?: PaymentProvider;
       client_token?: string;
       environment?: 'sandbox' | 'production';
-    }>('/subscription/plans'),
-  createCheckout: (variantId: string) =>
+      /** Only with DEV_TOOLS_ENABLED: providers the QA picker can switch between. */
+      available_providers?: PaymentProvider[];
+    }>(provider ? `/subscription/plans?provider=${provider}` : '/subscription/plans'),
+  createCheckout: (variantId: string, provider?: PaymentProvider) =>
     apiClient.post<{
       provider?: PaymentProvider;
       url: string;
@@ -337,6 +339,7 @@ export const subscriptionApi = {
       environment?: 'sandbox' | 'production';
     }>('/subscription/checkout', {
       variant_id: variantId,
+      ...(provider ? { provider } : {}),
     }),
   getPaddleConfig: () =>
     apiClient.get<{ client_token: string; environment: 'sandbox' | 'production' }>(

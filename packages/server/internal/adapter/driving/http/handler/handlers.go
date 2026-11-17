@@ -376,13 +376,35 @@ func (s *SubscriptionService) GetPortalURL(user *domain.User) string {
 
 // CreateCheckout starts a checkout with the checkout provider.
 func (s *SubscriptionService) CreateCheckout(userID, userEmail, variantID string) (*external.Checkout, error) {
+	return s.CreateCheckoutWith(s.CheckoutProvider(), userID, userEmail, variantID)
+}
+
+// CreateCheckoutWith starts a checkout with the given provider.
+func (s *SubscriptionService) CreateCheckoutWith(provider, userID, userEmail, variantID string) (*external.Checkout, error) {
 	if !s.subscriptionsEnabled {
 		return nil, errors.New("subscriptions are not enabled")
 	}
-	if m := s.manager(s.CheckoutProvider()); m != nil {
+	if m := s.manager(provider); m != nil {
 		return m.CreateCheckout(userID, userEmail, variantID)
 	}
+	if provider != domain.PaymentProviderLemonSqueezy {
+		return nil, errProviderNotConfigured
+	}
 	return s.ls.CreateCheckout(userID, userEmail, variantID)
+}
+
+// AvailableProviders lists the configured checkout providers (dev picker).
+func (s *SubscriptionService) AvailableProviders() []string {
+	var out []string
+	for _, p := range []string{domain.PaymentProviderPaddle, domain.PaymentProviderPolar, domain.PaymentProviderCreem} {
+		if s.manager(p) != nil {
+			out = append(out, p)
+		}
+	}
+	if s.cfg != nil && s.cfg.LemonSqueezy.APIKey != "" {
+		out = append(out, domain.PaymentProviderLemonSqueezy)
+	}
+	return out
 }
 
 // GetSubscription fetches subscription details from the user's provider.

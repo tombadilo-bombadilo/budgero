@@ -151,6 +151,23 @@ func (h *Handlers) GetSubscriptionDetails(c echo.Context) error {
 // CreateCheckoutRequest represents the checkout creation request
 type CreateCheckoutRequest struct {
 	VariantID string `json:"variant_id" validate:"required"`
+	// Provider picks the checkout provider; honored only with
+	// DEV_TOOLS_ENABLED (QA), ignored in production.
+	Provider string `json:"provider,omitempty"`
+}
+
+// devProvider returns the requested provider when dev tools are on and it is
+// configured, else "".
+func (h *Handlers) devProvider(requested string) string {
+	if requested == "" || h.cfg == nil || !h.cfg.Features.DevToolsEnabled {
+		return ""
+	}
+	for _, p := range h.subscriptionSvc.AvailableProviders() {
+		if p == requested {
+			return p
+		}
+	}
+	return ""
 }
 
 // CreateCheckoutSession creates a new LemonSqueezy checkout session
@@ -173,6 +190,9 @@ func (h *Handlers) CreateCheckoutSession(c echo.Context) error {
 	}
 
 	provider := h.subscriptionSvc.CheckoutProvider()
+	if p := h.devProvider(req.Provider); p != "" {
+		provider = p
+	}
 	if err := h.isVariantAllowedForUser(userID, provider, req.VariantID); err != nil {
 		log.Warn().Str("user_id", userID).Str("variant_id", req.VariantID).Msg("Rejected checkout for disallowed variant")
 		return err
@@ -192,7 +212,7 @@ func (h *Handlers) CreateCheckoutSession(c echo.Context) error {
 		}
 	}
 
-	checkout, err := h.subscriptionSvc.CreateCheckout(userID, h.checkoutEmail(ctx, user), req.VariantID)
+	checkout, err := h.subscriptionSvc.CreateCheckoutWith(provider, userID, h.checkoutEmail(ctx, user), req.VariantID)
 	if err != nil {
 		log.Error().Err(err).Str("provider", provider).Msg("Failed to create checkout session")
 		return echo.NewHTTPError(http.StatusInternalServerError, "failed to create checkout session")
@@ -465,6 +485,9 @@ func (h *Handlers) GetAvailablePlans(c echo.Context) error {
 		}
 	}
 	provider := h.subscriptionSvc.PlansProvider(user)
+	if p := h.devProvider(c.QueryParam("provider")); p != "" {
+		provider = p
+	}
 
 	variants, err := h.subscriptionSvc.GetVariants(provider)
 	if err != nil {
@@ -505,6 +528,9 @@ func (h *Handlers) GetAvailablePlans(c echo.Context) error {
 	resp := map[string]interface{}{
 		"plans":    plans,
 		"provider": provider,
+	}
+	if h.cfg != nil && h.cfg.Features.DevToolsEnabled {
+		resp["available_providers"] = h.subscriptionSvc.AvailableProviders()
 	}
 	if provider == domain.PaymentProviderPaddle {
 		resp["client_token"] = h.cfg.Paddle.ClientToken

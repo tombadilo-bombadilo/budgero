@@ -95,6 +95,11 @@ func (p *PaymentProvider) GetSubscription(subscriptionID string) (*external.Subs
 		d.PriceFormatted = formatMoney(amount, currency)
 		d.Interval, d.IntervalCount = product.RecurringInterval, product.IntervalCount()
 	}
+	if sub.CustomerID != "" {
+		if brand, last4, err := p.client.DefaultCard(ctx, sub.CustomerID); err == nil && last4 != "" {
+			d.CardBrand, d.CardLastFour = &brand, &last4
+		}
+	}
 	if invoices, err := p.GetSubscriptionInvoices(subscriptionID); err == nil {
 		for i := range invoices {
 			if invoices[i].Status == invoicePaid {

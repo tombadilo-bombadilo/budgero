@@ -1,15 +1,15 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { subscriptionApi } from '@shared/api/api-client';
+import { subscriptionApi, type PaymentProvider } from '@shared/api/api-client';
 import { toast } from 'sonner';
 import { openPaddleCheckout } from '@features/subscription/lib/paddle';
 import { openCreemCheckout } from '@features/subscription/lib/creem';
 import { openPolarCheckout } from '@features/subscription/lib/polar';
 
-export function useSubscriptionPlans() {
+export function useSubscriptionPlans(provider?: PaymentProvider) {
   return useQuery({
-    queryKey: ['subscription', 'plans'],
-    queryFn: subscriptionApi.getPlans,
+    queryKey: ['subscription', 'plans', provider ?? 'default'],
+    queryFn: () => subscriptionApi.getPlans(provider),
     staleTime: 1000 * 60 * 30, // 30 minutes - plans don't change often
   });
 }
@@ -110,8 +110,14 @@ export function useCreateCheckout() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ variantId }: { variantId: string }) => {
-      const data = await subscriptionApi.createCheckout(variantId);
+    mutationFn: async ({
+      variantId,
+      provider,
+    }: {
+      variantId: string;
+      provider?: PaymentProvider;
+    }) => {
+      const data = await subscriptionApi.createCheckout(variantId, provider);
       if (data.provider === 'paddle') {
         if (!data.transaction_id || !data.client_token) {
           throw new Error('Paddle checkout response is missing transaction_id or client_token');

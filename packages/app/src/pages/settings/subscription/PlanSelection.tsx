@@ -8,6 +8,13 @@ import { cn } from '@shared/lib/utils';
 import { CreditCard, ExternalLink } from 'lucide-react';
 import type { SubscriptionViewModel } from '@pages/settings/subscription/useSubscriptionViewModel';
 
+const PROVIDER_LABELS: Record<string, string> = {
+  paddle: 'Paddle',
+  polar: 'Polar',
+  creem: 'Creem',
+  lemonsqueezy: 'Lemon Squeezy',
+};
+
 interface PlanSelectionProps {
   vm: SubscriptionViewModel;
 }
@@ -23,6 +30,9 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
     portalMutation,
     handleStartSubscription,
     checkoutMutation,
+    availableProviders,
+    activeProvider,
+    setDevProvider,
   } = vm;
 
   const orderedPlans = [...plans].sort((a, b) => {
@@ -49,6 +59,22 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            {availableProviders.length > 1 && (
+              // QA only (DEV_TOOLS_ENABLED): pick which provider's checkout to open.
+              <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed p-2 text-xs">
+                <span className="font-mono text-muted-foreground">QA checkout via</span>
+                {availableProviders.map((p) => (
+                  <Button
+                    key={p}
+                    size="sm"
+                    variant={p === activeProvider ? 'default' : 'outline'}
+                    onClick={() => setDevProvider(p)}
+                  >
+                    {PROVIDER_LABELS[p] ?? p}
+                  </Button>
+                ))}
+              </div>
+            )}
             {plans.length === 0 ? (
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 <Trans>Plans are not available right now. Please try again in a moment.</Trans>

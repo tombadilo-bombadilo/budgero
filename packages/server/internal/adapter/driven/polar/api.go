@@ -94,6 +94,36 @@ func (c *Client) CreateCheckout(ctx context.Context, userID, email, productID, s
 	return out.URL, nil
 }
 
+// DefaultCard returns the brand and last four digits of the customer's
+// default card (or the first card), or "" when there is none.
+func (c *Client) DefaultCard(ctx context.Context, customerID string) (brand, last4 string, err error) {
+	var out struct {
+		Items []struct {
+			Type      string `json:"type"`
+			IsDefault bool   `json:"is_default"`
+			Metadata  struct {
+				Brand string `json:"brand"`
+				Last4 string `json:"last4"`
+			} `json:"method_metadata"`
+		} `json:"items"`
+	}
+	if err := c.do(ctx, http.MethodGet, "/v1/customers/"+url.PathEscape(customerID)+"/payment-methods", nil, nil, &out); err != nil {
+		return "", "", err
+	}
+	for _, m := range out.Items {
+		if m.Metadata.Last4 == "" {
+			continue
+		}
+		if m.IsDefault || brand == "" {
+			brand, last4 = m.Metadata.Brand, m.Metadata.Last4
+		}
+		if m.IsDefault {
+			break
+		}
+	}
+	return brand, last4, nil
+}
+
 // PortalURL creates a customer session and returns its portal link.
 func (c *Client) PortalURL(ctx context.Context, customerID string) (string, error) {
 	var out struct {
