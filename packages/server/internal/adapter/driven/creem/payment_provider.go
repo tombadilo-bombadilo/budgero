@@ -39,7 +39,9 @@ func (p *PaymentProvider) IsSandbox() bool { return p.client.IsTest() }
 
 // CreateCheckout starts a hosted checkout and returns its URL.
 func (p *PaymentProvider) CreateCheckout(userID, userEmail, variantID string) (*external.Checkout, error) {
-	co, err := p.client.CreateCheckout(context.Background(), userID, userEmail, variantID, p.successURL)
+	// No success URL: the app's overlay handles completion in-place (a
+	// success URL makes Creem's embed reload the page there).
+	co, err := p.client.CreateCheckout(context.Background(), userID, userEmail, variantID, "")
 	if err != nil {
 		return nil, err
 	}

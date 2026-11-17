@@ -25,7 +25,6 @@ describe('openPaddleCheckout', () => {
         transactionId: 'txn_2',
         settings: expect.objectContaining({
           displayMode: 'overlay',
-          successUrl: `${window.location.origin}/subscription/success`,
         }),
       })
     );

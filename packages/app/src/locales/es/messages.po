@@ -15946,10 +15946,12 @@ msgstr "Plan de pago"
 msgid "Payment Provider"
 msgstr "Proveedor de pagos"
 
+#: src/features/subscription/api/useSubscription.ts
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
 msgid "Payment received. Activating your subscription…"
 msgstr "Pago recibido. Activando tu suscripción…"
 
+#: src/features/subscription/api/useSubscription.ts
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
 msgid "Payment received. Activation is taking longer than usual; it will show up within a few minutes."
 msgstr "Pago recibido. La activación está tardando más de lo habitual; aparecerá en unos minutos."
@@ -24642,6 +24644,10 @@ msgstr "Tu suscripción ha sido cancelada. Tendrás acceso hasta el final del pe
 #: src/features/subscription/api/useSubscription.ts
 msgid "Your subscription has been resumed successfully."
 msgstr "Tu suscripción se ha reanudado correctamente."
+
+#: src/features/subscription/api/useSubscription.ts
+msgid "Your subscription is active. Thank you!"
+msgstr "Tu suscripción está activa. ¡Gracias!"
 
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
 msgid "Your subscription is now active. You have full access to all features of Budgero. Start managing your finances with confidence!"

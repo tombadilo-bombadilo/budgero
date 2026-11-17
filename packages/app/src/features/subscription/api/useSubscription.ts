@@ -2,8 +2,10 @@ import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { subscriptionApi, type PaymentProvider } from '@shared/api/api-client';
 import { toast } from 'sonner';
-import { openPaddleCheckout } from '@features/subscription/lib/paddle';
+import { closePaddleCheckout, openPaddleCheckout } from '@features/subscription/lib/paddle';
 import { openCreemCheckout } from '@features/subscription/lib/creem';
+import { openPolarCheckout } from '@features/subscription/lib/polar';
+import { waitForActiveSubscription } from '@features/subscription/lib/wait-for-activation';
 
 export function useSubscriptionPlans(provider?: PaymentProvider) {
   return useQuery({
@@ -101,12 +103,30 @@ export function useUpdateSubscriptionPlan() {
   });
 }
 
-// Create checkout session mutation. Paddle and Creem open as an overlay on this
-// page, Polar's checkout replaces it (all land on /subscription/success);
-// Lemon Squeezy opens its hosted checkout in a new tab.
+// Create checkout session mutation. Paddle, Polar and Creem open as an
+// overlay on this page; Lemon Squeezy opens its hosted checkout in a new tab.
 export function useCreateCheckout() {
   const { t } = useLingui();
   const queryClient = useQueryClient();
+
+  // After payment the overlay closes and the user stays on this page. The
+  // provider's webhook lands a moment later, so poll until the subscription
+  // is active, then refresh the profile (the plan card updates in place).
+  const completeCheckout = () => {
+    const toastId = toast.loading(t`Payment received. Activating your subscription…`);
+    void waitForActiveSubscription().then((active) => {
+      void queryClient.invalidateQueries({ queryKey: ['profile'] });
+      void queryClient.invalidateQueries({ queryKey: ['subscription'] });
+      if (active) {
+        toast.success(t`Your subscription is active. Thank you!`, { id: toastId });
+      } else {
+        toast.info(
+          t`Payment received. Activation is taking longer than usual; it will show up within a few minutes.`,
+          { id: toastId }
+        );
+      }
+    });
+  };
 
   return useMutation({
     mutationFn: async ({
@@ -126,23 +146,15 @@ export function useCreateCheckout() {
           data.transaction_id,
           (event) => {
             if (event.name === 'checkout.completed') {
-              void queryClient.invalidateQueries({ queryKey: ['profile'] });
-              void queryClient.invalidateQueries({ queryKey: ['subscription'] });
+              closePaddleCheckout();
+              completeCheckout();
             }
           }
         );
       } else if (data.provider === 'polar') {
-        // Polar's full-page checkout (Apple Pay / Google Pay work there);
-        // it returns to /subscription/success.
-        window.location.assign(data.url);
+        await openPolarCheckout({ checkoutUrl: data.url, onComplete: completeCheckout });
       } else if (data.provider === 'creem') {
-        await openCreemCheckout({
-          checkoutUrl: data.url,
-          onComplete: () => {
-            void queryClient.invalidateQueries({ queryKey: ['profile'] });
-            void queryClient.invalidateQueries({ queryKey: ['subscription'] });
-          },
-        });
+        await openCreemCheckout({ checkoutUrl: data.url, onComplete: completeCheckout });
       } else {
         window.open(data.url, '_blank');
       }

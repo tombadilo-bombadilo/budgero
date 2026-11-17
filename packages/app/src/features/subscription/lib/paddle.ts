@@ -103,8 +103,12 @@ export async function openPaddleCheckout(
       displayMode: 'overlay',
       theme: currentTheme(),
       locale: navigator.language?.split('-')[0] || 'en',
-      successUrl: `${window.location.origin}/subscription/success`,
       allowLogout: false,
     },
   });
+}
+
+/** Closes the overlay checkout, if one is open. */
+export function closePaddleCheckout(): void {
+  window.Paddle?.Checkout.close();
 }

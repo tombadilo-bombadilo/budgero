@@ -5,16 +5,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Card } from '@shared/ui/card';
 import { Button } from '@shared/ui/button';
 import { CheckCircle, Loader2 } from 'lucide-react';
-import { subscriptionApi } from '@shared/api/api-client';
+import { waitForActiveSubscription } from '@features/subscription/lib/wait-for-activation';
 import { trackPurchase } from '@shared/lib/analytics/analytics';
 
-// The provider's webhook can land a few seconds after the redirect here, so
-// poll the subscription status until it is active before refreshing the
-// profile; otherwise the app would show the old trial state until a reload.
-const POLL_INTERVAL_MS = 2000;
-const POLL_ATTEMPTS = 30;
-const PAID_STATUSES = new Set(['active', 'lifetime']);
-
+// Landing page for checkouts that return here from outside the app (Paddle's
+// email links, Lemon Squeezy, Creem). Waits for the webhook before refreshing.
 export default function SubscriptionSuccess() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -23,32 +18,15 @@ export default function SubscriptionSuccess() {
 
   useEffect(() => {
     let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const poll = async (attempt: number) => {
-      try {
-        const status = await subscriptionApi.getStatus();
-        if (cancelled) return;
-        if (PAID_STATUSES.has(status.subscription_status)) {
-          setActivated(true);
-          void queryClient.invalidateQueries({ queryKey: ['profile'] });
-          void queryClient.invalidateQueries({ queryKey: ['subscription'] });
-          return;
-        }
-      } catch {
-        // Keep polling: a transient error shouldn't stop activation.
-      }
+    void waitForActiveSubscription().then((active) => {
       if (cancelled) return;
-      if (attempt + 1 >= POLL_ATTEMPTS) {
-        setTimedOut(true);
-        void queryClient.invalidateQueries({ queryKey: ['profile'] });
-        return;
-      }
-      timer = setTimeout(() => void poll(attempt + 1), POLL_INTERVAL_MS);
-    };
-    void poll(0);
+      if (active) setActivated(true);
+      else setTimedOut(true);
+      void queryClient.invalidateQueries({ queryKey: ['profile'] });
+      void queryClient.invalidateQueries({ queryKey: ['subscription'] });
+    });
     return () => {
       cancelled = true;
-      if (timer) clearTimeout(timer);
     };
   }, [queryClient]);
 
