@@ -4,7 +4,6 @@ import { subscriptionApi, type PaymentProvider } from '@shared/api/api-client';
 import { toast } from 'sonner';
 import { openPaddleCheckout } from '@features/subscription/lib/paddle';
 import { openCreemCheckout } from '@features/subscription/lib/creem';
-import { openPolarCheckout } from '@features/subscription/lib/polar';
 
 export function useSubscriptionPlans(provider?: PaymentProvider) {
   return useQuery({
@@ -102,8 +101,8 @@ export function useUpdateSubscriptionPlan() {
   });
 }
 
-// Create checkout session mutation. Paddle, Polar and Creem checkouts open as an
-// overlay on this page (both land on /subscription/success after payment);
+// Create checkout session mutation. Paddle and Creem open as an overlay on this
+// page, Polar's checkout replaces it (all land on /subscription/success);
 // Lemon Squeezy opens its hosted checkout in a new tab.
 export function useCreateCheckout() {
   const { t } = useLingui();
@@ -133,13 +132,9 @@ export function useCreateCheckout() {
           }
         );
       } else if (data.provider === 'polar') {
-        await openPolarCheckout({
-          checkoutUrl: data.url,
-          onComplete: () => {
-            void queryClient.invalidateQueries({ queryKey: ['profile'] });
-            void queryClient.invalidateQueries({ queryKey: ['subscription'] });
-          },
-        });
+        // Polar's full-page checkout (Apple Pay / Google Pay work there);
+        // it returns to /subscription/success.
+        window.location.assign(data.url);
       } else if (data.provider === 'creem') {
         await openCreemCheckout({
           checkoutUrl: data.url,

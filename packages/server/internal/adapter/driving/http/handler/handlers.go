@@ -305,6 +305,7 @@ func NewSubscriptionService(entitlements driving.EntitlementService, users drivi
 	}
 	if cfg != nil && cfg.Polar.Enabled() {
 		svc.polar = polar.NewPaymentProvider(polar.NewClientWithConfig(cfg), cfg.Server.AppURL)
+		svc.polar.OfferPlans(cfg.Polar.VisibleProductIDs)
 		svc.managed[domain.PaymentProviderPolar] = svc.polar
 		svc.variants[domain.PaymentProviderPolar] = &variantCache{}
 	}

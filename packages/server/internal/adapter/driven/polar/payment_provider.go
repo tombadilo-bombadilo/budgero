@@ -3,7 +3,6 @@ package polar
 import (
 	"context"
 	"errors"
-	"net/url"
 	"sort"
 	"strconv"
 	"strings"
@@ -15,21 +14,22 @@ import (
 // PaymentProvider implements external.SubscriptionManager with Polar. Each
 // plan is a Polar product, so a "variant ID" here is a product ID.
 type PaymentProvider struct {
-	client      *Client
-	successURL  string
-	embedOrigin string
+	client     *Client
+	successURL string
+	// offered lists the plans a checkout offers next to the chosen one, so
+	// the customer can switch between monthly and yearly on the checkout.
+	offered []string
 }
 
+// OfferPlans sets the plans every checkout lists (the chosen one first).
+func (p *PaymentProvider) OfferPlans(productIDs []string) { p.offered = productIDs }
+
 // NewPaymentProvider creates a Polar PaymentProvider. appURL is the app's
-// base URL: checkouts return to <appURL>/subscription/success and may be
-// embedded on its origin.
+// base URL: checkouts return to <appURL>/subscription/success.
 func NewPaymentProvider(client *Client, appURL string) *PaymentProvider {
 	p := &PaymentProvider{client: client}
 	if appURL != "" {
 		p.successURL = strings.TrimRight(appURL, "/") + "/subscription/success"
-		if u, err := url.Parse(appURL); err == nil && u.Scheme != "" && u.Host != "" {
-			p.embedOrigin = u.Scheme + "://" + u.Host
-		}
 	}
 	return p
 }
@@ -45,10 +45,18 @@ func (p *PaymentProvider) Name() string { return domain.PaymentProviderPolar }
 // IsSandbox reports the sandbox environment.
 func (p *PaymentProvider) IsSandbox() bool { return p.client.IsSandbox() }
 
-// CreateCheckout starts a checkout session and returns its URL (opened by
-// the app's embedded checkout).
+// CreateCheckout starts a checkout session and returns its URL; the app
+// sends the customer to that page.
 func (p *PaymentProvider) CreateCheckout(userID, userEmail, variantID string) (*external.Checkout, error) {
-	u, err := p.client.CreateCheckout(context.Background(), userID, userEmail, variantID, p.successURL, p.embedOrigin)
+	products := []string{variantID}
+	for _, id := range p.offered {
+		if id != "" && id != variantID {
+			products = append(products, id)
+		}
+	}
+	// Full-page checkout (wallets like Apple Pay work there without setup),
+	// so no embed origin.
+	u, err := p.client.CreateCheckout(context.Background(), userID, userEmail, products, p.successURL, "")
 	if err != nil {
 		return nil, err
 	}

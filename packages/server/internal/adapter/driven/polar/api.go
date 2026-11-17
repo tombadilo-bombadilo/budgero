@@ -70,9 +70,10 @@ func (c *Client) GetProduct(ctx context.Context, id string) (*Product, error) {
 
 // CreateCheckout starts a checkout session. The Budgero user ID is sent as
 // metadata and as the external customer ID, which is how webhooks find the user.
-func (c *Client) CreateCheckout(ctx context.Context, userID, email, productID, successURL, embedOrigin string) (string, error) {
+// The first product is preselected; the others are offered alongside.
+func (c *Client) CreateCheckout(ctx context.Context, userID, email string, productIDs []string, successURL, embedOrigin string) (string, error) {
 	body := map[string]interface{}{
-		"products":             []string{productID},
+		"products":             productIDs,
 		"external_customer_id": userID,
 		"metadata":             map[string]string{"user_id": userID},
 	}
