@@ -28,6 +28,7 @@ interface ReconnectionContext {
   offlineQueue: {
     hasQueued(): Promise<boolean>;
     getQueue(): Promise<MutationPayload[]>;
+    getSendable(): MutationPayload[];
     getStale(thresholdMs: number): Promise<MutationPayload[]>;
     noteSent(mutationId: string): void;
   };
@@ -242,7 +243,8 @@ export class ReconnectionService {
   }
 
   private async replayQueueViaSync(ctx: ReconnectionContext): Promise<void> {
-    const queue = await ctx.offlineQueue.getQueue();
+    await ctx.offlineQueue.getQueue(); // ensure loaded
+    const queue = ctx.offlineQueue.getSendable();
     if (!queue.length) return;
 
     ctx.sync.updateSyncStatus({ isSyncing: true, syncError: null });

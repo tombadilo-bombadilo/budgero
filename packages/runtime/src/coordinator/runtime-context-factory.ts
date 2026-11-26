@@ -14,7 +14,7 @@ import { persistDatabase } from '../utils/persist-database';
 import { scopedLogger, type RuntimeComponentLogFn } from '../logging';
 import { MutationExecutor } from '../mutation-executor';
 import { DatabaseSync, DatabaseLoader, type MigrationRunner } from '../database-sync';
-import { OfflineQueue } from '../offline-queue';
+import { OfflineQueue, type QueueStorage } from '../offline-queue';
 import { SyncTransport, SnapshotUnavailableError } from '../sync-transport';
 import { reapplyQueueAfterRestore } from './restore-invariant';
 import { LocalPersistScheduler } from './local-persist-scheduler';
@@ -51,6 +51,7 @@ export interface RuntimeContextFactoryDeps {
   seedCatchUpFailures?: import('../types').SyncTransportDeps['seedCatchUpFailures'];
   beforeRestore?: import('../types').DatabaseSyncDeps['beforeRestore'];
   onRestoreCompleted?(): void;
+  queueStorage?: QueueStorage;
   getToken(): Promise<string | null>;
   executeOp(
     op: string,
@@ -214,7 +215,7 @@ export class RuntimeContextFactory {
     }
 
     const dbLoader = new DatabaseLoader(this.migrationRunner);
-    const offlineQueue = new OfflineQueue(params.spaceId);
+    const offlineQueue = new OfflineQueue(params.spaceId, this.deps.queueStorage);
     offlineQueueRef = offlineQueue;
 
     const sync = new SyncTransport(params.spaceId, {
