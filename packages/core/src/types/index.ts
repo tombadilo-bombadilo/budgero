@@ -40,6 +40,27 @@ export class DatabaseNewerThanAppError extends BudgetError {
   }
 }
 
+/**
+ * A schema migration failed while opening or restoring a database. Error
+ * reports need to know WHICH migration broke and how, without the SQLite
+ * message (it can name tables, columns and values): `migrationVersion` is the
+ * migration's number and `code` a fixed SQLite failure class
+ * (classifySqliteError). The original error is the `cause`.
+ */
+export class MigrationError extends BudgetError {
+  constructor(
+    public readonly migrationVersion: number,
+    failureClass: string,
+    options?: { cause?: unknown }
+  ) {
+    super(`Migration ${migrationVersion} failed (${failureClass})`, failureClass);
+    this.name = 'MigrationError';
+    if (options && 'cause' in options) {
+      (this as { cause?: unknown }).cause = options.cause;
+    }
+  }
+}
+
 export class NotFoundError extends BudgetError {
   /** `new NotFoundError('Transaction', 42)` → "Transaction with id 42 not found". */
   constructor(resource: string, id: number | string);

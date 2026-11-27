@@ -1,5 +1,6 @@
 import { createLogger } from '../logger.js';
-import { DatabaseNewerThanAppError } from '../types/index.js';
+import { DatabaseNewerThanAppError, MigrationError } from '../types/index.js';
+import { classifySqliteError } from './interface.js';
 
 /**
  * All database migrations
@@ -377,7 +378,14 @@ export class MigrationRunner {
         );
       } else {
         debugLog(`Migration ${migration.version} failed`, { error });
-        throw error;
+        if (error instanceof MigrationError) throw error;
+        // sql.js throws plain Errors (or bare strings) with SQLite's text;
+        // keep that as the cause and name the migration and failure class.
+        const message =
+          error instanceof Error ? error.message : typeof error === 'string' ? error : '';
+        throw new MigrationError(migration.version, classifySqliteError(message), {
+          cause: error,
+        });
       }
     }
   }
