@@ -131,7 +131,7 @@ func TestHub_CloseAllUserClientsSendsBlocked(t *testing.T) {
 	conn, _ := dialPumpServer(t, hub, "space-blocked")
 	awaitConnected(t, hub)
 
-	if n := hub.CloseAllUserClients("user-1"); n != 1 {
+	if n := hub.CloseAllUserClients("user-1", websocket.CloseReasonBlocked); n != 1 {
 		t.Fatalf("closed %d clients, want 1", n)
 	}
 

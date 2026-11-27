@@ -52,6 +52,18 @@ func (r *CredentialRepository) Get(ctx context.Context, userID string) (*domain.
 	return ToCredential(&cred), nil
 }
 
+// GetTokenVersion returns the user's current login token version.
+func (r *CredentialRepository) GetTokenVersion(ctx context.Context, userID string) (int64, error) {
+	v, err := r.queries.GetLocalTokenVersion(ctx, userID)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return 0, domain.ErrInvalidCredentials
+		}
+		return 0, err
+	}
+	return v, nil
+}
+
 // UpdatePassword updates the password hash for a user's credential.
 func (r *CredentialRepository) UpdatePassword(ctx context.Context, userID, passwordHash string) error {
 	return r.queries.UpdateLocalCredentialPassword(ctx, sqlc.UpdateLocalCredentialPasswordParams{

@@ -57,7 +57,10 @@ func TestWebSocketHandler_SelfHostBlockedTokenRejected(t *testing.T) {
 
 	userID := testkit.SeedUser(t, tc.Queries, "ws-selfhost-blocked@example.com")
 	spaceID := testkit.SeedSpace(t, tc.DB, tc.Queries, userID, "Self-host WS Space")
-	token, err := middleware.GenerateSelfHostToken(userID, false)
+	if err := testkit.SeedCredentialWithPassword(t, tc.Queries, userID, "Password123", false); err != nil {
+		t.Fatalf("SeedCredentialWithPassword() error = %v", err)
+	}
+	token, err := middleware.GenerateSelfHostToken(userID, false, 0)
 	if err != nil {
 		t.Fatalf("GenerateSelfHostToken() error = %v", err)
 	}

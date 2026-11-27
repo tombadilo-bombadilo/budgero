@@ -26,7 +26,7 @@ func (q *Queries) CreateLocalCredential(ctx context.Context, arg CreateLocalCred
 }
 
 const getLocalCredential = `-- name: GetLocalCredential :one
-SELECT user_id, password_hash, is_admin, last_login_at, created_at, updated_at FROM local_credentials WHERE user_id = ?
+SELECT user_id, password_hash, is_admin, last_login_at, created_at, updated_at, token_version FROM local_credentials WHERE user_id = ?
 `
 
 func (q *Queries) GetLocalCredential(ctx context.Context, userID string) (LocalCredential, error) {
@@ -39,8 +39,20 @@ func (q *Queries) GetLocalCredential(ctx context.Context, userID string) (LocalC
 		&i.LastLoginAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.TokenVersion,
 	)
 	return i, err
+}
+
+const getLocalTokenVersion = `-- name: GetLocalTokenVersion :one
+SELECT token_version FROM local_credentials WHERE user_id = ?
+`
+
+func (q *Queries) GetLocalTokenVersion(ctx context.Context, userID string) (int64, error) {
+	row := q.db.QueryRowContext(ctx, getLocalTokenVersion, userID)
+	var token_version int64
+	err := row.Scan(&token_version)
+	return token_version, err
 }
 
 const isLocalAdmin = `-- name: IsLocalAdmin :one
@@ -83,7 +95,7 @@ func (q *Queries) SetLocalAdmin(ctx context.Context, arg SetLocalAdminParams) er
 
 const updateLocalCredentialPassword = `-- name: UpdateLocalCredentialPassword :exec
 UPDATE local_credentials
-SET password_hash = ?, updated_at = datetime('now')
+SET password_hash = ?, token_version = token_version + 1, updated_at = datetime('now')
 WHERE user_id = ?
 `
 
@@ -103,6 +115,7 @@ VALUES (?, ?, ?, datetime('now'))
 ON CONFLICT(user_id) DO UPDATE SET
     password_hash = excluded.password_hash,
     is_admin = excluded.is_admin,
+    token_version = local_credentials.token_version + 1,
     updated_at = datetime('now')
 `
 

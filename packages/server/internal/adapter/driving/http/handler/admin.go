@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	synchub "budgero-server/internal/adapter/driving/http/websocket"
 	"budgero-server/internal/domain"
 
 	clerk "github.com/clerk/clerk-sdk-go/v2"
@@ -201,7 +202,7 @@ func (h *Handlers) BlockUser(c echo.Context) error {
 	// Live sockets were authorized before the block; drop them so the user
 	// can't keep syncing. Reconnects are refused by the WebSocket handler.
 	if h.syncHub != nil {
-		h.syncHub.CloseAllUserClients(userID)
+		h.syncHub.CloseAllUserClients(userID, synchub.CloseReasonBlocked)
 	}
 
 	return c.JSON(http.StatusOK, map[string]interface{}{

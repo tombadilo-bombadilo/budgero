@@ -168,6 +168,7 @@ func ToCredential(c *sqlc.LocalCredential) *domain.Credential {
 		PasswordHash: c.PasswordHash,
 		IsAdmin:      c.IsAdmin,
 		CreatedAt:    c.CreatedAt,
+		TokenVersion: c.TokenVersion,
 	}
 	if c.LastLoginAt.Valid {
 		cred.LastLoginAt = &c.LastLoginAt.Time

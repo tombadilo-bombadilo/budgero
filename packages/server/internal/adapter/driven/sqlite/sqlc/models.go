@@ -93,6 +93,7 @@ type LocalCredential struct {
 	LastLoginAt  sql.NullTime `json:"last_login_at"`
 	CreatedAt    time.Time    `json:"created_at"`
 	UpdatedAt    sql.NullTime `json:"updated_at"`
+	TokenVersion int64        `json:"token_version"`
 }
 
 type MutationLog struct {
