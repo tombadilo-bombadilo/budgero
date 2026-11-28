@@ -3,7 +3,7 @@ import { streamText, stepCountIs, type ModelMessage } from 'ai';
 import { capitalize } from '@shared/lib/utils';
 import { getTodayISO } from '@shared/lib/date-utils';
 import type { BudgetContext } from '@budgero/core/browser';
-import { createAIClient, type AIClientConfig } from './client';
+import { createAIClient, usesOpenAILuna, type AIClientConfig } from './client';
 import { buildChatTools } from './tools';
 import type { ToolContext } from './tools/types';
 
@@ -234,6 +234,10 @@ export async function streamChat(
 
   const result = streamText({
     model: provider.chat(modelId),
+    // Luna requires reasoning disabled for Chat Completions tool calls.
+    providerOptions: usesOpenAILuna(config, modelId)
+      ? { openai: { reasoningEffort: 'none' } }
+      : undefined,
     system: systemPrompt,
     messages,
     tools,

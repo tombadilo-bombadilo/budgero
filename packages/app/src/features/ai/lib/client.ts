@@ -42,6 +42,22 @@ function getJsonHeaders(apiKey?: string): Record<string, string> {
   return headers;
 }
 
+const OPENAI_API_BASE_URL = 'https://api.openai.com/v1';
+
+export function usesOpenAILuna(config: AIClientConfig, modelId: string): boolean {
+  return (
+    modelId === 'gpt-6-luna' &&
+    normalizeEndpointURL(config.endpointURL, config.provider) === OPENAI_API_BASE_URL
+  );
+}
+
+function completionTokenLimit(baseURL: string, limit: number) {
+  if (baseURL === OPENAI_API_BASE_URL) {
+    return { max_completion_tokens: limit };
+  }
+  return { max_tokens: limit };
+}
+
 function normalizeEndpointURL(url: string, provider: LLMProvider): string {
   let normalized = url.trim();
 
@@ -171,7 +187,7 @@ export async function testConnection(config: AIClientConfig): Promise<Connection
       body: JSON.stringify({
         model: config.textModel || 'test',
         messages: [{ role: 'user', content: 'test' }],
-        max_tokens: 1,
+        ...completionTokenLimit(baseURL, 1),
       }),
     });
 
@@ -253,7 +269,7 @@ async function callChatCompletion<T>(
   const response = await fetch(`${baseURL}/chat/completions`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ model, messages, max_tokens: 2048 }),
+    body: JSON.stringify({ model, messages, ...completionTokenLimit(baseURL, 2048) }),
   });
 
   if (!response.ok) {
