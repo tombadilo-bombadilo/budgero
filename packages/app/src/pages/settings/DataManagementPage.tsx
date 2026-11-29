@@ -372,7 +372,7 @@ export default function DataManagementPage() {
             </Trans>
           </p>
           <Button asChild variant="outline">
-            <Link to="/settings/imports">
+            <Link to="/imports">
               <Trans>Open Imports</Trans>
             </Link>
           </Button>

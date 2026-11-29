@@ -27,8 +27,8 @@ export const PAGE_GUIDES = {
   reports: { paths: ['/reports', '/reports/prebuilt'], cards: ['questions', 'build', 'drill'] },
   home: { paths: ['/dashboard'], cards: ['overview', 'attention', 'yours'] },
   rules: { paths: ['/settings/rules'], cards: ['what', 'when', 'existing', 'undo'] },
-  recurring: { paths: ['/settings/recurring'], cards: ['what', 'register', 'actions'] },
-  imports: { paths: ['/settings/imports'], cards: ['files', 'accounts', 'duplicates', 'undo'] },
+  recurring: { paths: ['/recurring'], cards: ['what', 'register', 'actions'] },
+  imports: { paths: ['/imports'], cards: ['files', 'accounts', 'duplicates', 'undo'] },
   workspaces: { paths: ['/settings/workspaces'], cards: ['what', 'invite', 'join', 'members'] },
   security: {
     paths: ['/settings/security'],

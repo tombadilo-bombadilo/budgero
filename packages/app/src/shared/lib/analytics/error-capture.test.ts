@@ -5,6 +5,7 @@ import {
   addBreadcrumb,
   buildExceptionProps,
   errorFromEvent,
+  isForeignConsoleError,
   parseStackFrames,
   setErrorContext,
   slugifyEvent,
@@ -480,6 +481,22 @@ describe('error capture context (component, event, request id, breadcrumbs)', ()
     expect(exceptionOf(props).value).toBe(`TypeError · unknown · ${window.location.pathname}`);
   });
 
+  it('names a failed schema migration by number and failure class, never its message', () => {
+    const sqlite = new Error(`no such table: transactions ${SECRET}`);
+    const error = Object.assign(new Error('Migration 41 failed (schema)'), {
+      name: 'MigrationError',
+      code: 'schema',
+      migrationVersion: 41,
+      cause: sqlite,
+    });
+    const props = buildExceptionProps(error, { handled: true, source: 'console' });
+    expect(props.migration_version).toBe(41);
+    expect(props.error_code).toBe('db_schema');
+    expect(exceptionOf(props).type).toBe('MigrationError');
+    expectNoSecret(props);
+    expect(JSON.stringify(props)).not.toContain('no such table');
+  });
+
   it('keeps a well-formed request id from a failed API call and nothing else from it', () => {
     const error = Object.assign(new Error(SECRET), {
       name: 'ApiError',
@@ -659,6 +676,35 @@ describe('report context and extra capture paths', () => {
       console.warn = realWarn;
       vi.unstubAllEnvs();
     }
+  });
+});
+
+describe('console errors from browser extensions', () => {
+  const extensionStack = [
+    '    at chrome-extension://abcdef/content.js:1:1869',
+    '    at chrome-extension://abcdef/content.js:1:748',
+  ].join('\n');
+  const extensionError = (): TypeError => {
+    const error = new TypeError(SECRET);
+    error.stack = `TypeError: ${SECRET}\n${extensionStack}`;
+    return error;
+  };
+
+  it('drops an Error logged by an extension (no frame from our origin anywhere)', () => {
+    expect(isForeignConsoleError(extensionStack, extensionError())).toBe(true);
+  });
+
+  it('keeps an extension-looking Error that our own code logs', () => {
+    const ourCall = `    at Ab (${ORIGIN}/assets/index-IgKWHLwQ.js:4563:382488)\n${extensionStack}`;
+    expect(isForeignConsoleError(ourCall, extensionError())).toBe(false);
+  });
+
+  it('keeps an extension call that logs one of our errors', () => {
+    expect(isForeignConsoleError(extensionStack, minifiedChromeTypeError())).toBe(false);
+  });
+
+  it('keeps calls without a parseable stack', () => {
+    expect(isForeignConsoleError('', extensionError())).toBe(false);
   });
 });
 

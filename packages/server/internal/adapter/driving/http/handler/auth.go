@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"budgero-server/internal/adapter/driving/http/middleware"
+	synchub "budgero-server/internal/adapter/driving/http/websocket"
 	"budgero-server/internal/domain"
 
 	"github.com/labstack/echo/v4"
@@ -490,7 +491,7 @@ func (h *Handlers) SelfHostRegister(c echo.Context) error {
 		return internalErr("failed to finalize registration", err)
 	}
 
-	token, err := middleware.GenerateSelfHostToken(user.ID, isAdmin)
+	token, err := h.issueSelfHostToken(ctx, user.ID, isAdmin)
 	if err != nil {
 		return internalErr("failed to issue token", err)
 	}
@@ -514,7 +515,7 @@ func (h *Handlers) SelfHostLogin(c echo.Context) error {
 	if err != nil {
 		return echo.NewHTTPError(http.StatusUnauthorized, "invalid credentials")
 	}
-	token, err := middleware.GenerateSelfHostToken(user.ID, isAdmin)
+	token, err := h.issueSelfHostToken(ctx, user.ID, isAdmin)
 	if err != nil {
 		return internalErr("failed to issue token", err)
 	}
@@ -545,14 +546,34 @@ func (h *Handlers) SelfHostUpdatePassword(c echo.Context) error {
 	if err != nil {
 		return echo.NewHTTPError(http.StatusNotFound, "user not found")
 	}
-	if _, _, err := h.usecases.AuthenticateLocal.Execute(ctx, user.Email, req.CurrentPassword); err != nil {
+	if _, _, err = h.usecases.AuthenticateLocal.Execute(ctx, user.Email, req.CurrentPassword); err != nil {
 		return echo.NewHTTPError(http.StatusUnauthorized, "current password is incorrect")
 	}
 	isAdmin := h.services.Credential.IsAdmin(ctx, userID)
-	if err := h.services.Credential.SetPassword(ctx, userID, req.NewPassword, isAdmin); err != nil {
+	if err = h.services.Credential.SetPassword(ctx, userID, req.NewPassword, isAdmin); err != nil {
 		return internalErr("failed to update password", err)
 	}
-	return c.JSON(http.StatusOK, map[string]string{"message": "password updated"})
+	// The password change bumped the token version, so every other device's
+	// token is now refused. Drop their live sync sockets too, and hand this
+	// device a fresh token so it stays signed in.
+	if h.syncHub != nil {
+		h.syncHub.CloseAllUserClients(userID, synchub.CloseReasonSessionRevoked)
+	}
+	token, err := h.issueSelfHostToken(ctx, userID, isAdmin)
+	if err != nil {
+		return internalErr("failed to issue token", err)
+	}
+	return c.JSON(http.StatusOK, map[string]string{"message": "password updated", "token": token})
+}
+
+// issueSelfHostToken signs a self-host token bound to the user's current
+// token version, so it stops working at their next password change.
+func (h *Handlers) issueSelfHostToken(ctx context.Context, userID string, isAdmin bool) (string, error) {
+	version, err := h.services.Credential.TokenVersion(ctx, userID)
+	if err != nil {
+		return "", err
+	}
+	return middleware.GenerateSelfHostToken(userID, isAdmin, version)
 }
 
 func (h *Handlers) checkIsAdmin(ctx context.Context, user *domain.User) bool {

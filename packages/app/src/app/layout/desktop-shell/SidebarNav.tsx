@@ -8,7 +8,6 @@ import {
   BarChart3,
   Settings,
   ChevronDown,
-  Shield,
   ClipboardList,
   List,
   ShieldCheck,
@@ -22,11 +21,9 @@ import { AddAccountDialog } from '@features/account-management/ui/AddAccountDial
 import { useUncategorizedTransactions } from '@entities/transaction/api/useUncategorizedTransactions';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
 import {
+  NAV_MAIN_TOOLS,
   NAV_REPORTS,
-  NAV_SETTINGS_ACCOUNT,
-  NAV_SETTINGS_DATA,
-  NAV_SETTINGS_AUTOMATION,
-  NAV_SETTINGS_PREFERENCES,
+  settingsGroupsFor,
   type NavRouteItem,
 } from '@shared/model/nav-registry';
 import { useAccountShortList } from '@features/account-management/model/useAccountShortList';
@@ -47,6 +44,8 @@ const toLinkProps = (item: NavRouteItem): SidebarNavLinkProps => ({
       }
     : undefined,
 });
+
+const SETTINGS_GROUPS = settingsGroupsFor(IS_SELF_HOSTABLE_BUILD);
 
 const SETTINGS_SECTION_LABEL_CLASS =
   'text-[0.625rem] font-medium text-muted-foreground uppercase tracking-wider';
@@ -85,6 +84,17 @@ export const SidebarNav = React.memo(function SidebarNav() {
 
       {/* Warranties */}
       <SidebarNavLink topLevel to="/warranties" icon={ShieldCheck} label={t`Warranties`} />
+
+      {/* Recurring and Imports (moved out of Settings) */}
+      {NAV_MAIN_TOOLS.map((item) => (
+        <SidebarNavLink
+          key={item.to}
+          topLevel
+          to={item.to}
+          icon={item.icon}
+          label={t(item.label)}
+        />
+      ))}
 
       {/* Accounts Dropdown */}
       <SidebarMenuItem>
@@ -194,56 +204,15 @@ export const SidebarNav = React.memo(function SidebarNav() {
             </SidebarMenuButton>
           </CollapsibleTrigger>
           <CollapsibleContent className="py-1">
-            {/* Account & Access */}
-            {!IS_SELF_HOSTABLE_BUILD && (
-              <>
-                <div className="ml-6 mr-2 mt-2 mb-1">
-                  <span className={SETTINGS_SECTION_LABEL_CLASS}>
-                    <Trans context="settings-section">Account</Trans>
-                  </span>
+            {SETTINGS_GROUPS.map((group, index) => (
+              <React.Fragment key={group.id}>
+                <div className={cn('ml-6 mr-2 mb-1', index === 0 ? 'mt-2' : 'mt-3')}>
+                  <span className={SETTINGS_SECTION_LABEL_CLASS}>{t(group.title)}</span>
                 </div>
-                {NAV_SETTINGS_ACCOUNT.map((link) => (
+                {group.items.map((link) => (
                   <SidebarNavLink key={link.to} {...toLinkProps(link)} />
                 ))}
-              </>
-            )}
-            {IS_SELF_HOSTABLE_BUILD && (
-              <SidebarNavLink
-                to="/settings/security"
-                icon={Shield}
-                label={t`Security & Privacy`}
-                indentClassName="ml-4 mr-2 mt-1"
-              />
-            )}
-
-            {/* Budgets & Data */}
-            <div className="ml-6 mr-2 mt-3 mb-1">
-              <span className={SETTINGS_SECTION_LABEL_CLASS}>
-                <Trans>Budgets & Data</Trans>
-              </span>
-            </div>
-            {NAV_SETTINGS_DATA.map((link) => (
-              <SidebarNavLink key={link.to} {...toLinkProps(link)} />
-            ))}
-
-            {/* Automation & Integrations */}
-            <div className="ml-6 mr-2 mt-3 mb-1">
-              <span className={SETTINGS_SECTION_LABEL_CLASS}>
-                <Trans>Automation</Trans>
-              </span>
-            </div>
-            {NAV_SETTINGS_AUTOMATION.map((link) => (
-              <SidebarNavLink key={link.to} {...toLinkProps(link)} />
-            ))}
-
-            {/* Preferences */}
-            <div className="ml-6 mr-2 mt-3 mb-1">
-              <span className={SETTINGS_SECTION_LABEL_CLASS}>
-                <Trans>Preferences</Trans>
-              </span>
-            </div>
-            {NAV_SETTINGS_PREFERENCES.map((link) => (
-              <SidebarNavLink key={link.to} {...toLinkProps(link)} />
+              </React.Fragment>
             ))}
           </CollapsibleContent>
         </Collapsible>

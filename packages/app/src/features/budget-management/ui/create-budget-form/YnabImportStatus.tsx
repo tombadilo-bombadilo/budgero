@@ -378,8 +378,7 @@ function ReviewSummary({ verification }: { verification: YNABReconciliationRepor
         <p className="text-xs text-muted-foreground">
           <Trans>
             Budgero didn’t change any transactions to force these numbers to match. The differences
-            stay listed in Settings › Imports › Import History, and you can adjust your budget at
-            any time.
+            stay listed in Imports › Import History, and you can adjust your budget at any time.
           </Trans>
         </p>
       </div>

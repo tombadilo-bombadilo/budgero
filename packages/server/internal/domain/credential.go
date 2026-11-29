@@ -10,4 +10,7 @@ type Credential struct {
 	CreatedAt    time.Time  `json:"created_at"`
 	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
 	LastLoginAt  *time.Time `json:"last_login_at,omitempty"`
+	// TokenVersion goes up on every password change; login tokens carry the
+	// version they were issued under, and older ones are refused.
+	TokenVersion int64 `json:"-"`
 }

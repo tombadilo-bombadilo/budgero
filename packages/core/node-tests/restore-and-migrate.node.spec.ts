@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { NodeSqlJsAdapter } from '../src/database/node-sqljs-adapter.js';
 import { migrations } from '../src/database/migrations.js';
 import { createMigrationDatabase } from '../src/database/migration-database-factory.js';
+import { MigrationError } from '../src/types/index.js';
 
 /** Builds a v38 (pre-milliunit) database blob with a float-money transaction. */
 async function buildV38Blob(): Promise<Uint8Array> {
@@ -69,5 +70,33 @@ describe('restoreAndMigrate', () => {
     // must call restoreAndMigrate, not restore.
     const tx = adapter.exec('SELECT typeof(Inflow) AS t FROM transactions');
     expect(tx[0].values[0][0]).toBe('real');
+  });
+});
+
+describe('restoreAndMigrate failure reports', () => {
+  it('names the failing migration and a SQLite failure class, keeps the original as cause', async () => {
+    const SQL = await initSqlJs({
+      locateFile: (file: string) =>
+        path.join(process.cwd(), 'node_modules', 'sql.js', 'dist', file),
+    });
+    // A v38 backup that lost a table: the first migration that touches it fails.
+    const broken = new SQL.Database(await buildV38Blob());
+    broken.exec('DROP TABLE transactions');
+    const blob = broken.export();
+
+    const adapter = await NodeSqlJsAdapter.create();
+    let thrown: unknown;
+    try {
+      adapter.restoreAndMigrate(blob);
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(MigrationError);
+    const error = thrown as MigrationError;
+    expect(error.name).toBe('MigrationError');
+    expect(error.migrationVersion).toBeGreaterThan(38);
+    expect(error.code).toBe('schema');
+    expect(error.message).not.toContain('transactions');
+    expect((error as { cause?: unknown }).cause).toBeDefined();
   });
 });

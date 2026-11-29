@@ -169,6 +169,9 @@ type CredentialService interface {
 	// Get retrieves credentials for a user.
 	Get(ctx context.Context, userID string) (*domain.Credential, error)
 
+	// TokenVersion returns the user's current login token version.
+	TokenVersion(ctx context.Context, userID string) (int64, error)
+
 	// IsAdmin returns true if the user has admin status.
 	IsAdmin(ctx context.Context, userID string) bool
 

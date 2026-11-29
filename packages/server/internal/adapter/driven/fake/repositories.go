@@ -992,6 +992,7 @@ func (r *CredentialRepository) Upsert(ctx context.Context, userID, passwordHash 
 	if cred, exists := r.credentials[userID]; exists {
 		cred.PasswordHash = passwordHash
 		cred.IsAdmin = isAdmin
+		cred.TokenVersion++
 		cred.UpdatedAt = &now
 	} else {
 		r.credentials[userID] = &domain.Credential{
@@ -1014,12 +1015,23 @@ func (r *CredentialRepository) Get(ctx context.Context, userID string) (*domain.
 	return nil, domain.ErrCredentialNotFound
 }
 
+// GetTokenVersion returns the credential's login token version.
+func (r *CredentialRepository) GetTokenVersion(ctx context.Context, userID string) (int64, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	if cred, ok := r.credentials[userID]; ok {
+		return cred.TokenVersion, nil
+	}
+	return 0, domain.ErrCredentialNotFound
+}
+
 // UpdatePassword updates the password hash for a credential.
 func (r *CredentialRepository) UpdatePassword(ctx context.Context, userID, passwordHash string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if cred, ok := r.credentials[userID]; ok {
 		cred.PasswordHash = passwordHash
+		cred.TokenVersion++
 		now := time.Now()
 		cred.UpdatedAt = &now
 		return nil

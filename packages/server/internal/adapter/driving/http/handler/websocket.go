@@ -282,7 +282,7 @@ const maxTokenVerifyRetries = 3
 
 func (h *Handlers) verifyWebsocketTokenWithRetry(c echo.Context, token string, attempt int) (*authClaims, error) {
 	if h.selfHostMode {
-		claims, err := middleware.ParseSelfHostToken(token)
+		claims, err := middleware.ValidateSelfHostToken(c.Request().Context(), token, h.services.Credential)
 		if err != nil {
 			return nil, err
 		}

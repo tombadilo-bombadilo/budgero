@@ -23,6 +23,9 @@ const (
 	// CloseReasonMemberRemoved (1008): the user lost access to the space; do
 	// not reconnect to it.
 	CloseReasonMemberRemoved = "member_removed"
+	// CloseReasonSessionRevoked (1008): the user's password changed, so this
+	// connection's token is no longer valid; reconnect only with a new login.
+	CloseReasonSessionRevoked = "session_revoked"
 	// CloseReasonCatchUpFailed (1011): the server could not serve a catch-up
 	// request; reconnect and request catch-up again.
 	CloseReasonCatchUpFailed = "catch_up_failed"
@@ -376,9 +379,10 @@ func (h *Hub) CloseUserClients(spaceID, userID string) {
 }
 
 // CloseAllUserClients disconnects every client of a user across all spaces,
-// e.g. after the account is blocked, so it can't keep streaming mutations.
+// e.g. after the account is blocked or its password changed, so it can't keep
+// streaming mutations. reason is sent in the close frame (code 1008).
 // Returns the number of connections closed.
-func (h *Hub) CloseAllUserClients(userID string) int {
+func (h *Hub) CloseAllUserClients(userID, reason string) int {
 	h.mu.RLock()
 	targets := make([]*Client, 0)
 	for _, clients := range h.clients {
@@ -391,7 +395,7 @@ func (h *Hub) CloseAllUserClients(userID string) int {
 	h.mu.RUnlock()
 
 	for _, client := range targets {
-		h.removeAndCloseClient(client, websocket.ClosePolicyViolation, CloseReasonBlocked)
+		h.removeAndCloseClient(client, websocket.ClosePolicyViolation, reason)
 	}
 	if len(targets) > 0 {
 		log.Info().

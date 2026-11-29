@@ -4,7 +4,7 @@
  * What leaves the device: the error type/name, our error_code, the normalized
  * route (area), the component that caught it, stack frames (same-origin path,
  * line, column, minified function name, PostHog chunk id), the request id of
- * a failed API call, and breadcrumbs made of our own route/component names.
+ * a failed API call, the number of a failed schema migration, and breadcrumbs made of our own route/component names.
  * Never the message text, locals, arguments, user content or full URLs.
  * Frames from other origins become `<external>`.
  *
@@ -408,6 +408,7 @@ export function buildExceptionProps(
   const component = safeLabel(options.component);
   const event = safeLabel(options.event);
   const requestId = requestIdOf(error);
+  const migrationVersion = migrationVersionOf(chain);
   const release = releaseId();
   const now = Date.now();
   return {
@@ -440,6 +441,7 @@ export function buildExceptionProps(
     ...(component ? { component } : {}),
     ...(event ? { runtime_event: event } : {}),
     ...(requestId ? { request_id: requestId } : {}),
+    ...(migrationVersion !== undefined ? { migration_version: migrationVersion } : {}),
     client_session: getClientSessionId(),
     online: typeof navigator === 'undefined' ? 'unknown' : navigator.onLine ? 'yes' : 'no',
     breadcrumbs: breadcrumbsForReport(now),
@@ -464,6 +466,18 @@ function isRepeat(props: Record<string, unknown>, now: number): boolean {
   if (recent.size > 200) recent.clear();
   recent.set(key, now);
   return false;
+}
+
+/**
+ * The schema migration that failed (core MigrationError.migrationVersion),
+ * anywhere along the cause chain. A small integer, nothing else.
+ */
+function migrationVersionOf(chain: unknown[]): number | undefined {
+  for (const e of chain) {
+    const v = (e as { migrationVersion?: unknown } | null)?.migrationVersion;
+    if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 100_000) return v;
+  }
+  return undefined;
 }
 
 /** Report one error (deduplicated, rate limited). Never throws. */
@@ -588,6 +602,24 @@ export function withoutConsoleCapture<T>(fn: () => T): T {
   }
 }
 
+/**
+ * True when neither the console call nor the Error it logs has a frame from
+ * our origin: a browser extension or injected script logging its own error
+ * (seen: a TypeError from `<external>` frames only, every ~15 min on every
+ * page of one user's Chrome, 2026-11-27). Our own calls always have an app
+ * frame on the call stack, even when they log a third-party error. A call
+ * with no parseable stack is kept. Exported for tests.
+ */
+export function isForeignConsoleError(siteStack: string, error: unknown): boolean {
+  const siteFrames = parseStackFrames(siteStack);
+  if (siteFrames.length === 0 || siteFrames.some((f) => f.in_app)) return false;
+  const stack =
+    error && typeof error === 'object' && 'stack' in error
+      ? (error as { stack?: unknown }).stack
+      : undefined;
+  return !parseStackFrames(typeof stack === 'string' ? stack : undefined).some((f) => f.in_app);
+}
+
 export function installConsoleCapture(): void {
   if (consoleInstalled || typeof console === 'undefined') return;
   consoleInstalled = true;
@@ -603,6 +635,7 @@ export function installConsoleCapture(): void {
         // A call from another origin (extension, injected script) is not ours.
         const caller = parseStackFrames(site.stack).at(-1);
         if (!error && caller && !caller.in_app) return;
+        if (error && isForeignConsoleError(site.stack, error)) return;
         captureAppError(error ?? site, {
           source: 'console',
           handled: true,

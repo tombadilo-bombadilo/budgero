@@ -43,42 +43,89 @@ export const NAV_REPORTS: NavRouteItem[] = [
   { to: '/reports/dashboards', icon: LayoutGrid, label: msg`Custom Dashboards`, exact: false },
 ];
 
-/** Settings → Account & Access links (only shown when not a self-hostable build). */
-export const NAV_SETTINGS_ACCOUNT: NavRouteItem[] = [
+/** Top-level sidebar links for budget tools that used to live under Settings. */
+export const NAV_MAIN_TOOLS: NavRouteItem[] = [
+  { to: '/recurring', icon: RefreshCw, label: msg`Recurring` },
+  { to: '/imports', icon: Inbox, label: msg`Imports` },
+];
+
+export interface NavSettingsGroup {
+  id: 'budget' | 'connections' | 'data' | 'account' | 'app';
+  title: MessageDescriptor;
+  items: NavRouteItem[];
+}
+
+/** Settings sections, in menu order. `selfHostHidden` items are dropped in self-host builds. */
+export const NAV_SETTINGS_GROUPS: NavSettingsGroup[] = [
   {
-    to: '/settings/account',
-    icon: User,
-    label: msg({ message: 'Account', context: 'settings-section' }),
+    id: 'budget',
+    title: msg({ message: 'Budget', context: 'settings-section' }),
+    items: [
+      { to: '/settings/budget', icon: SlidersHorizontal, label: msg`Budget Settings` },
+      { to: '/settings/currencies', icon: Coins, label: msg`Currencies` },
+      { to: '/settings/payees', icon: User, label: msg`Payees` },
+      { to: '/settings/labels', icon: Tag, label: msg`Labels` },
+      { to: '/settings/rules', icon: Layers, label: msg`Rules` },
+      { to: '/settings/workspaces', icon: Users, label: msg`Workspaces` },
+    ],
   },
-  { to: '/settings/subscription', icon: CreditCard, label: msg`Subscription` },
-  { to: '/settings/security', icon: Shield, label: msg`Security & Privacy` },
+  {
+    id: 'connections',
+    title: msg({ message: 'Connections', context: 'settings-section' }),
+    items: [
+      { to: '/settings/bank-sync', icon: Building2, label: msg`Bank sync`, beta: true },
+      { to: '/settings/ai', icon: Bot, label: msg`AI Assistant` },
+      { to: '/settings/api', icon: Plug, label: msg`Push API` },
+    ],
+  },
+  {
+    id: 'data',
+    title: msg({ message: 'Data & backups', context: 'settings-section' }),
+    items: [
+      { to: '/settings/data', icon: Database, label: msg`Data Management` },
+      { to: '/settings/sync', icon: Activity, label: msg`Sync status` },
+      {
+        to: '/settings/sync/history',
+        icon: ArchiveRestore,
+        label: msg`Earlier versions`,
+        beta: true,
+      },
+      { to: '/settings/audit-log', icon: History, label: msg`Audit Log` },
+    ],
+  },
+  {
+    id: 'account',
+    title: msg({ message: 'Account', context: 'settings-section' }),
+    items: [
+      {
+        to: '/settings/account',
+        icon: User,
+        label: msg({ message: 'Account', context: 'settings-section' }),
+        selfHostHidden: true,
+      },
+      {
+        to: '/settings/subscription',
+        icon: CreditCard,
+        label: msg`Subscription`,
+        selfHostHidden: true,
+      },
+      { to: '/settings/security', icon: Shield, label: msg`Security & Privacy` },
+    ],
+  },
+  {
+    id: 'app',
+    title: msg({ message: 'App', context: 'settings-section' }),
+    items: [
+      { to: '/settings/appearance', icon: Palette, label: msg`Appearance` },
+      { to: '/settings/about', icon: Info, label: msg`About` },
+    ],
+  },
 ];
 
-/** Settings → Budgets & Data links. */
-export const NAV_SETTINGS_DATA: NavRouteItem[] = [
-  { to: '/settings/workspaces', icon: Users, label: msg`Workspaces` },
-  { to: '/settings/imports', icon: Inbox, label: msg`Imports` },
-  { to: '/settings/payees', icon: User, label: msg`Payees` },
-  { to: '/settings/labels', icon: Tag, label: msg`Labels` },
-  { to: '/settings/audit-log', icon: History, label: msg`Audit Log` },
-  { to: '/settings/data', icon: Database, label: msg`Data Management` },
-  { to: '/settings/sync', icon: Activity, label: msg`Sync status` },
-  { to: '/settings/sync/history', icon: ArchiveRestore, label: msg`Earlier versions`, beta: true },
-  { to: '/settings/budget', icon: SlidersHorizontal, label: msg`Budget Settings` },
-  { to: '/settings/currencies', icon: Coins, label: msg`Currencies` },
-];
-
-/** Settings → Automation & Integrations links. */
-export const NAV_SETTINGS_AUTOMATION: NavRouteItem[] = [
-  { to: '/settings/rules', icon: Layers, label: msg`Rules` },
-  { to: '/settings/recurring', icon: RefreshCw, label: msg`Recurring` },
-  { to: '/settings/api', icon: Plug, label: msg`Push API` },
-  { to: '/settings/ai', icon: Bot, label: msg`AI Assistant` },
-  { to: '/settings/bank-sync', icon: Building2, label: msg`Bank sync`, beta: true },
-];
-
-/** Settings → Preferences links. */
-export const NAV_SETTINGS_PREFERENCES: NavRouteItem[] = [
-  { to: '/settings/appearance', icon: Palette, label: msg`Appearance` },
-  { to: '/settings/about', icon: Info, label: msg`About` },
-];
+/** The settings groups for this build, with self-host-hidden items removed. */
+export function settingsGroupsFor(selfHost: boolean): NavSettingsGroup[] {
+  return NAV_SETTINGS_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !(selfHost && item.selfHostHidden)),
+  })).filter((group) => group.items.length > 0);
+}

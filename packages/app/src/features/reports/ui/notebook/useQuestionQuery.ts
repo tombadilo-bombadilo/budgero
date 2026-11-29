@@ -8,6 +8,7 @@ import {
 } from '@shared/lib/sql/report-query-executor';
 import { getErrorMessage } from '@shared/lib/errors';
 import { useLocalToday } from '@shared/hooks/useLocalToday';
+import { useDataChangeVersion } from '@shared/hooks/useDataChangeVersion';
 import {
   compileQuestion,
   type CompiledQuestion,
@@ -80,8 +81,11 @@ export function useQuestionQuery({
     }
   }, [spec, budgetId, chartId, chartTitle, today]);
 
+  // Edits (local or synced) re-run the question; the previous result stays
+  // visible meanwhile.
+  const dataVersion = useDataChangeVersion();
   const sql = enabled ? (compiled?.sql ?? null) : null;
-  const runKey = sql ? `${refreshKey}\n${sql}` : '';
+  const runKey = sql ? `${refreshKey}:${dataVersion}\n${sql}` : '';
   // The run depends on the SQL text only: display tweaks (goal, sort, chart
   // type) recompile the question to the same SQL and must not run it again.
   const compiledRef = useRef(compiled);
