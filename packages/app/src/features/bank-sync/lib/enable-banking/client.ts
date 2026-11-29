@@ -231,16 +231,23 @@ export function startAuthorization(
   });
 }
 
-function toSessionAccount(account: SessionAccount): EnableBankingSessionAccount {
-  const iban = account.account_id?.iban ?? undefined;
+export function toSessionAccount(account: SessionAccount): EnableBankingSessionAccount {
+  const iban = account.account_id?.iban?.trim() || undefined;
+  const accountNumber = account.account_id?.other?.identification?.trim() || undefined;
   const label =
-    account.name || account.product || account.details || iban || account.uid.slice(0, 8);
+    account.name ||
+    account.product ||
+    account.details ||
+    iban ||
+    accountNumber ||
+    account.uid.slice(0, 8);
   return {
     uid: account.uid,
     hash: account.identification_hash || account.identification_hashes?.[0] || account.uid,
     name: label,
     currency: (account.currency ?? '').toUpperCase(),
     ...(iban ? { iban } : {}),
+    ...(!iban && accountNumber ? { accountNumber } : {}),
   };
 }
 

@@ -21,6 +21,7 @@ import { Label } from '@shared/ui/label';
 import { RadioGroup, RadioGroupItem } from '@shared/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
 import { useLinkBankAccounts } from '../api/useBankSync';
+import { formatAccountNumber } from '../lib/format';
 import { providerName, type RemoteBankAccount } from '../lib/provider';
 import {
   daysAgo,
@@ -130,7 +131,15 @@ export function LinkAccountDialog({
             <Trans>Link {remote.name}</Trans>
           </DialogTitle>
           <DialogDescription>
-            {[remote.orgName, remote.currency].filter(Boolean).join(' · ')}
+            {[
+              remote.orgName,
+              remote.accountNumber && remote.accountNumber !== remote.name
+                ? formatAccountNumber(remote.accountNumber)
+                : null,
+              remote.currency,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </DialogDescription>
         </DialogHeader>
 
