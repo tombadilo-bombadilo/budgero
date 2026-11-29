@@ -111,6 +111,8 @@ export interface EnableBankingSessionAccount {
   name: string;
   currency: string;
   iban?: string;
+  /** Non-IBAN account id from the bank (`account_id.other.identification`). */
+  accountNumber?: string;
 }
 
 /** Stored encrypted in the budget, exactly like the SimpleFIN access URL. */

@@ -28,6 +28,8 @@ export interface RemoteBankAccount {
   name: string;
   orgName: string;
   currency: string;
+  /** IBAN or other bank account number, when the provider supplies one. */
+  accountNumber?: string;
   /** Milli-units; null when the provider wasn't asked (saves bank quota). */
   balance: number | null;
   /** ISO timestamp of `balance`. */
@@ -98,11 +100,13 @@ export function enableBankingAccounts(config: EnableBankingConfig): RemoteBankAc
   const accounts = new Map<string, RemoteBankAccount>();
   for (const session of config.sessions) {
     for (const account of session.accounts) {
+      const accountNumber = account.iban ?? account.accountNumber;
       accounts.set(account.hash, {
         id: account.hash,
         name: account.name,
         orgName: session.aspsp.name,
         currency: account.currency,
+        ...(accountNumber ? { accountNumber } : {}),
         balance: null,
         balanceDate: null,
       });

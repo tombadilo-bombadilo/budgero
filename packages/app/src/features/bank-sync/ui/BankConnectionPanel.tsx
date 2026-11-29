@@ -23,7 +23,7 @@ import {
   useRunBankSync,
   useUnlinkBankAccount,
 } from '../api/useBankSync';
-import { formatBankAmount, formatSyncedAgo } from '../lib/format';
+import { formatAccountNumber, formatBankAmount, formatSyncedAgo } from '../lib/format';
 import { providerName, type RemoteBankAccount } from '../lib/provider';
 import { describeAccessUrl } from '../lib/simplefin-client';
 import { BankFeedSettingsDialog } from './BankFeedSettingsDialog';
@@ -181,6 +181,9 @@ export function BankConnectionPanel({ connection }: { connection: BankConnection
                       <div className="truncate text-xs text-muted-foreground">
                         {[
                           account.orgName,
+                          account.accountNumber && account.accountNumber !== account.name
+                            ? formatAccountNumber(account.accountNumber)
+                            : null,
                           bankBalance === null
                             ? account.currency
                             : formatBankAmount(bankBalance, account.currency),

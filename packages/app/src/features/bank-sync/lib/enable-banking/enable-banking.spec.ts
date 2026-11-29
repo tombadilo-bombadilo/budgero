@@ -6,9 +6,10 @@ import {
   EnableBankingError,
   pickBalance,
   toBankTransactions,
+  toSessionAccount,
   type EnableBankingTransaction,
 } from './client';
-import { describeSimpleFINError } from '../provider';
+import { describeSimpleFINError, enableBankingAccounts } from '../provider';
 import { appIdFromFileName, pemToPkcs8, signEnableBankingJwt } from './jwt';
 import { isPublicIp, relayUrl } from './tunnel';
 
@@ -296,5 +297,77 @@ describe('lessons from Actual Budget', () => {
       /^Chase needs attention in SimpleFIN Bridge/
     );
     expect(describeSimpleFINError('Something else')).toBe('Something else');
+  });
+});
+
+describe('Enable Banking session accounts', () => {
+  it('keeps IBAN and falls back to other identification', () => {
+    expect(
+      toSessionAccount({
+        uid: 'u1',
+        identification_hash: 'h1',
+        currency: 'ron',
+        name: 'Checking',
+        account_id: { iban: ' RO49AAAA1B31007593840000 ' },
+      })
+    ).toMatchObject({
+      name: 'Checking',
+      currency: 'RON',
+      iban: 'RO49AAAA1B31007593840000',
+    });
+
+    expect(
+      toSessionAccount({
+        uid: 'u2',
+        identification_hash: 'h2',
+        currency: 'EUR',
+        account_id: { other: { identification: ' 1234567890 ' } },
+      })
+    ).toMatchObject({
+      name: '1234567890',
+      accountNumber: '1234567890',
+    });
+  });
+
+  it('surfaces account numbers on remote accounts for the Bank accounts list', () => {
+    const accounts = enableBankingAccounts({
+      appId: 'app',
+      privateKeyPem: 'pem',
+      sessions: [
+        {
+          sessionId: 's1',
+          aspsp: { name: 'BCR', country: 'RO' },
+          validUntil: '2099-01-01T00:00:00Z',
+          createdAt: '2026-01-01T00:00:00Z',
+          accounts: [
+            {
+              uid: 'u1',
+              hash: 'h1',
+              name: 'Cont curent',
+              currency: 'RON',
+              iban: 'RO49AAAA1B31007593840000',
+            },
+            {
+              uid: 'u2',
+              hash: 'h2',
+              name: '1234567890',
+              currency: 'EUR',
+              accountNumber: '1234567890',
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(accounts).toEqual([
+      expect.objectContaining({
+        id: 'h1',
+        accountNumber: 'RO49AAAA1B31007593840000',
+      }),
+      expect.objectContaining({
+        id: 'h2',
+        accountNumber: '1234567890',
+      }),
+    ]);
   });
 });
