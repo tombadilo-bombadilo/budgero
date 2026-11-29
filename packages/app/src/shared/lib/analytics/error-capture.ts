@@ -588,6 +588,24 @@ export function withoutConsoleCapture<T>(fn: () => T): T {
   }
 }
 
+/**
+ * True when neither the console call nor the Error it logs has a frame from
+ * our origin: a browser extension or injected script logging its own error
+ * (seen: a TypeError from `<external>` frames only, every ~15 min on every
+ * page of one user's Chrome, 2026-11-27). Our own calls always have an app
+ * frame on the call stack, even when they log a third-party error. A call
+ * with no parseable stack is kept. Exported for tests.
+ */
+export function isForeignConsoleError(siteStack: string, error: unknown): boolean {
+  const siteFrames = parseStackFrames(siteStack);
+  if (siteFrames.length === 0 || siteFrames.some((f) => f.in_app)) return false;
+  const stack =
+    error && typeof error === 'object' && 'stack' in error
+      ? (error as { stack?: unknown }).stack
+      : undefined;
+  return !parseStackFrames(typeof stack === 'string' ? stack : undefined).some((f) => f.in_app);
+}
+
 export function installConsoleCapture(): void {
   if (consoleInstalled || typeof console === 'undefined') return;
   consoleInstalled = true;
@@ -603,6 +621,7 @@ export function installConsoleCapture(): void {
         // A call from another origin (extension, injected script) is not ours.
         const caller = parseStackFrames(site.stack).at(-1);
         if (!error && caller && !caller.in_app) return;
+        if (error && isForeignConsoleError(site.stack, error)) return;
         captureAppError(error ?? site, {
           source: 'console',
           handled: true,
