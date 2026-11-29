@@ -481,6 +481,22 @@ describe('error capture context (component, event, request id, breadcrumbs)', ()
     expect(exceptionOf(props).value).toBe(`TypeError · unknown · ${window.location.pathname}`);
   });
 
+  it('names a failed schema migration by number and failure class, never its message', () => {
+    const sqlite = new Error(`no such table: transactions ${SECRET}`);
+    const error = Object.assign(new Error('Migration 41 failed (schema)'), {
+      name: 'MigrationError',
+      code: 'schema',
+      migrationVersion: 41,
+      cause: sqlite,
+    });
+    const props = buildExceptionProps(error, { handled: true, source: 'console' });
+    expect(props.migration_version).toBe(41);
+    expect(props.error_code).toBe('db_schema');
+    expect(exceptionOf(props).type).toBe('MigrationError');
+    expectNoSecret(props);
+    expect(JSON.stringify(props)).not.toContain('no such table');
+  });
+
   it('keeps a well-formed request id from a failed API call and nothing else from it', () => {
     const error = Object.assign(new Error(SECRET), {
       name: 'ApiError',

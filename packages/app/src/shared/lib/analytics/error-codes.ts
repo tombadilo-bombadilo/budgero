@@ -85,6 +85,8 @@ export function toErrorCode(error: unknown, area: ErrorArea = 'app'): ErrorCode 
   }
   if (name === 'FormatTooNewError') return 'format_too_new';
   if (name === 'DatabaseError') return databaseErrorCode(e.code);
+  // core MigrationError: `code` is the same SQLite failure class.
+  if (name === 'MigrationError') return databaseErrorCode(e.code);
   if (name === 'ServicesNotReadyError') return 'services_not_ready';
   if (name === 'ApiError' && e.status === 0) {
     // api-client uses status 0 for its own failures: an aborted timeout or a fetch that never got a response.

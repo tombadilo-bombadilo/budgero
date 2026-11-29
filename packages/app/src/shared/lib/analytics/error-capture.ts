@@ -4,7 +4,7 @@
  * What leaves the device: the error type/name, our error_code, the normalized
  * route (area), the component that caught it, stack frames (same-origin path,
  * line, column, minified function name, PostHog chunk id), the request id of
- * a failed API call, and breadcrumbs made of our own route/component names.
+ * a failed API call, the number of a failed schema migration, and breadcrumbs made of our own route/component names.
  * Never the message text, locals, arguments, user content or full URLs.
  * Frames from other origins become `<external>`.
  *
@@ -408,6 +408,7 @@ export function buildExceptionProps(
   const component = safeLabel(options.component);
   const event = safeLabel(options.event);
   const requestId = requestIdOf(error);
+  const migrationVersion = migrationVersionOf(chain);
   const release = releaseId();
   const now = Date.now();
   return {
@@ -440,6 +441,7 @@ export function buildExceptionProps(
     ...(component ? { component } : {}),
     ...(event ? { runtime_event: event } : {}),
     ...(requestId ? { request_id: requestId } : {}),
+    ...(migrationVersion !== undefined ? { migration_version: migrationVersion } : {}),
     client_session: getClientSessionId(),
     online: typeof navigator === 'undefined' ? 'unknown' : navigator.onLine ? 'yes' : 'no',
     breadcrumbs: breadcrumbsForReport(now),
@@ -464,6 +466,18 @@ function isRepeat(props: Record<string, unknown>, now: number): boolean {
   if (recent.size > 200) recent.clear();
   recent.set(key, now);
   return false;
+}
+
+/**
+ * The schema migration that failed (core MigrationError.migrationVersion),
+ * anywhere along the cause chain. A small integer, nothing else.
+ */
+function migrationVersionOf(chain: unknown[]): number | undefined {
+  for (const e of chain) {
+    const v = (e as { migrationVersion?: unknown } | null)?.migrationVersion;
+    if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 100_000) return v;
+  }
+  return undefined;
 }
 
 /** Report one error (deduplicated, rate limited). Never throws. */
