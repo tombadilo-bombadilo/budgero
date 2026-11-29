@@ -30,7 +30,11 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from '@shared/ui/command';
-import { NAV_MAIN_TOOLS, settingsGroupsFor } from '@shared/model/nav-registry';
+import {
+  NAV_HOUSEHOLD_SETTLEMENT,
+  NAV_MAIN_TOOLS,
+  settingsGroupsFor,
+} from '@shared/model/nav-registry';
 import { focusCategoryNavState } from '@shared/hooks/useFocusCategoryFromNavState';
 import { useCategories } from '@entities/category/api/useCategories';
 import { useAccounts } from '@entities/account/api/useAccounts';
@@ -512,6 +516,10 @@ export function CommandPalette() {
               <span>
                 <Trans>Custom Dashboards</Trans>
               </span>
+            </CommandItem>
+            <CommandItem onSelect={() => handleNavigation(NAV_HOUSEHOLD_SETTLEMENT.to)}>
+              <NAV_HOUSEHOLD_SETTLEMENT.icon className="mr-2 h-4 w-4" />
+              <span>{t(NAV_HOUSEHOLD_SETTLEMENT.label)}</span>
             </CommandItem>
             {NAV_MAIN_TOOLS.map((item) => (
               <CommandItem key={item.to} onSelect={() => handleNavigation(item.to)}>
