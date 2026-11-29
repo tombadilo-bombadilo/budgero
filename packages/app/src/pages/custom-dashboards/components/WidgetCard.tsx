@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   ChartConfiguration,
@@ -23,6 +23,7 @@ import { ExportMenu } from '@features/reports/ui/notebook/viz/ExportMenu';
 import { refineAutoVisualization } from '@features/reports/ui/notebook/viz/transforms';
 import { getLocaleTag } from '@shared/i18n';
 import { useLocalToday } from '@shared/hooks/useLocalToday';
+import { useDataChangeVersion } from '@shared/hooks/useDataChangeVersion';
 import { useUiStore } from '@shared/store/useUiStore';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared/ui/tooltip';
 import { Button } from '@shared/ui/button';
@@ -209,6 +210,17 @@ export function WidgetCard({
     [report, chart, filters, budgetId, today]
   );
   const queryKey = widgetQueryKey(widget, report, question);
+  // Budget edits (local or synced) mark the widget's data stale.
+  const dataVersion = useDataChangeVersion();
+  const widgetRootKey = queryKey.slice(0, 3);
+  const widgetRootKeyRef = useRef(widgetRootKey);
+  useEffect(() => {
+    widgetRootKeyRef.current = widgetRootKey;
+  });
+  useEffect(() => {
+    if (dataVersion === 0) return;
+    void queryClient.invalidateQueries({ queryKey: widgetRootKeyRef.current });
+  }, [dataVersion, queryClient]);
 
   const dataQuery = useQuery({
     queryKey,
