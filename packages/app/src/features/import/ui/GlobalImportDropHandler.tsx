@@ -68,8 +68,8 @@ export function GlobalImportDropHandler() {
       }
 
       setPendingImportFile(supportedFile);
-      if (!location.pathname.startsWith('/settings/imports')) {
-        void navigate('/settings/imports');
+      if (!location.pathname.startsWith('/imports')) {
+        void navigate('/imports');
       }
     };
 

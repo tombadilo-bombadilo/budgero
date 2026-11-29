@@ -213,7 +213,7 @@ describe('YnabImportStatus', () => {
       screen.getByText('1 category value in your budget history differs from YNAB.')
     ).toBeInTheDocument();
     expect(screen.getByText('We recommend keeping this budget.')).toBeInTheDocument();
-    expect(screen.getByText(/Settings › Imports › Import History/)).toBeInTheDocument();
+    expect(screen.getByText(/Imports › Import History/)).toBeInTheDocument();
     // 2026-09 is within the last 12 months of the fixed test clock.
     expect(screen.queryByText(/more than a year old/)).not.toBeInTheDocument();
 

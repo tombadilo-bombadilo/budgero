@@ -25,7 +25,7 @@ Before saving the budget, Budgero compares the imported result with the same YNA
 - Ready to Assign is compared for every month; and
 - YNAB Money Movements are checked independently against monthly assignments.
 
-Source-integrity or account-ledger failures stop the import and remove the incomplete budget. Category-history or Ready to Assign differences open a review screen instead. It first says what matched (your account balances and every transaction) and in how many months or values the reports differ from YNAB. **Keep this budget** is the recommended choice, because nothing was changed to force the numbers to match; **Remove this import** deletes it. **Show details** lists the affected months and amounts. Accepted warnings remain visible in **Settings › Imports › Import History**.
+Source-integrity or account-ledger failures stop the import and remove the incomplete budget. Category-history or Ready to Assign differences open a review screen instead. It first says what matched (your account balances and every transaction) and in how many months or values the reports differ from YNAB. **Keep this budget** is the recommended choice, because nothing was changed to force the numbers to match; **Remove this import** deletes it. **Show details** lists the affected months and amounts. Accepted warnings remain visible in **Imports › Import History** in the sidebar.
 
 ## Alternative: import an export ZIP
 
@@ -136,7 +136,7 @@ Finally, reconcile each account against your bank once (see [Accounts](/docs/acc
 
 The most common post-import surprises, in order:
 
-- **Ready to Assign doesn't match what YNAB showed** — direct imports compare every month before the budget is saved and show the exact YNAB value, Budgero value, difference, and calculation inputs. If you accepted a warning, reopen it under **Settings › Import History**. ZIP imports cannot make this API-backed comparison, so verify account types and reconcile each account first.
+- **Ready to Assign doesn't match what YNAB showed** — direct imports compare every month before the budget is saved and show the exact YNAB value, Budgero value, difference, and calculation inputs. If you accepted a warning, reopen it under **Imports › Import History**. ZIP imports cannot make this API-backed comparison, so verify account types and reconcile each account first.
 - **Dates or amounts look wrong** — almost always an export-format issue. Re-export from YNAB with Date Format `2025-12-30`, Number Format `123,456.78`, and Currency Placement "Don't Show" (see above), then import into a fresh budget.
 - **Duplicate-looking transactions** — complete contiguous `Split (1/n)` through `Split (n/n)` groups import automatically as one split transaction. Incomplete or ambiguous groups remain separate transactions so Budgero does not combine unrelated rows.
 - **Currency questions** — YNAB budgets are single-currency, so everything imports in that currency. If you're switching to a multi-currency setup, see [Budget currency](/docs/budget-currency) before changing anything.

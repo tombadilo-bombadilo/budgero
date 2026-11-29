@@ -33,8 +33,8 @@ describe('pageGuideForPath', () => {
     expect(pageGuideForPath('/accounts/all')).toBe('transactions');
     expect(pageGuideForPath('/accounts/12/')).toBe('transactions');
     expect(pageGuideForPath('/settings/rules')).toBe('rules');
-    expect(pageGuideForPath('/settings/recurring')).toBe('recurring');
-    expect(pageGuideForPath('/settings/imports')).toBe('imports');
+    expect(pageGuideForPath('/recurring')).toBe('recurring');
+    expect(pageGuideForPath('/imports')).toBe('imports');
     expect(pageGuideForPath('/settings/workspaces')).toBe('workspaces');
     expect(pageGuideForPath('/settings/security')).toBe('security');
     expect(pageGuideForPath('/settings/currencies')).toBe('currencies');

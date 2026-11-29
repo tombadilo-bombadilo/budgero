@@ -2480,8 +2480,8 @@ msgid "<0/>Search all {totalAccountsCount} accounts"
 msgstr "<0/>Rechercher dans les {totalAccountsCount} comptes"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
-msgid "<0/>Security & Privacy"
-msgstr "<0/>Sécurité et confidentialité"
+#~ msgid "<0/>Security & Privacy"
+#~ msgstr "<0/>Sécurité et confidentialité"
 
 #: src/pages/settings/SecurityPage.tsx
 msgid "<0/>Security Settings"
@@ -3262,9 +3262,7 @@ msgstr "Accès jusqu'au :"
 msgid "Account"
 msgstr "Compte"
 
-#: src/app/layout/desktop-shell/SidebarNav.tsx
 #: src/shared/model/nav-registry.ts
-#: src/widgets/navigation/MobileBottomNav.tsx
 msgctxt "settings-section"
 msgid "Account"
 msgstr "Compte"
@@ -4276,13 +4274,17 @@ msgstr "Jeton API révoqué"
 msgid "Apostrophe (')"
 msgstr "Apostrophe (')"
 
+#: src/shared/model/nav-registry.ts
+msgctxt "settings-section"
+msgid "App"
+msgstr "Application"
+
 #: src/pages/admin/admin-users/user-details/ActivityTab.tsx
 msgid "App Activity"
 msgstr "Activité de l'application"
 
 #: src/pages/settings/AppearancePage.tsx
 #: src/shared/model/nav-registry.ts
-#: src/widgets/command-palette/CommandPalette.tsx
 msgid "Appearance"
 msgstr "Apparence"
 
@@ -4648,8 +4650,8 @@ msgid "Automatically categorize uncategorized transactions using AI analysis of 
 msgstr "Catégorisez automatiquement les transactions non catégorisées grâce à l'analyse par IA des noms de bénéficiaires et des notes."
 
 #: src/app/layout/desktop-shell/SidebarNav.tsx
-msgid "Automation"
-msgstr "Automatisation"
+#~ msgid "Automation"
+#~ msgstr "Automatisation"
 
 #: src/pages/settings/AutomationRulesPage.tsx
 msgid "Automation paused until you re-enable it."
@@ -4668,8 +4670,8 @@ msgid "Automation run details"
 msgstr "Détails de l'exécution de l'automatisation"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
-msgid "Automation<0/>"
-msgstr "Automatisation<0/>"
+#~ msgid "Automation<0/>"
+#~ msgstr "Automatisation<0/>"
 
 #: src/app/layout/desktop-shell/constants.ts
 msgid "Automations"
@@ -5199,8 +5201,12 @@ msgid "Budgero did not alter the ledger to force these values to match."
 msgstr "Budgero n'a pas modifié le registre pour forcer la concordance de ces valeurs."
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
-msgid "Budgero didn’t change any transactions to force these numbers to match. The differences stay listed in Settings › Imports › Import History, and you can adjust your budget at any time."
-msgstr "Budgero n’a modifié aucune transaction pour forcer ces chiffres à correspondre. Les écarts restent listés dans Paramètres › Imports › Historique des imports, et vous pouvez ajuster votre budget à tout moment."
+msgid "Budgero didn’t change any transactions to force these numbers to match. The differences stay listed in Imports › Import History, and you can adjust your budget at any time."
+msgstr "Budgero n’a modifié aucune transaction pour forcer ces chiffres à correspondre. Les écarts restent listés dans Imports › Historique des imports, et vous pouvez ajuster votre budget à tout moment."
+
+#: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
+#~ msgid "Budgero didn’t change any transactions to force these numbers to match. The differences stay listed in Settings › Imports › Import History, and you can adjust your budget at any time."
+#~ msgstr "Budgero n’a modifié aucune transaction pour forcer ces chiffres à correspondre. Les écarts restent listés dans Paramètres › Imports › Historique des imports, et vous pouvez ajuster votre budget à tout moment."
 
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Budgero encrypts everything on your device. Only you hold the key."
@@ -5295,6 +5301,11 @@ msgstr "Budget"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
 msgctxt "mobile nav"
+msgid "Budget"
+msgstr "Budget"
+
+#: src/shared/model/nav-registry.ts
+msgctxt "settings-section"
 msgid "Budget"
 msgstr "Budget"
 
@@ -5413,12 +5424,12 @@ msgid "Budgets"
 msgstr "Budgets"
 
 #: src/app/layout/desktop-shell/SidebarNav.tsx
-msgid "Budgets & Data"
-msgstr "Budgets & Données"
+#~ msgid "Budgets & Data"
+#~ msgstr "Budgets & Données"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
-msgid "Budgets & Data<0/>"
-msgstr "Budgets & Données<0/>"
+#~ msgid "Budgets & Data<0/>"
+#~ msgstr "Budgets & Données<0/>"
 
 #: src/features/budget-management/ui/WorkspaceBudgetList.tsx
 msgid "Budgets will open in list order."
@@ -6770,6 +6781,11 @@ msgstr "Connexion"
 msgid "Connection failed"
 msgstr "Échec de la connexion"
 
+#: src/shared/model/nav-registry.ts
+msgctxt "settings-section"
+msgid "Connections"
+msgstr "Connexions"
+
 #: src/widgets/sync-status/ConnectivityStatus.tsx
 msgid "Connectivity"
 msgstr "Connectivité"
@@ -7757,6 +7773,11 @@ msgstr "Tableaux de bord"
 #: src/pages/admin/admin-users/InactiveUsersCard.tsx
 msgid "Data"
 msgstr "Données"
+
+#: src/shared/model/nav-registry.ts
+msgctxt "settings-section"
+msgid "Data & backups"
+msgstr "Données et sauvegardes"
 
 #: src/pages/settings/DataManagementPage.tsx
 #: src/shared/model/nav-registry.ts
@@ -16026,12 +16047,12 @@ msgid "Predicted"
 msgstr "Prévu"
 
 #: src/app/layout/desktop-shell/SidebarNav.tsx
-msgid "Preferences"
-msgstr "Préférences"
+#~ msgid "Preferences"
+#~ msgstr "Préférences"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
-msgid "Preferences<0/>"
-msgstr "Préférences<0/>"
+#~ msgid "Preferences<0/>"
+#~ msgstr "Préférences<0/>"
 
 #: src/app/system/BackupReminderDialog.tsx
 msgid "Preparing backup…"
@@ -16742,7 +16763,6 @@ msgstr "Enregistrement… {0} (cliquez pour arrêter)"
 
 #: src/app/layout/desktop-shell/constants.ts
 #: src/shared/model/nav-registry.ts
-#: src/widgets/command-palette/CommandPalette.tsx
 msgid "Recurring"
 msgstr "Transactions récurrentes"
 
@@ -18260,10 +18280,8 @@ msgstr "Titre de section : Analyse des dépenses"
 msgid "Security"
 msgstr "Sécurité"
 
-#: src/app/layout/desktop-shell/SidebarNav.tsx
 #: src/pages/settings/SecurityPage.tsx
 #: src/shared/model/nav-registry.ts
-#: src/widgets/command-palette/CommandPalette.tsx
 msgid "Security & Privacy"
 msgstr "Sécurité et confidentialité"
 
