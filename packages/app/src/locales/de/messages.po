@@ -2480,8 +2480,8 @@ msgid "<0/>Search all {totalAccountsCount} accounts"
 msgstr "<0/>Alle {totalAccountsCount} Konten durchsuchen"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
-msgid "<0/>Security & Privacy"
-msgstr "<0/>Sicherheit & Datenschutz"
+#~ msgid "<0/>Security & Privacy"
+#~ msgstr "<0/>Sicherheit & Datenschutz"
 
 #: src/pages/settings/SecurityPage.tsx
 msgid "<0/>Security Settings"
@@ -3262,9 +3262,7 @@ msgstr "Zugriff bis:"
 msgid "Account"
 msgstr "Konto"
 
-#: src/app/layout/desktop-shell/SidebarNav.tsx
 #: src/shared/model/nav-registry.ts
-#: src/widgets/navigation/MobileBottomNav.tsx
 msgctxt "settings-section"
 msgid "Account"
 msgstr "Konto"
@@ -4276,13 +4274,17 @@ msgstr "API-Token widerrufen"
 msgid "Apostrophe (')"
 msgstr "Apostroph (')"
 
+#: src/shared/model/nav-registry.ts
+msgctxt "settings-section"
+msgid "App"
+msgstr "App"
+
 #: src/pages/admin/admin-users/user-details/ActivityTab.tsx
 msgid "App Activity"
 msgstr "App-Aktivität"
 
 #: src/pages/settings/AppearancePage.tsx
 #: src/shared/model/nav-registry.ts
-#: src/widgets/command-palette/CommandPalette.tsx
 msgid "Appearance"
 msgstr "Erscheinungsbild"
 
@@ -4648,8 +4650,8 @@ msgid "Automatically categorize uncategorized transactions using AI analysis of 
 msgstr "Nicht kategorisierte Transaktionen automatisch anhand von KI-Analyse von Empfängernamen und Notizen kategorisieren."
 
 #: src/app/layout/desktop-shell/SidebarNav.tsx
-msgid "Automation"
-msgstr "Automatisierung"
+#~ msgid "Automation"
+#~ msgstr "Automatisierung"
 
 #: src/pages/settings/AutomationRulesPage.tsx
 msgid "Automation paused until you re-enable it."
@@ -4668,8 +4670,8 @@ msgid "Automation run details"
 msgstr "Details zur Automatisierungsausführung"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
-msgid "Automation<0/>"
-msgstr "Automatisierung<0/>"
+#~ msgid "Automation<0/>"
+#~ msgstr "Automatisierung<0/>"
 
 #: src/app/layout/desktop-shell/constants.ts
 msgid "Automations"
@@ -5199,8 +5201,12 @@ msgid "Budgero did not alter the ledger to force these values to match."
 msgstr "Budgero hat die Buchungen nicht verändert, um diese Werte zur Übereinstimmung zu zwingen."
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
-msgid "Budgero didn’t change any transactions to force these numbers to match. The differences stay listed in Settings › Imports › Import History, and you can adjust your budget at any time."
-msgstr "Budgero hat keine Buchungen geändert, um diese Zahlen passend zu machen. Die Abweichungen bleiben unter Einstellungen › Importe › Importverlauf aufgeführt, und du kannst dein Budget jederzeit anpassen."
+msgid "Budgero didn’t change any transactions to force these numbers to match. The differences stay listed in Imports › Import History, and you can adjust your budget at any time."
+msgstr "Budgero hat keine Buchungen geändert, um diese Zahlen passend zu machen. Die Abweichungen bleiben unter Importe › Importverlauf aufgeführt, und du kannst dein Budget jederzeit anpassen."
+
+#: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
+#~ msgid "Budgero didn’t change any transactions to force these numbers to match. The differences stay listed in Settings › Imports › Import History, and you can adjust your budget at any time."
+#~ msgstr "Budgero hat keine Buchungen geändert, um diese Zahlen passend zu machen. Die Abweichungen bleiben unter Einstellungen › Importe › Importverlauf aufgeführt, und du kannst dein Budget jederzeit anpassen."
 
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Budgero encrypts everything on your device. Only you hold the key."
@@ -5295,6 +5301,11 @@ msgstr "Budget"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
 msgctxt "mobile nav"
+msgid "Budget"
+msgstr "Budget"
+
+#: src/shared/model/nav-registry.ts
+msgctxt "settings-section"
 msgid "Budget"
 msgstr "Budget"
 
@@ -5413,12 +5424,12 @@ msgid "Budgets"
 msgstr "Budgets"
 
 #: src/app/layout/desktop-shell/SidebarNav.tsx
-msgid "Budgets & Data"
-msgstr "Budgets & Daten"
+#~ msgid "Budgets & Data"
+#~ msgstr "Budgets & Daten"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
-msgid "Budgets & Data<0/>"
-msgstr "Budgets & Daten<0/>"
+#~ msgid "Budgets & Data<0/>"
+#~ msgstr "Budgets & Daten<0/>"
 
 #: src/features/budget-management/ui/WorkspaceBudgetList.tsx
 msgid "Budgets will open in list order."
@@ -6770,6 +6781,11 @@ msgstr "Verbindung"
 msgid "Connection failed"
 msgstr "Verbindung fehlgeschlagen"
 
+#: src/shared/model/nav-registry.ts
+msgctxt "settings-section"
+msgid "Connections"
+msgstr "Verbindungen"
+
 #: src/widgets/sync-status/ConnectivityStatus.tsx
 msgid "Connectivity"
 msgstr "Verbindung"
@@ -7757,6 +7773,11 @@ msgstr "Dashboards"
 #: src/pages/admin/admin-users/InactiveUsersCard.tsx
 msgid "Data"
 msgstr "Daten"
+
+#: src/shared/model/nav-registry.ts
+msgctxt "settings-section"
+msgid "Data & backups"
+msgstr "Daten & Backups"
 
 #: src/pages/settings/DataManagementPage.tsx
 #: src/shared/model/nav-registry.ts
@@ -16026,12 +16047,12 @@ msgid "Predicted"
 msgstr "Prognostiziert"
 
 #: src/app/layout/desktop-shell/SidebarNav.tsx
-msgid "Preferences"
-msgstr "Einstellungen"
+#~ msgid "Preferences"
+#~ msgstr "Einstellungen"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
-msgid "Preferences<0/>"
-msgstr "Einstellungen<0/>"
+#~ msgid "Preferences<0/>"
+#~ msgstr "Einstellungen<0/>"
 
 #: src/app/system/BackupReminderDialog.tsx
 msgid "Preparing backup…"
@@ -16742,7 +16763,6 @@ msgstr "Erfassen... {0} (zum Stoppen klicken)"
 
 #: src/app/layout/desktop-shell/constants.ts
 #: src/shared/model/nav-registry.ts
-#: src/widgets/command-palette/CommandPalette.tsx
 msgid "Recurring"
 msgstr "Wiederkehrend"
 
@@ -18260,10 +18280,8 @@ msgstr "Abschnittstitel: Ausgabenanalyse"
 msgid "Security"
 msgstr "Sicherheit"
 
-#: src/app/layout/desktop-shell/SidebarNav.tsx
 #: src/pages/settings/SecurityPage.tsx
 #: src/shared/model/nav-registry.ts
-#: src/widgets/command-palette/CommandPalette.tsx
 msgid "Security & Privacy"
 msgstr "Sicherheit & Datenschutz"
 

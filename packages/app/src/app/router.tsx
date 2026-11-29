@@ -184,7 +184,10 @@ function AppRouter() {
             <Route path="/reports/dashboards" element={<CustomDashboardsPage />} />
             <Route path="/reports/dashboards/:dashboardId" element={<CustomDashboardsPage />} />
             <Route path="/settings" element={<Navigate to="/settings/appearance" replace />} />
-            <Route path="/automations" element={<Navigate to="/settings/recurring" replace />} />
+            <Route path="/automations" element={<Navigate to="/recurring" replace />} />
+            {/* Recurring and Imports moved out of Settings; keep old links working. */}
+            <Route path="/settings/recurring" element={<Navigate to="/recurring" replace />} />
+            <Route path="/settings/imports" element={<Navigate to="/imports" replace />} />
             <Route path="/settings/appearance" element={<AppearancePage />} />
             {!IS_SELF_HOSTABLE_BUILD && (
               <Route path="/settings/account" element={<AccountSettingsPage />} />
@@ -195,7 +198,7 @@ function AppRouter() {
             <Route path="/settings/workspaces" element={<WorkspaceSettingsPage />} />
             <Route path="/settings/api" element={<PushApiPage />} />
             <Route path="/settings/security" element={<SecurityPage />} />
-            <Route path="/settings/imports" element={<ImportsPage />} />
+            <Route path="/imports" element={<ImportsPage />} />
             <Route path="/settings/data" element={<DataManagementPage />} />
             <Route path="/settings/sync" element={<SyncStatusPage />} />
             <Route path="/settings/sync/history" element={<SnapshotHistoryPage />} />
@@ -204,7 +207,7 @@ function AppRouter() {
             <Route path="/settings/payees" element={<PayeesPage />} />
             <Route path="/settings/labels" element={<LabelsPage />} />
             <Route path="/settings/rules" element={<AutomationRulesPage />} />
-            <Route path="/settings/recurring" element={<RecurringTransactionsPage />} />
+            <Route path="/recurring" element={<RecurringTransactionsPage />} />
             <Route path="/settings/audit-log" element={<AuditLogPage />} />
             <Route path="/settings/ai" element={<AISettingsPage />} />
             <Route path="/settings/bank-sync" element={<BankSyncPage />} />

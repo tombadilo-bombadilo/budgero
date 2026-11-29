@@ -7,6 +7,7 @@ const router = readFileSync(resolve(__dirname, 'router.tsx'), 'utf8');
 const navItems = Object.values(registry)
   .filter(Array.isArray)
   .flat()
+  .flatMap((entry) => ('items' in entry ? entry.items : [entry]))
   .filter((item): item is registry.NavRouteItem => typeof item?.to === 'string');
 
 describe('nav registry routes', () => {

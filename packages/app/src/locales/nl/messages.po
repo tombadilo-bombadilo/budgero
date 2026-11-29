@@ -2480,8 +2480,8 @@ msgid "<0/>Search all {totalAccountsCount} accounts"
 msgstr "<0/>Alle {totalAccountsCount} rekeningen doorzoeken"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
-msgid "<0/>Security & Privacy"
-msgstr "<0/>Beveiliging en privacy"
+#~ msgid "<0/>Security & Privacy"
+#~ msgstr "<0/>Beveiliging en privacy"
 
 #: src/pages/settings/SecurityPage.tsx
 msgid "<0/>Security Settings"
@@ -3262,9 +3262,7 @@ msgstr "Toegang tot:"
 msgid "Account"
 msgstr "Rekening"
 
-#: src/app/layout/desktop-shell/SidebarNav.tsx
 #: src/shared/model/nav-registry.ts
-#: src/widgets/navigation/MobileBottomNav.tsx
 msgctxt "settings-section"
 msgid "Account"
 msgstr "Account"
@@ -4276,13 +4274,17 @@ msgstr "API-token ingetrokken"
 msgid "Apostrophe (')"
 msgstr "Apostrof (')"
 
+#: src/shared/model/nav-registry.ts
+msgctxt "settings-section"
+msgid "App"
+msgstr "App"
+
 #: src/pages/admin/admin-users/user-details/ActivityTab.tsx
 msgid "App Activity"
 msgstr "App-activiteit"
 
 #: src/pages/settings/AppearancePage.tsx
 #: src/shared/model/nav-registry.ts
-#: src/widgets/command-palette/CommandPalette.tsx
 msgid "Appearance"
 msgstr "Weergave"
 
@@ -4648,8 +4650,8 @@ msgid "Automatically categorize uncategorized transactions using AI analysis of 
 msgstr "Categoriseer automatisch niet-gecategoriseerde transacties met behulp van AI-analyse van begunstigdenamen en memo's."
 
 #: src/app/layout/desktop-shell/SidebarNav.tsx
-msgid "Automation"
-msgstr "Automatisering"
+#~ msgid "Automation"
+#~ msgstr "Automatisering"
 
 #: src/pages/settings/AutomationRulesPage.tsx
 msgid "Automation paused until you re-enable it."
@@ -4668,8 +4670,8 @@ msgid "Automation run details"
 msgstr "Details automatiseringsrun"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
-msgid "Automation<0/>"
-msgstr "Automatisering<0/>"
+#~ msgid "Automation<0/>"
+#~ msgstr "Automatisering<0/>"
 
 #: src/app/layout/desktop-shell/constants.ts
 msgid "Automations"
@@ -5199,8 +5201,12 @@ msgid "Budgero did not alter the ledger to force these values to match."
 msgstr "Budgero heeft het register niet aangepast om deze waarden overeen te laten komen."
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
-msgid "Budgero didn’t change any transactions to force these numbers to match. The differences stay listed in Settings › Imports › Import History, and you can adjust your budget at any time."
-msgstr "Budgero heeft geen transacties gewijzigd om deze cijfers kloppend te maken. De verschillen blijven vermeld onder Instellingen › Importen › Importgeschiedenis, en je kunt je budget altijd aanpassen."
+msgid "Budgero didn’t change any transactions to force these numbers to match. The differences stay listed in Imports › Import History, and you can adjust your budget at any time."
+msgstr "Budgero heeft geen transacties gewijzigd om deze cijfers kloppend te maken. De verschillen blijven vermeld onder Importen › Importgeschiedenis, en je kunt je budget altijd aanpassen."
+
+#: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
+#~ msgid "Budgero didn’t change any transactions to force these numbers to match. The differences stay listed in Settings › Imports › Import History, and you can adjust your budget at any time."
+#~ msgstr "Budgero heeft geen transacties gewijzigd om deze cijfers kloppend te maken. De verschillen blijven vermeld onder Instellingen › Importen › Importgeschiedenis, en je kunt je budget altijd aanpassen."
 
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Budgero encrypts everything on your device. Only you hold the key."
@@ -5295,6 +5301,11 @@ msgstr "Budget"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
 msgctxt "mobile nav"
+msgid "Budget"
+msgstr "Budget"
+
+#: src/shared/model/nav-registry.ts
+msgctxt "settings-section"
 msgid "Budget"
 msgstr "Budget"
 
@@ -5413,12 +5424,12 @@ msgid "Budgets"
 msgstr "Budgetten"
 
 #: src/app/layout/desktop-shell/SidebarNav.tsx
-msgid "Budgets & Data"
-msgstr "Budgetten & Gegevens"
+#~ msgid "Budgets & Data"
+#~ msgstr "Budgetten & Gegevens"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
-msgid "Budgets & Data<0/>"
-msgstr "Budgetten & Gegevens<0/>"
+#~ msgid "Budgets & Data<0/>"
+#~ msgstr "Budgetten & Gegevens<0/>"
 
 #: src/features/budget-management/ui/WorkspaceBudgetList.tsx
 msgid "Budgets will open in list order."
@@ -6770,6 +6781,11 @@ msgstr "Verbinding"
 msgid "Connection failed"
 msgstr "Verbinding mislukt"
 
+#: src/shared/model/nav-registry.ts
+msgctxt "settings-section"
+msgid "Connections"
+msgstr "Koppelingen"
+
 #: src/widgets/sync-status/ConnectivityStatus.tsx
 msgid "Connectivity"
 msgstr "Connectiviteit"
@@ -7757,6 +7773,11 @@ msgstr "Dashboards"
 #: src/pages/admin/admin-users/InactiveUsersCard.tsx
 msgid "Data"
 msgstr "Gegevens"
+
+#: src/shared/model/nav-registry.ts
+msgctxt "settings-section"
+msgid "Data & backups"
+msgstr "Gegevens & back-ups"
 
 #: src/pages/settings/DataManagementPage.tsx
 #: src/shared/model/nav-registry.ts
@@ -16026,12 +16047,12 @@ msgid "Predicted"
 msgstr "Voorspeld"
 
 #: src/app/layout/desktop-shell/SidebarNav.tsx
-msgid "Preferences"
-msgstr "Voorkeuren"
+#~ msgid "Preferences"
+#~ msgstr "Voorkeuren"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
-msgid "Preferences<0/>"
-msgstr "Voorkeuren<0/>"
+#~ msgid "Preferences<0/>"
+#~ msgstr "Voorkeuren<0/>"
 
 #: src/app/system/BackupReminderDialog.tsx
 msgid "Preparing backup…"
@@ -16742,7 +16763,6 @@ msgstr "Bezig met opnemen... {0} (klik om te stoppen)"
 
 #: src/app/layout/desktop-shell/constants.ts
 #: src/shared/model/nav-registry.ts
-#: src/widgets/command-palette/CommandPalette.tsx
 msgid "Recurring"
 msgstr "Terugkerend"
 
@@ -18260,10 +18280,8 @@ msgstr "Sectietitel: Uitgavenanalyse"
 msgid "Security"
 msgstr "Beveiliging"
 
-#: src/app/layout/desktop-shell/SidebarNav.tsx
 #: src/pages/settings/SecurityPage.tsx
 #: src/shared/model/nav-registry.ts
-#: src/widgets/command-palette/CommandPalette.tsx
 msgid "Security & Privacy"
 msgstr "Beveiliging & Privacy"
 

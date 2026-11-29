@@ -7,7 +7,6 @@ import {
   ChartPie,
   Settings2,
   Home,
-  Shield,
   ClipboardList,
   LogOut,
   Wallet,
@@ -45,13 +44,9 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@shared/ui/
 import { useLogout } from '@entities/user/api/useAuth';
 import { AccountGlyph } from '@entities/account/ui/AccountGlyph';
 import { getAccountTypeDefinition } from '@entities/account/model/accountTypes';
-import {
-  NAV_REPORTS,
-  NAV_SETTINGS_ACCOUNT,
-  NAV_SETTINGS_DATA,
-  NAV_SETTINGS_AUTOMATION,
-  NAV_SETTINGS_PREFERENCES,
-} from '@shared/model/nav-registry';
+import { NAV_MAIN_TOOLS, NAV_REPORTS, settingsGroupsFor } from '@shared/model/nav-registry';
+
+const SETTINGS_GROUPS = settingsGroupsFor(IS_SELF_HOSTABLE_BUILD);
 
 export function MobileBottomNav() {
   const { t } = useLingui();
@@ -71,10 +66,7 @@ export function MobileBottomNav() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const [openSettingsSections, setOpenSettingsSections] = useState<Record<string, boolean>>({
-    account: true,
-    budgets: false,
-    automation: false,
-    preferences: false,
+    budget: true,
   });
   const [isStandaloneMode, setIsStandaloneMode] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -215,7 +207,10 @@ export function MobileBottomNav() {
       title: t({ message: 'Budget', context: 'mobile nav' }),
       icon: ClipboardList,
       path: dashboardPath,
-      isActive: location.pathname === dashboardPath || location.pathname.startsWith(budgetingPath),
+      isActive:
+        location.pathname === dashboardPath ||
+        location.pathname.startsWith(budgetingPath) ||
+        NAV_MAIN_TOOLS.some((tool) => location.pathname.startsWith(tool.to)),
       options: [
         {
           title: t`Dashboard`,
@@ -227,6 +222,7 @@ export function MobileBottomNav() {
           path: budgetingPath,
           icon: ClipboardList,
         },
+        ...NAV_MAIN_TOOLS.map((tool) => ({ title: t(tool.label), path: tool.to, icon: tool.icon })),
       ],
     },
     {
@@ -257,8 +253,7 @@ export function MobileBottomNav() {
       title: t({ message: 'Settings', context: 'mobile nav' }),
       icon: Settings2,
       path: settingsPath,
-      isActive:
-        location.pathname.startsWith(settingsPath) || location.pathname.startsWith('/automations'),
+      isActive: location.pathname.startsWith(settingsPath),
       hasDropdown: true,
     },
   ];
@@ -417,25 +412,25 @@ export function MobileBottomNav() {
                 >
                   {renderTrigger(item)}
                   <DropdownMenuContent align="center" className="w-[220px] mb-4">
-                    {/* Account & Access */}
-                    {!IS_SELF_HOSTABLE_BUILD && (
+                    {SETTINGS_GROUPS.map((group) => (
                       <Collapsible
-                        open={openSettingsSections.account}
-                        onOpenChange={() => toggleSettingsSection('account')}
+                        key={group.id}
+                        open={Boolean(openSettingsSections[group.id])}
+                        onOpenChange={() => toggleSettingsSection(group.id)}
                       >
                         <CollapsibleTrigger asChild>
                           <button className="flex w-full items-center justify-between px-2 py-1.5 text-sm font-medium hover:bg-accent rounded-sm">
-                            <Trans context="settings-section">Account</Trans>
+                            {t(group.title)}
                             <ChevronDown
                               className={cn(
                                 'h-4 w-4 transition-transform',
-                                openSettingsSections.account && 'rotate-180'
+                                openSettingsSections[group.id] && 'rotate-180'
                               )}
                             />
                           </button>
                         </CollapsibleTrigger>
                         <CollapsibleContent className="space-y-0.5">
-                          {NAV_SETTINGS_ACCOUNT.map((link) => (
+                          {group.items.map((link) => (
                             <DropdownMenuItem
                               key={link.to}
                               asChild
@@ -450,139 +445,22 @@ export function MobileBottomNav() {
                         </CollapsibleContent>
                         <DropdownMenuSeparator className="my-1" />
                       </Collapsible>
-                    )}
-                    {IS_SELF_HOSTABLE_BUILD && (
-                      <DropdownMenuItem asChild onSelect={() => setOpenDropdown(null)}>
-                        <Link to="/settings/security" className="flex items-center gap-2">
-                          <Trans>
-                            <Shield className="h-4 w-4" />
-                            Security & Privacy
-                          </Trans>
-                        </Link>
-                      </DropdownMenuItem>
-                    )}
+                    ))}
 
-                    {/* Budgets & Data */}
-                    <Collapsible
-                      open={openSettingsSections.budgets}
-                      onOpenChange={() => toggleSettingsSection('budgets')}
+                    <DropdownMenuItem
+                      disabled={logout.isPending}
+                      onSelect={(event) => {
+                        event.preventDefault();
+                        setOpenDropdown(null);
+                        if (!logout.isPending) {
+                          logout.mutate();
+                        }
+                      }}
+                      className="flex items-center gap-2 text-destructive focus:text-destructive focus:bg-destructive/10"
                     >
-                      <CollapsibleTrigger asChild>
-                        <button className="flex w-full items-center justify-between px-2 py-1.5 text-sm font-medium hover:bg-accent rounded-sm">
-                          <Trans>
-                            Budgets & Data
-                            <ChevronDown
-                              className={cn(
-                                'h-4 w-4 transition-transform',
-                                openSettingsSections.budgets && 'rotate-180'
-                              )}
-                            />
-                          </Trans>
-                        </button>
-                      </CollapsibleTrigger>
-                      <CollapsibleContent className="space-y-0.5">
-                        {NAV_SETTINGS_DATA.map((link) => (
-                          <DropdownMenuItem
-                            key={link.to}
-                            asChild
-                            onSelect={() => setOpenDropdown(null)}
-                          >
-                            <Link to={link.to} className="flex items-center gap-2">
-                              <link.icon className="h-4 w-4" />
-                              {t(link.label)}
-                            </Link>
-                          </DropdownMenuItem>
-                        ))}
-                      </CollapsibleContent>
-                      <DropdownMenuSeparator className="my-1" />
-                    </Collapsible>
-
-                    {/* Automation & Integrations */}
-                    <Collapsible
-                      open={openSettingsSections.automation}
-                      onOpenChange={() => toggleSettingsSection('automation')}
-                    >
-                      <CollapsibleTrigger asChild>
-                        <button className="flex w-full items-center justify-between px-2 py-1.5 text-sm font-medium hover:bg-accent rounded-sm">
-                          <Trans>
-                            Automation
-                            <ChevronDown
-                              className={cn(
-                                'h-4 w-4 transition-transform',
-                                openSettingsSections.automation && 'rotate-180'
-                              )}
-                            />
-                          </Trans>
-                        </button>
-                      </CollapsibleTrigger>
-                      <CollapsibleContent className="space-y-0.5">
-                        {NAV_SETTINGS_AUTOMATION.map((link) => (
-                          <DropdownMenuItem
-                            key={link.to}
-                            asChild
-                            onSelect={() => setOpenDropdown(null)}
-                          >
-                            <Link to={link.to} className="flex items-center gap-2">
-                              <link.icon className="h-4 w-4" />
-                              {t(link.label)}
-                            </Link>
-                          </DropdownMenuItem>
-                        ))}
-                      </CollapsibleContent>
-                      <DropdownMenuSeparator className="my-1" />
-                    </Collapsible>
-
-                    {/* Preferences & Info */}
-                    <Collapsible
-                      open={openSettingsSections.preferences}
-                      onOpenChange={() => toggleSettingsSection('preferences')}
-                    >
-                      <CollapsibleTrigger asChild>
-                        <button className="flex w-full items-center justify-between px-2 py-1.5 text-sm font-medium hover:bg-accent rounded-sm">
-                          <Trans>
-                            Preferences
-                            <ChevronDown
-                              className={cn(
-                                'h-4 w-4 transition-transform',
-                                openSettingsSections.preferences && 'rotate-180'
-                              )}
-                            />
-                          </Trans>
-                        </button>
-                      </CollapsibleTrigger>
-                      <CollapsibleContent className="space-y-0.5">
-                        {NAV_SETTINGS_PREFERENCES.map((link) => (
-                          <DropdownMenuItem
-                            key={link.to}
-                            asChild
-                            onSelect={() => setOpenDropdown(null)}
-                          >
-                            <Link to={link.to} className="flex items-center gap-2">
-                              <link.icon className="h-4 w-4" />
-                              {t(link.label)}
-                            </Link>
-                          </DropdownMenuItem>
-                        ))}
-                      </CollapsibleContent>
-                    </Collapsible>
-
-                    <>
-                      <DropdownMenuSeparator className="my-1" />
-                      <DropdownMenuItem
-                        disabled={logout.isPending}
-                        onSelect={(event) => {
-                          event.preventDefault();
-                          setOpenDropdown(null);
-                          if (!logout.isPending) {
-                            logout.mutate();
-                          }
-                        }}
-                        className="flex items-center gap-2 text-destructive focus:text-destructive focus:bg-destructive/10"
-                      >
-                        <LogOut className="h-4 w-4" />
-                        {logout.isPending ? t`Signing out...` : t`Sign out`}
-                      </DropdownMenuItem>
-                    </>
+                      <LogOut className="h-4 w-4" />
+                      {logout.isPending ? t`Signing out...` : t`Sign out`}
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               );

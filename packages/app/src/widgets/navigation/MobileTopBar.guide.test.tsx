@@ -26,7 +26,7 @@ vi.mock('@features/budget-management/ui/WorkspaceBudgetList', () => ({
 }));
 vi.mock('@features/budget-management', () => ({ default: () => null }));
 
-it.each(['/budgeting', '/accounts/all', '/accounts/3', '/settings/rules', '/settings/imports'])(
+it.each(['/budgeting', '/accounts/all', '/accounts/3', '/settings/rules', '/imports'])(
   'shows the "How this works" button on %s',
   (path) => {
     render(

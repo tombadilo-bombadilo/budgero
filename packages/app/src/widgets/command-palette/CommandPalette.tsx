@@ -8,7 +8,6 @@ import { useNavigate } from 'react-router-dom';
 import { parseISO } from 'date-fns';
 import {
   Calculator,
-  RefreshCw,
   CreditCard,
   Home,
   PieChart,
@@ -18,8 +17,6 @@ import {
   Wallet,
   Tag,
   ArrowRight,
-  Shield,
-  Palette,
   Receipt,
   LayoutGrid,
 } from 'lucide-react';
@@ -33,12 +30,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from '@shared/ui/command';
-import {
-  NAV_SETTINGS_ACCOUNT,
-  NAV_SETTINGS_AUTOMATION,
-  NAV_SETTINGS_DATA,
-  NAV_SETTINGS_PREFERENCES,
-} from '@shared/model/nav-registry';
+import { NAV_MAIN_TOOLS, settingsGroupsFor } from '@shared/model/nav-registry';
 import { focusCategoryNavState } from '@shared/hooks/useFocusCategoryFromNavState';
 import { useCategories } from '@entities/category/api/useCategories';
 import { useAccounts } from '@entities/account/api/useAccounts';
@@ -521,12 +513,12 @@ export function CommandPalette() {
                 <Trans>Custom Dashboards</Trans>
               </span>
             </CommandItem>
-            <CommandItem onSelect={() => handleNavigation('/settings/recurring')}>
-              <RefreshCw className="mr-2 h-4 w-4" />
-              <span>
-                <Trans>Recurring</Trans>
-              </span>
-            </CommandItem>
+            {NAV_MAIN_TOOLS.map((item) => (
+              <CommandItem key={item.to} onSelect={() => handleNavigation(item.to)}>
+                <item.icon className="mr-2 h-4 w-4" />
+                <span>{t(item.label)}</span>
+              </CommandItem>
+            ))}
           </CommandGroup>
 
           <CommandSeparator />
@@ -534,47 +526,14 @@ export function CommandPalette() {
           {/* Settings Pages — sourced from the shared nav registry so routes/icons/labels
               stay in sync with the sidebar and mobile nav. */}
           <CommandGroup heading={t`Settings`}>
-            <CommandItem onSelect={() => handleNavigation('/settings/appearance')}>
-              <Palette className="mr-2 h-4 w-4" />
-              <span>
-                <Trans>Appearance</Trans>
-              </span>
-            </CommandItem>
-            {!IS_SELF_HOSTABLE_BUILD &&
-              NAV_SETTINGS_ACCOUNT.map((item) => (
+            {settingsGroupsFor(IS_SELF_HOSTABLE_BUILD)
+              .flatMap((group) => group.items)
+              .map((item) => (
                 <CommandItem key={item.to} onSelect={() => handleNavigation(item.to)}>
                   <item.icon className="mr-2 h-4 w-4" />
                   <span>{t(item.label)}</span>
                 </CommandItem>
               ))}
-            {IS_SELF_HOSTABLE_BUILD && (
-              <CommandItem onSelect={() => handleNavigation('/settings/security')}>
-                <Shield className="mr-2 h-4 w-4" />
-                <span>
-                  <Trans>Security & Privacy</Trans>
-                </span>
-              </CommandItem>
-            )}
-            {NAV_SETTINGS_DATA.map((item) => (
-              <CommandItem key={item.to} onSelect={() => handleNavigation(item.to)}>
-                <item.icon className="mr-2 h-4 w-4" />
-                <span>{t(item.label)}</span>
-              </CommandItem>
-            ))}
-            {NAV_SETTINGS_AUTOMATION.map((item) => (
-              <CommandItem key={item.to} onSelect={() => handleNavigation(item.to)}>
-                <item.icon className="mr-2 h-4 w-4" />
-                <span>{t(item.label)}</span>
-              </CommandItem>
-            ))}
-            {NAV_SETTINGS_PREFERENCES.filter((item) => item.to !== '/settings/appearance').map(
-              (item) => (
-                <CommandItem key={item.to} onSelect={() => handleNavigation(item.to)}>
-                  <item.icon className="mr-2 h-4 w-4" />
-                  <span>{t(item.label)}</span>
-                </CommandItem>
-              )
-            )}
           </CommandGroup>
 
           <CommandSeparator />

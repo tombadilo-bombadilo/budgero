@@ -148,7 +148,7 @@ describe('UpcomingTransactionsCard', () => {
 
     await user.click(screen.getByRole('button', { name: /manage automations/i }));
 
-    expect(mockNavigate).toHaveBeenCalledWith('/settings/recurring');
+    expect(mockNavigate).toHaveBeenCalledWith('/recurring');
   });
 
   it('shows only the next occurrence per recurring template', () => {

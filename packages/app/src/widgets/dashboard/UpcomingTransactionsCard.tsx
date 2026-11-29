@@ -365,7 +365,7 @@ export function UpcomingTransactionsCard({
           variant="ghost"
           size="sm"
           className="ml-auto gap-2"
-          onClick={() => navigate('/settings/recurring')}
+          onClick={() => navigate('/recurring')}
         >
           <Trans>
             Manage automations
