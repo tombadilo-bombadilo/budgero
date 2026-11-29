@@ -43,6 +43,14 @@ import {
 } from './onboarding-data';
 import { newOnboardingAttempt, returnToDemo, runOnboardingApply } from './apply-onboarding';
 import {
+  clearOnboardingDraft,
+  loadOnboardingDraft,
+  pickDraftFields,
+  resumeStepIndex,
+  saveOnboardingDraft,
+  type OnboardingDraft,
+} from './onboarding-draft';
+import {
   AccountsStep,
   CategoriesStep,
   CurrencyStep,
@@ -94,12 +102,34 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete, mode = 'int
   const logout = useLogout();
   const { mutateAsync: updateOnboardingAsync } = useUpdateOnboarding();
 
-  const [state, setState] = useState<OnboardingFormState>(() => {
+  const freshState = useCallback((): OnboardingFormState => {
     // Preselect the currency the browser's region uses (euro for de-DE, …).
     const initial = { ...INITIAL_STATE, currency: guessDemoLocale().currency };
     // Leaving the demo is a fresh start without the "how are you starting" step.
     return mode === 'from_demo' ? { ...initial, startMode: 'fresh' } : initial;
+  }, [mode]);
+  // A reload mid-setup reopens the same step with the same choices
+  // (onboarding-draft.ts), so nobody has to start over at step one.
+  const [draft] = useState<OnboardingDraft | null>(() => {
+    const saved = loadOnboardingDraft(mode);
+    if (!saved) return null;
+    const startMode = mode === 'from_demo' ? 'fresh' : saved.fields.startMode;
+    const path: ActivePath =
+      mode === 'from_demo'
+        ? 'from_demo'
+        : startMode === 'ynab'
+          ? 'ynab'
+          : startMode === 'demo'
+            ? 'demo'
+            : startMode === 'join'
+              ? 'join_code'
+              : 'fresh';
+    return saved.path === path ? saved : null;
   });
+  const resumedRef = useRef(draft !== null);
+  const [state, setState] = useState<OnboardingFormState>(() =>
+    draft ? { ...freshState(), ...draft.fields } : freshState()
+  );
   // Cross-tab invite handoff is encrypted in IndexedDB, so hydration is
   // asynchronous. Nothing is shown (or reported) until it resolves, so an
   // invitee never sees the start-mode screen flash by. Leaving the demo
@@ -112,7 +142,12 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete, mode = 'int
       .catch(() => null)
       .then((pending) => {
         if (!active) return;
-        if (pending) setState((current) => ({ ...current, joinSecret: pending }));
+        if (pending) {
+          // An invite link wins over setup that was in progress.
+          resumedRef.current = false;
+          setStepIndex(0);
+          setState((current) => ({ ...current, joinSecret: pending }));
+        }
         setInviteChecked(true);
       });
     return () => {
@@ -124,7 +159,9 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete, mode = 'int
   const [attempt] = useState(() =>
     newOnboardingAttempt(mode === 'from_demo' ? runtime.getActiveSpaceId() : null)
   );
-  const [stepIndex, setStepIndex] = useState(0);
+  const [stepIndex, setStepIndex] = useState(() =>
+    draft ? resumeStepIndex(draft.path, draft.stepIndex) : 0
+  );
   const [applyStatus, setApplyStatus] = useState<'idle' | 'running' | 'error'>('idle');
   const [applyError, setApplyError] = useState<string | null>(null);
   const [isInspectingYnab, setIsInspectingYnab] = useState(false);
@@ -179,6 +216,32 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete, mode = 'int
   const curId = pathIds[safeStep];
   const cur = ONBOARDING_STEPS.find((s) => s.id === curId) ?? ONBOARDING_STEPS[0];
 
+  // A draft left by someone else who signed in on this tab is dropped.
+  const profileId = profile?.id ?? null;
+  useEffect(() => {
+    if (!draft?.owner || !profileId || draft.owner === profileId) return;
+    resumedRef.current = false;
+    clearOnboardingDraft();
+    setState(freshState());
+    setStepIndex(0);
+  }, [draft, freshState, profileId]);
+  const draftDoneRef = useRef(false);
+  useEffect(() => {
+    // The invite-link path is short and depends on the stored invite.
+    if (draftDoneRef.current || activePath === 'join') return;
+    saveOnboardingDraft({
+      mode,
+      owner: profileId,
+      path: activePath,
+      stepIndex: safeStep,
+      fields: pickDraftFields(state),
+    });
+  }, [activePath, mode, profileId, safeStep, state]);
+  const discardDraft = useCallback(() => {
+    draftDoneRef.current = true;
+    clearOnboardingDraft();
+  }, []);
+
   const startedAtRef = useRef<number | null>(null);
   const analyticsStep = curId as OnboardingStepId;
   const lastViewedStepRef = useRef<OnboardingStepId | null>(null);
@@ -197,6 +260,10 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete, mode = 'int
     if (prev === analyticsStep) return;
     lastViewedStepRef.current = analyticsStep;
     stepViewedAtRef.current = Date.now();
+    if (resumedRef.current && prev === null) {
+      track('onboarding_resumed', { step: analyticsStep, path: activePath });
+    }
+    resumedRef.current = false;
     const from = PATH_STEPS[activePath].indexOf(prev ?? '');
     if (prev && from > PATH_STEPS[activePath].indexOf(analyticsStep)) {
       track('onboarding_step_back', { from: prev, to: analyticsStep, path: activePath });
@@ -232,6 +299,7 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete, mode = 'int
     });
   }, [analyticsStep, activePath]);
   const completeOnboarding = useCallback(() => {
+    discardDraft();
     finishedRef.current = true;
     completedRef.current = true;
     track('onboarding_finished', {
@@ -239,7 +307,7 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete, mode = 'int
       duration_bucket: durationBucket(Date.now() - (startedAtRef.current ?? Date.now())),
     });
     onComplete();
-  }, [activePath, onComplete]);
+  }, [activePath, discardDraft, onComplete]);
 
   const canAdvance = useMemo(() => {
     switch (curId) {
@@ -581,6 +649,7 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete, mode = 'int
               type="button"
               variant="link"
               onClick={() => {
+                discardDraft();
                 void returnToDemo(runtime, queryClient, attempt)
                   .catch((err: unknown) =>
                     console.warn('[Onboarding] Back to the demo failed', err)
@@ -601,7 +670,10 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete, mode = 'int
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => logout.mutate()}
+              onClick={() => {
+                discardDraft();
+                logout.mutate();
+              }}
               className="-mr-2 h-auto px-2 py-1 text-[0.6875rem] font-normal tracking-wider text-muted-foreground hover:text-foreground"
             >
               <Trans>SIGN OUT</Trans>
