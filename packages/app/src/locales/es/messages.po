@@ -209,6 +209,11 @@ msgstr "(Obligatorio)"
 msgid "(selected)"
 msgstr "(seleccionado)"
 
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgctxt "settlement-current-user"
+msgid "(you)"
+msgstr "(tú)"
+
 #. placeholder {0}: result.accountsRemoved
 #: src/pages/settings/ImportsPage.tsx
 msgid "{0, plural, one {, # account} other {, # accounts}}"
@@ -473,6 +478,11 @@ msgstr "{0, plural, one {Por asignar coincide en # mes.} other {Por asignar coin
 msgid "{0, plural, one {Processed # mutation} other {Processed # mutations}}"
 msgstr "{0, plural, one {Procesada # mutación} other {Procesadas # mutaciones}}"
 
+#. placeholder {0}: recordable.length
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "{0, plural, one {Record # transfer} other {Record # transfers}}"
+msgstr "{0, plural, one {Registrar # transferencia} other {Registrar # transferencias}}"
+
 #. placeholder {0}: items.length
 #: src/pages/settings/PayeesPage.tsx
 msgid "{0, plural, one {Remove # payee?} other {Remove # payees?}}"
@@ -495,6 +505,11 @@ msgstr "{0, plural, one {fila} other {filas}}"
 #: src/pages/analytics/insights.ts
 msgid "{0, plural, one {Savings target of {1} was met in {hit} of # month.} other {Savings target of {2} was met in {hit} of # months.}}"
 msgstr "{0, plural, one {El objetivo de ahorro del {1} se cumplió en {hit} de # mes.} other {El objetivo de ahorro del {2} se cumplió en {hit} de # meses.}}"
+
+#. placeholder {0}: request.lines.length
+#: src/pages/settlement/SettlementPage.tsx
+msgid "{0, plural, one {Settlement payment recorded.} other {# settlement payments recorded.}}"
+msgstr "{0, plural, one {Pago de liquidación registrado.} other {# pagos de liquidación registrados.}}"
 
 #. placeholder {0}: sources.length
 #: src/features/import/ui/steps/configure/AccountsInFilePanel.tsx
@@ -578,6 +593,11 @@ msgstr "{0}(cabecera)"
 #: src/features/import/lib/plan-file-import.ts
 msgid "{0} (new)"
 msgstr "{0} (nueva)"
+
+#. placeholder {0}: participant.name
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "{0} (no longer in this workspace)"
+msgstr "{0} (ya no está en este espacio)"
 
 #. placeholder {0}: formatAmount(sourceOutflow)
 #. placeholder {1}: sourceAccount.Currency
@@ -1112,6 +1132,10 @@ msgstr "{count, plural, one {Semanal} other {Cada # semanas}}"
 msgid "{count, plural, one {Yearly} other {Every # years}}"
 msgstr "{count, plural, one {Anual} other {Cada # años}}"
 
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "{count} selected"
+msgstr "{count} seleccionados"
+
 #: src/features/page-guides/ui/guide-visuals.tsx
 msgid "{count} transactions"
 msgstr "{count} transacciones"
@@ -1222,6 +1246,10 @@ msgstr "{firstGroup} y {secondGroup}"
 #: src/features/debt/ui/PayoffSimulator.tsx
 msgid "{formattedPayment}/mo"
 msgstr "{formattedPayment}/mes"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "{from} pays {to} {amount}. It is recorded as transfers between your personal accounts, so the open balance goes down by what you enter here."
+msgstr "{from} paga {amount} a {to}. Se registra como transferencias entre vuestras cuentas personales, así que el saldo pendiente baja en lo que introduzcas aquí."
 
 #: src/pages/analytics/components/GoalFundingList.tsx
 msgid "{funded} of {target}"
@@ -3036,6 +3064,10 @@ msgstr "Un banco no devolvió ninguna cuenta. En el <0>panel de control</0>, vin
 msgid "A brief description helps us understand the issue."
 msgstr "Una breve descripción nos ayuda a entender el problema."
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "A category can't count as income and as a shared expense."
+msgstr "Una categoría no puede contar como ingreso y como gasto compartido a la vez."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "A closing parenthesis ) is missing."
 msgstr "Falta un paréntesis de cierre )."
@@ -3112,6 +3144,10 @@ msgstr "Un minuto al día mantiene tu presupuesto al día con tu banco."
 msgid "A new Budgero build is ready to install. Refresh now to load the latest features and fixes."
 msgstr "Hay una nueva versión de Budgero lista para instalar. Actualiza ahora para cargar las últimas funciones y correcciones."
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "A personal category belongs to one person only and can't also be shared or count as income."
+msgstr "Una categoría personal pertenece a una sola persona y no puede compartirse ni contar como ingreso a la vez."
+
 #: src/features/reports/ui/notebook/viz/PivotTableView.tsx
 msgid "A pivot table needs two groupings and a metric."
 msgstr "Una tabla dinámica necesita dos agrupaciones y una métrica."
@@ -3147,6 +3183,10 @@ msgstr "Un filtro de resultados no se pudo leer y se omitió."
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "A rule checks a transaction against conditions on memo, payee, amount or account, joined with AND or OR, then runs its actions, such as Set category or Set payee. Choose New rule to make one; when several rules match, the lower run order goes first."
 msgstr "Una regla comprueba una transacción con condiciones sobre nota, beneficiario, importe o cuenta, unidas con Y u O, y luego ejecuta sus acciones, como «Establecer categoría» o «Establecer beneficiario». Elige «Nueva regla» para crear una; si coinciden varias reglas, va primero la de menor orden de ejecución."
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "A settlement can have at most {SETTLEMENT_MAX_PARTICIPANTS} participants."
+msgstr "Una liquidación puede tener como máximo {SETTLEMENT_MAX_PARTICIPANTS} participantes."
 
 #: src/shared/mutations/op-code-registry/domains/transactions.ts
 msgid "A split line can have a category or a transfer account, not both."
@@ -3535,6 +3575,10 @@ msgstr "Añadir una tarjeta"
 msgid "Add a category first, then give it a goal."
 msgstr "Primero añade una categoría y luego ponle un objetivo."
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Add a change"
+msgstr "Añadir un cambio"
+
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Add a custom rate to override automatically fetched exchange rates for specific date ranges."
 msgstr "Añade una tasa personalizada para sobrescribir los tipos de cambio obtenidos automáticamente para rangos de fechas específicos."
@@ -3612,6 +3656,10 @@ msgstr "Añade al menos una acción para que Budgero la ejecute."
 msgid "Add at least one condition to control when the rule runs."
 msgstr "Añade al menos una condición para controlar cuándo se ejecuta la regla."
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "Add at least two participants."
+msgstr "Añade al menos dos participantes."
+
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 msgid "Add bank"
 msgstr "Añadir banco"
@@ -3632,6 +3680,10 @@ msgstr "Añadir categoría"
 #: src/features/category-management/ui/AddCategoryGroupDialog.tsx
 msgid "Add Category Group"
 msgstr "Añadir grupo de categorías"
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "Add change"
+msgstr "Añadir cambio"
 
 #: src/features/reports/ui/SaveReportDialog.tsx
 msgid "Add charts to visualize your query results"
@@ -3681,6 +3733,10 @@ msgstr "Añade nuevos beneficiarios, renombra los existentes o elimínalos de tu
 #: src/features/transactions/ui/add-transaction/TransactionFormHeader.tsx
 msgid "Add New Transaction"
 msgstr "Añadir una transacción"
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Add participant"
+msgstr "Añadir participante"
 
 #: src/features/account-management/ui/InterestRateScheduleEditor.tsx
 msgid "Add rate change"
@@ -3941,6 +3997,10 @@ msgstr "Todo al día"
 msgid "All fields are required"
 msgstr "Todos los campos son obligatorios"
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "All fixed shares are zero for part of this period, so the shared expenses there are split equally."
+msgstr "Todas las partes fijas son cero en parte de este periodo, así que ahí los gastos compartidos se reparten a partes iguales."
+
 #: src/features/budget-planning/ui/assign-dropdown/useAssignDropdownState.tsx
 msgid "All goals are fully funded!"
 msgstr "¡Todos los objetivos están completamente financiados!"
@@ -4115,6 +4175,7 @@ msgstr "Cuadro de amortización"
 #: src/pages/analytics/reports/ScenarioReport.tsx
 #: src/pages/settings/components/DuplicateHintSettingsCard.tsx
 #: src/pages/settings/subscription/InvoicesTable.tsx
+#: src/pages/settlement/components/SettlementProgressCard.tsx
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 #: src/pages/warranties/components/WarrantyTable.tsx
 msgid "Amount"
@@ -4159,6 +4220,10 @@ msgstr "Importe para empezar el mes"
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
 msgid "Amount:"
 msgstr "Importe:"
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "An account can belong to one participant only."
+msgstr "Una cuenta solo puede pertenecer a un participante."
 
 #: src/features/import/lib/plan-file-import.ts
 msgid "An account named \"{newName}\" already exists. In Configuration, choose it for \"{accountName}\" or give the new account another name."
@@ -4225,6 +4290,10 @@ msgstr "Tasa anual equivalente, p. ej., 5 para 5%."
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Annual service"
 msgstr "Revisión anual"
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Another change already starts in this month. Edit that one instead."
+msgstr "Ya hay otro cambio que empieza este mes. Edita ese en su lugar."
 
 #: src/features/account-management/ui/InterestRateScheduleEditor.tsx
 msgid "Another rate already starts on this date."
@@ -4310,6 +4379,7 @@ msgid "Applies"
 msgstr "Se aplica"
 
 #: src/features/goal-management/ui/GoalTimeframeFields.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "Applies from"
 msgstr "Se aplica desde"
 
@@ -4832,6 +4902,7 @@ msgstr "Panadería"
 #: src/pages/accounts/AccountPage.tsx
 #: src/pages/accounts/components/AccountSummaryCards.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
+#: src/pages/settlement/components/SettlementSummary.tsx
 #: src/widgets/dashboard/BalanceAreaChart.tsx
 msgid "Balance"
 msgstr "Saldo"
@@ -5097,6 +5168,10 @@ msgstr "Librería"
 msgid "Both accounts use the same currency, so this transfer has no conversion rate."
 msgstr "Ambas cuentas usan la misma moneda, por lo que esta transferencia no tiene tipo de cambio."
 
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Both need a personal account in the settlement terms to record the payment."
+msgstr "Ambos necesitan una cuenta personal en las condiciones de liquidación para registrar el pago."
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Brazilian Real"
 msgstr "Real brasileño"
@@ -5266,6 +5341,10 @@ msgstr "Budgero guarda tu contraseña maestra en el IndexedDB de este navegador 
 msgid "Budgero tries to detect other format settings, but exports made with the settings above are the only ones that import losslessly."
 msgstr "Budgero intenta detectar otros ajustes de formato, pero las exportaciones hechas con los ajustes de arriba son las únicas que se importan sin pérdida."
 
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Budgero user"
+msgstr "Usuario de Budgero"
+
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Budgero value"
 msgstr "Valor en Budgero"
@@ -5318,6 +5397,7 @@ msgid "Budget Account"
 msgstr "Cuenta presupuestaria"
 
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
+#: src/pages/settlement/useSettlementOptions.ts
 msgid "Budget accounts"
 msgstr "Cuentas del presupuesto"
 
@@ -5512,6 +5592,10 @@ msgstr "Para una fecha, como unas vacaciones o una factura anual."
 msgid "By amount"
 msgstr "Por importe"
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "By income"
+msgstr "Según ingresos"
+
 #: src/features/reports/ui/notebook/GroupingPicker.tsx
 msgid "By part of the date"
 msgstr "Por parte de la fecha"
@@ -5610,6 +5694,8 @@ msgstr "Dólar canadiense"
 #: src/pages/settings/SecurityPage.tsx
 #: src/pages/settings/subscription/PlanChangeDialog.tsx
 #: src/pages/settings/WorkspaceSettingsPage.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "Cancel"
 msgstr "Cancelar"
@@ -5767,6 +5853,7 @@ msgstr "Categorizadas"
 #: src/pages/analytics/components/TargetTable.tsx
 #: src/pages/analytics/reports/PlanRealityReport.tsx
 #: src/pages/analytics/reports/VsExpenseReport.tsx
+#: src/pages/settlement/components/SettlementProgressCard.tsx
 msgid "Category"
 msgstr "Categoría"
 
@@ -5962,6 +6049,10 @@ msgstr "Los cambios se han aplicado a la base de datos."
 #: src/pages/settings/AutomationRulesPage.tsx
 msgid "Changes saved successfully."
 msgstr "Cambios guardados correctamente."
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Changes start with a month. Earlier months keep being settled with the terms before."
+msgstr "Los cambios empiezan con un mes. Los meses anteriores se siguen liquidando con las condiciones previas."
 
 #: src/pages/settings/SecurityPage.tsx
 msgid "Changing..."
@@ -6221,6 +6312,10 @@ msgstr "Elige «Nueva transacción recurrente», o activa «Hacer recurrente» a
 msgid "Choose Select File under New Import, or drop the file anywhere in Budgero on a computer. No export to hand? The upload step links a spreadsheet and a CSV template."
 msgstr "Elige «Seleccionar archivo» en «Nueva importación» o, en un ordenador, suelta el archivo en cualquier parte de Budgero. ¿Sin exportación a mano? El paso de subida enlaza una plantilla de hoja de cálculo y una CSV."
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "Choose the categories of shared expenses."
+msgstr "Elige las categorías de los gastos compartidos."
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Choose the currency for your budget. You can change the display language in Settings → Appearance."
 msgstr "Elige la moneda de tu presupuesto. Puedes cambiar el idioma en Ajustes → Apariencia."
@@ -6233,6 +6328,10 @@ msgstr "Elige la base de datos que exportaste como copia de seguridad de Budgero
 msgid "Choose the first day of the week for calendars, weekly reports, and “this week” and “last week” searches in this workspace."
 msgstr "Elige el primer día de la semana para los calendarios, informes semanales y búsquedas de «esta semana» y «la semana pasada» en este espacio de trabajo."
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "Choose the income categories that count."
+msgstr "Elige las categorías de ingresos que cuentan."
+
 #: src/features/bank-sync/ui/EnableBankingSetupCard.tsx
 msgid "Choose the key file"
 msgstr "Elegir el archivo de clave"
@@ -6240,6 +6339,10 @@ msgstr "Elegir el archivo de clave"
 #: src/pages/settings/AppearancePage.tsx
 msgid "Choose the language Budgero uses on this device"
 msgstr "Elige el idioma que usa Budgero en este dispositivo"
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Choose the month the change applies from."
+msgstr "Elige el mes a partir del cual se aplica el cambio."
 
 #: src/features/budget-management/ui/create-budget-form/YnabCreditPaymentMatching.tsx
 msgid "Choose the payment category belonging to each card so its reserved money and future payments stay together."
@@ -6797,6 +6900,10 @@ msgstr "Estado de conexión"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Consecutive months"
 msgstr "Meses consecutivos"
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "Consent"
+msgstr "Consentimiento"
 
 #: src/pages/auth/AuthPage.tsx
 msgid "Contact"
@@ -7658,6 +7765,7 @@ msgstr "Métrica personalizada…"
 
 #: src/pages/analytics/analytics-state.ts
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
+#: src/pages/settlement/components/SettlementPeriodPicker.tsx
 msgid "Custom range"
 msgstr "Rango personalizado"
 
@@ -7850,6 +7958,8 @@ msgstr "Estadísticas de la base de datos"
 #: src/features/transactions/ui/MobileTransactionSortControl.tsx
 #: src/pages/admin/admin-users/user-details/BillingTab.tsx
 #: src/pages/settings/subscription/InvoicesTable.tsx
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "Date"
 msgstr "Fecha"
 
@@ -8190,6 +8300,11 @@ msgstr "Eliminar espacio de trabajo"
 #: src/pages/admin/sql-explorer/useSqlExplorerState.ts
 msgid "Deleted \"{name}\""
 msgstr "Eliminado \"{name}\""
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Deleted category"
+msgstr "Categoría eliminada"
 
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
 #: src/features/rules/ui/RuleSummary.tsx
@@ -8633,6 +8748,10 @@ msgstr "Cada cuenta con su saldo calculado a partir de las transacciones."
 msgid "Each account's balance at the end of every day, week or month, for net worth over time."
 msgstr "El saldo de cada cuenta al final de cada día, semana o mes, para ver el patrimonio en el tiempo."
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "Each Budgero user can take part only once."
+msgstr "Cada usuario de Budgero solo puede participar una vez."
+
 #: src/pages/settings/BudgetSettingsPage.tsx
 msgid "Each category group on the Planning page shows its share of everything assigned in the selected month, next to its allocated total."
 msgstr "En la página de planificación, cada grupo de categorías muestra, junto al total asignado, su proporción de todo lo asignado en el mes seleccionado."
@@ -8809,9 +8928,17 @@ msgstr "Editar transacción recurrente"
 msgid "Edit result filter: {label}"
 msgstr "Editar filtro de resultados: {label}"
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Edit settlement terms"
+msgstr "Editar las condiciones de liquidación"
+
 #: src/features/transactions/ui/desktop-table/SplitDetailsDialog.tsx
 msgid "Edit splits"
 msgstr "Editar divisiones"
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "Edit terms"
+msgstr "Editar condiciones"
 
 #: src/features/transactions/ui/desktop-table/TransactionRow.tsx
 msgid "Edit time"
@@ -8836,6 +8963,10 @@ msgstr "Educación"
 #: src/features/budget-management/model/icon-options.ts
 msgid "Electricity"
 msgstr "Electricidad"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Eligible income"
+msgstr "Ingresos computables"
 
 #: src/pages/settings/subscription/SubscriptionPage.tsx
 msgid "Email:"
@@ -9176,6 +9307,10 @@ msgstr "Entorno"
 msgid "Equal completion percentage"
 msgstr "Mismo porcentaje de cumplimiento"
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "Equal split"
+msgstr "A partes iguales"
+
 #: src/features/subscription/api/useSubscription.ts
 #: src/pages/admin/admin-users/useAdminUsersState.ts
 #: src/shared/ui/calculator-cell/CalculatorInput.tsx
@@ -9272,6 +9407,18 @@ msgstr "Cada mes, como el alquiler o la compra."
 msgid "Every month, until you change it"
 msgstr "Todos los meses, hasta que lo cambies"
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "Every participant must be a Budgero user in this workspace."
+msgstr "Cada participante debe ser un usuario de Budgero de este espacio."
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Every participant needs a name."
+msgstr "Cada participante necesita un nombre."
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Every participant needs at least one personal account."
+msgstr "Cada participante necesita al menos una cuenta personal."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Every scheduled occurrence that hasn't been entered yet, by due date."
 msgstr "Cada vencimiento programado que aún no se ha registrado, por fecha de vencimiento."
@@ -9303,6 +9450,34 @@ msgstr "Día a día"
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Everyday checking"
 msgstr "Cuenta corriente"
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Everyone carries a fixed percentage of the shared expenses."
+msgstr "Cada persona asume un porcentaje fijo de los gastos compartidos."
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Everyone carries the part of the shared expenses that matches their part of the income in the period."
+msgstr "Cada persona asume la parte de los gastos compartidos que corresponde a su parte de los ingresos del periodo."
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Everyone carries the same part of the shared expenses."
+msgstr "Cada persona asume la misma parte de los gastos compartidos."
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Everyone has paid their share. Nothing to settle."
+msgstr "Todos han pagado su parte. No hay nada que liquidar."
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Everyone in this workspace takes part. To add someone, invite them to the workspace first."
+msgstr "Todos en este espacio participan. Para añadir a alguien, invítalo primero al espacio."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Everyone taking part needs their own Budgero login in this workspace, so they can enter and manage their own transactions. Invite the others first."
+msgstr "Cada participante necesita su propio acceso a Budgero en este espacio para registrar y gestionar sus propias transacciones. Invita primero a los demás."
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Everything is settled."
+msgstr "Todo está liquidado."
 
 #: src/pages/settings/components/DuplicateHintSettingsCard.tsx
 msgid "Exact (±0.01)"
@@ -9418,6 +9593,10 @@ msgstr "Expandir barra lateral"
 #: src/features/transactions/ui/form/TransactionTypeSelector.tsx
 msgid "Expense"
 msgstr "Gasto"
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Expenses in the shared categories paid from a participant's personal accounts count as paid by them. Income is what reaches their personal accounts in the income categories."
+msgstr "Los gastos de las categorías compartidas pagados desde las cuentas personales de un participante cuentan como pagados por él. Sus ingresos son lo que llega a sus cuentas personales en las categorías de ingresos."
 
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 #: src/pages/warranties/components/StatusBadge.tsx
@@ -9921,6 +10100,10 @@ msgstr "No se pudo actualizar el plan. Inténtalo de nuevo."
 msgid "Failed to write to clipboard. Please try again."
 msgstr "No se pudo copiar al portapapeles. Inténtalo de nuevo."
 
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Fair share"
+msgstr "Parte justa"
+
 #: src/features/budget-management/model/icon-options.ts
 msgid "Family"
 msgstr "Familia"
@@ -10091,6 +10274,10 @@ msgstr "Fitness y gimnasio"
 msgid "Five levels (default)"
 msgstr "Cinco niveles (predeterminado)"
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "Fixed shares"
+msgstr "Partes fijas"
+
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 msgid "Flags"
 msgstr "Flags"
@@ -10118,6 +10305,11 @@ msgstr "Flujo (Sankey)"
 #: src/features/reports/ui/notebook/viz/SankeyView.tsx
 msgid "Flow chart"
 msgstr "Diagrama de flujo"
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgctxt "settlement-paid-for"
+msgid "for"
+msgstr "por"
 
 #: src/features/bank-sync/ui/EnableBankingSetupCard.tsx
 msgid "For a Production app, use \"Activate by linking accounts\" and link every account you want to sync. Accounts you don't link there come back empty."
@@ -10243,8 +10435,14 @@ msgstr "Amigo o colega"
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
 #: src/pages/settings/CurrencySettingsPage.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "From"
 msgstr "Desde"
+
+#. placeholder {0}: formatShortDate(date)
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "From {0}"
+msgstr "Desde el {0}"
 
 #. placeholder {0}: goalMonthLabel(currentMonth)
 #. placeholder {0}: goalMonthLabel(viewedMonth)
@@ -10283,6 +10481,10 @@ msgstr "De los ahorros"
 #: src/pages/onboarding/onboarding-data.ts
 msgid "From the person who invited you"
 msgstr "De la persona que te invitó"
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "From the start"
+msgstr "Desde el principio"
 
 #: src/features/transactions/ui/add-transaction/TransactionDetailsSection.tsx
 msgid "From your last transaction for \"{name}\""
@@ -10696,6 +10898,10 @@ msgstr "¡Por la mitad! Ahorra {needed} más este mes"
 msgid "Halve amount"
 msgstr "Dividir importe a la mitad"
 
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "has agreed"
+msgstr "ha dado su consentimiento"
+
 #: src/shared/lib/search-query-parser.ts
 msgid "Has label"
 msgstr "Con etiqueta"
@@ -10703,6 +10909,10 @@ msgstr "Con etiqueta"
 #: src/shared/lib/search-query-parser.ts
 msgid "Has memo"
 msgstr "Con nota"
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "has not agreed yet"
+msgstr "aún no ha dado su consentimiento"
 
 #: src/shared/lib/search-query-parser.ts
 msgid "Has payee"
@@ -10854,6 +11064,17 @@ msgstr "Horizonte"
 msgid "Household"
 msgstr "Hogar"
 
+#: src/pages/settlement/components/SettleUpDialog.tsx
+#: src/pages/settlement/SettlementPage.tsx
+#: src/pages/settlement/useSettleUp.ts
+#: src/shared/model/nav-registry.ts
+msgid "Household settlement"
+msgstr "Liquidación del hogar"
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "How are shared expenses split?"
+msgstr "¿Cómo se reparten los gastos compartidos?"
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "How are you starting?"
 msgstr "¿Cómo vas a empezar?"
@@ -10956,6 +11177,10 @@ msgstr "¿Cómo te gustaría empezar?"
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Hypermarket"
 msgstr "Hipermercado"
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "I agree to these terms"
+msgstr "Acepto estas condiciones"
 
 #: src/features/transactions/ui/form/CurrencyConversionNotice.tsx
 msgid "ℹ️ Offline or unauthorized – conversions will use cached or manual rates."
@@ -11263,6 +11488,7 @@ msgstr "Incluye las operaciones ya registradas u omitidas."
 #: src/pages/analytics/reports/FlowReport.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
 #: src/pages/settings/recurring/components/RecurringKindBadge.tsx
+#: src/pages/settlement/components/SettlementSummary.tsx
 #: src/widgets/dashboard/CashflowTrendCard.tsx
 msgid "Income"
 msgstr "Ingresos"
@@ -11278,6 +11504,10 @@ msgstr "Ingresos frente a gastos, mes a mes."
 #: src/features/budgeting/ui/ReadyToAssignHelpPopover.tsx
 msgid "Income and assignments accumulate across all time, so this figure is the same in every month."
 msgstr "Los ingresos y las asignaciones se acumulan a lo largo del tiempo, por lo que esta cifra es la misma en todos los meses."
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Income categories"
+msgstr "Categorías de ingresos"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Income category"
@@ -12618,6 +12848,10 @@ msgstr "Marcar como listo"
 msgid "Mark ready posts it on its due date, Post now posts it today, and Skip leaves this one out. You find them on each upcoming one here and in the register."
 msgstr "«Marcar como listo» la registra en su vencimiento, «Registrar ahora» la registra hoy y «Omitir» salta esta. Los encontrarás en cada una aquí y en el registro."
 
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Mark the transfers with the label \"Household settlement\""
+msgstr "Marcar las transferencias con la etiqueta «Liquidación del hogar»"
+
 #: src/features/transactions/ui/TransactionsBatchToolbar.tsx
 msgid "Mark uncleared"
 msgstr "Marcar como sin confirmar"
@@ -12775,6 +13009,7 @@ msgstr "Registros de membresía"
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
 #: src/features/transactions/ui/MobileTransactionSortControl.tsx
 #: src/features/transactions/ui/TransactionColumnsMenu.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "Memo"
 msgstr "Nota"
 
@@ -12960,6 +13195,7 @@ msgstr "Espacio de trabajo de presupuestos monocromo con lienzo de pergamino y a
 #: src/pages/analytics/reports/InOutReport.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
 #: src/pages/analytics/reports/WealthReport.tsx
+#: src/pages/settlement/components/SettlementPeriodPicker.tsx
 msgid "Month"
 msgstr "Mes"
 
@@ -13052,6 +13288,10 @@ msgstr "Tendencia mensual"
 msgid "months"
 msgstr "meses"
 
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Months"
+msgstr "Meses"
+
 #. placeholder {0}: goalMonthLabel(currentMonth)
 #: src/features/goal-management/ui/GoalSection.tsx
 msgid "Months before {0} keep their goal."
@@ -13104,6 +13344,10 @@ msgstr "Más acciones para {0}"
 #: src/features/reports/ui/notebook/viz/ChartTypePicker.tsx
 msgid "More chart types"
 msgstr "Más tipos de gráfico"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "More than the open balance by {difference}"
+msgstr "{difference} más que el saldo pendiente"
 
 #: src/entities/account/model/accountTypes.ts
 #: src/features/page-guides/ui/guide-visuals.tsx
@@ -13647,6 +13891,7 @@ msgid "Next date"
 msgstr "Próxima fecha"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
+#: src/pages/settlement/components/SettlementPeriodPicker.tsx
 #: src/shared/lib/search-query-parser.ts
 msgid "Next month"
 msgstr "Mes siguiente"
@@ -13706,6 +13951,7 @@ msgstr "No se encontraron cuentas"
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "No accounts found."
 msgstr "No se encontraron cuentas."
 
@@ -13849,6 +14095,7 @@ msgid "No categories found!"
 msgstr "¡No se han encontrado categorías!"
 
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "No categories found."
 msgstr "No se encontraron categorías."
 
@@ -13962,6 +14209,10 @@ msgstr "No hay un periodo anterior con el que comparar."
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
 msgid "No earlier versions yet. One is kept each time this workspace syncs."
 msgstr "Todavía no hay versiones anteriores. Se guarda una cada vez que este espacio de trabajo se sincroniza."
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "No eligible income was found for part of this period, so the shared expenses there are split equally."
+msgstr "No se encontraron ingresos computables en parte de este periodo, así que ahí los gastos compartidos se reparten a partes iguales."
 
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "No end date"
@@ -14404,9 +14655,14 @@ msgstr "Aún no hay espacios de trabajo. Usa el botón de arriba para crear tu p
 #: src/features/reports/ui/notebook/viz/ChartSettings.tsx
 #: src/features/reports/ui/SaveReportDialog.tsx
 #: src/features/sync-diagnostics/ui/SyncOverviewCards.tsx
+#: src/pages/settlement/components/SettlementMultiSelect.tsx
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "None"
 msgstr "Ninguno"
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "None selected"
+msgstr "Nada seleccionado"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Noodle bar"
@@ -14448,6 +14704,10 @@ msgstr "No eliminados"
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Not empty"
 msgstr "No vacío"
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Not everyone has agreed to the terms for all of this period yet. Those parts are left out until everyone taking part has agreed."
+msgstr "Todavía no todos han aceptado las condiciones de todo este periodo. Esas partes quedan fuera hasta que todos los participantes las acepten."
 
 #: src/pages/custom-dashboards/components/WidgetCard.tsx
 msgid "Not filtered"
@@ -14505,6 +14765,10 @@ msgstr "Nota"
 msgid "Notes"
 msgstr "Notas"
 
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Nothing in this period."
+msgstr "Nada en este periodo."
+
 #: src/features/bank-sync/ui/BankReviewDialog.tsx
 msgid "Nothing left to review."
 msgstr "No queda nada por revisar."
@@ -14512,6 +14776,10 @@ msgstr "No queda nada por revisar."
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Nothing new to import."
 msgstr "No hay nada nuevo que importar."
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Nothing settled yet."
+msgstr "Todavía no hay nada liquidado."
 
 #: src/features/budgeting/ui/BudgetContextPanel.tsx
 msgid "Nothing to apply — no assignments last month."
@@ -14535,6 +14803,10 @@ msgstr "No hay nada que representar para estas filas."
 #: src/features/reports/ui/notebook/DrillMenu.tsx
 msgid "Nothing to explore for this value."
 msgstr "No hay nada que explorar para este valor."
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Nothing to settle until everyone taking part has agreed to the terms."
+msgstr "No hay nada que saldar hasta que todos los participantes hayan aceptado las reglas."
 
 #: src/widgets/dashboard/UpcomingTransactionsCard.tsx
 msgid "Nothing upcoming. Recurring charges and transactions dated in the next {ONE_OFF_LOOKAHEAD_MONTHS} months appear here."
@@ -14761,6 +15033,10 @@ msgstr "Una letra minúscula"
 msgid "One number"
 msgstr "Un número"
 
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "One of the accounts is in another currency. Record this payment in the transaction dialog, where the exchange rate can be set."
+msgstr "Una de las cuentas está en otra moneda. Registra este pago en el diálogo de transacciones, donde se puede fijar el tipo de cambio."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "One row per payee: how often and how much, transfers left out."
 msgstr "Una fila por beneficiario: cuántas veces y cuánto, sin transferencias."
@@ -14778,6 +15054,14 @@ msgstr "Una suscripción, hasta 5 personas"
 #: src/pages/settings/automation-rules/RuleRow.tsx
 msgid "One time"
 msgstr "Una vez"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "One transfer for everything"
+msgstr "Una transferencia para todo"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "One transfer per item paid for {from}, then one for the rest"
+msgstr "Una transferencia por cada partida pagada por {from}, y otra para el resto"
 
 #: src/app/startup/screens.tsx
 msgid "One uppercase letter"
@@ -14848,6 +15132,10 @@ msgstr "Solo se puede deshacer el cambio más reciente. Deshaz primero los cambi
 msgid "Only the workspace owner can restore a Budgero Core backup into this workspace."
 msgstr "Solo el propietario del espacio de trabajo puede restaurar una copia de seguridad de Budgero Core en este espacio de trabajo."
 
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Only these expenses are shared; everything else stays personal."
+msgstr "Solo se comparten estos gastos; todo lo demás sigue siendo personal."
+
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 msgid "Only workspace owners can create new invites. Ask an owner to share access with teammates."
 msgstr "Solo los propietarios del espacio de trabajo pueden crear nuevas invitaciones. Pide a un propietario que comparta el acceso con los compañeros de equipo."
@@ -14859,6 +15147,11 @@ msgstr "Solo tú puedes leer tu presupuesto"
 #: src/pages/admin/admin-users/user-details/BillingTab.tsx
 msgid "Open"
 msgstr "Abrir"
+
+#: src/pages/settlement/settlement-messages.ts
+msgctxt "settlement-status"
+msgid "Open"
+msgstr "Pendiente"
 
 #: src/features/subscription/ui/SharedWorkspaceAccessRequired.tsx
 msgid "Open <0>account settings</0> and download your exports from <1>data management</1>."
@@ -14887,6 +15180,10 @@ msgstr "Abre una cuenta, elige «Conciliar» e introduce el saldo que muestra tu
 #: src/pages/analytics/PrebuiltReportPage.tsx
 msgid "Open as question"
 msgstr "Abrir como pregunta"
+
+#: src/pages/settlement/components/SettlementPeriodPicker.tsx
+msgid "Open balance"
+msgstr "Saldo pendiente"
 
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Open Budgero tomorrow and record yesterday’s spending."
@@ -15292,10 +15589,31 @@ msgstr "Página {0}/{1}"
 msgid "Pages"
 msgstr "Páginas"
 
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Paid"
+msgstr "Pagado"
+
 #. placeholder {0}: formatAmount(Math.abs(item.available))
 #: src/features/budget-planning/ui/AvailableInfoPopover.tsx
 msgid "Paid {0} more than set aside"
 msgstr "Pagado {0} más de lo reservado"
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Paid by"
+msgstr "Pagado por"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Paid by others (owed in full)"
+msgstr "Pagado por otros (se debe completo)"
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Paid for each other"
+msgstr "Pagado el uno por el otro"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Paid for others (back in full)"
+msgstr "Pagado por otros (se devuelve completo)"
 
 #: src/pages/accounts/components/AccountSummaryCards.tsx
 msgid "Paid off - congratulations!"
@@ -15332,6 +15650,26 @@ msgstr "No se pudo abrir parte de esta pregunta"
 #: src/widgets/sync-status/ConnectivityStatus.tsx
 msgid "Partial"
 msgstr "Parcial"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Participant"
+msgstr "Participante"
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Participants"
+msgstr "Participantes"
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Partly settled"
+msgstr "Liquidado en parte"
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Partly settled in {partly}; nothing settled in full yet."
+msgstr "{partly} liquidado en parte; todavía no hay nada liquidado del todo."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Parts of this settlement could not be read, so it can't be changed here. Update Budgero on all devices."
+msgstr "No se pudieron leer partes de esta liquidación, así que no se puede cambiar aquí. Actualiza Budgero en todos los dispositivos."
 
 #: src/pages/admin/SelfHostAdminUsers.tsx
 #: src/pages/auth/AuthPage.tsx
@@ -15424,6 +15762,10 @@ msgstr "Beneficiario"
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 msgid "Payee (blank clears it)"
 msgstr "Beneficiario (vacío lo borra)"
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Payee / memo"
+msgstr "Beneficiario / nota"
 
 #: src/pages/settings/PayeesPage.tsx
 msgid "Payee added"
@@ -15527,6 +15869,11 @@ msgstr "Fecha de liquidación"
 msgid "Payoff plan"
 msgstr "Plan de liquidación"
 
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgctxt "settlement-transfer"
+msgid "pays"
+msgstr "paga a"
+
 #: src/pages/settings/push-api/QueueStatsPanel.tsx
 msgid "Pending"
 msgstr "Pendiente"
@@ -15558,6 +15905,10 @@ msgstr "Por mes históricamente"
 msgid "Percent"
 msgstr "Porcentaje"
 
+#: src/pages/settlement/components/SettlementPeriodPicker.tsx
+msgid "Period"
+msgstr "Periodo"
+
 #: src/features/page-guides/ui/guide-visuals.tsx
 msgid "Periodic"
 msgstr "Periódico"
@@ -15581,6 +15932,10 @@ msgstr "Eliminar permanentemente a {0}. Esto elimina sus membresías y los espac
 msgid "Personal access tokens are only available in the YNAB web app, not the phone app. No token? Use EXPORT ZIP instead."
 msgstr "Los tokens de acceso personal solo están disponibles en la aplicación web de YNAB, no en la aplicación móvil. ¿No tienes token? Usa EXPORTAR ZIP."
 
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Personal accounts"
+msgstr "Cuentas personales"
+
 #: src/app/startup/screens.tsx
 msgid "Personal Budget Space"
 msgstr "Espacio de presupuesto personal"
@@ -15588,6 +15943,10 @@ msgstr "Espacio de presupuesto personal"
 #: src/features/budget-management/model/icon-options.ts
 msgid "Personal Care"
 msgstr "Cuidado personal"
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Personal categories"
+msgstr "Categorías personales"
 
 #: src/entities/account/model/accountTypes.ts
 msgid "Personal loans, auto loans, and installment debt"
@@ -15664,6 +16023,10 @@ msgstr "Elige una métrica"
 msgid "Pick a metric…"
 msgstr "Elige una métrica…"
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Pick a period to see the settlement."
+msgstr "Elige un periodo para ver la liquidación."
+
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Pick a period with some history to project from."
 msgstr "Elige un periodo con algo de historial para proyectar."
@@ -15685,6 +16048,7 @@ msgid "Pick a way to start"
 msgstr "Elige cómo empezar"
 
 #: src/features/import/ui/steps/configure/AccountsInFilePanel.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "Pick an account"
 msgstr "Elige una cuenta"
 
@@ -15697,6 +16061,7 @@ msgid "Pick one to show only its transactions"
 msgstr "Elige uno para mostrar solo sus transacciones"
 
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
+#: src/pages/settlement/components/SettlementPeriodPicker.tsx
 msgid "Pick range"
 msgstr "Elige un rango"
 
@@ -16117,6 +16482,7 @@ msgid "Previous"
 msgstr "Anterior"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
+#: src/pages/settlement/components/SettlementPeriodPicker.tsx
 msgid "Previous month"
 msgstr "Mes anterior"
 
@@ -16740,6 +17106,10 @@ msgstr "Volver a conectar"
 msgid "Record something you spent today, or import a file from your bank."
 msgstr "Registra algo que hayas gastado hoy o importa un archivo de tu banco."
 
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Record the payment as a transfer between your personal accounts. It counts as a settlement payment, so the open balance goes back to zero."
+msgstr "Registra el pago como una transferencia entre vuestras cuentas personales. Cuenta como pago de liquidación, y el saldo pendiente vuelve a cero."
+
 #: src/pages/settings/recurring/RecurringTransactionsSection.tsx
 msgid "Recorded in {accountName}. You can review it in the Transactions view."
 msgstr "Registrado en {accountName}. Puedes revisarlo en la vista de Transacciones."
@@ -17011,6 +17381,7 @@ msgstr "Cambio remoto (sincronizado desde otro dispositivo)"
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 #: src/features/settings/directory-manager/DirectoryManagerPage.tsx
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
+#: src/pages/settlement/SettlementPage.tsx
 msgid "Remove"
 msgstr "Eliminar"
 
@@ -17054,6 +17425,10 @@ msgstr "Quitar acción"
 msgid "Remove all filters"
 msgstr "Quitar todos los filtros"
 
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "Remove change"
+msgstr "Quitar cambio"
+
 #: src/features/rules/ui/rule-editor/RuleConditionRow.tsx
 msgid "Remove condition"
 msgstr "Quitar condición"
@@ -17087,6 +17462,10 @@ msgstr "Quitar métrica: {label}"
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Remove one-off"
 msgstr "Quitar instancia única"
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Remove participant"
+msgstr "Quitar participante"
 
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 #: src/features/rules/ui/RuleSummary.tsx
@@ -17130,6 +17509,10 @@ msgstr "Quitar el límite"
 msgid "Remove the summary"
 msgstr "Quitar el resumen"
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Remove this change?"
+msgstr "¿Quitar este cambio?"
+
 #: src/pages/settings/LabelsPage.tsx
 msgid "Remove this label?"
 msgstr "¿Eliminar esta etiqueta?"
@@ -17137,6 +17520,10 @@ msgstr "¿Eliminar esta etiqueta?"
 #: src/pages/settings/PayeesPage.tsx
 msgid "Remove this payee?"
 msgstr "¿Eliminar este beneficiario?"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Remove transfer"
+msgstr "Quitar transferencia"
 
 #. placeholder {0}: result.transactionsRemoved
 #. placeholder {1}: result.accountsRemoved ? plural(result.accountsRemoved, { one: `, # account`, other: `, # accounts`, }) : ''
@@ -17813,6 +18200,7 @@ msgstr "Mismo periodo del año pasado"
 #: src/pages/reports/question/NotebookQuestionView.tsx
 #: src/pages/settings/components/WorkspaceRow.tsx
 #: src/pages/settings/DataManagementPage.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "Save"
 msgstr "Guardar"
 
@@ -18121,6 +18509,7 @@ msgstr "Buscar cuentas..."
 #: src/features/transactions/ui/form/AccountSelect.tsx
 #: src/pages/accounts/AccountsPage.tsx
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "Search accounts…"
 msgstr "Buscar cuentas…"
 
@@ -18157,6 +18546,7 @@ msgid "Search categories..."
 msgstr "Buscar categorías..."
 
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "Search categories…"
 msgstr "Buscar categorías…"
 
@@ -18787,6 +19177,10 @@ msgstr "Poner a cero"
 msgid "Set up a new budget to track your finances"
 msgstr "Crea un nuevo presupuesto para llevar el control de tus finanzas"
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Set up household settlement"
+msgstr "Configurar la liquidación del hogar"
+
 #: src/pages/onboarding/OnboardingFlow.tsx
 msgid "Set up my budget →"
 msgstr "Crear mi presupuesto →"
@@ -18795,9 +19189,17 @@ msgstr "Crear mi presupuesto →"
 msgid "Set up recurring paycheques, bills, or transfers and Budgero will remind you when they are due."
 msgstr "Configura nóminas, facturas o transferencias recurrentes y Budgero te recordará cuando venzan."
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Set up settlement"
+msgstr "Configurar liquidación"
+
 #: src/pages/settings/RecurringTransactionsPage.tsx
 msgid "Set up transactions that repeat on a schedule. Nothing is posted until you mark it ready or post it."
 msgstr "Configura transacciones que se repiten según un calendario. Nada se registra hasta que lo marcas como listo o lo registras."
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Sets each participant's share when splitting by income."
+msgstr "Determina la parte de cada participante al repartir según ingresos."
 
 #: src/pages/onboarding/OnboardingFlow.tsx
 msgid "Setting up the demo budget…"
@@ -18819,6 +19221,47 @@ msgstr "Ajustes"
 msgid "Settings → Workspaces"
 msgstr "Ajustes → Espacios de trabajo"
 
+#: src/pages/settlement/components/SettlementSummary.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Settle up"
+msgstr "Liquidar"
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Settled"
+msgstr "Liquidado"
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Settled through {settledThrough}; {partly} partly."
+msgstr "Liquidado hasta {settledThrough}; {partly} en parte."
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Settled through {settledThrough}."
+msgstr "Liquidado hasta {settledThrough}."
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Settlement payments"
+msgstr "Pagos de liquidación"
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Settlement progress"
+msgstr "Estado de la liquidación"
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Settlement saved. It takes effect once everyone has agreed."
+msgstr "Liquidación guardada. Se aplica en cuanto todos la acepten."
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "Settlement terms"
+msgstr "Condiciones de liquidación"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Settles {category} of {date}"
+msgstr "Liquida {category} del {date}"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Settles the open balance"
+msgstr "Liquida el saldo pendiente"
+
 #: src/pages/onboarding/apply-onboarding.ts
 #: src/pages/onboarding/steps/DoneStep.tsx
 msgid "Setup failed"
@@ -18837,12 +19280,21 @@ msgid "Several categories"
 msgstr "Varias categorías"
 
 #: src/pages/analytics/components/LedgerTable.tsx
+#: src/pages/settlement/components/SettlementSummary.tsx
 msgid "Share"
 msgstr "Proporción"
 
 #: src/pages/settings/AboutPage.tsx
 msgid "Share feedback"
 msgstr "Compartir comentarios"
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Share household expenses fairly: pick who takes part, assign each person their personal accounts and the shared expense categories, and see each month who owes whom."
+msgstr "Reparte los gastos del hogar de forma justa: elige quién participa, asigna a cada persona sus cuentas personales y las categorías de gastos compartidos, y mira cada mes quién debe a quién."
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Share in %"
+msgstr "Parte en %"
 
 #: src/features/budget-planning/ui/GroupShareBadge.tsx
 msgid "Share of everything assigned this month"
@@ -18855,6 +19307,19 @@ msgstr "Los colaboradores compartidos pueden ver los espacios de trabajo a los q
 #: src/pages/settings/DataManagementPage.tsx
 msgid "Shared collaborators can’t export workspace data. Ask the workspace owner to download it for you."
 msgstr "Los colaboradores compartidos no pueden exportar datos del espacio de trabajo. Pide al propietario del espacio de trabajo que lo descargue por ti."
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Shared expense categories"
+msgstr "Categorías de gastos compartidos"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Shared expenses"
+msgstr "Gastos compartidos"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Shared expenses paid"
+msgstr "Gastos compartidos pagados"
 
 #: src/features/reports/ui/notebook/viz/ChartSettings.tsx
 msgid "Shared with the bars"
@@ -19494,6 +19959,10 @@ msgstr "Gastos divididos entre el número de transacciones de gasto"
 msgid "Spending during the month doesn't reduce progress — only what you assign matters"
 msgstr "El gasto durante el mes no reduce el progreso — solo importa lo que asignas"
 
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Spending in these categories is this person's alone. When someone else pays it, this person owes them the full amount."
+msgstr "Los gastos de estas categorías son solo de esta persona. Si los paga otra persona, esta le debe el importe completo."
+
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Spending lowers the balance, so assign again to top it back up"
 msgstr "El gasto reduce el saldo, así que vuelve a asignar para reponerlo"
@@ -19803,6 +20272,7 @@ msgstr "Estadística"
 #: src/pages/settings/ImportsPage.tsx
 #: src/pages/settings/push-api/TokenStatusCard.tsx
 #: src/pages/settings/subscription/InvoicesTable.tsx
+#: src/pages/settlement/components/SettlementProgressCard.tsx
 #: src/pages/warranties/components/WarrantyTable.tsx
 msgid "Status"
 msgstr "Estado"
@@ -19841,6 +20311,10 @@ msgstr "Aún se está comprobando esta cuenta"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Still Needed"
 msgstr "Aún necesario"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Still open afterwards: {difference}"
+msgstr "Pendiente después: {difference}"
 
 #: src/features/budget-planning/ui/category-row/CCUnderfundedDetails.tsx
 msgid "Still underfunded"
@@ -20296,6 +20770,10 @@ msgstr "Plantillas"
 msgid "Terms of Service"
 msgstr "Términos del servicio"
 
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "Terms take effect only when everyone taking part has agreed to them from their own login. Any change needs everyone's consent again."
+msgstr "Las condiciones solo se aplican cuando todos los participantes las han aceptado desde su propio acceso. Cualquier cambio necesita de nuevo el consentimiento de todos."
+
 #: src/pages/settings/ai/ConnectionTestPanel.tsx
 msgid "Test"
 msgstr "Probar"
@@ -20385,6 +20863,10 @@ msgstr "El saldo disponible que quieres en esta categoría cada mes."
 msgid "The balance is off by a fraction of a cent (rounding from a currency conversion). Reconciling clears it so the account matches your bank exactly."
 msgstr "El saldo difiere en una fracción de céntimo (redondeo de una conversión de moneda). Al conciliar se corrige para que la cuenta coincida exactamente con tu banco."
 
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "The balance is settled as a whole: a month counts as settled once the payments made so far cover everything owed up to its end."
+msgstr "El saldo se liquida en conjunto: un mes cuenta como liquidado en cuanto los pagos hechos hasta ahora cubren todo lo que se debía hasta su final."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "The balance of accounts that aren't debts."
 msgstr "El saldo de las cuentas que no son deudas."
@@ -20454,6 +20936,10 @@ msgstr "Las columnas del gráfico no están en este resultado, así que se muest
 msgid "The code stays on this device: Budgero only ever sees a fingerprint of it. Next, you pick a master password that keeps the shared budget encrypted here."
 msgstr "El código se queda en este dispositivo: Budgero solo ve una huella de él. Después eliges una contraseña maestra que mantiene cifrado aquí el presupuesto compartido."
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "The consents could not be loaded, so the settlement can't be shown right now. Check your connection."
+msgstr "No se pudieron cargar los consentimientos, así que ahora no se puede mostrar la liquidación. Comprueba tu conexión."
+
 #: src/pages/settings/DataManagementPage.tsx
 msgid "the currently active workspace"
 msgstr "el espacio de trabajo activo actualmente"
@@ -20497,6 +20983,10 @@ msgstr "La expresión termina demasiado pronto."
 msgid "The first three come in two kinds. Available: have the amount ready. Allocation: put a set amount aside."
 msgstr "Los tres primeros tienen dos variantes. Disponible: tener el importe listo. Asignación: apartar un importe fijo."
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "The fixed shares must add up to 100 %."
+msgstr "Las partes fijas deben sumar el 100 %."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "The goal counts as met (or on track) this month."
 msgstr "El objetivo se considera cumplido (o en camino) este mes."
@@ -20539,6 +21029,10 @@ msgstr "El grupo Ingresos no se puede eliminar."
 msgid "The invite has been revoked."
 msgstr "La invitación ha sido revocada."
 
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "The items add up to more than the payment, because other amounts offset them. Record one transfer."
+msgstr "Las partidas suman más que el pago, porque otros importes las compensan. Registra una sola transferencia."
+
 #: src/features/bank-sync/ui/EnableBankingSetupCard.tsx
 msgid "The key is stored encrypted inside this budget and is never sent anywhere else. Requests are encrypted from this browser all the way to Enable Banking; Budgero's relay only forwards traffic it can't read. Anyone you share this budget with can sync it too."
 msgstr "La clave se guarda cifrada dentro de este presupuesto y nunca se envía a ningún otro sitio. Las solicitudes van cifradas desde este navegador hasta Enable Banking; el relé de Budgero solo reenvía tráfico que no puede leer. Cualquier persona con la que compartas este presupuesto también puede sincronizarlo."
@@ -20554,6 +21048,10 @@ msgstr "La lista solo muestra el rango de fechas de arriba, al principio los úl
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 msgid "The member no longer has access to this workspace."
 msgstr "El miembro ya no tiene acceso a este espacio de trabajo."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "The members of this workspace could not be loaded, so the setup can't be changed right now. Check your connection."
+msgstr "No se pudieron cargar los miembros de este espacio, así que ahora no se puede cambiar la configuración. Comprueba tu conexión."
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "The next occurrence not yet entered (can be overdue)."
@@ -20586,6 +21084,14 @@ msgstr "El propietario crea invitaciones, renombra o elimina el espacio de traba
 #: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
 msgid "The paired transfer transaction could not be loaded."
 msgstr "No se ha podido cargar la transacción vinculada de la transferencia."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "The payment could not be recorded. Check your connection and try again."
+msgstr "No se pudo registrar el pago. Comprueba tu conexión y vuelve a intentarlo."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "The period it covered is then settled with the terms before it. Transactions are not touched."
+msgstr "El periodo que cubría se liquida entonces con las condiciones anteriores. Las transacciones no se modifican."
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "The prebuilt reports answer common questions, such as where your money goes. Questions you save show up here too, and Dashboards put several of them side by side."
@@ -20635,6 +21141,14 @@ msgstr "El servidor ha confirmado todos los cambios de este dispositivo."
 msgid "The server keeps the last few copies of this workspace, and one a day for the past week. You can go back to a copy and discard everything changed after it, or restore it and re-apply the later changes. Use it when a workspace looks empty or broken after syncing, or to undo a batch of changes."
 msgstr "El servidor guarda las últimas copias de este espacio de trabajo y una al día durante la última semana. Puedes volver a una copia y descartar todo lo cambiado después, o restaurarla y volver a aplicar los cambios posteriores. Úsalo cuando un espacio de trabajo parezca vacío o roto tras sincronizar, o para deshacer un conjunto de cambios."
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "The settlement could not be calculated. Try again or pick another period."
+msgstr "No se pudo calcular la liquidación. Inténtalo de nuevo o elige otro periodo."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "The settlement could not be saved here."
+msgstr "La liquidación no se pudo guardar aquí."
+
 #: src/pages/onboarding/steps/PasswordStep.tsx
 msgid "The shared budget is kept on this device, encrypted with a master password only you know. It’s yours alone — not the password of the person who invited you. Pick something memorable — we can’t reset it for you."
 msgstr "El presupuesto compartido se guarda en este dispositivo, cifrado con una contraseña maestra que solo tú conoces. Es solo tuya, no la de la persona que te invitó. Elige algo fácil de recordar: no podemos restablecerla por ti."
@@ -20654,6 +21168,10 @@ msgstr "El SQL detrás de esta pregunta"
 #: src/features/category-management/lib/delete-block.ts
 msgid "The system Income category can't be deleted."
 msgstr "La categoría de sistema Ingresos no se puede eliminar."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "The terms were saved, but your consent could not be recorded. Try again below."
+msgstr "Las condiciones se guardaron, pero no se pudo registrar tu consentimiento. Vuelve a intentarlo abajo."
 
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "The total amount to allocate across the period. Monthly target is calculated automatically."
@@ -21086,6 +21604,10 @@ msgstr "Esta regla y su historial se eliminarán. Las ejecuciones recientes aún
 msgid "This run has been undone. Transactions were restored to their prior values."
 msgstr "Esta ejecución se ha deshecho. Las transacciones se han restaurado a sus valores anteriores."
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "This settlement was set up with a newer version of Budgero. Update the app to see or change it."
+msgstr "Esta liquidación se configuró con una versión más reciente de Budgero. Actualiza la app para verla o cambiarla."
+
 #: src/features/bank-sync/lib/simplefin-client.ts
 msgid "This setup token was already used or revoked. Create a new one in SimpleFIN Bridge."
 msgstr "Este token de configuración ya se usó o fue revocado. Crea uno nuevo en SimpleFIN Bridge."
@@ -21277,6 +21799,7 @@ msgstr "Título en el panel (opcional)"
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
 #: src/pages/settings/CurrencySettingsPage.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "To"
 msgstr "A"
 
@@ -21295,6 +21818,10 @@ msgstr "Para que coincida con tu extracto, puedes fijar el tipo de una sola tran
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "To reach target available"
 msgstr "Para alcanzar el saldo disponible objetivo"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "To settle up"
+msgstr "Para saldar cuentas"
 
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "To stay on pace"
@@ -21505,9 +22032,15 @@ msgstr "Total de usuarios"
 
 #. placeholder {0}: formatMilli(globalLocalizer, asMilli(allowance - remaining))
 #. placeholder {0}: formatMilli(globalLocalizer, asMilli(readyToAssign - remaining))
+#. placeholder {0}: formatPercent(customShareTotal / BASIS_POINTS_PER_PERCENT, 2)
 #: src/features/budget-planning/ui/assign-dropdown/useAssignDropdownState.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "Total: {0}"
 msgstr "Total: {0}"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Total: <0>{totalText}</0>"
+msgstr "Total: <0>{totalText}</0>"
 
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Totally optional — it just helps us know where to find more people like you."
@@ -21523,6 +22056,7 @@ msgid "Toy store"
 msgstr "Juguetería"
 
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
+#: src/pages/settlement/useSettlementOptions.ts
 msgid "Tracking accounts"
 msgstr "Cuentas de seguimiento"
 
@@ -21710,6 +22244,10 @@ msgstr "Transferencias fuera del presupuesto"
 #: src/features/budgeting/ui/ReadyToAssignHelpPopover.tsx
 msgid "Transfers onto budget"
 msgstr "Transferencias al presupuesto"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Transfers to record"
+msgstr "Transferencias a registrar"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Transit pass"
@@ -23158,6 +23696,10 @@ msgstr "Con dos agrupaciones, el límite conserva los valores más altos de la p
 msgid "With your current settings:"
 msgstr "Con tu configuración actual:"
 
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "Withdraw my consent"
+msgstr "Retirar mi consentimiento"
+
 #: src/pages/settings/components/DuplicateHintSettingsCard.tsx
 msgid "Within {tolerance}"
 msgstr "Hasta {tolerance}"
@@ -23794,6 +24336,14 @@ msgstr "Tu presupuesto fue modificado por una versión más reciente de Budgero.
 #: src/pages/dashboard/HomeDashboard.tsx
 msgid "Your changes to the home page are removed and it shows the default cards again. You can undo this."
 msgstr "Se quitan tus cambios en la página de inicio y vuelve a mostrar las tarjetas predeterminadas. Puedes deshacerlo."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Your consent could not be recorded. Check your connection."
+msgstr "No se pudo registrar tu consentimiento. Comprueba tu conexión."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Your consent could not be withdrawn. Check your connection."
+msgstr "No se pudo retirar tu consentimiento. Comprueba tu conexión."
 
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Your current subscription status"
