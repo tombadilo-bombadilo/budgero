@@ -24,9 +24,15 @@ export const changelogEntries: ChangelogEntry[] = [
     version: 'v1.23.1',
     date: 'November 29, 2026',
     summary:
-      'Reports update right after you edit transactions, bank sync shows account numbers, and fixes for self-hosted bank sync, GPT-6 Luna and self-hosted password changes.',
+      'A tidier Settings menu with Recurring and Imports in the sidebar, reports that update right after you edit transactions, bank account numbers in bank sync, and fixes for self-hosted bank sync, GPT-6 Luna and self-hosted password changes.',
     isLatest: true,
     items: [
+      {
+        type: 'improved',
+        title: 'Recurring and Imports in the sidebar, Settings in five groups',
+        description:
+          'Recurring and Imports now sit in the main sidebar next to your accounts, because you use them as often as your budget. Settings has five groups: Budget, Connections, Data & backups, Account and App. Old links to the Recurring and Imports pages still work.',
+      },
       {
         type: 'fixed',
         title: 'Reports update after you edit transactions',
