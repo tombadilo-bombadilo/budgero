@@ -25,7 +25,7 @@ Antes de guardar, Budgero compara el resultado con la misma instantánea de la A
 - Por asignar se compara para cada mes.
 - Los Money Movements de YNAB se comprueban de forma independiente frente a las asignaciones mensuales.
 
-Los fallos de integridad del origen o del registro detienen la importación y eliminan el presupuesto incompleto. Las diferencias del historial de categorías o Por asignar abren una pantalla de revisión. Primero indica qué coincide (los saldos de tus cuentas y todas las transacciones) y en cuántos meses o valores los informes difieren de YNAB. **Conservar este presupuesto** es la opción recomendada, porque no se cambió nada para forzar que las cifras coincidan; **Quitar esta importación** la elimina. **Mostrar detalles** lista los meses e importes afectados. Las advertencias aceptadas quedan en **Ajustes › Importaciones › Historial de importaciones**.
+Los fallos de integridad del origen o del registro detienen la importación y eliminan el presupuesto incompleto. Las diferencias del historial de categorías o Por asignar abren una pantalla de revisión. Primero indica qué coincide (los saldos de tus cuentas y todas las transacciones) y en cuántos meses o valores los informes difieren de YNAB. **Conservar este presupuesto** es la opción recomendada, porque no se cambió nada para forzar que las cifras coincidan; **Quitar esta importación** la elimina. **Mostrar detalles** lista los meses e importes afectados. Las advertencias aceptadas quedan en **Importaciones › Historial de importaciones** en la barra lateral.
 
 ## Alternativa: importar un ZIP de exportación
 
@@ -133,7 +133,7 @@ Por último, concilia cada cuenta con tu banco una vez (consulta [Cuentas](/docs
 
 Las sorpresas más comunes después de importar, en orden:
 
-- **Por asignar no coincide con YNAB**: la importación directa compara cada mes antes de guardar y muestra los valores de YNAB y Budgero, la diferencia y los datos del cálculo. Reabre las advertencias aceptadas en **Ajustes › Historial de importaciones**. Los ZIP no permiten esta comparación por API; verifica primero tipos de cuenta y concilia cada cuenta.
+- **Por asignar no coincide con YNAB**: la importación directa compara cada mes antes de guardar y muestra los valores de YNAB y Budgero, la diferencia y los datos del cálculo. Reabre las advertencias aceptadas en **Importaciones › Historial de importaciones** en la barra lateral. Los ZIP no permiten esta comparación por API; verifica primero tipos de cuenta y concilia cada cuenta.
 - **Las fechas o los importes parecen incorrectos** — casi siempre es un problema del formato de exportación. Reexporta desde YNAB con Date Format `2025-12-30`, Number Format `123,456.78`, y Currency Placement "Don't Show" (ver arriba), y luego importa en un presupuesto nuevo.
 - **Transacciones que parecen duplicadas**: los grupos completos y consecutivos de `Split (1/n)` a `Split (n/n)` se importan como una transacción dividida. Los grupos incompletos o ambiguos quedan separados para no combinar filas sin relación.
 - **Dudas sobre la moneda** — los presupuestos de YNAB son de una sola moneda, así que todo se importa en esa moneda. Si vas a cambiar a una configuración multidivisa, consulta [Moneda del presupuesto](/docs/budget-currency) antes de modificar nada.
