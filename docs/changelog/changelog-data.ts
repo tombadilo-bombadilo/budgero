@@ -21,11 +21,50 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.23.1',
+    date: 'November 29, 2026',
+    summary:
+      'Reports update right after you edit transactions, bank sync shows account numbers, and fixes for self-hosted bank sync, GPT-6 Luna and self-hosted password changes.',
+    isLatest: true,
+    items: [
+      {
+        type: 'fixed',
+        title: 'Reports update after you edit transactions',
+        description:
+          'An open report or dashboard kept showing the old results after you changed a transaction, for example its label, until you reloaded the app. Reports and dashboard widgets now run again as soon as your budget changes, including changes synced from your other devices.',
+      },
+      {
+        type: 'improved',
+        title: 'Bank sync shows account numbers',
+        description:
+          'Settings › Bank sync lists the IBAN or account number of each bank account, so two accounts with the same name are easy to tell apart. Thanks to tinel-c.',
+      },
+      {
+        type: 'fixed',
+        title: 'Self-hosted: Enable Banking sync behind a proxy',
+        description:
+          'On a self-hosted server that sees a private client IP address, for example behind Traefik, Enable Banking could reject balance and transaction syncs. Budgero now leaves out the incomplete request details that caused this. Thanks to misuto.',
+      },
+      {
+        type: 'fixed',
+        title: 'AI assistant works with GPT-6 Luna',
+        description:
+          'With OpenAI as the AI provider, categorization, receipt scanning and the connection test use the token limit OpenAI expects, and budget chat with GPT-6 Luna can use its budget tools again. Thanks to misuto.',
+      },
+      {
+        type: 'improved',
+        title: 'Self-hosted: a password change signs out other devices',
+        description:
+          'When an admin resets a password, from the admin page or with the reset-password command, every device that was signed in with the old password is signed out and its sync connection closes. Devices that were signed in before this update stay signed in until the next password change.',
+      },
+    ],
+  },
+  {
     version: 'v1.23.0',
     date: 'November 26, 2026',
     summary:
       'Expanded transaction search with live suggestions, column sorting, a register columns menu, goals with targets in another currency, calmer goal cards and faster first loads. Update all your devices before syncing, because a goal with a target in another currency requires this version on every device that syncs.',
-    isLatest: true,
+    isLatest: false,
     items: [
       {
         type: 'new',
