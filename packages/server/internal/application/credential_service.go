@@ -105,6 +105,11 @@ func (s *CredentialService) Get(ctx context.Context, userID string) (*domain.Cre
 	return s.credRepo.Get(ctx, userID)
 }
 
+// TokenVersion returns the user's current login token version.
+func (s *CredentialService) TokenVersion(ctx context.Context, userID string) (int64, error) {
+	return s.credRepo.GetTokenVersion(ctx, userID)
+}
+
 // IsAdmin checks if a user has administrator privileges.
 func (s *CredentialService) IsAdmin(ctx context.Context, userID string) bool {
 	isAdmin, err := s.credRepo.IsAdmin(ctx, userID)

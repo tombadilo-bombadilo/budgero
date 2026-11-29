@@ -60,7 +60,7 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 
 	// Auth-only routes (JWT required, no subscription check)
 	authOnly := api.Group("")
-	authOnly.Use(middleware.JWTMiddleware(opts.Config))
+	authOnly.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
 	authOnly.Use(middleware.BlockedUserMiddleware(services.User))
 
 	// User profile and subscription management (accessible without active subscription)
@@ -109,7 +109,7 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	// Workspace blob export recovery route. Locked owners may still download
 	// their encrypted workspace blob so they can export/recover their data.
 	workspaceExport := api.Group("")
-	workspaceExport.Use(middleware.JWTMiddleware(opts.Config))
+	workspaceExport.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
 	workspaceExport.Use(middleware.BlockedUserMiddleware(services.User))
 	if !opts.SelfHost {
 		workspaceExport.Use(middleware.RequireWorkspaceBlobExportAccess(services.User, services.Space))
@@ -123,7 +123,7 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 
 	// Workspace write routes (allow collaboration-only users to sync/edit shared data)
 	workspaceWrite := api.Group("")
-	workspaceWrite.Use(middleware.JWTMiddleware(opts.Config))
+	workspaceWrite.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
 	workspaceWrite.Use(middleware.BlockedUserMiddleware(services.User))
 	if !opts.SelfHost {
 		workspaceWrite.Use(middleware.RequireWorkspaceWriteAccess(services.User, services.Space))
@@ -140,7 +140,7 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 
 	// Protected routes (require JWT auth AND active subscription)
 	protected := api.Group("")
-	protected.Use(middleware.JWTMiddleware(opts.Config))
+	protected.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
 	protected.Use(middleware.BlockedUserMiddleware(services.User))
 	if !opts.SelfHost {
 		protected.Use(middleware.RequireActiveSubscription(services.User, services.Space))
@@ -196,7 +196,7 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 
 	// Admin routes (require JWT auth AND admin role)
 	admin := api.Group("/admin")
-	admin.Use(middleware.JWTMiddleware(opts.Config))
+	admin.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
 	admin.Use(middleware.BlockedUserMiddleware(services.User))
 	admin.Use(middleware.AdminMiddleware(opts.Config, services.User, services.Credential))
 

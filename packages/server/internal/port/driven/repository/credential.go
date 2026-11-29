@@ -17,7 +17,11 @@ type CredentialRepository interface {
 	// Get retrieves credentials for a user.
 	Get(ctx context.Context, userID string) (*domain.Credential, error)
 
-	// UpdatePassword updates the password hash for a user.
+	// GetTokenVersion returns the user's current login token version.
+	GetTokenVersion(ctx context.Context, userID string) (int64, error)
+
+	// UpdatePassword updates the password hash for a user and bumps the
+	// token version. Upsert on an existing credential bumps it too.
 	UpdatePassword(ctx context.Context, userID, passwordHash string) error
 
 	// SetAdmin sets the admin status for a user.

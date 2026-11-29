@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"budgero-server/internal/config"
+	"budgero-server/internal/domain"
 
 	"github.com/clerk/clerk-sdk-go/v2"
 	clerkjwt "github.com/clerk/clerk-sdk-go/v2/jwt"
@@ -25,6 +26,16 @@ import (
 type SelfHostClaims struct {
 	jwt.RegisteredClaims
 	IsAdmin bool `json:"is_admin"`
+	// TokenVersion is the credential's token version at issue time. A
+	// password change bumps the stored version, which signs out every token
+	// issued before it. Tokens from before versioning carry 0.
+	TokenVersion int64 `json:"tv,omitempty"`
+}
+
+// SelfHostTokenVersions reads a user's current login token version.
+// CredentialService implements it.
+type SelfHostTokenVersions interface {
+	TokenVersion(ctx context.Context, userID string) (int64, error)
 }
 
 type clerkJWKCacheEntry struct {
@@ -52,11 +63,13 @@ var (
 
 const clerkJWKCacheTTL = time.Hour
 
-// JWTMiddleware returns middleware appropriate for SaaS or self-host deployments.
-func JWTMiddleware(cfg *config.Config) echo.MiddlewareFunc {
+// JWTMiddleware returns middleware appropriate for SaaS or self-host
+// deployments. tokenVersions is only used in self-host mode, where it is
+// required: tokens issued before the user's last password change are refused.
+func JWTMiddleware(cfg *config.Config, tokenVersions SelfHostTokenVersions) echo.MiddlewareFunc {
 	if cfg.Auth.SelfHostable {
 		initSelfHostSecret(cfg)
-		return selfHostJWTMiddleware()
+		return selfHostJWTMiddleware(tokenVersions)
 	}
 
 	// Initialize Clerk if we have the key
@@ -204,17 +217,16 @@ func initSelfHostSecret(cfg *config.Config) {
 	})
 }
 
-func selfHostJWTMiddleware() echo.MiddlewareFunc {
+func selfHostJWTMiddleware(tokenVersions SelfHostTokenVersions) echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
 			tokenString, err := extractBearerToken(c)
 			if err != nil {
 				return err
 			}
-			claims, err := ParseSelfHostToken(tokenString)
+			claims, err := ValidateSelfHostToken(c.Request().Context(), tokenString, tokenVersions)
 			if err != nil {
-				log.Debug().Err(err).Msg("failed to validate self-host token")
-				return echo.NewHTTPError(http.StatusUnauthorized, "invalid token")
+				return err
 			}
 			c.Set("user_id", claims.Subject)
 			c.Set("selfhost_admin", claims.IsAdmin)
@@ -237,8 +249,36 @@ func extractBearerToken(c echo.Context) (string, error) {
 	return strings.TrimSpace(tokenString), nil
 }
 
-// GenerateSelfHostToken creates a JWT for self-hosted authentication.
-func GenerateSelfHostToken(userID string, isAdmin bool) (string, error) {
+// ValidateSelfHostToken parses a self-host token and checks it was issued
+// under the user's current token version (i.e. after their last password
+// change). It returns an *echo.HTTPError: 401 for a bad or superseded token,
+// 503 when the version can't be read (fails closed).
+func ValidateSelfHostToken(ctx context.Context, tokenString string, tokenVersions SelfHostTokenVersions) (*SelfHostClaims, error) {
+	claims, err := ParseSelfHostToken(tokenString)
+	if err != nil {
+		log.Debug().Err(err).Msg("failed to validate self-host token")
+		return nil, echo.NewHTTPError(http.StatusUnauthorized, "invalid token")
+	}
+	if tokenVersions == nil {
+		log.Error().Msg("self-host token version source not configured; refusing request")
+		return nil, echo.NewHTTPError(http.StatusServiceUnavailable, "unable to verify session")
+	}
+	current, err := tokenVersions.TokenVersion(ctx, claims.Subject)
+	switch {
+	case errors.Is(err, domain.ErrInvalidCredentials), errors.Is(err, domain.ErrCredentialNotFound):
+		return nil, echo.NewHTTPError(http.StatusUnauthorized, "invalid token")
+	case err != nil:
+		log.Error().Err(err).Str("user_id", claims.Subject).Msg("Failed to read token version; refusing request")
+		return nil, echo.NewHTTPError(http.StatusServiceUnavailable, "unable to verify session")
+	case claims.TokenVersion != current:
+		return nil, echo.NewHTTPError(http.StatusUnauthorized, "session expired")
+	}
+	return claims, nil
+}
+
+// GenerateSelfHostToken creates a JWT for self-hosted authentication, bound
+// to the credential's current token version.
+func GenerateSelfHostToken(userID string, isAdmin bool, tokenVersion int64) (string, error) {
 	if len(selfHostSecret) == 0 {
 		return "", fmt.Errorf("self-host secret not initialized")
 	}
@@ -256,7 +296,8 @@ func GenerateSelfHostToken(userID string, isAdmin bool) (string, error) {
 			NotBefore: jwt.NewNumericDate(now.Add(-1 * time.Minute)),
 			ExpiresAt: jwt.NewNumericDate(now.Add(selfHostTTL)),
 		},
-		IsAdmin: isAdmin,
+		IsAdmin:      isAdmin,
+		TokenVersion: tokenVersion,
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	return token.SignedString(selfHostSecret)

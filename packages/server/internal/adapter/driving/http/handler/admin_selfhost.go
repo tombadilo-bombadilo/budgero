@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"budgero-server/internal/adapter/driven/sqlite"
+	synchub "budgero-server/internal/adapter/driving/http/websocket"
 	"budgero-server/internal/config"
 	"budgero-server/internal/domain"
 	"budgero-server/internal/port/driven/repository"
@@ -168,6 +169,11 @@ func (h *Handlers) SelfHostResetUserPassword(c echo.Context) error {
 			return echo.NewHTTPError(http.StatusNotFound, "user not found")
 		}
 		return echo.NewHTTPError(http.StatusInternalServerError, "failed to reset password")
+	}
+	// The reset bumped the token version: the user's existing tokens are now
+	// refused, so also drop their live sync sockets.
+	if h.syncHub != nil {
+		h.syncHub.CloseAllUserClients(userID, synchub.CloseReasonSessionRevoked)
 	}
 
 	return c.JSON(http.StatusOK, map[string]interface{}{"success": true})
