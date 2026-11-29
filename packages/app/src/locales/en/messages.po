@@ -1654,6 +1654,10 @@ msgstr "{rowsWithoutAccount, plural, one {One row has an empty \"{0}\" value. It
 msgid "{rtaMonths, plural, one {In # month, Ready to Assign differs from what YNAB showed.} other {In # months, Ready to Assign differs from what YNAB showed.}}"
 msgstr "{rtaMonths, plural, one {In # month, Ready to Assign differs from what YNAB showed.} other {In # months, Ready to Assign differs from what YNAB showed.}}"
 
+#: src/features/transactions/ui/add-transaction/TransactionFormActions.tsx
+msgid "{saveShortcut} save · {saveAnotherShortcut} save and add another · {typeShortcut} expense, income, transfer"
+msgstr "{saveShortcut} save · {saveAnotherShortcut} save and add another · {typeShortcut} expense, income, transfer"
+
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# selected} other {# selected}}"
@@ -3782,6 +3786,10 @@ msgstr "Add transaction ({0})"
 msgid "Add transaction (register)"
 msgstr "Add transaction (register)"
 
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Add transaction dialog"
+msgstr "Add transaction dialog"
+
 #: src/pages/settings/AppearancePage.tsx
 msgid "Add transactions"
 msgstr "Add transactions"
@@ -4218,6 +4226,10 @@ msgstr "Amount owed"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Amount to start the month with"
 msgstr "Amount to start the month with"
+
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Amount, date, account, payee, category, memo"
+msgstr "Amount, date, account, payee, category, memo"
 
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
 msgid "Amount:"
@@ -6562,6 +6574,10 @@ msgstr "Climbing gym"
 msgid "Close"
 msgstr "Close"
 
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Close a picker, then the dialog"
+msgstr "Close a picker, then the dialog"
+
 #: src/features/debt/ui/PayoffPlanSheet.tsx
 msgid "Close payment plan"
 msgstr "Close payment plan"
@@ -7957,6 +7973,7 @@ msgstr "Database statistics"
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
 #: src/features/transactions/ui/MobileTransactionSortControl.tsx
 #: src/pages/admin/admin-users/user-details/BillingTab.tsx
 #: src/pages/settings/subscription/InvoicesTable.tsx
@@ -8465,9 +8482,17 @@ msgstr "Disabled"
 msgid "Disabled by DISABLE_REGISTRATION. Remove this environment flag and restart the server to enable sign-ups here."
 msgstr "Disabled by DISABLE_REGISTRATION. Remove this environment flag and restart the server to enable sign-ups here."
 
+#: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
+msgid "Discard"
+msgstr "Discard"
+
 #: src/pages/reports/question/NotebookQuestionView.tsx
 msgid "Discard them"
 msgstr "Discard them"
+
+#: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
+msgid "Discard this transaction?"
+msgstr "Discard this transaction?"
 
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
 msgid "Discards any change made after it, imports included."
@@ -9590,6 +9615,7 @@ msgstr "Expand details"
 msgid "Expand sidebar"
 msgstr "Expand sidebar"
 
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/transactions/ui/form/TransactionTypeSelector.tsx
@@ -11480,6 +11506,7 @@ msgstr "Include your API token in the Authorization header:"
 msgid "Includes occurrences already posted or skipped."
 msgstr "Includes occurrences already posted or skipped."
 
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/budget-management/model/icon-options.ts
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
@@ -11542,6 +11569,10 @@ msgstr "Income flowing into groups and categories"
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Income minus spending"
 msgstr "Income minus spending"
+
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Income or expense, typed first into the amount"
+msgstr "Income or expense, typed first into the amount"
 
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Income this month"
@@ -12001,6 +12032,10 @@ msgstr "Keep Clerk users aligned with Budgero."
 #: src/features/transactions/ui/TransactionsBatchToolbar.tsx
 msgid "Keep current labels"
 msgstr "Keep current labels"
+
+#: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
+msgid "Keep editing"
+msgstr "Keep editing"
 
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Keep going until Ready to Assign shows 0. Then every coin has a job."
@@ -14674,6 +14709,10 @@ msgstr "Noodle bar"
 msgid "Not {label}"
 msgstr "Not {label}"
 
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
+msgid "Not a date. Try a day like 24, or +1 for tomorrow."
+msgstr "Not a date. Try a day like 24, or +1 for tomorrow."
+
 #: src/features/transactions/ui/form/DuplicateTransactionHint.tsx
 msgid "Not a duplicate"
 msgstr "Not a duplicate"
@@ -15191,6 +15230,10 @@ msgstr "Open balance"
 msgid "Open Budgero tomorrow and record yesterday’s spending."
 msgstr "Open Budgero tomorrow and record yesterday’s spending."
 
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
+msgid "Open calendar"
+msgstr "Open calendar"
+
 #: src/features/chat/ui/ChatBubble.tsx
 msgid "Open chat assistant"
 msgstr "Open chat assistant"
@@ -15222,6 +15265,10 @@ msgstr "Open my budget →"
 #: src/pages/admin/sql-explorer/AdminSqlExplorer.tsx
 msgid "Open schema sidebar"
 msgstr "Open schema sidebar"
+
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Open the calendar"
+msgstr "Open the calendar"
 
 #: src/pages/onboarding/OnboardingFlow.tsx
 msgid "Open the demo →"
@@ -16086,6 +16133,10 @@ msgstr "Pick the date this rate starts."
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Pick the dates"
 msgstr "Pick the dates"
+
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Pick the entry and move on"
+msgstr "Pick the entry and move on"
 
 #: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
 #: src/pages/settings/recurring/RecurringTransactionsSection.tsx
@@ -18226,6 +18277,7 @@ msgstr "Save a question under Reports first."
 msgid "Save amounts"
 msgstr "Save amounts"
 
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 #: src/features/transactions/ui/desktop-table/InlineTransactionRow.tsx
 msgid "Save and add another"
 msgstr "Save and add another"
@@ -18233,6 +18285,10 @@ msgstr "Save and add another"
 #: src/features/reports/ui/notebook/SaveQuestionDialog.tsx
 msgid "Save and add to dashboard"
 msgstr "Save and add to dashboard"
+
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Save and close"
+msgstr "Save and close"
 
 #: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
 msgid "Save and mark uncleared"
@@ -18345,6 +18401,10 @@ msgstr "Saved Templates"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Saved This Month"
 msgstr "Saved This Month"
+
+#: src/features/transactions/ui/add-transaction/TransactionFormActions.tsx
+msgid "Saved: {savedSummary}"
+msgstr "Saved: {savedSummary}"
 
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "Saving for something priced in another currency? Pick it here."
@@ -18859,10 +18919,6 @@ msgstr "Select currency..."
 #: src/pages/custom-dashboards/components/DashboardSwitcher.tsx
 msgid "Select dashboard"
 msgstr "Select dashboard"
-
-#: src/features/transactions/ui/form/DatePickerQuick.tsx
-msgid "Select date"
-msgstr "Select date"
 
 #: src/pages/settings/SecurityPage.tsx
 msgid "Select days"
@@ -20184,6 +20240,10 @@ msgstr "Start this month's savings - aim for {target}"
 #: src/features/transactions/ui/SearchHelpPopover.tsx
 msgid "Start typing a category, label, payee or account name, also after a minus, and pick it from the list. Budgero adds the field and the quotes for you."
 msgstr "Start typing a category, label, payee or account name, also after a minus, and pick it from the list. Budgero adds the field and the quotes for you."
+
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Start typing on a picker to search it"
+msgstr "Start typing on a picker to search it"
 
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
 msgid "Start Using Budgero"
@@ -21862,6 +21922,7 @@ msgstr "Toggle to pause the rule without deleting it."
 msgid "Token copied to clipboard"
 msgstr "Token copied to clipboard"
 
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
 #: src/shared/lib/search-query-parser.ts
 msgid "Tomorrow"
 msgstr "Tomorrow"
@@ -22166,6 +22227,7 @@ msgstr "Transcribing"
 msgid "Transcription failed"
 msgstr "Transcription failed"
 
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 #: src/features/budget-planning/ui/CCPaymentActivityDialog.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/payees/ui/PayeeCombobox.tsx
@@ -22385,6 +22447,10 @@ msgstr "Type {CONFIRM_WORD} to confirm"
 msgid "Type a command or search..."
 msgstr "Type a command or search..."
 
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
+msgid "Type a date or pick one."
+msgstr "Type a date or pick one."
+
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Type in the search box above the list. Words like last month, march, outflows, uncleared or over 50 and a category name become filters (these words are English). Other words must all appear in the payee, memo, category, label or account; put a minus in front to leave something out. The (i) in the search box has examples."
 msgstr "Type in the search box above the list. Words like last month, march, outflows, uncleared or over 50 and a category name become filters (these words are English). Other words must all appear in the payee, memo, category, label or account; put a minus in front to leave something out. The (i) in the search box has examples."
@@ -22392,6 +22458,10 @@ msgstr "Type in the search box above the list. Words like last month, march, out
 #: src/pages/onboarding/steps/PasswordStep.tsx
 msgid "type it once more"
 msgstr "type it once more"
+
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Type or shift the date"
+msgstr "Type or shift the date"
 
 #: src/app/startup/screens.tsx
 msgid "Type RESET to confirm"
@@ -23555,6 +23625,10 @@ msgstr "What you assigned against what you spent"
 msgid "What you can still do"
 msgstr "What you can still do"
 
+#: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
+msgid "What you typed here is not saved."
+msgstr "What you typed here is not saved."
+
 #: src/widgets/dashboard/builtin/builtin-cards.ts
 msgid "What’s left of the budget, and spending over time."
 msgstr "What’s left of the budget, and spending over time."
@@ -23883,6 +23957,7 @@ msgstr "Yes — you spent {spentText} of the {assignedText} you assigned, and {l
 msgid "Yes, Replace All Data"
 msgstr "Yes, Replace All Data"
 
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
 #: src/shared/lib/search-query-parser.ts
 msgid "Yesterday"
 msgstr "Yesterday"
