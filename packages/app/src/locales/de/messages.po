@@ -1801,6 +1801,10 @@ msgstr "{upcomingCount} anstehend"
 msgid "{value} vs previous"
 msgstr "{value} ggü. vorher"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "{value, plural, one {After # minute} other {After # minutes}}"
+msgstr "{value, plural, one {Nach # Minute} other {Nach # Minuten}}"
+
 #: src/features/reports/ui/notebook/viz/CalendarHeatmapView.tsx
 msgid "{yearText}: {total} over {activeDays} days"
 msgstr "{yearText}: {total} an {activeDays} Tagen"
@@ -5363,6 +5367,10 @@ msgstr "Budgero ist vollständig synchronisiert."
 #: src/pages/settings/AboutPage.tsx
 msgid "Budgero is open source. A star on GitHub helps other people find it."
 msgstr "Budgero ist Open Source. Ein Stern auf GitHub hilft anderen, es zu finden."
+
+#: src/features/app-lock/AppLockOverlay.tsx
+msgid "Budgero is locked"
+msgstr "Budgero ist gesperrt"
 
 #: src/app/startup/screens.tsx
 #: src/app/startup/StartupLayout.tsx
@@ -9550,6 +9558,7 @@ msgid "Enter your invite code"
 msgstr "Gib deinen Einladungscode ein"
 
 #: src/app/startup/screens.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
 #: src/features/subscription/ui/ExportDataCard.tsx
 msgid "Enter your master password"
 msgstr "Gib dein Master-Passwort ein"
@@ -10552,6 +10561,7 @@ msgid "Fingerprint unlock"
 msgstr "Entsperren per Fingerabdruck"
 
 #: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Fingerprint unlock failed. Enter your master password."
 msgstr "Entsperren per Fingerabdruck fehlgeschlagen. Gib dein Master-Passwort ein."
 
@@ -10564,6 +10574,7 @@ msgid "Fingerprint unlock is on"
 msgstr "Entsperren per Fingerabdruck ist an"
 
 #: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Fingerprint unlock was turned off because the fingerprints on this phone changed. Enter your master password, then turn it on again in Settings."
 msgstr "Das Entsperren per Fingerabdruck wurde deaktiviert, weil sich die Fingerabdrücke auf diesem Telefon geändert haben. Gib dein Master-Passwort ein und aktiviere es dann erneut in den Einstellungen."
 #: src/features/import/ui/steps/PreviewStep.tsx
@@ -11611,6 +11622,10 @@ msgstr "Wenn du auf Budgero über HTTPS zugreifst, muss Ollama deine Origin zula
 msgid "Implied rate: 1 {0} = {1} {2}"
 msgstr "Impliziter Kurs: 1 {0} = {1} {2}"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Immediately"
+msgstr "Sofort"
+
 #: src/features/budget-management/ui/create-budget-form/YnabImportTab.tsx
 msgid "Import"
 msgstr "Import"
@@ -12139,6 +12154,7 @@ msgid "Invalid input"
 msgstr "Ungültige Eingabe"
 
 #: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Invalid master password - please try again"
 msgstr "Ungültiges Master-Passwort — versuche es erneut"
 
@@ -13106,6 +13122,14 @@ msgstr "Lokale Änderung (auf diesem Gerät vorgenommen)"
 msgid "Location"
 msgstr "Standort"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Lock after"
+msgstr "Sperren nach"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Lock Budgero when it was in the background for this time. To open it again, use your fingerprint or your master password."
+msgstr "Budgero sperren, wenn es so lange im Hintergrund war. Zum Öffnen brauchst du deinen Fingerabdruck oder dein Master-Passwort."
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Lock it with a master password"
 msgstr "Mit einem Master-Passwort sperren"
@@ -13318,6 +13342,7 @@ msgid "Master password"
 msgstr "Master-Passwort"
 
 #: src/app/startup/screens.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
 #: src/features/subscription/ui/ExportDataCard.tsx
 msgid "Master Password"
 msgstr "Master-Passwort"
@@ -15498,6 +15523,10 @@ msgstr "von {0}"
 #: src/features/reports/ui/notebook/viz/ProgressView.tsx
 msgid "of {goalText}"
 msgstr "von {goalText}"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Off"
+msgstr "Aus"
 
 #: src/features/account-management/ui/AccountOrderCard.tsx
 #: src/features/payees/ui/PayeeCombobox.tsx
@@ -20470,6 +20499,7 @@ msgstr "Abmelden"
 
 #: src/app/startup/screens.tsx
 #: src/app/startup/StartupLayout.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Sign Out"
 msgstr "Abmelden"
 
@@ -23699,10 +23729,12 @@ msgid "Unlink"
 msgstr "Trennen"
 
 #: src/app/startup/screens.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Unlock"
 msgstr "Entsperren"
 
 #: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Unlock Budgero"
 msgstr "Budgero entsperren"
 
@@ -23715,6 +23747,7 @@ msgid "Unlock to decrypt your budget data (offline mode)"
 msgstr "Entsperren, um deine Budgetdaten zu entschlüsseln (Offline-Modus)"
 
 #: src/app/startup/screens.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Unlock with fingerprint"
 msgstr "Mit Fingerabdruck entsperren"
 
@@ -24003,6 +24036,7 @@ msgid "Use at most {MAX_NAME_LENGTH} characters."
 msgstr "Nutze höchstens {MAX_NAME_LENGTH} Zeichen."
 
 #: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Use master password"
 msgstr "Master-Passwort verwenden"
 
@@ -24023,6 +24057,7 @@ msgid "Use the existing transaction"
 msgstr "Vorhandene Transaktion verwenden"
 
 #: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Use your fingerprint in place of the master password"
 msgstr "Verwende deinen Fingerabdruck statt des Master-Passworts"
 #: src/pages/auth/AuthPage.tsx

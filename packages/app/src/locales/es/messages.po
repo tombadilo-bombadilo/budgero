@@ -1801,6 +1801,10 @@ msgstr "{upcomingCount} próximas"
 msgid "{value} vs previous"
 msgstr "{value} frente al anterior"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "{value, plural, one {After # minute} other {After # minutes}}"
+msgstr "{value, plural, one {Después de # minuto} other {Después de # minutos}}"
+
 #: src/features/reports/ui/notebook/viz/CalendarHeatmapView.tsx
 msgid "{yearText}: {total} over {activeDays} days"
 msgstr "{yearText}: {total} en {activeDays} días"
@@ -5363,6 +5367,10 @@ msgstr "Budgero está completamente sincronizado."
 #: src/pages/settings/AboutPage.tsx
 msgid "Budgero is open source. A star on GitHub helps other people find it."
 msgstr "Budgero es de código abierto. Una estrella en GitHub ayuda a que otras personas lo encuentren."
+
+#: src/features/app-lock/AppLockOverlay.tsx
+msgid "Budgero is locked"
+msgstr "Budgero está bloqueado"
 
 #: src/app/startup/screens.tsx
 #: src/app/startup/StartupLayout.tsx
@@ -9550,6 +9558,7 @@ msgid "Enter your invite code"
 msgstr "Introduce tu código de invitación"
 
 #: src/app/startup/screens.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
 #: src/features/subscription/ui/ExportDataCard.tsx
 msgid "Enter your master password"
 msgstr "Introduce tu contraseña maestra"
@@ -10552,6 +10561,7 @@ msgid "Fingerprint unlock"
 msgstr "Desbloqueo con huella"
 
 #: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Fingerprint unlock failed. Enter your master password."
 msgstr "El desbloqueo con huella ha fallado. Introduce tu contraseña maestra."
 
@@ -10564,6 +10574,7 @@ msgid "Fingerprint unlock is on"
 msgstr "El desbloqueo con huella está activado"
 
 #: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Fingerprint unlock was turned off because the fingerprints on this phone changed. Enter your master password, then turn it on again in Settings."
 msgstr "El desbloqueo con huella se desactivó porque las huellas de este teléfono cambiaron. Introduce tu contraseña maestra y vuelve a activarlo en Ajustes."
 #: src/features/import/ui/steps/PreviewStep.tsx
@@ -11611,6 +11622,10 @@ msgstr "Si accedes a Budgero por HTTPS, Ollama necesita permitir tu origen. Inic
 msgid "Implied rate: 1 {0} = {1} {2}"
 msgstr "Tipo implícito: 1 {0} = {1} {2}"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Immediately"
+msgstr "Inmediatamente"
+
 #: src/features/budget-management/ui/create-budget-form/YnabImportTab.tsx
 msgid "Import"
 msgstr "Importar"
@@ -12139,6 +12154,7 @@ msgid "Invalid input"
 msgstr "Entrada no válida"
 
 #: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Invalid master password - please try again"
 msgstr "Contraseña maestra no válida: vuelve a intentarlo"
 
@@ -13106,6 +13122,14 @@ msgstr "Cambio local (hecho en este dispositivo)"
 msgid "Location"
 msgstr "Ubicación"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Lock after"
+msgstr "Bloquear después de"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Lock Budgero when it was in the background for this time. To open it again, use your fingerprint or your master password."
+msgstr "Bloquea Budgero cuando haya estado en segundo plano durante este tiempo. Para abrirlo de nuevo, usa tu huella digital o tu contraseña maestra."
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Lock it with a master password"
 msgstr "Bloquéalo con una contraseña maestra"
@@ -13318,6 +13342,7 @@ msgid "Master password"
 msgstr "Contraseña maestra"
 
 #: src/app/startup/screens.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
 #: src/features/subscription/ui/ExportDataCard.tsx
 msgid "Master Password"
 msgstr "Contraseña maestra"
@@ -15498,6 +15523,10 @@ msgstr "de {0}"
 #: src/features/reports/ui/notebook/viz/ProgressView.tsx
 msgid "of {goalText}"
 msgstr "de {goalText}"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Off"
+msgstr "Desactivado"
 
 #: src/features/account-management/ui/AccountOrderCard.tsx
 #: src/features/payees/ui/PayeeCombobox.tsx
@@ -20470,6 +20499,7 @@ msgstr "Cerrar sesión"
 
 #: src/app/startup/screens.tsx
 #: src/app/startup/StartupLayout.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Sign Out"
 msgstr "Cerrar sesión"
 
@@ -23699,10 +23729,12 @@ msgid "Unlink"
 msgstr "Desvincular"
 
 #: src/app/startup/screens.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Unlock"
 msgstr "Desbloquear"
 
 #: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Unlock Budgero"
 msgstr "Desbloquear Budgero"
 
@@ -23715,6 +23747,7 @@ msgid "Unlock to decrypt your budget data (offline mode)"
 msgstr "Desbloquea para descifrar los datos de tu presupuesto (modo sin conexión)"
 
 #: src/app/startup/screens.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Unlock with fingerprint"
 msgstr "Desbloquear con huella"
 
@@ -24003,6 +24036,7 @@ msgid "Use at most {MAX_NAME_LENGTH} characters."
 msgstr "Usa como máximo {MAX_NAME_LENGTH} caracteres."
 
 #: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Use master password"
 msgstr "Usar la contraseña maestra"
 
@@ -24023,6 +24057,7 @@ msgid "Use the existing transaction"
 msgstr "Usar la transacción existente"
 
 #: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Use your fingerprint in place of the master password"
 msgstr "Usa tu huella en lugar de la contraseña maestra"
 #: src/pages/auth/AuthPage.tsx

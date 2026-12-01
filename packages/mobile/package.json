@@ -12,6 +12,7 @@
   "dependencies": {
     "@capacitor/android": "8.6.2",
     "@capacitor/core": "8.6.2",
+    "@capacitor/haptics": "8.0.2",
     "@capacitor/local-notifications": "8.3.1"
   },
   "devDependencies": {

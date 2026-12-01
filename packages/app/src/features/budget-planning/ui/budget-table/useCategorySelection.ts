@@ -4,6 +4,7 @@
  * Handles category selection logic including single, multi, and range selection.
  */
 
+import { haptic } from '@shared/lib/haptics';
 import { useCallback, useEffect, useMemo, useRef, type MouseEvent } from 'react';
 import type { Category as CategoryType } from '@budgero/core/browser';
 import type { BudgetRow } from '../../lib/budget-transforms';
@@ -192,15 +193,7 @@ export function useCategorySelection({
     [disableSelection, handleCategorySelect]
   );
 
-  const triggerHapticFeedback = useCallback(() => {
-    try {
-      if (typeof window !== 'undefined' && 'navigator' in window && 'vibrate' in navigator) {
-        navigator.vibrate?.(15);
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
+  const triggerHapticFeedback = useCallback(() => haptic('medium'), []);
 
   const handleRowLongPress = useCallback(
     (row: BudgetRow, longPressEnabled: boolean) => {

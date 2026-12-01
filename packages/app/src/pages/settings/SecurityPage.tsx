@@ -1,7 +1,16 @@
 import { plural, t } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shared/ui/card';
-import { Shield, AlertTriangle, Lock, Eye, EyeOff, ShieldAlert, Fingerprint } from 'lucide-react';
+import {
+  Shield,
+  AlertTriangle,
+  Lock,
+  Eye,
+  EyeOff,
+  ShieldAlert,
+  Fingerprint,
+  Timer,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@shared/ui/button';
 import { Input } from '@shared/ui/input';
@@ -14,9 +23,16 @@ import {
   clearBiometricSecret,
   getBiometricStatus,
   hasBiometricVault,
+  isNativeApp,
   storeBiometricSecret,
   type BiometricStatus,
 } from '@shared/lib/native/capacitor';
+import {
+  AUTO_LOCK_DELAYS,
+  getAutoLockDelay,
+  setAutoLockDelay,
+  type AutoLockDelay,
+} from '@shared/lib/native/auto-lock';
 import { Switch } from '@shared/ui/switch';
 import { persistUserPreferencesPatch } from '@shared/lib/user-preferences-sync';
 import { wrapSpaceKeyWithMaster } from '@budgero/runtime';
@@ -118,6 +134,54 @@ function BiometricUnlockSetting() {
           onCheckedChange={(checked) => void handleChange(checked)}
         />
       </div>
+    </div>
+  );
+}
+
+/** Android app only: lock the app after some time in the background. */
+function AutoLockSetting() {
+  const { t } = useLingui();
+  const [delay, setDelay] = useState<AutoLockDelay>(() => getAutoLockDelay());
+
+  const label = (value: AutoLockDelay) => {
+    if (value === 'off') return t`Off`;
+    if (value === 0) return t`Immediately`;
+    return plural(value, { one: 'After # minute', other: 'After # minutes' });
+  };
+
+  return (
+    <div className="pt-6 border-t border-border/60 space-y-3">
+      <div className="space-y-1">
+        <h3 className="text-sm font-medium flex items-center gap-2">
+          <Timer className="h-4 w-4" />
+          <Trans>Lock after</Trans>
+        </h3>
+        <p className="text-sm text-muted-foreground">
+          <Trans>
+            Lock Budgero when it was in the background for this time. To open it again, use your
+            fingerprint or your master password.
+          </Trans>
+        </p>
+      </div>
+      <Select
+        value={String(delay)}
+        onValueChange={(raw) => {
+          const next = AUTO_LOCK_DELAYS.find((value) => String(value) === raw) ?? 'off';
+          setAutoLockDelay(next);
+          setDelay(next);
+        }}
+      >
+        <SelectTrigger className="w-full sm:w-64" aria-label={t`Lock after`}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {AUTO_LOCK_DELAYS.map((value) => (
+            <SelectItem key={String(value)} value={String(value)}>
+              {label(value)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }
@@ -518,6 +582,7 @@ export default function SecurityPage() {
           </div>
 
           {hasBiometricVault() ? <BiometricUnlockSetting /> : null}
+          {isNativeApp() ? <AutoLockSetting /> : null}
         </CardContent>
       </Card>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { haptic } from '@shared/lib/haptics';
 import { plural } from '@lingui/core/macro';
 
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -769,7 +770,7 @@ const CreateBudgetForm: React.FC<CreateBudgetFormProps> = ({
       const currentIndex = tabOrder.indexOf(tab);
       if (currentIndex < tabOrder.length - 1) {
         setTab(tabOrder[currentIndex + 1]);
-        if (navigator.vibrate) navigator.vibrate(8);
+        haptic('selection');
       }
     },
     onSwipedRight: () => {
@@ -777,7 +778,7 @@ const CreateBudgetForm: React.FC<CreateBudgetFormProps> = ({
       const currentIndex = tabOrder.indexOf(tab);
       if (currentIndex > 0) {
         setTab(tabOrder[currentIndex - 1]);
-        if (navigator.vibrate) navigator.vibrate(8);
+        haptic('selection');
       }
     },
     preventScrollOnSwipe: true,

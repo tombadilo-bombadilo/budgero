@@ -37,6 +37,19 @@
             android:taskAffinity="app.budgero.mobile.shortcut"
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!-- Home screen widget: "Add transaction" button -->
+        <receiver
+            android:name=".AddTransactionWidget"
+            android:exported="false"
+            android:label="@string/shortcut_add_transaction">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_add_transaction" />
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -51,6 +64,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Touch feedback (@capacitor/haptics) -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Fingerprint unlock of the master password (BiometricVaultPlugin) -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Reminders for recurring transactions; exact alarms are not needed -->

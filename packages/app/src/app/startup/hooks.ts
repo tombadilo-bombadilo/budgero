@@ -1,3 +1,4 @@
+import { markAppUnlocked } from '@shared/lib/native/auto-lock';
 import { useLingui } from '@lingui/react/macro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -810,6 +811,7 @@ export function useMasterPasswordStartupSnapshot(
         const { authApi } = await import('@shared/api/api-client');
         await authApi.setMasterPasswordStatus(true);
       }
+      markAppUnlocked();
       setStatus('ready');
       setError('');
     } catch (submissionError) {
@@ -869,6 +871,7 @@ export function useMasterPasswordStartupSnapshot(
         isFirstTimeSetup: false,
         profileId: profile?.id ?? null,
       };
+      markAppUnlocked();
       setStatus('ready');
     } catch {
       setError(t`Fingerprint unlock failed. Enter your master password.`);

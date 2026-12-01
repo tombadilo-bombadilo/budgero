@@ -33,6 +33,7 @@ import { ServiceWorkerUpdateProvider } from '@shared/pwa/ServiceWorkerUpdateProv
 import { UpdateRequiredDialog } from '@shared/pwa/UpdateRequiredDialog';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
 import { onNativeShortcut } from '@shared/lib/native/capacitor';
+import { AppLockOverlay } from '@features/app-lock/AppLockOverlay';
 import { installNativeStatusBarSync } from '@shared/lib/native/status-bar';
 import { useSelfHostAuth } from '@shared/model/useSelfHostAuth';
 import { setGlobalTokenGetter } from '@shared/lib/clerk-token-manager';
@@ -368,6 +369,7 @@ function AppContentBase({ topSlot }: { topSlot?: React.ReactNode }) {
         <ChatBubble />
         <LazyChatPanel />
       </AppErrorBoundary>
+      <AppLockOverlay />
       <ReconnectionOverlay isVisible={isVisible} phase={phase} onComplete={hideOverlay} />
       <CurrencyConversionOverlay
         isVisible={currencyConversion.isActive}

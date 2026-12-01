@@ -59,6 +59,14 @@ interface LocalNotificationsPlugin {
   cancel(options: { notifications: { id: number }[] }): Promise<void>;
 }
 
+interface HapticsPlugin {
+  impact(options: { style: 'LIGHT' | 'MEDIUM' | 'HEAVY' }): Promise<void>;
+  notification(options: { type: 'SUCCESS' | 'WARNING' | 'ERROR' }): Promise<void>;
+  selectionStart(): Promise<void>;
+  selectionChanged(): Promise<void>;
+  selectionEnd(): Promise<void>;
+}
+
 interface CapacitorGlobal {
   isNativePlatform?: () => boolean;
   Plugins?: {
@@ -67,6 +75,7 @@ interface CapacitorGlobal {
     AppShell?: AppShellPlugin;
     SystemBars?: SystemBarsPlugin;
     LocalNotifications?: LocalNotificationsPlugin;
+    Haptics?: HapticsPlugin;
   };
 }
 
@@ -243,4 +252,13 @@ export function setNativeStatusBar(color: string, darkBackground: boolean): void
 /** Android notifications (also fire when the app is closed), if in the app. */
 export function nativeNotifications(): LocalNotificationsPlugin | undefined {
   return isNativeApp() ? capacitor()?.Plugins?.LocalNotifications : undefined;
+}
+
+/* ------------------------------------------------------------------ */
+/* Haptics                                                             */
+/* ------------------------------------------------------------------ */
+
+/** The phone's vibration motor, if in the app. */
+export function nativeHaptics(): HapticsPlugin | undefined {
+  return isNativeApp() ? capacitor()?.Plugins?.Haptics : undefined;
 }
