@@ -1,0 +1,12 @@
+{
+  "appId": "app.budgero.mobile",
+  "appName": "Budgero",
+  "webDir": "www",
+  "server": {
+    "url": "https://my.budgero.app",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
