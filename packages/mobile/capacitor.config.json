@@ -4,7 +4,8 @@
   "webDir": "www",
   "server": {
     "url": "https://my.budgero.app",
-    "errorPath": "offline.html"
+    "errorPath": "offline.html",
+    "allowNavigation": ["clerk.budgero.app", "accounts.budgero.app"]
   },
   "android": {
     "allowMixedContent": false
