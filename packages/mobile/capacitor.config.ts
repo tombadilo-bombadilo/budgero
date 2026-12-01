@@ -23,6 +23,10 @@ const config: CapacitorConfig = {
   },
   plugins: {
     GoogleSignIn: { serverClientId: googleWebClientId },
+    // The page declares viewport-fit=cover; saying so up front avoids a jump
+    // while the first page loads.
+    SystemBars: { initialViewportFitValueHint: 'cover' },
+    LocalNotifications: { smallIcon: 'ic_stat_budgero' },
   },
   android: {
     allowMixedContent: false,

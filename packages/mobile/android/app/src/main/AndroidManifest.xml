@@ -22,6 +22,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+
         </activity>
 
         <provider
@@ -38,4 +42,12 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Fingerprint unlock of the master password (BiometricVaultPlugin) -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Reminders for recurring transactions; exact alarms are not needed -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        xmlns:tools="http://schemas.android.com/tools"
+        tools:node="remove" />
 </manifest>

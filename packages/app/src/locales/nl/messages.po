@@ -3590,6 +3590,10 @@ msgstr "Voeg een aangepaste koers toe om automatisch opgehaalde wisselkoersen te
 msgid "Add a description..."
 msgstr "Voeg een beschrijving toe..."
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Add a fingerprint in the Android settings to use this."
+msgstr "Voeg een vingerafdruk toe in de Android-instellingen om dit te gebruiken."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Add a metric in Summarize first."
 msgstr "Voeg eerst een metriek toe bij Samenvatten."
@@ -6906,6 +6910,10 @@ msgstr "WACHTWOORD BEVESTIGEN"
 msgid "Confirm retro run"
 msgstr "Retro-run bevestigen"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Confirm with your fingerprint"
+msgstr "Bevestig met je vingerafdruk"
+
 #: src/app/startup/screens.tsx
 msgid "Confirm your master password"
 msgstr "Bevestig jouw hoofdwachtwoord"
@@ -7360,6 +7368,10 @@ msgstr "Kon de query niet opslaan."
 #: src/pages/admin/ReleaseEmailSection.tsx
 msgid "Could not start sending"
 msgstr "Verzenden kon niet starten"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Could not turn on fingerprint unlock"
+msgstr "Ontgrendelen met vingerafdruk kon niet worden ingeschakeld"
 
 #: src/pages/custom-dashboards/useDashboardEditor.ts
 msgid "Could not undo the changes"
@@ -10531,6 +10543,29 @@ msgstr "Metriek zoeken"
 msgid "Find the IDs you need for API requests. Click any ID to copy it. Payees are referenced by name, not id."
 msgstr "Vind de ID's die je nodig hebt voor API-verzoeken. Klik op een ID om deze te kopiëren. Begunstigden worden gerefereerd op naam, niet op ID."
 
+#: src/pages/admin/admin-users/UserSearchCard.tsx
+msgid "Find users by ID, email, or name"
+msgstr "Zoek gebruikers op ID, e-mail of naam"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock"
+msgstr "Ontgrendelen met vingerafdruk"
+
+#: src/app/startup/hooks.ts
+msgid "Fingerprint unlock failed. Enter your master password."
+msgstr "Ontgrendelen met vingerafdruk is mislukt. Voer je hoofdwachtwoord in."
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock is off"
+msgstr "Ontgrendelen met vingerafdruk staat uit"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock is on"
+msgstr "Ontgrendelen met vingerafdruk staat aan"
+
+#: src/app/startup/hooks.ts
+msgid "Fingerprint unlock was turned off because the fingerprints on this phone changed. Enter your master password, then turn it on again in Settings."
+msgstr "Ontgrendelen met vingerafdruk is uitgeschakeld omdat de vingerafdrukken op deze telefoon zijn gewijzigd. Voer je hoofdwachtwoord in en schakel het daarna opnieuw in bij Instellingen."
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Finish"
 msgstr "Voltooien"
@@ -15743,6 +15778,10 @@ msgstr "Open Budgero morgen en noteer wat je gisteren hebt uitgegeven."
 #: src/features/transactions/ui/form/DatePickerQuick.tsx
 msgid "Open calendar"
 msgstr "Kalender openen"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Open Budgero with your fingerprint in place of the master password. The password is kept on this phone, encrypted with a key that only your fingerprint can use."
+msgstr "Open Budgero met je vingerafdruk in plaats van het hoofdwachtwoord. Het wachtwoord blijft op deze telefoon, versleuteld met een sleutel die alleen je vingerafdruk kan gebruiken."
 
 #: src/features/chat/ui/ChatBubble.tsx
 msgid "Open chat assistant"
@@ -23282,6 +23321,10 @@ msgstr "Probeer eens \"Ik heb vandaag $20 aan koffie uitgegeven\" of \"Wat is mi
 msgid "Try the demo →"
 msgstr "Demo proberen →"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Turn on fingerprint unlock"
+msgstr "Ontgrendelen met vingerafdruk inschakelen"
+
 #. placeholder {0}: change.transactionId
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
 msgid "tx #{0}"
@@ -23659,9 +23702,21 @@ msgstr "Ontkoppelen"
 msgid "Unlock"
 msgstr "Ontgrendelen"
 
+#: src/app/startup/hooks.ts
+msgid "Unlock Budgero"
+msgstr "Budgero ontgrendelen"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Unlock Budgero with your master password first, then try again."
+msgstr "Ontgrendel Budgero eerst met je hoofdwachtwoord en probeer het dan opnieuw."
+
 #: src/app/startup/screens.tsx
 msgid "Unlock to decrypt your budget data (offline mode)"
 msgstr "Ontgrendel om je budgetgegevens te decoderen (offlinemodus)"
+
+#: src/app/startup/screens.tsx
+msgid "Unlock with fingerprint"
+msgstr "Ontgrendelen met vingerafdruk"
 
 #: src/features/transactions/ui/form/AccountSelect.tsx
 msgid "Unnamed account"
@@ -23947,6 +24002,10 @@ msgstr "Gebruik minstens 8 tekens."
 msgid "Use at most {MAX_NAME_LENGTH} characters."
 msgstr "Gebruik maximaal {MAX_NAME_LENGTH} tekens."
 
+#: src/app/startup/hooks.ts
+msgid "Use master password"
+msgstr "Hoofdwachtwoord gebruiken"
+
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 msgid "Use positive/negative percentages to scale the amount."
 msgstr "Gebruik positieve/negatieve percentages om het bedrag te schalen."
@@ -23959,6 +24018,13 @@ msgstr "Voorgestelde gebruiken"
 msgid "Use the cleared balance as the actual balance"
 msgstr "Het bevestigde saldo als werkelijk saldo gebruiken"
 
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Use the existing transaction"
+msgstr "Bestaande transactie gebruiken"
+
+#: src/app/startup/hooks.ts
+msgid "Use your fingerprint in place of the master password"
+msgstr "Gebruik je vingerafdruk in plaats van het hoofdwachtwoord"
 #: src/pages/auth/AuthPage.tsx
 msgid "Use your phone, tablet, or computer"
 msgstr "Gebruik je telefoon, tablet of computer"
@@ -25388,6 +25454,10 @@ msgstr "Jouw inloggegevens verifiëren je identiteit bij onze server. Je hoofdwa
 #: src/app/startup/screens.tsx
 msgid "Your master password changed on another device. Enter the new password to continue."
 msgstr "Je hoofdwachtwoord is gewijzigd op een ander apparaat. Voer het nieuwe wachtwoord in om door te gaan."
+
+#: src/app/startup/hooks.ts
+msgid "Your master password changed, so fingerprint unlock was turned off. Enter the new master password."
+msgstr "Je hoofdwachtwoord is gewijzigd, dus ontgrendelen met vingerafdruk is uitgeschakeld. Voer het nieuwe hoofdwachtwoord in."
 
 #: src/app/startup/screens.tsx
 msgid "Your master password encrypts all your financial data before it ever leaves your device. We never see or store it, only you can unlock your budgets. Even if our servers were compromised, your data stays completely private."

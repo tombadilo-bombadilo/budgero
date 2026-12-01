@@ -3592,6 +3592,10 @@ msgstr "Add a custom rate to override automatically fetched exchange rates for s
 msgid "Add a description..."
 msgstr "Add a description..."
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Add a fingerprint in the Android settings to use this."
+msgstr "Add a fingerprint in the Android settings to use this."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Add a metric in Summarize first."
 msgstr "Add a metric in Summarize first."
@@ -6908,6 +6912,10 @@ msgstr "CONFIRM PASSWORD"
 msgid "Confirm retro run"
 msgstr "Confirm retro run"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Confirm with your fingerprint"
+msgstr "Confirm with your fingerprint"
+
 #: src/app/startup/screens.tsx
 msgid "Confirm your master password"
 msgstr "Confirm your master password"
@@ -7362,6 +7370,10 @@ msgstr "Could not save the query."
 #: src/pages/admin/ReleaseEmailSection.tsx
 msgid "Could not start sending"
 msgstr "Could not start sending"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Could not turn on fingerprint unlock"
+msgstr "Could not turn on fingerprint unlock"
 
 #: src/pages/custom-dashboards/useDashboardEditor.ts
 msgid "Could not undo the changes"
@@ -10533,6 +10545,29 @@ msgstr "Find a metric"
 msgid "Find the IDs you need for API requests. Click any ID to copy it. Payees are referenced by name, not id."
 msgstr "Find the IDs you need for API requests. Click any ID to copy it. Payees are referenced by name, not id."
 
+#: src/pages/admin/admin-users/UserSearchCard.tsx
+msgid "Find users by ID, email, or name"
+msgstr "Find users by ID, email, or name"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock"
+msgstr "Fingerprint unlock"
+
+#: src/app/startup/hooks.ts
+msgid "Fingerprint unlock failed. Enter your master password."
+msgstr "Fingerprint unlock failed. Enter your master password."
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock is off"
+msgstr "Fingerprint unlock is off"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock is on"
+msgstr "Fingerprint unlock is on"
+
+#: src/app/startup/hooks.ts
+msgid "Fingerprint unlock was turned off because the fingerprints on this phone changed. Enter your master password, then turn it on again in Settings."
+msgstr "Fingerprint unlock was turned off because the fingerprints on this phone changed. Enter your master password, then turn it on again in Settings."
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Finish"
 msgstr "Finish"
@@ -15745,6 +15780,10 @@ msgstr "Open Budgero tomorrow and record yesterday’s spending."
 #: src/features/transactions/ui/form/DatePickerQuick.tsx
 msgid "Open calendar"
 msgstr "Open calendar"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Open Budgero with your fingerprint in place of the master password. The password is kept on this phone, encrypted with a key that only your fingerprint can use."
+msgstr "Open Budgero with your fingerprint in place of the master password. The password is kept on this phone, encrypted with a key that only your fingerprint can use."
 
 #: src/features/chat/ui/ChatBubble.tsx
 msgid "Open chat assistant"
@@ -23284,6 +23323,10 @@ msgstr "Try saying \"I spent $20 on coffee today\" or \"What's my biggest expens
 msgid "Try the demo →"
 msgstr "Try the demo →"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Turn on fingerprint unlock"
+msgstr "Turn on fingerprint unlock"
+
 #. placeholder {0}: change.transactionId
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
 msgid "tx #{0}"
@@ -23661,9 +23704,21 @@ msgstr "Unlink"
 msgid "Unlock"
 msgstr "Unlock"
 
+#: src/app/startup/hooks.ts
+msgid "Unlock Budgero"
+msgstr "Unlock Budgero"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Unlock Budgero with your master password first, then try again."
+msgstr "Unlock Budgero with your master password first, then try again."
+
 #: src/app/startup/screens.tsx
 msgid "Unlock to decrypt your budget data (offline mode)"
 msgstr "Unlock to decrypt your budget data (offline mode)"
+
+#: src/app/startup/screens.tsx
+msgid "Unlock with fingerprint"
+msgstr "Unlock with fingerprint"
 
 #: src/features/transactions/ui/form/AccountSelect.tsx
 msgid "Unnamed account"
@@ -23949,6 +24004,10 @@ msgstr "Use at least 8 characters."
 msgid "Use at most {MAX_NAME_LENGTH} characters."
 msgstr "Use at most {MAX_NAME_LENGTH} characters."
 
+#: src/app/startup/hooks.ts
+msgid "Use master password"
+msgstr "Use master password"
+
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 msgid "Use positive/negative percentages to scale the amount."
 msgstr "Use positive/negative percentages to scale the amount."
@@ -23961,6 +24020,13 @@ msgstr "Use suggested"
 msgid "Use the cleared balance as the actual balance"
 msgstr "Use the cleared balance as the actual balance"
 
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Use the existing transaction"
+msgstr "Use the existing transaction"
+
+#: src/app/startup/hooks.ts
+msgid "Use your fingerprint in place of the master password"
+msgstr "Use your fingerprint in place of the master password"
 #: src/pages/auth/AuthPage.tsx
 msgid "Use your phone, tablet, or computer"
 msgstr "Use your phone, tablet, or computer"
@@ -25390,6 +25456,10 @@ msgstr "Your login credentials verify your identity with our server. Your master
 #: src/app/startup/screens.tsx
 msgid "Your master password changed on another device. Enter the new password to continue."
 msgstr "Your master password changed on another device. Enter the new password to continue."
+
+#: src/app/startup/hooks.ts
+msgid "Your master password changed, so fingerprint unlock was turned off. Enter the new master password."
+msgstr "Your master password changed, so fingerprint unlock was turned off. Enter the new master password."
 
 #: src/app/startup/screens.tsx
 msgid "Your master password encrypts all your financial data before it ever leaves your device. We never see or store it, only you can unlock your budgets. Even if our servers were compromised, your data stays completely private."

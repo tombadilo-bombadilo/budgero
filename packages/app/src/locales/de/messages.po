@@ -3590,6 +3590,10 @@ msgstr "Füge einen benutzerdefinierten Kurs hinzu, um automatisch abgerufene We
 msgid "Add a description..."
 msgstr "Beschreibung hinzufügen…"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Add a fingerprint in the Android settings to use this."
+msgstr "Füge in den Android-Einstellungen einen Fingerabdruck hinzu, um dies zu nutzen."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Add a metric in Summarize first."
 msgstr "Füge zuerst unter Zusammenfassen eine Metrik hinzu."
@@ -6906,6 +6910,10 @@ msgstr "PASSWORT BESTÄTIGEN"
 msgid "Confirm retro run"
 msgstr "Retro-Lauf bestätigen"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Confirm with your fingerprint"
+msgstr "Mit deinem Fingerabdruck bestätigen"
+
 #: src/app/startup/screens.tsx
 msgid "Confirm your master password"
 msgstr "Bestätige dein Master-Passwort"
@@ -7360,6 +7368,10 @@ msgstr "Die Abfrage konnte nicht gespeichert werden."
 #: src/pages/admin/ReleaseEmailSection.tsx
 msgid "Could not start sending"
 msgstr "Senden konnte nicht gestartet werden"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Could not turn on fingerprint unlock"
+msgstr "Entsperren per Fingerabdruck konnte nicht aktiviert werden"
 
 #: src/pages/custom-dashboards/useDashboardEditor.ts
 msgid "Could not undo the changes"
@@ -10531,6 +10543,29 @@ msgstr "Metrik suchen"
 msgid "Find the IDs you need for API requests. Click any ID to copy it. Payees are referenced by name, not id."
 msgstr "Finde die IDs, die du für API-Anfragen benötigst. Klicke auf eine ID, um sie zu kopieren. Empfänger werden über den Namen referenziert, nicht über die ID."
 
+#: src/pages/admin/admin-users/UserSearchCard.tsx
+msgid "Find users by ID, email, or name"
+msgstr "Benutzer nach ID, E-Mail oder Name finden"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock"
+msgstr "Entsperren per Fingerabdruck"
+
+#: src/app/startup/hooks.ts
+msgid "Fingerprint unlock failed. Enter your master password."
+msgstr "Entsperren per Fingerabdruck fehlgeschlagen. Gib dein Master-Passwort ein."
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock is off"
+msgstr "Entsperren per Fingerabdruck ist aus"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock is on"
+msgstr "Entsperren per Fingerabdruck ist an"
+
+#: src/app/startup/hooks.ts
+msgid "Fingerprint unlock was turned off because the fingerprints on this phone changed. Enter your master password, then turn it on again in Settings."
+msgstr "Das Entsperren per Fingerabdruck wurde deaktiviert, weil sich die Fingerabdrücke auf diesem Telefon geändert haben. Gib dein Master-Passwort ein und aktiviere es dann erneut in den Einstellungen."
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Finish"
 msgstr "Fertigstellen"
@@ -15743,6 +15778,10 @@ msgstr "Öffne Budgero morgen und erfasse die Ausgaben von gestern."
 #: src/features/transactions/ui/form/DatePickerQuick.tsx
 msgid "Open calendar"
 msgstr "Kalender öffnen"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Open Budgero with your fingerprint in place of the master password. The password is kept on this phone, encrypted with a key that only your fingerprint can use."
+msgstr "Öffne Budgero mit deinem Fingerabdruck statt mit dem Master-Passwort. Das Passwort bleibt auf diesem Telefon, verschlüsselt mit einem Schlüssel, den nur dein Fingerabdruck verwenden kann."
 
 #: src/features/chat/ui/ChatBubble.tsx
 msgid "Open chat assistant"
@@ -23282,6 +23321,10 @@ msgstr "Versuche zu sagen: „Ich habe heute 20 $ für Kaffee ausgegeben“ oder
 msgid "Try the demo →"
 msgstr "Demo ausprobieren →"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Turn on fingerprint unlock"
+msgstr "Entsperren per Fingerabdruck aktivieren"
+
 #. placeholder {0}: change.transactionId
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
 msgid "tx #{0}"
@@ -23659,9 +23702,21 @@ msgstr "Trennen"
 msgid "Unlock"
 msgstr "Entsperren"
 
+#: src/app/startup/hooks.ts
+msgid "Unlock Budgero"
+msgstr "Budgero entsperren"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Unlock Budgero with your master password first, then try again."
+msgstr "Entsperre Budgero zuerst mit deinem Master-Passwort und versuche es dann erneut."
+
 #: src/app/startup/screens.tsx
 msgid "Unlock to decrypt your budget data (offline mode)"
 msgstr "Entsperren, um deine Budgetdaten zu entschlüsseln (Offline-Modus)"
+
+#: src/app/startup/screens.tsx
+msgid "Unlock with fingerprint"
+msgstr "Mit Fingerabdruck entsperren"
 
 #: src/features/transactions/ui/form/AccountSelect.tsx
 msgid "Unnamed account"
@@ -23947,6 +24002,10 @@ msgstr "Verwende mindestens 8 Zeichen."
 msgid "Use at most {MAX_NAME_LENGTH} characters."
 msgstr "Nutze höchstens {MAX_NAME_LENGTH} Zeichen."
 
+#: src/app/startup/hooks.ts
+msgid "Use master password"
+msgstr "Master-Passwort verwenden"
+
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 msgid "Use positive/negative percentages to scale the amount."
 msgstr "Verwende positive/negative Prozentwerte, um den Betrag zu skalieren."
@@ -23959,6 +24018,13 @@ msgstr "Vorschlag verwenden"
 msgid "Use the cleared balance as the actual balance"
 msgstr "Gebuchten Saldo als tatsächlichen Saldo verwenden"
 
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Use the existing transaction"
+msgstr "Vorhandene Transaktion verwenden"
+
+#: src/app/startup/hooks.ts
+msgid "Use your fingerprint in place of the master password"
+msgstr "Verwende deinen Fingerabdruck statt des Master-Passworts"
 #: src/pages/auth/AuthPage.tsx
 msgid "Use your phone, tablet, or computer"
 msgstr "Nutze dein Smartphone, Tablet oder deinen Computer"
@@ -25388,6 +25454,10 @@ msgstr "Deine Anmeldedaten verifizieren deine Identität bei unserem Server. Dei
 #: src/app/startup/screens.tsx
 msgid "Your master password changed on another device. Enter the new password to continue."
 msgstr "Dein Master-Passwort wurde auf einem anderen Gerät geändert. Gib das neue Passwort ein, um fortzufahren."
+
+#: src/app/startup/hooks.ts
+msgid "Your master password changed, so fingerprint unlock was turned off. Enter the new master password."
+msgstr "Dein Master-Passwort wurde geändert, daher wurde das Entsperren per Fingerabdruck deaktiviert. Gib das neue Master-Passwort ein."
 
 #: src/app/startup/screens.tsx
 msgid "Your master password encrypts all your financial data before it ever leaves your device. We never see or store it, only you can unlock your budgets. Even if our servers were compromised, your data stays completely private."

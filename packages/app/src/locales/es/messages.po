@@ -3590,6 +3590,10 @@ msgstr "Añade una tasa personalizada para sobrescribir los tipos de cambio obte
 msgid "Add a description..."
 msgstr "Añade una descripción..."
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Add a fingerprint in the Android settings to use this."
+msgstr "Añade una huella en los ajustes de Android para usar esta opción."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Add a metric in Summarize first."
 msgstr "Añade primero una métrica en Resumir."
@@ -6906,6 +6910,10 @@ msgstr "CONFIRMAR CONTRASEÑA"
 msgid "Confirm retro run"
 msgstr "Confirmar ejecución retroactiva"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Confirm with your fingerprint"
+msgstr "Confirma con tu huella"
+
 #: src/app/startup/screens.tsx
 msgid "Confirm your master password"
 msgstr "Confirma tu contraseña maestra"
@@ -7360,6 +7368,10 @@ msgstr "No se ha podido guardar la consulta."
 #: src/pages/admin/ReleaseEmailSection.tsx
 msgid "Could not start sending"
 msgstr "No se pudo iniciar el envío"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Could not turn on fingerprint unlock"
+msgstr "No se pudo activar el desbloqueo con huella"
 
 #: src/pages/custom-dashboards/useDashboardEditor.ts
 msgid "Could not undo the changes"
@@ -10531,6 +10543,29 @@ msgstr "Buscar una métrica"
 msgid "Find the IDs you need for API requests. Click any ID to copy it. Payees are referenced by name, not id."
 msgstr "Encuentra los IDs que necesitas para las peticiones a la API. Haz clic en cualquier ID para copiarlo. Los beneficiarios se referencian por nombre, no por ID."
 
+#: src/pages/admin/admin-users/UserSearchCard.tsx
+msgid "Find users by ID, email, or name"
+msgstr "Buscar usuarios por ID, email o nombre"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock"
+msgstr "Desbloqueo con huella"
+
+#: src/app/startup/hooks.ts
+msgid "Fingerprint unlock failed. Enter your master password."
+msgstr "El desbloqueo con huella ha fallado. Introduce tu contraseña maestra."
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock is off"
+msgstr "El desbloqueo con huella está desactivado"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock is on"
+msgstr "El desbloqueo con huella está activado"
+
+#: src/app/startup/hooks.ts
+msgid "Fingerprint unlock was turned off because the fingerprints on this phone changed. Enter your master password, then turn it on again in Settings."
+msgstr "El desbloqueo con huella se desactivó porque las huellas de este teléfono cambiaron. Introduce tu contraseña maestra y vuelve a activarlo en Ajustes."
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Finish"
 msgstr "Finalizar"
@@ -15743,6 +15778,10 @@ msgstr "Abre Budgero mañana y registra lo que gastaste ayer."
 #: src/features/transactions/ui/form/DatePickerQuick.tsx
 msgid "Open calendar"
 msgstr "Abrir calendario"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Open Budgero with your fingerprint in place of the master password. The password is kept on this phone, encrypted with a key that only your fingerprint can use."
+msgstr "Abre Budgero con tu huella en lugar de la contraseña maestra. La contraseña se guarda en este teléfono, cifrada con una clave que solo tu huella puede usar."
 
 #: src/features/chat/ui/ChatBubble.tsx
 msgid "Open chat assistant"
@@ -23282,6 +23321,10 @@ msgstr "Prueba a decir \"Hoy me he gastado 20 $ en café\" o \"¿Cuál es mi may
 msgid "Try the demo →"
 msgstr "Probar la demo →"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Turn on fingerprint unlock"
+msgstr "Activar el desbloqueo con huella"
+
 #. placeholder {0}: change.transactionId
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
 msgid "tx #{0}"
@@ -23659,9 +23702,21 @@ msgstr "Desvincular"
 msgid "Unlock"
 msgstr "Desbloquear"
 
+#: src/app/startup/hooks.ts
+msgid "Unlock Budgero"
+msgstr "Desbloquear Budgero"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Unlock Budgero with your master password first, then try again."
+msgstr "Desbloquea primero Budgero con tu contraseña maestra y vuelve a intentarlo."
+
 #: src/app/startup/screens.tsx
 msgid "Unlock to decrypt your budget data (offline mode)"
 msgstr "Desbloquea para descifrar los datos de tu presupuesto (modo sin conexión)"
+
+#: src/app/startup/screens.tsx
+msgid "Unlock with fingerprint"
+msgstr "Desbloquear con huella"
 
 #: src/features/transactions/ui/form/AccountSelect.tsx
 msgid "Unnamed account"
@@ -23947,6 +24002,10 @@ msgstr "Usa al menos 8 caracteres."
 msgid "Use at most {MAX_NAME_LENGTH} characters."
 msgstr "Usa como máximo {MAX_NAME_LENGTH} caracteres."
 
+#: src/app/startup/hooks.ts
+msgid "Use master password"
+msgstr "Usar la contraseña maestra"
+
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 msgid "Use positive/negative percentages to scale the amount."
 msgstr "Usa porcentajes positivos/negativos para escalar el importe."
@@ -23959,6 +24018,13 @@ msgstr "Usar sugerido"
 msgid "Use the cleared balance as the actual balance"
 msgstr "Usar el saldo confirmado como saldo real"
 
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Use the existing transaction"
+msgstr "Usar la transacción existente"
+
+#: src/app/startup/hooks.ts
+msgid "Use your fingerprint in place of the master password"
+msgstr "Usa tu huella en lugar de la contraseña maestra"
 #: src/pages/auth/AuthPage.tsx
 msgid "Use your phone, tablet, or computer"
 msgstr "Usa tu teléfono, tableta u ordenador"
@@ -25388,6 +25454,10 @@ msgstr "Tus credenciales de inicio de sesión verifican tu identidad con nuestro
 #: src/app/startup/screens.tsx
 msgid "Your master password changed on another device. Enter the new password to continue."
 msgstr "Tu contraseña maestra cambió en otro dispositivo. Introduce la nueva contraseña para continuar."
+
+#: src/app/startup/hooks.ts
+msgid "Your master password changed, so fingerprint unlock was turned off. Enter the new master password."
+msgstr "Tu contraseña maestra ha cambiado, por lo que se desactivó el desbloqueo con huella. Introduce la nueva contraseña maestra."
 
 #: src/app/startup/screens.tsx
 msgid "Your master password encrypts all your financial data before it ever leaves your device. We never see or store it, only you can unlock your budgets. Even if our servers were compromised, your data stays completely private."

@@ -1,7 +1,7 @@
 import { plural, t } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shared/ui/card';
-import { Shield, AlertTriangle, Lock, Eye, EyeOff, ShieldAlert } from 'lucide-react';
+import { Shield, AlertTriangle, Lock, Eye, EyeOff, ShieldAlert, Fingerprint } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@shared/ui/button';
 import { Input } from '@shared/ui/input';
@@ -10,6 +10,14 @@ import { Alert, AlertDescription } from '@shared/ui/alert';
 import { useRuntime } from '@shared/runtime/runtime-provider';
 import { useProfile } from '@entities/user/api/useAuth';
 import { MasterPasswordManager } from '@shared/lib/crypto';
+import {
+  clearBiometricSecret,
+  getBiometricStatus,
+  hasBiometricVault,
+  storeBiometricSecret,
+  type BiometricStatus,
+} from '@shared/lib/native/capacitor';
+import { Switch } from '@shared/ui/switch';
 import { persistUserPreferencesPatch } from '@shared/lib/user-preferences-sync';
 import { wrapSpaceKeyWithMaster } from '@budgero/runtime';
 import { toast } from 'sonner';
@@ -32,6 +40,86 @@ function getErrorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
   if (typeof error === 'string') return error;
   return t`An unexpected error occurred`;
+}
+
+/** Android app only: keep the master password behind the fingerprint. */
+function BiometricUnlockSetting() {
+  const { t } = useLingui();
+  const [status, setStatus] = useState<BiometricStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getBiometricStatus().then((next) => {
+      if (!cancelled) setStatus(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!status) return null;
+
+  const handleChange = async (enable: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (!enable) {
+        await clearBiometricSecret();
+        setStatus({ ...status, enabled: false });
+        toast.success(t`Fingerprint unlock is off`);
+        return;
+      }
+      const password = await MasterPasswordManager.get();
+      if (!password) {
+        toast.error(t`Unlock Budgero with your master password first, then try again.`);
+        return;
+      }
+      const result = await storeBiometricSecret(password, {
+        title: t`Turn on fingerprint unlock`,
+        subtitle: t`Confirm with your fingerprint`,
+        cancel: t`Cancel`,
+      });
+      if (result.kind === 'ok') {
+        setStatus({ ...status, enabled: true });
+        toast.success(t`Fingerprint unlock is on`);
+      } else if (result.kind !== 'canceled') {
+        toast.error(t`Could not turn on fingerprint unlock`);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="pt-6 border-t border-border/60 space-y-3">
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-1">
+          <h3 className="text-sm font-medium flex items-center gap-2">
+            <Fingerprint className="h-4 w-4" />
+            <Trans>Fingerprint unlock</Trans>
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            <Trans>
+              Open Budgero with your fingerprint in place of the master password. The password is
+              kept on this phone, encrypted with a key that only your fingerprint can use.
+            </Trans>
+          </p>
+          {!status.available ? (
+            <p className="text-sm text-muted-foreground">
+              <Trans>Add a fingerprint in the Android settings to use this.</Trans>
+            </p>
+          ) : null}
+        </div>
+        <Switch
+          aria-label={t`Fingerprint unlock`}
+          checked={status.enabled}
+          disabled={busy || (!status.available && !status.enabled)}
+          onCheckedChange={(checked) => void handleChange(checked)}
+        />
+      </div>
+    </div>
+  );
 }
 
 function PasswordField({
@@ -239,6 +327,9 @@ export default function SecurityPage() {
 
       // Step 4: Update stored master password locally
       await MasterPasswordManager.store(newPassword);
+      // The fingerprint copy holds the old password now. Drop it; the user
+      // turns fingerprint unlock on again after the reload.
+      await clearBiometricSecret();
 
       // Step 5: Re-encrypt local OPFS persistence under the new password so
       // the post-change reload decrypts it directly (no snapshot fallback).
@@ -425,6 +516,8 @@ export default function SecurityPage() {
               </div>
             </RadioGroup>
           </div>
+
+          {hasBiometricVault() ? <BiometricUnlockSetting /> : null}
         </CardContent>
       </Card>
 

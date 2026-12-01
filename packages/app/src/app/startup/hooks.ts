@@ -16,6 +16,11 @@ import { getErrorMessage } from '@shared/lib/errors';
 import { MasterPasswordManager } from '@shared/lib/crypto';
 import { preloadSqlJs } from '@shared/lib/sql/preload-sql-js';
 import {
+  clearBiometricSecret,
+  getBiometricStatus,
+  unlockBiometricSecret,
+} from '@shared/lib/native/capacitor';
+import {
   readIntroAcknowledged,
   writeIntroAcknowledged,
 } from '@features/onboarding/lib/onboarding-intro';
@@ -103,6 +108,10 @@ export interface MasterPasswordStartupSnapshot {
   isResetting: boolean;
   resetError: string | null;
   passwordChangedRemotely: boolean;
+  /** Android app: the master password is stored behind the fingerprint. */
+  biometricEnabled: boolean;
+  isBiometricPending: boolean;
+  unlockWithBiometric: () => Promise<void>;
 }
 
 export interface WorkspaceStartupSnapshot {
@@ -537,6 +546,12 @@ export function useMasterPasswordStartupSnapshot(
   const [resetConfirmation, setResetConfirmation] = useState('');
   const [isResetting, setIsResetting] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
+  const [biometricEnabled, setBiometricEnabled] = useState(false);
+  const [isBiometricPending, setIsBiometricPending] = useState(false);
+  // True once this session was unlocked by fingerprint: a later "invalid
+  // master password" then means the stored copy is out of date.
+  const unlockedByBiometricRef = useRef(false);
+  const biometricAutoPromptedRef = useRef(false);
   const gateResolvedRef = useRef(Boolean(cachedGateSnapshot?.resolved));
   const gateAttemptRef = useRef(0);
   const prevProfileIdRef = useRef<string | null>(cachedGateSnapshot?.profileId ?? null);
@@ -705,6 +720,13 @@ export function useMasterPasswordStartupSnapshot(
   const promptForReentry = useCallback(
     (message?: string) => {
       MasterPasswordManager.clearSessionOnly();
+      if (unlockedByBiometricRef.current) {
+        // The fingerprint gave a password that no longer opens the data
+        // (e.g. it was changed on another device). Drop the stored copy.
+        unlockedByBiometricRef.current = false;
+        setBiometricEnabled(false);
+        void clearBiometricSecret();
+      }
       cachedGateSnapshot = {
         resolved: true,
         isOffline,
@@ -800,6 +822,83 @@ export function useMasterPasswordStartupSnapshot(
     }
   }, [confirmPassword, inputPassword, isFirstTimeSetup, isOffline, profile?.id, t]);
 
+  const unlockWithBiometric = useCallback(async () => {
+    if (isBiometricPending) return;
+    setError('');
+    setIsBiometricPending(true);
+    try {
+      const result = await unlockBiometricSecret({
+        title: t`Unlock Budgero`,
+        subtitle: t`Use your fingerprint in place of the master password`,
+        cancel: t`Use master password`,
+      });
+      if (result.kind === 'canceled') return;
+      if (result.kind === 'invalidated') {
+        setBiometricEnabled(false);
+        setError(
+          t`Fingerprint unlock was turned off because the fingerprints on this phone changed. Enter your master password, then turn it on again in Settings.`
+        );
+        return;
+      }
+      if (result.kind === 'failed') {
+        setError(t`Fingerprint unlock failed. Enter your master password.`);
+        return;
+      }
+
+      let canVerify = false;
+      try {
+        canVerify = MasterPasswordManager.hasPassword() && MasterPasswordManager.canVerifyLocally();
+      } catch {
+        canVerify = false;
+      }
+      if (canVerify && !(await MasterPasswordManager.verify(result.secret))) {
+        setBiometricEnabled(false);
+        void clearBiometricSecret();
+        setError(
+          t`Your master password changed, so fingerprint unlock was turned off. Enter the new master password.`
+        );
+        return;
+      }
+
+      await MasterPasswordManager.store(result.secret);
+      unlockedByBiometricRef.current = true;
+      cachedGateSnapshot = {
+        resolved: true,
+        isOffline,
+        needsPassword: false,
+        isFirstTimeSetup: false,
+        profileId: profile?.id ?? null,
+      };
+      setStatus('ready');
+    } catch {
+      setError(t`Fingerprint unlock failed. Enter your master password.`);
+    } finally {
+      setIsBiometricPending(false);
+    }
+  }, [isBiometricPending, isOffline, profile?.id, t]);
+
+  // Android app: when the unlock screen shows and a fingerprint copy exists,
+  // ask for the fingerprint right away (once; after that there is a button).
+  const awaitingPassword = status === 'required' && !isFirstTimeSetup;
+  useEffect(() => {
+    if (!enabled || !awaitingPassword) return;
+    let cancelled = false;
+    void getBiometricStatus().then((biometric) => {
+      if (cancelled) return;
+      setBiometricEnabled(biometric.enabled);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, awaitingPassword]);
+
+  useEffect(() => {
+    if (!biometricEnabled || !awaitingPassword || error) return;
+    if (biometricAutoPromptedRef.current) return;
+    biometricAutoPromptedRef.current = true;
+    void unlockWithBiometric();
+  }, [awaitingPassword, biometricEnabled, error, unlockWithBiometric]);
+
   const confirmReset = useCallback(async () => {
     setShowResetDialog(false);
     setResetConfirmation('');
@@ -834,6 +933,9 @@ export function useMasterPasswordStartupSnapshot(
     isResetting,
     resetError,
     passwordChangedRemotely,
+    biometricEnabled,
+    isBiometricPending,
+    unlockWithBiometric,
   };
 }
 
