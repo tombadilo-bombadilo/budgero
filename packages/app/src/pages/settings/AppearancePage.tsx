@@ -20,6 +20,7 @@ import { TEXT_SIZE_SCALE, type TextSize } from '@shared/lib/text-size/text-size'
 import { useIsMobile } from '@shared/hooks/useIsMobile';
 import { Button } from '@shared/ui/button';
 import { usePWA } from '@shared/hooks/usePWA';
+import { isNativeApp } from '@shared/lib/native/capacitor';
 import { RadioGroup, RadioGroupItem } from '@shared/ui/radio-group';
 import { useUiStore, type HomePageOption, type ClassicFontId } from '@shared/store/useUiStore';
 import { Switch } from '@shared/ui/switch';
@@ -660,43 +661,45 @@ export default function AppearancePage() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Trans>
-              <Download className="h-5 w-5" />
-              Install App
-            </Trans>
-          </CardTitle>
-          <CardDescription>
-            <Trans>
-              Install Budgero for an app-like experience and quick access from your home screen.
-            </Trans>
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {installSupport === 'native' ? (
-            <div className="flex justify-end">
-              <Button onClick={installApp} disabled={!canInstall}>
-                <Trans>Install Budgero</Trans>
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">
-                {installSupport === 'manual-ios'
-                  ? t`Safari does not allow apps to trigger installation automatically. Follow these steps:`
-                  : installSupport === 'manual-firefox'
-                    ? t`Firefox does not expose the install prompt on desktop. Use the menu instructions below:`
-                    : t`Your browser does not support the automatic install prompt. You can still try manual installation:`}
-              </p>
-              <pre className="rounded-md border border-border/70 bg-muted/40 p-3 text-sm text-muted-foreground whitespace-pre-wrap">
-                {installInstructions}
-              </pre>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      {!isNativeApp() && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Trans>
+                <Download className="h-5 w-5" />
+                Install App
+              </Trans>
+            </CardTitle>
+            <CardDescription>
+              <Trans>
+                Install Budgero for an app-like experience and quick access from your home screen.
+              </Trans>
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {installSupport === 'native' ? (
+              <div className="flex justify-end">
+                <Button onClick={installApp} disabled={!canInstall}>
+                  <Trans>Install Budgero</Trans>
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">
+                  {installSupport === 'manual-ios'
+                    ? t`Safari does not allow apps to trigger installation automatically. Follow these steps:`
+                    : installSupport === 'manual-firefox'
+                      ? t`Firefox does not expose the install prompt on desktop. Use the menu instructions below:`
+                      : t`Your browser does not support the automatic install prompt. You can still try manual installation:`}
+                </p>
+                <pre className="rounded-md border border-border/70 bg-muted/40 p-3 text-sm text-muted-foreground whitespace-pre-wrap">
+                  {installInstructions}
+                </pre>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
