@@ -38,15 +38,18 @@ web app does. These `RuntimeCoordinatorDeps` fields are optional: when one is ab
 runtime behaves as before.
 
 - `spaceKeySource` — raw key for one space. The key vault serves only that key (no master
-  password, no key generation, wrapping or upload) and only that space is activated.
+  password, no key generation, wrapping or upload) and only that space is activated. The
+  local database is written without encryption at rest in this mode, so protect the storage
+  it lives on; the key itself is never persisted, uploaded or logged.
 - `skipMutationKeys()` — remote mutation keys (`id` or `version:<n>`) to skip before
   decoding; the cursor moves past them.
 - `onRemoteApplyFailed(mutation, error, path, precedingVersion, willQuarantine)` — awaited
-  when a remote mutation fails to apply, before the cursor moves. If it throws, the receive
-  chain stops and the caller is expected to call `halt()`.
+  when a remote mutation fails to apply, before the cursor moves. If it throws, the current
+  catch-up page is abandoned and the cursor does not move past the failure; the caller is
+  expected to call `halt()`.
 - `onQuarantined(mutation, error)` — a remote mutation was quarantined.
 - `onRemoteApplySucceeded(key)` — a remote mutation applied.
-- `seedCatchUpFailures()` — read once at construction to seed the apply-failure map.
+- `seedCatchUpFailures()` — read on each activation to seed the apply-failure map.
 - `beforeRestore({ reason })` — awaited after a snapshot is downloaded, before it replaces
   the local database.
 - `onRestoreCompleted()` — the snapshot recovery after an unsafe catch-up finished.
