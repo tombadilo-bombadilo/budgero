@@ -11,10 +11,10 @@ import { execFileSync, execSync } from 'child_process';
 const require = createRequire(import.meta.url);
 
 function compileCatalogs(): void {
-  // Invoke the installed CLI with Node, without relying on a package-manager
-  // lifecycle hook (direct Vite and container builds bypass those hooks).
-  const cli = path.join(path.dirname(require.resolve('@lingui/cli')), 'lingui.js');
-  execFileSync(process.execPath, [cli, 'compile', '--strict'], {
+  // Lingui 6's `lingui compile` bin is a no-op on some Node/Windows setups
+  // (`import.meta.main` never fires). Call the compile API via our helper.
+  const script = path.join(__dirname, 'scripts', 'compile-lingui.mjs');
+  execFileSync(process.execPath, [script], {
     cwd: __dirname,
     stdio: 'inherit',
   });

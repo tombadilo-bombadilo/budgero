@@ -6,6 +6,7 @@ topicId: bank-sync-enable-banking
 takeaways:
   - "Comment enregistrer votre propre application Enable Banking gratuite et la connecter à Budgero."
   - "Comment fonctionne l'accès bancaire, et comment le renouveler tous les 180 jours."
+  - "Comment une bannière de progression commune montre l'état de la sync et de l'import."
   - "Comment un relais aveugle rend vos données bancaires illisibles pour les serveurs de Budgero."
 ---
 
@@ -101,6 +102,7 @@ Sélectionnez **Lier et importer**. Les transactions apparaissent immédiatement
 
 - **Automatique.** Budgero se synchronise quand vous ouvrez l'application ou y revenez, au plus une fois toutes les 6 heures, tous appareils confondus.
 - **À la demande.** Sélectionnez **Synchroniser** dans **Paramètres › Synchro bancaire**, ou utilisez le bouton de synchronisation sur la page d'un compte lié.
+- **Progression.** Synchroniser, Lier et importer, et la synchronisation automatique partagent une bannière d'état en haut de l'application. Elle montre la progression du téléchargement et de l'import, puis un court résumé de succès, partiel ou d'erreur. Les résultats de succès et partiels se ferment seuls après quelques secondes ; vous pouvez les fermer plus tôt.
 - **Transactions comptabilisées par défaut.** Les paiements par carte en attente sont ignorés jusqu'à ce que votre banque les comptabilise, sauf si vous activez **Importer les transactions en attente** pour le compte (voir ci-dessous). Les paiements annulés ou rejetés ne sont jamais importés.
 - **Descriptions nettoyées.** De nombreuses banques, notamment en Allemagne et en Autriche, font précéder les descriptions de codes SEPA comme `SVWZ+` ou `EREF+`. Budgero supprime ces préfixes.
 - **Pas de doublons.** Chaque transaction bancaire n'est importée qu'une fois, même après un renouvellement de l'accès. Certaines banques envoient des transactions sans référence ; Budgero distingue malgré tout deux cafés identiques pris le même jour.

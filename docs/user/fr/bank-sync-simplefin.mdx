@@ -6,6 +6,7 @@ topicId: bank-sync-simplefin
 takeaways:
   - "Comment connecter SimpleFIN Bridge et lier vos comptes bancaires en quelques minutes."
   - "Comment fonctionnent la synchronisation, la détection des doublons et les transactions en attente."
+  - "Comment une bannière de progression commune montre l'état de la sync et de l'import."
   - "Pourquoi vos données bancaires vont directement de SimpleFIN à votre navigateur, sans jamais atteindre Budgero."
 ---
 
@@ -51,6 +52,7 @@ Un compte ne peut être lié qu'à un seul flux bancaire à la fois. **Délier**
 
 - **Automatique.** Budgero se synchronise quand vous ouvrez l'application ou y revenez, au plus une fois toutes les 6 heures. Cela vaut pour l'ensemble de vos appareils : si votre téléphone s'est synchronisé il y a une heure, votre ordinateur portable ne se synchronisera pas à nouveau.
 - **À la demande.** Sélectionnez **Synchroniser** dans **Paramètres › Synchro bancaire**, ou utilisez le bouton de synchronisation sur la page d'un compte lié.
+- **Progression.** Synchroniser, Lier et importer, et la synchronisation automatique partagent une bannière d'état en haut de l'application. Elle montre la progression du téléchargement et de l'import, puis un court résumé de succès, partiel ou d'erreur. Les résultats de succès et partiels se ferment seuls après quelques secondes ; vous pouvez les fermer plus tôt.
 - **Chevauchement.** Chaque synchronisation remonte une semaine avant la précédente, pour rattraper les transactions que la banque a comptabilisées en retard. Les transactions déjà importées par Budgero sont ignorées, même celles que vous avez supprimées depuis. Une transaction bancaire supprimée le reste.
 - **Les transactions en attente** sont ignorées jusqu'à ce que la banque les comptabilise, sauf si vous activez **Importer les transactions en attente** pour le compte (voir ci-dessous). Dans les deux cas, vous ne vous retrouvez jamais avec une ligne en attente et une ligne comptabilisée pour le même achat.
 - **Transactions réémises.** Les banques réémettent parfois une transaction sous un nouvel identifiant. Budgero la reconnaît à sa date, son montant et son bénéficiaire, et met à jour la ligne existante au lieu d'en ajouter une copie.

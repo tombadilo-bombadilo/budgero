@@ -6,6 +6,7 @@ topicId: bank-sync-simplefin
 takeaways:
   - "Cómo conectar SimpleFIN Bridge y vincular tus cuentas bancarias en pocos minutos."
   - "Cómo funcionan la sincronización, la detección de duplicados y las transacciones pendientes."
+  - "Cómo un banner compartido muestra el progreso de la sincronización y la importación."
   - "Por qué tus datos bancarios viajan directamente de SimpleFIN a tu navegador y nunca llegan a Budgero."
 ---
 
@@ -51,6 +52,7 @@ Una cuenta solo puede estar vinculada a un feed bancario a la vez. **Desvincular
 
 - **Automática.** Budgero sincroniza cuando abres la aplicación o vuelves a ella, como máximo cada 6 horas. Esto funciona entre dispositivos: si tu móvil sincronizó hace una hora, tu portátil no volverá a sincronizar.
 - **Bajo demanda.** Selecciona **Sincronizar ahora** en **Ajustes › Sincronización bancaria**, o usa el botón de sincronización en la página de una cuenta vinculada.
+- **Progreso.** Sincronizar ahora, Vincular e importar y la sincronización automática comparten un banner de estado en la parte superior de la aplicación. Muestra el progreso de descarga e importación y después un breve resumen de éxito, parcial o error. Los resultados de éxito y parciales se cierran solos tras unos segundos; puedes cerrarlos antes.
 - **Solapamiento.** Cada sincronización retrocede hasta una semana antes de la anterior, para recoger transacciones que el banco contabilizó con retraso. Las transacciones que Budgero ya importó se omiten, incluso las que eliminaste después. Una transacción bancaria eliminada sigue eliminada.
 - **Las transacciones pendientes** se omiten hasta que el banco las contabiliza, salvo que actives **Importar transacciones pendientes** para la cuenta (ver más abajo). En cualquier caso, nunca acabarás con una fila pendiente y otra contabilizada para la misma compra.
 - **Transacciones reemitidas.** A veces los bancos vuelven a emitir una transacción con un ID nuevo. Budgero la reconoce por fecha, importe y beneficiario, y actualiza la fila existente en lugar de añadir una copia.

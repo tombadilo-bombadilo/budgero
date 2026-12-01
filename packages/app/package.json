@@ -21,11 +21,11 @@
     "type-check": "tsc -b --pretty false",
     "type-check:watch": "tsc -b --watch",
     "type-check:solution": "tsc --noEmit --pretty false",
-    "i18n:extract": "lingui extract",
-    "i18n:compile": "lingui compile",
-    "pretest": "lingui compile --strict",
-    "pretest:watch": "lingui compile --strict",
-    "pretest:coverage": "lingui compile --strict"
+    "i18n:extract": "node scripts/extract-lingui.mjs",
+    "i18n:compile": "node scripts/compile-lingui.mjs",
+    "pretest": "node scripts/compile-lingui.mjs",
+    "pretest:watch": "node scripts/compile-lingui.mjs",
+    "pretest:coverage": "node scripts/compile-lingui.mjs"
   },
   "devDependencies": {
     "@ai-sdk/openai": "^3.0.97",

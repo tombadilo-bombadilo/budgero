@@ -6,6 +6,7 @@ topicId: bank-sync-simplefin
 takeaways:
   - How to connect SimpleFIN Bridge and link your bank accounts in a few minutes.
   - How syncing, duplicate matching, and pending transactions work.
+  - How a shared progress banner shows sync and import status.
   - Why your bank data travels straight from SimpleFIN to your browser and never reaches Budgero.
 ---
 
@@ -51,6 +52,7 @@ An account can be linked to only one bank feed at a time. **Unlink** stops the s
 
 - **Automatic.** Budgero syncs when you open the app or come back to it, at most every 6 hours. This works across devices: if your phone synced an hour ago, your laptop won't sync again.
 - **On demand.** Select **Sync now** in **Settings › Bank sync**, or use the sync button on a linked account's page.
+- **Progress.** Sync now, Link and import, and automatic sync share one status banner at the top of the app. It shows fetching and import progress, then a short success, partial, or error summary. Success and partial results dismiss themselves after a few seconds; you can dismiss them sooner.
 - **Overlap.** Each sync looks back a week before the last one, to catch transactions the bank posted late. Transactions Budgero has already imported are skipped, even ones you deleted afterwards. A deleted bank transaction stays deleted.
 - **Pending transactions** are skipped until the bank posts them, unless you turn on **Import pending transactions** for the account (see below). Either way, you never end up with a pending row and a posted row for the same purchase.
 - **Re-issued transactions.** Banks sometimes re-issue a transaction under a new ID. Budgero recognizes it by date, amount, and payee and updates the existing row instead of adding a copy.

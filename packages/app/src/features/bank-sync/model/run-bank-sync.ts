@@ -22,6 +22,11 @@ import {
   providerName,
   type RemoteAccountSet,
 } from '../lib/provider';
+import {
+  useBankSyncProgressStore,
+  type BankSyncProgressEvent,
+  type BankSyncTrigger,
+} from './bank-sync-progress-store';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const OVERLAP_DAYS = 7;
@@ -33,6 +38,8 @@ export interface BankSyncResult {
   reviews: number;
   errors: string[];
 }
+
+export type { BankSyncProgressEvent, BankSyncTrigger };
 
 type PlannedSettle = ReturnType<
   ReturnType<AppRuntime['services']>['bankSync']['planImport']
@@ -72,7 +79,14 @@ export interface RunBankSyncOptions {
   providers?: BankProvider[];
   prefetched?: PrefetchedSet;
   /** What started the run (analytics only). */
-  trigger?: 'manual' | 'auto' | 'link';
+  trigger?: BankSyncTrigger;
+  /** Mid-run progress (also drives the shared status banner store). */
+  onProgress?: (event: BankSyncProgressEvent) => void;
+}
+
+function emitProgress(options: RunBankSyncOptions, event: BankSyncProgressEvent): void {
+  options.onProgress?.(event);
+  useBankSyncProgressStore.getState().applyEvent(event);
 }
 
 const inFlight = new Map<number, { scope: string; promise: Promise<BankSyncResult> }>();
@@ -104,8 +118,9 @@ export function runBankSync(
 async function syncBudget(
   runtime: AppRuntime,
   budgetId: number,
-  { providers, prefetched, trigger = 'manual' }: RunBankSyncOptions
+  options: RunBankSyncOptions
 ): Promise<BankSyncResult> {
+  const { providers, prefetched, trigger = 'manual' } = options;
   const result: BankSyncResult = { imported: 0, reviews: 0, errors: [] };
   const failures: unknown[] = [];
   let attempted = 0;
@@ -113,55 +128,145 @@ async function syncBudget(
     .services()
     .bankSync.listConnections(budgetId)
     .filter((connection) => !providers || providers.includes(connection.Provider));
-  for (const connection of connections) {
-    const links = runtime.services().bankSync.listLinks(budgetId, connection.Provider);
-    if (!links.length) continue;
-    attempted++;
-    try {
-      const part = await syncConnection(
-        runtime,
-        connection,
-        links,
-        prefetched?.provider === connection.Provider ? prefetched.set : undefined
-      );
-      result.imported += part.imported;
-      result.reviews += part.reviews;
-      result.errors.push(...part.errors);
-      track('bank_sync_run', {
-        provider: connection.Provider,
-        trigger,
-        outcome: 'ok',
-        error_code: 'none',
-        new_tx_bucket: countBucket(part.imported),
-      });
-    } catch (error) {
-      track('bank_sync_run', {
-        provider: connection.Provider,
-        trigger,
-        outcome: 'error',
-        error_code: toErrorCode(error, 'bank'),
-        new_tx_bucket: '0',
-      });
-      failures.push(error);
-      result.errors.push(getErrorMessage(error, t`Bank sync failed`));
-    }
+  const work = connections
+    .map((connection) => ({
+      connection,
+      links: runtime.services().bankSync.listLinks(budgetId, connection.Provider),
+    }))
+    .filter((entry) => entry.links.length > 0);
+  const totalLinks = work.reduce((sum, entry) => sum + entry.links.length, 0);
+  let completedLinks = 0;
+
+  emitProgress(options, {
+    phase: 'starting',
+    current: 0,
+    total: totalLinks,
+    trigger,
+    imported: 0,
+    reviews: 0,
+    errors: [],
+  });
+
+  if (!totalLinks) {
+    useBankSyncProgressStore.getState().finish(result, trigger);
+    return result;
   }
-  if (attempted && failures.length === attempted) throw failures[0];
-  if (attempted) {
-    try {
-      await runtime.save();
-    } catch (error) {
-      console.warn('[BankSync] Failed to push synced changes', error);
+
+  try {
+    for (const { connection, links } of work) {
+      attempted++;
+      try {
+        emitProgress(options, {
+          phase: 'fetching',
+          current: completedLinks,
+          total: totalLinks,
+          provider: providerName(connection),
+          trigger,
+          imported: result.imported,
+          reviews: result.reviews,
+          errors: result.errors,
+        });
+        const part = await syncConnection(
+          runtime,
+          connection,
+          links,
+          prefetched?.provider === connection.Provider ? prefetched.set : undefined,
+          {
+            onLinkStart: (link) => {
+              emitProgress(options, {
+                phase: 'importing',
+                current: completedLinks,
+                total: totalLinks,
+                accountName: link.ExternalName,
+                provider: providerName(connection),
+                trigger,
+                imported: result.imported,
+                reviews: result.reviews,
+                errors: result.errors,
+              });
+            },
+            onLinkDone: () => {
+              completedLinks++;
+              emitProgress(options, {
+                phase: 'importing',
+                current: completedLinks,
+                total: totalLinks,
+                provider: providerName(connection),
+                trigger,
+                imported: result.imported,
+                reviews: result.reviews,
+                errors: result.errors,
+              });
+            },
+          }
+        );
+        result.imported += part.imported;
+        result.reviews += part.reviews;
+        result.errors.push(...part.errors);
+        track('bank_sync_run', {
+          provider: connection.Provider,
+          trigger,
+          outcome: 'ok',
+          error_code: 'none',
+          new_tx_bucket: countBucket(part.imported),
+        });
+      } catch (error) {
+        completedLinks += links.length;
+        track('bank_sync_run', {
+          provider: connection.Provider,
+          trigger,
+          outcome: 'error',
+          error_code: toErrorCode(error, 'bank'),
+          new_tx_bucket: '0',
+        });
+        failures.push(error);
+        result.errors.push(getErrorMessage(error, t`Bank sync failed`));
+        emitProgress(options, {
+          phase: 'importing',
+          current: Math.min(completedLinks, totalLinks),
+          total: totalLinks,
+          provider: providerName(connection),
+          trigger,
+          imported: result.imported,
+          reviews: result.reviews,
+          errors: result.errors,
+        });
+      }
     }
+    if (attempted && failures.length === attempted) {
+      useBankSyncProgressStore
+        .getState()
+        .fail(getErrorMessage(failures[0], t`Bank sync failed`), trigger);
+      throw failures[0];
+    }
+    if (attempted) {
+      try {
+        await runtime.save();
+      } catch (error) {
+        console.warn('[BankSync] Failed to push synced changes', error);
+      }
+    }
+    useBankSyncProgressStore.getState().finish(result, trigger);
+    return result;
+  } catch (error) {
+    if (!(attempted && failures.length === attempted)) {
+      useBankSyncProgressStore
+        .getState()
+        .fail(getErrorMessage(error, t`Bank sync failed`), trigger);
+    }
+    throw error;
   }
-  return result;
 }
 
 async function syncConnection(
   runtime: AppRuntime,
   connection: BankConnection,
   links: BankLink[],
-  prefetched?: RemoteAccountSet
+  prefetched: RemoteAccountSet | undefined,
+  hooks: {
+    onLinkStart: (link: BankLink) => void;
+    onLinkDone: () => void;
+  }
 ): Promise<BankSyncResult> {
   const services = runtime.services();
   const budgetId = connection.BudgetID;
@@ -196,12 +301,17 @@ async function syncConnection(
   const balances: BankSyncRecordInput['links'] = [];
 
   for (const link of links) {
+    hooks.onLinkStart(link);
     const account = accounts.get(link.AccountID);
     const remote = set.accounts.find((candidate) => candidate.id === link.ExternalAccountID);
-    if (!account) continue;
+    if (!account) {
+      hooks.onLinkDone();
+      continue;
+    }
     if (!remote) {
       const provider = providerName(connection);
       result.errors.push(t`${link.ExternalName} wasn't returned by ${provider}.`);
+      hooks.onLinkDone();
       continue;
     }
     try {
@@ -306,6 +416,8 @@ async function syncConnection(
       });
     } catch (error) {
       result.errors.push(`${link.ExternalName}: ${getErrorMessage(error, t`Sync failed`)}`);
+    } finally {
+      hooks.onLinkDone();
     }
   }
 
