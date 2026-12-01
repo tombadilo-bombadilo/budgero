@@ -30,8 +30,8 @@ export class NoWorkspaceToActivateError extends Error {
 
 /** listSpaces failed and no cached space list exists: retryable. */
 export class WorkspacesOfflineError extends Error {
-  constructor(readonly cause?: unknown) {
-    super('Unable to load workspaces while offline.');
+  constructor(cause?: unknown) {
+    super('Unable to load workspaces while offline.', { cause });
     this.name = 'WorkspacesOfflineError';
   }
 }

@@ -27,7 +27,7 @@ export interface RuntimeCoordinatorDeps {
   onRemoteApplySucceeded?: import('../types').SyncTransportDeps['onRemoteApplySucceeded'];
   seedCatchUpFailures?: import('../types').SyncTransportDeps['seedCatchUpFailures'];
   /** Awaited after a snapshot was downloaded, before db.restore(). */
-  beforeRestore?(info: { reason?: import('../types').RestoreReason }): Promise<void>;
+  beforeRestore?(info: { reason?: import('../types').RestoreReason }): Promise<void> | void;
   /** The catch-up-unsafe snapshot recovery completed normally. Sync; a throw is only logged. */
   onRestoreCompleted?(): void;
   getToken(): Promise<string | null>;
