@@ -20,6 +20,8 @@ interface RuntimeLifecycleServiceDeps {
     start(): void;
     stop(): void;
   };
+  /** Coordinator halted: init must not restart connectivity or reconnection. */
+  isHalted?(): boolean;
   /** Out-of-band blob announced for the active space — owner must download. */
   onRemoteBlobVersion?(spaceId: string, version: number): void;
   log?: RuntimeLogFn;
@@ -84,6 +86,7 @@ export class RuntimeLifecycleService {
     });
 
     params.onSnapshotReset();
+    if (this.deps.isHalted?.()) return;
 
     try {
       this.deps.connectivity.start();

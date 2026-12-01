@@ -159,6 +159,8 @@ export interface SyncTransportDeps {
    * a mutation stays in the offline queue until this fires for its ID.
    */
   onMutationAck?(mutationId: string, version: number): void | Promise<void>;
+  /** True once the owning coordinator halted: connect() is a no-op, so no context reconnects. */
+  isHalted?(): boolean;
   /** Keys (`id` or `version:<n>`) to skip before decode; the cursor advances past them. */
   skipMutationKeys?(): ReadonlySet<string>;
   /**

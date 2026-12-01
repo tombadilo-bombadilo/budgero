@@ -434,7 +434,7 @@ export class SyncTransport {
   // ---- Connection ----
 
   async connect(): Promise<void> {
-    if (this.destroyed || this.syncDisabled) return;
+    if (this.destroyed || this.syncDisabled || this.deps.isHalted?.()) return;
     if (
       this.ws &&
       (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)

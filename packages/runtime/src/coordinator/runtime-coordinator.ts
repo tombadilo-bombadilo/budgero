@@ -200,6 +200,7 @@ export class RuntimeCoordinator {
       activation,
       session: this.session,
       reconnection: this.reconnection,
+      isHalted: () => this.halted,
       onRemoteBlobVersion: (spaceId, version) => this.handleRemoteBlobVersion(spaceId, version),
       log: scopedLogger('RuntimeLifecycleService', deps.runtimeLog),
     });

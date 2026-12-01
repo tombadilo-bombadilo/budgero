@@ -235,6 +235,7 @@ export class RuntimeContextFactory {
       },
       beginRemoteBatch: () => executor.beginInvalidationBatch(),
       onMutationAck: (mutationId) => offlineQueue.ackMutation(mutationId),
+      isHalted: this.deps.isHalted,
       skipMutationKeys: this.deps.skipMutationKeys,
       onRemoteApplyFailed: this.deps.onRemoteApplyFailed,
       onQuarantined: this.deps.onQuarantined,

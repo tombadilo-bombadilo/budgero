@@ -243,4 +243,86 @@ describe('RuntimeCoordinator.halt()', () => {
     expect(onRestored).not.toHaveBeenCalled();
     coordinator.destroy();
   });
+
+  it('halt() then switchSpace ⇒ the new context never connects, reconnection stays off', async () => {
+    const space = (id: string) => ({
+      space_id: id,
+      display_name: id,
+      owner_user_id: 'u1',
+      role: 'owner',
+      invitation_status: 'accepted',
+      encrypted_space_key: '',
+      created_at: '2024-01-01',
+    });
+    const { coordinator } = await start({
+      listSpaces: vi.fn(async () => [space('local-core-space'), space('s2')]),
+    });
+    const internals = coordinator as unknown as { reconnection: { start(): void } };
+    const reconnectionStart = vi.spyOn(internals.reconnection, 'start');
+    const connectivityStart = vi.spyOn(coordinator.connectivity, 'start');
+    const sockets = FakeWebSocket.instances.length;
+
+    coordinator.halt('cache unusable');
+    await coordinator.switchSpace('s2');
+
+    expect(coordinator.getActiveSpaceId()).toBe('s2');
+    expect(coordinator.getDatabase()).not.toBeNull();
+    expect(FakeWebSocket.instances).toHaveLength(sockets);
+    expect(reconnectionStart).not.toHaveBeenCalled();
+    expect(connectivityStart).not.toHaveBeenCalled();
+    coordinator.destroy();
+  });
+
+  it('halt() while init is activating ⇒ the context it installs never connects', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const coordinator = new RuntimeCoordinator({
+      getToken: vi.fn(async () => 'token'),
+      checkApiHealth: vi.fn(async () => true),
+      uploadBlob: vi.fn(async () => ({ version: 1 })),
+      downloadBlob: vi.fn(async () => null),
+      getProfile: vi.fn(async () => ({ primary_space_id: 'local-core-space' })),
+      listSpaces: vi.fn(async () => [
+        {
+          space_id: 'local-core-space',
+          display_name: 'Test Space',
+          owner_user_id: 'u1',
+          role: 'owner',
+          invitation_status: 'accepted',
+          encrypted_space_key: '',
+          created_at: '2024-01-01',
+        },
+      ]),
+      uploadEncryptedKey: vi.fn(async () => undefined),
+      createDatabase: vi.fn(async () => {
+        await gate;
+        return createDb();
+      }),
+      executeOp: vi.fn(async () => ({ ok: true })),
+      getUndoSpec: vi.fn(() => undefined),
+      getInvalidatesForOp: vi.fn(() => undefined),
+      isE2E: true,
+      opfsSuffix: '_sas',
+      runtimeLog: vi.fn(),
+      syncTransportPolicy: {
+        getWebSocketUrl: () => 'ws://example/ws',
+        subscribeNetworkStatus: () => () => undefined,
+      },
+    } as never);
+    const internals = coordinator as unknown as { reconnection: { start(): void } };
+    const reconnectionStart = vi.spyOn(internals.reconnection, 'start');
+    const connectivityStart = vi.spyOn(coordinator.connectivity, 'start');
+
+    const initializing = coordinator.init({ masterPassword: 'master' });
+    await vi.waitFor(() => expect(coordinator.state).toBe('Initializing'));
+    coordinator.halt('cache unusable');
+    release();
+    await initializing;
+
+    expect(coordinator.getDatabase()).not.toBeNull();
+    expect(FakeWebSocket.instances).toHaveLength(0);
+    expect(reconnectionStart).not.toHaveBeenCalled();
+    expect(connectivityStart).not.toHaveBeenCalled();
+    coordinator.destroy();
+  });
 });
