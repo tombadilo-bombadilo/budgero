@@ -28,6 +28,15 @@
 
         </activity>
 
+        <!-- App shortcuts land here, in a separate task (see ShortcutActivity). -->
+        <activity
+            android:name=".ShortcutActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="app.budgero.mobile.shortcut"
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

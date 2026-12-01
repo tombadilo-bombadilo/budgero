@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Long-press on the app icon. Each shortcut carries a startup intent that
-     AppShellPlugin hands to the web app. The last one is shown nearest the icon. -->
+     ShortcutActivity passes to MainActivity, where AppShellPlugin hands it to the
+     web app. The last one is shown nearest the icon. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:shortcutId="open_accounts"
@@ -10,7 +11,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="app.budgero.mobile"
-            android:targetClass="app.budgero.mobile.MainActivity">
+            android:targetClass="app.budgero.mobile.ShortcutActivity">
             <extra android:name="budgero_intent" android:value="open-accounts" />
         </intent>
     </shortcut>
@@ -22,7 +23,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="app.budgero.mobile"
-            android:targetClass="app.budgero.mobile.MainActivity">
+            android:targetClass="app.budgero.mobile.ShortcutActivity">
             <extra android:name="budgero_intent" android:value="open-budget" />
         </intent>
     </shortcut>
@@ -34,7 +35,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="app.budgero.mobile"
-            android:targetClass="app.budgero.mobile.MainActivity">
+            android:targetClass="app.budgero.mobile.ShortcutActivity">
             <extra android:name="budgero_intent" android:value="new-transaction" />
         </intent>
     </shortcut>
