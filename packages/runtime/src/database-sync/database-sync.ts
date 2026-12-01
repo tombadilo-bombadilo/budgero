@@ -424,7 +424,8 @@ export class DatabaseSync {
   async downloadAndRestore(): Promise<boolean> {
     if (this.deps.isHalted?.()) return false;
     const decrypted = await this.download();
-    if (!decrypted) return false;
+    // halt() may land while the blob downloads or the local persist flushes.
+    if (!decrypted || this.deps.isHalted?.()) return false;
 
     const db = this.deps.getDatabase();
     if (!db) {
@@ -432,6 +433,7 @@ export class DatabaseSync {
     }
 
     await this.flushLocalPersistence();
+    if (this.deps.isHalted?.()) return false;
     await db.restore(decrypted);
     this.log('info', 'Database restored via restore()');
 

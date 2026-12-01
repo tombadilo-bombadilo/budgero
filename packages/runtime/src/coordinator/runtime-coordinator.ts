@@ -742,9 +742,10 @@ export class RuntimeCoordinator {
    * no longer be trusted to move forward): the transport is destroyed (no
    * reconnect, no catch-up recovery), reconnection, connectivity and the
    * remote-blob retry timer stop, and later snapshot uploads/restores are
-   * no-ops. An upload already past the runUpload check completes. A later
-   * init/switchSpace opens a new context that syncs again. The database stays
-   * open for reads.
+   * no-ops. An upload already past the runUpload check completes. Halt lasts
+   * for this coordinator's lifetime: uploads, restores and reconnects stay off
+   * even if init/switchSpace is called; create a new coordinator to sync
+   * again. The database stays open for reads.
    */
   halt(reason: string): void {
     this.halted = true;

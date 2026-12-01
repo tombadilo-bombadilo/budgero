@@ -3,6 +3,7 @@ import { RuntimeCoordinator } from './runtime-coordinator';
 import { createStorageMock } from '../__tests__/storage-mock';
 import { FakeIndexedDBFactory } from '../__tests__/indexeddb-mock';
 import { masterPasswordStore } from '../key-vault/master-password-store';
+import * as crypto from '../crypto';
 
 class FakeWebSocket {
   static OPEN = 1;
@@ -212,6 +213,34 @@ describe('RuntimeCoordinator.halt()', () => {
     ).toEqual(rows);
     expect(db.restore).not.toHaveBeenCalled();
     expect(db.backup).not.toHaveBeenCalled();
+    coordinator.destroy();
+  });
+
+  it('halt() while a restore is downloading: the blob is never restored', async () => {
+    const { coordinator, deps, ctx } = await start();
+    vi.spyOn(crypto, 'decryptAndDecompressDatabase').mockResolvedValue({
+      decrypted: new Uint8Array([1, 1, 1]),
+    } as never);
+    const onRestored = vi.spyOn(
+      (ctx.dbSync as unknown as { deps: { onDatabaseRestored(v?: number): Promise<void> } }).deps,
+      'onDatabaseRestored'
+    );
+    let respond!: (blob: unknown) => void;
+    deps.downloadBlob.mockImplementationOnce(
+      () => new Promise((resolve) => (respond = resolve)) as never
+    );
+
+    const restoring = ctx.dbSync.downloadAndRestore();
+    await vi.waitFor(() => expect(deps.downloadBlob).toHaveBeenCalled());
+    coordinator.halt('cache unusable');
+    respond({
+      data: new Uint8Array([9, 9]),
+      headers: new Headers({ 'X-Database-Version': '12', 'X-Mutation-Version': '34' }),
+    });
+
+    await expect(restoring).resolves.toBe(false);
+    expect(ctx.db.restore).not.toHaveBeenCalled();
+    expect(onRestored).not.toHaveBeenCalled();
     coordinator.destroy();
   });
 });
