@@ -7068,6 +7068,10 @@ msgstr "Continue allocating {monthlyTarget} each month to reach your goal"
 msgid "Continue to bank login"
 msgstr "Continue to bank login"
 
+#: src/pages/auth/NativeGoogleSignIn.tsx
+msgid "Continue with Google"
+msgstr "Continue with Google"
+
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/rules/ui/rule-editor/RuleMetadataForm.tsx
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
@@ -11125,6 +11129,10 @@ msgstr "Good general vision"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Good progress - aim for more consistency"
 msgstr "Good progress - aim for more consistency"
+
+#: src/pages/auth/NativeGoogleSignIn.tsx
+msgid "Google sign-in did not finish. Try again, or sign in with your email."
+msgstr "Google sign-in did not finish. Try again, or sign in with your email."
 
 #: src/features/transactions/ui/SchedulingGuideDialog.tsx
 #: src/pages/reports/question/NotebookQuestionView.tsx

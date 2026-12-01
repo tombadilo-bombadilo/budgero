@@ -72,7 +72,7 @@ export default defineConfig(({ mode, isPreview }) => {
   } as const;
   const serverProxy: Record<string, string | ProxyOptions> = {
     '/api': {
-      target: 'http://localhost:3001',
+      target: env.VITE_API_PROXY_TARGET || 'http://localhost:3001',
       changeOrigin: true,
       secure: false,
       ws: true,

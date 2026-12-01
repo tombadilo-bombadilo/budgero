@@ -14,6 +14,8 @@ import { Helmet } from 'react-helmet-async';
 import type { User } from '@shared/model/auth';
 import { sendSignupViewedToUmami } from '@shared/lib/analytics/umami';
 import { trackSignupViewed } from '@shared/lib/analytics/analytics';
+import { isNativeApp } from '@shared/lib/native/capacitor';
+import { NativeGoogleSignIn } from './NativeGoogleSignIn';
 
 const IS_SELF_HOSTABLE =
   typeof import.meta !== 'undefined' &&
@@ -34,6 +36,16 @@ const CLERK_APPEARANCE = {
     footerActionLink:
       'text-primary hover:text-primary/80 font-medium underline-offset-4 hover:underline',
     footerActionText: 'text-sm text-muted-foreground',
+  },
+} as const;
+
+// In the Android app the Google button is NativeGoogleSignIn: hide Clerk's.
+const CLERK_APPEARANCE_NATIVE = {
+  elements: {
+    ...CLERK_APPEARANCE.elements,
+    // Style objects: Clerk's own display rules beat a plain `hidden` class.
+    socialButtonsRoot: { display: 'none' },
+    dividerRow: { display: 'none' },
   },
 } as const;
 
@@ -62,6 +74,8 @@ function CloudAuthPage({ isSignup }: { isSignup: boolean }) {
   const metaDescription = isSignup
     ? t`Try private budgeting with Budgero Cloud free for 35 days. No credit card required. Then ${monthly}/month or ${yearly}/year, tax included.`
     : t`Sign in to your Budgero Cloud account and unlock your private budget.`;
+  const nativeApp = isNativeApp();
+  const appearance = nativeApp ? CLERK_APPEARANCE_NATIVE : CLERK_APPEARANCE;
   const alternateQuery = new URLSearchParams(searchParams);
   alternateQuery.set('mode', isSignup ? 'signin' : 'signup');
 
@@ -144,13 +158,14 @@ function CloudAuthPage({ isSignup }: { isSignup: boolean }) {
             )}
           </div>
           <div className="mx-auto w-full max-w-sm shrink-0 space-y-5 lg:mx-0">
+            {nativeApp && <NativeGoogleSignIn next={searchParams.get('next')} />}
             {isSignup ? (
               <SignUp
                 signInUrl={`/auth?${alternateQuery}`}
                 routing="hash"
                 oauthFlow="redirect"
                 fallback={<AuthLoading />}
-                appearance={CLERK_APPEARANCE}
+                appearance={appearance}
               />
             ) : (
               <SignIn
@@ -159,7 +174,7 @@ function CloudAuthPage({ isSignup }: { isSignup: boolean }) {
                 withSignUp={false}
                 oauthFlow="redirect"
                 fallback={<AuthLoading />}
-                appearance={CLERK_APPEARANCE}
+                appearance={appearance}
               />
             )}
             {isSignup && (

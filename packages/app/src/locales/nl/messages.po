@@ -7066,6 +7066,10 @@ msgstr "Blijf elke maand {monthlyTarget} toewijzen om je doel te bereiken"
 msgid "Continue to bank login"
 msgstr "Verder naar inloggen bij de bank"
 
+#: src/pages/auth/NativeGoogleSignIn.tsx
+msgid "Continue with Google"
+msgstr "Doorgaan met Google"
+
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/rules/ui/rule-editor/RuleMetadataForm.tsx
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
@@ -11123,6 +11127,10 @@ msgstr "Goede algemene visie"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Good progress - aim for more consistency"
 msgstr "Goede voortgang - streef naar meer consistentie"
+
+#: src/pages/auth/NativeGoogleSignIn.tsx
+msgid "Google sign-in did not finish. Try again, or sign in with your email."
+msgstr "Inloggen met Google is niet gelukt. Probeer het opnieuw of log in met je e-mailadres."
 
 #: src/features/transactions/ui/SchedulingGuideDialog.tsx
 #: src/pages/reports/question/NotebookQuestionView.tsx
