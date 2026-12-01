@@ -60,21 +60,13 @@ The new translations have automated coverage, placeholder, and rendering checks.
 
 ## Development checks
 
-On Windows, Lingui's `lingui extract` / `lingui compile` CLIs can be no-ops
-(`import.meta.main` never fires). Prefer the app package scripts, which call the
-Lingui APIs directly:
-
 ```bash
-pnpm --dir packages/app run i18n:extract
-pnpm --dir packages/app run i18n:compile
+pnpm --dir packages/app exec lingui extract --clean
+pnpm --dir packages/app exec lingui compile --strict
 pnpm run i18n:check
 pnpm run i18n:sweep
 pnpm run test:app
 ```
-
-After extract, empty `msgstr` entries in non-English catalogs fail strict compile.
-Fill them from English with `node packages/app/scripts/fill-empty-msgstr-from-en.mjs`
-until real translations land.
 
 Translate complete messages and use ICU plurals for counts. Never translate storage keys, identifiers, source data, or analytics event names. Module-level Lingui `msg` values are descriptors: resolve them with `t(descriptor)` or `i18n._(descriptor)` before passing them to libraries that require strings. React components must subscribe with `useLingui()` when using translated values in memoized data.
 
