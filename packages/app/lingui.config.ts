@@ -7,7 +7,7 @@ export default defineConfig({
   catalogs: [
     {
       path: '<rootDir>/src/locales/{locale}/messages',
-      include: ['src'],
+      include: ['src', '../ops/src'],
       exclude: ['**/node_modules/**', '**/*.test.*', '**/test/**', '**/*.generated.*'],
     },
   ],

@@ -687,7 +687,7 @@ function sweepFile(file, report) {
 // ---------------------------------------------------------------- main
 
 const files = execSync(
-  `find src -name '*.tsx' -o -name '*.ts' | sort`,
+  `find src ../ops/src -name '*.tsx' -o -name '*.ts' | sort`,
   { cwd: APP, encoding: 'utf8' }
 )
   .trim()
