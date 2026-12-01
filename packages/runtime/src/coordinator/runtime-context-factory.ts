@@ -44,6 +44,11 @@ export interface RuntimeContext {
 
 export interface RuntimeContextFactoryDeps {
   isHalted?(): boolean;
+  skipMutationKeys?: import('../types').SyncTransportDeps['skipMutationKeys'];
+  onRemoteApplyFailed?: import('../types').SyncTransportDeps['onRemoteApplyFailed'];
+  onQuarantined?: import('../types').SyncTransportDeps['onQuarantined'];
+  onRemoteApplySucceeded?: import('../types').SyncTransportDeps['onRemoteApplySucceeded'];
+  seedCatchUpFailures?: import('../types').SyncTransportDeps['seedCatchUpFailures'];
   getToken(): Promise<string | null>;
   executeOp(
     op: string,
@@ -224,6 +229,11 @@ export class RuntimeContextFactory {
       },
       beginRemoteBatch: () => executor.beginInvalidationBatch(),
       onMutationAck: (mutationId) => offlineQueue.ackMutation(mutationId),
+      skipMutationKeys: this.deps.skipMutationKeys,
+      onRemoteApplyFailed: this.deps.onRemoteApplyFailed,
+      onQuarantined: this.deps.onQuarantined,
+      onRemoteApplySucceeded: this.deps.onRemoteApplySucceeded,
+      seedCatchUpFailures: this.deps.seedCatchUpFailures,
       persistLocalDatabase,
       persistLocalDatabaseSoon,
       onConnectionChange: (connected) => {

@@ -159,6 +159,26 @@ export interface SyncTransportDeps {
    * a mutation stays in the offline queue until this fires for its ID.
    */
   onMutationAck?(mutationId: string, version: number): void | Promise<void>;
+  /** Keys (`id` or `version:<n>`) to skip before decode; the cursor advances past them. */
+  skipMutationKeys?(): ReadonlySet<string>;
+  /**
+   * Awaited before any cursor move; `willQuarantine` is the transport's own verdict.
+   * If this hook throws, the mutation is neither recorded nor retried via
+   * fallback and the receive chain aborts; the caller is expected to halt.
+   */
+  onRemoteApplyFailed?(
+    mutation: { id?: string; version?: number; op?: string },
+    error: unknown,
+    path: 'live' | 'catch_up',
+    precedingVersion: number,
+    willQuarantine: boolean
+  ): Promise<void> | void;
+  /** A remote mutation was quarantined (cursor already advanced). Fire-and-forget. */
+  onQuarantined?(mutation: { id?: string; version?: number }, error: unknown): void;
+  /** A remote mutation applied; `key` is its failure-map key. */
+  onRemoteApplySucceeded?(key: string): void;
+  /** Read once at construction to seed the apply-failure map (copied). */
+  seedCatchUpFailures?(): Map<string, { version: number; precedingVersion: number }>;
   /** Persist local DB snapshot before advancing durable mutation cursor. */
   persistLocalDatabase?(): Promise<boolean>;
   /**

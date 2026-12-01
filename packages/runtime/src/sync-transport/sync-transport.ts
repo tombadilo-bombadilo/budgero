@@ -245,6 +245,8 @@ export class SyncTransport {
     this.cursorStorageKey = `${MUTATION_CURSOR_STORAGE_PREFIX}${spaceId}`;
     this.localVersion = readStoredVersion(this.cursorStorageKey, 0);
     this.durableVersion = this.localVersion;
+    const seededFailures = deps.seedCatchUpFailures?.();
+    if (seededFailures) this.catchUpApplyFailures = new Map(seededFailures);
 
     const handleOffline = () => {
       if (this.destroyed || this.suspended) return;
@@ -1130,8 +1132,19 @@ export class SyncTransport {
     // Our own mutation echoed back — skip
     // (The coordinator handles dedup via OfflineQueue.isApplied/isInFlight)
 
+    const ref = { id, version: msg.version };
+    if (this.isSkipListed(ref)) {
+      if (typeof msg.version === 'number' && Number.isFinite(msg.version)) {
+        await this.updateLocalVersion(msg.version);
+      }
+      return;
+    }
+
+    let op: string | undefined;
     try {
-      const { op, args } = await this.decodeMutationPayload(payload);
+      const decoded = await this.decodeMutationPayload(payload);
+      op = decoded.op;
+      const { args } = decoded;
       if (this.destroyed) return;
 
       this.log('debug', 'Applying remote mutation', {
@@ -1142,6 +1155,12 @@ export class SyncTransport {
 
       await this.deps.onRemoteMutation(op, args, id);
       if (this.destroyed) return;
+      const successKey = this.catchUpFailureKey(ref);
+      // Hook path only: keep the in-memory map aligned with the headless client's copy.
+      if (this.deps.onRemoteApplyFailed) this.catchUpApplyFailures.delete(successKey);
+      this.notifyObserver('onRemoteApplySucceeded', () =>
+        this.deps.onRemoteApplySucceeded?.(successKey)
+      );
       if (typeof msg.version === 'number' && Number.isFinite(msg.version)) {
         await this.updateLocalVersion(msg.version);
       } else {
@@ -1158,6 +1177,10 @@ export class SyncTransport {
         error: errorMessage(error),
         originalError: error,
       });
+      // Headless client only: without the hook the live path stays log-only.
+      if (this.deps.onRemoteApplyFailed) {
+        await this.handleRemoteApplyFailure(ref, error, 'live', op);
+      }
     }
   }
 
@@ -1259,13 +1282,25 @@ export class SyncTransport {
         if (firstVersion === null) firstVersion = m.version;
         lastVersion = m.version;
 
+        if (this.isSkipListed(m)) {
+          await this.updateLocalVersion(m.version);
+          continue;
+        }
+
+        let op: string | undefined;
         try {
-          const { op, args } = await this.decodeMutationPayload(m);
+          const decoded = await this.decodeMutationPayload(m);
+          op = decoded.op;
+          const { args } = decoded;
           if (this.destroyed) return;
 
           await this.deps.onRemoteMutation(op, args, id || '');
           if (this.destroyed) return;
-          this.catchUpApplyFailures.delete(this.catchUpFailureKey(m));
+          const successKey = this.catchUpFailureKey(m);
+          this.catchUpApplyFailures.delete(successKey);
+          this.notifyObserver('onRemoteApplySucceeded', () =>
+            this.deps.onRemoteApplySucceeded?.(successKey)
+          );
           await this.updateLocalVersion(m.version);
         } catch (error) {
           if (this.destroyed) return;
@@ -1281,20 +1316,7 @@ export class SyncTransport {
             error: errorMessage(error),
             originalError: error,
           });
-          const failureKey = this.catchUpFailureKey(m);
-          const previousFailure = this.catchUpApplyFailures.get(failureKey);
-          if (
-            previousFailure?.version === m.version &&
-            previousFailure.precedingVersion === this.localVersion
-          ) {
-            await this.quarantineCatchUpMutation(m, error);
-            continue;
-          }
-          this.catchUpApplyFailures.set(failureKey, {
-            version: m.version,
-            precedingVersion: this.localVersion,
-          });
-          await this.handleCatchUpUnsafe('apply_failed');
+          if (await this.handleRemoteApplyFailure(m, error, 'catch_up', op)) continue;
           return;
         }
       }
@@ -1447,6 +1469,75 @@ export class SyncTransport {
     return mutation.id || `version:${mutation.version}`;
   }
 
+  /** A throwing observer hook must never change how a mutation is classified. */
+  private notifyObserver(hook: string, call: () => void): void {
+    try {
+      call();
+    } catch (error) {
+      this.log('warn', 'observer_hook_failed', {
+        hook,
+        error: errorMessage(error),
+        spaceId: this.spaceId,
+      });
+    }
+  }
+
+  /**
+   * Headless client skip list, checked before decode so a corrupted payload can be
+   * skipped; the caller advances the cursor as quarantine does. Synchronous so
+   * the hook-less path gains no extra await.
+   */
+  private isSkipListed(mutation: WsCatchUpMutation): boolean {
+    if (!this.deps.skipMutationKeys?.().has(this.catchUpFailureKey(mutation))) return false;
+    this.log('debug', 'remote_mutation_skipped', {
+      mutationId: mutation.id,
+      version: mutation.version,
+      spaceId: this.spaceId,
+    });
+    return true;
+  }
+
+  /**
+   * Same failure twice at the same cursor ⇒ quarantine (returns true, keep
+   * going); otherwise remember it and fall back to a snapshot (returns false).
+   */
+  private async handleRemoteApplyFailure(
+    mutation: WsCatchUpMutation,
+    error: unknown,
+    path: 'live' | 'catch_up',
+    op: string | undefined
+  ): Promise<boolean> {
+    const { version } = mutation;
+    const failureKey = this.catchUpFailureKey(mutation);
+    const previousFailure = this.catchUpApplyFailures.get(failureKey);
+    const willQuarantine =
+      previousFailure !== undefined &&
+      previousFailure.version === version &&
+      previousFailure.precedingVersion === this.localVersion;
+    if (this.deps.onRemoteApplyFailed) {
+      await this.deps.onRemoteApplyFailed(
+        { id: mutation.id, version, op },
+        error,
+        path,
+        this.localVersion,
+        willQuarantine
+      );
+      if (this.destroyed) return false;
+    }
+    if (willQuarantine) {
+      await this.quarantineCatchUpMutation(mutation, error);
+      return true;
+    }
+    // A live frame without a version cannot be recorded or quarantined.
+    if (typeof version !== 'number' || !Number.isFinite(version)) return false;
+    this.catchUpApplyFailures.set(failureKey, {
+      version,
+      precedingVersion: this.localVersion,
+    });
+    await this.handleCatchUpUnsafe('apply_failed');
+    return false;
+  }
+
   private async quarantineCatchUpMutation(
     mutation: WsCatchUpMutation,
     error: unknown
@@ -1465,6 +1556,9 @@ export class SyncTransport {
       spaceId: this.spaceId,
     });
     await this.updateLocalVersion(version);
+    this.notifyObserver('onQuarantined', () =>
+      this.deps.onQuarantined?.({ id: mutation.id, version }, error)
+    );
     if (this.destroyed) return;
     this.updateSyncStatus({
       isSyncing: false,

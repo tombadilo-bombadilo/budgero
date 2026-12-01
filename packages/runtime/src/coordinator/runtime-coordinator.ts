@@ -99,6 +99,11 @@ export class RuntimeCoordinator {
     const contextFactory = new RuntimeContextFactory(
       {
         isHalted: () => this.halted,
+        skipMutationKeys: deps.skipMutationKeys,
+        onRemoteApplyFailed: deps.onRemoteApplyFailed,
+        onQuarantined: deps.onQuarantined,
+        onRemoteApplySucceeded: deps.onRemoteApplySucceeded,
+        seedCatchUpFailures: deps.seedCatchUpFailures,
         getToken: () => deps.getToken(),
         executeOp: (op, payload, context) => deps.executeOp(op, payload, context),
         getUndoSpec: (op) => deps.getUndoSpec(op),

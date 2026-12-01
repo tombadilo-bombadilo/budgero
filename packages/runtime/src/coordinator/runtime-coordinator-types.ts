@@ -16,6 +16,16 @@ export type StateChangeListener = (
 export interface RuntimeCoordinatorDeps {
   /** Operator-supplied raw key for one space (headless): no master password, no key provisioning. */
   spaceKeySource?: { spaceId: string; key: Uint8Array };
+  /**
+   * Remote apply failure hooks, passed through to the sync transport.
+   * If `onRemoteApplyFailed` throws, the mutation is neither recorded nor
+   * retried via fallback and the receive chain aborts; the caller is expected to halt.
+   */
+  skipMutationKeys?: import('../types').SyncTransportDeps['skipMutationKeys'];
+  onRemoteApplyFailed?: import('../types').SyncTransportDeps['onRemoteApplyFailed'];
+  onQuarantined?: import('../types').SyncTransportDeps['onQuarantined'];
+  onRemoteApplySucceeded?: import('../types').SyncTransportDeps['onRemoteApplySucceeded'];
+  seedCatchUpFailures?: import('../types').SyncTransportDeps['seedCatchUpFailures'];
   getToken(): Promise<string | null>;
 
   checkApiHealth(): Promise<boolean>;
