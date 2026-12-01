@@ -14,10 +14,10 @@ export type ChatHistoryMessage = {
 
 const TOOL_WAIT_MS = 10 * 60 * 1000;
 
+// Names must match Cursor SDK tool ids (camelCase). Unknown names make Agent.create fail.
 const DISALLOWED_CODING_TOOLS = [
   'shell',
   'edit',
-  'write',
   'delete',
   'read',
   'grep',
@@ -30,6 +30,11 @@ const DISALLOWED_CODING_TOOLS = [
   'readLints',
   'applyAgentDiff',
   'generateImage',
+  'computerUse',
+  'execute',
+  'writeShellStdin',
+  'writeCanvas',
+  'mcp',
 ] as const;
 
 function buildCustomTools(
