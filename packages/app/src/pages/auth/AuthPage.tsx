@@ -107,6 +107,7 @@ function CloudAuthPage({ isSignup }: { isSignup: boolean }) {
             Budgero
           </Trans>
         </a>
+        <ServerSelector server={t`Budgero Cloud`} className="mx-auto mt-4 max-w-sm" />
         <main
           className={`mx-auto flex min-h-[calc(100svh-9rem)] max-w-5xl flex-col justify-center gap-6 py-6 sm:gap-8 sm:py-8 ${isSignup ? 'lg:flex-row lg:items-center lg:gap-20' : 'items-center'}`}
         >
@@ -178,7 +179,6 @@ function CloudAuthPage({ isSignup }: { isSignup: boolean }) {
                 appearance={appearance}
               />
             )}
-            <ServerSelector server={t`Budgero Cloud`} />
             {isSignup && (
               <p className="text-center text-xs leading-5 text-muted-foreground">
                 <Trans>
@@ -311,6 +311,8 @@ export function SelfHostAuthPage() {
           </h1>
         </div>
 
+        <ServerSelector server={window.location.host} />
+
         <form className="space-y-4" onSubmit={submit}>
           {mode === 'signup' && (
             <div className="space-y-1.5">
@@ -375,8 +377,6 @@ export function SelfHostAuthPage() {
             )}
           </Button>
         </form>
-
-        <ServerSelector server={window.location.host} />
 
         {registrationEnabled && (
           <div className="text-center">

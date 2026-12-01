@@ -19914,6 +19914,7 @@ msgid "Series"
 msgstr "Series"
 
 #: src/features/sync-diagnostics/ui/SyncOverviewCards.tsx
+#: src/pages/auth/ServerSelector.tsx
 msgid "Server"
 msgstr "Server"
 
@@ -19930,8 +19931,8 @@ msgid "Server URL"
 msgstr "Server URL"
 
 #: src/pages/auth/ServerSelector.tsx
-msgid "Server: <0>{server}</0>"
-msgstr "Server: <0>{server}</0>"
+#~ msgid "Server: <0>{server}</0>"
+#~ msgstr "Server: <0>{server}</0>"
 
 #: src/pages/settings/AboutPage.tsx
 msgid "Service worker updates are not available in this build."
