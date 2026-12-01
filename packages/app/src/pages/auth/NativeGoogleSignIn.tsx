@@ -12,11 +12,28 @@ function safeNext(next: string | null): string {
   return next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
 }
 
+const API_BASE: string = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+
+/** The server checks the Google ID token and returns a one-time Clerk sign-in ticket. */
+async function exchangeGoogleToken(idToken: string): Promise<string> {
+  const response = await fetch(`${API_BASE}/auth/native/google`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idToken }),
+  });
+  if (!response.ok) throw new Error(`google token exchange failed: ${response.status}`);
+  const { ticket } = (await response.json()) as { ticket?: string };
+  if (!ticket) throw new Error('google token exchange returned no ticket');
+  return ticket;
+}
+
 /**
  * Google sign-in for the Android app. Google refuses to sign in inside a
- * WebView, so the app shows Android's own Google account picker and passes
- * the resulting Google ID token to Clerk (the same token flow as Google One
- * Tap). The session lands in this page's Clerk client like any web sign-in.
+ * WebView, so the app shows Android's own Google account picker. Clerk
+ * refuses that Google ID token from an app, so the server checks it and
+ * returns a Clerk sign-in ticket for the account with that email (a new
+ * account when there is none). The session lands in this page's Clerk client
+ * like any web sign-in.
  */
 export function NativeGoogleSignIn({ next }: { next: string | null }) {
   const { t } = useLingui();
@@ -37,18 +54,13 @@ export function NativeGoogleSignIn({ next }: { next: string | null }) {
         );
         return;
       }
-      const signInOrUp = await clerk.authenticateWithGoogleOneTap({ token: result.idToken });
-      const destination = safeNext(next);
-      await clerk.handleGoogleOneTapCallback(
-        signInOrUp,
-        {
-          signInUrl: '/auth',
-          signUpUrl: '/auth?mode=signup',
-          signInFallbackRedirectUrl: destination,
-          signUpFallbackRedirectUrl: destination,
-        },
-        (to) => navigate(to, { replace: true }) ?? Promise.resolve()
-      );
+      const ticket = await exchangeGoogleToken(result.idToken);
+      const signIn = await clerk.client?.signIn.create({ strategy: 'ticket', ticket });
+      if (signIn?.status !== 'complete' || !signIn.createdSessionId) {
+        throw new Error(`sign-in status ${signIn?.status ?? 'unknown'}`);
+      }
+      await clerk.setActive({ session: signIn.createdSessionId });
+      await navigate(safeNext(next), { replace: true });
     } catch (err) {
       console.warn('[NativeGoogleSignIn] failed', err);
       setError(t`Google sign-in did not finish. Try again, or sign in with your email.`);

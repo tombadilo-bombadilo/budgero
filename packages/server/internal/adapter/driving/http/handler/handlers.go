@@ -11,7 +11,9 @@ import (
 	"sync/atomic"
 	"time"
 
+	clerkadapter "budgero-server/internal/adapter/driven/clerk"
 	"budgero-server/internal/adapter/driven/creem"
+	"budgero-server/internal/adapter/driven/google"
 	"budgero-server/internal/adapter/driven/lemonsqueezy"
 	"budgero-server/internal/adapter/driving/http/bankrelay"
 	"budgero-server/internal/adapter/driving/http/middleware"
@@ -76,6 +78,8 @@ type Handlers struct {
 	pairingLimiter       *middleware.IPLimiter
 	providerSync         providerSyncState
 	startedAt            time.Time
+	googleVerifier       googleTokenVerifier
+	ticketIssuer         signInTicketIssuer
 }
 
 // NewHandlers creates a new Handlers instance.
@@ -116,7 +120,16 @@ func NewHandlers(services *application.Services, syncHub *synchub.Hub, opts Opti
 		telemetry = opts.Telemetry
 	}
 
+	var googleVerifier googleTokenVerifier
+	var ticketIssuer signInTicketIssuer
+	if !opts.SelfHost && opts.Config != nil && opts.Config.Auth.GoogleSignInClientID != "" {
+		googleVerifier = google.NewIDTokenVerifier(opts.Config.Auth.GoogleSignInClientID)
+		ticketIssuer = clerkadapter.NewAuthProvider(opts.Config)
+	}
+
 	return &Handlers{
+		googleVerifier:       googleVerifier,
+		ticketIssuer:         ticketIssuer,
 		telemetry:            telemetry,
 		bankRelay:            bankRelay,
 		cfg:                  opts.Config,

@@ -136,6 +136,9 @@ type AuthConfig struct {
 	// Clerk (SaaS mode) settings
 	ClerkSecretKey string `env:"CLERK_SECRET_KEY"`
 	ClerkJWTLeeway int    `env:"CLERK_JWT_LEEWAY_SECONDS" envDefault:"10"`
+	// OAuth web client ID that the mobile app's Google ID tokens are issued
+	// for. Empty turns native Google sign-in off.
+	GoogleSignInClientID string `env:"GOOGLE_SIGNIN_CLIENT_ID"`
 
 	// Admin access
 	AdminEmails []string `env:"ADMIN_EMAILS" envSeparator:","`

@@ -154,8 +154,9 @@ func Run(selfHost bool) {
 		},
 	}))
 
-	// Stricter per-IP limiter for self-host credential endpoints: caps password
-	// guessing at ~10/min/IP (burst 10) regardless of the global API limit.
+	// Stricter per-IP limiter for credential endpoints (self-host login and the
+	// mobile app's Google sign-in): ~10/min/IP (burst 10) regardless of the
+	// global API limit.
 	authStore := middleware.NewRateLimiterMemoryStoreWithConfig(
 		middleware.RateLimiterMemoryStoreConfig{
 			Rate:      rate.Limit(10.0 / 60.0),
@@ -166,7 +167,8 @@ func Run(selfHost bool) {
 	e.Use(middleware.RateLimiterWithConfig(middleware.RateLimiterConfig{
 		Skipper: func(c echo.Context) bool {
 			path := c.Request().URL.Path
-			return path != "/api/v1/auth/local/login" && path != "/api/v1/auth/local/register"
+			return path != "/api/v1/auth/local/login" && path != "/api/v1/auth/local/register" &&
+				path != "/api/v1/auth/native/google"
 		},
 		Store: authStore,
 		IdentifierExtractor: func(ctx echo.Context) (string, error) {
