@@ -35,6 +35,20 @@ export interface KeyVaultDeps {
   allowUnpersistedOwnerKey?: boolean;
   /** Master-password state owner. Defaults to the shared singleton. */
   masterPasswordStore?: MasterPasswordStore;
+  /**
+   * Raw key for a single space, supplied by the operator (headless client).
+   * The vault then serves only this key: no unwrap, generation, wrap,
+   * persistence or upload, and no master password.
+   */
+  externalKey?: { spaceId: string; key: Uint8Array };
+}
+
+/** A space other than the external key's own was asked for. */
+export class ExternalKeyMismatchError extends Error {
+  constructor(expectedSpaceId: string, requestedSpaceId: string) {
+    super(`External space key is for workspace ${expectedSpaceId}, not ${requestedSpaceId}`);
+    this.name = 'ExternalKeyMismatchError';
+  }
 }
 
 export class KeyVault {
@@ -114,7 +128,13 @@ export class KeyVault {
 
   // ---- Space Keys ----
 
+  /** The space the external key belongs to, or null in the normal (web) mode. */
+  get externalSpaceId(): string | null {
+    return this.deps.externalKey?.spaceId ?? null;
+  }
+
   getSpaceKey(spaceId: string): Uint8Array | null {
+    if (this.deps.externalKey) return this.requireExternalKey(spaceId);
     return this.spaceKeys.get(spaceId) ?? null;
   }
 
@@ -123,7 +143,7 @@ export class KeyVault {
   }
 
   exportSpaceKey(spaceId: string): string | null {
-    const key = this.spaceKeys.get(spaceId);
+    const key = this.getSpaceKey(spaceId);
     if (!key) return null;
     return encodeSpaceKey(key);
   }
@@ -138,6 +158,8 @@ export class KeyVault {
     masterPassword: string,
     spaces: SpaceSummary[]
   ): Promise<Uint8Array> {
+    if (this.deps.externalKey) return this.requireExternalKey(spaceId);
+
     const cached = this.spaceKeys.get(spaceId);
     if (cached) {
       return cached;
@@ -183,6 +205,14 @@ export class KeyVault {
   }
 
   // ---- Internals: Space Key Provision ----
+
+  private requireExternalKey(spaceId: string): Uint8Array {
+    const external = this.deps.externalKey!;
+    if (spaceId !== external.spaceId) {
+      throw new ExternalKeyMismatchError(external.spaceId, spaceId);
+    }
+    return external.key;
+  }
 
   private async provisionSpaceKey(
     spaceId: string,

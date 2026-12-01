@@ -39,7 +39,7 @@ export interface RuntimeContext {
   encryption: RuntimeEncryption | null;
   passphrase: string;
   hydratedFromServer: boolean;
-  localPersistenceCipher: LocalPersistenceCipher;
+  localPersistenceCipher?: LocalPersistenceCipher;
 }
 
 export interface RuntimeContextFactoryDeps {
@@ -102,7 +102,7 @@ export interface CreateOnlineContextParams {
   encryption: RuntimeEncryption;
   passphrase: string;
   hydratedFromServer: boolean;
-  localPersistenceCipher: LocalPersistenceCipher;
+  localPersistenceCipher?: LocalPersistenceCipher;
   initialBlobVersion?: number;
   onRemoteMutation(
     op: string,

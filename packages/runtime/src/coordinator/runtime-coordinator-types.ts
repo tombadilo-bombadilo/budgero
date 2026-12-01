@@ -14,6 +14,8 @@ export type StateChangeListener = (
 ) => void;
 
 export interface RuntimeCoordinatorDeps {
+  /** Operator-supplied raw key for one space (headless): no master password, no key provisioning. */
+  spaceKeySource?: { spaceId: string; key: Uint8Array };
   getToken(): Promise<string | null>;
 
   checkApiHealth(): Promise<boolean>;

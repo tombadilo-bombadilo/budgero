@@ -83,6 +83,7 @@ export class RuntimeCoordinator {
     this.keyVault = new KeyVault({
       uploadEncryptedKey: deps.uploadEncryptedKey,
       allowUnpersistedOwnerKey: deps.isE2E === true,
+      externalKey: deps.spaceKeySource,
     });
 
     this.connectivity = new ConnectivityMonitor({

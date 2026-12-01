@@ -23,7 +23,8 @@ interface ActivateSpaceParams {
   generation: number;
   masterPassword: string;
   signal: AbortSignal;
-  localPersistenceCipher: LocalPersistenceCipher;
+  /** Undefined when the space key is external: the local DB is not encrypted at rest. */
+  localPersistenceCipher?: LocalPersistenceCipher;
   skipServerDownload?: boolean;
   forceServerDownload?: boolean;
   onRemoteMutation(
@@ -414,7 +415,7 @@ export class SpaceActivationService {
   }
 
   private async createLocalDatabase(
-    localPersistenceCipher: LocalPersistenceCipher,
+    localPersistenceCipher: LocalPersistenceCipher | undefined,
     dbPath: string,
     options: { resetOnDecryptError?: boolean; resetOnCreateError?: boolean; spaceId?: string } = {}
   ): Promise<WebDatabaseInstance> {
