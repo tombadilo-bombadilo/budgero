@@ -1257,7 +1257,7 @@ msgstr "{horizon} maanden"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "{imported, plural, one {Imported # bank transaction} other {Imported # bank transactions}}"
-msgstr "{imported, plural, one {Imported # bank transaction} other {Imported # bank transactions}}"
+msgstr "{imported, plural, one {# banktransactie geïmporteerd} other {# banktransacties geïmporteerd}}"
 
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "{importing, plural, one {Import # transaction} other {Import # transactions}}"
@@ -1600,11 +1600,11 @@ msgstr "{revalued, plural, one {Cache van vandaag opgehaald; # rekening geherwaa
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "{reviews, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
-msgstr "{reviews, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
+msgstr "{reviews, plural, one {# banktransactie moet worden nagekeken} other {# banktransacties moeten worden nagekeken}}"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "{reviews, plural, one {# needs review} other {# need review}}"
-msgstr "{reviews, plural, one {# needs review} other {# need review}}"
+msgstr "{reviews, plural, one {# moet worden nagekeken} other {# moeten worden nagekeken}}"
 
 #: src/pages/explorer-page/hooks/useExplorerState.ts
 msgid "{rowCount, plural, one {# row × {columnCount} columns copied to the clipboard} other {# rows × {columnCount} columns copied to the clipboard}}"
@@ -4928,7 +4928,7 @@ msgstr "Banksync mislukt"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Bank sync progress {current} of {total}"
-msgstr "Bank sync progress {current} of {total}"
+msgstr "Voortgang banksync: {current} van {total}"
 
 #: src/features/bank-sync/ui/ConnectSimpleFINCard.tsx
 msgid "Bank sync uses your own SimpleFIN Bridge subscription. Budgero talks to SimpleFIN directly from this device; our servers never see your bank data."
@@ -8366,7 +8366,7 @@ msgstr "Discord-community"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Dismiss"
-msgstr "Dismiss"
+msgstr "Sluiten"
 
 #: src/features/app-update/ui/UpdateAvailableBanner.tsx
 #: src/features/subscription/ui/TrialEndingBanner.tsx
@@ -9956,7 +9956,7 @@ msgstr "Feedback-uitzending mislukt"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Fetching bank transactions…"
-msgstr "Fetching bank transactions…"
+msgstr "Banktransacties ophalen…"
 
 #: src/features/transactions/ui/form/CurrencyConversionNotice.tsx
 msgid "Fetching exchange rate..."
@@ -9964,7 +9964,7 @@ msgstr "Wisselkoers ophalen..."
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Fetching transactions from {provider}…"
-msgstr "Fetching transactions from {provider}…"
+msgstr "Transacties ophalen van {provider}…"
 
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 msgid "field"
@@ -11149,11 +11149,11 @@ msgstr "Geïmporteerd budget opgeslagen met waarschuwingen"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Importing {accountName}…"
-msgstr "Importing {accountName}…"
+msgstr "{accountName} importeren…"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Importing bank transactions…"
-msgstr "Importing bank transactions…"
+msgstr "Banktransacties importeren…"
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Importing from YNAB"
@@ -19324,7 +19324,7 @@ msgstr "De pagina achter dialoogvensters vervagen. Schakel dit uit om rekeningna
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Some accounts had errors"
-msgstr "Some accounts had errors"
+msgstr "Bij sommige rekeningen zijn fouten opgetreden"
 
 #: src/app/startup/StartupController.tsx
 msgid "Some queued changes still need retry."
@@ -19792,7 +19792,7 @@ msgstr "Beginsaldo"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Starting bank sync…"
-msgstr "Starting bank sync…"
+msgstr "Banksync starten…"
 
 #: src/app/startup/resolve.ts
 msgid "Starting Budgero…"

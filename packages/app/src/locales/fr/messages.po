@@ -1257,7 +1257,7 @@ msgstr "{horizon} mois"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "{imported, plural, one {Imported # bank transaction} other {Imported # bank transactions}}"
-msgstr "{imported, plural, one {Imported # bank transaction} other {Imported # bank transactions}}"
+msgstr "{imported, plural, one {# transaction bancaire importée} other {# transactions bancaires importées}}"
 
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "{importing, plural, one {Import # transaction} other {Import # transactions}}"
@@ -1600,11 +1600,11 @@ msgstr "{revalued, plural, one {Cache du jour rechargé ; # compte réévalué.}
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "{reviews, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
-msgstr "{reviews, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
+msgstr "{reviews, plural, one {# transaction bancaire à vérifier} other {# transactions bancaires à vérifier}}"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "{reviews, plural, one {# needs review} other {# need review}}"
-msgstr "{reviews, plural, one {# needs review} other {# need review}}"
+msgstr "{reviews, plural, one {# à vérifier} other {# à vérifier}}"
 
 #: src/pages/explorer-page/hooks/useExplorerState.ts
 msgid "{rowCount, plural, one {# row × {columnCount} columns copied to the clipboard} other {# rows × {columnCount} columns copied to the clipboard}}"
@@ -4928,7 +4928,7 @@ msgstr "Échec de la synchro bancaire"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Bank sync progress {current} of {total}"
-msgstr "Bank sync progress {current} of {total}"
+msgstr "Progression de la synchro bancaire : {current} sur {total}"
 
 #: src/features/bank-sync/ui/ConnectSimpleFINCard.tsx
 msgid "Bank sync uses your own SimpleFIN Bridge subscription. Budgero talks to SimpleFIN directly from this device; our servers never see your bank data."
@@ -8366,7 +8366,7 @@ msgstr "Communauté Discord"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Dismiss"
-msgstr "Dismiss"
+msgstr "Fermer"
 
 #: src/features/app-update/ui/UpdateAvailableBanner.tsx
 #: src/features/subscription/ui/TrialEndingBanner.tsx
@@ -9956,7 +9956,7 @@ msgstr "Échec de la diffusion des commentaires"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Fetching bank transactions…"
-msgstr "Fetching bank transactions…"
+msgstr "Récupération des transactions bancaires…"
 
 #: src/features/transactions/ui/form/CurrencyConversionNotice.tsx
 msgid "Fetching exchange rate..."
@@ -9964,7 +9964,7 @@ msgstr "Récupération du taux de change..."
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Fetching transactions from {provider}…"
-msgstr "Fetching transactions from {provider}…"
+msgstr "Récupération des transactions depuis {provider}…"
 
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 msgid "field"
@@ -11149,11 +11149,11 @@ msgstr "Budget importé enregistré avec des avertissements"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Importing {accountName}…"
-msgstr "Importing {accountName}…"
+msgstr "Importation de {accountName}…"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Importing bank transactions…"
-msgstr "Importing bank transactions…"
+msgstr "Importation des transactions bancaires…"
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Importing from YNAB"
@@ -19324,7 +19324,7 @@ msgstr "Flouter la page derrière les boîtes de dialogue. Désactivez cette opt
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Some accounts had errors"
-msgstr "Some accounts had errors"
+msgstr "Certains comptes ont rencontré des erreurs"
 
 #: src/app/startup/StartupController.tsx
 msgid "Some queued changes still need retry."
@@ -19792,7 +19792,7 @@ msgstr "Solde initial"
 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Starting bank sync…"
-msgstr "Starting bank sync…"
+msgstr "Démarrage de la synchro bancaire…"
 
 #: src/app/startup/resolve.ts
 msgid "Starting Budgero…"
