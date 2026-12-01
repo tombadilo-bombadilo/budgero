@@ -1,10 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MutationExecutor, type UndoEntry } from '@budgero/runtime';
-import {
-  executeMutationOp,
-  getInvalidatesForOp,
-  getUndoSpec,
-} from '@shared/mutations/op-code-registry';
+import { executeMutationOp, getInvalidatesForOp, getUndoSpec } from '@budgero/ops';
 import { useUndoStore } from '@shared/mutations/UndoStore';
 
 type Row = Record<string, unknown> & { ID: number };
@@ -24,6 +20,12 @@ const splitMocks = vi.hoisted(() => ({ getSplits: vi.fn(), upsertSplits: vi.fn()
 const runtimeMocks = vi.hoisted(() => ({ executeMutation: vi.fn() }));
 
 vi.mock('@shared/runtime/global', () => ({
+  getRuntime: () => ({
+    services: () => ({ transactions: transactionMocks, splits: splitMocks }),
+    mutationsRouter: () => ({ execute: runtimeMocks.executeMutation }),
+  }),
+}));
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({
     services: () => ({ transactions: transactionMocks, splits: splitMocks }),
     mutationsRouter: () => ({ execute: runtimeMocks.executeMutation }),

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getUndoSpec, REDO_WITH_IDS } from '@shared/mutations/op-code-registry';
+import { getUndoSpec, REDO_WITH_IDS } from '@budgero/ops';
 
 let counters: Record<string, number> = { payees: 4 };
 const history = {
@@ -14,7 +14,7 @@ const history = {
   withReusedIds: vi.fn(async (_range: unknown, fn: () => unknown) => fn()),
 };
 
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({
     services: () => ({ mutationHistory: history }),
     mutationsRouter: () => ({ execute: vi.fn() }),

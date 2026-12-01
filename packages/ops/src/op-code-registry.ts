@@ -1,6 +1,6 @@
 import type { Services } from '@budgero/core/browser';
 import { UnknownOpCodeError } from '@budgero/runtime';
-import { getRuntime } from '@shared/runtime/global';
+import { getRuntime } from './runtime';
 import { withLegacyFormat } from './legacy-format';
 import {
   RESTORE_ROWS_OP,
@@ -354,6 +354,7 @@ export async function executeMutationOp(
     if (deleted.size > 0) {
       const all = targets.every((id) => deleted.has(id as number));
       if (all || without) {
+        // eslint-disable-next-line no-console -- moved unchanged from the app, which allows console.info
         console.info(`[OpCodeRegistry] ${op}: transactions deleted earlier in the log`, {
           mutationId: context.mutationId,
           deleted: deleted.size,

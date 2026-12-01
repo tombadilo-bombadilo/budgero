@@ -27,6 +27,13 @@ vi.mock('@shared/runtime/global', async (importOriginal) => {
     getRuntime: () => runtimeHolder.current?.runtime ?? null,
   };
 });
+vi.mock('@budgero/ops/runtime', async (importOriginal) => {
+  const { runtimeHolder } = await import('./runtime-holder');
+  return {
+    ...(await importOriginal<object>()),
+    getRuntime: () => runtimeHolder.current?.runtime ?? null,
+  };
+});
 
 /** What invariant 5 compares (an undone run counts as no run, see harness.ts). */
 const UNDO: DumpOptions = { sequences: false, crossDevice: false, hideUndoneRuns: true };

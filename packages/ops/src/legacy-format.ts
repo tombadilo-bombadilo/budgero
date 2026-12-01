@@ -33,7 +33,7 @@ import {
   goalEffectiveTo,
   type LegacyReplayService,
 } from '@budgero/core/browser';
-import { getRuntime } from '@shared/runtime/global';
+import { getRuntime } from './runtime';
 
 type Args = Record<string, unknown>;
 

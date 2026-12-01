@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { getInvalidatesForOp } from '@shared/mutations/op-code-registry';
+import { getInvalidatesForOp } from '@budgero/ops';
 
 /**
  * Placeholder space-key segment used in query keys while the active space id is

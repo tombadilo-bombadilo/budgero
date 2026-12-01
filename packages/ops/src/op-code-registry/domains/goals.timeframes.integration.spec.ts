@@ -4,15 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { GoalType, NodeSqlJsAdapter, ServiceManager, type Services } from '@budgero/core';
 import { mutationFormatVersion } from '@budgero/runtime';
-import {
-  executeMutationOp,
-  getUndoSpec,
-  prepareMutationArgs,
-} from '@shared/mutations/op-code-registry';
-import type { OpCall } from '@shared/mutations/op-code-registry/shared';
+import { executeMutationOp, getUndoSpec, prepareMutationArgs } from '@budgero/ops';
+import type { OpCall } from '@budgero/ops/shared';
 
 const runtime = vi.hoisted(() => ({ services: undefined as Services | undefined }));
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({ services: () => runtime.services }),
 }));
 

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { executeMutationOp, getUndoSpec } from '@shared/mutations/op-code-registry';
+import { executeMutationOp, getUndoSpec } from '@budgero/ops';
 
 const mocks = vi.hoisted(() => ({
   recurring: {
@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({
     services: () => mocks,
     mutationsRouter: () => ({ execute: vi.fn() }),

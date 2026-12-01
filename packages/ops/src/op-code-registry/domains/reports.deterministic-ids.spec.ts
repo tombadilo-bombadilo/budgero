@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { executeMutationOp } from '@shared/mutations/op-code-registry';
+import { executeMutationOp } from '@budgero/ops';
 
 const reportMocks = vi.hoisted(() => ({
   saveReport: vi.fn(),
@@ -9,7 +9,7 @@ const reportMocks = vi.hoisted(() => ({
   duplicateReport: vi.fn(),
 }));
 
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({ services: () => ({ reports: reportMocks }) }),
 }));
 

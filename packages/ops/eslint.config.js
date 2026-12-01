@@ -21,6 +21,26 @@ export default [
     rules: {
       // Library: never write to stdout directly.
       'no-console': ['error', { allow: ['warn', 'error'] }],
+      // Same contract as the app: the bundle must get core's browser entry.
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@budgero/core',
+              message:
+                "Import from '@budgero/core/browser' — the bare entry resolves to the Node build.",
+            },
+          ],
+          patterns: [
+            {
+              group: ['@budgero/core/src', '@budgero/core/src/*'],
+              message:
+                "Deep imports into core internals are forbidden — use '@budgero/core/browser'.",
+            },
+          ],
+        },
+      ],
     },
   },
 

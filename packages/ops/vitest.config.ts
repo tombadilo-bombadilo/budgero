@@ -16,6 +16,10 @@ export default defineConfig({
     alias: {
       '@budgero/core/browser': path.resolve(__dirname, '../core/src/browser.ts'),
       '@budgero/core': path.resolve(__dirname, '../core'),
+      '@budgero/ops/runtime': path.resolve(__dirname, './src/runtime.ts'),
+      '@budgero/ops/shared': path.resolve(__dirname, './src/op-code-registry/shared.ts'),
+      '@budgero/ops/legacy-format': path.resolve(__dirname, './src/legacy-format.ts'),
+      '@budgero/ops': path.resolve(__dirname, './src/index.ts'),
     },
   },
 });

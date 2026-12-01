@@ -1,9 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  executeMutationOp,
-  getInvalidatesForOp,
-  prepareMutationArgs,
-} from '@shared/mutations/op-code-registry';
+import { executeMutationOp, getInvalidatesForOp, prepareMutationArgs } from '@budgero/ops';
 
 const transactionMocks = vi.hoisted(() => ({
   addTransaction: vi.fn(),
@@ -13,7 +9,7 @@ const splitsMocks = vi.hoisted(() => ({
   upsertSplits: vi.fn(),
 }));
 
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({
     services: () => ({ transactions: transactionMocks, splits: splitsMocks }),
     mutationsRouter: () => ({ execute: vi.fn() }),

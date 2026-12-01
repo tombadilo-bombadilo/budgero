@@ -14,7 +14,7 @@ import { BASE_MUTATION_FORMAT_VERSION, mutationFormatVersion } from '@budgero/ru
 import { executeMutationOp, getUndoSpec, prepareMutationArgs } from './op-code-registry';
 
 const runtime = vi.hoisted(() => ({ services: undefined as Services | undefined }));
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({ services: () => runtime.services }),
 }));
 

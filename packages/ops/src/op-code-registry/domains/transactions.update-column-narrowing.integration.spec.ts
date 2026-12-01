@@ -8,11 +8,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // The integration test needs the Node database adapter; production uses the browser entry.
 // eslint-disable-next-line no-restricted-imports
 import { asMilli, NodeSqlJsAdapter, ServiceManager, type Services } from '@budgero/core';
-import { executeMutationOp } from '@shared/mutations/op-code-registry';
+import { executeMutationOp } from '@budgero/ops';
 import { updateColumnInvalidations } from './transactions';
 
 const runtime = vi.hoisted(() => ({ services: undefined as Services | undefined }));
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({ services: () => runtime.services }),
 }));
 

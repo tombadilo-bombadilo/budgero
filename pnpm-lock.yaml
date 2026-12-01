@@ -99,6 +99,9 @@ importers:
       '@budgero/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
+      '@budgero/ops':
+        specifier: workspace:*
+        version: link:../ops
       '@budgero/runtime':
         specifier: workspace:*
         version: link:../runtime
@@ -515,6 +518,9 @@ importers:
       '@lingui/babel-plugin-lingui-macro':
         specifier: ^6.6.0
         version: 6.6.0(@babel/core@7.29.7)(@babel/types@7.29.8)
+      '@types/node':
+        specifier: ^22.20.1
+        version: 22.20.1
       '@vitejs/plugin-react':
         specifier: ^4.7.0
         version: 4.7.0(vite@6.4.5(@types/node@22.20.1)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(yaml@2.9.0))

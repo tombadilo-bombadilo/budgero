@@ -49,6 +49,10 @@ export default defineConfig({
     alias: {
       // FSD layer aliases (feature-sliced.design). More specific
       // '@layer' entries must precede the catch-all '@'.
+      '@budgero/ops/runtime': path.resolve(__dirname, '../ops/src/runtime.ts'),
+      '@budgero/ops/shared': path.resolve(__dirname, '../ops/src/op-code-registry/shared.ts'),
+      '@budgero/ops/legacy-format': path.resolve(__dirname, '../ops/src/legacy-format.ts'),
+      '@budgero/ops': path.resolve(__dirname, '../ops/src/index.ts'),
       '@app': path.resolve(__dirname, './src/app'),
       '@pages': path.resolve(__dirname, './src/pages'),
       '@widgets': path.resolve(__dirname, './src/widgets'),

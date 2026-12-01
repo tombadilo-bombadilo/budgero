@@ -7,12 +7,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { asMilli } from '@budgero/core/browser';
 import { mutationFormatVersion } from '@budgero/runtime';
-import { executeMutationOp, prepareMutationArgs } from '@shared/mutations/op-code-registry';
+import { executeMutationOp, prepareMutationArgs } from '@budgero/ops';
 import { useUndoStore } from '@shared/mutations/UndoStore';
 import { createUndoHarness, resetUndoStore, type UndoHarness } from './harness';
 
 const holder = vi.hoisted(() => ({ runtime: undefined as unknown }));
 vi.mock('@shared/runtime/global', () => ({ getRuntime: () => holder.runtime }));
+vi.mock('@budgero/ops/runtime', () => ({ getRuntime: () => holder.runtime }));
 
 const DATE = '2026-03-10';
 

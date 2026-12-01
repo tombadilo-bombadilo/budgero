@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getUndoSpec } from '@shared/mutations/op-code-registry';
+import { getUndoSpec } from '@budgero/ops';
 
 const accountMocks = vi.hoisted(() => ({
   getAccount: vi.fn(),
   listAccounts: vi.fn(),
 }));
 
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({
     services: () => ({ accounts: accountMocks }),
     mutationsRouter: () => ({ execute: vi.fn() }),

@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getUndoSpec } from '@shared/mutations/op-code-registry';
+import { getUndoSpec } from '@budgero/ops';
 
 const splitMocks = vi.hoisted(() => ({ getSplits: vi.fn() }));
 const transactionMocks = vi.hoisted(() => ({ getTransactionsByTransferID: vi.fn() }));
 const importMocks = vi.hoisted(() => ({ identities: vi.fn(() => []) }));
 
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({
     services: () => ({
       splits: splitMocks,

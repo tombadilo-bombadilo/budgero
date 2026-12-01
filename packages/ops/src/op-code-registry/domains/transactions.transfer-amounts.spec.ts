@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { executeMutationOp, getUndoSpec } from '@shared/mutations/op-code-registry';
+import { executeMutationOp, getUndoSpec } from '@budgero/ops';
 
 const transactionMocks = vi.hoisted(() => ({
   getTransferRateDetails: vi.fn(),
@@ -8,7 +8,7 @@ const transactionMocks = vi.hoisted(() => ({
   captureRestoreSnapshot: vi.fn() as ReturnType<typeof vi.fn> | undefined,
 }));
 
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({ services: () => ({ transactions: transactionMocks }) }),
 }));
 

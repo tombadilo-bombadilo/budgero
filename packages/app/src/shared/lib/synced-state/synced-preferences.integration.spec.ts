@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // Real databases stand in for devices; production uses the browser entry.
 // eslint-disable-next-line no-restricted-imports
 import { NodeSqlJsAdapter, ServiceManager, type Services } from '@budgero/core';
-import * as registry from '@shared/mutations/op-code-registry';
+import * as registry from '@budgero/ops';
 import {
   reconcileSyncedPreference,
   readSyncedState,
@@ -20,6 +20,9 @@ const env = vi.hoisted(() => ({
   runtime: null as unknown,
 }));
 vi.mock('@shared/runtime/global', () => ({
+  getRuntime: () => env.runtime ?? { services: () => env.services },
+}));
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => env.runtime ?? { services: () => env.services },
 }));
 

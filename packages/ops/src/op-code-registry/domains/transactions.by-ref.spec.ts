@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { executeMutationOp } from '@shared/mutations/op-code-registry';
+import { executeMutationOp } from '@budgero/ops';
 
 const transactionMocks = vi.hoisted(() => ({
   updatePushedTransaction: vi.fn(),
@@ -10,7 +10,7 @@ const importMocks = vi.hoisted(() => ({
   findOperation: vi.fn(),
 }));
 
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({
     services: () => ({
       transactions: transactionMocks,

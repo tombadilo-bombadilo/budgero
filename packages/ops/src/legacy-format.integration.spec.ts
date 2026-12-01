@@ -20,7 +20,7 @@ import { executeMutationOp, KNOWN_OP_CODES, prepareMutationArgs } from './op-cod
 import { LEGACY_FORMAT_RULES, withLegacyFormat } from './legacy-format';
 
 const runtime = vi.hoisted(() => ({ services: undefined as Services | undefined }));
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({ services: () => runtime.services }),
 }));
 

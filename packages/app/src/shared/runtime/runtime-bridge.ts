@@ -10,11 +10,7 @@ import type {
   RuntimeCoordinatorDeps,
   WebDatabaseInstance as RuntimeWebDatabaseInstance,
 } from '@budgero/runtime';
-import {
-  executeMutationOp,
-  getUndoSpec,
-  getInvalidatesForOp,
-} from '@shared/mutations/op-code-registry';
+import { executeMutationOp, getUndoSpec, getInvalidatesForOp } from '@budgero/ops';
 import {
   MigrationRunner as CoreMigrationRunner,
   getMaxSupportedSchemaVersion,

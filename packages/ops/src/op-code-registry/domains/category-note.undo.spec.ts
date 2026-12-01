@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getUndoSpec } from '@shared/mutations/op-code-registry';
+import { getUndoSpec } from '@budgero/ops';
 
 const categoryMocks = vi.hoisted(() => ({ getCategory: vi.fn() }));
 
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({
     services: () => ({ categories: categoryMocks }),
     mutationsRouter: () => ({ execute: vi.fn() }),

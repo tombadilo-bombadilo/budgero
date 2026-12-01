@@ -28,6 +28,13 @@ vi.mock('@shared/runtime/global', async (importOriginal) => {
     getRuntime: () => runtimeHolder.current?.runtime ?? null,
   };
 });
+vi.mock('@budgero/ops/runtime', async (importOriginal) => {
+  const { runtimeHolder } = await import('./runtime-holder');
+  return {
+    ...(await importOriginal<object>()),
+    getRuntime: () => runtimeHolder.current?.runtime ?? null,
+  };
+});
 
 const { runs, steps, seed } = fuzzParams(6006, 30, 10);
 

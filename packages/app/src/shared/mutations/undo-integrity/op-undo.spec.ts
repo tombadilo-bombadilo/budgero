@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { asMilli, type ImportIdentity, type RecurringTransaction } from '@budgero/core/browser';
-import { getInvalidatesForOp } from '@shared/mutations/op-code-registry';
+import { getInvalidatesForOp } from '@budgero/ops';
 import { useUndoStore } from '@shared/mutations/UndoStore';
 import { resolveBankReview } from '@features/bank-sync/api/useBankSync';
 import { createUndoHarness, resetUndoStore, type UndoHarness } from './harness';
 
 const holder = vi.hoisted(() => ({ runtime: undefined as unknown }));
 vi.mock('@shared/runtime/global', () => ({ getRuntime: () => holder.runtime }));
+vi.mock('@budgero/ops/runtime', () => ({ getRuntime: () => holder.runtime }));
 
 /**
  * import_provenance IDs are AUTOINCREMENT bookkeeping (rows are keyed by
@@ -73,9 +74,7 @@ describe('op undo specs', () => {
     ).rejects.toThrow();
     const depth = useUndoStore.getState().past.length;
     // A capture that throws (row gone) must not leave an inverse writing undefined.
-    const spec = (await import('@shared/mutations/op-code-registry')).getUndoSpec(
-      'transactions.updateColumn'
-    )!;
+    const spec = (await import('@budgero/ops')).getUndoSpec('transactions.updateColumn')!;
     expect(spec.build({ id: 1, columnName: 'Memo', newValue: 'x' }, undefined, undefined)).toEqual(
       []
     );

@@ -8,18 +8,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { asMilli, setClock } from '@budgero/core';
 import { opCodeFormatVersion, REQUIRES_FORMAT_ARG } from '@budgero/runtime';
-import {
-  executeMutationOp,
-  OP_CLOCK_ARG,
-  prepareMutationArgs,
-} from '@shared/mutations/op-code-registry';
-import { RESTORE_ROWS_OP } from '@shared/mutations/op-code-registry/shared';
-import { withLegacyFormat } from '@shared/mutations/legacy-format';
+import { executeMutationOp, OP_CLOCK_ARG, prepareMutationArgs } from '@budgero/ops';
+import { RESTORE_ROWS_OP } from '@budgero/ops/shared';
+import { withLegacyFormat } from '@budgero/ops/legacy-format';
 import { useUndoStore } from '@shared/mutations/UndoStore';
 import { createUndoHarness, resetUndoStore, type UndoHarness } from './harness';
 
 const holder = vi.hoisted(() => ({ runtime: undefined as unknown }));
 vi.mock('@shared/runtime/global', () => ({ getRuntime: () => holder.runtime }));
+vi.mock('@budgero/ops/runtime', () => ({ getRuntime: () => holder.runtime }));
 
 const TABLES = [
   'accounts',

@@ -9,6 +9,8 @@
     "paths": {
       "@budgero/core/browser": ["../core/dist/browser.d.ts"],
       "@budgero/core/types": ["../core/dist/types/index.d.ts"],
+      "@budgero/ops": ["../ops/src/index.ts"],
+      "@budgero/ops/*": ["../ops/src/*.ts"],
       "@/*": ["./src/*"],
       "@app/*": ["./src/app/*"],
       "@pages/*": ["./src/pages/*"],

@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { executeMutationOp } from '@shared/mutations/op-code-registry';
+import { executeMutationOp } from '@budgero/ops';
 
 const accountMocks = vi.hoisted(() => ({ updateAccount: vi.fn() }));
 
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({ services: () => ({ accounts: accountMocks }) }),
 }));
 

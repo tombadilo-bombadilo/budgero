@@ -7,7 +7,6 @@
  */
 
 import { t } from '@lingui/core/macro';
-import { getRuntime } from '@shared/runtime/global';
 import {
   asMilli,
   isEmptyJournal,
@@ -21,6 +20,7 @@ import {
   type ChartConfiguration,
   type SaveReportInput,
 } from '@budgero/core/browser';
+import { getRuntime } from '../runtime';
 
 /**
  * Split transaction entry shape (normalized to PascalCase)

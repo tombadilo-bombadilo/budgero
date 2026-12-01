@@ -8,6 +8,13 @@ vi.mock('@shared/runtime/global', async (importOriginal) => {
     getRuntime: () => runtimeHolder.current?.runtime ?? null,
   };
 });
+vi.mock('@budgero/ops/runtime', async (importOriginal) => {
+  const { runtimeHolder } = await import('@shared/mutations/fuzz/runtime-holder');
+  return {
+    ...(await importOriginal<object>()),
+    getRuntime: () => runtimeHolder.current?.runtime ?? null,
+  };
+});
 
 beforeAll(() => installFxStub());
 afterAll(() => {

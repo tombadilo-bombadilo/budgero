@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // Real databases stand in for devices; production uses the browser entry.
 // eslint-disable-next-line no-restricted-imports
 import { NodeSqlJsAdapter, ServiceManager, type Services } from '@budgero/core';
-import * as registry from '@shared/mutations/op-code-registry';
+import * as registry from '@budgero/ops';
 import {
   getFirstSteps,
   hideFirstSteps,
@@ -33,6 +33,20 @@ const runtime = vi.hoisted(() => ({
   role: 'owner',
 }));
 vi.mock('@shared/runtime/global', () => ({
+  getRuntime: () => ({
+    services: () => runtime.device.services,
+    getActiveSpaceId: () => 'space-1',
+    isInitialized: () => true,
+    listSpaces: () => [{ space_id: 'space-1', role: runtime.role }],
+    executeMutation: async (spec: { op: string; payload: Record<string, unknown> }) => {
+      const sent = await registry.prepareMutationArgs(spec.op, spec.payload);
+      await registry.executeMutationOp(spec.op, sent, { mutationId: 'local', isReceiver: false });
+      runtime.device.outbox.push({ op: spec.op, args: JSON.parse(JSON.stringify(sent)) });
+      return { result: undefined };
+    },
+  }),
+}));
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({
     services: () => runtime.device.services,
     getActiveSpaceId: () => 'space-1',

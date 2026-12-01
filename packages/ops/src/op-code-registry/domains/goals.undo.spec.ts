@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { executeMutationOp, getUndoSpec } from '@shared/mutations/op-code-registry';
+import { executeMutationOp, getUndoSpec } from '@budgero/ops';
 
 const goalMocks = vi.hoisted(() => ({
   getAllGoals: vi.fn(),
@@ -12,7 +12,7 @@ const categoryMocks = vi.hoisted(() => ({
   getCategoriesByGroup: vi.fn(),
 }));
 
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({
     services: () => ({ goals: goalMocks, categories: categoryMocks }),
     mutationsRouter: () => ({ execute: vi.fn() }),

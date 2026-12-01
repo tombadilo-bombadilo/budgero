@@ -1,10 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MutationExecutor, type UndoEntry } from '@budgero/runtime';
-import {
-  executeMutationOp,
-  getInvalidatesForOp,
-  getUndoSpec,
-} from '@shared/mutations/op-code-registry';
+import { executeMutationOp, getInvalidatesForOp, getUndoSpec } from '@budgero/ops';
 import { useUndoStore } from '@shared/mutations/UndoStore';
 import type { FundingPriorityUpdate, GoalFundingSettings } from '@budgero/core/browser';
 
@@ -47,6 +43,52 @@ const mock = vi.hoisted(() => ({
   updatePriorities: vi.fn(),
 }));
 vi.mock('@shared/runtime/global', () => ({
+  getRuntime: () => ({
+    mutationsRouter: () => ({ execute: mock.execute }),
+    services: () => ({
+      budgets: {
+        getBudget: () => ({ ...state.settings }),
+        updateGoalFundingSettings: (
+          id: number,
+          settings: Partial<GoalFundingSettings>,
+          restore: FundingPriorityUpdate[] = []
+        ) => {
+          Object.assign(state.settings, settings);
+          if (settings.CategoryPriorityMode === 'five-levels')
+            for (const c of state.categories.filter((c) => c.BudgetID === id))
+              c.FundingPriority = Math.min(5, c.FundingPriority);
+          for (const update of restore)
+            state.categories.find((c) => c.ID === update.categoryId)!.FundingPriority =
+              update.priority;
+        },
+      },
+      categories: {
+        getCategory: (id: number) => ({ ...state.categories.find((c) => c.ID === id)! }),
+        getAllCategories: (id: number) =>
+          state.categories.filter((c) => c.BudgetID === id).map((c) => ({ ...c })),
+        updateFundingPriorities: mock.updatePriorities,
+        updateCategoryDetails: (
+          _budgetId: number,
+          id: number,
+          name: string,
+          exclude: boolean,
+          priority: number
+        ) =>
+          Object.assign(
+            state.categories.find((c) => c.ID === id)!,
+            {
+              Name: name,
+              ExcludeFromBudgetPace: exclude,
+              FundingPriority: priority,
+            }
+          ),
+        deleteCategory: vi.fn(),
+        addCategory: mock.addCategory,
+      },
+    }),
+  }),
+}));
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({
     mutationsRouter: () => ({ execute: mock.execute }),
     services: () => ({

@@ -10,7 +10,7 @@ import {
 } from '@budgero/core/browser';
 import { useSpaceQuery } from '@shared/api/useSpaceQuery';
 import { invalidateRoots } from '@shared/lib/query-utils';
-import { getInvalidatesForOp } from '@shared/mutations/op-code-registry';
+import { getInvalidatesForOp } from '@budgero/ops';
 import { useRuntime } from '@shared/runtime/runtime-provider';
 import { runInUndoGroup } from '@shared/mutations/UndoStore';
 import { executeSpaceMutation } from '@shared/runtime/mutation-router';

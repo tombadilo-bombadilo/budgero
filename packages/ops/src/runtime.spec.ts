@@ -1,6 +1,8 @@
 import { getRuntime, setRuntime } from './runtime';
 
 describe('runtime holder', () => {
+  afterEach(() => setRuntime(null));
+
   it('starts empty', () => expect(getRuntime()).toBeNull());
 
   it('returns what was set, and null after reset', () => {
