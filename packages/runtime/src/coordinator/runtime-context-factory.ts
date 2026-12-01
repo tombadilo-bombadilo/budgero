@@ -43,6 +43,7 @@ export interface RuntimeContext {
 }
 
 export interface RuntimeContextFactoryDeps {
+  isHalted?(): boolean;
   getToken(): Promise<string | null>;
   executeOp(
     op: string,
@@ -176,6 +177,7 @@ export class RuntimeContextFactory {
       canUploadSnapshot: () =>
         (syncRef?.hasInitialCatchUpSettled() ?? false) && !(syncRef?.isCursorBehindAcks() ?? false),
       flushLocalPersistence,
+      isHalted: this.deps.isHalted,
       // Restore invariant: after ANY snapshot restore the DB content changed
       // out from under the cursor and the dedup sets. Reseed the cursor to
       // the blob's bound log position, then reset dedup and re-apply queued

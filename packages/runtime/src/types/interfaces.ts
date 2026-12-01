@@ -248,6 +248,8 @@ export interface DatabaseSyncDeps {
    * complete budget with a partial one.
    */
   canUploadSnapshot?(): boolean;
+  /** True once the runtime was halted: uploads and restores become no-ops. */
+  isHalted?(): boolean;
   /**
    * Run a pending debounced local persist (and wait for in-flight ones)
    * before a snapshot upload or restore, so the local file never lags the

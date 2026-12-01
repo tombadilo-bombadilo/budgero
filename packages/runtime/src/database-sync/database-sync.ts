@@ -194,6 +194,7 @@ export class DatabaseSync {
   }
 
   private async runUpload(options?: { outOfBand?: boolean }): Promise<void> {
+    if (this.deps.isHalted?.()) return;
     const db = this.deps.getDatabase();
     if (!db) return;
     if (!options?.outOfBand && this.deps.canUploadSnapshot && !this.deps.canUploadSnapshot()) {
@@ -421,6 +422,7 @@ export class DatabaseSync {
    * This is the combined operation that SnapshotStore.downloadLatest() did.
    */
   async downloadAndRestore(): Promise<boolean> {
+    if (this.deps.isHalted?.()) return false;
     const decrypted = await this.download();
     if (!decrypted) return false;
 
