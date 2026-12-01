@@ -19,7 +19,7 @@ export function ProviderSection({ provider, onProviderChange }: ProviderSectionP
           <Trans>Provider</Trans>
         </Label>
         <p className="text-sm text-muted-foreground">
-          <Trans>Select your local LLM server type</Trans>
+          <Trans>Local LLM, OpenAI-compatible API, or Cursor</Trans>
         </p>
       </div>
       <Select value={provider} onValueChange={onProviderChange}>

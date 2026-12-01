@@ -8,11 +8,13 @@ import { useChatSettings, useUpdateChatSettings } from '@features/chat/api/useCh
 import { useAllTransactions } from '@entities/transaction/api/useTransactions';
 import { testConnection, type AIClientConfig } from '@features/ai/lib/client';
 import { ALL_TOOL_KEYS } from '@features/ai/lib/tools';
+import { testCursorConnection } from '@features/ai/lib/cursor-bridge-client';
 import type { LLMProvider, ExecutionMode, SpeechModel } from '@budgero/core/browser';
 import {
   DEFAULT_ENDPOINTS,
   DEFAULT_TEXT_MODEL,
   DEFAULT_VISION_MODEL,
+  DEFAULT_CURSOR_MODEL,
   DEFAULT_PROVIDER,
   DEFAULT_ENDPOINT,
 } from './ai-settings.constants';
@@ -73,8 +75,14 @@ export function useAISettingsState() {
         setProvider(settings.Provider);
         setEndpointURL(settings.EndpointURL);
         setApiKey(settings.ApiKey || '');
-        setTextModel(settings.TextModel);
-        setVisionModel(settings.VisionModel);
+        const text =
+          settings.TextModel || (settings.Provider === 'cursor' ? DEFAULT_CURSOR_MODEL : '');
+        setTextModel(text);
+        setVisionModel(
+          settings.Provider === 'cursor'
+            ? settings.VisionModel || text || DEFAULT_CURSOR_MODEL
+            : settings.VisionModel
+        );
         setContextLength(settings.ContextLength);
       });
       return () => cancelAnimationFrame(id);
@@ -151,9 +159,24 @@ export function useAISettingsState() {
   const handleProviderChange = useCallback((value: LLMProvider) => {
     setProvider(value);
     setEndpointURL(DEFAULT_ENDPOINTS[value]);
+    if (value === 'cursor') {
+      setTextModel((current) => current || DEFAULT_CURSOR_MODEL);
+      setVisionModel((current) => current || DEFAULT_CURSOR_MODEL);
+      setEnabled(true);
+    }
     setConnectionStatus('idle');
     setAvailableModels([]);
   }, []);
+
+  const handleTextModelChange = useCallback(
+    (value: string) => {
+      setTextModel(value);
+      if (provider === 'cursor') {
+        setVisionModel(value);
+      }
+    },
+    [provider]
+  );
 
   const handleEndpointChange = useCallback((value: string) => {
     setEndpointURL(value);
@@ -181,15 +204,16 @@ export function useAISettingsState() {
     setConnectionStatus('testing');
     setConnectionError(null);
 
-    const config: AIClientConfig = {
-      provider,
-      endpointURL,
-      apiKey,
-      textModel,
-      visionModel,
-    };
-
-    const result = await testConnection(config);
+    const result =
+      provider === 'cursor'
+        ? await testCursorConnection(apiKey)
+        : await testConnection({
+            provider,
+            endpointURL,
+            apiKey,
+            textModel,
+            visionModel,
+          } satisfies AIClientConfig);
 
     if (result.success) {
       setConnectionStatus('success');
@@ -198,6 +222,11 @@ export function useAISettingsState() {
 
       if (result.contextLength) {
         setContextLength(result.contextLength);
+      }
+
+      if (provider === 'cursor' && models.length > 0 && !models.includes(textModel)) {
+        setTextModel(models[0]!);
+        setVisionModel(models[0]!);
       }
 
       const contextInfo = result.contextLength
@@ -219,6 +248,7 @@ export function useAISettingsState() {
     if (!budgetId) return;
 
     try {
+      const effectiveVision = provider === 'cursor' ? textModel : visionModel;
       await updateSettings.mutateAsync({
         budgetId,
         input: {
@@ -227,7 +257,7 @@ export function useAISettingsState() {
           EndpointURL: endpointURL,
           ApiKey: apiKey,
           TextModel: textModel,
-          VisionModel: visionModel,
+          VisionModel: effectiveVision,
           ContextLength: contextLength,
         },
       });
@@ -292,7 +322,7 @@ export function useAISettingsState() {
     endpointURL,
     apiKey,
     textModel,
-    setTextModel,
+    setTextModel: handleTextModelChange,
     visionModel,
     setVisionModel,
     contextLength,

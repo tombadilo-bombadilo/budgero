@@ -37,6 +37,8 @@ export interface ToolContext {
   listSettlementApprovals?: () => Promise<SettlementApprovalRecord[]>;
   /** Current names of the workspace members by user id. */
   memberNames?: ReadonlyMap<string, string>;
+  /** How mutating chat tools run for Cursor bridge and local confirmation UX. */
+  executionMode?: 'confirm' | 'auto';
   aiConfig: AIClientConfig;
   currencySymbol: string;
   /** Formats a DECIMAL currency amount (tools convert stored milliunits first). */

@@ -11,10 +11,10 @@ import { execFileSync, execSync } from 'child_process';
 const require = createRequire(import.meta.url);
 
 function compileCatalogs(): void {
-  // Invoke the installed CLI with Node, without relying on a package-manager
-  // lifecycle hook (direct Vite and container builds bypass those hooks).
-  const cli = path.join(path.dirname(require.resolve('@lingui/cli')), 'lingui.js');
-  execFileSync(process.execPath, [cli, 'compile', '--strict'], {
+  // Invoke via the local wrapper: @lingui/cli 6.6 gates its bin on
+  // import.meta.main, which is undefined on some Node 22 builds, so
+  // `lingui compile` can become a no-op and ship message-id hashes.
+  execFileSync(process.execPath, [path.join(__dirname, 'scripts/run-lingui-compile.mjs')], {
     cwd: __dirname,
     stdio: 'inherit',
   });
@@ -76,6 +76,11 @@ export default defineConfig(({ mode, isPreview }) => {
       changeOrigin: true,
       secure: false,
       ws: true,
+    },
+    '/cursor-bridge': {
+      target: env.VITE_CURSOR_BRIDGE_URL || 'http://localhost:3100',
+      changeOrigin: true,
+      secure: false,
     },
   };
   const plugins = [
@@ -249,11 +254,15 @@ export default defineConfig(({ mode, isPreview }) => {
         maximumFileSizeToCacheInBytes: 50 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackAllowlist: [/^\/(?!__).*/], // Allow all routes starting with / except /__*
-        navigateFallbackDenylist: [/^\/api\//, /^\/templates\//], // Never fallback navigations hitting /api or downloadable templates
+        navigateFallbackDenylist: [/^\/api\//, /^\/cursor-bridge\//, /^\/templates\//], // Never fallback navigations hitting /api, Cursor bridge, or downloadable templates
         runtimeCaching: [
           // Never cache API calls, regardless of origin
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/api/'),
+            handler: 'NetworkOnly',
+          },
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/cursor-bridge'),
             handler: 'NetworkOnly',
           },
           {

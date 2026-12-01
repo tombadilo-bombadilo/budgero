@@ -6,6 +6,7 @@ import type { BudgetContext } from '@budgero/core/browser';
 import { createAIClient, usesOpenAILuna, type AIClientConfig } from './client';
 import { buildChatTools } from './tools';
 import type { ToolContext } from './tools/types';
+import { streamChatViaCursor } from './cursor-bridge-client';
 
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system' | 'tool';
@@ -219,8 +220,23 @@ export async function streamChat(
   conversationHistory: ChatMessage[] = [],
   onTextUpdate?: (accumulatedText: string) => void,
   images: string[] = [],
-  onActivity?: (events: ToolEvent[]) => void
+  onActivity?: (events: ToolEvent[]) => void,
+  conversationId?: string | number
 ): Promise<RunChatResult> {
+  if (config.provider === 'cursor') {
+    return streamChatViaCursor(
+      config,
+      userMessage,
+      budgetContext,
+      toolContext,
+      conversationHistory,
+      onTextUpdate,
+      images,
+      onActivity,
+      conversationId
+    );
+  }
+
   const provider = createAIClient(config);
   const tools = buildChatTools(toolContext);
   const systemPrompt = buildSystemPrompt(budgetContext);

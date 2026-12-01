@@ -28,7 +28,14 @@ export default function AISettingsPage() {
   const { t } = useLingui();
 
   const state = useAISettingsState();
-  const isCloud = isCloudEndpoint(state.endpointURL, state.apiKey);
+  const isCloud = isCloudEndpoint(state.endpointURL, state.apiKey, state.provider);
+  // Cursor uses one model for chat, categorize, and receipt scan.
+  const effectiveTextModel = state.textModel;
+  const effectiveVisionModel =
+    state.provider === 'cursor' ? state.textModel || state.visionModel : state.visionModel;
+  const cursorConfigured = state.provider !== 'cursor' || Boolean(state.apiKey.trim());
+  const categorizeReady = state.enabled && Boolean(effectiveTextModel) && cursorConfigured;
+  const receiptReady = state.enabled && Boolean(effectiveVisionModel) && cursorConfigured;
 
   if (state.budgetId > 0 && state.isLoading && !state.isFetched) {
     return (
@@ -50,7 +57,7 @@ export default function AISettingsPage() {
             </span>
           </Trans>
         }
-        description={t`Connect to a local LLM for privacy, or any OpenAI-compatible provider with an API key`}
+        description={t`Connect a local LLM, an OpenAI-compatible API, or Cursor with your API key`}
       />
 
       {/* AI Configuration Card */}
@@ -71,8 +78,9 @@ export default function AISettingsPage() {
           </div>
           <CardDescription>
             <Trans>
-              Connect to a local LLM (Ollama, LM Studio) for maximum privacy, or point at a remote
-              OpenAI-compatible API. Local servers keep your data on-device; remote ones do not.
+              Connect to a local LLM (Ollama, LM Studio) for maximum privacy, an OpenAI-compatible
+              API, or Cursor with your own API key. Local servers keep your data on-device; Cursor
+              and other remote providers do not.
             </Trans>
           </CardDescription>
         </CardHeader>
@@ -111,6 +119,7 @@ export default function AISettingsPage() {
               onVisionModelChange={state.setVisionModel}
               onTextModelOpenChange={state.setTextModelOpen}
               onVisionModelOpenChange={state.setVisionModelOpen}
+              singleModel={state.provider === 'cursor'}
             />
 
             <Separator />
@@ -161,7 +170,10 @@ export default function AISettingsPage() {
             </Trans>
           </CardTitle>
           <CardDescription>
-            <Trans>Available AI-powered features when connected to a local LLM</Trans>
+            <Trans>
+              Available when AI is enabled and connected to a local LLM, an OpenAI-compatible API,
+              or Cursor
+            </Trans>
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -175,7 +187,7 @@ export default function AISettingsPage() {
                 <h3 className="font-medium">
                   <Trans>Auto-Categorize</Trans>
                 </h3>
-                {state.enabled && state.textModel ? (
+                {categorizeReady ? (
                   <Badge variant="default" className="ml-auto">
                     <Trans>Ready</Trans>
                   </Badge>
@@ -203,7 +215,7 @@ export default function AISettingsPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => state.setCategorizeOpen(true)}
-                disabled={!state.enabled || !state.textModel || state.uncategorizedCount === 0}
+                disabled={!categorizeReady || state.uncategorizedCount === 0}
                 className="w-full"
               >
                 <Trans>
@@ -222,7 +234,7 @@ export default function AISettingsPage() {
                 <h3 className="font-medium">
                   <Trans>Receipt Scanner</Trans>
                 </h3>
-                {state.enabled && state.visionModel ? (
+                {receiptReady ? (
                   <Badge variant="default" className="ml-auto">
                     <Trans>Ready</Trans>
                   </Badge>
@@ -241,7 +253,7 @@ export default function AISettingsPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => state.setScannerOpen(true)}
-                disabled={!state.enabled || !state.visionModel}
+                disabled={!receiptReady}
                 className="w-full"
               >
                 <Trans>
@@ -521,8 +533,8 @@ export default function AISettingsPage() {
         </CardContent>
       </Card>
 
-      {/* Recommended Models */}
-      <RecommendedModelsPanel />
+      {/* Recommended Models (local LLMs) */}
+      {state.provider !== 'cursor' && <RecommendedModelsPanel />}
     </div>
   );
 }

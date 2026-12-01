@@ -6,6 +6,7 @@ packages:
 # here merely for convenience or non-essential postinstall messages.
 allowBuilds:
   '@clerk/shared': true
+  '@cursor/sdk': true
   '@parcel/watcher': true
   '@swc/core': true
   '@tailwindcss/oxide': true

@@ -179,6 +179,7 @@ export function useChatPanelState() {
           member.user_name.trim() || member.user_email.trim() || member.user_id,
         ])
       ),
+      executionMode: chatSettings?.ExecutionMode ?? 'confirm',
       categories: categories.map((c) => ({ ID: c.ID, Name: c.Name })),
       accounts: accounts.map((a) => ({
         ID: a.ID,
@@ -280,7 +281,8 @@ export function useChatPanelState() {
         chatHistory,
         (text) => setStreamingText(text),
         images,
-        (events) => setStreamingToolEvents(events)
+        (events) => setStreamingToolEvents(events),
+        activeConversationId
       );
       setStreamingText('');
 
@@ -471,6 +473,11 @@ export function useChatPanelState() {
 
   const handleDeleteChat = (conversationId: number) => {
     if (!budgetId) return;
+    if (llmSettings?.Provider === 'cursor') {
+      void import('@features/ai/lib/cursor-bridge-client').then(({ endCursorConversation }) =>
+        endCursorConversation(conversationId)
+      );
+    }
     deleteConversation.mutate(
       { conversationId, budgetId },
       {

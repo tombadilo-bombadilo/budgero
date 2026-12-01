@@ -1,0 +1,26 @@
+{
+  "name": "@budgero/cursor-bridge",
+  "version": "1.23.1",
+  "license": "AGPL-3.0-only",
+  "description": "Budgero Cursor agent bridge for the in-app AI assistant",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --import tsx src/server.ts",
+    "start": "node --import tsx src/server.ts",
+    "test": "node --import tsx --test src/**/*.test.ts",
+    "type-check": "tsc -p tsconfig.json --noEmit --pretty false"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@cursor/sdk": "^1.5.3",
+    "jose": "^6.0.11",
+    "tsx": "^4.20.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "typescript": "^5.8.3"
+  }
+}

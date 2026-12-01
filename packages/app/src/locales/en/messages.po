@@ -2331,6 +2331,10 @@ msgstr "<0/>Manage Users"
 msgid "<0/>Mobile Budget View"
 msgstr "<0/>Mobile Budget View"
 
+#: src/pages/settings/ai/ModelSelectionSection.tsx
+msgid "<0/>Model"
+msgstr "<0/>Model"
+
 #: src/features/budget-management/ui/create-budget-form/YnabDateOrderChoice.tsx
 msgid "<0/>Month first (MM/DD/YYYY): 09/01 is September 1"
 msgstr "<0/>Month first (MM/DD/YYYY): 09/01 is September 1"
@@ -4787,8 +4791,8 @@ msgid "Available"
 msgstr "Available"
 
 #: src/pages/settings/ai/AISettingsPage.tsx
-msgid "Available AI-powered features when connected to a local LLM"
-msgstr "Available AI-powered features when connected to a local LLM"
+#~ msgid "Available AI-powered features when connected to a local LLM"
+#~ msgstr "Available AI-powered features when connected to a local LLM"
 
 #: src/features/budget-planning/ui/AvailableInfoPopover.tsx
 msgid "Available Calculation"
@@ -4806,6 +4810,10 @@ msgstr "Available for payment:"
 #: src/features/budget-planning/ui/category-row/CCPaymentCoverPopover.tsx
 msgid "Available to cover: {0}"
 msgstr "Available to cover: {0}"
+
+#: src/pages/settings/ai/AISettingsPage.tsx
+msgid "Available when AI is enabled and connected to a local LLM, an OpenAI-compatible API, or Cursor"
+msgstr "Available when AI is enabled and connected to a local LLM, an OpenAI-compatible API, or Cursor"
 
 #. placeholder {0}: formatAmount(Math.max(0, available || 0))
 #. placeholder {0}: formatAmount(Math.max(0, row.available || 0))
@@ -6847,6 +6855,10 @@ msgstr "Connect"
 msgid "CONNECT"
 msgstr "CONNECT"
 
+#: src/pages/settings/ai/AISettingsPage.tsx
+msgid "Connect a local LLM, an OpenAI-compatible API, or Cursor with your API key"
+msgstr "Connect a local LLM, an OpenAI-compatible API, or Cursor with your API key"
+
 #: src/pages/onboarding/steps/YnabImportStep.tsx
 msgid "CONNECT DIRECTLY"
 msgstr "CONNECT DIRECTLY"
@@ -6860,12 +6872,16 @@ msgid "Connect SimpleFIN Bridge"
 msgstr "Connect SimpleFIN Bridge"
 
 #: src/pages/settings/ai/AISettingsPage.tsx
-msgid "Connect to a local LLM (Ollama, LM Studio) for maximum privacy, or point at a remote OpenAI-compatible API. Local servers keep your data on-device; remote ones do not."
-msgstr "Connect to a local LLM (Ollama, LM Studio) for maximum privacy, or point at a remote OpenAI-compatible API. Local servers keep your data on-device; remote ones do not."
+msgid "Connect to a local LLM (Ollama, LM Studio) for maximum privacy, an OpenAI-compatible API, or Cursor with your own API key. Local servers keep your data on-device; Cursor and other remote providers do not."
+msgstr "Connect to a local LLM (Ollama, LM Studio) for maximum privacy, an OpenAI-compatible API, or Cursor with your own API key. Local servers keep your data on-device; Cursor and other remote providers do not."
 
 #: src/pages/settings/ai/AISettingsPage.tsx
-msgid "Connect to a local LLM for privacy, or any OpenAI-compatible provider with an API key"
-msgstr "Connect to a local LLM for privacy, or any OpenAI-compatible provider with an API key"
+#~ msgid "Connect to a local LLM (Ollama, LM Studio) for maximum privacy, or point at a remote OpenAI-compatible API. Local servers keep your data on-device; remote ones do not."
+#~ msgstr "Connect to a local LLM (Ollama, LM Studio) for maximum privacy, or point at a remote OpenAI-compatible API. Local servers keep your data on-device; remote ones do not."
+
+#: src/pages/settings/ai/AISettingsPage.tsx
+#~ msgid "Connect to a local LLM for privacy, or any OpenAI-compatible provider with an API key"
+#~ msgstr "Connect to a local LLM for privacy, or any OpenAI-compatible provider with an API key"
 
 #: src/pages/settings/ai/ai-settings.constants.ts
 msgid "Connect to LM Studio server"
@@ -7757,6 +7773,14 @@ msgstr "Current version"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Currently Available"
 msgstr "Currently Available"
+
+#: src/pages/settings/ai/ai-settings.constants.ts
+msgid "Cursor"
+msgstr "Cursor"
+
+#: src/pages/settings/ai/ConnectionTestPanel.tsx
+msgid "Cursor API Key"
+msgstr "Cursor API Key"
 
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
 msgid "Custom"
@@ -12731,6 +12755,10 @@ msgstr "Local Accounts"
 #: src/pages/settings/AuditLogPage.tsx
 msgid "Local change (made on this device)"
 msgstr "Local change (made on this device)"
+
+#: src/pages/settings/ai/ProviderSection.tsx
+msgid "Local LLM, OpenAI-compatible API, or Cursor"
+msgstr "Local LLM, OpenAI-compatible API, or Cursor"
 
 #: src/features/budget-management/model/icon-options.ts
 msgid "Location"
@@ -17747,6 +17775,10 @@ msgstr "Request Body"
 msgid "Requesting..."
 msgstr "Requesting..."
 
+#: src/pages/settings/ai/ConnectionTestPanel.tsx
+msgid "Required — from Cursor Dashboard → Integrations"
+msgstr "Required — from Cursor Dashboard → Integrations"
+
 #: src/features/budget-management/ui/create-budget-form/RestoreBackupTab.tsx
 #: src/features/budget-management/ui/create-budget-form/YnabImportTab.tsx
 #: src/pages/dashboard/HomeDashboard.tsx
@@ -19081,8 +19113,8 @@ msgid "Select which page Budgero opens to by default."
 msgstr "Select which page Budgero opens to by default."
 
 #: src/pages/settings/ai/ProviderSection.tsx
-msgid "Select your local LLM server type"
-msgstr "Select your local LLM server type"
+#~ msgid "Select your local LLM server type"
+#~ msgstr "Select your local LLM server type"
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "Select your preferred theme for the interface"
@@ -23152,6 +23184,10 @@ msgstr "Use the cleared balance as the actual balance"
 msgid "Use the existing transaction"
 msgstr "Use the existing transaction"
 
+#: src/pages/settings/ai/ai-settings.constants.ts
+msgid "Use your Cursor API key via the Budgero bridge"
+msgstr "Use your Cursor API key via the Budgero bridge"
+
 #: src/pages/auth/AuthPage.tsx
 msgid "Use your phone, tablet, or computer"
 msgstr "Use your phone, tablet, or computer"
@@ -23159,6 +23195,10 @@ msgstr "Use your phone, tablet, or computer"
 #: src/pages/analytics/reports/PlanRealityReport.tsx
 msgid "Used"
 msgstr "Used"
+
+#: src/pages/settings/ai/ModelSelectionSection.tsx
+msgid "Used for chat, categorization, and receipt scanning"
+msgstr "Used for chat, categorization, and receipt scanning"
 
 #: src/pages/onboarding/steps/YnabImportStep.tsx
 msgid "Used for this import only"
@@ -24482,6 +24522,10 @@ msgstr "Your consent could not be withdrawn. Check your connection."
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Your current subscription status"
 msgstr "Your current subscription status"
+
+#: src/pages/settings/ai/ConnectionTestPanel.tsx
+msgid "Your Cursor key stays in this budget and is sent only to the Budgero Cursor bridge. Chat and tools go through Cursor's models."
+msgstr "Your Cursor key stays in this budget and is sent only to the Budgero Cursor bridge. Chat and tools go through Cursor's models."
 
 #: src/features/subscription/ui/ExportDataCard.tsx
 msgid "Your data is encrypted. Enter your master password to decrypt and export it."

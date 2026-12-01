@@ -21,11 +21,11 @@
     "type-check": "tsc -b --pretty false",
     "type-check:watch": "tsc -b --watch",
     "type-check:solution": "tsc --noEmit --pretty false",
-    "i18n:extract": "lingui extract",
-    "i18n:compile": "lingui compile",
-    "pretest": "lingui compile --strict",
-    "pretest:watch": "lingui compile --strict",
-    "pretest:coverage": "lingui compile --strict"
+    "i18n:extract": "node ./scripts/run-lingui-extract.mjs",
+    "i18n:compile": "node ./scripts/run-lingui-compile.mjs",
+    "pretest": "node ./scripts/run-lingui-compile.mjs",
+    "pretest:watch": "node ./scripts/run-lingui-compile.mjs",
+    "pretest:coverage": "node ./scripts/run-lingui-compile.mjs"
   },
   "devDependencies": {
     "@ai-sdk/openai": "^3.0.97",
@@ -58,6 +58,7 @@
     "@huggingface/transformers": "^3.8.1",
     "@lingui/babel-plugin-lingui-macro": "^6.6.0",
     "@lingui/cli": "^6.6.0",
+    "@lingui/conf": "6.6.0",
     "@lingui/format-po": "^6.6.0",
     "@radix-ui/react-accordion": "^1.2.20",
     "@radix-ui/react-alert-dialog": "^1.1.23",

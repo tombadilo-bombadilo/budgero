@@ -39,7 +39,11 @@ export {
   type AddTransactionArgs,
 } from './add-transaction';
 export { generateEditTransactionPreview, type EditTransactionArgs } from './edit-transaction';
-export { loadAnalyticsSchema } from './query-sql';
+export { loadAnalyticsSchema, executeQuerySql } from './query-sql';
+export { executeQueryBudget } from './query-budget';
+export { executeQueryTransactions } from './query-transactions';
+export { executeRenderChart } from './query-chart';
+export { executeSearchDocs } from './query-docs';
 export { CHAT_TOOL_DEFS, ALL_TOOL_KEYS, isToolEnabled, type ChatToolDef } from './tool-registry';
 
 /**

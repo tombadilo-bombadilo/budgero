@@ -31,69 +31,112 @@ export function ConnectionTestPanel({
 }: ConnectionTestPanelProps) {
   const { t } = useLingui();
 
+  const isCursor = provider === 'cursor';
+
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="endpoint">
-          <Trans>Server URL</Trans>
-        </Label>
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Server className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              id="endpoint"
-              value={endpointURL}
-              onChange={(e) => onEndpointChange(e.target.value)}
-              placeholder="http://localhost:11434"
-              className="pl-10"
-            />
+      {!isCursor && (
+        <div className="space-y-2">
+          <Label htmlFor="endpoint">
+            <Trans>Server URL</Trans>
+          </Label>
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Server className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                id="endpoint"
+                value={endpointURL}
+                onChange={(e) => onEndpointChange(e.target.value)}
+                placeholder="http://localhost:11434"
+                className="pl-10"
+              />
+            </div>
+            <Button
+              variant="outline"
+              onClick={onTestConnection}
+              disabled={connectionStatus === 'testing'}
+            >
+              {connectionStatus === 'testing' ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4" />
+              )}
+              <span className="ml-2 hidden sm:inline">
+                <Trans>Test</Trans>
+              </span>
+            </Button>
           </div>
-          <Button
-            variant="outline"
-            onClick={onTestConnection}
-            disabled={connectionStatus === 'testing'}
-          >
-            {connectionStatus === 'testing' ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <RefreshCw className="h-4 w-4" />
-            )}
-            <span className="ml-2 hidden sm:inline">
-              <Trans>Test</Trans>
-            </span>
-          </Button>
+          <ConnectionStatusMessage
+            status={connectionStatus}
+            error={connectionError}
+            modelCount={availableModels.length}
+            provider={provider}
+          />
         </div>
-        <ConnectionStatusMessage
-          status={connectionStatus}
-          error={connectionError}
-          modelCount={availableModels.length}
-          provider={provider}
-        />
-      </div>
+      )}
 
       <div className="space-y-2">
         <Label htmlFor="apiKey">
-          <Trans>API Key</Trans>
+          {isCursor ? <Trans>Cursor API Key</Trans> : <Trans>API Key</Trans>}
         </Label>
-        <div className="relative">
-          <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            id="apiKey"
-            type="password"
-            value={apiKey}
-            onChange={(e) => onApiKeyChange(e.target.value)}
-            placeholder={t`Optional — required by most cloud providers`}
-            className="pl-10"
-            autoComplete="off"
-          />
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              id="apiKey"
+              type="password"
+              value={apiKey}
+              onChange={(e) => onApiKeyChange(e.target.value)}
+              placeholder={
+                isCursor
+                  ? t`Required — from Cursor Dashboard → Integrations`
+                  : t`Optional — required by most cloud providers`
+              }
+              className="pl-10"
+              autoComplete="off"
+            />
+          </div>
+          {isCursor && (
+            <Button
+              variant="outline"
+              onClick={onTestConnection}
+              disabled={connectionStatus === 'testing' || !apiKey.trim()}
+            >
+              {connectionStatus === 'testing' ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4" />
+              )}
+              <span className="ml-2 hidden sm:inline">
+                <Trans>Test</Trans>
+              </span>
+            </Button>
+          )}
         </div>
-        <p className="text-xs text-muted-foreground">
-          <Trans>
-            Leave empty for local servers (Ollama, LM Studio). Sent as a{' '}
-            <code className="rounded bg-muted px-1 py-0.5 text-[0.6875rem]">Bearer</code>token to
-            your chosen provider.
-          </Trans>
-        </p>
+        {isCursor ? (
+          <>
+            <ConnectionStatusMessage
+              status={connectionStatus}
+              error={connectionError}
+              modelCount={availableModels.length}
+              provider={provider}
+            />
+            <p className="text-xs text-muted-foreground">
+              <Trans>
+                Your Cursor key stays in this budget and is sent only to the Budgero Cursor bridge.
+                Chat and tools go through Cursor&apos;s models.
+              </Trans>
+            </p>
+          </>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            <Trans>
+              Leave empty for local servers (Ollama, LM Studio). Sent as a{' '}
+              <code className="rounded bg-muted px-1 py-0.5 text-[0.6875rem]">Bearer</code>token to
+              your chosen provider.
+            </Trans>
+          </p>
+        )}
       </div>
     </div>
   );

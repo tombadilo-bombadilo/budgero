@@ -1,4 +1,4 @@
-export type LLMProvider = 'ollama' | 'lmstudio' | 'openai-compatible';
+export type LLMProvider = 'ollama' | 'lmstudio' | 'openai-compatible' | 'cursor';
 
 export interface LLMSettings {
   ID: number;

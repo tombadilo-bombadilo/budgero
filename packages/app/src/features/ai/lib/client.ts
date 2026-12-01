@@ -348,6 +348,18 @@ export async function categorizeTransactions(
 ): Promise<CategorizationResult> {
   const prompt = buildCategorizationPrompt(transactions, context);
 
+  if (config.provider === 'cursor') {
+    const { cursorOneShotJson } = await import('./cursor-bridge-client');
+    try {
+      return await cursorOneShotJson(config, prompt, (json) =>
+        categorizationResultSchema.parse(json)
+      );
+    } catch (error) {
+      console.error('[AI Output] categorizeTransactions cursor error:', error);
+      return { categorizations: [] };
+    }
+  }
+
   return callChatCompletion(config, {
     label: 'categorizeTransactions',
     model: config.textModel,
@@ -382,6 +394,21 @@ export async function extractTransactionsFromImage(
   const imageDataUrl = `data:${mimeType};base64,${imageBase64}`;
 
   const prompt = buildExtractionPrompt(availableCategories);
+
+  if (config.provider === 'cursor') {
+    const { cursorOneShotJson } = await import('./cursor-bridge-client');
+    try {
+      return await cursorOneShotJson(
+        config,
+        prompt,
+        (json) => extractedTransactionSchema.parse(json),
+        { base64: imageBase64, mimeType }
+      );
+    } catch (error) {
+      console.error('[AI Output] extractTransactionsFromImage cursor error:', error);
+      return { transactions: [], confidence: 0 };
+    }
+  }
 
   // Uses the OpenAI-compatible chat-completions format for vision
   return callChatCompletion(config, {

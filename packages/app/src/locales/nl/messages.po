@@ -2329,6 +2329,10 @@ msgstr "<0/>Gebruikers beheren"
 msgid "<0/>Mobile Budget View"
 msgstr "<0/>Mobiele budgetweergave"
 
+#: src/pages/settings/ai/ModelSelectionSection.tsx
+msgid "<0/>Model"
+msgstr "<0/>Model"
+
 #: src/features/budget-management/ui/create-budget-form/YnabDateOrderChoice.tsx
 msgid "<0/>Month first (MM/DD/YYYY): 09/01 is September 1"
 msgstr "<0/>Maand eerst (MM/DD/JJJJ): 09/01 is 1 september"
@@ -4785,8 +4789,8 @@ msgid "Available"
 msgstr "Beschikbaar"
 
 #: src/pages/settings/ai/AISettingsPage.tsx
-msgid "Available AI-powered features when connected to a local LLM"
-msgstr "Beschikbare AI-aangedreven functies bij verbinding met een lokale LLM"
+#~ msgid "Available AI-powered features when connected to a local LLM"
+#~ msgstr "Beschikbare AI-aangedreven functies bij verbinding met een lokale LLM"
 
 #: src/features/budget-planning/ui/AvailableInfoPopover.tsx
 msgid "Available Calculation"
@@ -4804,6 +4808,10 @@ msgstr "Beschikbaar voor betaling:"
 #: src/features/budget-planning/ui/category-row/CCPaymentCoverPopover.tsx
 msgid "Available to cover: {0}"
 msgstr "Beschikbaar om te dekken: {0}"
+
+#: src/pages/settings/ai/AISettingsPage.tsx
+msgid "Available when AI is enabled and connected to a local LLM, an OpenAI-compatible API, or Cursor"
+msgstr "Beschikbaar wanneer AI is ingeschakeld en verbonden met een lokale LLM, een OpenAI-compatibele API of Cursor"
 
 #. placeholder {0}: formatAmount(Math.max(0, available || 0))
 #. placeholder {0}: formatAmount(Math.max(0, row.available || 0))
@@ -6845,6 +6853,10 @@ msgstr "Verbinden"
 msgid "CONNECT"
 msgstr "VERBINDEN"
 
+#: src/pages/settings/ai/AISettingsPage.tsx
+msgid "Connect a local LLM, an OpenAI-compatible API, or Cursor with your API key"
+msgstr "Koppel een lokale LLM, een OpenAI-compatibele API of Cursor met je API-sleutel"
+
 #: src/pages/onboarding/steps/YnabImportStep.tsx
 msgid "CONNECT DIRECTLY"
 msgstr "RECHTSTREEKS VERBINDEN"
@@ -6858,12 +6870,16 @@ msgid "Connect SimpleFIN Bridge"
 msgstr "SimpleFIN Bridge koppelen"
 
 #: src/pages/settings/ai/AISettingsPage.tsx
-msgid "Connect to a local LLM (Ollama, LM Studio) for maximum privacy, or point at a remote OpenAI-compatible API. Local servers keep your data on-device; remote ones do not."
-msgstr "Maak verbinding met een lokale LLM (Ollama, LM Studio) voor maximale privacy, of wijs een externe OpenAI-compatibele API aan. Lokale servers houden je gegevens op het apparaat; externe servers doen dat niet."
+msgid "Connect to a local LLM (Ollama, LM Studio) for maximum privacy, an OpenAI-compatible API, or Cursor with your own API key. Local servers keep your data on-device; Cursor and other remote providers do not."
+msgstr "Maak verbinding met een lokale LLM (Ollama, LM Studio) voor maximale privacy, een OpenAI-compatibele API, of Cursor met je eigen API-sleutel. Lokale servers houden je gegevens op het apparaat; Cursor en andere externe providers niet."
 
 #: src/pages/settings/ai/AISettingsPage.tsx
-msgid "Connect to a local LLM for privacy, or any OpenAI-compatible provider with an API key"
-msgstr "Maak verbinding met een lokale LLM voor privacy, of elke OpenAI-compatibele provider met een API-sleutel"
+#~ msgid "Connect to a local LLM (Ollama, LM Studio) for maximum privacy, or point at a remote OpenAI-compatible API. Local servers keep your data on-device; remote ones do not."
+#~ msgstr "Maak verbinding met een lokale LLM (Ollama, LM Studio) voor maximale privacy, of wijs een externe OpenAI-compatibele API aan. Lokale servers houden je gegevens op het apparaat; externe servers doen dat niet."
+
+#: src/pages/settings/ai/AISettingsPage.tsx
+#~ msgid "Connect to a local LLM for privacy, or any OpenAI-compatible provider with an API key"
+#~ msgstr "Maak verbinding met een lokale LLM voor privacy, of elke OpenAI-compatibele provider met een API-sleutel"
 
 #: src/pages/settings/ai/ai-settings.constants.ts
 msgid "Connect to LM Studio server"
@@ -7755,6 +7771,14 @@ msgstr "Huidige versie"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Currently Available"
 msgstr "Momenteel beschikbaar"
+
+#: src/pages/settings/ai/ai-settings.constants.ts
+msgid "Cursor"
+msgstr "Cursor"
+
+#: src/pages/settings/ai/ConnectionTestPanel.tsx
+msgid "Cursor API Key"
+msgstr "Cursor-API-sleutel"
 
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
 msgid "Custom"
@@ -12729,6 +12753,10 @@ msgstr "Lokale rekeningen"
 #: src/pages/settings/AuditLogPage.tsx
 msgid "Local change (made on this device)"
 msgstr "Lokale wijziging (op dit apparaat gemaakt)"
+
+#: src/pages/settings/ai/ProviderSection.tsx
+msgid "Local LLM, OpenAI-compatible API, or Cursor"
+msgstr "Lokale LLM, OpenAI-compatibele API of Cursor"
 
 #: src/features/budget-management/model/icon-options.ts
 msgid "Location"
@@ -17745,6 +17773,10 @@ msgstr "Request Body"
 msgid "Requesting..."
 msgstr "Aanvragen..."
 
+#: src/pages/settings/ai/ConnectionTestPanel.tsx
+msgid "Required — from Cursor Dashboard → Integrations"
+msgstr "Vereist — vanuit het Cursor-dashboard → Integrations"
+
 #: src/features/budget-management/ui/create-budget-form/RestoreBackupTab.tsx
 #: src/features/budget-management/ui/create-budget-form/YnabImportTab.tsx
 #: src/pages/dashboard/HomeDashboard.tsx
@@ -19079,8 +19111,8 @@ msgid "Select which page Budgero opens to by default."
 msgstr "Selecteer naar welke pagina Budgero standaard opent."
 
 #: src/pages/settings/ai/ProviderSection.tsx
-msgid "Select your local LLM server type"
-msgstr "Selecteer je lokale LLM-servertype"
+#~ msgid "Select your local LLM server type"
+#~ msgstr "Selecteer je lokale LLM-servertype"
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "Select your preferred theme for the interface"
@@ -23150,6 +23182,10 @@ msgstr "Het bevestigde saldo als werkelijk saldo gebruiken"
 msgid "Use the existing transaction"
 msgstr "Bestaande transactie gebruiken"
 
+#: src/pages/settings/ai/ai-settings.constants.ts
+msgid "Use your Cursor API key via the Budgero bridge"
+msgstr "Gebruik je Cursor-API-sleutel via de Budgero-brug"
+
 #: src/pages/auth/AuthPage.tsx
 msgid "Use your phone, tablet, or computer"
 msgstr "Gebruik je telefoon, tablet of computer"
@@ -23157,6 +23193,10 @@ msgstr "Gebruik je telefoon, tablet of computer"
 #: src/pages/analytics/reports/PlanRealityReport.tsx
 msgid "Used"
 msgstr "Gebruikt"
+
+#: src/pages/settings/ai/ModelSelectionSection.tsx
+msgid "Used for chat, categorization, and receipt scanning"
+msgstr "Voor chat, categoriseren en bonnetjesscan"
 
 #: src/pages/onboarding/steps/YnabImportStep.tsx
 msgid "Used for this import only"
@@ -24480,6 +24520,10 @@ msgstr "Je instemming kon niet worden ingetrokken. Controleer je verbinding."
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Your current subscription status"
 msgstr "Je huidige abonnementsstatus"
+
+#: src/pages/settings/ai/ConnectionTestPanel.tsx
+msgid "Your Cursor key stays in this budget and is sent only to the Budgero Cursor bridge. Chat and tools go through Cursor's models."
+msgstr "Je Cursor-sleutel blijft in dit budget en wordt alleen naar de Budgero Cursor-brug gestuurd. Chat en tools lopen via Cursor-modellen."
 
 #: src/features/subscription/ui/ExportDataCard.tsx
 msgid "Your data is encrypted. Enter your master password to decrypt and export it."

@@ -24,13 +24,22 @@ export const PROVIDER_OPTIONS: ProviderOption[] = [
     label: msg`OpenAI Compatible`,
     description: msg`Any OpenAI-compatible API`,
   },
+  {
+    value: 'cursor',
+    label: msg`Cursor`,
+    description: msg`Use your Cursor API key via the Budgero bridge`,
+  },
 ];
 
 export const DEFAULT_ENDPOINTS: Record<LLMProvider, string> = {
   ollama: 'http://localhost:11434',
   lmstudio: 'http://localhost:1234',
   'openai-compatible': 'http://localhost:8080/v1',
+  // Unused for Cursor (bridge path); kept so provider switches stay typed.
+  cursor: '/cursor-bridge',
 };
+
+export const DEFAULT_CURSOR_MODEL = 'composer-2.5';
 
 export const DEFAULT_TEXT_MODEL = 'llama3.2';
 export const DEFAULT_VISION_MODEL = 'qwen3-vl-8b';
@@ -71,8 +80,8 @@ export const isLocalEndpoint = (url: string): boolean => {
  * Whether the current config sends data off the local network: either a
  * non-local endpoint or an API key is set (keys only matter for remote APIs).
  */
-export const isCloudEndpoint = (url: string, apiKey: string): boolean =>
-  Boolean(apiKey.trim()) || !isLocalEndpoint(url);
+export const isCloudEndpoint = (url: string, apiKey: string, provider?: LLMProvider): boolean =>
+  provider === 'cursor' || Boolean(apiKey.trim()) || !isLocalEndpoint(url);
 
 export const RECOMMENDED_TEXT_MODELS = [
   { name: 'qwen3', description: msg`Excellent for structured outputs` },
