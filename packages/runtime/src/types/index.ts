@@ -11,6 +11,7 @@ export type {
   SyncTransportDeps,
   ConnectivityMonitorDeps,
   DatabaseSyncDeps,
+  RestoreReason,
   MutationExecutorDeps,
   MutationExecutionContext,
   QueryClientLike,

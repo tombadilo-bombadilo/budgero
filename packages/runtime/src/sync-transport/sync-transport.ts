@@ -118,6 +118,21 @@ function movesCursor(raw: unknown): boolean {
   }
 }
 
+function createSettledSignal(): { promise: Promise<void>; resolve(): void; done: boolean } {
+  let release!: () => void;
+  const signal = {
+    promise: new Promise<void>((r) => {
+      release = r;
+    }),
+    done: false,
+    resolve() {
+      signal.done = true;
+      release();
+    },
+  };
+  return signal;
+}
+
 export class SyncTransport {
   private readonly spaceId: string;
 
@@ -229,6 +244,15 @@ export class SyncTransport {
 
   private initialCatchUpSettled = false;
 
+  /**
+   * Per-connection catch-up completion (initialCatchUpSettled is one-shot).
+   * Replaced by a fresh one on each onopen and by markRestorePending(); while
+   * a restore is pending no completion counts until the next connection opens.
+   */
+  private connectionCatchUp = createSettledSignal();
+
+  private restorePending = false;
+
   private initialCatchUpWaiters = new Set<
     (result: { completed: boolean; timedOut: boolean }) => void
   >();
@@ -318,6 +342,17 @@ export class SyncTransport {
 
   hasInitialCatchUpSettled(): boolean {
     return this.initialCatchUpSettled;
+  }
+
+  /** Catch-up completion of the current connection, or of the next one after a restore. */
+  catchUpSettled(): Promise<void> {
+    return this.connectionCatchUp.promise;
+  }
+
+  /** A snapshot restore is about to replace the DB: wait for a new connection's catch-up. */
+  markRestorePending(): void {
+    this.restorePending = true;
+    if (this.connectionCatchUp.done) this.connectionCatchUp = createSettledSignal();
   }
 
   /**
@@ -456,6 +491,8 @@ export class SyncTransport {
         this.reconnectAttempts = 0;
         this.clearAuthFailures();
         this.notifyConnection(true);
+        this.restorePending = false;
+        if (this.connectionCatchUp.done) this.connectionCatchUp = createSettledSignal();
         this.catchUpPages = 0;
         this.catchUpMutationBuffer = [];
         this.requestCatchUpIfNeeded(ws, this.localVersion);
@@ -1634,6 +1671,7 @@ export class SyncTransport {
     }
     this.catchUpInProgress = false;
     this.markInitialCatchUpSettled();
+    if (!this.restorePending) this.connectionCatchUp.resolve();
   }
 
   private async handleCatchUpUnsafe(reason: string): Promise<void> {

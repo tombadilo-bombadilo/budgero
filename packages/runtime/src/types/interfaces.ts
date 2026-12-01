@@ -223,6 +223,9 @@ export interface ConnectivityMonitorDeps {
   isSelfHostable?: boolean;
 }
 
+/** Why downloadAndRestore runs, as passed to `beforeRestore`. */
+export type RestoreReason = 'catchup_unsafe' | 'out_of_band';
+
 /**
  * DatabaseSync dependency injection interface.
  */
@@ -270,6 +273,11 @@ export interface DatabaseSyncDeps {
   canUploadSnapshot?(): boolean;
   /** True once the runtime was halted: uploads and restores become no-ops. */
   isHalted?(): boolean;
+  /**
+   * Awaited after download() returned a snapshot, right before db.restore().
+   * `reason` comes from the downloadAndRestore caller (undefined for others).
+   */
+  beforeRestore?(info: { reason?: RestoreReason }): Promise<void> | void;
   /**
    * Run a pending debounced local persist (and wait for in-flight ones)
    * before a snapshot upload or restore, so the local file never lags the
