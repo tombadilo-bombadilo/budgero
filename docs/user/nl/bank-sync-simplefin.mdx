@@ -6,6 +6,7 @@ topicId: bank-sync-simplefin
 takeaways:
   - "Hoe je SimpleFIN Bridge verbindt en je bankrekeningen in een paar minuten koppelt."
   - "Hoe synchronisatie, het herkennen van dubbele transacties en transacties in behandeling werken."
+  - "Hoe een gedeelde statusbanner de sync- en importvoortgang toont."
   - "Waarom je bankgegevens rechtstreeks van SimpleFIN naar je browser gaan en Budgero nooit bereiken."
 ---
 
@@ -51,6 +52,7 @@ Een rekening kan maar aan één bankfeed tegelijk gekoppeld zijn. **Ontkoppelen*
 
 - **Automatisch.** Budgero synchroniseert wanneer je de app opent of ernaar terugkeert, hooguit eens per 6 uur. Dat geldt over al je apparaten heen: heeft je telefoon een uur geleden gesynchroniseerd, dan synchroniseert je laptop niet opnieuw.
 - **Op verzoek.** Selecteer **Nu synchroniseren** in **Instellingen › Banksync**, of gebruik de synchronisatieknop op de pagina van een gekoppelde rekening.
+- **Voortgang.** Nu synchroniseren, Koppelen en importeren en automatische synchronisatie delen één statusbanner bovenaan de app. Die toont de voortgang van ophalen en importeren, gevolgd door een korte samenvatting van succes, deels of fout. Succes- en deelsresultaten verdwijnen na een paar seconden vanzelf; je kunt ze eerder sluiten.
 - **Overlap.** Elke synchronisatie kijkt terug tot een week vóór de vorige, om transacties op te vangen die de bank pas later heeft geboekt. Transacties die Budgero al heeft geïmporteerd worden overgeslagen, ook als je ze daarna hebt verwijderd. Een verwijderde banktransactie blijft verwijderd.
 - **Transacties in behandeling** worden overgeslagen totdat de bank ze boekt, tenzij je **Transacties in behandeling importeren** aanzet voor de rekening (zie hieronder). In beide gevallen krijg je nooit een regel in behandeling én een geboekte regel voor dezelfde aankoop.
 - **Opnieuw uitgegeven transacties.** Banken geven een transactie soms opnieuw uit onder een nieuwe ID. Budgero herkent die aan datum, bedrag en begunstigde en werkt de bestaande regel bij in plaats van een kopie toe te voegen.

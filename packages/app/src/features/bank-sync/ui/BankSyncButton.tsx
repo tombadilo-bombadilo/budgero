@@ -1,4 +1,3 @@
-import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
@@ -55,16 +54,8 @@ export function BankSyncButton({ budgetId, accountId, currency }: BankSyncButton
     sync.mutate(
       { budgetId, providers: [link.Provider] },
       {
+        // Outcome UI: shared BankSyncStatusBanner (progress + success/failure).
         onSuccess: (result) => {
-          if (result.errors.length) toast.warning(result.errors.join('\n'));
-          else if (result.imported) {
-            toast.success(
-              plural(result.imported, {
-                one: 'Imported # bank transaction',
-                other: 'Imported # bank transactions',
-              })
-            );
-          } else if (!result.reviews) toast.success(t`Up to date`);
           if (result.reviews) setReviewOpen(true);
         },
         onError: (error) => toast.error(getErrorMessage(error, t`Bank sync failed`)),

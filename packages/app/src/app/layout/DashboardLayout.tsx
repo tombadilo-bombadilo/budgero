@@ -10,7 +10,7 @@ import { UpdateAvailableBanner } from '@features/app-update/ui/UpdateAvailableBa
 import { DemoBudgetBanner } from '@features/demo-budget/ui/DemoBudgetBanner';
 import { cn } from '@shared/lib/utils';
 import { CommandPalette } from '@widgets/command-palette/CommandPalette';
-import { BankAutoSync } from '@features/bank-sync';
+import { BankAutoSync, BankSyncStatusBanner } from '@features/bank-sync';
 import { SchedulingGuideDialog } from '@features/transactions/ui/SchedulingGuideDialog';
 import { ReconciledEditConfirmHost } from '@features/transactions/ui/reconciled-edit';
 import { PageGuideHost } from '@features/page-guides';
@@ -42,6 +42,9 @@ export default function DashboardLayout() {
 
       {/* Self-host only: newer release available on the server's update check */}
       <UpdateAvailableBanner />
+
+      {/* Bank sync / import progress for Sync now, Link, and auto-sync */}
+      <BankSyncStatusBanner />
 
       {/* Global Command Palette */}
       <AppErrorBoundary name="command_palette" variant="hidden">

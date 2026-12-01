@@ -1,4 +1,4 @@
-import { plural, t } from '@lingui/core/macro';
+import { t } from '@lingui/core/macro';
 import { parseEnableBankingConfig, type BankConnection } from '@budgero/core/browser';
 import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -132,26 +132,11 @@ export function BankAutoSync() {
       const initial = await runtime.waitForInitialSync({ timeoutMs: 20_000 });
       if (cancelled || (initial.connected && !initial.synced) || !due()) return;
       try {
-        const result = await runBankSync(runtime, budgetId, {
+        // Progress + outcome: shared BankSyncStatusBanner via runBankSync store updates.
+        await runBankSync(runtime, budgetId, {
           providers: dueProviders(),
           trigger: 'auto',
         });
-        if (result.imported) {
-          toast.success(
-            plural(result.imported, {
-              one: 'Imported # bank transaction',
-              other: 'Imported # bank transactions',
-            })
-          );
-        }
-        if (result.reviews) {
-          toast.info(
-            plural(result.reviews, {
-              one: '# bank transaction needs review',
-              other: '# bank transactions need review',
-            })
-          );
-        }
       } catch (error) {
         console.warn('[BankSync] Automatic sync failed', error);
       } finally {

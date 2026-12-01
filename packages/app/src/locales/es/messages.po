@@ -277,8 +277,8 @@ msgstr "{0, plural, one {# cuenta} other {# cuentas}}"
 
 #. placeholder {0}: result.reviews
 #: src/features/bank-sync/ui/BankAutoSync.tsx
-msgid "{0, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
-msgstr "{0, plural, one {# transacción bancaria necesita revisión} other {# transacciones bancarias necesitan revisión}}"
+#~ msgid "{0, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
+#~ msgstr "{0, plural, one {# transacción bancaria necesita revisión} other {# transacciones bancarias necesitan revisión}}"
 
 #. placeholder {0}: data.budgets
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
@@ -443,8 +443,8 @@ msgstr "{0, plural, one {Liberar {1} de # categoría} other {Liberar {2} de # ca
 #. placeholder {0}: result.imported
 #: src/features/bank-sync/ui/BankAutoSync.tsx
 #: src/features/bank-sync/ui/BankSyncButton.tsx
-msgid "{0, plural, one {Imported # bank transaction} other {Imported # bank transactions}}"
-msgstr "{0, plural, one {# transacción bancaria importada} other {# transacciones bancarias importadas}}"
+#~ msgid "{0, plural, one {Imported # bank transaction} other {Imported # bank transactions}}"
+#~ msgstr "{0, plural, one {# transacción bancaria importada} other {# transacciones bancarias importadas}}"
 
 #. placeholder {0}: importResult.summary.splitTransactionsImported
 #. placeholder {0}: result.summary.splitTransactionsImported
@@ -1255,6 +1255,10 @@ msgstr "{groupFunded} de {groupTarget}"
 msgid "{horizon} months"
 msgstr "{horizon} meses"
 
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "{imported, plural, one {Imported # bank transaction} other {Imported # bank transactions}}"
+msgstr "{imported, plural, one {# transacción bancaria importada} other {# transacciones bancarias importadas}}"
+
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "{importing, plural, one {Import # transaction} other {Import # transactions}}"
 msgstr "{importing, plural, one {Importar # transacción} other {Importar # transacciones}}"
@@ -1593,6 +1597,14 @@ msgstr "{restoredCount, plural, one {Restaurada # transacción.} other {Restaura
 #: src/features/account-management/ui/DevSimulateRateMoveButton.tsx
 msgid "{revalued, plural, one {Today's cache refetched; # account revalued.} other {Today's cache refetched; # accounts revalued.}}"
 msgstr "{revalued, plural, one {Caché de hoy actualizada; # cuenta revalorizada.} other {Caché de hoy actualizada; # cuentas revalorizadas.}}"
+
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "{reviews, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
+msgstr "{reviews, plural, one {# transacción bancaria necesita revisión} other {# transacciones bancarias necesitan revisión}}"
+
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "{reviews, plural, one {# needs review} other {# need review}}"
+msgstr "{reviews, plural, one {# necesita revisión} other {# necesitan revisión}}"
 
 #: src/pages/explorer-page/hooks/useExplorerState.ts
 msgid "{rowCount, plural, one {# row × {columnCount} columns copied to the clipboard} other {# rows × {columnCount} columns copied to the clipboard}}"
@@ -4908,12 +4920,17 @@ msgstr "Sincronización bancaria"
 #: src/features/bank-sync/model/run-bank-sync.ts
 #: src/features/bank-sync/ui/BankConnectionPanel.tsx
 #: src/features/bank-sync/ui/BankSyncButton.tsx
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Bank sync failed"
 msgstr "Falló la sincronización bancaria"
 
 #: src/features/bank-sync/ui/BankConnectionPanel.tsx
-msgid "Bank sync finished"
-msgstr "Sincronización bancaria completada"
+#~ msgid "Bank sync finished"
+#~ msgstr "Sincronización bancaria completada"
+
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Bank sync progress {current} of {total}"
+msgstr "Progreso de la sincronización bancaria: {current} de {total}"
 
 #: src/features/bank-sync/ui/ConnectSimpleFINCard.tsx
 msgid "Bank sync uses your own SimpleFIN Bridge subscription. Budgero talks to SimpleFIN directly from this device; our servers never see your bank data."
@@ -8368,6 +8385,10 @@ msgstr "¿Desconectar la sincronización bancaria?"
 msgid "Discord Community"
 msgstr "Comunidad de Discord"
 
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Dismiss"
+msgstr "Cerrar"
+
 #: src/features/app-update/ui/UpdateAvailableBanner.tsx
 #: src/features/subscription/ui/TrialEndingBanner.tsx
 msgid "Dismiss banner"
@@ -9954,9 +9975,17 @@ msgstr "Difusión de comentarios completada"
 msgid "Feedback broadcast failed"
 msgstr "La difusión de comentarios ha fallado"
 
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Fetching bank transactions…"
+msgstr "Obteniendo transacciones bancarias…"
+
 #: src/features/transactions/ui/form/CurrencyConversionNotice.tsx
 msgid "Fetching exchange rate..."
 msgstr "Obteniendo tipo de cambio..."
+
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Fetching transactions from {provider}…"
+msgstr "Obteniendo transacciones de {provider}…"
 
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 msgid "field"
@@ -11138,6 +11167,14 @@ msgstr "Presupuesto importado guardado"
 #: src/pages/onboarding/apply-onboarding.ts
 msgid "Imported budget saved with warnings"
 msgstr "Presupuesto importado guardado con advertencias"
+
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Importing {accountName}…"
+msgstr "Importando {accountName}…"
+
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Importing bank transactions…"
+msgstr "Importando transacciones bancarias…"
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Importing from YNAB"
@@ -19303,6 +19340,10 @@ msgstr "Instantánea actualizada"
 msgid "Soften the page behind dialogs. Turn this off to keep account names and other context sharp while a dialog is open."
 msgstr "Desenfocar la página detrás de los diálogos. Desactívalo para mantener nítidos los nombres de cuenta y el resto del contexto mientras hay un diálogo abierto."
 
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Some accounts had errors"
+msgstr "Algunas cuentas tuvieron errores"
+
 #: src/app/startup/StartupController.tsx
 msgid "Some queued changes still need retry."
 msgstr "Algunos cambios en cola aún necesitan otro intento."
@@ -19766,6 +19807,10 @@ msgstr "Saldo inicial"
 #: src/features/account-management/ui/AddAccountDialog.tsx
 msgid "Starting Balance"
 msgstr "Saldo inicial"
+
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Starting bank sync…"
+msgstr "Iniciando la sincronización bancaria…"
 
 #: src/app/startup/resolve.ts
 msgid "Starting Budgero…"
@@ -22228,7 +22273,7 @@ msgstr "Hasta {maxAxes}"
 msgid "up to change #{0}"
 msgstr "hasta el cambio n.º {0}"
 
-#: src/features/bank-sync/ui/BankSyncButton.tsx
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 #: src/features/sync-diagnostics/ui/SyncOverviewCards.tsx
 msgid "Up to date"
 msgstr "Al día"

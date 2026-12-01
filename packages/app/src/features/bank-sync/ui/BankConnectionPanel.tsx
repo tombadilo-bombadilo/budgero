@@ -75,9 +75,8 @@ export function BankConnectionPanel({ connection }: { connection: BankConnection
     sync.mutate(
       { budgetId, providers: [connection.Provider] },
       {
+        // Outcome UI: shared BankSyncStatusBanner (progress + success/failure).
         onSuccess: (result) => {
-          if (result.errors.length) toast.warning(result.errors.join('\n'));
-          else toast.success(t`Bank sync finished`);
           if (result.reviews) setReviewOpen(true);
         },
         onError: (error) => toast.error(getErrorMessage(error, t`Bank sync failed`)),

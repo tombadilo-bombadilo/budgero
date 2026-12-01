@@ -13,8 +13,10 @@ import { executeSpaceMutation } from '@shared/runtime/mutation-router';
 import {
   fetchRemoteTransactions,
   linkedExternalIds,
+  type RemoteAccountSet,
   type RemoteBankAccount,
 } from '../lib/provider';
+import { useBankSyncProgressStore } from './bank-sync-progress-store';
 import { runBankSync, syncStart, type BankSyncResult } from './run-bank-sync';
 
 export const DEFAULT_HISTORY_DAYS = 30;
@@ -89,18 +91,41 @@ export async function linkAccounts(
   requests: LinkRequest[]
 ): Promise<BankSyncResult> {
   const budgetId = connection.BudgetID;
+  const progress = useBankSyncProgressStore.getState();
+  progress.applyEvent({
+    phase: 'starting',
+    current: 0,
+    total: requests.length,
+    trigger: 'link',
+    imported: 0,
+    reviews: 0,
+    errors: [],
+  });
+  progress.applyEvent({
+    phase: 'fetching',
+    current: 0,
+    total: requests.length,
+    provider: connection.Provider,
+    trigger: 'link',
+  });
   const existing = runtime.services().bankSync.listLinks(budgetId, connection.Provider);
   const starts = [
     ...requests.map((r) => syncStart({ ImportFrom: r.importFrom, LastSyncAt: null })),
     ...existing.map(syncStart),
   ];
   const requested = new Set(requests.map((r) => r.remote.id));
-  const set = await fetchRemoteTransactions(
-    connection,
-    new Date(Math.min(...starts.map((start) => start.getTime()))),
-    new Set([...linkedExternalIds(existing), ...requested]),
-    requested
-  );
+  let set: RemoteAccountSet;
+  try {
+    set = await fetchRemoteTransactions(
+      connection,
+      new Date(Math.min(...starts.map((start) => start.getTime()))),
+      new Set([...linkedExternalIds(existing), ...requested]),
+      requested
+    );
+  } catch (error) {
+    progress.fail(error instanceof Error ? error.message : String(error), 'link');
+    throw error;
+  }
   const fetched = new Map(set.accounts.map((account) => [account.id, account]));
   // Enable Banking accounts are listed from the session without balances or
   // history, so an account the bank didn't return can't get a correct opening
@@ -112,7 +137,9 @@ export async function linkAccounts(
   const linkable = requests.filter((r) => !skipped.includes(r));
   const skippedErrors = skipped.map(({ remote }) => missingAccountMessage(remote));
   if (!linkable.length) {
-    throw new Error([...skippedErrors, ...set.errors].join('\n'));
+    const message = [...skippedErrors, ...set.errors].join('\n');
+    progress.fail(message, 'link');
+    throw new Error(message);
   }
   // A new account's opening balance comes from the bank's balance; without one
   // it would silently start at zero and never match the bank. Link nothing.
@@ -121,9 +148,9 @@ export async function linkAccounts(
   );
   if (noBalance) {
     const { name } = noBalance.remote;
-    throw new Error(
-      t`The bank didn't send a balance for ${name}, so Budgero can't set its opening balance. Link it to an existing account, or try again later.`
-    );
+    const message = t`The bank didn't send a balance for ${name}, so Budgero can't set its opening balance. Link it to an existing account, or try again later.`;
+    progress.fail(message, 'link');
+    throw new Error(message);
   }
 
   for (const request of linkable) {

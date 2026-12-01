@@ -112,10 +112,9 @@ export function LinkAccountDialog({
         ],
       },
       {
-        onSuccess: (result) => {
-          toast.success(t`Linked ${remote.name}`, {
-            description: result.errors.length ? result.errors.join('\n') : undefined,
-          });
+        onSuccess: () => {
+          // Import outcome: shared BankSyncStatusBanner; keep a short link confirmation.
+          toast.success(t`Linked ${remote.name}`);
           onOpenChange(false);
         },
         onError: (error) => toast.error(getErrorMessage(error, t`Couldn't link this account`)),
