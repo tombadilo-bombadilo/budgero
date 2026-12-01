@@ -1,0 +1,75 @@
+---
+title: "Huishoudverrekening"
+summary: "Verdeel gedeelde huishoudkosten eerlijk tussen de leden van een werkruimte - naar inkomen, gelijk of met vaste aandelen - en zie elke maand wie wie wat verschuldigd is."
+section: collaboration
+topicId: household-settlement
+takeaways:
+  - "Iedere deelnemer is lid van de werkruimte met een eigen login."
+  - "Afspraken gelden pas als alle deelnemers ermee hebben ingestemd."
+  - "De verrekening leest alleen je transacties; het verrekenen zelf blijft een gewone overboeking."
+---
+
+Veel huishoudens betalen gedeelde kosten van persoonlijke rekeningen: de een betaalt de huur, de ander de boodschappen, en ieder verdient een ander bedrag. **Rapporten → Huishoudverrekening** rekent uit wat iedereen had moeten dragen en wie wie wat verschuldigd is, zonder spreadsheet ernaast.
+
+## Voordat je begint
+
+Iedere deelnemer heeft een eigen login in de werkruimte nodig. Nodig de anderen eerst uit via **Instellingen → Werkruimtes** (zie [Budgetten delen](/docs/sharing)). Daarna voert en beheert ieder zijn eigen transacties op zijn eigen rekeningen.
+
+## Instellen
+
+Kies **Verrekening instellen** en vul in:
+
+- **Deelnemers** - leden van de werkruimte, elk met de **persoonlijke rekeningen** waarvan ze betalen en waarop hun inkomen binnenkomt. Een rekening hoort bij precies één persoon.
+- **Persoonlijke categorieën** (optioneel, per deelnemer) - uitgaven die alleen van deze persoon zijn, zoals een hobby of kleding. Ze worden nooit gedeeld: betaalt iemand anders ze van zijn persoonlijke rekeningen, dan is deze persoon hem het volledige bedrag schuldig.
+- **Categorieën gedeelde uitgaven** - alleen uitgaven in deze categorieën worden gedeeld. Al het andere blijft persoonlijk.
+- **Inkomenscategorieën** - inkomen in deze categorieën op iemands persoonlijke rekeningen bepaalt zijn aandeel bij verdeling naar inkomen.
+- **Hoe gedeelde uitgaven worden verdeeld**:
+  - **Naar inkomen** - iedereen draagt het deel dat past bij zijn deel van het inkomen in de periode.
+  - **Gelijk verdeeld** - iedereen draagt hetzelfde deel.
+  - **Vaste aandelen** - iedereen draagt een vast percentage; samen is dat 100 %.
+
+## Instemming
+
+Niemand wordt verrekend op afspraken waarmee hij niet heeft ingestemd. Afspraken gelden pas als **alle deelnemers** vanuit hun eigen login **hebben ingestemd** - wie afspraken opslaat waaraan hij deelneemt, stemt daarmee in. Tot iedereen heeft ingestemd, blijft de periode van die afspraken buiten de verrekening.
+
+Elke wijziging die ertoe doet (deelnemers, rekeningen, categorieën, verdeling, start- of eindmaand) heeft opnieuw ieders instemming nodig. Wordt een latere wijziging toegevoegd, verplaatst of verwijderd, dan eindigen de voorwaarden daarvoor in een andere maand en hebben ze ook opnieuw instemming nodig - behalve van wie de wijziging maakte: die instemming blijft staan. Iedere deelnemer kan zijn instemming op elk moment intrekken.
+
+De server bewaart alleen wie met welke vingerafdruk van de afspraken heeft ingestemd. De afspraken zelf blijven end-to-end versleuteld, samen met de rest van je budget.
+
+## De verrekening lezen
+
+Het **openstaande saldo** - de standaardweergave - omvat alle maanden tot vandaag, inclusief al gedane betalingen: het is nul als iedereen quitte staat. Je kunt ook één maand of een eigen periode kiezen. Voor iedere deelnemer zie je:
+
+- **Inkomen** - meetellend inkomen op zijn persoonlijke rekeningen.
+- **Aandeel** - het deel van de gedeelde uitgaven dat hij draagt.
+- **Betaald** - gedeelde uitgaven betaald van zijn persoonlijke rekeningen (terugbetalingen gaan eraf).
+- **Eerlijk deel** - wat hij had moeten betalen.
+- **Verrekenbetalingen** - overboekingen van zijn persoonlijke rekeningen naar een andere deelnemer, min de ontvangen.
+- **Voor elkaar betaald** - verschijnt als iemand in de persoonlijke categorieën van een andere deelnemer heeft betaald: wat hij voor anderen betaalde, min wat anderen voor hem betaalden.
+- **Saldo** - betaald min eerlijk deel, plus verrekenbetalingen en wat voor elkaar betaald is. Positief betekent geld terug, negatief betekent dat hij iets verschuldigd is, nul betekent quitte.
+
+Open een deelnemer om de bedragen per categorie te zien. **Om te verrekenen** toont de betalingen die alles gelijktrekken. Leg de betaling vast als gewone [overboeking](/docs/accounts) tussen jullie persoonlijke rekeningen: ze telt als verrekenbetaling, en het openstaande saldo gaat weer naar nul.
+
+## Verrekenen
+
+In het openstaande saldo legt **Verrekenen** naast een voorgestelde betaling die voor je vast: een overboeking van de persoonlijke rekening van wie betaalt naar die van wie ontvangt, met de datum van vandaag en het voorgestelde bedrag. Je kunt de rekeningen, de datum en het bedrag wijzigen - een kleiner bedrag is een deelbetaling, de rest blijft open.
+
+Is de betaler een deel ervan verschuldigd voor zijn persoonlijke categorieën, dan kun je ook **één overboeking per post** vastleggen (elk met een eigen memo) en één voor de rest. De overboekingen krijgen het label **Huishoudverrekening**, zodat je ze makkelijk terugvindt in het register.
+
+## Stand van de verrekening
+
+Het saldo wordt als geheel verrekend, niet boeking per boeking. **Stand van de verrekening** laat zien hoe ver de betalingen tot nu toe teruggaan: een maand telt als **verrekend** zodra de betalingen alles dekken wat tot het einde ervan verschuldigd was, de maand daarna kan **deels verrekend** zijn, en de rest is **open**. Wat deelnemers in elkaars persoonlijke categorieën betaalden, staat er boeking per boeking, elk met de stand van zijn maand.
+
+## Wijzigingen in de loop van de tijd
+
+Gebruik **Wijziging toevoegen** als er iets verandert - een nieuwe baan, een andere verdeling. Een wijziging begint met een maand; eerdere maanden worden verder verrekend met de afspraken van daarvoor.
+
+Bij verdelen naar inkomen wordt elke set afspraken verrekend met één inkomensverhouding over de hele periode waarin ze gelden. Wil je elk jaar met een eigen verhouding verrekenen, voeg dan elke januari een wijziging met dezelfde afspraken toe.
+
+## Goed om te weten
+
+- Alleen geboekte transacties tellen mee, geen geplande terugkerende.
+- Bedragen zijn in de budgetvaluta, ook bij rekeningen in vreemde valuta.
+- Gesplitste transacties tellen regel voor regel.
+- Elke overboeking tussen de persoonlijke rekeningen van twee deelnemers telt als verrekenbetaling.
+- Uitgaven van rekeningen die bij geen enkele deelnemer horen (bijvoorbeeld een gezamenlijke rekening) horen niet bij de verrekening.

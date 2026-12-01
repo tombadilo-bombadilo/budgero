@@ -1,0 +1,75 @@
+---
+title: "Liquidación del hogar"
+summary: "Reparte de forma justa los gastos comunes del hogar entre los miembros de un espacio - según ingresos, a partes iguales o con partes fijas - y mira cada mes quién debe a quién."
+section: collaboration
+topicId: household-settlement
+takeaways:
+  - "Cada participante es miembro del espacio con su propio acceso."
+  - "Las condiciones solo se aplican cuando todos los participantes las han aceptado."
+  - "La liquidación solo lee tus transacciones; saldar cuentas sigue siendo una transferencia normal."
+---
+
+Muchos hogares pagan los gastos comunes desde cuentas personales: una persona paga el alquiler, la otra la compra, y cada una gana una cantidad distinta. **Informes → Liquidación del hogar** calcula lo que cada persona debería haber asumido y quién debe a quién, sin una hoja de cálculo aparte.
+
+## Antes de empezar
+
+Cada participante necesita su propio acceso al espacio. Invita primero a los demás en **Ajustes → Espacios de trabajo** (consulta [Compartir presupuestos](/docs/sharing)). Después, cada persona registra y gestiona sus propias transacciones en sus propias cuentas.
+
+## Configuración
+
+Elige **Configurar liquidación** e indica:
+
+- **Participantes** - miembros del espacio, cada uno con las **cuentas personales** desde las que paga y en las que recibe sus ingresos. Una cuenta pertenece a una sola persona.
+- **Categorías personales** (opcional, por participante) - gastos que son solo de esta persona, como sus aficiones o su ropa. Nunca se comparten: si otra persona los paga desde sus cuentas personales, esta le debe el importe completo.
+- **Categorías de gastos compartidos** - solo se comparten los gastos de estas categorías. Todo lo demás sigue siendo personal.
+- **Categorías de ingresos** - los ingresos de estas categorías en las cuentas personales de cada uno determinan su parte al repartir según ingresos.
+- **Cómo se reparten los gastos compartidos**:
+  - **Según ingresos** - cada persona asume la parte que corresponde a su parte de los ingresos del periodo.
+  - **A partes iguales** - todos asumen la misma parte.
+  - **Partes fijas** - cada persona asume un porcentaje fijo; las partes suman el 100 %.
+
+## Consentimiento
+
+Nadie queda sujeto a condiciones que no ha aceptado. Las condiciones solo se aplican cuando **todos los participantes las han aceptado** desde su propio acceso - guardar condiciones en las que participas cuenta como tu aceptación. Hasta que todos acepten, el periodo que cubren esas condiciones queda fuera de la liquidación.
+
+Cualquier cambio que importe (participantes, cuentas, categorías, reparto, mes de inicio o de fin) necesita de nuevo el consentimiento de todos. Al añadir, mover o eliminar un cambio posterior, las condiciones anteriores terminan en otro mes y también necesitan de nuevo el consentimiento, salvo el de quien hizo el cambio, que se mantiene. Cada participante puede retirar su consentimiento en cualquier momento.
+
+El servidor solo guarda quién aceptó qué huella de las condiciones. Las condiciones en sí siguen cifradas de extremo a extremo con el resto de tu presupuesto.
+
+## Leer la liquidación
+
+El **saldo pendiente** - la vista predeterminada - abarca todos los meses hasta hoy, pagos ya hechos incluidos: es cero cuando todos están en paz. También puedes elegir un solo mes o un periodo personalizado. Para cada participante ves:
+
+- **Ingresos** - los ingresos computables en sus cuentas personales.
+- **Proporción** - la parte de los gastos compartidos que asume.
+- **Pagado** - los gastos compartidos pagados desde sus cuentas personales (los reembolsos se descuentan).
+- **Parte justa** - lo que debería haber pagado.
+- **Pagos de liquidación** - las transferencias de sus cuentas personales a otro participante, menos las que recibió.
+- **Pagado el uno por el otro** - aparece cuando alguien pagó en las categorías personales de otro participante: lo que pagó por otros menos lo que otros pagaron por él.
+- **Saldo** - pagado menos parte justa, más pagos de liquidación y lo pagado el uno por el otro. Positivo significa que recibe dinero; negativo, que debe; cero, que está en paz.
+
+Abre un participante para ver los importes por categoría. **Para saldar cuentas** muestra los pagos que lo equilibran todo. Registra el pago como una [transferencia](/docs/accounts) normal entre vuestras cuentas personales: cuenta como pago de liquidación, y el saldo pendiente vuelve a cero.
+
+## Liquidar
+
+En el saldo pendiente, **Liquidar** junto a un pago sugerido lo registra por ti: una transferencia de la cuenta personal de quien paga a la de quien recibe, con fecha de hoy y el importe sugerido. Puedes cambiar las cuentas, la fecha y el importe: un importe menor registra un pago parcial y el resto queda pendiente.
+
+Si quien paga debe una parte por sus categorías personales, también puedes registrar **una transferencia por partida** (cada una con su propia nota) y otra para el resto. Las transferencias reciben la etiqueta **Liquidación del hogar**, para encontrarlas fácilmente en el registro.
+
+## Estado de la liquidación
+
+El saldo se liquida en conjunto, no movimiento a movimiento. **Estado de la liquidación** muestra hasta dónde llegan los pagos hechos hasta ahora: un mes cuenta como **liquidado** en cuanto los pagos cubren todo lo que se debía hasta su final, el mes siguiente puede estar **liquidado en parte** y el resto está **pendiente**. Lo que los participantes pagaron en las categorías personales de los demás aparece movimiento a movimiento, cada uno con el estado de su mes.
+
+## Cambios con el tiempo
+
+Usa **Añadir cambio** cuando algo cambie - un trabajo nuevo, otro reparto. Un cambio empieza con un mes; los meses anteriores se siguen liquidando con las condiciones previas.
+
+Al repartir según los ingresos, cada conjunto de condiciones se liquida con una sola proporción de ingresos durante todo el tiempo que se aplica. Para liquidar cada año con su propia proporción, añade cada enero un cambio con las mismas condiciones.
+
+## Conviene saber
+
+- Solo cuentan las transacciones registradas, no las recurrentes programadas.
+- Los importes están en la moneda del presupuesto, también en cuentas en moneda extranjera.
+- Las transacciones divididas cuentan línea por línea.
+- Toda transferencia entre las cuentas personales de dos participantes cuenta como pago de liquidación.
+- Los gastos pagados desde cuentas que no pertenecen a ningún participante (una cuenta conjunta, por ejemplo) no forman parte de la liquidación.

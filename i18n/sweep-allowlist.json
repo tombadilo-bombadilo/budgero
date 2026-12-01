@@ -215,6 +215,41 @@
       "file": "src/pages/analytics/reports/VsExpenseReport.tsx",
       "text": "z-10 whitespace-nowrap border-l px-2 py-2 text-right sm:sticky sm:right-0 sm:px-3 sm:shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.15)]",
       "reason": "Tailwind classes for the Ledger's sticky columns, not user-visible copy (wrapping them in msg broke the sticky columns)."
+    },
+    {
+      "file": "src/features/ai/lib/tools/query-settlement.ts",
+      "text": "*",
+      "reason": "LLM tool schema and tool results — consumed by the model, not shown to users"
+    },
+    {
+      "file": "src/shared/lib/keyboard-shortcuts.ts",
+      "text": "Alt/⌥ {…}",
+      "reason": "Keyboard key-name label; key names are locale-stable, not translatable copy."
+    },
+    {
+      "file": "src/shared/lib/keyboard-shortcuts.ts",
+      "text": "Ctrl/⌘ + Shift + {…}",
+      "reason": "Keyboard key-name label; key names are locale-stable, not translatable copy."
+    },
+    {
+      "file": "src/shared/lib/keyboard-shortcuts.ts",
+      "text": "Alt+{…}",
+      "reason": "Keyboard key-name label; key names are locale-stable, not translatable copy."
+    },
+    {
+      "file": "src/shared/lib/keyboard-shortcuts.ts",
+      "text": "Ctrl+Shift+{…}",
+      "reason": "Keyboard key-name label; key names are locale-stable, not translatable copy."
+    },
+    {
+      "file": "src/shared/lib/focus-navigation.ts",
+      "text": "a[href], button, input, select, textarea, [tabindex], [contenteditable=\"true\"]",
+      "reason": "CSS selector for focusable elements, not user-visible copy."
+    },
+    {
+      "file": "src/shared/lib/focus-navigation.ts",
+      "text": "form, [role=\"dialog\"]",
+      "reason": "CSS selector for the focus scope, not user-visible copy."
     }
   ]
 }

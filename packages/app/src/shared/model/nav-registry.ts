@@ -23,6 +23,7 @@ import {
   FileText,
   SquarePlus,
   LayoutGrid,
+  Scale,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -36,11 +37,27 @@ export interface NavRouteItem {
   beta?: boolean;
 }
 
+/** Household settlement: who owes whom for shared expenses (a report). */
+export const NAV_HOUSEHOLD_SETTLEMENT: NavRouteItem = {
+  to: '/reports/settlement',
+  icon: Scale,
+  label: msg`Household settlement`,
+  beta: true,
+};
+
+/** Settings → Workspaces: members and invites. */
+export const NAV_WORKSPACES: NavRouteItem = {
+  to: '/settings/workspaces',
+  icon: Users,
+  label: msg`Workspaces`,
+};
+
 /** Reports submenu links (all indented `ml-4 mr-2`). */
 export const NAV_REPORTS: NavRouteItem[] = [
   { to: '/reports', icon: FileText, label: msg`All reports` },
   { to: '/reports/question/new', icon: SquarePlus, label: msg`New question` },
   { to: '/reports/dashboards', icon: LayoutGrid, label: msg`Custom Dashboards`, exact: false },
+  NAV_HOUSEHOLD_SETTLEMENT,
 ];
 
 /** Top-level sidebar links for budget tools that used to live under Settings. */
@@ -66,7 +83,7 @@ export const NAV_SETTINGS_GROUPS: NavSettingsGroup[] = [
       { to: '/settings/payees', icon: User, label: msg`Payees` },
       { to: '/settings/labels', icon: Tag, label: msg`Labels` },
       { to: '/settings/rules', icon: Layers, label: msg`Rules` },
-      { to: '/settings/workspaces', icon: Users, label: msg`Workspaces` },
+      NAV_WORKSPACES,
     ],
   },
   {

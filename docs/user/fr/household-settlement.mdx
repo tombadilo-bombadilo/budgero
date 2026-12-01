@@ -1,0 +1,75 @@
+---
+title: "Répartition du foyer"
+summary: "Répartissez équitablement les dépenses communes du foyer entre les membres d'un espace - selon les revenus, à parts égales ou par parts fixes - et voyez chaque mois qui doit combien à qui."
+section: collaboration
+topicId: household-settlement
+takeaways:
+  - "Chaque participant est membre de l'espace avec son propre compte."
+  - "Les conditions ne s'appliquent qu'une fois acceptées par tous les participants."
+  - "La répartition lit seulement vos transactions ; le règlement reste un virement normal."
+---
+
+Beaucoup de foyers paient les dépenses communes depuis des comptes personnels : l'un paie le loyer, l'autre les courses, et chacun gagne un montant différent. **Rapports → Répartition du foyer** calcule ce que chacun aurait dû prendre en charge et qui doit combien à qui, sans tableur à côté.
+
+## Avant de commencer
+
+Chaque participant a besoin de son propre compte dans l'espace. Invitez d'abord les autres sous **Paramètres → Espaces de travail** (voir [Partage de budgets](/docs/sharing)). Chacun saisit et gère ensuite ses propres transactions sur ses propres comptes.
+
+## Configuration
+
+Choisissez **Configurer la répartition** et renseignez :
+
+- **Participants** - des membres de l'espace, chacun avec les **comptes personnels** depuis lesquels il paie et sur lesquels arrivent ses revenus. Un compte n'appartient qu'à une seule personne.
+- **Catégories personnelles** (facultatif, par participant) - les dépenses propres à cette personne, comme ses loisirs ou ses vêtements. Elles ne sont jamais partagées : si quelqu'un d'autre les paie depuis ses comptes personnels, cette personne lui doit le montant entier.
+- **Catégories de dépenses communes** - seules les dépenses de ces catégories sont partagées. Tout le reste reste personnel.
+- **Catégories de revenus** - les revenus de ces catégories, sur les comptes personnels de chacun, déterminent sa part lors d'une répartition selon les revenus.
+- **Comment les dépenses communes sont réparties** :
+  - **Selon les revenus** - chacun prend en charge la part qui correspond à sa part des revenus sur la période.
+  - **Parts égales** - chacun prend en charge la même part.
+  - **Parts fixes** - chacun prend en charge un pourcentage fixe ; les parts totalisent 100 %.
+
+## Accord
+
+Personne n'est soumis à des conditions qu'il n'a pas acceptées. Les conditions ne s'appliquent que lorsque **tous les participants les ont acceptées** depuis leur propre compte - enregistrer des conditions auxquelles vous participez vaut accord. Tant que tout le monde n'a pas accepté, la période couverte par ces conditions est exclue de la répartition.
+
+Toute modification qui compte (participants, comptes, catégories, répartition, mois de début ou de fin) nécessite à nouveau l'accord de tous. Ajouter, déplacer ou supprimer un changement ultérieur fait finir les conditions précédentes un autre mois : elles demandent elles aussi un nouvel accord, sauf celui de la personne qui a fait le changement, qui est conservé. Chaque participant peut retirer son accord à tout moment.
+
+Le serveur ne conserve que qui a accepté quelle empreinte des conditions. Les conditions elles-mêmes restent chiffrées de bout en bout avec le reste de votre budget.
+
+## Lire la répartition
+
+Le **solde ouvert** - la vue par défaut - couvre tous les mois jusqu'à aujourd'hui, paiements déjà effectués compris : il est nul quand tout le monde est quitte. Vous pouvez aussi choisir un seul mois ou une période personnalisée. Pour chaque participant, vous voyez :
+
+- **Revenu** - les revenus pris en compte sur ses comptes personnels.
+- **Part** - la part des dépenses communes qu'il prend en charge.
+- **Payé** - les dépenses communes payées depuis ses comptes personnels (les remboursements sont déduits).
+- **Part due** - ce qu'il aurait dû payer.
+- **Paiements de règlement** - les virements de ses comptes personnels vers un autre participant, moins ceux qu'il a reçus.
+- **Payé l'un pour l'autre** - affiché quand quelqu'un a payé dans les catégories personnelles d'un autre participant : ce qu'il a payé pour les autres, moins ce que les autres ont payé pour lui.
+- **Solde** - payé moins part due, plus paiements de règlement et payé l'un pour l'autre. Positif signifie un remboursement, négatif signifie qu'il doit de l'argent, zéro signifie quitte.
+
+Ouvrez un participant pour voir les montants par catégorie. **Pour équilibrer** liste les paiements qui équilibrent le tout. Enregistrez le paiement comme un [virement](/docs/accounts) normal entre vos comptes personnels : il compte comme paiement de règlement, et le solde ouvert revient à zéro.
+
+## Régler
+
+Dans le solde ouvert, **Régler** à côté d'un paiement suggéré l'enregistre pour vous : un virement du compte personnel de la personne qui paie vers celui de la personne qui reçoit, daté d'aujourd'hui, du montant suggéré. Vous pouvez changer les comptes, la date et le montant - un montant plus petit enregistre un paiement partiel, le reste reste ouvert.
+
+Si la personne qui paie en doit une partie pour ses catégories personnelles, vous pouvez aussi enregistrer **un virement par élément** (chacun avec son propre mémo) et un pour le reste. Les virements reçoivent l'étiquette **Répartition du foyer**, pour les retrouver facilement dans le registre.
+
+## Avancement du règlement
+
+Le solde se règle dans son ensemble, pas opération par opération. **Avancement du règlement** montre jusqu'où remontent les paiements effectués : un mois compte comme **réglé** dès que les paiements couvrent tout ce qui était dû jusqu'à sa fin, le mois suivant peut être **partiellement réglé**, et le reste est **ouvert**. Ce que les participants ont payé dans les catégories personnelles des autres y est listé opération par opération, chacune avec l'état de son mois.
+
+## Changements dans le temps
+
+Utilisez **Ajouter un changement** quand quelque chose change - un nouvel emploi, une autre répartition. Un changement commence avec un mois ; les mois précédents restent réglés avec les conditions d'avant.
+
+En répartition selon les revenus, chaque ensemble de conditions est réglé avec un seul rapport de revenus sur toute sa durée. Pour régler chaque année avec son propre rapport, ajoutez chaque janvier un changement avec les mêmes conditions.
+
+## Bon à savoir
+
+- Seules les transactions passées comptent, pas les transactions récurrentes planifiées.
+- Les montants sont dans la devise du budget, y compris pour les comptes en devise étrangère.
+- Les transactions ventilées comptent ligne par ligne.
+- Tout virement entre les comptes personnels de deux participants compte comme paiement de règlement.
+- Les dépenses payées depuis des comptes qui n'appartiennent à aucun participant (un compte joint, par exemple) ne font pas partie de la répartition.

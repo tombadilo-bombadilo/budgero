@@ -71,6 +71,7 @@ const AdminUsers = lazyPage(() =>
 );
 const AdminSqlExplorer = lazyPage(() => import('@pages/admin/sql-explorer'));
 const WarrantiesPage = lazyPage(() => import('@pages/warranties/WarrantiesPage'));
+const SettlementPage = lazyPage(() => import('@pages/settlement/SettlementPage'));
 
 /** The page chunk for a path the app may open on, for preloading. */
 function firstScreenPage(pathname: string) {
@@ -183,6 +184,7 @@ function AppRouter() {
             <Route path="/reports/explorer" element={<LegacyExplorerRedirect />} />
             <Route path="/reports/dashboards" element={<CustomDashboardsPage />} />
             <Route path="/reports/dashboards/:dashboardId" element={<CustomDashboardsPage />} />
+            <Route path="/reports/settlement" element={<SettlementPage />} />
             <Route path="/settings" element={<Navigate to="/settings/appearance" replace />} />
             <Route path="/automations" element={<Navigate to="/recurring" replace />} />
             {/* Recurring and Imports moved out of Settings; keep old links working. */}

@@ -30,13 +30,20 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from '@shared/ui/command';
-import { NAV_MAIN_TOOLS, settingsGroupsFor } from '@shared/model/nav-registry';
+import {
+  NAV_HOUSEHOLD_SETTLEMENT,
+  NAV_MAIN_TOOLS,
+  settingsGroupsFor,
+} from '@shared/model/nav-registry';
 import { focusCategoryNavState } from '@shared/hooks/useFocusCategoryFromNavState';
 import { useCategories } from '@entities/category/api/useCategories';
 import { useAccounts } from '@entities/account/api/useAccounts';
 import { useUiStore } from '@shared/store/useUiStore';
 import { Dialog, DialogContent } from '@shared/ui/dialog';
-import { AddTransactionForm } from '@features/transactions/ui/add-transaction';
+import {
+  AddTransactionForm,
+  useAddTransactionDialogEscape,
+} from '@features/transactions/ui/add-transaction';
 import {
   useAddTransaction,
   useAddTransfer,
@@ -72,6 +79,7 @@ export function CommandPalette() {
   const { t } = useLingui();
   const shortcuts = getKeyboardShortcutLabels();
   const [showTransactionDialog, setShowTransactionDialog] = React.useState(false);
+  const addTransactionEscape = useAddTransactionDialogEscape();
   const [searchValue, setSearchValue] = React.useState('');
   const [selectedTransaction, setSelectedTransaction] =
     React.useState<SelectedTransactionData | null>(null);
@@ -513,6 +521,10 @@ export function CommandPalette() {
                 <Trans>Custom Dashboards</Trans>
               </span>
             </CommandItem>
+            <CommandItem onSelect={() => handleNavigation(NAV_HOUSEHOLD_SETTLEMENT.to)}>
+              <NAV_HOUSEHOLD_SETTLEMENT.icon className="mr-2 h-4 w-4" />
+              <span>{t(NAV_HOUSEHOLD_SETTLEMENT.label)}</span>
+            </CommandItem>
             {NAV_MAIN_TOOLS.map((item) => (
               <CommandItem key={item.to} onSelect={() => handleNavigation(item.to)}>
                 <item.icon className="mr-2 h-4 w-4" />
@@ -647,8 +659,12 @@ export function CommandPalette() {
 
       {/* Add Transaction Dialog */}
       <Dialog open={showTransactionDialog} onOpenChange={setShowTransactionDialog}>
-        <DialogContent onInteractOutside={(e) => e.preventDefault()}>
+        <DialogContent
+          onInteractOutside={(e) => e.preventDefault()}
+          onEscapeKeyDown={addTransactionEscape.onEscapeKeyDown}
+        >
           <AddTransactionForm
+            registerEscapeHandler={addTransactionEscape.registerEscapeHandler}
             budgetId={budgetId}
             onAddTransaction={handleAddTransaction}
             onAddTransfer={handleAddTransfer}
