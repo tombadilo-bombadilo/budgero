@@ -1,10 +1,11 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
-import { useSignIn, useSignUp } from '@clerk/clerk-react';
+import { useClerk } from '@clerk/clerk-react';
 import { Loader2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Alert, AlertDescription } from '@shared/ui/alert';
 import { Button } from '@shared/ui/button';
-import { NATIVE_SSO_CALLBACK_URL, openNativeAuthSession } from '@shared/lib/native/capacitor';
+import { nativeGoogleSignIn } from '@shared/lib/native/capacitor';
 
 /** Only same-app paths, so a crafted `next` can't send the person elsewhere. */
 function safeNext(next: string | null): string {
@@ -13,50 +14,41 @@ function safeNext(next: string | null): string {
 
 /**
  * Google sign-in for the Android app. Google refuses to sign in inside a
- * WebView, and Clerk's own button would hand the flow to Chrome, which has
- * none of the app's Clerk state. Instead the flow runs in a Custom Tab and
- * returns through the app's deep link with a nonce that finishes the sign-in
- * here (the same flow as Clerk's Expo SDK).
+ * WebView, so the app shows Android's own Google account picker and passes
+ * the resulting Google ID token to Clerk (the same token flow as Google One
+ * Tap). The session lands in this page's Clerk client like any web sign-in.
  */
 export function NativeGoogleSignIn({ next }: { next: string | null }) {
   const { t } = useLingui();
-  const { isLoaded: signInLoaded, signIn, setActive } = useSignIn();
-  const { isLoaded: signUpLoaded, signUp } = useSignUp();
+  const clerk = useClerk();
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const start = async () => {
-    if (!signInLoaded || !signUpLoaded) return;
     setBusy(true);
     setError(null);
     try {
-      const attempt = await signIn.create({
-        strategy: 'oauth_google',
-        redirectUrl: NATIVE_SSO_CALLBACK_URL,
-      });
-      const externalUrl = attempt.firstFactorVerification.externalVerificationRedirectURL;
-      if (!externalUrl) throw new Error('Clerk returned no Google sign-in URL');
-
-      const callback = await openNativeAuthSession(externalUrl.toString(), NATIVE_SSO_CALLBACK_URL);
-      if (!callback) return; // closed by the person
-
-      const nonce = new URL(callback).searchParams.get('rotating_token_nonce') ?? '';
-      const result = await attempt.reload({ rotatingTokenNonce: nonce });
-      const redirectUrl = safeNext(next);
-
-      if (result.status === 'complete' && result.createdSessionId) {
-        await setActive({ session: result.createdSessionId, redirectUrl });
+      const result = await nativeGoogleSignIn();
+      if (result.kind === 'canceled') return;
+      if (result.kind === 'no-account') {
+        setError(
+          t`No Google account was found on this phone. Add one in Android settings, or sign in with your email.`
+        );
         return;
       }
-      // A Google account with no Budgero account yet: continue as a sign-up.
-      if (result.firstFactorVerification.status === 'transferable') {
-        const created = await signUp.create({ transfer: true });
-        if (created.status === 'complete' && created.createdSessionId) {
-          await setActive({ session: created.createdSessionId, redirectUrl });
-          return;
-        }
-      }
-      setError(t`Google sign-in did not finish. Try again, or sign in with your email.`);
+      const signInOrUp = await clerk.authenticateWithGoogleOneTap({ token: result.idToken });
+      const destination = safeNext(next);
+      await clerk.handleGoogleOneTapCallback(
+        signInOrUp,
+        {
+          signInUrl: '/auth',
+          signUpUrl: '/auth?mode=signup',
+          signInFallbackRedirectUrl: destination,
+          signUpFallbackRedirectUrl: destination,
+        },
+        (to) => navigate(to, { replace: true }) ?? Promise.resolve()
+      );
     } catch (err) {
       console.warn('[NativeGoogleSignIn] failed', err);
       setError(t`Google sign-in did not finish. Try again, or sign in with your email.`);
@@ -71,7 +63,7 @@ export function NativeGoogleSignIn({ next }: { next: string | null }) {
         type="button"
         variant="outline"
         className="w-full"
-        disabled={busy || !signInLoaded || !signUpLoaded}
+        disabled={busy || !clerk.loaded}
         onClick={() => void start()}
       >
         {busy ? (

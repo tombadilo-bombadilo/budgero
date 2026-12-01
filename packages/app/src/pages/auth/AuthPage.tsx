@@ -14,7 +14,7 @@ import { Helmet } from 'react-helmet-async';
 import type { User } from '@shared/model/auth';
 import { sendSignupViewedToUmami } from '@shared/lib/analytics/umami';
 import { trackSignupViewed } from '@shared/lib/analytics/analytics';
-import { isNativeApp } from '@shared/lib/native/capacitor';
+import { hasNativeGoogleSignIn } from '@shared/lib/native/capacitor';
 import { NativeGoogleSignIn } from './NativeGoogleSignIn';
 
 const IS_SELF_HOSTABLE =
@@ -74,7 +74,7 @@ function CloudAuthPage({ isSignup }: { isSignup: boolean }) {
   const metaDescription = isSignup
     ? t`Try private budgeting with Budgero Cloud free for 35 days. No credit card required. Then ${monthly}/month or ${yearly}/year, tax included.`
     : t`Sign in to your Budgero Cloud account and unlock your private budget.`;
-  const nativeApp = isNativeApp();
+  const nativeApp = hasNativeGoogleSignIn();
   const appearance = nativeApp ? CLERK_APPEARANCE_NATIVE : CLERK_APPEARANCE;
   const alternateQuery = new URLSearchParams(searchParams);
   alternateQuery.set('mode', isSignup ? 'signin' : 'signup');

@@ -14758,6 +14758,10 @@ msgstr "Geen doel ingesteld voor {categoryName}"
 msgid "No goals yet"
 msgstr "Nog geen doelen"
 
+#: src/pages/auth/NativeGoogleSignIn.tsx
+msgid "No Google account was found on this phone. Add one in Android settings, or sign in with your email."
+msgstr "Er is geen Google-account gevonden op deze telefoon. Voeg er een toe in de Android-instellingen of log in met je e-mailadres."
+
 #: src/features/category-management/ui/CreateCategoryDialog.tsx
 msgid "No groups available"
 msgstr "Geen groepen beschikbaar"
