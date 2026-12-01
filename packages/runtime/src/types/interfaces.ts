@@ -166,7 +166,9 @@ export interface SyncTransportDeps {
   /**
    * Awaited before any cursor move; `willQuarantine` is the transport's own verdict.
    * If this hook throws, the mutation is neither recorded nor retried via
-   * fallback and the receive chain aborts; the caller is expected to halt.
+   * fallback and the cursor does not move past it; a catch-up page is
+   * abandoned. The receive queue swallows the error, so later messages keep
+   * flowing: the caller is expected to halt.
    */
   onRemoteApplyFailed?(
     mutation: { id?: string; version?: number; op?: string },

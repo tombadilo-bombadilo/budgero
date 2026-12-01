@@ -19,7 +19,9 @@ export interface RuntimeCoordinatorDeps {
   /**
    * Remote apply failure hooks, passed through to the sync transport.
    * If `onRemoteApplyFailed` throws, the mutation is neither recorded nor
-   * retried via fallback and the receive chain aborts; the caller is expected to halt.
+   * retried via fallback and the cursor does not move past it; a catch-up page
+   * is abandoned. The receive queue swallows the error, so later messages keep
+   * flowing: the caller is expected to halt.
    */
   skipMutationKeys?: import('../types').SyncTransportDeps['skipMutationKeys'];
   onRemoteApplyFailed?: import('../types').SyncTransportDeps['onRemoteApplyFailed'];
