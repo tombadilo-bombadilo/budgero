@@ -4,6 +4,18 @@
      web app. The last one is shown nearest the icon. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
+        android:shortcutId="change_server"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_server"
+        android:shortcutShortLabel="@string/shortcut_server">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.budgero.mobile"
+            android:targetClass="app.budgero.mobile.ShortcutActivity">
+            <extra android:name="budgero_intent" android:value="change-server" />
+        </intent>
+    </shortcut>
+    <shortcut
         android:shortcutId="open_accounts"
         android:enabled="true"
         android:icon="@drawable/ic_shortcut_accounts"

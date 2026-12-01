@@ -6081,6 +6081,10 @@ msgstr "Cambiar contraseña"
 msgid "Change Plan"
 msgstr "Cambiar plan"
 
+#: src/pages/auth/ServerSelector.tsx
+msgid "Change server"
+msgstr "Cambiar de servidor"
+
 #: src/pages/settings/subscription/PlanChangeDialog.tsx
 msgid "Change Subscription Plan"
 msgstr "Cambiar plan de suscripción"
@@ -19922,6 +19926,10 @@ msgstr "Servidor inaccesible"
 #: src/pages/settings/ai/ConnectionTestPanel.tsx
 msgid "Server URL"
 msgstr "URL del servidor"
+
+#: src/pages/auth/ServerSelector.tsx
+msgid "Server: <0>{server}</0>"
+msgstr "Servidor: <0>{server}</0>"
 
 #: src/pages/settings/AboutPage.tsx
 msgid "Service worker updates are not available in this build."

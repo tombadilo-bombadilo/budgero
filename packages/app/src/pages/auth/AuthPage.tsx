@@ -16,6 +16,7 @@ import { sendSignupViewedToUmami } from '@shared/lib/analytics/umami';
 import { trackSignupViewed } from '@shared/lib/analytics/analytics';
 import { hasNativeGoogleSignIn } from '@shared/lib/native/capacitor';
 import { NativeGoogleSignIn } from './NativeGoogleSignIn';
+import { ServerSelector } from './ServerSelector';
 
 const IS_SELF_HOSTABLE =
   typeof import.meta !== 'undefined' &&
@@ -177,6 +178,7 @@ function CloudAuthPage({ isSignup }: { isSignup: boolean }) {
                 appearance={appearance}
               />
             )}
+            <ServerSelector server={t`Budgero Cloud`} />
             {isSignup && (
               <p className="text-center text-xs leading-5 text-muted-foreground">
                 <Trans>
@@ -373,6 +375,8 @@ export function SelfHostAuthPage() {
             )}
           </Button>
         </form>
+
+        <ServerSelector server={window.location.host} />
 
         {registrationEnabled && (
           <div className="text-center">

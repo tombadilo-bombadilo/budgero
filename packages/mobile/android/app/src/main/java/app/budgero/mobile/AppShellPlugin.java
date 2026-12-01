@@ -13,7 +13,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  * Small links between the Android shell and the web app:
  * - app shortcuts (long-press on the app icon) reach the web app as the same
  *   "startup intents" the installed web app uses (`new-transaction`, …);
- * - the web app sets the colour behind the status bar to match its theme.
+ * - the web app sets the colour behind the status bar to match its theme;
+ * - the "Server" dialog (Budgero Cloud or a self-hosted server).
  */
 @CapacitorPlugin(name = "AppShell")
 public class AppShellPlugin extends Plugin {
@@ -21,11 +22,18 @@ public class AppShellPlugin extends Plugin {
     /** Extra on the shortcut intents in res/xml/shortcuts.xml. */
     static final String EXTRA_INTENT = "budgero_intent";
 
+    /** Shortcut that the shell handles itself: it opens the "Server" dialog. */
+    private static final String INTENT_CHANGE_SERVER = "change-server";
+
     private String pendingIntent;
 
     @Override
     public void load() {
         pendingIntent = readIntent(getActivity().getIntent());
+        if (INTENT_CHANGE_SERVER.equals(pendingIntent)) {
+            pendingIntent = null;
+            getActivity().runOnUiThread(() -> ServerPicker.show(getActivity()));
+        }
     }
 
     @Override
@@ -33,6 +41,10 @@ public class AppShellPlugin extends Plugin {
         super.handleOnNewIntent(intent);
         String value = readIntent(intent);
         if (value == null) return;
+        if (INTENT_CHANGE_SERVER.equals(value)) {
+            getActivity().runOnUiThread(() -> ServerPicker.show(getActivity()));
+            return;
+        }
         JSObject event = new JSObject();
         event.put("intent", value);
         // Kept until the web app listens (it may still be loading).
@@ -66,6 +78,32 @@ public class AppShellPlugin extends Plugin {
             getActivity().getWindow().getDecorView().setBackgroundColor(color);
             call.resolve();
         });
+    }
+
+    /** The server in use: `selfHosted` and, if so, its `url`. */
+    @PluginMethod
+    public void getServer(PluginCall call) {
+        String url = ServerStore.selfHostUrl(getContext());
+        JSObject result = new JSObject();
+        result.put("selfHosted", url != null);
+        result.put("url", url == null ? JSObject.NULL : url);
+        call.resolve(result);
+    }
+
+    /** Opens the "Server" dialog. The app restarts if the user changes it. */
+    @PluginMethod
+    public void openServerPicker(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            ServerPicker.show(getActivity());
+            call.resolve();
+        });
+    }
+
+    /** Loads the web app again from the start (used by the offline page). */
+    @PluginMethod
+    public void restart(PluginCall call) {
+        call.resolve();
+        getActivity().runOnUiThread(() -> ServerPicker.restart(getActivity()));
     }
 
     private static String readIntent(Intent intent) {

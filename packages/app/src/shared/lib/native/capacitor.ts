@@ -32,6 +32,7 @@ interface ListenerHandle {
 interface AppShellPlugin {
   takeLaunchIntent(): Promise<{ intent: string | null }>;
   setStatusBarColor(options: { color: string }): Promise<void>;
+  openServerPicker?(): Promise<void>;
   addListener(
     event: 'shortcut',
     listener: (data: { intent: string }) => void
@@ -243,6 +244,23 @@ export function setNativeStatusBar(color: string, darkBackground: boolean): void
   const plugins = capacitor()?.Plugins;
   void plugins?.AppShell?.setStatusBarColor({ color }).catch(() => {});
   void plugins?.SystemBars?.setStyle({ style: darkBackground ? 'DARK' : 'LIGHT' }).catch(() => {});
+}
+
+/**
+ * True if the app can show its "Server" dialog (Budgero Cloud or a
+ * self-hosted server). The dialog is part of the Android shell.
+ */
+export function hasServerPicker(): boolean {
+  return isNativeApp() && Boolean(capacitor()?.Plugins?.AppShell);
+}
+
+/** Opens the "Server" dialog. The app restarts if the user picks another server. */
+export function openServerPicker(): void {
+  if (!isNativeApp()) return;
+  // Absent in the first test builds of the app.
+  void capacitor()
+    ?.Plugins?.AppShell?.openServerPicker?.()
+    .catch(() => {});
 }
 
 /* ------------------------------------------------------------------ */

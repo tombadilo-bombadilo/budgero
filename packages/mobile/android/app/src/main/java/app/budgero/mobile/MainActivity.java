@@ -8,6 +8,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.CapConfig;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -15,6 +16,10 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GoogleSignInPlugin.class);
         registerPlugin(BiometricVaultPlugin.class);
         registerPlugin(AppShellPlugin.class);
+        // A self-hosted server chosen in the "Server" dialog replaces the
+        // built-in Budgero Cloud address.
+        CapConfig selfHost = ServerStore.capacitorConfig(this);
+        if (selfHost != null) config = selfHost;
         super.onCreate(savedInstanceState);
         // Clerk keeps its session cookies on its own host (clerk.budgero.app);
         // let the WebView store them.

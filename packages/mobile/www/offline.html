@@ -6,14 +6,31 @@
 <title>Budgero</title>
 <style>
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, sans-serif; background: #0f1115; color: #e8e8ea; text-align: center; padding: 0 24px; }
-  button { margin-top: 16px; padding: 12px 24px; border: 0; border-radius: 8px; background: #4f7cff; color: #fff; font-size: 16px; }
+  button { display: block; width: 100%; margin-top: 12px; padding: 12px 24px; border: 0; border-radius: 8px; background: #4f7cff; color: #fff; font-size: 16px; }
+  button.plain { background: transparent; color: #9aa3b2; border: 1px solid #2a2f3a; }
+  #host { color: #9aa3b2; word-break: break-all; }
 </style>
 </head>
 <body>
 <div>
   <h1>Can't reach Budgero</h1>
   <p>Check your internet connection and try again.</p>
-  <button onclick="location.href='https://my.budgero.app'">Try again</button>
+  <p id="host"></p>
+  <button onclick="retry()">Try again</button>
+  <button class="plain" onclick="changeServer()">Change server</button>
 </div>
+<script>
+  // This page is shown by the app shell when the server (Budgero Cloud or a
+  // self-hosted one) does not answer.
+  var shell = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AppShell;
+  document.getElementById('host').textContent = location.host;
+  function retry() {
+    if (shell && shell.restart) shell.restart().catch(function () { location.href = '/'; });
+    else location.href = '/';
+  }
+  function changeServer() {
+    if (shell && shell.openServerPicker) shell.openServerPicker().catch(function () {});
+  }
+</script>
 </body>
 </html>

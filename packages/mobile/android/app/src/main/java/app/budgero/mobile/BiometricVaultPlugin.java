@@ -106,7 +106,7 @@ public class BiometricVaultPlugin extends Plugin {
         try {
             KeyStore keyStore = KeyStore.getInstance(KEYSTORE);
             keyStore.load(null);
-            SecretKey key = (SecretKey) keyStore.getKey(KEY_ALIAS, null);
+            SecretKey key = (SecretKey) keyStore.getKey(keyAlias(), null);
             if (key == null) {
                 // E.g. the preferences came back from a backup without the key.
                 wipe();
@@ -185,7 +185,7 @@ public class BiometricVaultPlugin extends Plugin {
 
     private SecretKey createKey() throws Exception {
         KeyGenParameterSpec.Builder spec = new KeyGenParameterSpec.Builder(
-            KEY_ALIAS,
+            keyAlias(),
             KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT
         )
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
@@ -207,13 +207,19 @@ public class BiometricVaultPlugin extends Plugin {
         try {
             KeyStore keyStore = KeyStore.getInstance(KEYSTORE);
             keyStore.load(null);
-            keyStore.deleteEntry(KEY_ALIAS);
+            keyStore.deleteEntry(keyAlias());
         } catch (Exception ignored) {
             // Nothing to delete.
         }
     }
 
+    // One vault per server (Budgero Cloud, each self-hosted server): a page
+    // from one server must never get the password stored for another.
+    private String keyAlias() {
+        return KEY_ALIAS + ServerStore.storageSuffix(getContext());
+    }
+
     private SharedPreferences prefs() {
-        return getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        return getContext().getSharedPreferences(PREFS + ServerStore.storageSuffix(getContext()), Context.MODE_PRIVATE);
     }
 }
