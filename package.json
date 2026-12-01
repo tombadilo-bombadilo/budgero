@@ -77,6 +77,10 @@
       "bash -c 'cd packages/runtime && pnpm exec eslint --max-warnings 0'",
       "prettier --write"
     ],
+    "packages/ops/**/*.{js,ts}": [
+      "bash -c 'cd packages/ops && pnpm exec eslint --max-warnings 0 --no-warn-ignored \"$@\"' _",
+      "prettier --write"
+    ],
     "packages/server/**/*.go": [
       "bash -c 'cd packages/server && golangci-lint run ./...'"
     ],
