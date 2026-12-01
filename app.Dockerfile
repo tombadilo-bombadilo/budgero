@@ -13,6 +13,7 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/core/package.json ./packages/core/
 COPY packages/runtime/package.json ./packages/runtime/
+COPY packages/ops/package.json ./packages/ops/
 COPY packages/app/package.json ./packages/app/
 
 # Install dependencies with pnpm store cache
@@ -22,6 +23,7 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 # Copy source code after dependency installation
 COPY packages/core ./packages/core/
 COPY packages/runtime ./packages/runtime/
+COPY packages/ops ./packages/ops/
 COPY packages/app ./packages/app/
 
 # Build only what we need

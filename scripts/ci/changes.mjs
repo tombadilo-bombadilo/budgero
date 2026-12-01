@@ -54,7 +54,7 @@ export function planChanges(paths, changedLines = () => null) {
       plan.server = true;
       continue;
     }
-    if (/^packages\/(app|core|runtime|eslint-config)\//.test(path) || path.startsWith('scripts/i18n/')) {
+    if (/^packages\/(app|core|runtime|ops|eslint-config)\//.test(path) || path.startsWith('scripts/i18n/')) {
       plan.app = true;
     } else if (path.startsWith('packages/server/')) {
       plan.server = true;
