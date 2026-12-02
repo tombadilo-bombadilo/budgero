@@ -224,23 +224,31 @@ export function InlineTransactionRow({
     selectedToAccount,
     amount,
   } = form;
+  const desiredAmount = desired.amount === null ? null : asMilli(desired.amount);
+  const desiredReceived = desired.received === null ? null : asMilli(desired.received);
+  // The form catches up with the cells one render later (the effect below).
+  // A save must wait for it, or it reads the form's previous values.
+  const formInSync =
+    transactionType === desired.type &&
+    selectedFromAccount === desired.from &&
+    selectedToAccount === desired.to &&
+    amount === desiredAmount &&
+    receivedAmount === desiredReceived;
   React.useEffect(() => {
     if (transactionType !== desired.type) setTransactionType(desired.type);
     if (selectedFromAccount !== desired.from) setFromAccount(desired.from);
     if (selectedToAccount !== desired.to) setToAccount(desired.to);
-    const nextAmount = desired.amount === null ? null : asMilli(desired.amount);
-    if (amount !== nextAmount) {
-      setAmount(nextAmount);
-      setAmountTouched(nextAmount !== null);
+    if (amount !== desiredAmount) {
+      setAmount(desiredAmount);
+      setAmountTouched(desiredAmount !== null);
     }
-    const nextReceived = desired.received === null ? null : asMilli(desired.received);
-    if (receivedAmount !== nextReceived) setReceivedAmount(nextReceived);
+    if (receivedAmount !== desiredReceived) setReceivedAmount(desiredReceived);
   }, [
     desired.type,
     desired.from,
     desired.to,
-    desired.amount,
-    desired.received,
+    desiredAmount,
+    desiredReceived,
     transactionType,
     selectedFromAccount,
     selectedToAccount,
@@ -338,10 +346,10 @@ export function InlineTransactionRow({
     saveRef.current = save;
   });
   React.useEffect(() => {
-    if (!saveAfterCommit || amountEditing) return;
+    if (!saveAfterCommit || amountEditing || !formInSync) return;
     setSaveAfterCommit(false);
     void saveRef.current(false);
-  }, [saveAfterCommit, amountEditing]);
+  }, [saveAfterCommit, amountEditing, formInSync]);
 
   const handleRatePromptConfirm = async (rate: number, base: string, quote: string) => {
     if (selectedBudget) await saveManualRate(base, quote, rate, selectedBudget.ID);
