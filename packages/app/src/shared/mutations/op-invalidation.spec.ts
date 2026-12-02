@@ -6,7 +6,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { MutationExecutor, type QueryClientLike } from '@budgero/runtime';
-import { getInvalidatesForOp, opCodeRegistry } from '@shared/mutations/op-code-registry';
+import { getInvalidatesForOp, opCodeRegistry } from '@budgero/ops';
 
 describe('op registry invalidation through MutationExecutor', () => {
   const registerOps = Object.entries(opCodeRegistry)

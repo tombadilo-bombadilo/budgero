@@ -7,12 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { MutationExecutor, type QueryClientLike } from '@budgero/runtime';
-import {
-  getInvalidatesForOp,
-  getUndoSpec,
-  opCodeRegistry,
-} from '@shared/mutations/op-code-registry';
-import { updateColumnInvalidations } from './transactions';
+import { getInvalidatesForOp, getUndoSpec, opCodeRegistry } from '@budgero/ops';
 
 const SPACE = 'space-1';
 
@@ -219,6 +214,7 @@ describe('transactions.updateColumn invalidation by column', () => {
     const full = new Set(
       opCodeRegistry['transactions.updateColumn'].invalidates.map((key) => key[0])
     );
+    const updateColumnInvalidations = opCodeRegistry['transactions.updateColumn'].invalidatesFor!;
     for (const col of ['Memo', 'Payee', 'LabelID', 'OutflowNative', 'Date', 'Nope']) {
       for (const [root] of updateColumnInvalidations({ columnName: col })) {
         expect(full.has(root), `${col}: ${root}`).toBe(true);

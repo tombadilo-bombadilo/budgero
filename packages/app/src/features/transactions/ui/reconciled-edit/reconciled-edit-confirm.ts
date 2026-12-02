@@ -13,7 +13,7 @@ import {
   normalizeSplitLines,
   readReceivedAmount,
   splitMirrorRateMessage,
-} from '@shared/mutations/op-code-registry/shared';
+} from '@budgero/ops/shared';
 
 /**
  * Ask before an edit that changes the bank amount of a reconciled

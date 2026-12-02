@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import { getRuntime } from '@shared/runtime/global';
-import { APPLY_OPS, getInvalidatesForOp } from '@shared/mutations/op-code-registry';
+import { APPLY_OPS, getInvalidatesForOp } from '@budgero/ops';
 import type { MutationSpec } from '@shared/runtime/mutation-router';
-import type { OpCall } from '@shared/mutations/op-code-registry/shared';
+import type { OpCall } from '@budgero/ops/shared';
 
 export type { OpCall };
 

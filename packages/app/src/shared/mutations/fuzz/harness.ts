@@ -33,11 +33,7 @@ import {
   normalizeMutationPayload,
   type MutationSpec,
 } from '@budgero/runtime';
-import {
-  executeMutationOp,
-  getInvalidatesForOp,
-  getUndoSpec,
-} from '@shared/mutations/op-code-registry';
+import { executeMutationOp, getInvalidatesForOp, getUndoSpec } from '@budgero/ops';
 import { useUndoStore, type UndoItem } from '@shared/mutations/UndoStore';
 import { AppRuntime } from '@shared/runtime/app-runtime';
 import { runtimeHolder } from './runtime-holder';

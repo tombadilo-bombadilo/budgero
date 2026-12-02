@@ -38,6 +38,7 @@ the relicense were published under FSL-1.1-ALv2.
 | `packages/app` | React frontend (Vite, TailwindCSS, PWA) |
 | `packages/core` | Shared TypeScript domain logic: SQLite schema, migrations, services |
 | `packages/runtime` | Local-first runtime: sync transport, mutation execution, encryption |
+| `packages/ops` | Op-code registry: how every mutation executes, undoes and invalidates; shared by the app and non-browser clients |
 | `packages/server` | Go API server (Echo, SQLite) |
 | `packages/sdk-python` | Python SDK for the Push API |
 | `packages/eslint-config` | Shared ESLint configuration |

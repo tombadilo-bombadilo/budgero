@@ -6,12 +6,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { asMilli, type RecurringTransaction } from '@budgero/core/browser';
 import { mutationFormatVersion } from '@budgero/runtime';
-import { prepareMutationArgs } from '@shared/mutations/op-code-registry';
+import { prepareMutationArgs } from '@budgero/ops';
 import { useUndoStore } from '@shared/mutations/UndoStore';
 import { createUndoHarness, resetUndoStore, type UndoHarness } from './harness';
 
 const holder = vi.hoisted(() => ({ runtime: undefined as unknown }));
 vi.mock('@shared/runtime/global', () => ({ getRuntime: () => holder.runtime }));
+vi.mock('@budgero/ops/runtime', () => ({ getRuntime: () => holder.runtime }));
 
 describe('recurring templates with split lines', () => {
   let h: UndoHarness;

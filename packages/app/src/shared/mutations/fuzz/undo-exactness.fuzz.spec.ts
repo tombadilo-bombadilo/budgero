@@ -10,7 +10,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
-import { opCodeRegistry } from '@shared/mutations/op-code-registry';
+import { opCodeRegistry } from '@budgero/ops';
 import { installFxStub, resetClock } from './harness';
 import { OP_KINDS, opCodeOf } from './ops';
 import {
@@ -23,6 +23,13 @@ import {
 } from './invariants';
 
 vi.mock('@shared/runtime/global', async (importOriginal) => {
+  const { runtimeHolder } = await import('./runtime-holder');
+  return {
+    ...(await importOriginal<object>()),
+    getRuntime: () => runtimeHolder.current?.runtime ?? null,
+  };
+});
+vi.mock('@budgero/ops/runtime', async (importOriginal) => {
   const { runtimeHolder } = await import('./runtime-holder');
   return {
     ...(await importOriginal<object>()),

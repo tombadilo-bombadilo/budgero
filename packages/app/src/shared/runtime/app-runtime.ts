@@ -47,11 +47,7 @@ import type { SyncStatus } from '@shared/lib/utils';
 import { MutationRouter } from '@shared/runtime/mutation-router';
 import { createRuntimeDeps } from '@shared/runtime/runtime-bridge';
 import { runInUndoGroup } from '@shared/mutations/UndoStore';
-import {
-  getInvalidatesForOp,
-  isUnrecordedOp,
-  prepareMutationArgs,
-} from '@shared/mutations/op-code-registry';
+import { getInvalidatesForOp, isUnrecordedOp, prepareMutationArgs } from '@budgero/ops';
 import { discardInterruptedImports } from '@shared/runtime/pending-import';
 import { getErrorMessage } from '@shared/lib/errors';
 import { notifyUpdateRequired } from '@shared/lib/update-required';

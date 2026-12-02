@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["vitest/globals", "node"],
+    "paths": {
+      "@budgero/core/browser": ["../core/dist/browser.d.ts"],
+      "@budgero/ops": ["./src/index.ts"],
+      "@budgero/ops/runtime": ["./src/runtime.ts"],
+      "@budgero/ops/shared": ["./src/op-code-registry/shared.ts"],
+      "@budgero/ops/legacy-format": ["./src/legacy-format.ts"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules"]
+}

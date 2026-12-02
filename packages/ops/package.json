@@ -1,0 +1,36 @@
+{
+  "name": "@budgero/ops",
+  "version": "1.0.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "description": "Op-code registry for Budgero — execute, undo and invalidation of every mutation, shared by app and headless clients",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./runtime": "./src/runtime.ts",
+    "./shared": "./src/op-code-registry/shared.ts",
+    "./legacy-format": "./src/legacy-format.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint --max-warnings 0 .",
+    "lint:fix": "eslint . --fix"
+  },
+  "dependencies": {
+    "@budgero/core": "workspace:*",
+    "@budgero/runtime": "workspace:*",
+    "@lingui/core": "^6.6.0"
+  },
+  "devDependencies": {
+    "@budgero/eslint-config": "workspace:*",
+    "@lingui/babel-plugin-lingui-macro": "^6.6.0",
+    "@types/node": "^22.20.1",
+    "@vitejs/plugin-react": "^4.7.0",
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0",
+    "jsdom": "^29.1.1",
+    "typescript": "~5.6.3",
+    "vitest": "^4.1.12"
+  }
+}

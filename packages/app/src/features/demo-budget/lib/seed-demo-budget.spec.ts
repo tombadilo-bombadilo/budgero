@@ -22,6 +22,13 @@ vi.mock('@shared/runtime/global', async (importOriginal) => {
     getRuntime: () => runtimeHolder.current?.runtime ?? null,
   };
 });
+vi.mock('@budgero/ops/runtime', async (importOriginal) => {
+  const { runtimeHolder } = await import('@shared/mutations/fuzz/runtime-holder');
+  return {
+    ...(await importOriginal<object>()),
+    getRuntime: () => runtimeHolder.current?.runtime ?? null,
+  };
+});
 
 const TODAY = new Date(2026, 10, 4, 12);
 const TODAY_ISO = '2026-11-04';

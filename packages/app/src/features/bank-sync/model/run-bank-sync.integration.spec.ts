@@ -9,7 +9,7 @@ import type {
   SimpleFINAccount,
   SimpleFINAccountSet,
 } from '@budgero/core/browser';
-import { executeMutationOp, prepareMutationArgs } from '@shared/mutations/op-code-registry';
+import { executeMutationOp, prepareMutationArgs } from '@budgero/ops';
 import { BASE_MUTATION_FORMAT_VERSION, mutationFormatVersion } from '@budgero/runtime';
 import type { AppRuntime } from '@shared/runtime/app-runtime';
 import type { EnableBankingTransaction } from '../lib/enable-banking/client';
@@ -30,7 +30,7 @@ const state = vi.hoisted(() => ({
     calls: [] as { uid: string; dateFrom: string; longest: boolean }[],
   },
 }));
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({ services: () => state.services }),
 }));
 vi.mock('@shared/runtime/mutation-router', () => ({

@@ -3204,7 +3204,7 @@ msgstr "Eine Regel prüft eine Transaktion auf Bedingungen zu Memo, Empfänger, 
 msgid "A settlement can have at most {SETTLEMENT_MAX_PARTICIPANTS} participants."
 msgstr "Ein Ausgleich kann höchstens {SETTLEMENT_MAX_PARTICIPANTS} Beteiligte haben."
 
-#: src/shared/mutations/op-code-registry/domains/transactions.ts
+#: ../ops/src/op-code-registry/domains/transactions.ts
 msgid "A split line can have a category or a transfer account, not both."
 msgstr "Eine Teilbuchung kann eine Kategorie oder ein Umbuchungskonto haben, nicht beides."
 
@@ -3212,8 +3212,8 @@ msgstr "Eine Teilbuchung kann eine Kategorie oder ein Umbuchungskonto haben, nic
 msgid "A split line can't transfer to the recurring transaction's own account."
 msgstr "Eine Teilbuchung kann nicht auf das eigene Konto der wiederkehrenden Transaktion umbuchen."
 
+#: ../ops/src/op-code-registry/domains/transactions.ts
 #: src/features/transactions/ui/add-transaction/useAddTransactionForm.ts
-#: src/shared/mutations/op-code-registry/domains/transactions.ts
 msgid "A split line can't transfer to the transaction's own account."
 msgstr "Eine Teilbuchung kann nicht auf das eigene Konto der Transaktion umbuchen."
 
@@ -3576,7 +3576,7 @@ msgctxt "mobile nav"
 msgid "Add"
 msgstr "Neu"
 
-#: src/shared/mutations/op-code-registry/shared.ts
+#: ../ops/src/op-code-registry/shared.ts
 msgid "Add a {from} to {to} exchange rate to save this received amount."
 msgstr "Füge einen Wechselkurs von {from} nach {to} hinzu, um diesen empfangenen Betrag zu speichern."
 
@@ -11684,7 +11684,7 @@ msgstr "Eingänge minus Ausgänge."
 msgid "Inflows to income categories"
 msgstr "Eingänge in Einkommenskategorien"
 
-#: src/shared/mutations/op-code-registry/domains/accounts.ts
+#: ../ops/src/op-code-registry/domains/accounts.ts
 msgid "Initial Balance"
 msgstr "Anfangssaldo"
 

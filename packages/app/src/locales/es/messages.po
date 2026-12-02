@@ -3204,7 +3204,7 @@ msgstr "Una regla comprueba una transacción con condiciones sobre nota, benefic
 msgid "A settlement can have at most {SETTLEMENT_MAX_PARTICIPANTS} participants."
 msgstr "Una liquidación puede tener como máximo {SETTLEMENT_MAX_PARTICIPANTS} participantes."
 
-#: src/shared/mutations/op-code-registry/domains/transactions.ts
+#: ../ops/src/op-code-registry/domains/transactions.ts
 msgid "A split line can have a category or a transfer account, not both."
 msgstr "Una línea dividida puede tener una categoría o una cuenta de transferencia, no ambas."
 
@@ -3212,8 +3212,8 @@ msgstr "Una línea dividida puede tener una categoría o una cuenta de transfere
 msgid "A split line can't transfer to the recurring transaction's own account."
 msgstr "Una línea dividida no puede transferir a la propia cuenta de la transacción recurrente."
 
+#: ../ops/src/op-code-registry/domains/transactions.ts
 #: src/features/transactions/ui/add-transaction/useAddTransactionForm.ts
-#: src/shared/mutations/op-code-registry/domains/transactions.ts
 msgid "A split line can't transfer to the transaction's own account."
 msgstr "Una línea dividida no puede transferir a la propia cuenta de la transacción."
 
@@ -3576,7 +3576,7 @@ msgctxt "mobile nav"
 msgid "Add"
 msgstr "Añadir"
 
-#: src/shared/mutations/op-code-registry/shared.ts
+#: ../ops/src/op-code-registry/shared.ts
 msgid "Add a {from} to {to} exchange rate to save this received amount."
 msgstr "Añade un tipo de cambio de {from} a {to} para guardar este importe recibido."
 
@@ -11684,7 +11684,7 @@ msgstr "Entradas menos salidas."
 msgid "Inflows to income categories"
 msgstr "Entradas en categorías de ingresos"
 
-#: src/shared/mutations/op-code-registry/domains/accounts.ts
+#: ../ops/src/op-code-registry/domains/accounts.ts
 msgid "Initial Balance"
 msgstr "Saldo inicial"
 

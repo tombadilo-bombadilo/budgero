@@ -5,7 +5,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 // Real databases stand in for devices; production uses the browser entry.
 // eslint-disable-next-line no-restricted-imports
 import { NodeSqlJsAdapter, ServiceManager, type Services } from '@budgero/core';
-import * as registry from '@shared/mutations/op-code-registry';
+import * as registry from '@budgero/ops';
 import { setDemoSpaceId } from '@shared/lib/demo-space';
 import type { ImportTemplate } from '@features/import/model/types';
 import {
@@ -48,6 +48,7 @@ const runtime = {
 };
 
 vi.mock('@shared/runtime/global', () => ({ getRuntime: () => runtime }));
+vi.mock('@budgero/ops/runtime', () => ({ getRuntime: () => runtime }));
 vi.mock('@shared/runtime/runtime-provider', () => ({
   useRuntime: () => runtime,
   useRuntimeInitialized: () => true,

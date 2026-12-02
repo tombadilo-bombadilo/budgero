@@ -6,7 +6,7 @@ const execute = vi.hoisted(() => vi.fn());
 vi.mock('@shared/runtime/global', () => ({
   getRuntime: () => ({ mutationsRouter: () => ({ execute }) }),
 }));
-vi.mock('@shared/mutations/op-code-registry', () => ({
+vi.mock('@budgero/ops', () => ({
   APPLY_OPS: 'history.applyOps',
   getInvalidatesForOp: () => undefined,
 }));

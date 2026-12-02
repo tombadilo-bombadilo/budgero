@@ -9,6 +9,10 @@
     "paths": {
       "@budgero/core/browser": ["../core/dist/browser.d.ts"],
       "@budgero/core/types": ["../core/dist/types/index.d.ts"],
+      "@budgero/ops": ["../ops/src/index.ts"],
+      "@budgero/ops/runtime": ["../ops/src/runtime.ts"],
+      "@budgero/ops/shared": ["../ops/src/op-code-registry/shared.ts"],
+      "@budgero/ops/legacy-format": ["../ops/src/legacy-format.ts"],
       "@/*": ["./src/*"],
       "@app/*": ["./src/app/*"],
       "@pages/*": ["./src/pages/*"],

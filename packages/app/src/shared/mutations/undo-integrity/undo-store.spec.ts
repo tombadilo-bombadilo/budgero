@@ -9,6 +9,7 @@ import { SPACE_ID, createUndoHarness, resetUndoStore, type UndoHarness } from '.
 
 const holder = vi.hoisted(() => ({ runtime: undefined as unknown }));
 vi.mock('@shared/runtime/global', () => ({ getRuntime: () => holder.runtime }));
+vi.mock('@budgero/ops/runtime', () => ({ getRuntime: () => holder.runtime }));
 
 const TABLES = ['transactions', 'accounts'];
 

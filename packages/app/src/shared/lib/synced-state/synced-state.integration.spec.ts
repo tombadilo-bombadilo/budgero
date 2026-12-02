@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // Real databases stand in for devices; production uses the browser entry.
 // eslint-disable-next-line no-restricted-imports
 import { NodeSqlJsAdapter, ServiceManager, type Services } from '@budgero/core';
-import * as registry from '@shared/mutations/op-code-registry';
+import * as registry from '@budgero/ops';
 import { BANK_EXPIRY_REMINDERS_KEY } from '@features/bank-sync/ui/BankAutoSync';
 import { TRIAL_ENDING_DISMISSED_KEY } from '@features/subscription/ui/TrialEndingBanner';
 import { SAVINGS_TARGET_KEY } from '@pages/analytics/reports/useSavingsTarget';
@@ -14,7 +14,7 @@ import {
 import { budgetScope, userScope } from './synced-state';
 
 const runtime = vi.hoisted(() => ({ services: undefined as Services | undefined }));
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({ services: () => runtime.services }),
 }));
 

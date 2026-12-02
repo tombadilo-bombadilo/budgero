@@ -3204,7 +3204,7 @@ msgstr "Een regel toetst een transactie aan voorwaarden op memo, begunstigde, be
 msgid "A settlement can have at most {SETTLEMENT_MAX_PARTICIPANTS} participants."
 msgstr "Een verrekening kan hoogstens {SETTLEMENT_MAX_PARTICIPANTS} deelnemers hebben."
 
-#: src/shared/mutations/op-code-registry/domains/transactions.ts
+#: ../ops/src/op-code-registry/domains/transactions.ts
 msgid "A split line can have a category or a transfer account, not both."
 msgstr "Een splitregel kan een categorie of een overboekingsrekening hebben, niet allebei."
 
@@ -3212,8 +3212,8 @@ msgstr "Een splitregel kan een categorie of een overboekingsrekening hebben, nie
 msgid "A split line can't transfer to the recurring transaction's own account."
 msgstr "Een splitregel kan niet overboeken naar de eigen rekening van de terugkerende transactie."
 
+#: ../ops/src/op-code-registry/domains/transactions.ts
 #: src/features/transactions/ui/add-transaction/useAddTransactionForm.ts
-#: src/shared/mutations/op-code-registry/domains/transactions.ts
 msgid "A split line can't transfer to the transaction's own account."
 msgstr "Een splitregel kan niet overboeken naar de eigen rekening van de transactie."
 
@@ -3576,7 +3576,7 @@ msgctxt "mobile nav"
 msgid "Add"
 msgstr "Nieuw"
 
-#: src/shared/mutations/op-code-registry/shared.ts
+#: ../ops/src/op-code-registry/shared.ts
 msgid "Add a {from} to {to} exchange rate to save this received amount."
 msgstr "Voeg een wisselkoers van {from} naar {to} toe om dit ontvangen bedrag op te slaan."
 
@@ -11684,7 +11684,7 @@ msgstr "Inkomsten min uitgaven."
 msgid "Inflows to income categories"
 msgstr "Inkomsten in inkomenscategorieën"
 
-#: src/shared/mutations/op-code-registry/domains/accounts.ts
+#: ../ops/src/op-code-registry/domains/accounts.ts
 msgid "Initial Balance"
 msgstr "Beginsaldo"
 

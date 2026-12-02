@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { asMilli, NodeSqlJsAdapter, ServiceManager, type Services } from '@budgero/core';
 import type { SimpleFINAccountSet } from '@budgero/core/browser';
-import { executeMutationOp } from '@shared/mutations/op-code-registry';
+import { executeMutationOp } from '@budgero/ops';
 import type { AppRuntime } from '@shared/runtime/app-runtime';
 import { runBankSync } from './run-bank-sync';
 
@@ -14,7 +14,7 @@ const state = vi.hoisted(() => ({
   remote: { errors: [], accounts: [] } as SimpleFINAccountSet,
   metas: [] as unknown[],
 }));
-vi.mock('@shared/runtime/global', () => ({
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({ services: () => state.services }),
 }));
 vi.mock('@shared/runtime/mutation-router', () => ({

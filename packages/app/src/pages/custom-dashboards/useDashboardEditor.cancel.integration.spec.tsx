@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 // A real database stands in for the device; production uses the browser entry.
 // eslint-disable-next-line no-restricted-imports
 import { NodeSqlJsAdapter, ServiceManager, type Services } from '@budgero/core';
-import * as registry from '@shared/mutations/op-code-registry';
+import * as registry from '@budgero/ops';
 import { useUndoStore } from '@shared/mutations/UndoStore';
 import { defaultHomeDashboard } from '@widgets/dashboard/builtin/builtin-cards';
 import { useDashboardEditor } from './useDashboardEditor';
@@ -38,6 +38,9 @@ async function execute(spec: {
 }
 
 vi.mock('@shared/runtime/global', () => ({
+  getRuntime: () => ({ services: () => runtime.services, mutationsRouter: () => ({ execute }) }),
+}));
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({ services: () => runtime.services, mutationsRouter: () => ({ execute }) }),
 }));
 vi.mock('@shared/runtime/runtime-provider', () => ({

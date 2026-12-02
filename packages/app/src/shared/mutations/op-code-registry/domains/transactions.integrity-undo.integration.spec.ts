@@ -4,11 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { asMilli, NodeSqlJsAdapter, ServiceManager, type Services } from '@budgero/core';
 import { MutationExecutor, type UndoEntry } from '@budgero/runtime';
-import {
-  executeMutationOp,
-  getInvalidatesForOp,
-  getUndoSpec,
-} from '@shared/mutations/op-code-registry';
+import { executeMutationOp, getInvalidatesForOp, getUndoSpec } from '@budgero/ops';
 import { useUndoStore } from '@shared/mutations/UndoStore';
 
 // Real core services behind the op registry, the mutation executor and the
@@ -18,6 +14,12 @@ const runtime = vi.hoisted(() => ({
   execute: undefined as ((spec: unknown) => Promise<unknown>) | undefined,
 }));
 vi.mock('@shared/runtime/global', () => ({
+  getRuntime: () => ({
+    services: () => runtime.services,
+    mutationsRouter: () => ({ execute: (spec: unknown) => runtime.execute!(spec) }),
+  }),
+}));
+vi.mock('@budgero/ops/runtime', () => ({
   getRuntime: () => ({
     services: () => runtime.services,
     mutationsRouter: () => ({ execute: (spec: unknown) => runtime.execute!(spec) }),

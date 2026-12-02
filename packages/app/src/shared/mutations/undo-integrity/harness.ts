@@ -9,11 +9,7 @@ import { vi } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { asMilli, NodeSqlJsAdapter, ServiceManager, type Services } from '@budgero/core';
 import { MutationExecutor, type MutationSpec, type UndoEntry } from '@budgero/runtime';
-import {
-  executeMutationOp,
-  getInvalidatesForOp,
-  getUndoSpec,
-} from '@shared/mutations/op-code-registry';
+import { executeMutationOp, getInvalidatesForOp, getUndoSpec } from '@budgero/ops';
 import { useUndoStore } from '@shared/mutations/UndoStore';
 
 export const SPACE_ID = 'space-1';

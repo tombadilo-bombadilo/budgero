@@ -3206,7 +3206,7 @@ msgstr "A rule checks a transaction against conditions on memo, payee, amount or
 msgid "A settlement can have at most {SETTLEMENT_MAX_PARTICIPANTS} participants."
 msgstr "A settlement can have at most {SETTLEMENT_MAX_PARTICIPANTS} participants."
 
-#: src/shared/mutations/op-code-registry/domains/transactions.ts
+#: ../ops/src/op-code-registry/domains/transactions.ts
 msgid "A split line can have a category or a transfer account, not both."
 msgstr "A split line can have a category or a transfer account, not both."
 
@@ -3214,8 +3214,8 @@ msgstr "A split line can have a category or a transfer account, not both."
 msgid "A split line can't transfer to the recurring transaction's own account."
 msgstr "A split line can't transfer to the recurring transaction's own account."
 
+#: ../ops/src/op-code-registry/domains/transactions.ts
 #: src/features/transactions/ui/add-transaction/useAddTransactionForm.ts
-#: src/shared/mutations/op-code-registry/domains/transactions.ts
 msgid "A split line can't transfer to the transaction's own account."
 msgstr "A split line can't transfer to the transaction's own account."
 
@@ -3578,7 +3578,7 @@ msgctxt "mobile nav"
 msgid "Add"
 msgstr "Add"
 
-#: src/shared/mutations/op-code-registry/shared.ts
+#: ../ops/src/op-code-registry/shared.ts
 msgid "Add a {from} to {to} exchange rate to save this received amount."
 msgstr "Add a {from} to {to} exchange rate to save this received amount."
 
@@ -11686,7 +11686,7 @@ msgstr "Inflows minus outflows."
 msgid "Inflows to income categories"
 msgstr "Inflows to income categories"
 
-#: src/shared/mutations/op-code-registry/domains/accounts.ts
+#: ../ops/src/op-code-registry/domains/accounts.ts
 msgid "Initial Balance"
 msgstr "Initial Balance"
 

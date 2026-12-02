@@ -14,7 +14,7 @@ import type { HomeLayoutAction } from '@shared/lib/analytics/events';
 import { track } from '@shared/lib/analytics/track';
 import { useIsMobile } from '@shared/hooks/useIsMobile';
 import { latestUndoId, runUndoGroup, useUndoStore } from '@shared/mutations/UndoStore';
-import { newOpRowId } from '@shared/mutations/op-code-registry/shared';
+import { newOpRowId } from '@budgero/ops/shared';
 import {
   BUILTIN_CARDS,
   BUILTIN_CARD_KEYS,

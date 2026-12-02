@@ -4,6 +4,7 @@ import { createUndoHarness, resetUndoStore, withoutTimestamps, type UndoHarness 
 
 const holder = vi.hoisted(() => ({ runtime: undefined as unknown }));
 vi.mock('@shared/runtime/global', () => ({ getRuntime: () => holder.runtime }));
+vi.mock('@budgero/ops/runtime', () => ({ getRuntime: () => holder.runtime }));
 
 const TABLES = ['transactions', 'transaction_splits', 'payees', 'labels'];
 
