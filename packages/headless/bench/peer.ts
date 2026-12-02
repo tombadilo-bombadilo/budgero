@@ -217,7 +217,7 @@ export class Peer {
     return this.coordinator.getSyncDiagnostics()?.cursor;
   }
 
-  /** Outbox empty, initial catch-up settled, no catch-up running, socket up. */
+  /** Offline queue empty, initial catch-up settled, no catch-up running, socket up. */
   async waitSynced(timeoutMs = 30_000): Promise<void> {
     const end = Date.now() + timeoutMs;
     for (;;) {

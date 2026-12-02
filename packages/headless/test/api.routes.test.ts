@@ -134,7 +134,7 @@ describe('route × state table', () => {
       ['PATCH', '/v1/transactions/1'],
       ['DELETE', '/v1/transactions/1'],
       ['PUT', '/v1/months/2026-11/categories/1/assigned'],
-      ['POST', '/v1/admin/outbox/x/drop'],
+      ['POST', '/v1/admin/queue/x/drop'],
     ])
       for (const t of [undefined, WRITE, ADMIN])
         expect((await f.req(m!, p!, t)).status, `${m} ${p}`).toBe(404);

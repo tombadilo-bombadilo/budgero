@@ -208,7 +208,7 @@ export async function rawSpace(serverUrl: string): Promise<SpaceCreds & { blobVe
 }
 
 /**
- * Posts one mutation frame to the server as a raw client of the space's user (no local apply, no outbox):
+ * Posts one mutation frame to the server as a raw client of the space's user (no local apply, no offline queue):
  * how the bench plants a server-side mutation while the headless is down. `payload` is encrypted with
  * the space key as the runtime's encryptPayload does; `encryptedPayload` is sent verbatim.
  */

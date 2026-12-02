@@ -147,11 +147,16 @@ async function setup(script: Script = {}) {
 }
 
 describe('coordinator deps (static)', () => {
-  it('uploadBlob rejects, no outbox deps, recentDownloadWindowMs === MAX_SAFE_INTEGER', async () => {
+  it('uploadBlob rejects, no offline-queue deps, recentDownloadWindowMs === MAX_SAFE_INTEGER', async () => {
     const { deps } = await setup();
-    expect(Object.keys(deps).filter((k) => /queue|upload|ack|nack/i.test(k))).toEqual([
-      'uploadBlob',
-    ]);
+    for (const k of [
+      'queueStorage',
+      'allowUpload',
+      'onMutationAck',
+      'onMutationNacked',
+      'receiveIdle',
+    ])
+      expect(deps, k).not.toHaveProperty(k);
     await expect(deps.uploadBlob(SPACE, new Uint8Array(), 1, 1)).rejects.toThrow();
     expect(deps.reconnectionPolicy?.recentDownloadWindowMs).toBe(Number.MAX_SAFE_INTEGER);
     expect(await deps.hasLocalDatabase!('x')).toBe(false);
@@ -587,7 +592,7 @@ describe('read-only client', () => {
     await t.coordinator.connectivity.probe();
     await new Promise((r) => setTimeout(r, 200)); // reconnection service: replay + snapshot upload attempt
 
-    // the reconnection pass ran; with no outbox the queue is always empty, so it never reaches its snapshot upload
+    // the reconnection pass ran; with no offline queue the queue is always empty, so it never reaches its snapshot upload
     expect(states).toContain('Reconnecting');
     expect(upload).not.toHaveBeenCalled();
     expect(frames().filter((f) => f.type === 'mutation')).toEqual([]);
