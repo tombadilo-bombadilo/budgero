@@ -18,5 +18,6 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['test/**/*.test.ts', 'src/**/*.test.ts'],
+    globalSetup: ['test/bench.global-setup.ts'],
   },
 });

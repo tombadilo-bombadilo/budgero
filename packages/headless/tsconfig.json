@@ -18,5 +18,5 @@
       "@budgero/ops/*": ["../ops/src/*"]
     }
   },
-  "include": ["src/**/*", "test/**/*", "../runtime/src/lz4js.d.ts"]
+  "include": ["src/**/*", "test/**/*", "bench/**/*", "../runtime/src/lz4js.d.ts"]
 }
