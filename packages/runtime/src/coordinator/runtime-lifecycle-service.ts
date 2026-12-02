@@ -20,6 +20,8 @@ interface RuntimeLifecycleServiceDeps {
     start(): void;
     stop(): void;
   };
+  /** Coordinator halted: init must not restart connectivity or reconnection. */
+  isHalted?(): boolean;
   /** Out-of-band blob announced for the active space — owner must download. */
   onRemoteBlobVersion?(spaceId: string, version: number): void;
   log?: RuntimeLogFn;
@@ -55,13 +57,18 @@ export class RuntimeLifecycleService {
 
   async initialize(params: InitParams): Promise<void> {
     let { masterPassword } = params;
-    if (!masterPassword) {
-      masterPassword = (await this.deps.keyVault.get()) || undefined;
-    }
-    if (!masterPassword) throw new Error('Master password required for initialization');
+    if (this.deps.keyVault.externalSpaceId) {
+      // External key: the vault never reads the password; nothing is encrypted at rest.
+      masterPassword = '';
+    } else {
+      if (!masterPassword) {
+        masterPassword = (await this.deps.keyVault.get()) || undefined;
+      }
+      if (!masterPassword) throw new Error('Master password required for initialization');
 
-    await this.deps.keyVault.store(masterPassword);
-    this.localPersistenceCipher = createLocalPersistenceCipher(masterPassword);
+      await this.deps.keyVault.store(masterPassword);
+      this.localPersistenceCipher = createLocalPersistenceCipher(masterPassword);
+    }
 
     checkAbort(params.signal);
 
@@ -79,6 +86,7 @@ export class RuntimeLifecycleService {
     });
 
     params.onSnapshotReset();
+    if (this.deps.isHalted?.()) return;
 
     try {
       this.deps.connectivity.start();
@@ -180,8 +188,10 @@ export class RuntimeLifecycleService {
     }
 
     const gen = ++this.generation;
-    const cipher = this.localPersistenceCipher || createLocalPersistenceCipher(masterPassword);
-    this.localPersistenceCipher = cipher;
+    const cipher = this.deps.keyVault.externalSpaceId
+      ? undefined
+      : this.localPersistenceCipher || createLocalPersistenceCipher(masterPassword);
+    this.localPersistenceCipher = cipher ?? null;
 
     const context = await this.deps.activation.activateSpace({
       spaceId,

@@ -39,10 +39,18 @@ export interface RuntimeContext {
   encryption: RuntimeEncryption | null;
   passphrase: string;
   hydratedFromServer: boolean;
-  localPersistenceCipher: LocalPersistenceCipher;
+  localPersistenceCipher?: LocalPersistenceCipher;
 }
 
 export interface RuntimeContextFactoryDeps {
+  isHalted?(): boolean;
+  skipMutationKeys?: import('../types').SyncTransportDeps['skipMutationKeys'];
+  onRemoteApplyFailed?: import('../types').SyncTransportDeps['onRemoteApplyFailed'];
+  onQuarantined?: import('../types').SyncTransportDeps['onQuarantined'];
+  onRemoteApplySucceeded?: import('../types').SyncTransportDeps['onRemoteApplySucceeded'];
+  seedCatchUpFailures?: import('../types').SyncTransportDeps['seedCatchUpFailures'];
+  beforeRestore?: import('../types').DatabaseSyncDeps['beforeRestore'];
+  onRestoreCompleted?(): void;
   getToken(): Promise<string | null>;
   executeOp(
     op: string,
@@ -102,7 +110,7 @@ export interface CreateOnlineContextParams {
   encryption: RuntimeEncryption;
   passphrase: string;
   hydratedFromServer: boolean;
-  localPersistenceCipher: LocalPersistenceCipher;
+  localPersistenceCipher?: LocalPersistenceCipher;
   initialBlobVersion?: number;
   onRemoteMutation(
     op: string,
@@ -176,6 +184,11 @@ export class RuntimeContextFactory {
       canUploadSnapshot: () =>
         (syncRef?.hasInitialCatchUpSettled() ?? false) && !(syncRef?.isCursorBehindAcks() ?? false),
       flushLocalPersistence,
+      isHalted: this.deps.isHalted,
+      beforeRestore: (info) => {
+        syncRef?.markRestorePending();
+        return this.deps.beforeRestore?.(info);
+      },
       // Restore invariant: after ANY snapshot restore the DB content changed
       // out from under the cursor and the dedup sets. Reseed the cursor to
       // the blob's bound log position, then reset dedup and re-apply queued
@@ -222,6 +235,12 @@ export class RuntimeContextFactory {
       },
       beginRemoteBatch: () => executor.beginInvalidationBatch(),
       onMutationAck: (mutationId) => offlineQueue.ackMutation(mutationId),
+      isHalted: this.deps.isHalted,
+      skipMutationKeys: this.deps.skipMutationKeys,
+      onRemoteApplyFailed: this.deps.onRemoteApplyFailed,
+      onQuarantined: this.deps.onQuarantined,
+      onRemoteApplySucceeded: this.deps.onRemoteApplySucceeded,
+      seedCatchUpFailures: this.deps.seedCatchUpFailures,
       persistLocalDatabase,
       persistLocalDatabaseSoon,
       onConnectionChange: (connected) => {
@@ -259,7 +278,7 @@ export class RuntimeContextFactory {
           spaceId,
         });
 
-        const restored = await dbSync.downloadAndRestore();
+        const restored = await dbSync.downloadAndRestore({ reason: 'catchup_unsafe' });
         if (!restored) {
           throw new SnapshotUnavailableError();
         }
@@ -298,6 +317,14 @@ export class RuntimeContextFactory {
           throw new Error('Failed to persist local database after catch-up recovery');
         }
 
+        try {
+          this.deps.onRestoreCompleted?.();
+        } catch (error) {
+          this.deps.log?.('warn', 'RuntimeContextFactory', 'observer_hook_failed', {
+            hook: 'onRestoreCompleted',
+            error: errorMessage(error),
+          });
+        }
         return { mutationVersion, blobVersion };
       },
       ...this.transportPolicyDeps(),

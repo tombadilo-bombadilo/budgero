@@ -99,6 +99,7 @@ export type {
 // Components
 export {
   KeyVault,
+  ExternalKeyMismatchError,
   MasterPasswordStore,
   masterPasswordStore,
   IndexedDBStore,
@@ -158,7 +159,12 @@ export type { MigrationRunner } from './database-sync';
 export { MutationExecutor } from './mutation-executor';
 export type { ExecuteResult } from './mutation-executor';
 
-export { RuntimeCoordinator } from './coordinator';
+export {
+  RuntimeCoordinator,
+  NoAcceptedSpacesError,
+  NoWorkspaceToActivateError,
+  WorkspacesOfflineError,
+} from './coordinator';
 export type {
   PendingMutationInfo,
   RuntimeCoordinatorDeps,

@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { isNoAcceptedSpacesError, SpaceCatalogService } from './space-catalog-service';
+import {
+  isNoAcceptedSpacesError,
+  NoWorkspaceToActivateError,
+  SpaceCatalogService,
+  WorkspacesOfflineError,
+} from './space-catalog-service';
 
 const accepted = {
   space_id: 's1',
@@ -244,6 +249,34 @@ describe('SpaceCatalogService', () => {
     await expect(
       service.prepareInitialSpace('master', new AbortController().signal)
     ).rejects.toThrow('No workspace available to activate');
+    await expect(
+      service.prepareInitialSpace('master', new AbortController().signal)
+    ).rejects.toBeInstanceOf(NoWorkspaceToActivateError);
+  });
+
+  it('rejects with NoWorkspaceToActivateError when the external key space is not accepted', async () => {
+    const ensureSpaceKey = vi.fn(async () => new Uint8Array([1]));
+    const service = new SpaceCatalogService({
+      listSpaces: async () => [accepted],
+      keyVault: {
+        externalSpaceId: 'not-mine',
+        ensureSpaceKey,
+        pruneKeys: vi.fn(),
+        getMasterPassword: vi.fn(() => ''),
+      } as never,
+      spaceRegistry: {
+        resolveInitialSpace: vi.fn((spaces: (typeof accepted)[]) => spaces[0] ?? null),
+        setAvailableSpaces: vi.fn(),
+        loadCachedSpaceSummaries: vi.fn(() => null),
+        getActiveSpaceId: vi.fn(() => null),
+        notifyActiveSpaceChange: vi.fn(),
+      } as never,
+    });
+
+    await expect(
+      service.prepareInitialSpace('', new AbortController().signal)
+    ).rejects.toBeInstanceOf(NoWorkspaceToActivateError);
+    expect(ensureSpaceKey).not.toHaveBeenCalled();
   });
 
   it('handles profile and cleanup failures while keeping flow alive', async () => {
@@ -383,9 +416,12 @@ describe('SpaceCatalogService', () => {
       } as never,
       log,
     });
-    await expect(
-      withListError.prepareInitialSpace('master', new AbortController().signal)
-    ).rejects.toThrow('Unable to load workspaces while offline.');
+    const offline = await withListError
+      .prepareInitialSpace('master', new AbortController().signal)
+      .catch((e: unknown) => e);
+    expect(offline).toBeInstanceOf(WorkspacesOfflineError);
+    expect((offline as Error).message).toBe('Unable to load workspaces while offline.');
+    expect((offline as WorkspacesOfflineError).cause).toBe('offline');
     expect(log).toHaveBeenCalledWith(
       'warn',
       'Failed to list spaces; attempting offline cache',

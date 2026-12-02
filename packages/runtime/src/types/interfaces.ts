@@ -159,6 +159,30 @@ export interface SyncTransportDeps {
    * a mutation stays in the offline queue until this fires for its ID.
    */
   onMutationAck?(mutationId: string, version: number): void | Promise<void>;
+  /** True once the owning coordinator halted: connect() is a no-op, so no context reconnects. */
+  isHalted?(): boolean;
+  /** Keys (`id` or `version:<n>`) to skip before decode; the cursor advances past them. */
+  skipMutationKeys?(): ReadonlySet<string>;
+  /**
+   * Awaited before any cursor move; `willQuarantine` is the transport's own verdict.
+   * If this hook throws, the mutation is neither recorded nor retried via
+   * fallback and the cursor does not move past it; a catch-up page is
+   * abandoned. The receive queue swallows the error, so later messages keep
+   * flowing: the caller is expected to halt.
+   */
+  onRemoteApplyFailed?(
+    mutation: { id?: string; version?: number; op?: string },
+    error: unknown,
+    path: 'live' | 'catch_up',
+    precedingVersion: number,
+    willQuarantine: boolean
+  ): Promise<void> | void;
+  /** A remote mutation was quarantined (cursor already advanced). Fire-and-forget. */
+  onQuarantined?(mutation: { id?: string; version?: number }, error: unknown): void;
+  /** A remote mutation applied; `key` is its failure-map key. */
+  onRemoteApplySucceeded?(key: string): void;
+  /** Read once at construction to seed the apply-failure map (copied). */
+  seedCatchUpFailures?(): Map<string, { version: number; precedingVersion: number }>;
   /** Persist local DB snapshot before advancing durable mutation cursor. */
   persistLocalDatabase?(): Promise<boolean>;
   /**
@@ -202,6 +226,9 @@ export interface ConnectivityMonitorDeps {
   getWebSocketConnected?(): boolean;
   isSelfHostable?: boolean;
 }
+
+/** Why downloadAndRestore runs, as passed to `beforeRestore`. */
+export type RestoreReason = 'catchup_unsafe' | 'out_of_band';
 
 /**
  * DatabaseSync dependency injection interface.
@@ -248,6 +275,13 @@ export interface DatabaseSyncDeps {
    * complete budget with a partial one.
    */
   canUploadSnapshot?(): boolean;
+  /** True once the runtime was halted: uploads and restores become no-ops. */
+  isHalted?(): boolean;
+  /**
+   * Awaited after download() returned a snapshot, right before db.restore().
+   * `reason` comes from the downloadAndRestore caller (undefined for others).
+   */
+  beforeRestore?(info: { reason?: RestoreReason }): Promise<void> | void;
   /**
    * Run a pending debounced local persist (and wait for in-flight ones)
    * before a snapshot upload or restore, so the local file never lags the

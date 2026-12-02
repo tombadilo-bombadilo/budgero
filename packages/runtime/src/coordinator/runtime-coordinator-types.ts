@@ -14,6 +14,24 @@ export type StateChangeListener = (
 ) => void;
 
 export interface RuntimeCoordinatorDeps {
+  /** Operator-supplied raw key for one space (headless): no master password, no key provisioning. */
+  spaceKeySource?: { spaceId: string; key: Uint8Array };
+  /**
+   * Remote apply failure hooks, passed through to the sync transport.
+   * If `onRemoteApplyFailed` throws, the mutation is neither recorded nor
+   * retried via fallback and the cursor does not move past it; a catch-up page
+   * is abandoned. The receive queue swallows the error, so later messages keep
+   * flowing: the caller is expected to halt.
+   */
+  skipMutationKeys?: import('../types').SyncTransportDeps['skipMutationKeys'];
+  onRemoteApplyFailed?: import('../types').SyncTransportDeps['onRemoteApplyFailed'];
+  onQuarantined?: import('../types').SyncTransportDeps['onQuarantined'];
+  onRemoteApplySucceeded?: import('../types').SyncTransportDeps['onRemoteApplySucceeded'];
+  seedCatchUpFailures?: import('../types').SyncTransportDeps['seedCatchUpFailures'];
+  /** Awaited after a snapshot was downloaded, before db.restore(). */
+  beforeRestore?(info: { reason?: import('../types').RestoreReason }): Promise<void> | void;
+  /** The catch-up-unsafe snapshot recovery completed normally. Sync; a throw is only logged. */
+  onRestoreCompleted?(): void;
   getToken(): Promise<string | null>;
 
   checkApiHealth(): Promise<boolean>;

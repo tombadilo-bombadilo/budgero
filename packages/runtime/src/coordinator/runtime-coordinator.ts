@@ -74,6 +74,9 @@ export class RuntimeCoordinator {
 
   private queryClientRef: QueryClientLike | undefined;
 
+  /** Set by halt(): snapshot uploads and restores become no-ops. */
+  private halted = false;
+
   private readonly events: RuntimeCoordinatorEvents;
 
   constructor(deps: RuntimeCoordinatorDeps) {
@@ -83,6 +86,7 @@ export class RuntimeCoordinator {
     this.keyVault = new KeyVault({
       uploadEncryptedKey: deps.uploadEncryptedKey,
       allowUnpersistedOwnerKey: deps.isE2E === true,
+      externalKey: deps.spaceKeySource,
     });
 
     this.connectivity = new ConnectivityMonitor({
@@ -94,6 +98,14 @@ export class RuntimeCoordinator {
     this.spaceRegistry = new SpaceRegistry();
     const contextFactory = new RuntimeContextFactory(
       {
+        isHalted: () => this.halted,
+        skipMutationKeys: deps.skipMutationKeys,
+        onRemoteApplyFailed: deps.onRemoteApplyFailed,
+        onQuarantined: deps.onQuarantined,
+        onRemoteApplySucceeded: deps.onRemoteApplySucceeded,
+        seedCatchUpFailures: deps.seedCatchUpFailures,
+        beforeRestore: deps.beforeRestore,
+        onRestoreCompleted: deps.onRestoreCompleted,
         getToken: () => deps.getToken(),
         executeOp: (op, payload, context) => deps.executeOp(op, payload, context),
         getUndoSpec: (op) => deps.getUndoSpec(op),
@@ -188,6 +200,7 @@ export class RuntimeCoordinator {
       activation,
       session: this.session,
       reconnection: this.reconnection,
+      isHalted: () => this.halted,
       onRemoteBlobVersion: (spaceId, version) => this.handleRemoteBlobVersion(spaceId, version),
       log: scopedLogger('RuntimeLifecycleService', deps.runtimeLog),
     });
@@ -646,7 +659,7 @@ export class RuntimeCoordinator {
     }
     let restored: boolean | undefined;
     try {
-      restored = await this.activeContext?.dbSync.downloadAndRestore();
+      restored = await this.activeContext?.dbSync.downloadAndRestore({ reason: 'out_of_band' });
     } catch (error) {
       if (error instanceof ApiUnreachableError) {
         this.log('debug', 'Skipped download: API unreachable');
@@ -730,6 +743,40 @@ export class RuntimeCoordinator {
       initialCatchUpSettled: ctx.sync.hasInitialCatchUpSettled(),
       pendingCount: ctx.offlineQueue.peekQueueLength(),
     };
+  }
+
+  /**
+   * Halt the current context's sync (a headless client whose local cache can
+   * no longer be trusted to move forward): the transport is destroyed (no
+   * reconnect, no catch-up recovery), reconnection, connectivity and the
+   * remote-blob retry timer stop, and later snapshot uploads/restores are
+   * no-ops. An upload already past the runUpload check completes. Halt lasts
+   * for this coordinator's lifetime: uploads, restores and reconnects stay off
+   * even if init/switchSpace is called; create a new coordinator to sync
+   * again. The database stays open for reads.
+   */
+  halt(reason: string): void {
+    this.halted = true;
+    this.log('error', 'Runtime halted', { reason });
+    if (this.remoteBlobRetryTimer) {
+      clearTimeout(this.remoteBlobRetryTimer);
+      this.remoteBlobRetryTimer = null;
+    }
+    this.pendingRemoteBlob = null;
+    this.reconnection.stop();
+    this.connectivity.stop();
+    const ctx = this.activeContext;
+    ctx?.sync.destroy();
+    ctx?.dbSync.destroy();
+  }
+
+  /**
+   * Resolves at catch-up completion of the connection opened after the most
+   * recent restore (the current connection's if none happened). No timeout:
+   * never resolves while sync is down or halted.
+   */
+  settledAfterRestore(): Promise<void> {
+    return this.activeContext?.sync.catchUpSettled() ?? Promise.resolve();
   }
 
   async getPendingMutations(): Promise<PendingMutationInfo[]> {
