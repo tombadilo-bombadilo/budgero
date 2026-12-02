@@ -154,6 +154,7 @@ export type {
 } from './sync-transport';
 
 export { DatabaseSync, DatabaseLoader } from './database-sync';
+export { readSnapshotVersions } from './database-sync';
 export type { MigrationRunner } from './database-sync';
 
 export { MutationExecutor } from './mutation-executor';

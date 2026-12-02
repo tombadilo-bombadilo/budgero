@@ -14,6 +14,7 @@ packages/web/budgero-server
 packages/app/dist/
 packages/server/dist/
 packages/core/dist/
+packages/headless/dist/
 
 # Legacy build artifacts (from old structure)
 cmd/web/dist/

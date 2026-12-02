@@ -11,6 +11,7 @@
     "build:core": "cd packages/core && pnpm run build",
     "build:runtime": "cd packages/runtime && pnpm run build",
     "build:app": "pnpm run build:runtime && cd packages/app && pnpm run build && cd ../server && pnpm run build",
+    "build:headless": "cd packages/headless && pnpm run build",
     "build:server": "cd packages/server && pnpm run build",
     "clean": "rm -rf build/ && rm -rf packages/*/dist && rm -rf packages/server/budgero",
     "clean:deps": "rm -rf node_modules packages/*/node_modules",
@@ -23,6 +24,7 @@
     "test:core:coverage": "cd packages/core && pnpm run test:node:coverage",
     "test:app": "cd packages/app && pnpm run test",
     "test:ops": "cd packages/ops && pnpm run test",
+    "test:headless": "cd packages/headless && pnpm run test",
     "test:app:coverage": "cd packages/app && pnpm run test:coverage",
     "test:server": "cd packages/server && pnpm run test",
     "test:tz": "TZ=America/New_York pnpm run test:core && TZ=Pacific/Auckland pnpm run test:core && TZ=America/New_York pnpm run test:app && TZ=Pacific/Auckland pnpm run test:app && TZ=America/New_York pnpm run test:ops && TZ=Pacific/Auckland pnpm run test:ops",
@@ -31,11 +33,13 @@
     "type-check:runtime": "cd packages/runtime && pnpm exec tsc -p tsconfig.json --noEmit --pretty false",
     "type-check:core": "cd packages/core && pnpm exec tsc -p tsconfig.json --noEmit --pretty false",
     "type-check:ops": "cd packages/ops && pnpm exec tsc -p tsconfig.json --noEmit --pretty false",
-    "type-check:all": "pnpm run type-check:core && pnpm run type-check:runtime && pnpm run type-check:ops && pnpm run type-check:app",
+    "type-check:headless": "cd packages/headless && pnpm exec tsc -p tsconfig.json --noEmit --pretty false",
+    "type-check:all": "pnpm run type-check:core && pnpm run type-check:runtime && pnpm run type-check:ops && pnpm run type-check:headless && pnpm run type-check:app",
     "lint:app": "cd packages/app && pnpm exec eslint --max-warnings 0 .",
     "lint:core": "cd packages/core && pnpm exec eslint --max-warnings 0 .",
     "lint:runtime": "cd packages/runtime && pnpm exec eslint --max-warnings 0 .",
     "lint:ops": "cd packages/ops && pnpm exec eslint --max-warnings 0 .",
+    "lint:headless": "cd packages/headless && pnpm exec eslint --max-warnings 0 .",
     "lint:server": "cd packages/server && golangci-lint run ./...",
     "cloc": "cloc . --exclude-dir=node_modules,dist,dev-dist,build,.git,.idea,.next --exclude-ext=yaml,yml,xml,json,html --timeout 0",
     "prepare": "husky",
@@ -79,6 +83,10 @@
     ],
     "packages/ops/**/*.{js,ts}": [
       "bash -c 'cd packages/ops && pnpm exec eslint --max-warnings 0 --no-warn-ignored \"$@\"' _",
+      "prettier --write"
+    ],
+    "packages/headless/**/*.{js,ts}": [
+      "bash -c 'cd packages/headless && pnpm exec eslint --max-warnings 0 --no-warn-ignored \"$@\"' _",
       "prettier --write"
     ],
     "packages/server/**/*.go": [

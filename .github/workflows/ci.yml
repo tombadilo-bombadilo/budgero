@@ -118,6 +118,10 @@ jobs:
         if: needs.changes.outputs.app == 'true'
         run: pnpm run lint:ops
 
+      - name: Lint headless
+        if: needs.changes.outputs.app == 'true'
+        run: pnpm run lint:headless
+
       # Type-aware app lint outgrows Node's default ~2 GB heap on the Dell runner.
       - name: Lint app
         if: needs.changes.outputs.app == 'true'
@@ -144,6 +148,10 @@ jobs:
       - name: Test ops
         if: needs.changes.outputs.app == 'true'
         run: pnpm run test:ops
+
+      - name: Test headless
+        if: needs.changes.outputs.app == 'true'
+        run: pnpm run test:headless
 
       - name: Test app
         if: needs.changes.outputs.app == 'true'

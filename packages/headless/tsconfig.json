@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@budgero/core/browser": ["../core/dist/browser.d.ts"],
+      "@budgero/core/*": ["../core/dist/*"],
+      "@budgero/runtime": ["../runtime/src/index.ts"],
+      "@budgero/ops": ["../ops/src/index.ts"],
+      "@budgero/ops/*": ["../ops/src/*"]
+    }
+  },
+  "include": ["src/**/*", "test/**/*", "bench/**/*", "../runtime/src/lz4js.d.ts"]
+}
