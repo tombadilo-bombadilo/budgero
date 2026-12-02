@@ -79,7 +79,7 @@ The client reaches the server by its service name on the compose network, at
 The server accepts a WebSocket only from origins on its allow-list, and the client sends the origin
 of its `url` (`http://budgero:3001`), which is not on that list unless you add it. `BUDGERO_ORIGIN` makes the client send
 another origin instead. Set it to one the server allows: an entry of `WEBSOCKET_ALLOWED_ORIGINS`
-if you set that variable on the server, otherwise the origin of your `APP_URL`, otherwise `http://localhost:3001`
+if you set that variable on the server, otherwise your `APP_URL` exactly as you set it (the server compares the string, so a trailing slash or a path counts), otherwise `http://localhost:3001`
 (the server's default list when neither is set). With a wrong value the client halts with
 `ws_forbidden`.
 
@@ -89,7 +89,9 @@ Start it:
 docker compose up -d
 ```
 
-Until you run `init`, the client waits in state `not_configured`.
+Until you run `init`, the client waits in state `not_configured`. Its `/data` must be writable by
+uid 1001: a fresh named volume is. On a bind mount the worker exits 1 with `config:dir` instead (see
+Troubleshooting).
 
 ## init
 
@@ -125,14 +127,19 @@ Without a terminal, `init` reads the password and the key from the first two lin
 `-T` instead of `-it`, since Compose refuses a TTY when stdin is a pipe:
 
 ```bash
-umask 077 # the two files below are readable only by you
-secrets=$(mktemp -d)
-# write the password to $secrets/password and the key to $secrets/key, one line each ending in a newline
-cat "$secrets/password" "$secrets/key" | docker compose run --rm -T headless init --url http://budgero:3001/api/v1 --user alice --space-id YOUR_SPACE_ID --budget-id 1
-shred -u "$secrets/password" "$secrets/key"; rm -rf "$secrets"
+( # a subshell, so the umask stays out of your shell
+  umask 077 # the two files below are readable only by you
+  secrets=$(mktemp -d)
+  # BUDGERO_PASSWORD and BUDGERO_SPACE_KEY come from your secret store; printf is a builtin, not in argv
+  printf '%s\n' "$BUDGERO_PASSWORD" > "$secrets/password"
+  printf '%s\n' "$BUDGERO_SPACE_KEY" > "$secrets/key"
+  cat "$secrets/password" "$secrets/key" | docker compose run --rm -T headless init --url http://budgero:3001/api/v1 --user alice --space-id YOUR_SPACE_ID --budget-id 1
+  shred -u "$secrets/password" "$secrets/key" 2>/dev/null || rm -P "$secrets/password" "$secrets/key" 2>/dev/null || rm -f "$secrets/password" "$secrets/key" # shred is missing on macOS
+  rm -rf "$secrets"
+)
 ```
 
-The client keeps its own copies in the volume; delete the files on the host once `init` has run.
+The client keeps its own copies in the volume, so the snippet deletes the host files once `init` has run.
 
 ## Configuration
 
@@ -200,7 +207,7 @@ A **halt** is a condition that retrying cannot fix. The process stays up in stat
 container does not restart, so it does not loop. Fix the cause (see Troubleshooting), then
 `docker compose restart headless`.
 
-The worker exits on purpose in these cases, and `restart: unless-stopped` starts it again:
+The worker exits with these codes. `restart: unless-stopped` starts it again after 77, 78 and 1; 143 is a stop:
 
 | Code | Meaning |
 |---|---|
@@ -228,7 +235,8 @@ Then set the same tag on the `budgero` service in the compose file and run:
 docker compose up -d
 ```
 
-If only one side changes, the client halts with `version_mismatch` until the other side matches.
+If only one side changes, the client halts with `version_mismatch`. A halt does not clear by itself: once
+both sides run the same version, run `docker compose restart headless`.
 
 ## Security
 
@@ -279,6 +287,7 @@ Exit 1 (the reason is in the logs and in the next `last_exit`):
 | `config:<other key>` | `config.json` has a key the client does not know. | Remove the key. |
 | `config:password`, `config:space.key`, `config:tokens` | The file is missing, empty, malformed, not mode `0600` or not owned by uid 1001. | Run `init --force`, or fix mode and owner. |
 | `config:quarantine.json`, `config:failures.json` | The worker's state file is corrupt. | Move the file aside and restart. |
+| `config:dir` | The configuration directory is not writable by uid 1001, often a bind mount owned by your host user. The log names the directory and the uid. | Use a named volume, or `chown 1001:1001` the host directory. |
 | `config:locked` | Another worker holds `worker.lock` on the same volume. | Run one client per volume. |
 | `config:argv`, `config:crash-at` | An unknown command-line flag. | Remove the flag. |
 | `uncaught` | An unexpected error. | Report it with the logs. |

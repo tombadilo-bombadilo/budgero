@@ -73,7 +73,7 @@ inclusive), `cleared` (`true|false`; reconciled counts as cleared), `limit` (def
   "quarantined": [
     { "key": "k1", "version": 7, "op": "transactions.add", "error": { "name": "E", "message": "m" }, "acked": false, "covered": false }
   ],
-  "versions": { "server": "v1.22.0", "bundled": "v1.22.0" }
+  "versions": { "server": "1.23.1", "bundled": "1.23.1" }
 }
 ```
 
