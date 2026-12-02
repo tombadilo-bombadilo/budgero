@@ -2,6 +2,7 @@ import { readFileSync, rmSync } from 'node:fs';
 import { hostname as osHostname } from 'node:os';
 import { join } from 'node:path';
 import { ConfigError } from './errors.js';
+import { log } from './logging.js';
 import { FileChain } from './platform/files.js';
 
 export interface LockMe {
@@ -82,7 +83,17 @@ export async function acquireWorkerLock(
   };
   const beat = () =>
     chain.write({ hostname: me.hostname, pid: me.pid, heartbeatAt: me.now() } satisfies LockBody);
-  await beat();
+  try {
+    await beat();
+  } catch (e) {
+    const { code } = e as NodeJS.ErrnoException;
+    // the first write in the dir: unwritable is a config problem (often a bind mount), not a crash
+    if (code === 'EACCES' || code === 'EPERM' || code === 'EROFS') {
+      log('error', `cannot write ${dir} (running as uid ${process.getuid?.()}): ${code}`);
+      throw new ConfigError('config:dir');
+    }
+    throw e;
+  }
   let inFlight = false; // a slow disk must not queue up writes
   const timer = setInterval(() => {
     if (inFlight || released) return;

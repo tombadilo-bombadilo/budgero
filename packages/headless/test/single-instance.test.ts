@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -58,6 +58,20 @@ afterEach(async () => {
 });
 
 describe('acquireWorkerLock', () => {
+  it.skipIf(process.getuid?.() === 0)(
+    'config dir not writable: config:dir, not a crash',
+    async () => {
+      await chmod(dir, 0o500);
+      try {
+        await expect(acquire()).rejects.toMatchObject({
+          name: 'ConfigError',
+          reason: 'config:dir',
+        });
+      } finally {
+        await chmod(dir, 0o700);
+      }
+    }
+  );
   it('absent: acquired, file has our hostname/pid', async () => {
     await acquire();
     expect(await read()).toMatchObject({ hostname: 'h1', pid: 10, heartbeatAt: NOW });
