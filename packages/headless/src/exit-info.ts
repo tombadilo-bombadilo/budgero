@@ -1,0 +1,29 @@
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { log } from './logging.js';
+
+export interface ExitInfo {
+  reason: string;
+  uptime_s: number;
+}
+
+// Sync and never throws: the caller exits right after, and a failed write must not prevent that.
+export function writeExitInfo(dir: string, info: ExitInfo): void {
+  try {
+    writeFileSync(join(dir, 'exit-info'), JSON.stringify(info));
+  } catch (err) {
+    log('error', 'exit-info write failed', { err, reason: info.reason });
+  }
+}
+
+export function clearExitInfo(dir: string): void {
+  rmSync(join(dir, 'exit-info'), { force: true });
+}
+
+export function readExitInfo(dir: string): ExitInfo | undefined {
+  try {
+    return JSON.parse(readFileSync(join(dir, 'exit-info'), 'utf8')) as ExitInfo;
+  } catch {
+    return undefined;
+  }
+}
