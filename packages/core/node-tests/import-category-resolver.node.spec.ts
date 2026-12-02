@@ -37,6 +37,39 @@ describe('import category resolver', () => {
     expect(addCategory).not.toHaveBeenCalled();
   });
 
+  it('imports the Transfers category as Uncategorized: the row has no other side', async () => {
+    const { categoryIdByName, categoryGroupIdByName } = createImportNameMaps({
+      categories: [
+        { ID: 1, Name: 'Income' },
+        { ID: 2, Name: 'Uncategorized' },
+        { ID: 4, Name: 'Transfers' },
+      ],
+      categoryGroups: [{ ID: 11, Name: 'Transfers' }],
+    });
+    const addCategoryGroup = vi.fn(async () => 100);
+    const addCategory = vi.fn(async () => 200);
+
+    for (const [value, inflow] of [
+      ['Transfers', 0],
+      [' transfers ', 5000],
+    ] as const) {
+      const categoryId = await resolveImportCategoryId({
+        columnCategory: 'Category',
+        row: { Category: value },
+        inflow,
+        incomeId: 1,
+        uncategorizedId: 2,
+        selectedBudgetId: 77,
+        categoryIdByName,
+        categoryGroupIdByName,
+        addCategoryGroup,
+        addCategory,
+      });
+      expect(categoryId).toBe(2);
+    }
+    expect(addCategory).not.toHaveBeenCalled();
+  });
+
   it('creates import group once and categories once per unique name across rows', async () => {
     const { categoryIdByName, categoryGroupIdByName } = createImportNameMaps({
       categories: [

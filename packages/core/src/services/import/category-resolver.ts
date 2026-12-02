@@ -9,6 +9,9 @@ const INCOME_ALIASES = new Set([
   'inflow: to be budgeted',
 ]);
 
+/** Normalized name of the system Transfers category. */
+const TRANSFERS_CATEGORY_NAME = 'transfers';
+
 type NameEntity = {
   ID: number;
   Name: string;
@@ -93,6 +96,10 @@ export async function resolveImportCategoryId(
   const normalizedCategoryName = normalizeImportName(categoryName);
   if (INCOME_ALIASES.has(normalizedCategoryName)) return incomeId;
   if (normalizedCategoryName === 'uncategorized') return uncategorizedId;
+  // The system Transfers category belongs to linked transfers. A row imported
+  // as a plain transaction has no other side, so it would vanish from spending
+  // and the budget with nothing to show it isn't a real transfer.
+  if (normalizedCategoryName === TRANSFERS_CATEGORY_NAME) return uncategorizedId;
 
   const existingCategoryId = categoryIdByName.get(normalizedCategoryName);
   if (typeof existingCategoryId === 'number') return existingCategoryId;
