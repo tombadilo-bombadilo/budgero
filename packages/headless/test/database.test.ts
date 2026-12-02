@@ -18,12 +18,14 @@ afterEach(() => {
 
 describe('createHeadlessDatabase', () => {
   it('forceSave resolves true and writes nothing to disk', async () => {
-    const before = (await readdir(process.cwd())).sort();
+    // bundle.smoke may create dist/ in parallel on a clean checkout
+    const ls = async () => (await readdir(process.cwd())).filter((f) => f !== 'dist').sort();
+    const before = await ls();
     const db = await createHeadlessDatabase();
     expect(db.saveToOPFSPublic).toBeUndefined();
     expect(await db.forceSave!()).toBe(true);
     expect(await persistDatabase(db)).toBe(true); // onCatchUpUnsafe would throw on false
-    expect((await readdir(process.cwd())).sort()).toEqual(before);
+    expect(await ls()).toEqual(before);
     expect(lastLoaderError()).toBeUndefined();
   });
 
