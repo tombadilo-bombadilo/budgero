@@ -1,10 +1,16 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { getGlobalToken } from '@shared/lib/clerk-token-manager';
+import { testCursorConnection } from './cursor-bridge-client';
+
+vi.mock('@shared/lib/clerk-token-manager', () => ({
+  getGlobalToken: vi.fn(async () => 'jwt-token'),
+}));
 
 describe('testCursorConnection', () => {
   const originalFetch = globalThis.fetch;
 
   beforeEach(() => {
-    vi.resetModules();
+    vi.mocked(getGlobalToken).mockResolvedValue('jwt-token');
   });
 
   afterEach(() => {
@@ -13,10 +19,6 @@ describe('testCursorConnection', () => {
   });
 
   it('returns models from the bridge', async () => {
-    vi.doMock('@shared/lib/clerk-token-manager', () => ({
-      getGlobalToken: vi.fn(async () => 'jwt-token'),
-    }));
-
     globalThis.fetch = vi.fn(
       async () =>
         new Response(JSON.stringify({ models: ['composer-2.5', 'auto'] }), {
@@ -25,7 +27,6 @@ describe('testCursorConnection', () => {
         })
     ) as unknown as typeof fetch;
 
-    const { testCursorConnection } = await import('./cursor-bridge-client');
     const result = await testCursorConnection('cursor-key');
     expect(result.success).toBe(true);
     expect(result.models).toEqual(['composer-2.5', 'auto']);
@@ -38,7 +39,6 @@ describe('testCursorConnection', () => {
   });
 
   it('fails without an API key', async () => {
-    const { testCursorConnection } = await import('./cursor-bridge-client');
     const result = await testCursorConnection('  ');
     expect(result.success).toBe(false);
   });
