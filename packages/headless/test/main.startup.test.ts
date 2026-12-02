@@ -716,3 +716,35 @@ describe('single instance', () => {
     expect(readExitInfo(dir)).toMatchObject({ reason: 'config:locked' });
   });
 });
+
+describe('admin retry', () => {
+  it('quarantine retry answers 200 before the rebuild exit runs', async () => {
+    const key = 'bad-1';
+    await configure(GOOD, {
+      'quarantine.json': {
+        entries: [
+          { key, error: { name: 'E', message: 'm' }, at: 'x', acked: false, covered: false },
+        ],
+      },
+    });
+    let api: Awaited<ReturnType<typeof startApi>> | undefined;
+    const { h } = await start([], {
+      startApi: async (ctx) => (api = await startApi({ ...ctx, port: 0 })),
+    });
+    await h.ready;
+    await vi.waitFor(() => expect(h.sm.state).toBe('live'));
+    // the real rebuild can reach process.exit within the tick: simulate it by dropping every socket
+    fake!.exit.mockImplementation(() => {
+      calls.push('exit');
+      void api!.close();
+    });
+    const res = await fetch(`http://127.0.0.1:${api!.port}/v1/admin/quarantine/${key}/retry`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${'a'.repeat(20)}` },
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ key, removed: true });
+    await vi.waitFor(() => expect(calls).toContain('exit'));
+    expect(fake!.exit).toHaveBeenCalledWith(77, 'quarantine_retry');
+  });
+});
