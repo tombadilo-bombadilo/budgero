@@ -17878,6 +17878,10 @@ msgstr "¿Restaurar esta versión?"
 msgid "Restored copy"
 msgstr "Copia restaurada"
 
+#: src/features/sync-diagnostics/ui/SyncOverviewCards.tsx
+msgid "Restored on another device"
+msgstr "Restaurado en otro dispositivo"
+
 #: src/features/budget-management/ui/create-budget-form/RestoreBackupTab.tsx
 msgid "Restoring a Budgero backup replaces all data in this workspace. Use it right after setting up Budgero Cloud or when you're ready to move your offline database into sync."
 msgstr "Restaurar una copia de seguridad de Budgero reemplaza todos los datos de este espacio de trabajo. Úsalo justo después de configurar Budgero Cloud o cuando estés listo para sincronizar tu base de datos sin conexión."

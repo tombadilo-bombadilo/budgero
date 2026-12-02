@@ -1,7 +1,15 @@
 -- name: MarkSpaceBlobPublished :exec
+-- An import or restore (out_of_band = 1) also records its version as
+-- out_of_band_version: its content is not in the change log, so devices
+-- holding an older snapshot must download it.
 UPDATE budget_space_blobs
-SET origin = ?, published_at = ?
-WHERE space_id = ?;
+SET origin = sqlc.arg(origin),
+    published_at = sqlc.arg(published_at),
+    out_of_band_version = CASE
+        WHEN CAST(sqlc.arg(out_of_band) AS INTEGER) = 1 THEN MAX(out_of_band_version, sync_version)
+        ELSE out_of_band_version
+    END
+WHERE space_id = sqlc.arg(space_id);
 
 -- name: RestoreSpaceSyncStateCAS :one
 -- Promotes a history entry: the current snapshot takes the entry's bytes

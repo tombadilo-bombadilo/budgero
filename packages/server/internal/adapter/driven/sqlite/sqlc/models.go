@@ -40,6 +40,7 @@ type BudgetSpaceBlob struct {
 	Origin               sql.NullString `json:"origin"`
 	PublishedAt          sql.NullTime   `json:"published_at"`
 	ResetFloor           int64          `json:"reset_floor"`
+	OutOfBandVersion     int64          `json:"out_of_band_version"`
 }
 
 type BudgetSpaceInvite struct {

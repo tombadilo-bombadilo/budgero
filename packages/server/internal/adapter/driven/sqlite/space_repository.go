@@ -226,8 +226,16 @@ func (r *SpaceRepository) MarkBlobPublished(ctx context.Context, spaceID, origin
 	return r.queries.MarkSpaceBlobPublished(ctx, sqlc.MarkSpaceBlobPublishedParams{
 		Origin:      sql.NullString{String: origin, Valid: true},
 		PublishedAt: sql.NullTime{Time: at.UTC(), Valid: true},
+		OutOfBand:   boolToInt64(domain.IsOutOfBandOrigin(origin)),
 		SpaceID:     spaceID,
 	})
+}
+
+func boolToInt64(b bool) int64 {
+	if b {
+		return 1
+	}
+	return 0
 }
 
 // RestoreSyncStateCAS makes a history entry's metadata current at the next

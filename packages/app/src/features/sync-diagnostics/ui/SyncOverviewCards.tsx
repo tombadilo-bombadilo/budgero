@@ -10,7 +10,7 @@ import {
   useServerSyncState,
   useServerVersion,
 } from '../api/useSyncDiagnostics';
-import { describeSyncPosition } from '../lib/sync-position';
+import { describeSyncPosition, missedOutOfBandSnapshot } from '../lib/sync-position';
 
 function Stat({
   label,
@@ -41,7 +41,12 @@ export function SyncPositionCard() {
   const diagnostics = local?.diagnostics;
   const head = server?.mutation_version;
   const snapshot = server?.snapshot_mutation_version || undefined;
-  const position = describeSyncPosition(diagnostics?.cursor, head, snapshot);
+  const position = describeSyncPosition(
+    diagnostics?.cursor,
+    head,
+    snapshot,
+    missedOutOfBandSnapshot(diagnostics?.blobVersion, server?.out_of_band_version)
+  );
 
   const statusBadge = {
     synced: { label: t`Up to date`, className: 'text-emerald-600 border-emerald-600/40' },
@@ -50,6 +55,10 @@ export function SyncPositionCard() {
       className: 'text-amber-600 border-amber-600/40',
     },
     ahead: { label: t`Ahead of server`, className: 'text-destructive border-destructive/40' },
+    restored: {
+      label: t`Restored on another device`,
+      className: 'text-amber-600 border-amber-600/40',
+    },
     unknown: { label: t`Unknown`, className: '' },
   }[position.status];
 

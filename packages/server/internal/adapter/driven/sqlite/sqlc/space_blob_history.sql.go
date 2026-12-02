@@ -161,18 +161,32 @@ func (q *Queries) ListSpaceBlobHistory(ctx context.Context, spaceID string) ([]S
 
 const markSpaceBlobPublished = `-- name: MarkSpaceBlobPublished :exec
 UPDATE budget_space_blobs
-SET origin = ?, published_at = ?
-WHERE space_id = ?
+SET origin = ?1,
+    published_at = ?2,
+    out_of_band_version = CASE
+        WHEN CAST(?3 AS INTEGER) = 1 THEN MAX(out_of_band_version, sync_version)
+        ELSE out_of_band_version
+    END
+WHERE space_id = ?4
 `
 
 type MarkSpaceBlobPublishedParams struct {
 	Origin      sql.NullString `json:"origin"`
 	PublishedAt sql.NullTime   `json:"published_at"`
+	OutOfBand   int64          `json:"out_of_band"`
 	SpaceID     string         `json:"space_id"`
 }
 
+// An import or restore (out_of_band = 1) also records its version as
+// out_of_band_version: its content is not in the change log, so devices
+// holding an older snapshot must download it.
 func (q *Queries) MarkSpaceBlobPublished(ctx context.Context, arg MarkSpaceBlobPublishedParams) error {
-	_, err := q.db.ExecContext(ctx, markSpaceBlobPublished, arg.Origin, arg.PublishedAt, arg.SpaceID)
+	_, err := q.db.ExecContext(ctx, markSpaceBlobPublished,
+		arg.Origin,
+		arg.PublishedAt,
+		arg.OutOfBand,
+		arg.SpaceID,
+	)
 	return err
 }
 

@@ -665,6 +665,9 @@ func (r *SpaceRepository) MarkBlobPublished(ctx context.Context, spaceID, origin
 		b.Origin = origin
 		b.PublishedAt = at
 		b.Published = true
+		if domain.IsOutOfBandOrigin(origin) && b.SyncVersion > b.OutOfBandVersion {
+			b.OutOfBandVersion = b.SyncVersion
+		}
 	}
 	return nil
 }
