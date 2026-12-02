@@ -7,6 +7,10 @@ import { readJsonOrAbsent } from './platform/files.js';
 export const DEFAULT_CONFIG_DIR = '/data';
 export const DEFAULT_PORT = 8787;
 
+/** `HEADLESS_CONFIG_DIR` over `/data`; a `--config-dir` flag wins over both (worker and init). */
+export const envConfigDir = (env: NodeJS.ProcessEnv): string =>
+  env.HEADLESS_CONFIG_DIR || DEFAULT_CONFIG_DIR;
+
 export interface HeadlessConfig {
   url: string;
   user: string;
@@ -30,7 +34,7 @@ const RANK: Record<Role, number> = { read: 0, write: 1, admin: 2 };
 export const roleAllows = (role: Role, need: Role): boolean => RANK[role] >= RANK[need];
 
 const nonEmpty = (v: unknown) => typeof v === 'string' && v.length > 0;
-const validators: Record<keyof HeadlessConfig, (v: unknown) => boolean> = {
+export const validators: Record<keyof HeadlessConfig, (v: unknown) => boolean> = {
   url: (v) => {
     if (typeof v !== 'string') return false;
     try {
@@ -88,7 +92,7 @@ function parseTokens(text: string): Token[] {
   return tokens;
 }
 
-function parseSpaceKey(text: string): Uint8Array {
+export function parseSpaceKey(text: string): Uint8Array {
   const s = text.trim();
   if (!/^[A-Za-z0-9+/]*={0,2}$/.test(s)) throw new ConfigError('config:space.key');
   const bytes = Buffer.from(s, 'base64');

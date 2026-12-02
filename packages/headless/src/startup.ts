@@ -1,6 +1,6 @@
 import type { SyncDiagnostics, WsMessage } from '@budgero/runtime';
 import {
-  DEFAULT_CONFIG_DIR,
+  envConfigDir,
   DEFAULT_PORT,
   loadConfig,
   type HeadlessConfig,
@@ -116,7 +116,7 @@ interface Args {
 }
 
 export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env): Args {
-  const args: Args = { dir: env.HEADLESS_CONFIG_DIR || DEFAULT_CONFIG_DIR, bench: false };
+  const args: Args = { dir: envConfigDir(env), bench: false };
   for (let i = 0; i < argv.length; i++) {
     const [flag, inline] = argv[i]!.split(/=(.*)/s, 2) as [string, string | undefined];
     const value = () => inline ?? argv[++i];

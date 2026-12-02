@@ -1,4 +1,4 @@
-import { execSync, spawn } from 'node:child_process';
+import { execSync, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -61,5 +61,19 @@ describe.sequential('bundle smoke (dist/headless.mjs in bare Node)', { timeout: 
       new Promise((_, rej) => setTimeout(() => rej(new Error('no exit in 5 s')), 5_000)),
     ])) as [number];
     expect(code).toBe(143);
+  });
+});
+
+describe('bundle smoke: init', () => {
+  it('init with no flags exits 2 with a usage line on stderr', () => {
+    // runs after the build above (same file, sequential)
+    const r = spawnSync(process.execPath, ['dist/headless.mjs', 'init'], {
+      cwd: pkgDir,
+      input: '',
+      encoding: 'utf8',
+    });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toMatch(/^usage: init /m);
+    expect(r.stdout).toBe('');
   });
 });

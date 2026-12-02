@@ -1,4 +1,5 @@
 import { pathToFileURL } from 'node:url';
+import { runInit } from './init.js';
 import { defaultDeps, runStartup, type MainDeps } from './startup.js';
 import type { StateMachine } from './state.js';
 
@@ -37,4 +38,16 @@ export async function main(argv: string[], deps: Partial<MainDeps> = {}): Promis
   };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) void main(process.argv.slice(2));
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const argv = process.argv.slice(2);
+  if (argv[0] === 'init') {
+    void runInit(argv.slice(1), {
+      stdin: process.stdin,
+      stdout: process.stdout,
+      stderr: process.stderr,
+      isTTY: process.stdin.isTTY === true,
+      uid: process.getuid?.() ?? 0,
+      env: process.env,
+    }).then((code) => (process.exitCode = code));
+  } else void main(argv);
+}
