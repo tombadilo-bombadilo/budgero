@@ -22,7 +22,14 @@ The client reads only. It never sends a change or uploads a snapshot.
   image to a tag.
 - Docker with Compose v2.
 
-The examples below use `v1.23.1`. Replace it with the release you run, everywhere it appears.
+The examples below write the release tag as `<release>`. Replace it with the
+release you run, everywhere it appears. It must be a release that ships `headless.Dockerfile`; older
+tags do not contain the client.
+
+Until such a release exists, build both images from a `master` checkout: the headless image as
+below, and the server image with `docker build -f selfhost.Dockerfile -t budgero-selfhost .`, then
+use `image: budgero-selfhost` for the `budgero` service. Both come from the same commit, so their
+versions match.
 
 ## Build
 
@@ -31,7 +38,7 @@ Build the image from the checkout, at the server's tag:
 ```bash
 git clone https://github.com/tombadilo-bombadilo/budgero.git
 cd budgero
-git checkout v1.23.1
+git checkout <release>
 docker build -f headless.Dockerfile -t budgero-headless .
 ```
 
@@ -42,7 +49,7 @@ Add the `headless` service and its volume to the compose file that runs your ser
 ```yaml
 services:
   budgero:
-    image: budgero/budgero:v1.23.1 # same tag as the checkout the headless image was built from
+    image: budgero/budgero:<release> # same tag as the checkout the headless image was built from
     ports:
       - "127.0.0.1:3001:3001"
     volumes:
@@ -55,6 +62,8 @@ services:
       - budgero
     ports:
       - "127.0.0.1:8787:8787" # loopback only: never publish this port
+    environment:
+      - BUDGERO_ORIGIN=http://localhost:3001 # an origin the server's WebSocket accepts, see below
     volumes:
       - headless_data:/data
     restart: unless-stopped
@@ -67,18 +76,12 @@ volumes:
 The client reaches the server by its service name on the compose network, at
 `http://budgero:3001/api/v1`. The URL must end in `/api/v1`.
 
-If the server sets `WEBSOCKET_ALLOWED_ORIGINS`, add the client's origin to the list, or the server
-refuses its WebSocket and the client halts with `ws_forbidden`. The client sends the origin of its
-`url`, here `http://budgero:3001`:
-
-```yaml
-    environment:
-      - WEBSOCKET_ALLOWED_ORIGINS=https://budget.yourdomain.com,http://budgero:3001
-```
-
-When neither `WEBSOCKET_ALLOWED_ORIGINS` nor `APP_URL` is set, the self-host server accepts any
-origin and nothing is needed. If only `APP_URL` is set, the server allows that origin alone: set
-`WEBSOCKET_ALLOWED_ORIGINS` to your `APP_URL` plus `http://budgero:3001`.
+The server accepts a WebSocket only from origins on its allow-list, and the client sends the origin
+of its `url` (`http://budgero:3001`), which is not on that list unless you add it. `BUDGERO_ORIGIN` makes the client send
+another origin instead. Set it to one the server allows: an entry of `WEBSOCKET_ALLOWED_ORIGINS`
+if you set that variable on the server, otherwise the origin of your `APP_URL`, otherwise `http://localhost:3001`
+(the server's default list when neither is set). With a wrong value the client halts with
+`ws_forbidden`.
 
 Start it:
 
@@ -122,8 +125,14 @@ Without a terminal, `init` reads the password and the key from the first two lin
 
 ## Configuration
 
-The configuration directory is `/data` in the image (`HEADLESS_CONFIG_DIR=/data`). A
-`--config-dir` flag overrides it. It holds:
+Environment variables:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `HEADLESS_CONFIG_DIR` | `/data` | Configuration directory. A `--config-dir` flag overrides it. |
+| `BUDGERO_ORIGIN` | origin of `url` | `Origin` header sent to the server; must be on the server's WebSocket allow-list (see Compose). |
+
+The configuration directory holds:
 
 | File | Content |
 |---|---|
@@ -198,7 +207,7 @@ The client and the server must run the same version. Upgrade them together:
 
 ```bash
 git fetch --tags
-git checkout v1.23.2
+git checkout <new release>
 docker build -f headless.Dockerfile -t budgero-headless .
 ```
 
@@ -234,7 +243,7 @@ Halts (`state: halted`, the reason in `/v1/status`):
 | `auth_failed` | The server refused the user or password. | Check `user`; run `init --force` with the right password. |
 | `protocol_426` | The server refused the sync protocol version. | Run the same version on both sides. |
 | `space_reset` | The space was reset or no longer exists on the server. | Run `init --force` with the current space ID. |
-| `ws_forbidden` | The server refused the WebSocket (403), usually the origin check. | Add `http://budgero:3001` to `WEBSOCKET_ALLOWED_ORIGINS`. |
+| `ws_forbidden` | The server refused the WebSocket (403), usually the origin check. | Set `BUDGERO_ORIGIN` to an origin the server allows (see Compose). |
 | `format_too_new` | The data was written by a newer version. | Upgrade the client. |
 | `unknown_op` | A change uses an operation this version does not know. | Upgrade the client. |
 | `key_changed` | The space key was rotated. | Run `init --force` with the new key. |
