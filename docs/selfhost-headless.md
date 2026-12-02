@@ -125,10 +125,14 @@ Without a terminal, `init` reads the password and the key from the first two lin
 `-T` instead of `-it`, since Compose refuses a TTY when stdin is a pipe:
 
 ```bash
-cat password-file key-file | docker compose run --rm -T headless init --url http://budgero:3001/api/v1 --user alice --space-id YOUR_SPACE_ID --budget-id 1
+umask 077 # the two files below are readable only by you
+secrets=$(mktemp -d)
+# write the password to $secrets/password and the key to $secrets/key, one line each ending in a newline
+cat "$secrets/password" "$secrets/key" | docker compose run --rm -T headless init --url http://budgero:3001/api/v1 --user alice --space-id YOUR_SPACE_ID --budget-id 1
+shred -u "$secrets/password" "$secrets/key"; rm -rf "$secrets"
 ```
 
-Each file holds one line ending in a newline.
+The client keeps its own copies in the volume; delete the files on the host once `init` has run.
 
 ## Configuration
 
