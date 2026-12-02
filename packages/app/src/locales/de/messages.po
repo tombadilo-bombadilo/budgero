@@ -14717,6 +14717,14 @@ msgstr "Kein Arbeitsbereich verfügbar"
 msgid "No workspace found to export."
 msgstr "Kein Arbeitsbereich zum Exportieren gefunden."
 
+#: src/pages/settings/DataManagementPage.tsx
+msgid "No workspace is open. Open your budget first, then export it from here."
+msgstr "Kein Arbeitsbereich ist geöffnet. Öffne zuerst dein Budget und exportiere es dann hier."
+
+#: src/pages/settings/DataManagementPage.tsx
+msgid "No workspace is open. Open your budget first, then restore into it from here."
+msgstr "Kein Arbeitsbereich ist geöffnet. Öffne zuerst dein Budget und stelle es dann hier wieder her."
+
 #: src/pages/settings/WorkspaceSettingsPage.tsx
 msgid "No workspaces yet. Use the button above to create your first workspace."
 msgstr "Noch keine Arbeitsbereiche. Verwende die Schaltfläche oben, um deinen ersten Arbeitsbereich zu erstellen."
