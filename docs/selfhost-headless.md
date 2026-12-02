@@ -121,7 +121,14 @@ docker compose restart headless
 and `--force`. It exits 0 on success, 2 on invalid input or a directory it cannot write, and 3 when
 a configuration already exists. Pass `--force` to replace it.
 
-Without a terminal, `init` reads the password and the key from the first two lines of stdin.
+Without a terminal, `init` reads the password and the key from the first two lines of stdin. Pass
+`-T` instead of `-it`, since Compose refuses a TTY when stdin is a pipe:
+
+```bash
+cat password-file key-file | docker compose run --rm -T headless init --url http://budgero:3001/api/v1 --user alice --space-id YOUR_SPACE_ID --budget-id 1
+```
+
+Each file holds one line ending in a newline.
 
 ## Configuration
 
