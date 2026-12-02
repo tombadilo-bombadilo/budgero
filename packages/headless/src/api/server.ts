@@ -4,11 +4,18 @@ import type { AddressInfo } from 'node:net';
 import { roleAllows, type Role, type Token } from '../config.js';
 import { log } from '../logging.js';
 import type { ApiCtx, ApiServer } from '../startup.js';
-import { json, NOT_FOUND, type Kind, type Result, type Route } from './result.js';
+import { json, NOT_FOUND, NOT_READY, type Kind, type Result, type Route } from './result.js';
+import { adminRoutes } from './routes-admin.js';
+import { readRoutes, readsOpen } from './routes-read.js';
 import { statusRoutes, trackLiveSince } from './routes-status.js';
 
-const ROUTES: Route[] = [...statusRoutes];
-const NEED: Record<Exclude<Kind, 'healthz'>, Role> = { status: 'read' };
+// read-only: no write routes, so any other method or path is a 404
+const ROUTES: Route[] = [...statusRoutes, ...readRoutes, ...adminRoutes];
+const NEED: Record<Exclude<Kind, 'healthz'>, Role> = {
+  status: 'read',
+  read: 'read',
+  admin: 'admin',
+};
 
 /** Constant-time over every configured token: no early exit, lengths equalised before compare. */
 export function matchToken(header: string | undefined, tokens: Token[]): Token | undefined {
@@ -53,10 +60,18 @@ async function dispatch(ctx: ApiCtx, req: IncomingMessage): Promise<Result> {
   const { state } = ctx.sm;
   const run = () => route.handle(ctx, params, url.searchParams, req);
   if (kind === 'healthz') return run();
-  if (state === 'not_configured') return run(); // status without auth: there are no tokens yet
+  if (state === 'not_configured') {
+    if (kind === 'status') return run(); // no auth: there are no tokens yet
+    return kind === 'read' ? NOT_READY : NOT_FOUND;
+  }
   const token = matchToken(req.headers.authorization, ctx.tokens);
   if (!token) return json(401, { error: 'unauthorized' });
   if (!roleAllows(token.role, NEED[kind])) return json(403, { error: 'role' });
+  if (kind === 'read' && !readsOpen(ctx)) return NOT_READY;
+  if (kind === 'admin') {
+    if (state === 'shutting_down') return json(503, { error: 'shutting_down' });
+    if (route.states && !route.states.includes(state)) return json(409, { error: 'state' });
+  }
   return run();
 }
 

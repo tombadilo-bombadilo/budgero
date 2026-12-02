@@ -16,6 +16,7 @@ import {
   type CoordinatorCtx,
 } from '../src/runtime/coordinator.js';
 import { crashAt } from '../src/crash-points.js';
+import { startApi } from '../src/api/server.js';
 import type { StateMachine } from '../src/state.js';
 
 class FakeWebSocket {
@@ -324,6 +325,36 @@ describe('version check', () => {
     await h.ready;
     expect(h.sm.haltReason).toBe('version_mismatch');
     expect(http.login).not.toHaveBeenCalled();
+  });
+
+  it('halted version_mismatch: /healthz 503, /v1/status 200 with state halted and reason version_mismatch, process does not exit', async () => {
+    await configure();
+    let port = 0;
+    const exit = vi.fn();
+    const http = fakeHttp({ versionLatest: vi.fn(async () => ({ build_version: 'v9.9.9' })) });
+    const { h } = await start(
+      [],
+      {
+        exit: exit as never,
+        startApi: async (ctx) => {
+          const api = await startApi({ ...ctx, port: 0 });
+          port = api.port;
+          return api;
+        },
+      },
+      http
+    );
+    await h.ready;
+    await flush();
+    const get = (path: string) =>
+      fetch(`http://127.0.0.1:${port}${path}`, {
+        headers: { authorization: `Bearer ${'a'.repeat(20)}` },
+      });
+    expect((await get('/healthz')).status).toBe(503);
+    const status = await get('/v1/status');
+    expect(status.status).toBe(200);
+    expect(await status.json()).toMatchObject({ state: 'halted', reason: 'version_mismatch' });
+    expect(exit).not.toHaveBeenCalled();
   });
 
   it('--bench with BUNDLED_VERSION dev accepts any server version', async () => {

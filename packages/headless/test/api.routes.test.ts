@@ -17,9 +17,13 @@ const STATES: HeadlessState[] = [
 const TABLE: [string, string, string | undefined, number[]][] = [
   ['GET', '/healthz', undefined, [200, 200, 200, 200, 503, 503]],
   ['GET', '/v1/status', READ, [200, 200, 200, 200, 200, 200]],
+  ['GET', '/v1/accounts', READ, [503, 503, 503, 200, 503, 503]],
+  ['POST', '/v1/admin/quarantine/k1/ack', ADMIN, [404, 200, 200, 200, 200, 503]],
+  ['POST', '/v1/admin/quarantine/k1/retry', ADMIN, [404, 409, 409, 200, 409, 503]],
+  ['GET', '/v1/debug/db', ADMIN, [404, 404, 404, 404, 404, 503]],
 ];
 const CASES = TABLE.flatMap(([method, path, token, codes]) =>
-  STATES.map((state, i) => [method, path, state, token, codes[i]!] as const)
+  STATES.map((state, i) => [method, path, state, codes[i]!, token] as const)
 );
 
 let db: unknown;
@@ -40,10 +44,11 @@ afterAll(() => {
   db = undefined;
 });
 
-const seeded = (state: HeadlessState) =>
+const seeded = (state: HeadlessState, readsOpen = false) =>
   apiFixture({
     state,
     db,
+    readsOpen,
     seed: async ({ quarantine }) => {
       await quarantine.upsert({
         key: 'k1',
@@ -56,7 +61,7 @@ const seeded = (state: HeadlessState) =>
   });
 
 describe('route × state table', () => {
-  it.each(CASES)('%s %s in %s ⇒ %i', async (method, path, state, token, code) => {
+  it.each(CASES)('%s %s in %s ⇒ %i', async (method, path, state, code, token) => {
     f = await seeded(state);
     const res = await f.req(method, path, token);
     expect(res.status).toBe(code);
@@ -104,6 +109,51 @@ describe('route × state table', () => {
     });
   });
 
+  it('reads in bootstrapping after the activation report ⇒ 200 + stale: true', async () => {
+    f = await seeded('bootstrapping', true);
+    const res = await f.req('GET', '/v1/accounts', READ);
+    expect(res.status).toBe(200);
+    expect((await res.json()).stale).toBe(true);
+  });
+
+  it('reads in live are not stale', async () => {
+    f = await seeded('live');
+    expect((await (await f.req('GET', '/v1/accounts', READ)).json()).stale).toBe(false);
+  });
+
+  it('POST /v1/transactions with a write token ⇒ 404', async () => {
+    f = await seeded('live');
+    const res = await f.req('POST', '/v1/transactions', WRITE, undefined, { body: '{}' });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: 'not_found' });
+  });
+
+  it('every write method on a /v1/ path ⇒ 404, whatever the token', async () => {
+    f = await seeded('live');
+    for (const [m, p] of [
+      ['PATCH', '/v1/transactions/1'],
+      ['DELETE', '/v1/transactions/1'],
+      ['PUT', '/v1/months/2026-11/categories/1/assigned'],
+      ['POST', '/v1/admin/outbox/x/drop'],
+    ])
+      for (const t of [undefined, WRITE, ADMIN])
+        expect((await f.req(m!, p!, t)).status, `${m} ${p}`).toBe(404);
+  });
+
+  it('GET /v1/mutations/x and GET /v1/ops ⇒ 404', async () => {
+    f = await seeded('live');
+    for (const p of ['/v1/mutations/x', '/v1/ops'])
+      expect((await f.req('GET', p, ADMIN)).status, p).toBe(404);
+  });
+
+  it('/v1/debug/db with --bench returns the DB bytes', async () => {
+    f = await apiFixture({ state: 'live', db, over: { bench: true } });
+    const res = await f.req('GET', '/v1/debug/db', ADMIN);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('application/octet-stream');
+    expect((await res.arrayBuffer()).byteLength).toBeGreaterThan(0);
+  });
+
   it('healthz body is {state, reason}', async () => {
     f = await seeded('halted');
     f.ctx.sm.reason = 'auth_failed';
@@ -130,9 +180,22 @@ describe('route × state table', () => {
 describe('auth', () => {
   it('missing bearer ⇒ 401', async () => {
     f = await seeded('live');
-    const res = await f.req('GET', '/v1/status');
-    expect(res.status).toBe(401);
-    expect(await res.json()).toEqual({ error: 'unauthorized' });
+    for (const p of ['/v1/status', '/v1/accounts']) {
+      const res = await f.req('GET', p);
+      expect(res.status).toBe(401);
+      expect(await res.json()).toEqual({ error: 'unauthorized' });
+    }
+    expect((await f.req('POST', '/v1/admin/quarantine/k1/ack')).status).toBe(401);
+  });
+
+  it('read or write token on an admin route ⇒ 403 role', async () => {
+    f = await seeded('live');
+    for (const t of [READ, WRITE]) {
+      const res = await f.req('POST', '/v1/admin/quarantine/k1/ack', t);
+      expect(res.status).toBe(403);
+      expect(await res.json()).toEqual({ error: 'role' });
+    }
+    expect((await f.req('GET', '/v1/debug/db', READ)).status).toBe(403);
   });
 
   it('unknown or prefix token ⇒ 401', async () => {

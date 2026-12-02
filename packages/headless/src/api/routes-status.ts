@@ -3,7 +3,7 @@ import { countHalts } from '../platform/halts.js';
 import { servicesFor } from '../platform/services.js';
 import type { HeadlessState } from '../state.js';
 import type { ApiCtx } from '../startup.js';
-import { json, type Route } from './result.js';
+import { json, NOT_FOUND, NOT_READY, type Route } from './result.js';
 
 const DAY_MS = 86_400_000;
 const HEALTHY: ReadonlySet<HeadlessState> = new Set([
@@ -77,5 +77,17 @@ export const statusRoutes: Route[] = [
     path: /^\/v1\/status$/,
     kind: 'status',
     handle: async (ctx) => json(200, await statusBody(ctx)),
+  },
+  {
+    // bench only: the live DB bytes, for comparing against a peer's dump
+    method: 'GET',
+    path: /^\/v1\/debug\/db$/,
+    kind: 'admin',
+    handle: async (ctx) => {
+      if (ctx.bench !== true) return NOT_FOUND;
+      const db = ctx.coordinator()?.getDatabase?.() as
+        { backup(): Uint8Array | Promise<Uint8Array> } | undefined;
+      return db ? json(200, await db.backup()) : NOT_READY;
+    },
   },
 ];

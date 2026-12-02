@@ -1,15 +1,18 @@
 import type { IncomingMessage } from 'node:http';
+import type { HeadlessState } from '../state.js';
 import type { ApiCtx } from '../startup.js';
 
 export interface Result {
   status: number;
   body: unknown;
 }
-export type Kind = 'healthz' | 'status';
+export type Kind = 'healthz' | 'status' | 'read' | 'admin';
 export interface Route {
   method: string;
   path: RegExp;
   kind: Kind;
+  /** For admin routes: the states where the handler runs (else 409). */
+  states?: readonly HeadlessState[];
   handle(
     ctx: ApiCtx,
     params: string[],
