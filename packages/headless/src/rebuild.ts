@@ -46,9 +46,12 @@ async function run(ctx: RebuildCtx, code: number, reason: string): Promise<never
         halt: ctx.sm.haltReason,
       });
     } else {
-      // a 76 landing during the waits replaces a 77; fallback because coordinator.halt may clear it
-      ({ code, reason } = ctx.sm.scheduled ?? { code, reason });
-      writeExitInfo(ctx.dir, { reason, uptime_s: Math.round((Date.now() - ctx.startedAt) / 1000) });
+      writeExitInfo(ctx.dir, {
+        code,
+        reason,
+        at: new Date().toISOString(),
+        uptime_s: Math.round((Date.now() - ctx.startedAt) / 1000),
+      });
       log('info', 'rebuild exit', { code, reason });
       process.exit(code);
     }

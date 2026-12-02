@@ -2,8 +2,12 @@ import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { log } from './logging.js';
 
+/** Written just before the process exits; the next start reports it as /v1/status `last_exit`. */
 export interface ExitInfo {
+  code: number;
   reason: string;
+  /** ISO time of the exit. */
+  at: string;
   uptime_s: number;
 }
 

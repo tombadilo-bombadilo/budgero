@@ -9,12 +9,12 @@ afterEach(() => {
 });
 
 describe('StateMachine exit precedence', () => {
-  it('77 then 76 ⇒ 76; same code again ⇒ false', () => {
+  it('the first scheduled exit wins: a later 77 or 78 is ignored', () => {
     const sm = new StateMachine();
-    sm.scheduleExit(77, 'r');
-    expect(sm.scheduleExit(76, 't')).toBe(true);
-    expect(sm.scheduleExit(76, 't2')).toBe(false);
-    expect(sm.scheduled).toEqual({ code: 76, reason: 't' });
+    expect(sm.scheduleExit(77, 'r')).toBe(true);
+    expect(sm.scheduleExit(77, 'r2')).toBe(false);
+    expect(sm.scheduleExit(78, 'x')).toBe(false);
+    expect(sm.scheduled).toEqual({ code: 77, reason: 'r' });
   });
   it('78/1/143 only when nothing is scheduled', () => {
     const sm = new StateMachine();

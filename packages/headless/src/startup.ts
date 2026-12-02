@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import type { SyncDiagnostics, WsMessage } from '@budgero/runtime';
 import {
   DEFAULT_CONFIG_DIR,
@@ -11,7 +9,7 @@ import {
 import { configureCrashPoints, crashAt, CRASH_POINTS, type CrashPoint } from './crash-points.js';
 import { ConfigError } from './errors.js';
 import type { HaltReason } from './exit-codes.js';
-import { clearExitInfo, writeExitInfo } from './exit-info.js';
+import { clearExitInfo, readExitInfo, writeExitInfo, type ExitInfo } from './exit-info.js';
 import { Mutex } from './locks.js';
 import { acquireWorkerLock, realLockMe, type LockMe } from './single-instance.js';
 import { log } from './logging.js';
@@ -38,14 +36,10 @@ import { startApi } from './api/server.js';
 export interface ApiServer {
   close(): Promise<void>;
 }
-export interface LastExit {
-  ts: string;
-  code: number;
-  reason: string;
-}
 /** Mutable: filled in as startup progresses (for /v1/status). */
 export interface StartupInfo {
-  lastExit?: LastExit;
+  /** The previous run's exit-info, read before it is cleared. */
+  lastExit?: ExitInfo;
   serverVersion?: string;
   bundledVersion: string;
   /** Set once the activation report was accepted: reads open in bootstrapping (stale). */
@@ -70,7 +64,7 @@ export interface ApiCtx {
   /** Exit through the coordinator (rebuild); before it exists, straight out. */
   exit: (code: ExitCode, reason: string) => void;
   halt: (reason: HaltReason) => Promise<void>;
-  /** `--bench`: opens GET /v1/debug/db. */
+  /** `--bench`: accept any server version when the bundle is unversioned (`dev`). */
   bench?: boolean;
 }
 
@@ -127,34 +121,17 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
     const [flag, inline] = argv[i]!.split(/=(.*)/s, 2) as [string, string | undefined];
     const value = () => inline ?? argv[++i];
     if (flag === '--bench') args.bench = true;
-    else if (flag === '--config-dir') args.dir = value() ?? args.dir;
-    else if (flag === '--crash-at') {
+    else if (flag === '--config-dir') {
+      const d = value();
+      if (d) args.dir = d;
+      else args.error ??= 'config:argv';
+    } else if (flag === '--crash-at') {
       const p = value();
       if ((CRASH_POINTS as readonly string[]).includes(p ?? '')) args.crashAt = p as CrashPoint;
       else args.error ??= 'config:crash-at';
     } else args.error ??= 'config:argv';
   }
   return args;
-}
-
-/** JSON lines written by an external supervisor, if any; absent file or malformed lines are skipped. */
-async function readLastExit(dir: string): Promise<LastExit | undefined> {
-  let text: string;
-  try {
-    text = await readFile(join(dir, 'rebuilds.log'), 'utf8');
-  } catch {
-    return undefined;
-  }
-  let last: LastExit | undefined;
-  for (const line of text.split('\n')) {
-    if (!line.trim()) continue;
-    try {
-      last = JSON.parse(line) as LastExit;
-    } catch {
-      log('warn', 'rebuilds.log: skipping malformed line');
-    }
-  }
-  return last;
 }
 
 export interface Startup {
@@ -198,7 +175,7 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
   const exitNow = (code: number, reason: string): void => {
     exiting = true;
     workerLock?.release();
-    writeExitInfo(dir, { reason, uptime_s: uptime() });
+    writeExitInfo(dir, { code, reason, at: new Date().toISOString(), uptime_s: uptime() });
     log('info', 'worker exit', { code, reason });
     deps.exit(code);
   };
@@ -332,6 +309,7 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
 
   async function run(): Promise<void> {
     // 1. CLI, exit-info, crash points, localStorage, config
+    info.lastExit = readExitInfo(dir);
     clearExitInfo(dir);
     if (args.error) return exitNow(1, args.error);
     configureCrashPoints({ dir, point: args.crashAt });
@@ -374,9 +352,8 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
     const { spaceId } = config;
     sm.set('bootstrapping');
     // 2. tokens: loaded with the config, handed to the API below
-    // 3. rebuilds.log
+    // 3. halts.log
     await trimHalts(dir).catch((e) => log('warn', 'halts.log trim failed', { err: e })); // before any recordHalt can append
-    info.lastExit = await readLastExit(dir);
     // 4. quarantine
     const quarantine = new Quarantine(dir);
     chains.push(quarantine.chain, quarantine.failuresChain);

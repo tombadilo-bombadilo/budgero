@@ -73,7 +73,9 @@ describe('route × state table', () => {
   it('/v1/status has no outbox or nack fields', async () => {
     f = await seeded('live');
     const body = (await (await f.req('GET', '/v1/status', READ)).json()) as Record<string, unknown>;
-    expect(Object.keys(body).filter((k) => /outbox|nack|rebuilds/.test(k))).toEqual([]);
+    expect(Object.keys(body).filter((k) => /outbox|nack|rebuilds|restores_24h/.test(k))).toEqual(
+      []
+    );
     expect(body.quarantined).toEqual([
       {
         key: 'k1',
@@ -84,6 +86,22 @@ describe('route × state table', () => {
         covered: false,
       },
     ]);
+  });
+
+  it('/v1/status last_exit comes from the previous exit-info', async () => {
+    f = await seeded('live');
+    expect((await (await f.req('GET', '/v1/status', READ)).json()).last_exit).toBeNull();
+    f.ctx.info.lastExit = {
+      code: 78,
+      reason: 'retry_bootstrap',
+      at: '2026-12-01T00:00:00.000Z',
+      uptime_s: 3,
+    };
+    expect((await (await f.req('GET', '/v1/status', READ)).json()).last_exit).toEqual({
+      code: 78,
+      reason: 'retry_bootstrap',
+      at: '2026-12-01T00:00:00.000Z',
+    });
   });
 
   it('healthz body is {state, reason}', async () => {

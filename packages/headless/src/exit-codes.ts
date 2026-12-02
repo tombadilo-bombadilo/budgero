@@ -1,5 +1,4 @@
 export const EXIT = {
-  APPLY_THROW: 76,
   RESTORE: 77,
   RETRY_BOOTSTRAP: 78,
   CONFIG: 1,

@@ -10,16 +10,12 @@ export type HeadlessState =
   | 'halted'
   | 'shutting_down';
 
-export type ExitCode = 76 | 77 | 78 | 1 | 143;
+export type ExitCode = 77 | 78 | 1 | 143;
 export interface Episode {
   priorState: HeadlessState;
   applyDirty: boolean;
 }
 type Listener = (state: HeadlessState, prev: HeadlessState, reason?: string) => void;
-
-// Lower = wins (halt > 76 > 77). 78/1/143 never coincide with 76/77: they schedule only when
-// nothing is scheduled, and once scheduled nothing replaces them.
-const RANK: Record<ExitCode, number> = { 76: 0, 77: 1, 78: 2, 1: 2, 143: 2 };
 
 // Pure: no I/O besides logging. Callers do recordHalt / coordinator.halt.
 export class StateMachine {
@@ -62,20 +58,14 @@ export class StateMachine {
 
   scheduleExit(code: ExitCode, reason: string): boolean {
     const cur = this.scheduled;
-    const accept =
-      this.state !== 'halted' &&
-      this.haltReason === undefined &&
-      (cur === null || (RANK[cur.code] < 2 && RANK[code] < RANK[cur.code]));
+    // halt > any exit; the first scheduled exit wins and nothing replaces it
+    const accept = this.state !== 'halted' && this.haltReason === undefined && cur === null;
     if (!accept) {
       log('debug', 'exit request ignored', { code, reason, state: this.state, scheduled: cur });
       return false;
     }
     this.scheduled = { code, reason };
-    log('info', cur ? 'scheduled exit replaced' : 'exit scheduled', {
-      code,
-      reason,
-      replaced: cur,
-    });
+    log('info', 'exit scheduled', { code, reason });
     return true;
   }
 

@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { log } from '../logging.js';
 import { countHalts } from '../platform/halts.js';
 import { servicesFor } from '../platform/services.js';
@@ -26,34 +24,6 @@ export function trackLiveSince(ctx: ApiCtx): void {
   });
 }
 
-/** rebuilds.log (written by an external supervisor, if any): 77 exits within 24 h; malformed lines skipped. */
-export async function countRestores(dir: string, now = Date.now()): Promise<number> {
-  let restores = 0;
-  let text: string;
-  try {
-    text = await readFile(join(dir, 'rebuilds.log'), 'utf8');
-  } catch {
-    return restores;
-  }
-  let warned = false;
-  for (const line of text.split('\n')) {
-    if (!line.trim()) continue;
-    let e: { ts?: unknown; code?: unknown } | null = null;
-    try {
-      e = JSON.parse(line);
-    } catch {
-      /* counted below */
-    }
-    if (!e || typeof e !== 'object' || typeof e.ts !== 'string') {
-      if (!warned) log('warn', 'rebuilds.log: skipping malformed line');
-      warned = true;
-      continue;
-    }
-    if (Date.parse(e.ts) >= now - DAY_MS && e.code === 77) restores++;
-  }
-  return restores;
-}
-
 function rulesInBudget(ctx: ApiCtx): number {
   const db = ctx.coordinator()?.getDatabase?.();
   const s = db ? servicesFor(db as object) : undefined;
@@ -76,9 +46,8 @@ export async function statusBody(ctx: ApiCtx) {
     reason: sm.reason ?? null,
     stale: sm.state !== 'live',
     cursor: ctx.coordinator()?.getSyncDiagnostics()?.cursor ?? null,
-    restores_24h: await countRestores(dir),
     live_since: liveSince.get(ctx) ?? null,
-    last_exit: last ? { code: last.code, reason: last.reason, at: last.ts } : null,
+    last_exit: last ? { code: last.code, reason: last.reason, at: last.at } : null,
     rules_in_budget: rulesInBudget(ctx),
     restores_inproc_24h: await countHalts(dir, 'restore_inproc', DAY_MS),
     quarantined: (ctx.quarantine?.entries() ?? []).map(

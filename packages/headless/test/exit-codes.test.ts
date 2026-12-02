@@ -8,7 +8,6 @@ import { CRASH_POINTS, configureCrashPoints, crashAt } from '../src/crash-points
 describe('exit codes', () => {
   it('exit codes match the spec table', () => {
     expect(EXIT).toEqual({
-      APPLY_THROW: 76,
       RESTORE: 77,
       RETRY_BOOTSTRAP: 78,
       CONFIG: 1,
@@ -31,7 +30,12 @@ describe('crashAt', () => {
     crashAt('create_database');
     expect(exit).toHaveBeenCalledWith(137);
     const info = JSON.parse(readFileSync(join(dir, 'exit-info'), 'utf8'));
-    expect(info).toEqual({ reason: 'crash_at:create_database', uptime_s: expect.any(Number) });
+    expect(info).toEqual({
+      code: 137,
+      reason: 'crash_at:create_database',
+      at: expect.any(String),
+      uptime_s: expect.any(Number),
+    });
     expect(typeof info.uptime_s).toBe('number');
   });
 

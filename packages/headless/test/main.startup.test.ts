@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { WsMessage } from '@budgero/runtime';
@@ -187,6 +188,10 @@ describe('config dir', () => {
   it('--config-dir wins over HEADLESS_CONFIG_DIR', () => {
     expect(parseArgs(['--config-dir', '/y'], { HEADLESS_CONFIG_DIR: '/x' }).dir).toBe('/y');
     expect(parseArgs(['--config-dir=/y'], { HEADLESS_CONFIG_DIR: '/x' }).dir).toBe('/y');
+  });
+  it('--config-dir with no value ⇒ config:argv', () => {
+    expect(parseArgs(['--config-dir'], {}).error).toBe('config:argv');
+    expect(parseArgs(['--config-dir='], {}).error).toBe('config:argv');
   });
   it('--backoff-ms is an unknown flag ⇒ config:argv', () => {
     expect(parseArgs(['--backoff-ms', '5'], {}).error).toBe('config:argv');
@@ -480,23 +485,37 @@ describe('durable files at startup', () => {
   });
 
   it('exit-info exists after exit 1 (invalid config), and a stale one is cleared first', async () => {
-    await writeFile(join(dir, 'exit-info'), JSON.stringify({ reason: 'stale', uptime_s: 1 }));
+    await writeFile(
+      join(dir, 'exit-info'),
+      JSON.stringify({ code: 77, reason: 'stale', at: 'x', uptime_s: 1 })
+    );
     await configure({ ...GOOD, port: 0 });
     const { h } = await start();
     await h.ready;
     expect(exitCodes).toEqual([1]);
-    expect(readExitInfo(dir)).toEqual({ reason: 'config:port', uptime_s: expect.any(Number) });
+    expect(readExitInfo(dir)).toEqual({
+      code: 1,
+      reason: 'config:port',
+      at: expect.any(String),
+      uptime_s: expect.any(Number),
+    });
   });
 
-  it('rebuilds.log with a malformed line still yields last_exit', async () => {
-    const good = { ts: '2026-11-25T10:00:00Z', code: 77, reason: 'blob_newer' };
-    await configure(GOOD, { 'rebuilds.log': `${JSON.stringify(good)}\n{not json\n` });
+  it("last_exit is the previous run's exit-info, read before it is cleared; absent or corrupt ⇒ undefined", async () => {
+    const prev = { code: 77, reason: 'blob_newer', at: '2026-11-25T10:00:00.000Z', uptime_s: 12 };
+    await configure(GOOD, { 'exit-info': prev });
     const startApi = vi.fn(async () => ({ close: async () => {} }));
     const { h } = await start([], { startApi });
     await h.ready;
-    expect(
-      (startApi.mock.calls[0] as unknown as [{ info: { lastExit: unknown } }])[0].info.lastExit
-    ).toEqual(good);
+    const lastExit = () =>
+      (startApi.mock.calls.at(-1) as unknown as [{ info: { lastExit: unknown } }])[0].info.lastExit;
+    expect(lastExit()).toEqual(prev);
+    expect(existsSync(join(dir, 'exit-info'))).toBe(false);
+    await h.stop();
+    await writeFile(join(dir, 'exit-info'), '{not json');
+    const { h: h2 } = await start([], { startApi });
+    await h2.ready;
+    expect(lastExit()).toBeUndefined();
   });
 });
 

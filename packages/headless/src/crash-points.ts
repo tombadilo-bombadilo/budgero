@@ -20,7 +20,9 @@ export function crashAt(point: CrashPoint): void {
   if (!config || config.point !== point) return;
   // Sync write: process.exit(137) follows immediately, nothing async survives.
   writeExitInfo(config.dir, {
+    code: 137,
     reason: `crash_at:${point}`,
+    at: new Date().toISOString(),
     uptime_s: Math.round((Date.now() - startedAt) / 1000),
   });
   process.exit(137);

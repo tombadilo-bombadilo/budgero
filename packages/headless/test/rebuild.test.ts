@@ -21,7 +21,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-function makeCtx(code: 76 | 77 | 78, calls: string[], over: Record<string, unknown> = {}) {
+function makeCtx(code: 77 | 78, calls: string[], over: Record<string, unknown> = {}) {
   const sm = new StateMachine();
   sm.scheduleExit(code, 'why');
   const applyPhaseLock = new Mutex();
@@ -62,15 +62,14 @@ describe('rebuild', () => {
     expect(calls).toEqual(['lock-released', 'halt:why', 'chains', 'exit-info:yes', 'exit:77']);
   });
 
-  it('a 76 scheduled while a 77 waits the lock wins the exit code and reason', async () => {
-    const calls: string[] = [];
-    const ctx = makeCtx(77, calls);
+  it('a second exit requested while a 77 waits the lock is ignored: the first code and reason exit', async () => {
+    const ctx = makeCtx(77, []);
     const release = await ctx.applyPhaseLock.acquire();
     void rebuild(ctx);
-    expect(ctx.sm.scheduleExit(76, 'apply_throw')).toBe(true);
+    expect(ctx.sm.scheduleExit(78, 'retry_bootstrap')).toBe(false);
     release();
-    await vi.waitFor(() => expect(exit).toHaveBeenCalledWith(76));
-    expect(readExitInfo(dir)?.reason).toBe('apply_throw');
+    await vi.waitFor(() => expect(exit).toHaveBeenCalledWith(77));
+    expect(readExitInfo(dir)?.reason).toBe('why');
   });
 
   it('a halt landing while chains.settled() is pending ⇒ no exit, no exit-info', async () => {
@@ -92,11 +91,13 @@ describe('rebuild', () => {
     expect(readExitInfo(dir)).toBeFalsy();
   });
 
-  it('exit-info content {reason, uptime_s}', async () => {
+  it('exit-info content {code, reason, at, uptime_s}', async () => {
     void rebuild(makeCtx(77, []));
     await vi.waitFor(() => expect(exit).toHaveBeenCalledWith(77));
     expect(JSON.parse(await readFile(join(dir, 'exit-info'), 'utf8'))).toEqual({
+      code: 77,
       reason: 'why',
+      at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
       uptime_s: 4,
     });
   });
@@ -144,14 +145,17 @@ describe('rebuild', () => {
 describe('exit-info', () => {
   it('write / read / clear', () => {
     expect(readExitInfo(dir)).toBeUndefined();
-    writeExitInfo(dir, { reason: 'r', uptime_s: 1 });
-    expect(readExitInfo(dir)).toEqual({ reason: 'r', uptime_s: 1 });
+    const info = { code: 77, reason: 'r', at: '2026-12-01T00:00:00.000Z', uptime_s: 1 };
+    writeExitInfo(dir, info);
+    expect(readExitInfo(dir)).toEqual(info);
     clearExitInfo(dir);
     clearExitInfo(dir);
     expect(readExitInfo(dir)).toBeUndefined();
   });
   it('writeExitInfo swallows a write failure', () => {
-    expect(() => writeExitInfo(join(dir, 'nope'), { reason: 'r', uptime_s: 0 })).not.toThrow();
+    expect(() =>
+      writeExitInfo(join(dir, 'nope'), { code: 1, reason: 'r', at: '', uptime_s: 0 })
+    ).not.toThrow();
   });
 });
 
