@@ -25,7 +25,9 @@ The client never writes to the budget: there are no write routes. Any other meth
 | reads | 503 | 503 (200 stale once the activation report was accepted) | 503 | 200 | 503 | 503 |
 | `POST /v1/admin/quarantine/{key}/ack` | 404 | 200 | 200 | 200 | 200 | 503 |
 | `POST /v1/admin/quarantine/{key}/retry` | 404 | 409 | 409 | 200 | 409 | 503 |
+| `GET /v1/debug/db` (`--bench` only, else 404) | 404 | 200 / 503 | 200 / 503 | 200 | 200 / 503 | 503 |
 
+`GET /v1/debug/db` answers 200 once a database is open, `503 {"error":"not_ready"}` before.
 Reads outside the open states answer `503 {"error":"not_ready"}`; admin routes in `shutting_down` answer
 `503 {"error":"shutting_down"}`, in a state they do not run in `409 {"error":"state"}`.
 

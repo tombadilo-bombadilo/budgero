@@ -90,8 +90,8 @@ docker compose up -d
 ```
 
 Until you run `init`, the client waits in state `not_configured`. Its `/data` must be writable by
-uid 1001: a fresh named volume is. On a bind mount the worker exits 1 with `config:dir` instead (see
-Troubleshooting).
+uid 1001: a fresh named volume is. On a bind mount that uid 1001 can't write, the worker exits 1 with
+`config:dir` instead (see Troubleshooting).
 
 ## init
 
@@ -281,7 +281,8 @@ Halts (`state: halted`, the reason in `/v1/status`):
 | `restore_failed` | The server has no snapshot to restore from. | Save from the web app, then restart. |
 | `durable_write_failed` | Writing `quarantine.json` or `failures.json` failed. | Check free space and permissions on the volume. |
 
-Exit 1 (the reason is in the logs and in the next `last_exit`):
+Exit 1 (the reason is in the logs and in the next `last_exit`, except `config:dir`: an unwritable directory
+keeps the exit-info from being written, so only the logs show it):
 
 | Reason | Cause | Fix |
 |---|---|---|
