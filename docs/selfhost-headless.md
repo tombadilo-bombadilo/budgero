@@ -127,16 +127,19 @@ Without a terminal, `init` reads the password and the key from the first two lin
 `-T` instead of `-it`, since Compose refuses a TTY when stdin is a pipe:
 
 ```bash
+read -rs BUDGERO_PASSWORD; echo   # type the password, no echo, not exported
+read -rs BUDGERO_SPACE_KEY; echo  # then the space key
 ( # a subshell, so the umask stays out of your shell
   umask 077 # the two files below are readable only by you
   secrets=$(mktemp -d)
-  # BUDGERO_PASSWORD and BUDGERO_SPACE_KEY come from your secret store; printf is a builtin, not in argv
+  # printf is a shell builtin: the values never appear in argv
   printf '%s\n' "$BUDGERO_PASSWORD" > "$secrets/password"
   printf '%s\n' "$BUDGERO_SPACE_KEY" > "$secrets/key"
   cat "$secrets/password" "$secrets/key" | docker compose run --rm -T headless init --url http://budgero:3001/api/v1 --user alice --space-id YOUR_SPACE_ID --budget-id 1
   shred -u "$secrets/password" "$secrets/key" 2>/dev/null || rm -P "$secrets/password" "$secrets/key" 2>/dev/null || rm -f "$secrets/password" "$secrets/key" # shred is missing on macOS
   rm -rf "$secrets"
 )
+unset BUDGERO_PASSWORD BUDGERO_SPACE_KEY
 ```
 
 The client keeps its own copies in the volume, so the snippet deletes the host files once `init` has run.
