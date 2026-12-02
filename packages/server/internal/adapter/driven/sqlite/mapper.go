@@ -110,6 +110,7 @@ func ToSpaceBlob(b *sqlc.BudgetSpaceBlob) *domain.SpaceBlob {
 		Origin:               origin,
 		PublishedAt:          publishedAt,
 		Published:            b.PublishedAt.Valid,
+		OutOfBandVersion:     b.OutOfBandVersion,
 	}
 }
 

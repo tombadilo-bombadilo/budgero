@@ -30,6 +30,8 @@ export interface RuntimeCoordinatorDeps {
   getDatabaseState?(spaceId: string): Promise<{
     version: number;
     mutation_version?: number;
+    /** Blob version of the latest restore or import (content not in the log). */
+    out_of_band_version?: number;
     hash?: string;
     space_id?: string;
   } | null>;

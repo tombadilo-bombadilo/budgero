@@ -346,6 +346,7 @@ func (s *SpaceService) GetSyncState(ctx context.Context, userID, spaceID string)
 		SnapshotDataFormatVersion: blob.DataFormatVersion,
 		SnapshotSizeBytes:         blob.SizeBytes,
 		SnapshotUpdatedAt:         blob.UpdatedAt,
+		OutOfBandVersion:          blob.OutOfBandVersion,
 	}, nil
 }
 

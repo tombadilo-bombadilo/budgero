@@ -475,6 +475,7 @@ func (h *Handlers) GetDatabaseState(c echo.Context) error {
 		"snapshot_data_format_version": state.SnapshotDataFormatVersion,
 		"snapshot_size_bytes":          state.SnapshotSizeBytes,
 		"snapshot_updated_at":          state.SnapshotUpdatedAt,
+		"out_of_band_version":          state.OutOfBandVersion,
 	}
 	if mutationVersion != nil {
 		response["mutation_version"] = *mutationVersion

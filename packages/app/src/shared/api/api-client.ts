@@ -379,6 +379,8 @@ export interface DatabaseState {
   snapshot_data_format_version?: number;
   snapshot_size_bytes?: number;
   snapshot_updated_at?: string;
+  /** Snapshot version of the latest restore or import (0 = none). */
+  out_of_band_version?: number;
 }
 
 export interface MutationLogEntry {

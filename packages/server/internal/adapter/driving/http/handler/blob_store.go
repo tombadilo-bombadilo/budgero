@@ -184,7 +184,13 @@ func (h *Handlers) publishLocked(
 
 	if hist != nil {
 		if err := hist.MarkPublished(ctx, prev.SpaceID, origin, now); err != nil {
-			log.Warn().Err(err).Str("space_id", prev.SpaceID).Msg("Failed to record snapshot origin")
+			if domain.IsOutOfBandOrigin(origin) {
+				// Devices loading later can't tell this snapshot needs a download.
+				log.Error().Err(err).Str("space_id", prev.SpaceID).Str("origin", origin).
+					Msg("Failed to record out-of-band snapshot origin")
+			} else {
+				log.Warn().Err(err).Str("space_id", prev.SpaceID).Msg("Failed to record snapshot origin")
+			}
 		}
 		if removed, err := hist.Prune(ctx, prev.SpaceID, now); err != nil {
 			log.Warn().Err(err).Str("space_id", prev.SpaceID).Msg("Failed to prune snapshot history")

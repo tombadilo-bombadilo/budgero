@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildDiagnosticsReport, describeSyncPosition } from './sync-position';
+import {
+  buildDiagnosticsReport,
+  describeSyncPosition,
+  missedOutOfBandSnapshot,
+} from './sync-position';
 import { decodeLogEntry } from './decode-log-entry';
 
 describe('describeSyncPosition', () => {
@@ -20,6 +24,15 @@ describe('describeSyncPosition', () => {
       snapshotTail: null,
     });
     expect(describeSyncPosition(undefined, 52, 50).status).toBe('unknown');
+  });
+
+  it('flags a restore this device has not downloaded, even at the same position', () => {
+    expect(missedOutOfBandSnapshot(7, 9)).toBe(true);
+    expect(missedOutOfBandSnapshot(undefined, 9)).toBe(true);
+    expect(missedOutOfBandSnapshot(9, 9)).toBe(false);
+    expect(missedOutOfBandSnapshot(7, undefined)).toBe(false);
+    expect(missedOutOfBandSnapshot(7, 0)).toBe(false);
+    expect(describeSyncPosition(28650, 28650, 28650, true).status).toBe('restored');
   });
 });
 

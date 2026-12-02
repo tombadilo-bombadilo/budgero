@@ -36,6 +36,16 @@ type SpaceBlob struct {
 	// (servers since v1.20.4). Such a server always binds MutationVersion,
 	// so it is a real log position even when it is 0.
 	Published bool `json:"-"`
+	// OutOfBandVersion is the SyncVersion of the latest import or restore
+	// (0 = none recorded): the change log does not carry its content, so a
+	// device holding an older snapshot must download, not catch up.
+	OutOfBandVersion int64 `json:"out_of_band_version"`
+}
+
+// IsOutOfBandOrigin reports whether a snapshot published with this origin
+// holds content the change log does not cover (an import or a restore).
+func IsOutOfBandOrigin(origin string) bool {
+	return origin == SnapshotOriginOutOfBand || origin == SnapshotOriginRestore
 }
 
 // HasBoundMutationVersion reports whether MutationVersion is the real log
@@ -62,6 +72,9 @@ type SyncState struct {
 	SnapshotDataFormatVersion int64     `json:"snapshot_data_format_version"`
 	SnapshotSizeBytes         int64     `json:"snapshot_size_bytes"`
 	SnapshotUpdatedAt         time.Time `json:"snapshot_updated_at"`
+	// OutOfBandVersion is the Version of the latest import or restore; see
+	// SpaceBlob.OutOfBandVersion.
+	OutOfBandVersion int64 `json:"out_of_band_version"`
 }
 
 // MutationLogEntry is one stored mutation; the payload stays end-to-end encrypted.

@@ -43,6 +43,8 @@ export function SyncActions() {
       head: server?.mutation_version,
       snapshotVersion: server?.snapshot_mutation_version || undefined,
       snapshotUpdatedAt: server?.snapshot_updated_at,
+      blobVersion: local?.diagnostics?.blobVersion,
+      outOfBandVersion: server?.out_of_band_version,
       pendingCount: local?.diagnostics?.pendingCount,
       lastError,
     });
