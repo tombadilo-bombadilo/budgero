@@ -194,6 +194,9 @@ describe('config dir', () => {
     expect(parseArgs(['--config-dir'], {}).error).toBe('config:argv');
     expect(parseArgs(['--config-dir='], {}).error).toBe('config:argv');
   });
+  it('--config-dir followed by another flag ⇒ config:argv', () => {
+    expect(parseArgs(['--config-dir', '--bench'], {}).error).toBe('config:argv');
+  });
   it('--backoff-ms is an unknown flag ⇒ config:argv', () => {
     expect(parseArgs(['--backoff-ms', '5'], {}).error).toBe('config:argv');
   });
@@ -531,6 +534,27 @@ describe('durable files at startup', () => {
       uptime_s: expect.any(Number),
     });
   });
+
+  it.skipIf(process.getuid?.() === 0)(
+    'unwritable dir with a stale exit-info ⇒ exit 1 config:dir, not uncaught',
+    async () => {
+      await configure(GOOD, { 'exit-info': { code: 77, reason: 'stale', at: 'x', uptime_s: 1 } });
+      await chmod(dir, 0o500);
+      try {
+        const { h } = await start();
+        await h.ready;
+        expect(exitCodes).toEqual([1]);
+        const out = vi
+          .mocked(process.stdout.write)
+          .mock.calls.map((c) => String(c[0]))
+          .join('');
+        expect(out).toContain('"reason":"config:dir"');
+        expect(out).toContain('cannot write');
+      } finally {
+        await chmod(dir, 0o700);
+      }
+    }
+  );
 
   it("last_exit is the previous run's exit-info, read before it is cleared; absent or corrupt ⇒ undefined", async () => {
     const prev = { code: 77, reason: 'blob_newer', at: '2026-11-25T10:00:00.000Z', uptime_s: 12 };

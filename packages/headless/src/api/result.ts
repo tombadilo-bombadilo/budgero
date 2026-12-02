@@ -5,6 +5,8 @@ import type { ApiCtx } from '../startup.js';
 export interface Result {
   status: number;
   body: unknown;
+  /** Runs once the response is flushed (or the socket closed): an exit must not cut the answer. */
+  after?: () => void;
 }
 export type Kind = 'healthz' | 'status' | 'read' | 'admin';
 export interface Route {

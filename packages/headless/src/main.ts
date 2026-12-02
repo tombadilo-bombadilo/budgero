@@ -48,6 +48,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       isTTY: process.stdin.isTTY === true,
       uid: process.getuid?.() ?? 0,
       env: process.env,
-    }).then((code) => (process.exitCode = code));
+    }).then(
+      (code) => (process.exitCode = code),
+      // one line, the code only: never the error's message or stack (they may quote input)
+      (e: NodeJS.ErrnoException) => {
+        process.stderr.write(`init: failed: ${e?.code ?? e?.name ?? 'error'}\n`);
+        process.exitCode = 2;
+      }
+    );
   } else void main(argv);
 }

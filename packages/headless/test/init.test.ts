@@ -1,5 +1,15 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough, Readable } from 'node:stream';
@@ -143,12 +153,40 @@ describe('init', () => {
     ['port 0', [...FLAGS, '--port', '0'], undefined],
     ['missing --user', FLAGS.slice(0, 2).concat(FLAGS.slice(4)), undefined],
     ['unknown flag', [...FLAGS, '--nope'], undefined],
-  ])('%s ⇒ 2, nothing written', async (_n, argv, input) => {
+    [
+      '--user followed by --force',
+      [...FLAGS.slice(0, 2), '--user', '--force', ...FLAGS.slice(4)],
+      undefined,
+    ],
+    ['--config-dir last with no value', [...FLAGS], undefined, true],
+  ])('%s ⇒ 2, nothing written', async (_n, argv, input, bareDir?: boolean) => {
     const d = tmp();
-    const r = await run([...argv, '--config-dir', d], input);
+    const r = await run(bareDir ? [...argv, '--config-dir'] : [...argv, '--config-dir', d], input);
     expect(r.code).toBe(2);
     expect(r.stdout).toBe('');
     expect(readdirSync(d)).toEqual([]);
+  });
+
+  it('a stale or symlinked temp file is replaced, never followed', async () => {
+    const d = tmp();
+    const target = join(tmp(), 'victim');
+    writeFileSync(target, 'keep');
+    symlinkSync(target, join(d, `.password.tmp.${process.pid}`));
+    expect((await run([...FLAGS, '--config-dir', d])).code).toBe(0);
+    expect(readFileSync(target, 'utf8')).toBe('keep');
+    expect(readFileSync(join(d, 'password'), 'utf8')).toBe('pw\n');
+    expect(readdirSync(d).sort()).toEqual([...FILES].sort());
+  });
+
+  it('a write failing partway removes the files this run created, and only those', async () => {
+    const d = tmp();
+    writeFileSync(join(d, 'tokens'), 'old'); // existed before this run: not its to remove
+    mkdirSync(join(d, 'config.json')); // rename onto a directory fails on the last file
+    const r = await run([...FLAGS, '--config-dir', d, '--force']);
+    expect(r.code).toBe(2);
+    expect(r.stdout).toBe('');
+    expect(readdirSync(d).sort()).toEqual(['config.json', 'tokens']);
+    expect(readFileSync(join(d, 'tokens'), 'utf8')).not.toBe('');
   });
 
   it.skipIf(uid === 0)('unwritable dir ⇒ 2, stderr names the dir and "uid"', async () => {

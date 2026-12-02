@@ -64,7 +64,7 @@ export interface ApiCtx {
   /** Exit through the coordinator (rebuild); before it exists, straight out. */
   exit: (code: ExitCode, reason: string) => void;
   halt: (reason: HaltReason) => Promise<void>;
-  /** `--bench`: accept any server version when the bundle is unversioned (`dev`). */
+  /** `--bench`: serves GET /v1/debug/db (the version-check bypass reads the CLI args, not this). */
   bench?: boolean;
 }
 
@@ -119,7 +119,10 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
   const args: Args = { dir: envConfigDir(env), bench: false };
   for (let i = 0; i < argv.length; i++) {
     const [flag, inline] = argv[i]!.split(/=(.*)/s, 2) as [string, string | undefined];
-    const value = () => inline ?? argv[++i];
+    const value = () => {
+      const v = inline ?? argv[++i];
+      return v?.startsWith('--') ? undefined : v; // `--config-dir --bench`: a missing value, not a dir
+    };
     if (flag === '--bench') args.bench = true;
     else if (flag === '--config-dir') {
       const d = value();
@@ -308,15 +311,16 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
   }
 
   async function run(): Promise<void> {
-    // 1. CLI, exit-info, crash points, localStorage, config
-    info.lastExit = readExitInfo(dir);
-    clearExitInfo(dir);
+    // 1. CLI, crash points, localStorage, lock, exit-info, config
     if (args.error) return exitNow(1, args.error);
     configureCrashPoints({ dir, point: args.crashAt });
     installLocalStorageShim();
     let loaded: Awaited<ReturnType<typeof loadConfig>>;
     try {
       workerLock = await acquireWorkerLock(dir, deps.lockMe());
+      // after the lock: it proves the dir writable (else config:dir) and that no other worker owns exit-info
+      info.lastExit = readExitInfo(dir);
+      clearExitInfo(dir);
       loaded = await loadConfig(dir, process.getuid!());
     } catch (e) {
       if (e instanceof ConfigError) return exitNow(1, e.reason);
@@ -330,10 +334,10 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
       bench: args.bench,
       coordinator: () => built?.coordinator,
       exit: (code: ExitCode, reason: string) => {
-        // setImmediate lets the answer already written go out first: the rebuild can exit within a tick
-        if (built) setImmediate(() => built!.exit(code, reason));
+        // called once the answer is flushed (routes-admin `after`)
+        if (built) built.exit(code, reason);
         // no coordinator to rebuild yet
-        else if (sm.scheduleExit(code, reason)) setImmediate(() => exitNow(code, reason));
+        else if (sm.scheduleExit(code, reason)) exitNow(code, reason);
       },
       halt: async (reason: HaltReason) => {
         if (built) return built.haltWith(reason);

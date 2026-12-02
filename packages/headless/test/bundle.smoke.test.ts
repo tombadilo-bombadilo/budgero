@@ -1,6 +1,6 @@
 import { execSync, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { closeSync, mkdtempSync, openSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -75,5 +75,31 @@ describe('bundle smoke: init', () => {
     expect(r.status).toBe(2);
     expect(r.stderr).toMatch(/^usage: init /m);
     expect(r.stdout).toBe('');
+  });
+
+  it('init with an unreadable stdin exits 2 with one line, no stack', () => {
+    const d = mkdtempSync(join(tmpdir(), 'hl-smoke-init-'));
+    const fd = openSync('/dev/null', 'w'); // write-only stdin: the read rejects with EBADF
+    try {
+      const r = spawnSync(
+        process.execPath,
+        ['dist/headless.mjs', 'init', '--url', 'http://s:3001/api/v1', '--user', 'u'].concat([
+          '--space-id',
+          's',
+          '--budget-id',
+          '1',
+          '--config-dir',
+          d,
+        ]),
+        { cwd: pkgDir, stdio: [fd, 'pipe', 'pipe'], encoding: 'utf8' }
+      );
+      expect(r.status).toBe(2);
+      expect(r.stderr.trim().split('\n')).toHaveLength(1);
+      expect(r.stderr).toMatch(/^init: /);
+      expect(r.stdout).toBe('');
+    } finally {
+      closeSync(fd);
+      rmSync(d, { recursive: true, force: true });
+    }
   });
 });

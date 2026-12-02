@@ -47,8 +47,11 @@ export interface HeadlessHandle {
   output(): string;
   status(): Promise<StatusBody>;
   waitState(state: string, timeoutMs: number): Promise<void>;
-  /** Exit code of the current worker process. */
-  waitExitCode(timeoutMs: number): Promise<number>;
+  /**
+   * Code of the first exit after `since` (an index into exits(), default: now). One already logged is
+   * returned at once: a 77/78 relaunch may have replaced the worker before the call.
+   */
+  waitExitCode(timeoutMs: number, since?: number): Promise<number>;
   /** Every worker exit, with the reason from its exit-info. */
   exits(): Promise<ExitLine[]>;
   haltsLog(): Promise<{ ts: string; reason: string }[]>;
@@ -198,7 +201,8 @@ export async function runHeadless(opts: RunHeadlessOpts): Promise<HeadlessHandle
         await new Promise((r) => setTimeout(r, 100));
       }
     },
-    async waitExitCode(timeoutMs) {
+    async waitExitCode(timeoutMs, since = exitLog.length) {
+      if (exitLog.length > since) return exitLog[since]!.code;
       let t: NodeJS.Timeout | undefined;
       const timeout = new Promise<never>((_, ko) => {
         t = setTimeout(

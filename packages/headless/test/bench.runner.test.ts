@@ -1,4 +1,4 @@
-import { mkdtemp, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -62,6 +62,13 @@ describe('bench runHeadless (stub worker, no docker)', () => {
     expect(r.spawnArgs().some((a) => a.startsWith('--crash-at'))).toBe(false);
     await r.relaunch({ crashAt: 'create_database' });
     expect(r.spawnArgs()).toContain('--crash-at=create_database');
+  });
+
+  it('waitExitCode(since) returns an exit that a relaunch already replaced', async () => {
+    process.env.STUB_EXITS = '77';
+    const r = await start();
+    await expect.poll(() => readFile(join(dir!, 'launches'), 'utf8'), { timeout: 5_000 }).toBe('2');
+    expect(await r.waitExitCode(1_000, 0)).toBe(77);
   });
 
   it('77 and 78 relaunch on their own, 1 stays down; reasons come from exit-info', async () => {

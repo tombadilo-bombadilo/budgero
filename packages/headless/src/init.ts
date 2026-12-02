@@ -66,7 +66,7 @@ export async function runInit(argv: string[], io: InitIo): Promise<number> {
     if (flag === '--force') force = true;
     else if (VALUE_FLAGS[flag]) {
       const v = inline ?? argv[++i];
-      if (!v) return bad(`${flag} needs a value`);
+      if (!v || v.startsWith('--')) return bad(`${flag} needs a value`);
       f[VALUE_FLAGS[flag]] = v;
     } else return bad(`unknown argument: ${flag}`);
   }
@@ -110,16 +110,21 @@ export async function runInit(argv: string[], io: InitIo): Promise<number> {
     'config.json': `${JSON.stringify(config)}\n`, // last: never points at missing secrets
   };
   let tmp = '';
+  const created: string[] = [];
   try {
     await mkdir(dir, { recursive: true });
     for (const [name, text] of Object.entries(contents)) {
       tmp = join(dir, `.${name}.tmp.${process.pid}`);
-      await writeFile(tmp, text, { mode: 0o600 });
+      await rm(tmp, { force: true }); // a stale temp (container pid is often 1) or a symlink: never followed
+      await writeFile(tmp, text, { mode: 0o600, flag: 'wx' });
       await chmod(tmp, 0o600); // umask may have narrowed the mode; never widened
-      await rename(tmp, join(dir, name));
+      const final = join(dir, name);
+      if (!existsSync(final)) created.push(final);
+      await rename(tmp, final);
     }
   } catch (e) {
-    if (tmp) await rm(tmp, { force: true }).catch(() => {});
+    // secrets without config.json would make the next run exit 3: undo what this run created
+    for (const p of [tmp, ...created]) if (p) await rm(p, { force: true }).catch(() => {});
     const code = (e as NodeJS.ErrnoException).code ?? String(e);
     io.stderr.write(`init: cannot write ${dir} (running as uid ${io.uid}): ${code}\n`);
     return 2;

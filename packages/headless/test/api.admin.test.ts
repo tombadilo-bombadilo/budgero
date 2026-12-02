@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeFile } from 'node:fs/promises';
+import { ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import type { HeadlessState } from '../src/state.js';
+import { adminRoutes } from '../src/api/routes-admin.js';
+import type { ApiCtx } from '../src/startup.js';
 import { ADMIN, apiFixture, type Fixture } from './api-fixture.js';
 
 let f: Fixture | undefined;
@@ -65,6 +68,39 @@ describe('quarantine retry', () => {
     expect(f.ctx.quarantine!.entries().map((e) => e.key)).toEqual(['version:9']);
     expect(f.ctx.sm.state).toBe('restoring');
     await vi.waitFor(() => expect(f!.exits).toEqual([[77, 'quarantine_retry']]));
+  });
+});
+
+describe('quarantine retry exit timing', () => {
+  it("the exit runs only after the response's 'finish'", async () => {
+    const order: string[] = [];
+    const emit = ServerResponse.prototype.emit;
+    vi.spyOn(ServerResponse.prototype, 'emit').mockImplementation(function (
+      this: ServerResponse,
+      ev: string | symbol,
+      ...a: unknown[]
+    ) {
+      if (ev === 'finish') order.push('finish');
+      return emit.call(this, ev, ...a);
+    });
+    f = await apiFixture({
+      state: 'live',
+      seed: ({ quarantine }) => quarantine.upsert({ key: 'k1', ...Q }),
+      over: { exit: () => void order.push('exit') },
+    });
+    expect((await post('/v1/admin/quarantine/k1/retry')).status).toBe(200);
+    await vi.waitFor(() => expect(order).toContain('exit'));
+    expect(order.indexOf('finish')).toBeGreaterThanOrEqual(0);
+    expect(order.indexOf('finish')).toBeLessThan(order.indexOf('exit'));
+  });
+});
+
+describe('admin routes without a quarantine store', () => {
+  it('ack and retry answer 404, never throw', async () => {
+    const ctx = { exit: vi.fn() } as unknown as ApiCtx;
+    for (const r of adminRoutes)
+      expect(await r.handle(ctx, ['k1'], new URLSearchParams())).toMatchObject({ status: 404 });
+    expect(ctx.exit).not.toHaveBeenCalled();
   });
 });
 

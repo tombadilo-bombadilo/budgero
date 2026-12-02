@@ -1,7 +1,9 @@
 import type { ApiCtx } from '../startup.js';
 import { json, NOT_FOUND, type Route } from './result.js';
 
-const hasEntry = (ctx: ApiCtx, key: string) => ctx.quarantine!.entries().some((e) => e.key === key);
+// no store (not_configured): dispatch 404s first, this keeps the routes safe on their own
+const hasEntry = (ctx: ApiCtx, key: string) =>
+  ctx.quarantine?.entries().some((e) => e.key === key) ?? false;
 
 export const adminRoutes: Route[] = [
   {
@@ -23,8 +25,10 @@ export const adminRoutes: Route[] = [
       if (!hasEntry(ctx, key!)) return NOT_FOUND;
       await ctx.quarantine!.remove(key!);
       ctx.sm.set('restoring', 'quarantine_retry'); // reads close until the rebuild re-applies the op
-      ctx.exit(77, 'quarantine_retry');
-      return json(200, { key, removed: true });
+      return {
+        ...json(200, { key, removed: true }),
+        after: () => ctx.exit(77, 'quarantine_retry'),
+      };
     },
   },
 ];

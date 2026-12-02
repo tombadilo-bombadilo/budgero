@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { EXIT } from '../src/exit-codes.js';
+import { readExitInfo } from '../src/exit-info.js';
 import { CRASH_POINTS, configureCrashPoints, crashAt } from '../src/crash-points.js';
 
 describe('exit codes', () => {
@@ -13,6 +14,19 @@ describe('exit codes', () => {
       CONFIG: 1,
       TERM: 143,
     });
+  });
+});
+
+describe('readExitInfo', () => {
+  it('an old-format or garbage exit-info reads as absent', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'exit-info-'));
+    for (const body of ['{"code":"77","at":"x","reason":"r"}', '{"code":77}', '[]', 'null', '7']) {
+      writeFileSync(join(dir, 'exit-info'), body);
+      expect(readExitInfo(dir), body).toBeUndefined();
+    }
+    const ok = { code: 77, reason: 'r', at: 'x', uptime_s: 1 };
+    writeFileSync(join(dir, 'exit-info'), JSON.stringify(ok));
+    expect(readExitInfo(dir)).toEqual(ok);
   });
 });
 

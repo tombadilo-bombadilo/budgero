@@ -82,6 +82,17 @@ function send(res: ServerResponse, r: Result): void {
     'content-type': binary ? 'application/octet-stream' : 'application/json',
     'content-length': Buffer.byteLength(body),
   });
+  if (r.after) {
+    let ran = false;
+    const run = () => {
+      if (ran) return;
+      ran = true;
+      clearTimeout(fallback);
+      r.after!();
+    };
+    const fallback = setTimeout(run, 2_000); // neither event came: never hang the exit
+    res.once('finish', run).once('close', run);
+  }
   res.end(body);
 }
 

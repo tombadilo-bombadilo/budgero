@@ -26,7 +26,9 @@ export function clearExitInfo(dir: string): void {
 
 export function readExitInfo(dir: string): ExitInfo | undefined {
   try {
-    return JSON.parse(readFileSync(join(dir, 'exit-info'), 'utf8')) as ExitInfo;
+    const i = JSON.parse(readFileSync(join(dir, 'exit-info'), 'utf8')) as ExitInfo | null;
+    // an old-format or garbage file reads as absent
+    return typeof i?.code === 'number' && typeof i.at === 'string' ? i : undefined;
   } catch {
     return undefined;
   }
