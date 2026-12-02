@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import SpaceInviteRedirect from '@features/budget-sharing/ui/SpaceInviteRedirect';
 import { MasterPasswordManager } from '@shared/lib/crypto';
 import { getErrorMessage } from '@shared/lib/errors';
+import { canAccessApp } from '@shared/model/access';
 import { useRuntime, useRuntimeState } from '@shared/runtime/runtime-provider';
 import {
   getBudgetsQueryOptions,
@@ -17,7 +18,7 @@ import { BUDGET_SPACES_QUERY_KEY } from '@features/budget-sharing/lib/workspaces
 import { toast } from 'sonner';
 import { noteStartupPrompt } from '@shared/lib/analytics/startup-timing';
 import BackupReminderManager from './BackupReminderManager';
-import { isDecryptionFailure, isRecoveryRoute, isSecureContextFailure } from './policy';
+import { bypassesStartupGuards, isDecryptionFailure, isSecureContextFailure } from './policy';
 import { hideStartupPreload } from './preload';
 import { startupReducer, INITIAL_STARTUP_MACHINE_STATE } from './reducer';
 import { resolveStartupResolution } from './resolve';
@@ -100,7 +101,16 @@ export default function StartupController() {
   // belongs in the onboarding invitee path (which sets up their master
   // password), not on the bare join page.
   const bypassStartupGuards =
-    isRecoveryRoute(location.pathname) && auth.status === 'ready' && intro.status === 'ready';
+    auth.status === 'ready' &&
+    intro.status === 'ready' &&
+    bypassesStartupGuards(location.pathname, {
+      canAccessApp: auth.accessStatus ? canAccessApp(auth.accessStatus) : false,
+      nothingToOpen:
+        workspace.status === 'required' ||
+        workspace.status === 'error' ||
+        budget.status === 'required' ||
+        budget.status === 'blocked',
+    });
 
   const resolution = useMemo(
     () =>

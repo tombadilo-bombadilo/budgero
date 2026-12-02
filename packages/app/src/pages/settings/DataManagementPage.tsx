@@ -442,10 +442,16 @@ export default function DataManagementPage() {
                       </span>
                     </PopoverTrigger>
                     <PopoverContent align="start" className="text-sm max-w-xs">
-                      <Trans>
-                        Shared collaborators can’t export workspace data. Ask the workspace owner to
-                        download it for you.
-                      </Trans>
+                      {activeSpace ? (
+                        <Trans>
+                          Shared collaborators can’t export workspace data. Ask the workspace owner
+                          to download it for you.
+                        </Trans>
+                      ) : (
+                        <Trans>
+                          No workspace is open. Open your budget first, then export it from here.
+                        </Trans>
+                      )}
                     </PopoverContent>
                   </Popover>
                 );
@@ -547,9 +553,11 @@ export default function DataManagementPage() {
                   </span>
                 </PopoverTrigger>
                 <PopoverContent align="start" className="text-sm max-w-xs">
-                  {!isOwner
-                    ? t`Only the workspace owner can restore a Budgero Core backup into this workspace.`
-                    : t`Restore is unavailable while your workspace access is locked. Subscribe again to unlock owned workspace changes.`}
+                  {!activeSpace
+                    ? t`No workspace is open. Open your budget first, then restore into it from here.`
+                    : !isOwner
+                      ? t`Only the workspace owner can restore a Budgero Core backup into this workspace.`
+                      : t`Restore is unavailable while your workspace access is locked. Subscribe again to unlock owned workspace changes.`}
                 </PopoverContent>
               </Popover>
             );

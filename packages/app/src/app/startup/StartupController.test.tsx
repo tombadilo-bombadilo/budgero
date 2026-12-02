@@ -397,6 +397,32 @@ describe('StartupController', () => {
     expect(runtimeMock.init).not.toHaveBeenCalled();
   });
 
+  it('opens the workspace on a settings page loaded directly by someone with access', async () => {
+    // A fresh page load: nothing is open yet.
+    runtimeState = 'Idle';
+    runtimeInitialized = false;
+    runtimeServicesReady = false;
+    authSnapshot = createAuthSnapshot({
+      accessStatus: { isActive: true } as AuthStartupSnapshot['accessStatus'],
+    });
+
+    renderController('/settings/data');
+
+    await waitFor(() => expect(runtimeMock.init).toHaveBeenCalled());
+  });
+
+  it('shows a settings page, not the budget setup, when the open workspace has no budget', async () => {
+    authSnapshot = createAuthSnapshot({
+      accessStatus: { isActive: true } as AuthStartupSnapshot['accessStatus'],
+    });
+    budgetSnapshot = createBudgetSnapshot({ status: 'required' });
+
+    renderController('/settings/data');
+
+    expect(await screen.findByTestId('app-route')).toBeInTheDocument();
+    expect(screen.queryByTestId('budget-required-screen')).not.toBeInTheDocument();
+  });
+
   it('allows /join through the startup guards so lapsed users can redeem invites', async () => {
     workspaceSnapshot = createWorkspaceSnapshot({ status: 'required', accessibleSpaces: [] });
 

@@ -14717,6 +14717,14 @@ msgstr "Geen werkruimte beschikbaar"
 msgid "No workspace found to export."
 msgstr "Geen werkruimte gevonden om te exporteren."
 
+#: src/pages/settings/DataManagementPage.tsx
+msgid "No workspace is open. Open your budget first, then export it from here."
+msgstr "Er is geen werkruimte geopend. Open eerst je budget en exporteer het daarna hier."
+
+#: src/pages/settings/DataManagementPage.tsx
+msgid "No workspace is open. Open your budget first, then restore into it from here."
+msgstr "Er is geen werkruimte geopend. Open eerst je budget en herstel het daarna hier."
+
 #: src/pages/settings/WorkspaceSettingsPage.tsx
 msgid "No workspaces yet. Use the button above to create your first workspace."
 msgstr "Nog geen werkruimtes. Gebruik de knop hierboven om je eerste werkruimte aan te maken."
