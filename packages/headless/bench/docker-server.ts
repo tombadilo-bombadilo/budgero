@@ -42,23 +42,30 @@ export async function startServer(
     ...opts.env,
   };
   const envArgs = Object.entries(env).flatMap(([k, v]) => ['-e', `${k}=${v}`]);
-  const containerId = await docker(
-    'run',
-    '-d',
-    '--rm',
-    '--label',
-    BENCH_LABEL,
-    '-p',
-    '127.0.0.1:0:3001',
-    ...envArgs,
-    image
-  );
+  let containerId = '';
   const stop = async () => {
     await docker('stop', '-t', '2', containerId).catch(() => undefined);
   };
   try {
-    const port = /:(\d+)\s*$/m.exec(await docker('port', containerId, '3001/tcp'))?.[1];
-    if (!port) throw new Error('docker port: no host port for 3001');
+    let port: string | undefined;
+    // Some Docker Desktop hosts now and then publish no host port for `0`: start a new container
+    for (let attempt = 1; ; attempt++) {
+      containerId = await docker(
+        'run',
+        '-d',
+        '--rm',
+        '--label',
+        BENCH_LABEL,
+        '-p',
+        '127.0.0.1:0:3001',
+        ...envArgs,
+        image
+      );
+      port = /:(\d+)\s*$/m.exec(await docker('port', containerId, '3001/tcp').catch(() => ''))?.[1];
+      if (port) break;
+      await stop();
+      if (attempt === 3) throw new Error('docker port: no host port for 3001 after 3 containers');
+    }
     const origin = `http://127.0.0.1:${port}`;
     const deadline = Date.now() + 60_000;
     for (;;) {

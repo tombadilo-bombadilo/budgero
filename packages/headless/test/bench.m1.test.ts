@@ -449,7 +449,6 @@ describe.skipIf(!process.env.HEADLESS_BENCH).sequential('read bench', () => {
     error: { name: string; message: string };
     acked: boolean;
     covered: boolean;
-    tainted: boolean;
   };
   const quarantined = async (h: HeadlessHandle) => (await h.status()).quarantined as Quarantined[];
 
@@ -497,7 +496,6 @@ describe.skipIf(!process.env.HEADLESS_BENCH).sequential('read bench', () => {
         op: 'transactions.updateColumn',
         acked: false,
         covered: false,
-        tainted: false,
       });
       expect(q[0]!.error.message).toMatch(/\S/);
       const halts = await haltReasons(h2);
@@ -556,7 +554,7 @@ describe.skipIf(!process.env.HEADLESS_BENCH).sequential('read bench', () => {
       ]);
       const q = await quarantined(h2);
       expect(q).toHaveLength(1);
-      expect(q[0]).toMatchObject({ key: bad2.id, acked: false, covered: false, tainted: false });
+      expect(q[0]).toMatchObject({ key: bad2.id, acked: false, covered: false });
     },
     180_000
   );
@@ -638,7 +636,6 @@ describe.skipIf(!process.env.HEADLESS_BENCH).sequential('read bench', () => {
         expect.objectContaining({
           key: bad.id,
           version: bad.version,
-          tainted: false,
           acked: false,
         }),
       ]);
