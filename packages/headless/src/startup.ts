@@ -330,8 +330,9 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
       bench: args.bench,
       coordinator: () => built?.coordinator,
       exit: (code: ExitCode, reason: string) => {
-        if (built) built.exit(code, reason);
-        // no coordinator to rebuild yet; setImmediate lets the answer already written go out first
+        // setImmediate lets the answer already written go out first: the rebuild can exit within a tick
+        if (built) setImmediate(() => built!.exit(code, reason));
+        // no coordinator to rebuild yet
         else if (sm.scheduleExit(code, reason)) setImmediate(() => exitNow(code, reason));
       },
       halt: async (reason: HaltReason) => {
