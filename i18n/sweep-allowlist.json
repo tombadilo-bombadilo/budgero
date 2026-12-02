@@ -52,6 +52,11 @@
       "reason": "LLM system prompts \u2014 instruct the model to answer in the user's language"
     },
     {
+      "file": "src/features/ai/lib/cursor-bridge-client.ts",
+      "text": "*",
+      "reason": "Cursor bridge system prompt and tool protocol markers (PENDING_CONFIRMATION) — consumed by the model, not shown to users"
+    },
+    {
       "file": "src/features/account-management/ui/DevSeedAccountsButton.tsx",
       "text": "*",
       "reason": "dev-only seeding tool, hidden in production"
