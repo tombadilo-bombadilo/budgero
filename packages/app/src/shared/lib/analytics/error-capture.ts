@@ -516,6 +516,30 @@ function migrationVersionOf(chain: unknown[]): number | undefined {
 }
 
 /** Report one error (deduplicated, rate limited). Never throws. */
+/**
+ * Network failures and timeouts while the page is hidden, or in the first
+ * seconds after it comes back, are the device sleeping or waking (a laptop
+ * lid, a background tab), not a fault: the app retries or uses its local
+ * data. A failure that persists happens again while visible and is reported
+ * then. (2026-12-03: ~20 of 114 such reports were from tabs hidden for hours.)
+ */
+const AWAY_GRACE_MS = 10_000;
+let visibleSince = 0;
+if (typeof document !== 'undefined') {
+  visibleSince = document.visibilityState === 'visible' ? Date.now() - AWAY_GRACE_MS : 0;
+  document.addEventListener('visibilitychange', () => {
+    visibleSince = document.visibilityState === 'visible' ? Date.now() : 0;
+  });
+}
+
+/** Exported for tests. */
+export function isAwayFailure(code: unknown, now = Date.now()): boolean {
+  if (code !== 'network' && code !== 'timeout') return false;
+  if (typeof document === 'undefined') return false;
+  if (document.visibilityState !== 'visible') return true;
+  return visibleSince > 0 && now - visibleSince < AWAY_GRACE_MS;
+}
+
 export function captureAppError(error: unknown, options: CaptureOptions = {}): void {
   try {
     if (error && typeof error === 'object') {
@@ -533,6 +557,7 @@ export function captureAppError(error: unknown, options: CaptureOptions = {}): v
       handled: options.handled ?? true,
       source: options.source ?? 'manual',
     });
+    if (isAwayFailure(props.error_code, now)) return;
     if (isRepeat(props, now)) return;
     captureScrubbedException(props);
   } catch {

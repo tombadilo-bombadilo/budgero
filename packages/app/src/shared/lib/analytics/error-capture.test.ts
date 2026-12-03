@@ -5,6 +5,7 @@ import {
   addBreadcrumb,
   buildExceptionProps,
   errorFromEvent,
+  isAwayFailure,
   isForeignConsoleError,
   parseStackFrames,
   setErrorContext,
@@ -764,5 +765,29 @@ describe('console capture vs the runtime bridge', () => {
       console.warn = realWarn;
       vi.unstubAllEnvs();
     }
+  });
+});
+
+describe('isAwayFailure', () => {
+  function setVisibility(state: 'visible' | 'hidden') {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }
+
+  afterEach(() => setVisibility('visible'));
+
+  it('drops network failures and timeouts from a hidden page', () => {
+    setVisibility('hidden');
+    expect(isAwayFailure('network')).toBe(true);
+    expect(isAwayFailure('timeout')).toBe(true);
+    expect(isAwayFailure('unauthorized')).toBe(false);
+  });
+
+  it('drops them in the first seconds after the page comes back, then reports them', () => {
+    setVisibility('hidden');
+    const back = Date.now();
+    setVisibility('visible');
+    expect(isAwayFailure('network', back + 2_000)).toBe(true);
+    expect(isAwayFailure('network', back + 15_000)).toBe(false);
   });
 });
