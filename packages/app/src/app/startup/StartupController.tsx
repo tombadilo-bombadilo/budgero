@@ -6,6 +6,11 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import SpaceInviteRedirect from '@features/budget-sharing/ui/SpaceInviteRedirect';
 import { MasterPasswordManager } from '@shared/lib/crypto';
+import {
+  clearPendingOnboardingCompletion,
+  completionInput,
+  readPendingOnboardingCompletion,
+} from '@features/onboarding/lib/onboarding-completion';
 import { getErrorMessage } from '@shared/lib/errors';
 import { canAccessApp } from '@shared/model/access';
 import { useRuntime, useRuntimeState } from '@shared/runtime/runtime-provider';
@@ -150,6 +155,35 @@ export default function StartupController() {
       }
     })();
   }, [auth.canProceedOffline, auth.user, queryClient, resolution.state]);
+
+  // Self-heal the server onboarding status the same way. Its one save at the
+  // end of onboarding can fail (a request sent without a token, 2026-12-03),
+  // which left the status `pending` and dropped the "where did you hear about
+  // us" answer. A device with a master password is past onboarding (the
+  // intro gate agrees); send what the device kept, or a plain "completed".
+  const onboardingStatusHealedRef = useRef(false);
+  const { user: authUser, canProceedOffline: authOffline } = auth;
+  useEffect(() => {
+    if (resolution.state !== 'ready' || onboardingStatusHealedRef.current) return;
+    const user = authUser;
+    if (authOffline || !user?.is_master_password_set) return;
+    if (user.onboarding_status !== 'pending') {
+      clearPendingOnboardingCompletion(user.id);
+      return;
+    }
+    onboardingStatusHealedRef.current = true;
+    void (async () => {
+      try {
+        const { authApi } = await import('@shared/api/api-client');
+        await authApi.updateOnboarding(completionInput(readPendingOnboardingCompletion(user.id)));
+        clearPendingOnboardingCompletion(user.id);
+        await queryClient.invalidateQueries({ queryKey: ['profile'] });
+      } catch (err) {
+        onboardingStatusHealedRef.current = false;
+        console.warn('[Startup] Failed to mark onboarding completed on server', err);
+      }
+    })();
+  }, [authOffline, authUser, queryClient, resolution.state]);
 
   useEffect(() => {
     if (resolution.screen === 'intro' && !introCompletionRequestedRef.current) {

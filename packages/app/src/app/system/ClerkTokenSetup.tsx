@@ -1,7 +1,6 @@
 import { useAuth, useClerk, useUser } from '@clerk/clerk-react';
 import { useEffect, useCallback, useRef } from 'react';
-import { setGlobalTokenGetter } from '@shared/lib/clerk-token-manager';
-import { checkApiHealth } from '@shared/api/health';
+import { noteTokenMiss, setGlobalTokenGetter } from '@shared/lib/clerk-token-manager';
 import { getConnectivityService } from '@shared/runtime/connectivity-service';
 import { getRuntime } from '@shared/runtime/global';
 
@@ -12,8 +11,16 @@ interface ClerkWithInternalMethods {
   reload?: () => Promise<void>;
 }
 
+/**
+ * Longest wait for Clerk to hand out a token. Offline or on a stalled
+ * network Clerk can take long to give up; callers then go on without one.
+ */
+const TOKEN_TIMEOUT_MS = 8000;
+
 export function ClerkTokenSetup({ children }: { children: React.ReactNode }) {
-  const { getToken } = useAuth();
+  const { getToken, isSignedIn } = useAuth();
+  const signedInRef = useRef(isSignedIn);
+  signedInRef.current = isSignedIn;
   const clerk = useClerk();
   const { user } = useUser();
   const replayingRef = useRef(false);
@@ -25,12 +32,14 @@ export function ClerkTokenSetup({ children }: { children: React.ReactNode }) {
       forceUserReload?: boolean;
       forceFreshToken?: boolean;
     }) => {
+      // No API health check here: a slow /health (a big upload on the same
+      // link) used to make this return null, and the request then went out
+      // without a token and got a 401 (lost onboarding and heartbeat writes).
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        noteTokenMiss('offline');
+        return null;
+      }
       try {
-        const healthy = await checkApiHealth();
-        if (!healthy) {
-          return null;
-        }
-
         if (options?.ensureClerkReady) {
           const needsReload = !clerk.loaded || clerk.status !== 'ready';
           if (needsReload && Date.now() - lastReloadAttempt.current > 5000) {
@@ -58,12 +67,25 @@ export function ClerkTokenSetup({ children }: { children: React.ReactNode }) {
           }
         }
 
-        const token = await getToken({
-          template: 'budgero_jwt',
-          skipCache: options?.forceFreshToken === true,
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const timedOut = new Promise<'timeout'>((resolve) => {
+          timer = setTimeout(() => resolve('timeout'), TOKEN_TIMEOUT_MS);
         });
+        const token = await Promise.race([
+          getToken({
+            template: 'budgero_jwt',
+            skipCache: options?.forceFreshToken === true,
+          }),
+          timedOut,
+        ]).finally(() => clearTimeout(timer));
+        if (token === 'timeout') {
+          noteTokenMiss('clerk_timeout');
+          return null;
+        }
+        if (!token) noteTokenMiss('clerk_null');
         return token ?? null;
       } catch {
+        noteTokenMiss('clerk_error');
         return null;
       }
     },
@@ -73,9 +95,10 @@ export function ClerkTokenSetup({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Set up the global token getter for non-hook contexts
     // Make it resilient to offline mode - don't let Clerk failures block initialization
-    setGlobalTokenGetter(async () => {
-      return fetchToken({ ensureClerkReady: false, forceFreshToken: false });
-    });
+    setGlobalTokenGetter(
+      async () => fetchToken({ ensureClerkReady: false, forceFreshToken: false }),
+      () => signedInRef.current === true
+    );
     // Auth state changed: a sync socket waiting for a token can retry now.
     getRuntime()?.notifyAuthChanged();
   }, [fetchToken]);

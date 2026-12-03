@@ -152,6 +152,22 @@ export type RecordBackupInput = {
   frequency_days?: number;
 };
 
+/** Waits before re-sending a backup record that never reached the server. */
+export const RECORD_BACKUP_RETRY_DELAYS_MS = [1500, 5000];
+
+/**
+ * A request that never got an answer (network error or timeout, status 0),
+ * as opposed to one the server refused.
+ */
+function neverReachedServer(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { name?: unknown }).name === 'ApiError' &&
+    (error as { status?: unknown }).status === 0
+  );
+}
+
 export function useRecordBackup() {
   const queryClient = useQueryClient();
   const apiClient = useApiClient();
@@ -159,6 +175,12 @@ export function useRecordBackup() {
     mutationFn: async (payload = {}) => {
       return apiClient.post('/profile/backup/record', payload);
     },
+    // iPhone Safari drops in-flight requests when a download starts, and the
+    // record is sent right after the backup download: try again shortly.
+    retry: (failures, error) =>
+      failures < RECORD_BACKUP_RETRY_DELAYS_MS.length && neverReachedServer(error),
+    retryDelay: (attempt) =>
+      RECORD_BACKUP_RETRY_DELAYS_MS[Math.min(attempt, RECORD_BACKUP_RETRY_DELAYS_MS.length - 1)]!,
     onSuccess: (data) => {
       const serverLastBackup = data?.last_user_db_backup;
       const serverFrequency = data?.backup_reminder_frequency_days;

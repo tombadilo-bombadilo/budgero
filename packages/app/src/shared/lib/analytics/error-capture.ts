@@ -4,7 +4,8 @@
  * What leaves the device: the error type/name, our error_code, the normalized
  * route (area), the component that caught it, stack frames (same-origin path,
  * line, column, minified function name, PostHog chunk id), the request id of
- * a failed API call, the number of a failed schema migration, and breadcrumbs made of our own route/component names.
+ * a failed API call, its route with IDs removed and whether it carried an auth
+ * token (and if not, why: a fixed reason code), the number of a failed schema migration, and breadcrumbs made of our own route/component names.
  * Never the message text, locals, arguments, user content or full URLs.
  * Frames from other origins become `<external>`.
  *
@@ -326,6 +327,39 @@ export function slugifyEvent(literal: string): string {
     .slice(0, 64);
 }
 
+const TOKEN_MISS_REASONS = new Set([
+  'no_getter',
+  'offline',
+  'clerk_null',
+  'clerk_error',
+  'clerk_timeout',
+]);
+
+/**
+ * Route and auth facts of a failed API call (see ApiError): our own route
+ * segments, a yes/no and a fixed reason code. Taken from the first error in
+ * the chain that has them.
+ */
+function apiFactsOf(chain: unknown[]): Record<string, string> {
+  for (const error of chain) {
+    if (!error || typeof error !== 'object') continue;
+    const { route, sentToken, tokenMiss } = error as {
+      route?: unknown;
+      sentToken?: unknown;
+      tokenMiss?: unknown;
+    };
+    if (typeof route !== 'string' || !/^[A-Za-z0-9/:_-]{1,120}$/.test(route)) continue;
+    return {
+      api_route: route,
+      ...(typeof sentToken === 'boolean' ? { api_token: sentToken ? 'sent' : 'none' } : {}),
+      ...(typeof tokenMiss === 'string' && TOKEN_MISS_REASONS.has(tokenMiss)
+        ? { token_miss: tokenMiss }
+        : {}),
+    };
+  }
+  return {};
+}
+
 function requestIdOf(error: unknown): string | undefined {
   if (!error || typeof error !== 'object') return undefined;
   const id = (error as { requestId?: unknown }).requestId;
@@ -441,6 +475,7 @@ export function buildExceptionProps(
     ...(component ? { component } : {}),
     ...(event ? { runtime_event: event } : {}),
     ...(requestId ? { request_id: requestId } : {}),
+    ...apiFactsOf(chain),
     ...(migrationVersion !== undefined ? { migration_version: migrationVersion } : {}),
     client_session: getClientSessionId(),
     online: typeof navigator === 'undefined' ? 'unknown' : navigator.onLine ? 'yes' : 'no',
@@ -481,6 +516,30 @@ function migrationVersionOf(chain: unknown[]): number | undefined {
 }
 
 /** Report one error (deduplicated, rate limited). Never throws. */
+/**
+ * Network failures and timeouts while the page is hidden, or in the first
+ * seconds after it comes back, are the device sleeping or waking (a laptop
+ * lid, a background tab), not a fault: the app retries or uses its local
+ * data. A failure that persists happens again while visible and is reported
+ * then. (2026-12-03: ~20 of 114 such reports were from tabs hidden for hours.)
+ */
+const AWAY_GRACE_MS = 10_000;
+let visibleSince = 0;
+if (typeof document !== 'undefined') {
+  visibleSince = document.visibilityState === 'visible' ? Date.now() - AWAY_GRACE_MS : 0;
+  document.addEventListener('visibilitychange', () => {
+    visibleSince = document.visibilityState === 'visible' ? Date.now() : 0;
+  });
+}
+
+/** Exported for tests. */
+export function isAwayFailure(code: unknown, now = Date.now()): boolean {
+  if (code !== 'network' && code !== 'timeout') return false;
+  if (typeof document === 'undefined') return false;
+  if (document.visibilityState !== 'visible') return true;
+  return visibleSince > 0 && now - visibleSince < AWAY_GRACE_MS;
+}
+
 export function captureAppError(error: unknown, options: CaptureOptions = {}): void {
   try {
     if (error && typeof error === 'object') {
@@ -498,6 +557,7 @@ export function captureAppError(error: unknown, options: CaptureOptions = {}): v
       handled: options.handled ?? true,
       source: options.source ?? 'manual',
     });
+    if (isAwayFailure(props.error_code, now)) return;
     if (isRepeat(props, now)) return;
     captureScrubbedException(props);
   } catch {
