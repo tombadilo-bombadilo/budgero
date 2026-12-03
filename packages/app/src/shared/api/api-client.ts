@@ -436,6 +436,21 @@ export interface SnapshotHistory {
   entries: SnapshotHistoryEntry[];
 }
 
+/**
+ * Snapshot uploads and downloads can be several megabytes on a slow link, so
+ * they get longer than the 30 s default (the server allows them 10 minutes).
+ * An upload's limit grows with its size, assuming at least 32 KB/s.
+ */
+export const SNAPSHOT_DOWNLOAD_TIMEOUT_MS = 5 * 60 * 1000;
+const SNAPSHOT_UPLOAD_MIN_TIMEOUT_MS = 60 * 1000;
+const SNAPSHOT_UPLOAD_MAX_TIMEOUT_MS = 10 * 60 * 1000;
+const SLOWEST_UPLOAD_BYTES_PER_SECOND = 32 * 1024;
+
+export function snapshotUploadTimeoutMs(bytes: number): number {
+  const needed = SNAPSHOT_UPLOAD_MIN_TIMEOUT_MS + (bytes / SLOWEST_UPLOAD_BYTES_PER_SECOND) * 1000;
+  return Math.min(SNAPSHOT_UPLOAD_MAX_TIMEOUT_MS, Math.round(needed));
+}
+
 export const blobApi = {
   /** Earlier copies of this workspace's snapshot kept by the server. */
   listHistory: (spaceId: string): Promise<SnapshotHistory> =>
@@ -447,7 +462,8 @@ export const blobApi = {
   downloadHistory: (spaceId: string, entryId: number) =>
     apiClient.downloadBinary(
       `/database/blob/history/${entryId}?space_id=${encodeURIComponent(spaceId)}`,
-      { 'X-Budgero-Protocol': String(SYNC_PROTOCOL_VERSION) }
+      { 'X-Budgero-Protocol': String(SYNC_PROTOCOL_VERSION) },
+      SNAPSHOT_DOWNLOAD_TIMEOUT_MS
     ),
 
   /** Make an earlier copy the workspace's snapshot again (every device reloads it). */
@@ -483,7 +499,8 @@ export const blobApi = {
     try {
       return await apiClient.downloadBinary(
         `/database/blob?space_id=${encodeURIComponent(spaceId)}`,
-        { 'X-Budgero-Protocol': String(SYNC_PROTOCOL_VERSION) }
+        { 'X-Budgero-Protocol': String(SYNC_PROTOCOL_VERSION) },
+        SNAPSHOT_DOWNLOAD_TIMEOUT_MS
       );
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
@@ -529,7 +546,8 @@ export const blobApi = {
     return apiClient.uploadBinary<{ version: number; hash: string }>(
       `/database/blob?space_id=${encodeURIComponent(spaceId)}`,
       data,
-      headers
+      headers,
+      snapshotUploadTimeoutMs(data.byteLength)
     );
   },
 };

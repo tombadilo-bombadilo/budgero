@@ -116,10 +116,12 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	} else {
 		log.Info().Msg("Self-host mode: skipping RequireWorkspaceBlobExportAccess middleware")
 	}
-	workspaceExport.GET("/database/blob", h.GetDatabaseBlob) // Download encrypted database blob
+	// Snapshots can take longer than the server's 15 s timeouts on slow links.
+	longTransfer := middleware.LongTransfer(middleware.SnapshotTransferTimeout)
+	workspaceExport.GET("/database/blob", h.GetDatabaseBlob, longTransfer) // Download encrypted database blob
 	// Server-side snapshot history: list and download kept snapshots.
 	workspaceExport.GET("/database/blob/history", h.GetSnapshotHistory)
-	workspaceExport.GET("/database/blob/history/:id", h.GetSnapshotHistoryEntry)
+	workspaceExport.GET("/database/blob/history/:id", h.GetSnapshotHistoryEntry, longTransfer)
 
 	// Workspace write routes (allow collaboration-only users to sync/edit shared data)
 	workspaceWrite := api.Group("")
@@ -134,8 +136,8 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	workspaceWrite.POST("/profile/master-password/reset", h.ResetMasterPassword)
 	workspaceWrite.PUT("/profile/backup-settings", h.UpdateBackupSettings)
 	workspaceWrite.POST("/profile/backup/record", h.RecordDatabaseBackup)
-	workspaceWrite.POST("/database/blob", h.PostDatabaseBlob) // Upload encrypted database blob
-	workspaceWrite.POST("/database/upload", h.UploadDatabase) // Legacy upload route
+	workspaceWrite.POST("/database/blob", h.PostDatabaseBlob, longTransfer) // Upload encrypted database blob
+	workspaceWrite.POST("/database/upload", h.UploadDatabase, longTransfer) // Legacy upload route
 	workspaceWrite.POST("/database/blob/history/:id/restore", h.RestoreSnapshotHistoryEntry)
 
 	// Protected routes (require JWT auth AND active subscription)
@@ -174,7 +176,7 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	protected.GET("/database/hash", h.GetDatabaseHash)
 	protected.GET("/database/state", h.GetDatabaseState)
 	protected.GET("/sync/mutations", h.GetMutationLog)
-	protected.GET("/database/download", h.DownloadDatabase)
+	protected.GET("/database/download", h.DownloadDatabase, longTransfer)
 
 	// Offline entitlement issuing: allow any authenticated user; handler enforces eligibility
 	authOnly.POST("/offline/entitlement", h.IssueOfflineEntitlement)
