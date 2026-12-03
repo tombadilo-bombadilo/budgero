@@ -510,6 +510,36 @@ describe('error capture context (component, event, request id, breadcrumbs)', ()
     expect(props.error_code).toBe('server_error');
   });
 
+  it('reports the route of a failed API call and whether it carried a token, nothing else', () => {
+    const error = Object.assign(new Error(SECRET), {
+      name: 'ApiError',
+      status: 401,
+      response: SECRET,
+      requestId: 'f00dbabecafe0042',
+      route: '/profile/onboarding',
+      sentToken: false,
+      tokenMiss: 'clerk_timeout',
+    });
+    const props = buildExceptionProps(error, { handled: true, source: 'query' });
+    expectNoSecret(props);
+    expect(props.api_route).toBe('/profile/onboarding');
+    expect(props.api_token).toBe('none');
+    expect(props.token_miss).toBe('clerk_timeout');
+  });
+
+  it('drops a route or token reason that is not one of ours', () => {
+    const error = Object.assign(new Error('x'), {
+      name: 'ApiError',
+      status: 401,
+      route: '/profile?email=someone@example.com',
+      sentToken: true,
+      tokenMiss: 'free text',
+    });
+    const props = buildExceptionProps(error, { handled: true, source: 'query' });
+    expect(props.api_route).toBeUndefined();
+    expect(props.token_miss).toBeUndefined();
+  });
+
   it('attaches breadcrumbs made of routes, components and slugs, never free text', () => {
     addBreadcrumb('route', '/accounts/acc_987654321');
     addBreadcrumb('runtime', `SyncTransport:${slugifyEvent('Blob upload failed; retry armed')}`);

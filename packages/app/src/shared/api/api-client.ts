@@ -10,7 +10,7 @@ import {
   SYNC_PROTOCOL_VERSION,
   getClientSessionId,
 } from '@budgero/runtime';
-import { getGlobalToken } from '@shared/lib/clerk-token-manager';
+import { getGlobalToken, getLastTokenMiss, isSignedIn } from '@shared/lib/clerk-token-manager';
 import { notifyUpdateRequired } from '@shared/lib/update-required';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
 import { useSelfHostAuth } from '@shared/model/useSelfHostAuth';
@@ -18,6 +18,15 @@ import { useSelfHostAuth } from '@shared/model/useSelfHostAuth';
 export class ApiError extends Error {
   /** Server-minted X-Request-Id of the failed call, for correlating error reports with server logs. */
   public requestId?: string;
+
+  /** API route of the failed call with IDs and query removed (e.g. `/profile/onboarding`). */
+  public route?: string;
+
+  /** Whether the failed call carried an auth token. */
+  public sentToken?: boolean;
+
+  /** Why no token was available, when the call went out without one. */
+  public tokenMiss?: string;
 
   constructor(
     message: string,
@@ -29,6 +38,37 @@ export class ApiError extends Error {
     this.name = 'ApiError';
     if (requestId && /^[A-Za-z0-9_-]{8,64}$/.test(requestId)) this.requestId = requestId;
   }
+}
+
+/** Wait before asking once more for a token a signed-in user should have. */
+const TOKEN_RETRY_MS = 500;
+
+/**
+ * An endpoint as a route: no query, IDs replaced by `:id`. Only our own path
+ * segments remain, so it can go into error reports.
+ */
+export function apiRouteOf(endpoint: string): string {
+  const path = endpoint.split(/[?#]/)[0] ?? '';
+  return path
+    .split('/')
+    .map((segment) =>
+      /^\d+$/.test(segment) ||
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment) ||
+      /^(user|sub|ctm|txn|pri|space)_/i.test(segment) ||
+      /^[A-Za-z0-9_-]{20,}$/.test(segment)
+        ? ':id'
+        : segment
+    )
+    .join('/');
+}
+
+async function resolveToken(): Promise<string | null> {
+  const token = await getGlobalToken();
+  if (token || IS_SELF_HOSTABLE_BUILD || !isSignedIn()) return token;
+  // Signed in but no token (Clerk refreshing, slow network): one more try,
+  // since a request without a token only earns a 401.
+  await new Promise((resolve) => setTimeout(resolve, TOKEN_RETRY_MS));
+  return getGlobalToken();
 }
 
 class ApiClient {
@@ -70,7 +110,13 @@ class ApiClient {
   ): Promise<Response> {
     const url = `${this.baseUrl}${endpoint}`;
 
-    const token = await getGlobalToken();
+    const token = await resolveToken();
+    const tagged = (error: ApiError): ApiError => {
+      error.route = apiRouteOf(endpoint);
+      error.sentToken = Boolean(token);
+      if (!token) error.tokenMiss = getLastTokenMiss() ?? undefined;
+      return error;
+    };
 
     const controller = new AbortController();
     const timeoutId =
@@ -100,11 +146,13 @@ class ApiClient {
           notifyUpdateRequired('server-426');
         }
         const errorText = await response.text();
-        throw new ApiError(
-          errorText || `HTTP ${response.status}`,
-          response.status,
-          errorText,
-          response.headers.get('x-request-id')
+        throw tagged(
+          new ApiError(
+            errorText || `HTTP ${response.status}`,
+            response.status,
+            errorText,
+            response.headers.get('x-request-id')
+          )
         );
       }
 
@@ -118,10 +166,10 @@ class ApiClient {
         throw error;
       }
       if (error instanceof Error && error.name === 'AbortError') {
-        throw new ApiError('Request timeout', 0, 'timeout');
+        throw tagged(new ApiError('Request timeout', 0, 'timeout'));
       }
 
-      throw new ApiError(`Network error: ${error}`, 0);
+      throw tagged(new ApiError(`Network error: ${error}`, 0));
     }
   }
 
@@ -244,8 +292,11 @@ export const authApi = {
       { is_set: isSet }
     ),
   resetMasterPassword: () => apiClient.post<{ success: boolean }>('/profile/master-password/reset'),
-  updateOnboarding: (payload: { status: string; snoozed_until?: string | null }) =>
-    apiClient.post('/profile/onboarding', payload),
+  updateOnboarding: (payload: {
+    status: string;
+    snoozed_until?: string | null;
+    where_heard_about?: string;
+  }) => apiClient.post('/profile/onboarding', payload),
 };
 
 export const subscriptionApi = {

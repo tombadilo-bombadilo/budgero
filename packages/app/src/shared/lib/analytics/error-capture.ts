@@ -4,7 +4,8 @@
  * What leaves the device: the error type/name, our error_code, the normalized
  * route (area), the component that caught it, stack frames (same-origin path,
  * line, column, minified function name, PostHog chunk id), the request id of
- * a failed API call, the number of a failed schema migration, and breadcrumbs made of our own route/component names.
+ * a failed API call, its route with IDs removed and whether it carried an auth
+ * token (and if not, why: a fixed reason code), the number of a failed schema migration, and breadcrumbs made of our own route/component names.
  * Never the message text, locals, arguments, user content or full URLs.
  * Frames from other origins become `<external>`.
  *
@@ -326,6 +327,39 @@ export function slugifyEvent(literal: string): string {
     .slice(0, 64);
 }
 
+const TOKEN_MISS_REASONS = new Set([
+  'no_getter',
+  'offline',
+  'clerk_null',
+  'clerk_error',
+  'clerk_timeout',
+]);
+
+/**
+ * Route and auth facts of a failed API call (see ApiError): our own route
+ * segments, a yes/no and a fixed reason code. Taken from the first error in
+ * the chain that has them.
+ */
+function apiFactsOf(chain: unknown[]): Record<string, string> {
+  for (const error of chain) {
+    if (!error || typeof error !== 'object') continue;
+    const { route, sentToken, tokenMiss } = error as {
+      route?: unknown;
+      sentToken?: unknown;
+      tokenMiss?: unknown;
+    };
+    if (typeof route !== 'string' || !/^[A-Za-z0-9/:_-]{1,120}$/.test(route)) continue;
+    return {
+      api_route: route,
+      ...(typeof sentToken === 'boolean' ? { api_token: sentToken ? 'sent' : 'none' } : {}),
+      ...(typeof tokenMiss === 'string' && TOKEN_MISS_REASONS.has(tokenMiss)
+        ? { token_miss: tokenMiss }
+        : {}),
+    };
+  }
+  return {};
+}
+
 function requestIdOf(error: unknown): string | undefined {
   if (!error || typeof error !== 'object') return undefined;
   const id = (error as { requestId?: unknown }).requestId;
@@ -441,6 +475,7 @@ export function buildExceptionProps(
     ...(component ? { component } : {}),
     ...(event ? { runtime_event: event } : {}),
     ...(requestId ? { request_id: requestId } : {}),
+    ...apiFactsOf(chain),
     ...(migrationVersion !== undefined ? { migration_version: migrationVersion } : {}),
     client_session: getClientSessionId(),
     online: typeof navigator === 'undefined' ? 'unknown' : navigator.onLine ? 'yes' : 'no',

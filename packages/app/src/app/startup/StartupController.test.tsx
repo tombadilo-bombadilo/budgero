@@ -11,10 +11,12 @@ import type {
 } from './hooks';
 import StartupController from './StartupController';
 
-const { mockSwitchWorkspaceAndSyncBudgetState, mockSetMasterPasswordStatus } = vi.hoisted(() => ({
-  mockSwitchWorkspaceAndSyncBudgetState: vi.fn(),
-  mockSetMasterPasswordStatus: vi.fn(),
-}));
+const { mockSwitchWorkspaceAndSyncBudgetState, mockSetMasterPasswordStatus, mockUpdateOnboarding } =
+  vi.hoisted(() => ({
+    mockUpdateOnboarding: vi.fn(),
+    mockSwitchWorkspaceAndSyncBudgetState: vi.fn(),
+    mockSetMasterPasswordStatus: vi.fn(),
+  }));
 
 let runtimeState = 'Ready';
 let runtimeInitialized = true;
@@ -77,7 +79,11 @@ vi.mock('@shared/api/api-client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@shared/api/api-client')>();
   return {
     ...actual,
-    authApi: { ...actual.authApi, setMasterPasswordStatus: mockSetMasterPasswordStatus },
+    authApi: {
+      ...actual.authApi,
+      setMasterPasswordStatus: mockSetMasterPasswordStatus,
+      updateOnboarding: mockUpdateOnboarding,
+    },
   };
 });
 
@@ -301,6 +307,46 @@ describe('StartupController', () => {
       expect(mockSetMasterPasswordStatus).toHaveBeenCalledWith(true);
     });
     expect(mockSetMasterPasswordStatus).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks onboarding completed on the server when a device past onboarding still has it pending', async () => {
+    mockUpdateOnboarding.mockResolvedValue({});
+    localStorage.setItem(
+      'budgero_onboarding_pending_v1:user-1',
+      JSON.stringify({ where_heard_about: 'reddit' })
+    );
+    authSnapshot = createAuthSnapshot({
+      user: {
+        id: 'user-1',
+        is_master_password_set: true,
+        onboarding_status: 'pending',
+      } as AuthStartupSnapshot['user'],
+    });
+    renderController();
+
+    await waitFor(() => {
+      expect(mockUpdateOnboarding).toHaveBeenCalledWith({
+        status: 'completed',
+        snoozed_until: null,
+        where_heard_about: 'reddit',
+      });
+    });
+    await waitFor(() =>
+      expect(localStorage.getItem('budgero_onboarding_pending_v1:user-1')).toBeNull()
+    );
+  });
+
+  it('leaves a completed onboarding status alone', async () => {
+    authSnapshot = createAuthSnapshot({
+      user: {
+        id: 'user-1',
+        is_master_password_set: true,
+        onboarding_status: 'completed',
+      } as AuthStartupSnapshot['user'],
+    });
+    renderController();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(mockUpdateOnboarding).not.toHaveBeenCalled();
   });
 
   it('leaves the master password flag alone when the server already has it', async () => {

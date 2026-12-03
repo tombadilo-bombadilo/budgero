@@ -29,6 +29,7 @@ import {
 } from '@budgero/runtime';
 import type { UpdateOnboardingInput } from '@entities/user/api/useAuth';
 import { writeIntroAcknowledged } from '@features/onboarding/lib/onboarding-intro';
+import { saveOnboardingCompletion } from '@features/onboarding/lib/onboarding-completion';
 import { fromDecimal } from '@shared/lib/currency/milli';
 import {
   getBudgetsQueryKey,
@@ -282,15 +283,9 @@ export async function runOnboardingApply(
       } catch (err) {
         console.warn('[Onboarding] Failed to mark master password set on server', err);
       }
-      try {
-        await updateOnboardingAsync({
-          status: 'completed',
-          snoozed_until: null,
-          where_heard_about: whereHeard,
-        });
-      } catch (err) {
-        console.warn('[Onboarding] Failed to mark onboarding completed', err);
-      }
+      void saveOnboardingCompletion(updateOnboardingAsync, profileId, {
+        where_heard_about: whereHeard,
+      });
       writeIntroAcknowledged(profileId ?? null);
       await queryClient.invalidateQueries();
       onComplete();
@@ -396,15 +391,9 @@ export async function runOnboardingApply(
         spaceId,
         preferredBudgetId: demoBudgetId,
       });
-      try {
-        await updateOnboardingAsync({
-          status: 'completed',
-          snoozed_until: null,
-          where_heard_about: whereHeard,
-        });
-      } catch (err) {
-        console.warn('[Onboarding] Failed to mark onboarding completed', err);
-      }
+      void saveOnboardingCompletion(updateOnboardingAsync, profileId, {
+        where_heard_about: whereHeard,
+      });
       writeIntroAcknowledged(profileId ?? null);
       attempt.spaceId = null;
       await queryClient.invalidateQueries();
@@ -732,15 +721,9 @@ export async function runOnboardingApply(
     // Leaving the demo: onboarding was completed when the demo opened, and
     // repeating it would move onboarding_completed_at on the server.
     if (!fromDemo) {
-      try {
-        await updateOnboardingAsync({
-          status: 'completed',
-          snoozed_until: null,
-          where_heard_about: whereHeard,
-        });
-      } catch (err) {
-        console.warn('[Onboarding] Failed to mark onboarding completed', err);
-      }
+      void saveOnboardingCompletion(updateOnboardingAsync, profileId, {
+        where_heard_about: whereHeard,
+      });
     }
     writeIntroAcknowledged(profileId ?? null);
 
