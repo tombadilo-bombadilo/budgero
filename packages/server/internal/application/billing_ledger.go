@@ -16,9 +16,8 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-// ledgerSource pulls one provider's full payment history. Lemon Squeezy and
-// Creem are wired; Paddle and Polar are dormant and would add a source here
-// (TODO: their transaction/subscription list APIs) when they go live.
+// ledgerSource pulls one provider's full payment history (Lemon Squeezy and
+// Creem).
 type ledgerSource struct {
 	provider string
 	pull     func(ctx context.Context, pause time.Duration) ([]domain.LedgerPayment, []domain.LedgerSubscription, error)
