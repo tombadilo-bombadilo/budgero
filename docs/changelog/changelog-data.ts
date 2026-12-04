@@ -23,7 +23,8 @@ export const changelogEntries: ChangelogEntry[] = [
   {
     version: 'v1.23.3',
     date: 'December 4, 2026',
-    summary: 'Fixes setup with the demo budget, and changes made while the app reconnects.',
+    summary:
+      'Fixes setup with the demo budget, changes made while the app reconnects, and the colour of the recurring transaction save button.',
     isLatest: true,
     items: [
       {
@@ -37,6 +38,12 @@ export const changelogEntries: ChangelogEntry[] = [
         title: 'Changes while reconnecting',
         description:
           'A change made at the moment the app came back online could fail. It now waits for the connection and is saved.',
+      },
+      {
+        type: 'fixed',
+        title: 'Recurring transaction save button',
+        description:
+          'Saving a recurring expense showed a red button that looked like delete. It now uses the normal button colour.',
       },
     ],
   },
