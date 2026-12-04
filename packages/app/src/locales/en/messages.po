@@ -691,6 +691,11 @@ msgstr "{0} connected"
 msgid "{0} duplicates · {1} user skipped · {2} invalid · {3} failed"
 msgstr "{0} duplicates · {1} user skipped · {2} invalid · {3} failed"
 
+#. placeholder {0}: k.churned
+#: src/pages/admin/RevenueSection.tsx
+msgid "{0} ended"
+msgstr "{0} ended"
+
 #. placeholder {0}: state.selectedCats.length
 #: src/pages/onboarding/steps/CategoriesStep.tsx
 msgid "{0} envelopes selected. You can always add more later."
@@ -766,6 +771,12 @@ msgstr "{0} of {1} exact"
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "{0} of {1} months exact"
 msgstr "{0} of {1} months exact"
+
+#. placeholder {0}: k.paid
+#. placeholder {1}: k.signups
+#: src/pages/admin/RevenueSection.tsx
+msgid "{0} of {1} sign-ups"
+msgstr "{0} of {1} sign-ups"
 
 #. placeholder {0}: verification.categories.matched
 #. placeholder {1}: verification.categories.checked
@@ -860,6 +871,11 @@ msgstr "{0} transaction{1} waiting"
 msgid "{0} transactions across all accounts"
 msgstr "{0} transactions across all accounts"
 
+#. placeholder {0}: k.label
+#: src/pages/admin/RevenueSection.tsx
+msgid "{0} trend"
+msgstr "{0} trend"
+
 #. placeholder {0}: uncategorizedData.total
 #: src/pages/accounts/AccountsPage.tsx
 msgid "{0} uncategorized"
@@ -886,6 +902,13 @@ msgstr "{0} will open automatically next time."
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "{0}: {1} on {2}"
 msgstr "{0}: {1} on {2}"
+
+#. placeholder {0}: src.provider
+#. placeholder {1}: src.payments
+#. placeholder {2}: src.subscriptions
+#: src/pages/admin/RevenueSection.tsx
+msgid "{0}: {1} payments, {2} subscriptions"
+msgstr "{0}: {1} payments, {2} subscriptions"
 
 #. placeholder {0}: cell.active
 #. placeholder {1}: cell.cohort_size
@@ -1593,6 +1616,10 @@ msgstr "{org} needs attention in SimpleFIN Bridge. Sign in there and fix the con
 msgid "{overText} over the goal"
 msgstr "{overText} over the goal"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "{p}M"
+msgstr "{p}M"
+
 #: src/pages/accounts/components/AccountGroupSection.tsx
 #: src/pages/accounts/components/NetWorthCard.tsx
 msgid "{periodLabel} change"
@@ -1736,6 +1763,10 @@ msgstr "{unsafeTransactionCount, plural, one {# transaction contains an amount o
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "{upcomingCount} upcoming"
 msgstr "{upcomingCount} upcoming"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "{value} vs previous"
+msgstr "{value} vs previous"
 
 #: src/features/reports/ui/notebook/viz/CalendarHeatmapView.tsx
 msgid "{yearText}: {total} over {activeDays} days"
@@ -2488,6 +2519,10 @@ msgstr "<0/>Retry"
 #: src/pages/settings/push-api/EncryptionInfoPanel.tsx
 msgid "<0/>Reveal Encryption Key"
 msgstr "<0/>Reveal Encryption Key"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "<0/>Revenue"
+msgstr "<0/>Revenue"
 
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
 #: src/pages/admin/admin-users/UserTableRow.tsx
@@ -3542,6 +3577,14 @@ msgstr "Active spaces"
 msgid "Active Subscribers"
 msgstr "Active Subscribers"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Active subscriptions"
+msgstr "Active subscriptions"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Active subscriptions over time"
+msgstr "Active subscriptions over time"
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Active, paused, or ended (no more occurrences)."
 msgstr "Active, paused, or ended (no more occurrences)."
@@ -3911,6 +3954,10 @@ msgstr "After {0}"
 msgid "After N occurrences"
 msgstr "After N occurrences"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "after refunds"
+msgstr "after refunds"
+
 #: src/features/reports/ui/SaveReportDialog.tsx
 msgid "Aggregate Function"
 msgstr "Aggregate Function"
@@ -3964,6 +4011,7 @@ msgstr "Algorithm"
 #: src/features/budgeting/ui/BudgetContextPanel.tsx
 #: src/features/import/ui/steps/PreviewStep.tsx
 #: src/features/reports/ui/notebook/viz/ChartSettings.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/reports/ReportsHomePage.tsx
 msgid "All"
 msgstr "All"
@@ -5740,6 +5788,7 @@ msgid "Cancel Subscription"
 msgstr "Cancel Subscription"
 
 #: src/features/chat/ui/ToolConfirmation.tsx
+#: src/pages/admin/RevenueSection.tsx
 msgid "Cancelled"
 msgstr "Cancelled"
 
@@ -6093,6 +6142,14 @@ msgstr "Changes start with a month. Earlier months keep being settled with the t
 msgid "Changing..."
 msgstr "Changing..."
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Charged"
+msgstr "Charged"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Charged per period after refunds, tax included"
+msgstr "Charged per period after refunds, tax included"
+
 #: src/features/reports/ui/notebook/QuestionVisualization.tsx
 #: src/pages/analytics/reports/SpendingReport.tsx
 #: src/pages/explorer-page/SqlQuestionView.tsx
@@ -6419,6 +6476,10 @@ msgstr "Choose your preferred color scheme"
 #: src/pages/analytics/reports/PlanRealityReport.tsx
 msgid "chronic"
 msgstr "chronic"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Churn"
+msgstr "Churn"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Cinema"
@@ -7273,6 +7334,10 @@ msgstr "Could not update cleared status"
 msgid "Could not update goal funding settings"
 msgstr "Could not update goal funding settings"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Could not update the payment history"
+msgstr "Could not update the payment history"
+
 #: src/pages/onboarding/invite-code.ts
 msgid "Couldn’t check the code. Try again in a moment."
 msgstr "Couldn’t check the code. Try again in a moment."
@@ -8029,6 +8094,10 @@ msgstr "Date the loan started or was disbursed."
 msgid "date_trunc time_bucket strftime epoch list array_agg string_agg approx_count_distinct arg_max arg_min"
 msgstr "date_trunc time_bucket strftime epoch list array_agg string_agg approx_count_distinct arg_max arg_min"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Dates are UTC."
+msgstr "Dates are UTC."
+
 #: src/features/budget-management/ui/create-budget-form/YnabDateOrderChoice.tsx
 msgid "Dates in this export"
 msgstr "Dates in this export"
@@ -8042,6 +8111,7 @@ msgid "DAU/MAU"
 msgstr "DAU/MAU"
 
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 msgid "Day"
 msgstr "Day"
@@ -9136,6 +9206,10 @@ msgstr "End of each period (today for the current one)."
 msgid "Ended"
 msgstr "Ended"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Ended (access ran out)"
+msgstr "Ended (access ran out)"
+
 #: src/pages/settings/push-api/PushApiPage.tsx
 msgid "Endpoint"
 msgstr "Endpoint"
@@ -9959,6 +10033,10 @@ msgstr "Failed to load profile."
 msgid "Failed to load Push API settings. Please try again later."
 msgstr "Failed to load Push API settings. Please try again later."
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Failed to load revenue"
+msgstr "Failed to load revenue"
+
 #: src/pages/admin/SignupsSection.tsx
 msgid "Failed to load signups"
 msgstr "Failed to load signups"
@@ -10492,6 +10570,7 @@ msgstr "Friend or colleague"
 
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/reports/ui/notebook/FilterEditor.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
@@ -10901,6 +10980,7 @@ msgstr "Groceries"
 msgid "Groceries & Food"
 msgstr "Groceries & Food"
 
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 msgid "Group by"
 msgstr "Group by"
@@ -12709,6 +12789,7 @@ msgstr "Loading..."
 #: src/features/budget-planning/ui/CCPaymentActivityDialog.tsx
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/custom-dashboards/components/WidgetCard.tsx
@@ -13269,6 +13350,7 @@ msgstr "Monochrome budgeting workspace with parchment canvas and red/green utili
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 #: src/features/budget-planning/ui/category-row/CCUnderfundedDetails.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 #: src/pages/analytics/reports/InOutReport.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
@@ -13298,6 +13380,7 @@ msgstr "monthly"
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/settings/BudgetSettingsPage.tsx
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
@@ -13344,6 +13427,10 @@ msgstr "Monthly Pace"
 #: src/features/debt/ui/PayoffSimulator.tsx
 msgid "Monthly payment"
 msgstr "Monthly payment"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Monthly plans plus yearly plans ÷ 12, at the end of each period"
+msgstr "Monthly plans plus yearly plans ÷ 12, at the end of each period"
 
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Monthly Savings Goal"
@@ -13502,6 +13589,14 @@ msgstr "Moving average ({window} periods)"
 #: src/features/account-management/ui/DevSimulateRateMoveButton.tsx
 msgid "Moving rates…"
 msgstr "Moving rates…"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "MRR"
+msgstr "MRR"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "MRR over time"
+msgstr "MRR over time"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "Multi-Month Budget View"
@@ -13812,6 +13907,7 @@ msgstr "Never share this key publicly"
 #: src/features/budget-management/ui/CreateBudgetForm.tsx
 #: src/features/import/ui/steps/PreviewStep.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
+#: src/pages/admin/RevenueSection.tsx
 msgid "New"
 msgstr "New"
 
@@ -13830,6 +13926,10 @@ msgstr "New account name for {source}"
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 msgid "New amount"
 msgstr "New amount"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "New and cancelled subscriptions"
+msgstr "New and cancelled subscriptions"
 
 #: src/features/rules/ui/rule-editor/useRuleEditorState.ts
 msgid "New automation rule"
@@ -13920,6 +14020,10 @@ msgstr "New SQL query"
 #: src/pages/explorer-page/SqlQuestionView.tsx
 msgid "New SQL question"
 msgstr "New SQL question"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "New subscriptions"
+msgstr "New subscriptions"
 
 #: src/pages/onboarding/steps/StartModeStep.tsx
 msgid "New to zero-based budgeting, or starting clean."
@@ -14276,6 +14380,10 @@ msgstr "No date found — using today"
 msgid "No description"
 msgstr "No description"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "no earlier data"
+msgstr "no earlier data"
+
 #: src/features/goal-management/ui/GoalSection.tsx
 msgid "No earlier month has its own goal, so it is removed from every month. You can undo this."
 msgstr "No earlier month has its own goal, so it is removed from every month. You can undo this."
@@ -14515,6 +14623,10 @@ msgstr "No payees found."
 msgid "No payees yet"
 msgstr "No payees yet"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "No payment history yet. It fills within an hour of the server starting."
+msgstr "No payment history yet. It fills within an hour of the server starting."
+
 #: src/features/budget-planning/ui/CCPaymentActivityDialog.tsx
 msgid "No payments to this card yet this month."
 msgstr "No payments to this card yet this month."
@@ -14530,6 +14642,10 @@ msgstr "No pending mutations to process"
 #: src/pages/reports/ReportsHomePage.tsx
 msgid "No prebuilt report matches your search."
 msgstr "No prebuilt report matches your search."
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "No provider data yet."
+msgstr "No provider data yet."
 
 #: src/pages/admin/sql-explorer/useSqlExplorerState.ts
 msgid "No query"
@@ -15729,6 +15845,10 @@ msgstr "Paid off - congratulations!"
 msgid "Paid off!"
 msgstr "Paid off!"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Paid so far"
+msgstr "Paid so far"
+
 #: src/features/account-management/ui/AddAccountDialog.tsx
 msgid "Paid So Far (optional)"
 msgstr "Paid So Far (optional)"
@@ -15740,6 +15860,10 @@ msgstr "Paid So Far should be edited via transactions (inflows). Here you can ad
 #: src/pages/admin/AdminDashboard.tsx
 msgid "Paid Users"
 msgstr "Paid Users"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Paid within 30 days"
+msgstr "Paid within 30 days"
 
 #: src/shared/lib/theme/presets.ts
 msgid "Paper"
@@ -15931,6 +16055,14 @@ msgstr "Payment category note: {0}"
 msgid "Payment Failed"
 msgstr "Payment Failed"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Payment history updated"
+msgstr "Payment history updated"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Payment history updated {lastSync}."
+msgstr "Payment history updated {lastSync}."
+
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Payment method:"
 msgstr "Payment method:"
@@ -15975,6 +16107,10 @@ msgstr "Payment too low to cover monthly interest. Increase payment above <0>{0}
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Payment:"
 msgstr "Payment:"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Payments"
+msgstr "Payments"
 
 #: src/features/budget-planning/ui/AvailableInfoPopover.tsx
 msgid "Payments made:"
@@ -16986,6 +17122,10 @@ msgstr "Radar"
 msgid "Radar chart"
 msgstr "Radar chart"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Range"
+msgstr "Range"
+
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Rate"
@@ -17412,6 +17552,10 @@ msgstr "Refund"
 #: src/pages/auth/AuthPage.tsx
 msgid "Refund Policy"
 msgstr "Refund Policy"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Refunded"
+msgstr "Refunded"
 
 #: src/pages/settings/push-api/RegenerateDialog.tsx
 msgid "Regenerate API Token?"
@@ -18001,6 +18145,22 @@ msgstr "Returned to categories:"
 #: src/pages/settings/push-api/RegenerateDialog.tsx
 msgid "Reveal Key"
 msgstr "Reveal Key"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Revenue"
+msgstr "Revenue"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Revenue after refunds"
+msgstr "Revenue after refunds"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Revenue in range"
+msgstr "Revenue in range"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Revenue per period"
+msgstr "Revenue per period"
 
 #. placeholder {0}: formatOpCode(pendingAction.entry.op)
 #: src/pages/settings/AuditLogPage.tsx
@@ -19784,6 +19944,15 @@ msgstr "SIGN OUT"
 msgid "Sign up at <0>SimpleFIN Bridge<1/></0> and connect your banks there."
 msgstr "Sign up at <0>SimpleFIN Bridge<1/></0> and connect your banks there."
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Sign-ups"
+msgstr "Sign-ups"
+
+#. placeholder {0}: cohortLabels[i]
+#: src/pages/admin/RevenueSection.tsx
+msgid "Signed up {0}"
+msgstr "Signed up {0}"
+
 #: src/pages/auth/AuthPage.tsx
 msgid "Signing in…"
 msgstr "Signing in…"
@@ -19905,6 +20074,10 @@ msgstr "Soften the page behind dialogs. Turn this off to keep account names and 
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Some accounts had errors"
 msgstr "Some accounts had errors"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Some providers could not be read: {names}. They are tried again next hour."
+msgstr "Some providers could not be read: {names}. They are tried again next hour."
 
 #: src/app/startup/StartupController.tsx
 msgid "Some queued changes still need retry."
@@ -20887,6 +21060,10 @@ msgstr "Target: allocate {target} by {targetDate}"
 #: src/pages/analytics/components/TargetTable.tsx
 msgid "Targets"
 msgstr "Targets"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Tax included"
+msgstr "Tax included"
 
 #: src/pages/settings/push-api/EncryptionInfoPanel.tsx
 msgid "Technical details for encrypting your payloads."
@@ -21945,6 +22122,7 @@ msgstr "Title on the dashboard (optional)"
 
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/reports/ui/notebook/FilterEditor.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
@@ -22063,6 +22241,7 @@ msgstr "Top payees by spending (30d)"
 #: src/features/reports/ui/notebook/viz/PivotTableView.tsx
 #: src/features/reports/ui/notebook/viz/WaterfallView.tsx
 #: src/pages/admin/admin-users/user-details/BillingTab.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/analytics/components/TargetTable.tsx
 #: src/pages/analytics/reports/FlowReport.tsx
 #: src/pages/analytics/reports/SpendingReport.tsx
@@ -22450,6 +22629,18 @@ msgstr "Trial Ends"
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Trial ends:"
 msgstr "Trial ends:"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Trial to paid"
+msgstr "Trial to paid"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Trial to paid by sign-up period"
+msgstr "Trial to paid by sign-up period"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Trial to paid, by sign-up period"
+msgstr "Trial to paid, by sign-up period"
 
 #. placeholder {0}: formatShortDate(user.trial_ends_at)
 #: src/pages/admin/admin-users/admin-users.utils.tsx
@@ -22988,6 +23179,7 @@ msgstr "Update filter"
 msgid "Update Goal"
 msgstr "Update Goal"
 
+#: src/pages/admin/RevenueSection.tsx
 #: src/shared/pwa/UpdateRequiredDialog.tsx
 msgid "Update now"
 msgstr "Update now"
@@ -23069,6 +23261,10 @@ msgstr "Updating cached queries so everything reflects the new changes"
 #: src/pages/settings/SecurityPage.tsx
 msgid "Updating workspace access credentials..."
 msgstr "Updating workspace access credentials..."
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Updating…"
+msgstr "Updating…"
 
 #. placeholder {0}: t(SUPPORTED_IMPORT_FORMATS_LABEL)
 #: src/features/import/ui/steps/UploadStep.tsx
@@ -23598,12 +23794,15 @@ msgid "WebSocket"
 msgstr "WebSocket"
 
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 msgid "Week"
 msgstr "Week"
 
+#. placeholder {0}: labels[i]
 #. placeholder {0}: point.start
 #. placeholder {0}: week.week
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SelfHostInstallsSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 msgid "Week of {0}"
@@ -24008,6 +24207,7 @@ msgstr "yearly"
 
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 #: src/pages/settings/subscription/PlanSelection.tsx
 msgid "Yearly"

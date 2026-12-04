@@ -120,3 +120,62 @@ export interface SignupSeries {
   total: number;
   points: SignupSeriesPoint[];
 }
+
+/** Revenue page granularity (bucket size). */
+export type RevenueGranularity = 'day' | 'week' | 'month';
+
+export interface RevenueKPIs {
+  mrr_cents: number;
+  prev_mrr_cents: number | null;
+  active_subs: number;
+  prev_active_subs: number | null;
+  net_cents: number;
+  prev_net_cents: number | null;
+  signups: number;
+  paid: number;
+  trial_to_paid_pct: number | null;
+  churned: number;
+  churn_pct: number | null;
+  prev_churn_pct: number | null;
+}
+
+/** One day, week (Monday start) or month of the revenue page. */
+export interface RevenueBucket {
+  start: string;
+  end: string;
+  gross_cents: number;
+  refund_cents: number;
+  net_cents: number;
+  tax_cents: number;
+  payments: number;
+  new_subs: number;
+  cancellations: number;
+  churned: number;
+  churn_pct: number | null;
+  mrr_cents: number;
+  active_yearly: number;
+  active_monthly: number;
+}
+
+export interface RevenueCohort {
+  start: string;
+  signups: number;
+  paid: number;
+  paid_within_30: number;
+}
+
+export interface RevenueReport {
+  from: string;
+  to: string;
+  granularity: RevenueGranularity;
+  currency: string;
+  kpis: RevenueKPIs;
+  buckets: RevenueBucket[];
+  cohorts: RevenueCohort[];
+  sources: { provider: string; payments: number; subscriptions: number }[];
+  last_sync_at?: string;
+}
+
+export interface RevenueSyncResult {
+  providers: { provider: string; payments: number; subscriptions: number; error?: string }[];
+}

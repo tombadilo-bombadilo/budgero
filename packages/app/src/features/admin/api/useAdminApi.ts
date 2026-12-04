@@ -28,6 +28,9 @@ import type {
   StickinessAnalytics,
   SelfHostInstallSummary,
   SignupSeries,
+  RevenueGranularity,
+  RevenueReport,
+  RevenueSyncResult,
 } from '@features/admin/model/admin-dashboard';
 
 // Admin ad-hoc SQL can scan large tables; give it more room than the 15s
@@ -115,6 +118,13 @@ export function useAdminApi() {
         const params = new URLSearchParams({ from, to, granularity });
         return apiClient.get<SignupSeries>(`/admin/signups?${params.toString()}`);
       },
+
+      // Revenue page: payments, MRR, subscriptions, churn, trial→paid (SaaS only)
+      getRevenue: (from: string, to: string, granularity: RevenueGranularity) => {
+        const params = new URLSearchParams({ from, to, granularity });
+        return apiClient.get<RevenueReport>(`/admin/revenue?${params.toString()}`);
+      },
+      syncRevenue: () => apiClient.post<RevenueSyncResult>('/admin/revenue/sync'),
 
       // Weekly active self-host installs from the update check (SaaS only)
       getSelfHostInstalls: () => apiClient.get<SelfHostInstallSummary>('/admin/selfhost-installs'),

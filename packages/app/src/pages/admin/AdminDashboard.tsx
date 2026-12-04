@@ -27,6 +27,7 @@ import SelfHostAdminDashboard from '@pages/admin/SelfHostAdminDashboard';
 import StickinessAnalyticsSection from '@pages/admin/StickinessAnalyticsSection';
 import SelfHostInstallsSection from '@pages/admin/SelfHostInstallsSection';
 import SignupsSection from '@pages/admin/SignupsSection';
+import RevenueSection from '@pages/admin/RevenueSection';
 import type {
   AdminStats,
   ClerkSyncResult,
@@ -406,6 +407,9 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Revenue, MRR, subscriptions, churn and trial-to-paid. */}
+      <RevenueSection />
 
       {/* Signups per day / week / month over a date range. */}
       <SignupsSection />

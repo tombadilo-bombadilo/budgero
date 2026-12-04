@@ -7,7 +7,7 @@ import { Label } from '@shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
 import type { EChartsCoreOption } from 'echarts/core';
 import { EChart } from '@shared/ui/echart';
-import { tooltipBase, tooltipHtml, useChartPalette } from '@shared/lib/charts/echarts-chrome';
+import { tooltipHtml, useChartPalette } from '@shared/lib/charts/echarts-chrome';
 import { Activity, Users } from 'lucide-react';
 import { useAdminApi } from '@features/admin/api/useAdminApi';
 import type {
@@ -17,6 +17,7 @@ import type {
 } from '@features/admin/model/admin-dashboard';
 import { dateInputToISO } from './admin-analytics.utils';
 import { useAnalyticsQuery } from './useAnalyticsQuery';
+import { adminAxes, areaFill } from './admin-chart-style';
 
 /** Format ratio in [0,1] as a percentage with one decimal. */
 function pct(r: number): string {
@@ -99,29 +100,15 @@ export default function StickinessAnalyticsSection() {
   const stickinessOption = useMemo<EChartsCoreOption>(() => {
     const { chrome } = palette;
     const lineColor = palette.series[0];
+    const base = adminAxes(
+      palette,
+      series.map((p) => p.day),
+      (v: number) => `${v.toFixed(0)}%`
+    );
     return {
-      grid: { left: 8, right: 16, top: 16, bottom: 4, containLabel: true },
-      xAxis: {
-        type: 'category',
-        data: series.map((p) => p.day),
-        axisLine: { lineStyle: { color: chrome.axisLine } },
-        axisTick: { show: false },
-        axisLabel: { color: chrome.axisText, fontSize: 11, hideOverlap: true },
-      },
-      yAxis: {
-        type: 'value',
-        axisLine: { show: false },
-        splitLine: { lineStyle: { color: chrome.grid, width: 1 } },
-        axisLabel: {
-          color: chrome.axisText,
-          fontSize: 11,
-          formatter: (v: number) => `${v.toFixed(0)}%`,
-        },
-      },
+      ...base,
       tooltip: {
-        ...tooltipBase(chrome),
-        trigger: 'axis' as const,
-        axisPointer: { type: 'line' as const, lineStyle: { color: chrome.axisLine } },
+        ...base.tooltip,
         formatter: (params: unknown) => {
           const items = params as { dataIndex: number }[];
           const point = series[items[0]?.dataIndex ?? 0];
@@ -140,7 +127,9 @@ export default function StickinessAnalyticsSection() {
           itemStyle: { color: lineColor, borderColor: chrome.surface, borderWidth: 2 },
           symbol: 'circle',
           symbolSize: 8,
-          showSymbol: series.length <= 30,
+          showSymbol: false,
+          smooth: 0.25,
+          areaStyle: { color: areaFill(lineColor) },
         },
       ],
     };
