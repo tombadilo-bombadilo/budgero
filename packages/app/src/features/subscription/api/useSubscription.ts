@@ -2,8 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { subscriptionApi, type PaymentProvider } from '@shared/api/api-client';
 import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 import { openCreemCheckout } from '@features/subscription/lib/creem';
-import { waitForActiveSubscription } from '@features/subscription/lib/wait-for-activation';
 
 export function useSubscriptionPlans(provider?: PaymentProvider) {
   return useQuery({
@@ -101,29 +101,15 @@ export function useUpdateSubscriptionPlan() {
   });
 }
 
-// Create checkout session mutation. Creem opens as an
-// overlay on this page; Lemon Squeezy opens its hosted checkout in a new tab.
+// Create checkout session mutation. Creem opens as an overlay on this page;
+// Lemon Squeezy opens its hosted checkout in a new tab.
 export function useCreateCheckout() {
   const { t } = useLingui();
-  const queryClient = useQueryClient();
-
-  // After payment the overlay closes and the user stays on this page. The
-  // provider's webhook lands a moment later, so poll until the subscription
-  // is active, then refresh the profile (the plan card updates in place).
+  const navigate = useNavigate();
+  // After payment the overlay closes and the app shows the thank-you page,
+  // which waits for the webhook to activate the subscription.
   const completeCheckout = () => {
-    const toastId = toast.loading(t`Payment received. Activating your subscription…`);
-    void waitForActiveSubscription().then((active) => {
-      void queryClient.invalidateQueries({ queryKey: ['profile'] });
-      void queryClient.invalidateQueries({ queryKey: ['subscription'] });
-      if (active) {
-        toast.success(t`Your subscription is active. Thank you!`, { id: toastId });
-      } else {
-        toast.info(
-          t`Payment received. Activation is taking longer than usual; it will show up within a few minutes.`,
-          { id: toastId }
-        );
-      }
-    });
+    void navigate('/subscription/success');
   };
 
   return useMutation({

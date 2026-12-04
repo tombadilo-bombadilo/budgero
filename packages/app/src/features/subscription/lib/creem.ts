@@ -3,7 +3,7 @@
 
 interface CreemOverlayOptions {
   checkoutUrl: string;
-  /** Fired when payment completes. Creem then navigates to the success URL itself. */
+  /** Fired when payment completes, after the overlay has closed. */
   onComplete?: () => void;
 }
 
@@ -11,16 +11,29 @@ function currentTheme(): 'light' | 'dark' {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 
-/** Opens a Creem checkout session as a modal overlay. */
+/**
+ * Opens a Creem checkout session as a modal overlay. On completion the
+ * overlay closes and the user stays where they are: closing it also cancels
+ * the embed's own redirect to the checkout's success URL (it navigates the
+ * whole page there 3 s after payment otherwise).
+ */
 export async function openCreemCheckout({
   checkoutUrl,
   onComplete,
 }: CreemOverlayOptions): Promise<void> {
   const { CreemEmbedCheckout } = await import('@creem_io/embed');
-  await CreemEmbedCheckout.create({
+  let handle: { close: () => void } | null = null;
+  let completed = false;
+  handle = await CreemEmbedCheckout.create({
     checkoutUrl,
     theme: currentTheme(),
     locale: navigator.language || undefined,
-    onComplete: () => onComplete?.(),
+    onComplete: () => {
+      completed = true;
+      handle?.close();
+      onComplete?.();
+    },
   });
+  // Completion before create() resolved (its ready fallback timed out).
+  if (completed) handle.close();
 }

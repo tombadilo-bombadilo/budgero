@@ -3219,6 +3219,10 @@ msgstr "Ein Radar braucht mindestens 3 Werte zum Vergleichen"
 msgid "A rate for one transaction"
 msgstr "Ein Kurs für eine Transaktion"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "A receipt is on its way to your email. You can see invoices, change your plan or cancel at any time in Settings → Subscription."
+msgstr "Die Quittung ist per E-Mail unterwegs. Rechnungen, Planwechsel und Kündigung findest du jederzeit unter Einstellungen → Abonnement."
+
 #: src/entities/recurring/lib/error-message.ts
 msgid "A recurring transfer can't be split. Remove the split lines first."
 msgstr "Eine wiederkehrende Umbuchung kann nicht aufgeteilt werden. Entferne zuerst die Teilbuchungen."
@@ -12938,6 +12942,10 @@ msgstr "Lokale Konten, Passwörter und Daten verwalten."
 msgid "Manage Payees"
 msgstr "Empfänger verwalten"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Manage subscription"
+msgstr "Abonnement verwalten"
+
 #: src/pages/admin/admin-users/AdminUsersHeader.tsx
 msgid "Manage user accounts and access levels"
 msgstr "Benutzerkonten und Zugriffsebenen verwalten"
@@ -15469,6 +15477,10 @@ msgstr "Arbeitsbereich-Einstellungen öffnen, um die Einladung abzuschließen"
 msgid "Open YNAB Developer Settings<0/>"
 msgstr "YNAB-Entwicklereinstellungen öffnen<0/>"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Open your budget"
+msgstr "Budget öffnen"
+
 #: src/features/budget-management/ui/create-budget-form/YnabExportGuide.tsx
 msgid "Open your budget in the {YNAB_WEB_APP_LINK} and go to <0>Plan Settings</0>"
 msgstr "Öffne dein Budget in der {YNAB_WEB_APP_LINK}und gehe zu <0>Planeinstellungen</0>"
@@ -16080,13 +16092,13 @@ msgstr "Zahlungsanbieter"
 
 #: src/features/subscription/api/useSubscription.ts
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
-msgid "Payment received. Activating your subscription…"
-msgstr "Zahlung erhalten. Dein Abonnement wird aktiviert…"
+#~ msgid "Payment received. Activating your subscription…"
+#~ msgstr "Zahlung erhalten. Dein Abonnement wird aktiviert…"
 
 #: src/features/subscription/api/useSubscription.ts
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
-msgid "Payment received. Activation is taking longer than usual; it will show up within a few minutes."
-msgstr "Zahlung erhalten. Die Aktivierung dauert länger als üblich; sie erscheint in wenigen Minuten."
+#~ msgid "Payment received. Activation is taking longer than usual; it will show up within a few minutes."
+#~ msgstr "Zahlung erhalten. Die Aktivierung dauert länger als üblich; sie erscheint in wenigen Minuten."
 
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Payment Required"
@@ -17077,6 +17089,10 @@ msgstr "Frage aktualisiert"
 #: src/pages/custom-dashboards/components/AddToDashboardDialog.tsx
 msgid "Questions"
 msgstr "Fragen"
+
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Questions? Write to us at <0>{CONTACT_EMAIL}</0>"
+msgstr "Fragen? Schreib uns an <0>{CONTACT_EMAIL}</0>"
 
 #: src/pages/settings/push-api/QueueStatsPanel.tsx
 msgid "Queue Status"
@@ -19580,6 +19596,10 @@ msgstr "Anteil"
 msgid "Share feedback"
 msgstr "Feedback teilen"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Share feedback or ideas"
+msgstr "Feedback oder Ideen teilen"
+
 #: src/pages/settlement/SettlementPage.tsx
 msgid "Share household expenses fairly: pick who takes part, assign each person their personal accounts and the shared expense categories, and see each month who owes whom."
 msgstr "Haushaltskosten fair teilen: Wähle die Beteiligten, ordne jeder Person ihre persönlichen Konten und die Kategorien gemeinsamer Ausgaben zu und sieh jeden Monat, wer wem was schuldet."
@@ -20428,6 +20448,10 @@ msgstr "Gestapelt"
 msgid "Stacked bars: each month's total, split by category"
 msgstr "Gestapelte Balken: die Summe jedes Monats, aufgeteilt nach Kategorie"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Star Budgero on GitHub"
+msgstr "Budgero auf GitHub einen Stern geben"
+
 #: src/shared/ui/date-range-picker.tsx
 msgid "Start"
 msgstr "Starten"
@@ -20497,8 +20521,8 @@ msgid "Start typing on a picker to search it"
 msgstr "Auf einer Auswahl tippen, um darin zu suchen"
 
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
-msgid "Start Using Budgero"
-msgstr "Mit Budgero starten"
+#~ msgid "Start Using Budgero"
+#~ msgstr "Mit Budgero starten"
 
 #: src/features/chat/ui/VoiceInputButton.tsx
 msgid "Start voice input"
@@ -21114,6 +21138,10 @@ msgstr "Textgröße"
 #: src/features/rules/ui/rule-editor/RuleConditionRow.tsx
 msgid "Text to match"
 msgstr "Zu suchender Text"
+
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Thank you for subscribing!"
+msgstr "Danke für dein Abonnement!"
 
 #: src/features/bank-sync/lib/simplefin-client.ts
 msgid "That doesn't look like a SimpleFIN setup token."
@@ -23635,6 +23663,10 @@ msgstr "Wartet auf den Start"
 msgid "Wallets and exchange balances held in cryptocurrency"
 msgstr "Wallet- und Börsenguthaben in Kryptowährungen"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Want to help Budgero grow?"
+msgstr "Möchtest du Budgero beim Wachsen helfen?"
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "WANTS"
 msgstr "WÜNSCHE"
@@ -23839,8 +23871,8 @@ msgid "Welcome to Budgero"
 msgstr "Willkommen bei Budgero"
 
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
-msgid "Welcome to Budgero!"
-msgstr "Willkommen bei Budgero!"
+#~ msgid "Welcome to Budgero!"
+#~ msgstr "Willkommen bei Budgero!"
 
 #: src/pages/onboarding/steps/StartModeStep.tsx
 msgid "Welcome to Budgero."
@@ -24488,8 +24520,8 @@ msgid "You can install Budgero anytime from your browser menu"
 msgstr "Du kannst Budgero jederzeit über dein Browser-Menü installieren"
 
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
-msgid "You can manage your subscription anytime from your account settings."
-msgstr "Du kannst dein Abonnement jederzeit in deinen Kontoeinstellungen verwalten."
+#~ msgid "You can manage your subscription anytime from your account settings."
+#~ msgstr "Du kannst dein Abonnement jederzeit in deinen Kontoeinstellungen verwalten."
 
 #: src/pages/onboarding/steps/YnabImportStep.tsx
 msgid "You can still import from YNAB later as a new budget."
@@ -24825,6 +24857,14 @@ msgstr "Deine eigenen Arbeitsbereiche sind bis zur Abonnement-Erneuerung für Be
 msgid "Your payment failed. Please update your payment method to continue your subscription."
 msgstr "Deine Zahlung ist fehlgeschlagen. Bitte aktualisiere deine Zahlungsmethode, um dein Abonnement fortzusetzen."
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Your payment went through. Activating your subscription…"
+msgstr "Deine Zahlung ist eingegangen. Dein Abonnement wird aktiviert…"
+
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Your payment went through. Activation is taking longer than usual, so your plan may take a few minutes to show as active. You can keep using Budgero in the meantime."
+msgstr "Deine Zahlung ist eingegangen. Die Aktivierung dauert länger als üblich, daher kann es ein paar Minuten dauern, bis dein Abonnement als aktiv angezeigt wird. Du kannst Budgero in der Zwischenzeit weiter nutzen."
+
 #: src/pages/reports/question-examples.ts
 msgid "Your plan next to what really happened, from the budget"
 msgstr "Dein Plan neben dem, was wirklich passiert ist, aus dem Budget"
@@ -24846,12 +24886,16 @@ msgid "Your subscription has been resumed successfully."
 msgstr "Dein Abonnement wurde erfolgreich reaktiviert."
 
 #: src/features/subscription/api/useSubscription.ts
-msgid "Your subscription is active. Thank you!"
-msgstr "Dein Abonnement ist aktiv. Danke!"
+#~ msgid "Your subscription is active. Thank you!"
+#~ msgstr "Dein Abonnement ist aktiv. Danke!"
 
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
-msgid "Your subscription is now active. You have full access to all features of Budgero. Start managing your finances with confidence!"
-msgstr "Dein Abonnement ist jetzt aktiv. Du hast vollen Zugriff auf alle Funktionen von Budgero. Verwalte deine Finanzen mit Zuversicht!"
+msgid "Your subscription is active. Your support keeps Budgero independent and private."
+msgstr "Dein Abonnement ist aktiv. Deine Unterstützung hält Budgero unabhängig und privat."
+
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+#~ msgid "Your subscription is now active. You have full access to all features of Budgero. Start managing your finances with confidence!"
+#~ msgstr "Dein Abonnement ist jetzt aktiv. Du hast vollen Zugriff auf alle Funktionen von Budgero. Verwalte deine Finanzen mit Zuversicht!"
 
 #: src/features/subscription/api/useSubscription.ts
 msgid "Your subscription plan has been updated successfully."
