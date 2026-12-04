@@ -21,11 +21,109 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.24.0',
+    date: 'December 4, 2026',
+    summary:
+      'Household settlement for couples and housemates, faster transaction entry from the keyboard, a bank sync progress banner, a read-only headless client for self-hosted servers, and fixes for restores on other devices, lost saves, large uploads on slow connections and settings pages opened directly.',
+    isLatest: true,
+    items: [
+      {
+        type: 'new',
+        title: 'Household settlement',
+        description:
+          'Reports › Household settlement works out who owes whom for shared household costs, split by income, equally or by fixed shares. Every participant agrees to the terms from their own login before they count, and settling up stays a normal transfer. Thanks to bockwursthans.',
+      },
+      {
+        type: 'improved',
+        title: 'Enter transactions from the keyboard',
+        description:
+          'Tab moves through amount, date, account, payee, category and memo; typing on a picker searches it; Alt+1/2/3 switch between expense, income and transfer; Ctrl+Shift+Enter saves and starts the next one. Dates can be typed as 24, 24.11 or +1. Thanks to bockwursthans.',
+      },
+      {
+        type: 'improved',
+        title: 'Bank sync progress banner',
+        description:
+          'Sync now, linking a bank and auto-sync show one banner at the top of the app while transactions are fetched and imported, followed by a short summary. Thanks to tinel-c.',
+      },
+      {
+        type: 'new',
+        title: 'Self-hosted: headless client',
+        description:
+          'A read-only Node client can run next to a self-hosted server, join one workspace like a browser and serve it to your own scripts over a local REST API. The server still sees only encrypted data. Thanks to f-liva.',
+      },
+      {
+        type: 'fixed',
+        title: 'Other devices load a restored backup',
+        description:
+          'After restoring a backup on one device, your other devices could keep showing the old data and say "Up to date". They now download the restored budget when they open, and Sync status shows "Restored on another device" until they have it.',
+      },
+      {
+        type: 'fixed',
+        title: 'Saves no longer lost when the sign-in token is late',
+        description:
+          'The app sometimes sent a request before its sign-in token was ready, and the server refused it. This could leave the end of onboarding unsaved, drop the answer to "Where did you hear about us" and miss the time of your last backup. Requests now wait for the token, and these saves are retried.',
+      },
+      {
+        type: 'fixed',
+        title: 'Large imports and restores on slow connections',
+        description:
+          'Uploading a large budget, for example after a YNAB import, could fail after 15 seconds on a slow connection and only reach the server minutes later. Uploads and downloads of your budget now have up to ten minutes.',
+      },
+      {
+        type: 'fixed',
+        title: 'iPhone: backup time saved after a download',
+        description:
+          'Downloading a database backup in Safari on iPhone could leave the backup unrecorded, so the backup reminder came back. The app now sends it again after the download.',
+      },
+      {
+        type: 'fixed',
+        title: 'Received amount kept with Ctrl+Enter',
+        description:
+          'Saving a transfer between currencies with Ctrl+Enter from the "Received in" cell of the register row saved the converted amount instead of the amount you typed.',
+      },
+      {
+        type: 'fixed',
+        title: 'Imported "Transfers" category',
+        description:
+          'A file import row whose category was "Transfers" but that was not imported as a transfer ended up in the Transfers category with no other side. It now lands in Uncategorized.',
+      },
+      {
+        type: 'fixed',
+        title: 'Settings pages opened from a link or bookmark',
+        description:
+          'Opening a settings page such as Data Management directly, in a new tab or from a bookmark, now opens your budget instead of showing an empty page.',
+      },
+    ],
+    acknowledgements: [
+      {
+        githubUsername: 'bockwursthans',
+        pullRequest: 164,
+        contribution: 'Household settlement and keyboard transaction entry',
+      },
+      { githubUsername: 'tinel-c', pullRequest: 165, contribution: 'Bank sync progress banner' },
+      {
+        githubUsername: 'f-liva',
+        pullRequest: 167,
+        contribution: 'Op-code registry package for the headless client',
+      },
+      {
+        githubUsername: 'f-liva',
+        pullRequest: 172,
+        contribution: 'Runtime hooks for non-browser clients',
+      },
+      {
+        githubUsername: 'f-liva',
+        pullRequest: 173,
+        contribution: 'Read-only headless client for self-hosted servers',
+      },
+    ],
+  },
+  {
     version: 'v1.23.1',
     date: 'November 29, 2026',
     summary:
       'A tidier Settings menu with Recurring and Imports in the sidebar, reports that update right after you edit transactions, bank account numbers in bank sync, and fixes for self-hosted bank sync, GPT-6 Luna and self-hosted password changes.',
-    isLatest: true,
+    isLatest: false,
     items: [
       {
         type: 'improved',
