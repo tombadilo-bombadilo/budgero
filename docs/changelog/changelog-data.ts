@@ -21,11 +21,37 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.24.0',
+    date: 'December 4, 2026',
+    summary:
+      'New subscriptions now go through Creem, with checkout inside the app in your language and a new thank-you page.',
+    isLatest: true,
+    items: [
+      {
+        type: 'new',
+        title: 'Subscribe without leaving the app',
+        description:
+          'New subscriptions are handled by Creem, our new payment provider. The checkout opens on top of Settings → Subscription, in the language you chose in Budgero. Prices stay the same: $4 a month or $35 a year.',
+      },
+      {
+        type: 'new',
+        title: 'Thank-you page after you subscribe',
+        description:
+          'After you pay, Budgero shows a thank-you page while your subscription activates, with links to your budget, your billing settings and ways to share feedback.',
+      },
+      {
+        type: 'improved',
+        title: 'Existing subscriptions',
+        description:
+          'Nothing changes for current subscribers. Your subscription, renewals and billing portal keep working as before.',
+      },
+    ],
+  },
+  {
     version: 'v1.23.3',
     date: 'December 4, 2026',
     summary:
       'Fixes setup with the demo budget, changes made while the app reconnects, and the colour of the recurring transaction save button.',
-    isLatest: true,
     items: [
       {
         type: 'fixed',
