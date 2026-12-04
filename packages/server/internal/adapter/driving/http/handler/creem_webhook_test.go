@@ -1,6 +1,8 @@
 package handler_test
 
 import (
+	"context"
+	"database/sql"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -14,7 +16,10 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-const statusCancelled = "cancelled"
+const (
+	statusCancelled = "cancelled"
+	statusActive    = "active"
+)
 
 const testCreemSecret = "whsec_creem_test" //nolint:gosec // G101: test-only HMAC key
 
@@ -110,7 +115,7 @@ func TestCreemWebhook_LifecycleWritesCurrentState(t *testing.T) {
 	active := creemSub("sub_1", "", "active", `,"next_transaction_date":"2031-01-01T00:00:00.000Z"`)
 	fake.set("sub_1", active)
 	send("checkout.completed", `{"id":"ch_1","status":"completed","metadata":{"user_id":"`+userID+`"},"customer":"cust_1","subscription":"sub_1"}`)
-	got := readPaddleUser(t, tc.DB, userID)
+	got := readProviderUser(t, tc.DB, userID)
 	if got.status != statusActive || got.subID != "sub_1" || got.customerID != "cust_1" ||
 		got.variantID != "prod_yearly" || got.provider != "creem" {
 		t.Fatalf("after checkout.completed: %+v", got)
@@ -119,20 +124,20 @@ func TestCreemWebhook_LifecycleWritesCurrentState(t *testing.T) {
 	sched := creemSub("sub_1", userID, "scheduled_cancel", "")
 	fake.set("sub_1", sched)
 	send("subscription.scheduled_cancel", sched)
-	if got = readPaddleUser(t, tc.DB, userID); got.status != statusCancelled || !got.endsAt.Valid || got.endsAt.Time.Year() != 2031 {
+	if got = readProviderUser(t, tc.DB, userID); got.status != statusCancelled || !got.endsAt.Valid || got.endsAt.Time.Year() != 2031 {
 		t.Fatalf("after scheduled cancel: %+v", got)
 	}
 
 	// A stale "active" payload must not undo the cancel.
 	send("subscription.active", active)
-	if got = readPaddleUser(t, tc.DB, userID); got.status != statusCancelled {
+	if got = readProviderUser(t, tc.DB, userID); got.status != statusCancelled {
 		t.Fatalf("stale payload applied: %+v", got)
 	}
 
 	ended := creemSub("sub_1", userID, "canceled", `,"canceled_at":"2031-01-01T00:00:00.000Z"`)
 	fake.set("sub_1", ended)
 	send("subscription.canceled", ended)
-	if got = readPaddleUser(t, tc.DB, userID); got.status != "expired" {
+	if got = readProviderUser(t, tc.DB, userID); got.status != "expired" {
 		t.Fatalf("after canceled: %+v", got)
 	}
 }
@@ -161,7 +166,26 @@ func TestLemonSqueezyWebhook_IgnoredForCreemUser(t *testing.T) {
 	if err != nil || rec.Code != http.StatusOK {
 		t.Fatalf("LS event should be acknowledged: err=%v", err)
 	}
-	if got := readPaddleUser(t, tc.DB, userID); got.status != statusActive || got.provider != "creem" {
+	if got := readProviderUser(t, tc.DB, userID); got.status != statusActive || got.provider != "creem" {
 		t.Fatalf("LS event touched Creem user: %+v", got)
 	}
+}
+
+type providerUserRow struct {
+	status, subID, customerID, variantID, provider string
+	endsAt                                         sql.NullTime
+}
+
+func readProviderUser(t *testing.T, db *sql.DB, userID string) providerUserRow {
+	t.Helper()
+	var r providerUserRow
+	var sub, cust, variant sql.NullString
+	if err := db.QueryRowContext(context.Background(),
+		`SELECT subscription_status, subscription_id, customer_id, variant_id, payment_provider, subscription_ends_at
+		 FROM users WHERE id = ?`, userID,
+	).Scan(&r.status, &sub, &cust, &variant, &r.provider, &r.endsAt); err != nil {
+		t.Fatalf("read user: %v", err)
+	}
+	r.subID, r.customerID, r.variantID = sub.String, cust.String, variant.String
+	return r
 }

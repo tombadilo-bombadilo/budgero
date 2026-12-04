@@ -6,8 +6,6 @@ import (
 
 	"budgero-server/internal/adapter/driven/creem"
 	"budgero-server/internal/adapter/driven/lemonsqueezy"
-	"budgero-server/internal/adapter/driven/paddle"
-	"budgero-server/internal/adapter/driven/polar"
 	"budgero-server/internal/adapter/driven/sqlite/sqlc"
 	"budgero-server/internal/config"
 	"budgero-server/internal/domain"
@@ -24,7 +22,7 @@ type AdminService struct {
 	queries      *sqlc.Queries
 	cfg          *config.Config
 	lsClient     *lemonsqueezy.Client
-	// providers holds the configured managed providers (Paddle, Creem) by name.
+	// providers holds the configured managed providers (Creem) by name.
 	providers map[string]external.PaymentProvider
 }
 
@@ -47,12 +45,6 @@ func NewAdminService(adminRepo repository.AdminRepository, extras ...interface{}
 		svc.lsClient = lemonsqueezy.NewClientWithConfig(svc.cfg)
 	}
 	svc.providers = map[string]external.PaymentProvider{}
-	if svc.cfg != nil && svc.cfg.Paddle.Enabled() {
-		svc.providers[domain.PaymentProviderPaddle] = paddle.NewPaymentProvider(paddle.NewClientWithConfig(svc.cfg))
-	}
-	if svc.cfg != nil && svc.cfg.Polar.Enabled() {
-		svc.providers[domain.PaymentProviderPolar] = polar.NewPaymentProvider(polar.NewClientWithConfig(svc.cfg), svc.cfg.Server.AppURL)
-	}
 	if svc.cfg != nil && svc.cfg.Creem.Enabled() {
 		svc.providers[domain.PaymentProviderCreem] = creem.NewPaymentProvider(creem.NewClientWithConfig(svc.cfg), svc.cfg.Server.AppURL)
 	}

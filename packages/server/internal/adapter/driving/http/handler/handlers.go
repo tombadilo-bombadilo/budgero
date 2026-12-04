@@ -12,8 +12,6 @@ import (
 
 	"budgero-server/internal/adapter/driven/creem"
 	"budgero-server/internal/adapter/driven/lemonsqueezy"
-	"budgero-server/internal/adapter/driven/paddle"
-	"budgero-server/internal/adapter/driven/polar"
 	"budgero-server/internal/adapter/driving/http/bankrelay"
 	"budgero-server/internal/adapter/driving/http/middleware"
 	synchub "budgero-server/internal/adapter/driving/http/websocket"
@@ -97,9 +95,7 @@ func NewHandlers(services *application.Services, syncHub *synchub.Hub, opts Opti
 	var legacyVariants map[string]struct{}
 	visiblePlans := map[string]map[string]struct{}{}
 	if opts.Config != nil {
-		visiblePlans[domain.PaymentProviderPaddle] = parseVariantIDList(opts.Config.Paddle.VisiblePriceIDs)
 		visiblePlans[domain.PaymentProviderCreem] = parseVariantIDList(opts.Config.Creem.VisibleProductIDs)
-		visiblePlans[domain.PaymentProviderPolar] = parseVariantIDList(opts.Config.Polar.VisibleProductIDs)
 		variantIDs = parseVariantIDList(opts.Config.LemonSqueezy.VisibleVariantIDs)
 		legacyUsers = parseVariantIDList(opts.Config.LemonSqueezy.LegacyUserIDs)
 		legacyVariants = parseVariantIDList(opts.Config.LemonSqueezy.LegacyVariantIDs)
@@ -250,11 +246,9 @@ type SubscriptionService struct {
 	client       *lemonsqueezy.Client
 	cache        *lemonsqueezy.ProductCache
 	ls           external.PaymentProvider
-	// paddle and creem are nil unless configured (PADDLE_API_KEY,
-	// CREEM_API_KEY). managed holds the configured ones by name.
-	paddle               *paddle.PaymentProvider
+	// creem is nil unless configured (CREEM_API_KEY). managed holds the
+	// configured managed providers by name.
 	creem                *creem.PaymentProvider
-	polar                *polar.PaymentProvider
 	managed              map[string]external.SubscriptionManager
 	variants             map[string]*variantCache
 	checkoutProvider     string
@@ -293,25 +287,14 @@ func NewSubscriptionService(entitlements driving.EntitlementService, users drivi
 	}
 	svc.managed = map[string]external.SubscriptionManager{}
 	svc.variants = map[string]*variantCache{}
-	if cfg != nil && cfg.Paddle.Enabled() {
-		svc.paddle = paddle.NewPaymentProvider(paddle.NewClientWithConfig(cfg))
-		svc.managed[domain.PaymentProviderPaddle] = svc.paddle
-		svc.variants[domain.PaymentProviderPaddle] = &variantCache{}
-	}
 	if cfg != nil && cfg.Creem.Enabled() {
 		svc.creem = creem.NewPaymentProvider(creem.NewClientWithConfig(cfg), cfg.Server.AppURL)
 		svc.managed[domain.PaymentProviderCreem] = svc.creem
 		svc.variants[domain.PaymentProviderCreem] = &variantCache{}
 	}
-	if cfg != nil && cfg.Polar.Enabled() {
-		svc.polar = polar.NewPaymentProvider(polar.NewClientWithConfig(cfg), cfg.Server.AppURL)
-		svc.polar.OfferPlans(cfg.Polar.VisibleProductIDs)
-		svc.managed[domain.PaymentProviderPolar] = svc.polar
-		svc.variants[domain.PaymentProviderPolar] = &variantCache{}
-	}
 	svc.checkoutProvider = pickCheckoutProvider(cfg, svc.managed)
 	log.Info().Str("checkout_provider", svc.checkoutProvider).
-		Bool("paddle", svc.paddle != nil).Bool("polar", svc.polar != nil).Bool("creem", svc.creem != nil).
+		Bool("creem", svc.creem != nil).
 		Msg("Billing providers configured")
 
 	// Prefetch products on startup (non-blocking)
@@ -397,7 +380,7 @@ func (s *SubscriptionService) CreateCheckoutWith(provider, userID, userEmail, va
 // AvailableProviders lists the configured checkout providers (dev picker).
 func (s *SubscriptionService) AvailableProviders() []string {
 	var out []string
-	for _, p := range []string{domain.PaymentProviderPaddle, domain.PaymentProviderPolar, domain.PaymentProviderCreem} {
+	for _, p := range []string{domain.PaymentProviderCreem} {
 		if s.manager(p) != nil {
 			out = append(out, p)
 		}
@@ -750,8 +733,8 @@ func (s *SubscriptionService) webhookUserID(ctx context.Context, event *lemonsqu
 		if err != nil {
 			return "", fmt.Errorf("webhook user %s: %w", userID, err)
 		}
-		// The user moved to Paddle: late events for the old Lemon Squeezy
-		// subscription must not touch the Paddle state.
+		// The user moved to Creem: late events for the old Lemon Squeezy
+		// subscription must not touch the Creem state.
 		if movedOffLemonSqueezy(user.PaymentProvider) {
 			return "", errOtherProvider
 		}
@@ -919,7 +902,7 @@ func movedOffLemonSqueezy(provider string) bool {
 }
 
 // pickCheckoutProvider resolves BILLING_CHECKOUT_PROVIDER, falling back to
-// the first configured of Paddle, Polar, Creem, then Lemon Squeezy.
+// Creem when configured, then Lemon Squeezy.
 func pickCheckoutProvider(cfg *config.Config, managed map[string]external.SubscriptionManager) string {
 	if cfg != nil {
 		want := strings.ToLower(strings.TrimSpace(cfg.Billing.CheckoutProvider))
@@ -933,7 +916,7 @@ func pickCheckoutProvider(cfg *config.Config, managed map[string]external.Subscr
 			log.Warn().Str("provider", want).Msg("BILLING_CHECKOUT_PROVIDER is not configured; falling back")
 		}
 	}
-	for _, p := range []string{domain.PaymentProviderPaddle, domain.PaymentProviderPolar, domain.PaymentProviderCreem} {
+	for _, p := range []string{domain.PaymentProviderCreem} {
 		if _, ok := managed[p]; ok {
 			return p
 		}

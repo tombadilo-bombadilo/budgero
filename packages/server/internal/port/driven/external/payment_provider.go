@@ -93,16 +93,14 @@ type WebhookEvent struct {
 	RenewsAt       *time.Time
 }
 
-// Checkout is a started checkout. Hosted-page providers (Lemon Squeezy) return
-// URL; overlay providers (Paddle) return TransactionID for the client-side
-// checkout to open.
+// Checkout is a started checkout: the URL the client opens (Lemon Squeezy's
+// hosted page, or Creem's checkout in an overlay).
 type Checkout struct {
-	URL           string
-	TransactionID string
+	URL string
 }
 
 // PaymentProvider defines methods for payment provider integrations
-// (Lemon Squeezy, Paddle).
+// (Lemon Squeezy, Creem).
 type PaymentProvider interface {
 	// Name returns the provider stored in users.payment_provider.
 	Name() string
@@ -149,7 +147,7 @@ type PaymentProvider interface {
 type SubscriptionSnapshot struct {
 	ID         string
 	CustomerID string
-	// VariantID is the plan: a Paddle price or a Creem product.
+	// VariantID is the plan: a Creem product.
 	VariantID string
 	// UserID is the Budgero user from the checkout's custom data, or "".
 	UserID string

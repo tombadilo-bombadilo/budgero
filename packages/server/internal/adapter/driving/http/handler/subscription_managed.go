@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"sync"
 	"time"
 
@@ -11,16 +12,17 @@ import (
 	"budgero-server/internal/domain/analytics"
 	"budgero-server/internal/port/driven/external"
 
+	"github.com/labstack/echo/v4"
 	"github.com/rs/zerolog/log"
 )
 
 // Lemon Squeezy stops processing payments on 2027-03-31. Until every
 // subscription has moved, providers run side by side: users.payment_provider
 // routes each user's subscription calls, and new checkouts go to the checkout
-// provider (BILLING_CHECKOUT_PROVIDER, else the first configured of Paddle,
-// Polar, Creem, Lemon Squeezy).
+// provider (BILLING_CHECKOUT_PROVIDER, else Creem when configured, else
+// Lemon Squeezy).
 //
-// Paddle, Polar and Creem are "managed" providers (external.SubscriptionManager):
+// Creem is a "managed" provider (external.SubscriptionManager):
 // after every action and webhook Budgero re-reads the subscription and writes
 // its current state to the users row.
 
@@ -67,11 +69,8 @@ func (s *SubscriptionService) CheckoutProvider() string {
 	return s.checkoutProvider
 }
 
-// PaddleEnabled reports whether Paddle is configured.
-func (s *SubscriptionService) PaddleEnabled() bool { return s.paddle != nil }
-
 // providerFor returns the provider that owns the user's subscription.
-// Users without a provider (all pre-Paddle rows) are Lemon Squeezy.
+// Users without a provider (all pre-Creem rows) are Lemon Squeezy.
 func (s *SubscriptionService) providerFor(user *domain.User) (external.PaymentProvider, error) {
 	if !s.subscriptionsEnabled {
 		return nil, errors.New("subscriptions are not enabled")
@@ -221,7 +220,7 @@ func (s *SubscriptionService) webhookUser(ctx context.Context, userID, customerI
 
 // applyWebhookSubscription is the shared webhook path for managed providers.
 // payload is the subscription as the event carried it; the provider is asked
-// for its current state, because neither Paddle nor Creem guarantees event
+// for its current state, because Creem does not guarantee event
 // order. created marks a new-subscription event (for analytics).
 func (s *SubscriptionService) applyWebhookSubscription(ctx context.Context, m external.SubscriptionManager, payload *external.SubscriptionSnapshot, created bool) error {
 	if payload.ID == "" {
@@ -287,4 +286,19 @@ func (s *SubscriptionService) applyWebhookSubscription(ctx context.Context, m ex
 		}
 	}
 	return nil
+}
+
+// webhookResult acknowledges a processed (or deliberately ignored) event and
+// turns processing failures into 500 so the provider retries.
+func webhookResult(c echo.Context, err error, provider, eventType, eventID string) error {
+	if errors.Is(err, errOtherProvider) {
+		log.Info().Str("provider", provider).Str("event", eventType).Str("event_id", eventID).Msg("Webhook: subscription superseded, ignored")
+		err = nil
+	}
+	if err != nil {
+		log.Error().Err(err).Str("provider", provider).Str("event", eventType).Str("event_id", eventID).
+			Msg("Webhook: processing failed; returning 500 so the provider retries")
+		return echo.NewHTTPError(http.StatusInternalServerError, "failed to process webhook event")
+	}
+	return c.JSON(http.StatusOK, map[string]bool{"success": true})
 }

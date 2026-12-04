@@ -2,9 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { subscriptionApi, type PaymentProvider } from '@shared/api/api-client';
 import { toast } from 'sonner';
-import { closePaddleCheckout, openPaddleCheckout } from '@features/subscription/lib/paddle';
 import { openCreemCheckout } from '@features/subscription/lib/creem';
-import { openPolarCheckout } from '@features/subscription/lib/polar';
 import { waitForActiveSubscription } from '@features/subscription/lib/wait-for-activation';
 
 export function useSubscriptionPlans(provider?: PaymentProvider) {
@@ -103,7 +101,7 @@ export function useUpdateSubscriptionPlan() {
   });
 }
 
-// Create checkout session mutation. Paddle, Polar and Creem open as an
+// Create checkout session mutation. Creem opens as an
 // overlay on this page; Lemon Squeezy opens its hosted checkout in a new tab.
 export function useCreateCheckout() {
   const { t } = useLingui();
@@ -137,23 +135,7 @@ export function useCreateCheckout() {
       provider?: PaymentProvider;
     }) => {
       const data = await subscriptionApi.createCheckout(variantId, provider);
-      if (data.provider === 'paddle') {
-        if (!data.transaction_id || !data.client_token) {
-          throw new Error('Paddle checkout response is missing transaction_id or client_token');
-        }
-        await openPaddleCheckout(
-          { clientToken: data.client_token, environment: data.environment ?? 'production' },
-          data.transaction_id,
-          (event) => {
-            if (event.name === 'checkout.completed') {
-              closePaddleCheckout();
-              completeCheckout();
-            }
-          }
-        );
-      } else if (data.provider === 'polar') {
-        await openPolarCheckout({ checkoutUrl: data.url, onComplete: completeCheckout });
-      } else if (data.provider === 'creem') {
+      if (data.provider === 'creem') {
         await openCreemCheckout({ checkoutUrl: data.url, onComplete: completeCheckout });
       } else {
         window.open(data.url, '_blank');

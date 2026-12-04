@@ -18,7 +18,6 @@ import { lazyPage } from '@/app/lazy-page';
 // one page, and the page for the current URL starts loading during startup
 // (preloadFirstScreen). The service worker precaches every chunk for offline.
 const AdminLayout = lazyPage(() => import('@/app/layout/AdminLayout'));
-const PaddleCheckoutPage = lazyPage(() => import('@pages/PaddleCheckoutPage'));
 const AccountPage = lazyPage(() => import('@pages/accounts/AccountPage'));
 const AccountsPage = lazyPage(() => import('@pages/accounts/AccountsPage'));
 const AllTransactionsPage = lazyPage(() => import('@pages/accounts/AllTransactionsPage'));
@@ -160,7 +159,6 @@ function AppRouter() {
       <SuspenseRoutes>
         {/* Public auth route wrapping Clerk SignIn/SignUp per docs (must include wildcard for substeps like /auth/factor-one) */}
         <Route path="/auth/*" element={<AuthPage />} />
-        {!IS_SELF_HOSTABLE_BUILD && <Route path="/checkout" element={<PaddleCheckoutPage />} />}
 
         <Route element={<StartupController />}>
           {/* Workspace-invite landing page. The secret lives in the URL

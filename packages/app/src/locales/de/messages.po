@@ -15274,8 +15274,8 @@ msgid "Open balance"
 msgstr "Offener Saldo"
 
 #: src/pages/PaddleCheckoutPage.tsx
-msgid "Open Budgero"
-msgstr "Budgero öffnen"
+#~ msgid "Open Budgero"
+#~ msgstr "Budgero öffnen"
 
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Open Budgero tomorrow and record yesterday’s spending."
@@ -15370,8 +15370,8 @@ msgid "Opening checkout..."
 msgstr "Checkout wird geöffnet..."
 
 #: src/pages/PaddleCheckoutPage.tsx
-msgid "Opening secure checkout…"
-msgstr "Sicherer Checkout wird geöffnet…"
+#~ msgid "Opening secure checkout…"
+#~ msgstr "Sicherer Checkout wird geöffnet…"
 
 #: src/features/bank-sync/model/bank-auth-popup.ts
 msgid "Opening your bank…"
@@ -21533,8 +21533,8 @@ msgid "This changes an amount that is already reconciled. Saving marks it as unc
 msgstr "Damit änderst du einen bereits abgeglichenen Betrag. Beim Speichern wird er als nicht gebucht markiert, und du musst das Konto erneut abgleichen."
 
 #: src/pages/PaddleCheckoutPage.tsx
-msgid "This checkout link is not available. Manage billing from Settings."
-msgstr "Dieser Checkout-Link ist nicht verfügbar. Verwalte die Abrechnung in den Einstellungen."
+#~ msgid "This checkout link is not available. Manage billing from Settings."
+#~ msgstr "Dieser Checkout-Link ist nicht verfügbar. Verwalte die Abrechnung in den Einstellungen."
 
 #. placeholder {0}: inUse.length > 0 && ( <Trans> {' '} {inUse.length === 1 ? 'One of them is' : `${inUse.length} of them are`} still in use, affecting {affected.toLocaleString()}{' '} {affected === 1 ? 'transaction' : 'transactions'}. </Trans> )
 #: src/pages/settings/PayeesPage.tsx

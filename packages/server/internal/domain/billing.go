@@ -22,9 +22,7 @@ const (
 // never had a provider subscription.
 const (
 	PaymentProviderLemonSqueezy = "lemonsqueezy"
-	PaymentProviderPaddle       = "paddle"
 	PaymentProviderCreem        = "creem"
-	PaymentProviderPolar        = "polar"
 )
 
 // NormalizeSubscriptionStatus returns a canonical lowercase status string.

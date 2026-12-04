@@ -319,7 +319,7 @@ func (s *AdminService) populateSubscription(details *repository.AdminUserDetails
 		}
 	}
 
-	// Lemon Squeezy reports lifetime revenue per customer; for Paddle the
+	// Lemon Squeezy reports lifetime revenue per customer; for Creem the
 	// LTV falls back to the sum of invoices below.
 	if provider.Name() == domain.PaymentProviderLemonSqueezy && user.CustomerID != nil && *user.CustomerID != "" {
 		customer, err := s.lsClient.GetCustomer(*user.CustomerID)

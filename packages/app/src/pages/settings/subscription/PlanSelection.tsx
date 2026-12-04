@@ -9,8 +9,6 @@ import { CreditCard, ExternalLink } from 'lucide-react';
 import type { SubscriptionViewModel } from '@pages/settings/subscription/useSubscriptionViewModel';
 
 const PROVIDER_LABELS: Record<string, string> = {
-  paddle: 'Paddle',
-  polar: 'Polar',
   creem: 'Creem',
   lemonsqueezy: 'Lemon Squeezy',
 };

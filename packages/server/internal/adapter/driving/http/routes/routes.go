@@ -43,12 +43,7 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	// Webhook route (public, verified by signature)
 	if !opts.SelfHost {
 		api.POST("/webhooks/lemonsqueezy", h.HandleLemonSqueezyWebhook)
-		api.POST("/webhooks/paddle", h.HandlePaddleWebhook)
 		api.POST("/webhooks/creem", h.HandleCreemWebhook)
-		api.POST("/webhooks/polar", h.HandlePolarWebhook)
-		// Paddle.js client token (public by design) for the /checkout page
-		// that Paddle's emails link to.
-		api.GET("/billing/paddle-config", h.GetPaddleConfig)
 		// One-tap answer links from the day-2 / trial-ending emails (token in
 		// the path is the credential; GET never writes).
 		api.GET("/email/answer/:token", h.GetEmailAnswer)

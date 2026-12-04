@@ -8,8 +8,8 @@ import { CheckCircle, Loader2 } from 'lucide-react';
 import { waitForActiveSubscription } from '@features/subscription/lib/wait-for-activation';
 import { trackPurchase } from '@shared/lib/analytics/analytics';
 
-// Landing page for checkouts that return here from outside the app (Paddle's
-// email links, Lemon Squeezy, Creem). Waits for the webhook before refreshing.
+// Landing page for checkouts that return here from outside the app (Lemon Squeezy,
+// Creem). Waits for the webhook before refreshing.
 export default function SubscriptionSuccess() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();

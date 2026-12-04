@@ -35,8 +35,7 @@ func (h *Handlers) ensureSubscriptionsEnabled() error {
 //     grandfathered plans — no choice paralysis, no accidental upgrades.
 //   - Otherwise (normal user), only the visible catalog is allowed.
 //
-// Paddle prices and Creem products are checked against PADDLE_VISIBLE_PRICE_IDS
-// / CREEM_VISIBLE_PRODUCT_IDS only (no legacy universe there).
+// Creem products are checked against CREEM_VISIBLE_PRODUCT_IDS only (no legacy universe there).
 func (h *Handlers) isVariantAllowedForUser(userID, provider, variantID string) error {
 	if provider != domain.PaymentProviderLemonSqueezy {
 		visible := h.visiblePlans[provider]
@@ -222,11 +221,6 @@ func (h *Handlers) CreateCheckoutSession(c echo.Context) error {
 		"provider": provider,
 		"url":      checkout.URL,
 	}
-	if provider == domain.PaymentProviderPaddle {
-		resp["transaction_id"] = checkout.TransactionID
-		resp["client_token"] = h.cfg.Paddle.ClientToken
-		resp["environment"] = paddleEnvironment(h.cfg.Paddle.IsSandbox())
-	}
 	return c.JSON(http.StatusOK, resp)
 }
 
@@ -283,43 +277,12 @@ func (h *Handlers) HandleLemonSqueezyWebhook(c echo.Context) error {
 	return h.subscriptionSvc.HandleWebhook(c)
 }
 
-// HandlePaddleWebhook handles webhook events from Paddle.
-func (h *Handlers) HandlePaddleWebhook(c echo.Context) error {
-	if err := h.ensureSubscriptionsEnabled(); err != nil {
-		return err
-	}
-	return h.subscriptionSvc.HandlePaddleWebhook(c)
-}
-
 // HandleCreemWebhook handles webhook events from Creem.
 func (h *Handlers) HandleCreemWebhook(c echo.Context) error {
 	if err := h.ensureSubscriptionsEnabled(); err != nil {
 		return err
 	}
 	return h.subscriptionSvc.HandleCreemWebhook(c)
-}
-
-// HandlePolarWebhook handles webhook events from Polar.
-func (h *Handlers) HandlePolarWebhook(c echo.Context) error {
-	if err := h.ensureSubscriptionsEnabled(); err != nil {
-		return err
-	}
-	return h.subscriptionSvc.HandlePolarWebhook(c)
-}
-
-// GetPaddleConfig returns what Paddle.js needs to initialize. Public: the
-// client-side token is meant to be shipped to browsers.
-func (h *Handlers) GetPaddleConfig(c echo.Context) error {
-	if err := h.ensureSubscriptionsEnabled(); err != nil {
-		return err
-	}
-	if !h.subscriptionSvc.PaddleEnabled() || h.cfg.Paddle.ClientToken == "" {
-		return echo.NewHTTPError(http.StatusNotFound, "paddle is not enabled")
-	}
-	return c.JSON(http.StatusOK, map[string]string{
-		"client_token": h.cfg.Paddle.ClientToken,
-		"environment":  paddleEnvironment(h.cfg.Paddle.IsSandbox()),
-	})
 }
 
 // CancelSubscription cancels the user's subscription
@@ -532,10 +495,6 @@ func (h *Handlers) GetAvailablePlans(c echo.Context) error {
 	if h.cfg != nil && h.cfg.Features.DevToolsEnabled {
 		resp["available_providers"] = h.subscriptionSvc.AvailableProviders()
 	}
-	if provider == domain.PaymentProviderPaddle {
-		resp["client_token"] = h.cfg.Paddle.ClientToken
-		resp["environment"] = paddleEnvironment(h.cfg.Paddle.IsSandbox())
-	}
 	return c.JSON(http.StatusOK, resp)
 }
 
@@ -581,14 +540,6 @@ func providerOrLS(provider string) string {
 		return domain.PaymentProviderLemonSqueezy
 	}
 	return provider
-}
-
-// paddleEnvironment is the Paddle.Environment.set value for Paddle.js.
-func paddleEnvironment(sandbox bool) string {
-	if sandbox {
-		return "sandbox"
-	}
-	return "production"
 }
 
 func invoiceToResponse(inv *external.Invoice) map[string]interface{} {

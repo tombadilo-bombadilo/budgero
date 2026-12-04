@@ -299,7 +299,7 @@ export const authApi = {
   }) => apiClient.post('/profile/onboarding', payload),
 };
 
-export type PaymentProvider = 'lemonsqueezy' | 'paddle' | 'polar' | 'creem';
+export type PaymentProvider = 'lemonsqueezy' | 'creem';
 
 export const subscriptionApi = {
   getStatus: () =>
@@ -325,8 +325,6 @@ export const subscriptionApi = {
         interval_count: number;
       }[];
       provider?: PaymentProvider;
-      client_token?: string;
-      environment?: 'sandbox' | 'production';
       /** Only with DEV_TOOLS_ENABLED: providers the QA picker can switch between. */
       available_providers?: PaymentProvider[];
     }>(provider ? `/subscription/plans?provider=${provider}` : '/subscription/plans'),
@@ -334,17 +332,10 @@ export const subscriptionApi = {
     apiClient.post<{
       provider?: PaymentProvider;
       url: string;
-      transaction_id?: string;
-      client_token?: string;
-      environment?: 'sandbox' | 'production';
     }>('/subscription/checkout', {
       variant_id: variantId,
       ...(provider ? { provider } : {}),
     }),
-  getPaddleConfig: () =>
-    apiClient.get<{ client_token: string; environment: 'sandbox' | 'production' }>(
-      '/billing/paddle-config'
-    ),
   getCustomerPortal: () => apiClient.get<{ url: string }>('/subscription/portal'),
   cancelSubscription: () => apiClient.post<{ message: string }>('/subscription/cancel'),
   resumeSubscription: () => apiClient.post<{ message: string }>('/subscription/resume'),

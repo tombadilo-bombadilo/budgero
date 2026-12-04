@@ -15274,8 +15274,8 @@ msgid "Open balance"
 msgstr "Saldo pendiente"
 
 #: src/pages/PaddleCheckoutPage.tsx
-msgid "Open Budgero"
-msgstr "Abrir Budgero"
+#~ msgid "Open Budgero"
+#~ msgstr "Abrir Budgero"
 
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Open Budgero tomorrow and record yesterday’s spending."
@@ -15370,8 +15370,8 @@ msgid "Opening checkout..."
 msgstr "Abriendo el pago..."
 
 #: src/pages/PaddleCheckoutPage.tsx
-msgid "Opening secure checkout…"
-msgstr "Abriendo el pago seguro…"
+#~ msgid "Opening secure checkout…"
+#~ msgstr "Abriendo el pago seguro…"
 
 #: src/features/bank-sync/model/bank-auth-popup.ts
 msgid "Opening your bank…"
@@ -21533,8 +21533,8 @@ msgid "This changes an amount that is already reconciled. Saving marks it as unc
 msgstr "Esto cambia un importe que ya está conciliado. Al guardar se marcará como sin confirmar y tendrás que volver a conciliar la cuenta."
 
 #: src/pages/PaddleCheckoutPage.tsx
-msgid "This checkout link is not available. Manage billing from Settings."
-msgstr "Este enlace de pago no está disponible. Gestiona la facturación desde Ajustes."
+#~ msgid "This checkout link is not available. Manage billing from Settings."
+#~ msgstr "Este enlace de pago no está disponible. Gestiona la facturación desde Ajustes."
 
 #. placeholder {0}: inUse.length > 0 && ( <Trans> {' '} {inUse.length === 1 ? 'One of them is' : `${inUse.length} of them are`} still in use, affecting {affected.toLocaleString()}{' '} {affected === 1 ? 'transaction' : 'transactions'}. </Trans> )
 #: src/pages/settings/PayeesPage.tsx
