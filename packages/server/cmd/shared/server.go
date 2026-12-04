@@ -104,6 +104,9 @@ func Run(selfHost bool) {
 	// Metrics next, so it sees the final status of everything below (incl.
 	// recovered panics and rate-limit rejections). No-op unless metrics are enabled.
 	e.Use(appmw.Metrics(telemetry))
+	// Last hour of request outcomes for GET /api/v1/internal/status.
+	ops := appmw.NewOpsWindow()
+	e.Use(appmw.OpsStats(ops))
 	// Panics reach the central error handler as errors (one log line with
 	// the stack, one $exception) instead of being printed by Echo's logger.
 	e.Use(middleware.RecoverWithConfig(appmw.RecoverConfig()))
@@ -243,6 +246,7 @@ func Run(selfHost bool) {
 		LatestVersion:        newLatestVersionSource(cfg, selfHost),
 		Telemetry:            telemetry,
 	})
+	h.SetOpsWindow(ops)
 	if !selfHost {
 		h.StartProviderSyncLoop(context.Background(), time.Hour)
 	}

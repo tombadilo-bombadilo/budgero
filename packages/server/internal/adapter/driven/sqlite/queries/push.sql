@@ -99,3 +99,9 @@ UPDATE push_api_tokens SET is_enabled = 0 WHERE user_id = ?;
 
 -- name: DeletePushAPIToken :exec
 DELETE FROM push_api_tokens WHERE user_id = ?;
+
+-- name: GetPushBacklog :one
+-- Server-wide pending items and the oldest one's arrival, for monitoring.
+SELECT count(*) AS pending, CAST(COALESCE(MIN(created_at), '') AS TEXT) AS oldest
+FROM push_queue
+WHERE status = 'pending';

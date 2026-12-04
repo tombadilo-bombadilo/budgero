@@ -261,6 +261,9 @@ type PushService interface {
 	// AckItem marks a push queue item as processed or failed.
 	AckItem(ctx context.Context, userID, itemID, status string) error
 
+	// Backlog returns the server-wide pending push queue (monitoring).
+	Backlog(ctx context.Context) (*domain.PushBacklog, error)
+
 	// GetStats returns push queue statistics for a user.
 	GetStats(ctx context.Context, userID string) (*domain.PushQueueStats, error)
 

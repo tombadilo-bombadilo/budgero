@@ -26,6 +26,13 @@ type Config struct {
 	Metrics      MetricsConfig
 	// SnapshotHistory configures server-side workspace snapshot history.
 	SnapshotHistory SnapshotHistoryConfig
+	Status          StatusConfig
+}
+
+// StatusConfig protects GET /api/v1/internal/status, the operational numbers
+// an uptime monitor reads. Without a token the endpoint does not exist.
+type StatusConfig struct {
+	Token string `env:"STATUS_API_TOKEN"`
 }
 
 // SnapshotHistoryConfig controls how many replaced workspace snapshots the

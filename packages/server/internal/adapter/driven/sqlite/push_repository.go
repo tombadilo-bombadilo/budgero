@@ -1,6 +1,8 @@
 package sqlite
 
 import (
+	"time"
+
 	"context"
 	"database/sql"
 	"errors"
@@ -179,4 +181,24 @@ func (r *PushRepository) ClearAllQueue(ctx context.Context, userID string) (int6
 		return 0, err
 	}
 	return result.RowsAffected()
+}
+
+// Backlog returns the server-wide pending push queue.
+func (r *PushRepository) Backlog(ctx context.Context) (*domain.PushBacklog, error) {
+	row, err := r.queries.GetPushBacklog(ctx)
+	if err != nil {
+		return nil, err
+	}
+	backlog := &domain.PushBacklog{Pending: row.Pending}
+	if row.Oldest != "" {
+		// created_at defaults to datetime('now'): UTC, "YYYY-MM-DD HH:MM:SS".
+		for _, layout := range []string{"2006-01-02 15:04:05", time.RFC3339Nano} {
+			if t, parseErr := time.Parse(layout, row.Oldest); parseErr == nil {
+				t = t.UTC()
+				backlog.Oldest = &t
+				break
+			}
+		}
+	}
+	return backlog, nil
 }

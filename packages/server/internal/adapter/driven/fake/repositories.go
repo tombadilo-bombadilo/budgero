@@ -1299,6 +1299,24 @@ func (r *PushRepository) UpdateItemStatus(ctx context.Context, itemID, userID, s
 	return nil
 }
 
+// Backlog returns the server-wide pending push queue.
+func (r *PushRepository) Backlog(ctx context.Context) (*domain.PushBacklog, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	backlog := &domain.PushBacklog{}
+	for _, item := range r.queueItems {
+		if item.Status != domain.PushStatusPending {
+			continue
+		}
+		backlog.Pending++
+		created := item.CreatedAt
+		if backlog.Oldest == nil || created.Before(*backlog.Oldest) {
+			backlog.Oldest = &created
+		}
+	}
+	return backlog, nil
+}
+
 // GetStats returns push queue statistics for a user.
 func (r *PushRepository) GetStats(ctx context.Context, userID string) (*domain.PushQueueStats, error) {
 	r.mu.RLock()
