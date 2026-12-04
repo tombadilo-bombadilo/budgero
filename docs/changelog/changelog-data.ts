@@ -24,7 +24,7 @@ export const changelogEntries: ChangelogEntry[] = [
     version: 'v1.23.2',
     date: 'December 4, 2026',
     summary:
-      'Household settlement for couples and housemates, faster transaction entry from the keyboard, a bank sync progress banner, a read-only headless client for self-hosted servers, and fixes for restores on other devices, lost saves, large uploads on slow connections and settings pages opened directly.',
+      'Household settlement for couples and housemates, faster transaction entry from the keyboard, a bank sync progress banner, a read-only headless client for self-hosted servers, and fixes for setup after a reload, restores on other devices, lost saves, large uploads on slow connections and settings pages opened directly.',
     isLatest: true,
     items: [
       {
@@ -50,6 +50,18 @@ export const changelogEntries: ChangelogEntry[] = [
         title: 'Self-hosted: headless client',
         description:
           'A read-only Node client can run next to a self-hosted server, join one workspace like a browser and serve it to your own scripts over a local REST API. The server still sees only encrypted data. Thanks to f-liva.',
+      },
+      {
+        type: 'fixed',
+        title: 'Setup continues after a reload',
+        description:
+          'Reloading the page, or the browser restarting the tab, during the first setup started it again from step one. Setup now opens at the step you were on, with your choices kept. Your password and YNAB file are never stored, so those steps are asked again.',
+      },
+      {
+        type: 'fixed',
+        title: 'Guides point to the new sidebar',
+        description:
+          'The German, Spanish, French and Dutch guides for recurring transactions and YNAB import now point to Recurring and Imports in the sidebar.',
       },
       {
         type: 'fixed',
