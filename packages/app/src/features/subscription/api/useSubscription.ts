@@ -1,12 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { subscriptionApi } from '@shared/api/api-client';
+import { subscriptionApi, type PaymentProvider } from '@shared/api/api-client';
 import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
+import { openCreemCheckout } from '@features/subscription/lib/creem';
 
-export function useSubscriptionPlans() {
+export function useSubscriptionPlans(provider?: PaymentProvider) {
   return useQuery({
-    queryKey: ['subscription', 'plans'],
-    queryFn: subscriptionApi.getPlans,
+    queryKey: ['subscription', 'plans', provider ?? 'default'],
+    queryFn: () => subscriptionApi.getPlans(provider),
     staleTime: 1000 * 60 * 30, // 30 minutes - plans don't change often
   });
 }
@@ -99,14 +101,32 @@ export function useUpdateSubscriptionPlan() {
   });
 }
 
-// Create checkout session mutation.
+// Create checkout session mutation. Creem opens as an overlay on this page;
+// Lemon Squeezy opens its hosted checkout in a new tab.
 export function useCreateCheckout() {
   const { t } = useLingui();
+  const navigate = useNavigate();
+  // After payment the overlay closes and the app shows the thank-you page,
+  // which waits for the webhook to activate the subscription.
+  const completeCheckout = () => {
+    void navigate('/subscription/success');
+  };
 
   return useMutation({
-    mutationFn: ({ variantId }: { variantId: string }) => subscriptionApi.createCheckout(variantId),
-    onSuccess: (data) => {
-      window.open(data.url, '_blank');
+    mutationFn: async ({
+      variantId,
+      provider,
+    }: {
+      variantId: string;
+      provider?: PaymentProvider;
+    }) => {
+      const data = await subscriptionApi.createCheckout(variantId, provider);
+      if (data.provider === 'creem') {
+        await openCreemCheckout({ checkoutUrl: data.url, onComplete: completeCheckout });
+      } else {
+        window.open(data.url, '_blank');
+      }
+      return data;
     },
     onError: () => {
       toast.error(t`Error`, {

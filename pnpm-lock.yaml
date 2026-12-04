@@ -76,6 +76,9 @@ importers:
 
   packages/app:
     dependencies:
+      '@creem_io/embed':
+        specifier: 0.3.4
+        version: 0.3.4
       '@lingui/core':
         specifier: ^6.6.0
         version: 6.6.0(@babel/core@7.29.7)(@babel/types@7.29.8)
@@ -1345,6 +1348,9 @@ packages:
   '@colors/colors@1.5.0':
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
     engines: {node: '>=0.1.90'}
+
+  '@creem_io/embed@0.3.4':
+    resolution: {integrity: sha512-+pIEhmc7uxPvo5Q6/j7zWarEdyqPmQD3roK9m4HrYzJy/yrFFooWcT3nYVrVrlDQXJWCVXG5oYDY1Dh36Ggo4A==}
 
   '@csstools/color-helpers@6.1.1':
     resolution: {integrity: sha512-gLNsunvwf3mCi5u5o46/Z/JcJMnhbHSaZ69rkgPzNM3J4s8hWwpPUQB6/tt0EDFyCiWzxANlx+2LJwpYj4zS1w==}
@@ -7818,6 +7824,8 @@ snapshots:
 
   '@colors/colors@1.5.0':
     optional: true
+
+  '@creem_io/embed@0.3.4': {}
 
   '@csstools/color-helpers@6.1.1': {}
 

@@ -10,7 +10,7 @@ import (
 // EntitlementRepository defines methods for subscription and entitlement persistence.
 type EntitlementRepository interface {
 	// UpdateSubscription updates subscription details for a user.
-	UpdateSubscription(ctx context.Context, userID string, update domain.SubscriptionUpdate) error
+	UpdateSubscription(ctx context.Context, userID string, update *domain.SubscriptionUpdate) error
 
 	// MarkUserSubscribedIfFirstTime sets users.subscribed_at = at when the
 	// column is currently NULL. Idempotent: subsequent calls are no-ops, so

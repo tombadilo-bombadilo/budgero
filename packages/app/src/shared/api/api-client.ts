@@ -299,6 +299,8 @@ export const authApi = {
   }) => apiClient.post('/profile/onboarding', payload),
 };
 
+export type PaymentProvider = 'lemonsqueezy' | 'creem';
+
 export const subscriptionApi = {
   getStatus: () =>
     apiClient.get<{
@@ -309,8 +311,9 @@ export const subscriptionApi = {
       trial_ends_at?: string;
       subscription_ends_at?: string;
       current_period_end?: string;
+      payment_provider?: PaymentProvider | '';
     }>('/subscription/status'),
-  getPlans: () =>
+  getPlans: (provider?: PaymentProvider) =>
     apiClient.get<{
       plans: {
         id: string;
@@ -321,10 +324,17 @@ export const subscriptionApi = {
         interval: string;
         interval_count: number;
       }[];
-    }>('/subscription/plans'),
-  createCheckout: (variantId: string) =>
-    apiClient.post<{ url: string }>('/subscription/checkout', {
+      provider?: PaymentProvider;
+      /** Only with DEV_TOOLS_ENABLED: providers the QA picker can switch between. */
+      available_providers?: PaymentProvider[];
+    }>(provider ? `/subscription/plans?provider=${provider}` : '/subscription/plans'),
+  createCheckout: (variantId: string, provider?: PaymentProvider) =>
+    apiClient.post<{
+      provider?: PaymentProvider;
+      url: string;
+    }>('/subscription/checkout', {
       variant_id: variantId,
+      ...(provider ? { provider } : {}),
     }),
   getCustomerPortal: () => apiClient.get<{ url: string }>('/subscription/portal'),
   cancelSubscription: () => apiClient.post<{ message: string }>('/subscription/cancel'),
@@ -349,6 +359,7 @@ export const subscriptionApi = {
     apiClient.get<{
       subscription: {
         id: string;
+        provider?: PaymentProvider;
         status: string;
         variant_id: string;
         variant_name?: string;

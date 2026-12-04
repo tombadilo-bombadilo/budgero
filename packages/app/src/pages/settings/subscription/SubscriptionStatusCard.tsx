@@ -398,7 +398,7 @@ export const SubscriptionStatusCard = React.memo(function SubscriptionStatusCard
                             : t`your trial end date`}
                         </span>{' '}
                         when your trial ends. You can review or change your billing details anytime
-                        from the Lemon Squeezy portal below.
+                        from the billing portal below.
                       </>
                     ) : (
                       <>
@@ -465,7 +465,7 @@ export const SubscriptionStatusCard = React.memo(function SubscriptionStatusCard
                 <p className="text-sm text-red-700 dark:text-red-200 mt-1">
                   <Trans>
                     We were unable to collect your subscription payment. Update your billing details
-                    in the Lemon Squeezy portal below to restore access.
+                    in the billing portal below to restore access.
                   </Trans>
                 </p>
               </div>

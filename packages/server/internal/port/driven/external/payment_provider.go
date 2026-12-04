@@ -1,11 +1,15 @@
 package external
 
-import "time"
+import (
+	"context"
+	"time"
+)
 
 // SubscriptionDetails represents subscription information from a payment provider.
 type SubscriptionDetails struct {
 	ID               string
 	Status           string
+	CustomerID       string
 	VariantID        string
 	VariantName      string
 	ProductName      string
@@ -89,10 +93,20 @@ type WebhookEvent struct {
 	RenewsAt       *time.Time
 }
 
-// PaymentProvider defines methods for payment provider integrations (e.g., LemonSqueezy).
+// Checkout is a started checkout: the URL the client opens (Lemon Squeezy's
+// hosted page, or Creem's checkout in an overlay).
+type Checkout struct {
+	URL string
+}
+
+// PaymentProvider defines methods for payment provider integrations
+// (Lemon Squeezy, Creem).
 type PaymentProvider interface {
-	// CreateCheckout creates a new checkout session and returns the URL.
-	CreateCheckout(userID, userEmail, variantID string) (checkoutURL string, err error)
+	// Name returns the provider stored in users.payment_provider.
+	Name() string
+
+	// CreateCheckout starts a checkout for the user and variant (price).
+	CreateCheckout(userID, userEmail, variantID string) (*Checkout, error)
 
 	// VerifyWebhookSignature verifies the webhook signature.
 	VerifyWebhookSignature(payload []byte, signature string) bool
@@ -125,5 +139,45 @@ type PaymentProvider interface {
 	GetVariants(productID string) ([]Variant, error)
 
 	// GetVariantByID retrieves a specific variant.
-	GetVariantByID(variantID int) (*Variant, error)
+	GetVariantByID(variantID string) (*Variant, error)
+}
+
+// SubscriptionSnapshot is a provider subscription mapped onto Budgero's
+// subscription columns (users.subscription_*).
+type SubscriptionSnapshot struct {
+	ID         string
+	CustomerID string
+	// VariantID is the plan: a Creem product.
+	VariantID string
+	// UserID is the Budgero user from the checkout's custom data, or "".
+	UserID string
+	// Interval is the billing interval ("month", "year"), for analytics.
+	Interval string
+	// Status is a domain.Subscription* status.
+	Status string
+	// EndsAt is subscription_ends_at: the renewal date while active, the
+	// access end once cancelled.
+	EndsAt           *time.Time
+	CurrentPeriodEnd *time.Time
+	// TrialEndsAt is set for provider-side trials only (Budgero trials are app-side).
+	TrialEndsAt *time.Time
+}
+
+// SubscriptionManager is a provider whose subscription state Budgero mirrors:
+// every action returns the subscription as it is afterwards, and webhooks
+// re-read it, so the users row always holds the provider's current state.
+type SubscriptionManager interface {
+	PaymentProvider
+
+	Snapshot(ctx context.Context, subscriptionID string) (*SubscriptionSnapshot, error)
+	// ScheduleCancel cancels at the end of the paid period.
+	ScheduleCancel(ctx context.Context, subscriptionID string) (*SubscriptionSnapshot, error)
+	// Resume undoes a scheduled cancel.
+	Resume(ctx context.Context, subscriptionID string) (*SubscriptionSnapshot, error)
+	// ChangePlan switches plan, charging the prorated difference now.
+	ChangePlan(ctx context.Context, subscriptionID, variantID string) (*SubscriptionSnapshot, error)
+	// PortalURL returns a customer portal link; subscriptionID is optional.
+	PortalURL(ctx context.Context, customerID, subscriptionID string) (string, error)
+	// IsSandbox reports test mode (no analytics for test events).
+	IsSandbox() bool
 }

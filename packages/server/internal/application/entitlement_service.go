@@ -71,7 +71,7 @@ func (s *EntitlementService) CheckAndRevokeExpiredBeta(ctx context.Context, user
 }
 
 // UpdateSubscription updates subscription details for a user.
-func (s *EntitlementService) UpdateSubscription(ctx context.Context, userID string, update domain.SubscriptionUpdate) error {
+func (s *EntitlementService) UpdateSubscription(ctx context.Context, userID string, update *domain.SubscriptionUpdate) error {
 	return s.entitlementRepo.UpdateSubscription(ctx, userID, update)
 }
 

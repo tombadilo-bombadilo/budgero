@@ -18,6 +18,13 @@ const (
 	SubscriptionPaused    = "paused"
 )
 
+// Payment providers stored in users.payment_provider. Empty means the user
+// never had a provider subscription.
+const (
+	PaymentProviderLemonSqueezy = "lemonsqueezy"
+	PaymentProviderCreem        = "creem"
+)
+
 // NormalizeSubscriptionStatus returns a canonical lowercase status string.
 func NormalizeSubscriptionStatus(status string) string {
 	normalized := strings.ToLower(strings.TrimSpace(status))
@@ -75,6 +82,7 @@ type SubscriptionUpdate struct {
 	SubscriptionEnds *time.Time
 	CurrentPeriodEnd *time.Time
 	TrialEnds        *time.Time
+	PaymentProvider  string
 }
 
 // SubscriptionInfo contains subscription data from external provider (e.g., LemonSqueezy).

@@ -1,12 +1,14 @@
 package handler
 
 import (
+	"context"
 	"net/http"
+	"strings"
 	"time"
 
-	"budgero-server/internal/adapter/driven/lemonsqueezy"
 	"budgero-server/internal/adapter/driving/http/middleware"
 	"budgero-server/internal/domain"
+	"budgero-server/internal/port/driven/external"
 
 	"github.com/labstack/echo/v4"
 	"github.com/rs/zerolog/log"
@@ -32,7 +34,19 @@ func (h *Handlers) ensureSubscriptionsEnabled() error {
 //     the normal visible catalog) is rejected. They see and can buy only their
 //     grandfathered plans — no choice paralysis, no accidental upgrades.
 //   - Otherwise (normal user), only the visible catalog is allowed.
-func (h *Handlers) isVariantAllowedForUser(userID, variantID string) error {
+//
+// Creem products are checked against CREEM_VISIBLE_PRODUCT_IDS only (no legacy universe there).
+func (h *Handlers) isVariantAllowedForUser(userID, provider, variantID string) error {
+	if provider != domain.PaymentProviderLemonSqueezy {
+		visible := h.visiblePlans[provider]
+		if len(visible) == 0 {
+			return nil
+		}
+		if _, ok := visible[variantID]; ok {
+			return nil
+		}
+		return echo.NewHTTPError(http.StatusForbidden, "variant not available")
+	}
 	if len(h.allowedVariantIDs) == 0 {
 		return nil
 	}
@@ -75,6 +89,7 @@ func (h *Handlers) GetSubscriptionStatus(c echo.Context) error {
 		"has_beta_access":      user.HasBetaAccess,
 		"beta_expires_at":      user.BetaExpiresAt,
 		"is_founding_member":   user.IsFoundingMember,
+		"payment_provider":     user.PaymentProvider,
 	})
 }
 
@@ -100,7 +115,7 @@ func (h *Handlers) GetSubscriptionDetails(c echo.Context) error {
 		})
 	}
 
-	details, err := h.subscriptionSvc.GetSubscription(*user.SubscriptionID)
+	details, err := h.subscriptionSvc.GetSubscription(user)
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to fetch subscription details")
 		return echo.NewHTTPError(http.StatusInternalServerError, "failed to fetch subscription details")
@@ -109,6 +124,7 @@ func (h *Handlers) GetSubscriptionDetails(c echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]interface{}{
 		"subscription": map[string]interface{}{
 			"id":                        details.ID,
+			"provider":                  providerOrLS(user.PaymentProvider),
 			"status":                    details.Status,
 			"variant_id":                details.VariantID,
 			"variant_name":              details.VariantName,
@@ -134,6 +150,23 @@ func (h *Handlers) GetSubscriptionDetails(c echo.Context) error {
 // CreateCheckoutRequest represents the checkout creation request
 type CreateCheckoutRequest struct {
 	VariantID string `json:"variant_id" validate:"required"`
+	// Provider picks the checkout provider; honored only with
+	// DEV_TOOLS_ENABLED (QA), ignored in production.
+	Provider string `json:"provider,omitempty"`
+}
+
+// devProvider returns the requested provider when dev tools are on and it is
+// configured, else "".
+func (h *Handlers) devProvider(requested string) string {
+	if requested == "" || h.cfg == nil || !h.cfg.Features.DevToolsEnabled {
+		return ""
+	}
+	for _, p := range h.subscriptionSvc.AvailableProviders() {
+		if p == requested {
+			return p
+		}
+	}
+	return ""
 }
 
 // CreateCheckoutSession creates a new LemonSqueezy checkout session
@@ -155,7 +188,11 @@ func (h *Handlers) CreateCheckoutSession(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, "variant ID is required")
 	}
 
-	if err := h.isVariantAllowedForUser(userID, req.VariantID); err != nil {
+	provider := h.subscriptionSvc.CheckoutProvider()
+	if p := h.devProvider(req.Provider); p != "" {
+		provider = p
+	}
+	if err := h.isVariantAllowedForUser(userID, provider, req.VariantID); err != nil {
 		log.Warn().Str("user_id", userID).Str("variant_id", req.VariantID).Msg("Rejected checkout for disallowed variant")
 		return err
 	}
@@ -166,15 +203,44 @@ func (h *Handlers) CreateCheckoutSession(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusNotFound, "user not found")
 	}
 
-	checkoutURL, err := h.subscriptionSvc.CreateCheckout(userID, user.Email, req.VariantID)
+	// A second checkout on top of a live subscription would bill twice.
+	if user.SubscriptionID != nil && *user.SubscriptionID != "" {
+		switch user.EffectiveSubscriptionStatus() {
+		case domain.SubscriptionActive, domain.SubscriptionPastDue:
+			return echo.NewHTTPError(http.StatusConflict, "subscription already active")
+		}
+	}
+
+	checkout, err := h.subscriptionSvc.CreateCheckoutWith(provider, userID, h.checkoutEmail(ctx, user), req.VariantID)
 	if err != nil {
-		log.Error().Err(err).Msg("Failed to create checkout session")
+		log.Error().Err(err).Str("provider", provider).Msg("Failed to create checkout session")
 		return echo.NewHTTPError(http.StatusInternalServerError, "failed to create checkout session")
 	}
 
-	return c.JSON(http.StatusOK, map[string]string{
-		"url": checkoutURL,
-	})
+	resp := map[string]string{
+		"provider": provider,
+		"url":      checkout.URL,
+	}
+	return c.JSON(http.StatusOK, resp)
+}
+
+// checkoutEmail returns the email to prefill at checkout. New users start with
+// a clerkID@clerk.user placeholder until the background Clerk sync runs, so a
+// placeholder is resolved from Clerk first; if that fails, no email is sent
+// and the checkout asks the customer for it (never the placeholder, which
+// would become the provider's customer record).
+func (h *Handlers) checkoutEmail(ctx context.Context, user *domain.User) string {
+	if !strings.HasSuffix(strings.ToLower(user.Email), "@clerk.user") {
+		return user.Email
+	}
+	if h.usecases != nil && h.usecases.ClerkSync != nil && h.cfg != nil && h.cfg.Auth.ClerkSecretKey != "" {
+		if synced, err := h.usecases.ClerkSync.SyncOrCreateUser(ctx, user.ID); err == nil &&
+			!strings.HasSuffix(strings.ToLower(synced.Email), "@clerk.user") {
+			return synced.Email
+		}
+	}
+	log.Warn().Str("user_id", user.ID).Msg("Checkout without email: Clerk email not available yet")
+	return ""
 }
 
 // GetCustomerPortal returns a customer portal URL
@@ -193,7 +259,7 @@ func (h *Handlers) GetCustomerPortal(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusNotFound, "user not found")
 	}
 
-	portalURL, err := h.subscriptionSvc.GetCustomerPortalURL(user.SubscriptionID, user.CustomerID)
+	portalURL, err := h.subscriptionSvc.GetCustomerPortalURL(ctx, user)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, "no active subscription")
 	}
@@ -209,6 +275,14 @@ func (h *Handlers) HandleLemonSqueezyWebhook(c echo.Context) error {
 		return err
 	}
 	return h.subscriptionSvc.HandleWebhook(c)
+}
+
+// HandleCreemWebhook handles webhook events from Creem.
+func (h *Handlers) HandleCreemWebhook(c echo.Context) error {
+	if err := h.ensureSubscriptionsEnabled(); err != nil {
+		return err
+	}
+	return h.subscriptionSvc.HandleCreemWebhook(c)
 }
 
 // CancelSubscription cancels the user's subscription
@@ -229,6 +303,14 @@ func (h *Handlers) CancelSubscription(c echo.Context) error {
 
 	if user.SubscriptionID == nil || *user.SubscriptionID == "" {
 		return echo.NewHTTPError(http.StatusBadRequest, "no active subscription")
+	}
+
+	if h.subscriptionSvc.IsManaged(user) {
+		if err := h.subscriptionSvc.ManagedCancel(ctx, user); err != nil {
+			log.Error().Err(err).Str("provider", user.PaymentProvider).Msg("Failed to cancel subscription")
+			return echo.NewHTTPError(http.StatusInternalServerError, "failed to cancel subscription")
+		}
+		return c.JSON(http.StatusOK, map[string]string{"message": "Subscription cancelled successfully"})
 	}
 
 	isTestMode := h.cfg.LemonSqueezy.TestMode
@@ -269,6 +351,14 @@ func (h *Handlers) ResumeSubscription(c echo.Context) error {
 
 	if user.SubscriptionStatus != domain.SubscriptionCancelled {
 		return echo.NewHTTPError(http.StatusBadRequest, "subscription is not cancelled")
+	}
+
+	if h.subscriptionSvc.IsManaged(user) {
+		if err := h.subscriptionSvc.ManagedResume(ctx, user); err != nil {
+			log.Error().Err(err).Str("provider", user.PaymentProvider).Msg("Failed to resume subscription")
+			return echo.NewHTTPError(http.StatusInternalServerError, "failed to resume subscription")
+		}
+		return c.JSON(http.StatusOK, map[string]string{"message": "Subscription resumed successfully"})
 	}
 
 	if err := h.subscriptionSvc.ResumeSubscription(ctx, userID, *user.SubscriptionID, user.TrialEndsAt); err != nil {
@@ -315,9 +405,17 @@ func (h *Handlers) UpdateSubscriptionPlan(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, "variant ID is required")
 	}
 
-	if err := h.isVariantAllowedForUser(userID, req.VariantID); err != nil {
+	if err := h.isVariantAllowedForUser(userID, providerOrLS(user.PaymentProvider), req.VariantID); err != nil {
 		log.Warn().Str("user_id", userID).Str("variant_id", req.VariantID).Msg("Rejected plan change for disallowed variant")
 		return err
+	}
+
+	if h.subscriptionSvc.IsManaged(user) {
+		if err := h.subscriptionSvc.ManagedChangePlan(ctx, user, req.VariantID); err != nil {
+			log.Error().Err(err).Str("provider", user.PaymentProvider).Msg("Failed to update subscription plan")
+			return echo.NewHTTPError(http.StatusInternalServerError, "failed to update subscription plan")
+		}
+		return c.JSON(http.StatusOK, map[string]string{"message": "Subscription plan updated successfully"})
 	}
 
 	if err := h.subscriptionSvc.UpdatePlan(ctx, userID, *user.SubscriptionID, req.VariantID,
@@ -342,7 +440,19 @@ func (h *Handlers) GetAvailablePlans(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusServiceUnavailable, "subscription catalog unavailable")
 	}
 
-	variants, err := h.subscriptionSvc.GetVariants()
+	userID := middleware.GetUserIDFromContext(c)
+	var user *domain.User
+	if userID != "" {
+		if u, err := h.services.User.GetByID(c.Request().Context(), userID); err == nil {
+			user = u
+		}
+	}
+	provider := h.subscriptionSvc.PlansProvider(user)
+	if p := h.devProvider(c.QueryParam("provider")); p != "" {
+		provider = p
+	}
+
+	variants, err := h.subscriptionSvc.GetVariants(provider)
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to get variants")
 		return echo.NewHTTPError(http.StatusInternalServerError, "failed to fetch available plans")
@@ -354,7 +464,6 @@ func (h *Handlers) GetAvailablePlans(c echo.Context) error {
 	// specific users (e.g. founder-era supporters) repurchase at their original
 	// pricing after a lapse, without opening that door to everyone. The same
 	// rules are enforced on checkout and plan-change via isVariantAllowedForUser.
-	userID := middleware.GetUserIDFromContext(c)
 
 	plans := make([]map[string]interface{}, 0)
 	for _, v := range variants {
@@ -362,7 +471,7 @@ func (h *Handlers) GetAvailablePlans(c echo.Context) error {
 			continue
 		}
 
-		if err := h.isVariantAllowedForUser(userID, v.ID); err != nil {
+		if err := h.isVariantAllowedForUser(userID, provider, v.ID); err != nil {
 			continue
 		}
 
@@ -379,9 +488,14 @@ func (h *Handlers) GetAvailablePlans(c echo.Context) error {
 		})
 	}
 
-	return c.JSON(http.StatusOK, map[string]interface{}{
-		"plans": plans,
-	})
+	resp := map[string]interface{}{
+		"plans":    plans,
+		"provider": provider,
+	}
+	if h.cfg != nil && h.cfg.Features.DevToolsEnabled {
+		resp["available_providers"] = h.subscriptionSvc.AvailableProviders()
+	}
+	return c.JSON(http.StatusOK, resp)
 }
 
 // GetSubscriptionInvoices retrieves the user's subscription invoices
@@ -406,7 +520,7 @@ func (h *Handlers) GetSubscriptionInvoices(c echo.Context) error {
 		})
 	}
 
-	invoices, err := h.subscriptionSvc.GetInvoices(*user.SubscriptionID)
+	invoices, err := h.subscriptionSvc.GetInvoices(user)
 	if err != nil {
 		log.Warn().Err(err).Msg("Failed to get invoices")
 		return c.JSON(http.StatusOK, map[string]interface{}{
@@ -419,7 +533,16 @@ func (h *Handlers) GetSubscriptionInvoices(c echo.Context) error {
 	})
 }
 
-func invoiceToResponse(inv *lemonsqueezy.Invoice) map[string]interface{} {
+// providerOrLS returns the stored provider; rows from before the
+// payment_provider column are Lemon Squeezy.
+func providerOrLS(provider string) string {
+	if provider == "" {
+		return domain.PaymentProviderLemonSqueezy
+	}
+	return provider
+}
+
+func invoiceToResponse(inv *external.Invoice) map[string]interface{} {
 	if inv == nil {
 		return nil
 	}

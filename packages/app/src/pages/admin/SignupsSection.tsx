@@ -8,11 +8,12 @@ import { Input } from '@shared/ui/input';
 import { Label } from '@shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
 import { EChart } from '@shared/ui/echart';
-import { tooltipBase, tooltipHtml, useChartPalette } from '@shared/lib/charts/echarts-chrome';
+import { BAR_RADIUS_TOP, tooltipHtml, useChartPalette } from '@shared/lib/charts/echarts-chrome';
 import { useAdminApi } from '@features/admin/api/useAdminApi';
 import type { AnalyticsGranularity, SignupSeries } from '@features/admin/model/admin-dashboard';
 import { dateInputToISO } from './admin-analytics.utils';
 import { useAnalyticsQuery } from './useAnalyticsQuery';
+import { adminAxes } from './admin-chart-style';
 
 /** SaaS admin only: signups per day, week or month over a date range (UTC). */
 export default function SignupsSection() {
@@ -34,29 +35,18 @@ export default function SignupsSection() {
   const points = useMemo(() => data?.points ?? [], [data]);
 
   const option = useMemo<EChartsCoreOption>(() => {
-    const { chrome } = palette;
     const color = palette.series[0];
     const label = (start: string) =>
       data?.granularity === 'monthly' ? start.slice(0, 7) : start.slice(5);
+    const base = adminAxes(
+      palette,
+      points.map((p) => label(p.start))
+    );
     return {
-      grid: { left: 8, right: 16, top: 16, bottom: 4, containLabel: true },
-      xAxis: {
-        type: 'category',
-        data: points.map((p) => label(p.start)),
-        axisLine: { lineStyle: { color: chrome.axisLine } },
-        axisTick: { show: false },
-        axisLabel: { color: chrome.axisText, fontSize: 11, hideOverlap: true },
-      },
-      yAxis: {
-        type: 'value',
-        minInterval: 1,
-        axisLine: { show: false },
-        splitLine: { lineStyle: { color: chrome.grid, width: 1 } },
-        axisLabel: { color: chrome.axisText, fontSize: 11 },
-      },
+      ...base,
+      yAxis: { ...base.yAxis, minInterval: 1 },
       tooltip: {
-        ...tooltipBase(chrome),
-        trigger: 'axis' as const,
+        ...base.tooltip,
         formatter: (params: unknown) => {
           const point = points[(params as { dataIndex: number }[])[0]?.dataIndex ?? 0];
           if (!point) return '';
@@ -74,8 +64,8 @@ export default function SignupsSection() {
           name: t`Signups`,
           type: 'bar',
           data: points.map((p) => p.signups),
-          itemStyle: { color },
-          barMaxWidth: 32,
+          itemStyle: { color, borderRadius: BAR_RADIUS_TOP },
+          barMaxWidth: 28,
         },
       ],
     };

@@ -60,7 +60,8 @@ DELETE FROM users WHERE id = ?;
 -- name: UpdateSubscription :exec
 UPDATE users
 SET subscription_status = ?, subscription_id = ?, customer_id = ?,
-    variant_id = ?, subscription_ends_at = ?, current_period_end = ?, trial_ends_at = ?
+    variant_id = ?, subscription_ends_at = ?, current_period_end = ?, trial_ends_at = ?,
+    payment_provider = ?
 WHERE id = ?;
 
 -- name: UpdateSubscriptionStatus :exec

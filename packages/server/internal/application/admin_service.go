@@ -4,9 +4,12 @@ import (
 	"context"
 	"strings"
 
+	"budgero-server/internal/adapter/driven/creem"
 	"budgero-server/internal/adapter/driven/lemonsqueezy"
 	"budgero-server/internal/adapter/driven/sqlite/sqlc"
 	"budgero-server/internal/config"
+	"budgero-server/internal/domain"
+	"budgero-server/internal/port/driven/external"
 	"budgero-server/internal/port/driven/repository"
 	"budgero-server/internal/port/driving"
 )
@@ -19,6 +22,8 @@ type AdminService struct {
 	queries      *sqlc.Queries
 	cfg          *config.Config
 	lsClient     *lemonsqueezy.Client
+	// providers holds the configured managed providers (Creem) by name.
+	providers map[string]external.PaymentProvider
 }
 
 // NewAdminService creates a new AdminService.
@@ -38,6 +43,10 @@ func NewAdminService(adminRepo repository.AdminRepository, extras ...interface{}
 	}
 	if svc.cfg != nil && svc.cfg.LemonSqueezy.APIKey != "" {
 		svc.lsClient = lemonsqueezy.NewClientWithConfig(svc.cfg)
+	}
+	svc.providers = map[string]external.PaymentProvider{}
+	if svc.cfg != nil && svc.cfg.Creem.Enabled() {
+		svc.providers[domain.PaymentProviderCreem] = creem.NewPaymentProvider(creem.NewClientWithConfig(svc.cfg), svc.cfg.Server.AppURL)
 	}
 	return svc
 }

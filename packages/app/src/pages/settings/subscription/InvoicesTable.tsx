@@ -68,7 +68,12 @@ export const InvoicesTable = React.memo(function InvoicesTable({ vm }: InvoicesT
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => window.open(invoice.invoice_url, '_blank')}
+                      onClick={() =>
+                        invoice.invoice_url
+                          ? window.open(invoice.invoice_url, '_blank')
+                          : // Creem keeps invoices in its customer portal.
+                            void vm.handleManageSubscription()
+                      }
                     >
                       <ExternalLink className="w-4 h-4" />
                     </Button>

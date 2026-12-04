@@ -19,6 +19,37 @@ type BetaInvite struct {
 	GrantDays int64          `json:"grant_days"`
 }
 
+type BillingPayment struct {
+	Provider       string         `json:"provider"`
+	ProviderID     string         `json:"provider_id"`
+	SubscriptionID string         `json:"subscription_id"`
+	UserID         sql.NullString `json:"user_id"`
+	Kind           string         `json:"kind"`
+	BillingReason  string         `json:"billing_reason"`
+	AmountCents    int64          `json:"amount_cents"`
+	TaxCents       int64          `json:"tax_cents"`
+	Currency       string         `json:"currency"`
+	PaidAt         string         `json:"paid_at"`
+	TestMode       bool           `json:"test_mode"`
+}
+
+type BillingSubscription struct {
+	Provider         string         `json:"provider"`
+	ProviderID       string         `json:"provider_id"`
+	UserID           sql.NullString `json:"user_id"`
+	CustomerID       string         `json:"customer_id"`
+	Status           string         `json:"status"`
+	Interval         string         `json:"interval"`
+	IntervalCount    int64          `json:"interval_count"`
+	PriceCents       int64          `json:"price_cents"`
+	StartedAt        string         `json:"started_at"`
+	CanceledAt       sql.NullString `json:"canceled_at"`
+	EndedAt          sql.NullString `json:"ended_at"`
+	CurrentPeriodEnd sql.NullString `json:"current_period_end"`
+	TestMode         bool           `json:"test_mode"`
+	UpdatedAt        string         `json:"updated_at"`
+}
+
 type BudgetSpace struct {
 	SpaceID     string       `json:"space_id"`
 	OwnerUserID string       `json:"owner_user_id"`
@@ -228,6 +259,7 @@ type User struct {
 	IsAnalyticsDisabled         bool           `json:"is_analytics_disabled"`
 	SubscribedAt                sql.NullTime   `json:"subscribed_at"`
 	WhereHeardAbout             string         `json:"where_heard_about"`
+	PaymentProvider             string         `json:"payment_provider"`
 }
 
 type UserDailyActivity struct {

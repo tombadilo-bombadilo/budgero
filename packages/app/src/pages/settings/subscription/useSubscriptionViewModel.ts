@@ -1,3 +1,4 @@
+import type { PaymentProvider } from '@shared/api/api-client';
 import { useLingui } from '@lingui/react/macro';
 import { useState, useMemo, useCallback } from 'react';
 import { useProfile } from '@entities/user/api/useAuth';
@@ -37,7 +38,11 @@ export function useSubscriptionViewModel() {
   );
   const subscriptionDetails = subscriptionDetailsResponse?.subscription ?? null;
   const { data: invoicesData, isLoading: invoicesLoading } = useSubscriptionInvoices();
-  const { data: plansData } = useSubscriptionPlans();
+  // QA only: the server lists several providers when DEV_TOOLS_ENABLED is on.
+  const [devProvider, setDevProvider] = useState<PaymentProvider | undefined>();
+  const { data: plansData } = useSubscriptionPlans(devProvider);
+  const availableProviders = plansData?.available_providers ?? [];
+  const activeProvider = plansData?.provider;
   const cancelMutation = useCancelSubscription();
   const resumeMutation = useResumeSubscription();
   const updatePlanMutation = useUpdateSubscriptionPlan();
@@ -223,9 +228,9 @@ export function useSubscriptionViewModel() {
 
   const handleStartSubscription = useCallback(
     async (variantId: string) => {
-      await checkoutMutation.mutateAsync({ variantId });
+      await checkoutMutation.mutateAsync({ variantId, provider: devProvider });
     },
-    [checkoutMutation]
+    [checkoutMutation, devProvider]
   );
 
   return {
@@ -294,6 +299,9 @@ export function useSubscriptionViewModel() {
     portalMutation,
 
     handleStartSubscription,
+    availableProviders,
+    activeProvider,
+    setDevProvider,
     checkoutMutation,
   };
 }

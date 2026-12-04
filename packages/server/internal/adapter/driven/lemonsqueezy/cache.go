@@ -1,6 +1,7 @@
 package lemonsqueezy
 
 import (
+	"errors"
 	"sync"
 	"time"
 )
@@ -71,6 +72,9 @@ func fetchWithRetry[T any](fetch func() ([]T, error)) ([]T, error) {
 		result, err = fetch()
 		if err == nil {
 			return result, nil
+		}
+		if errors.Is(err, ErrNotConfigured) {
+			return nil, err
 		}
 	}
 

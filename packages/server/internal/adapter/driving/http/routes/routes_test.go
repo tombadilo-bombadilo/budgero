@@ -1,6 +1,8 @@
 package routes_test
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"budgero-server/internal/adapter/driving/http/handler"
@@ -64,4 +66,32 @@ func hasRoute(e *echo.Echo, method, path string) bool {
 		}
 	}
 	return false
+}
+
+func TestSetupRoutes_RevenueRoutesAreAdminAndSaaSOnly(t *testing.T) {
+	_, _, services, cfg := testkit.NewTestServices(t, false)
+	e := echo.New()
+	h := handler.NewHandlers(services, nil, handler.Options{SelfHost: false, Config: cfg})
+	routes.SetupRoutes(e, h, services, routes.Options{SelfHost: false, Config: cfg})
+	for _, r := range []struct{ method, path string }{
+		{"GET", "/api/v1/admin/revenue"},
+		{"POST", "/api/v1/admin/revenue/sync"},
+	} {
+		if !hasRoute(e, r.method, r.path) {
+			t.Fatalf("%s %s not registered", r.method, r.path)
+		}
+		rec := httptest.NewRecorder()
+		e.ServeHTTP(rec, httptest.NewRequest(r.method, r.path, http.NoBody))
+		if rec.Code != http.StatusUnauthorized && rec.Code != http.StatusForbidden {
+			t.Errorf("%s %s without a token = %d, want 401/403", r.method, r.path, rec.Code)
+		}
+	}
+
+	_, _, shServices, shCfg := testkit.NewTestServices(t, true)
+	she := echo.New()
+	shh := handler.NewHandlers(shServices, nil, handler.Options{SelfHost: true, Config: shCfg})
+	routes.SetupRoutes(she, shh, shServices, routes.Options{SelfHost: true, Config: shCfg})
+	if hasRoute(she, "GET", "/api/v1/admin/revenue") {
+		t.Fatal("revenue route must not exist in self-host mode")
+	}
 }

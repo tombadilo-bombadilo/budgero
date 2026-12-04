@@ -689,6 +689,11 @@ msgstr "{0} conectado"
 msgid "{0} duplicates · {1} user skipped · {2} invalid · {3} failed"
 msgstr "{0} duplicados · {1} omitidos manualmente · {2} no válidos · {3} fallidos"
 
+#. placeholder {0}: k.churned
+#: src/pages/admin/RevenueSection.tsx
+msgid "{0} ended"
+msgstr "{0} finalizadas"
+
 #. placeholder {0}: state.selectedCats.length
 #: src/pages/onboarding/steps/CategoriesStep.tsx
 msgid "{0} envelopes selected. You can always add more later."
@@ -764,6 +769,12 @@ msgstr "{0} de {1} exactos"
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "{0} of {1} months exact"
 msgstr "{0} de {1} meses exactos"
+
+#. placeholder {0}: k.paid
+#. placeholder {1}: k.signups
+#: src/pages/admin/RevenueSection.tsx
+msgid "{0} of {1} sign-ups"
+msgstr "{0} de {1} registros"
 
 #. placeholder {0}: verification.categories.matched
 #. placeholder {1}: verification.categories.checked
@@ -858,6 +869,11 @@ msgstr "{0}transacción{1} en espera"
 msgid "{0} transactions across all accounts"
 msgstr "{0} transacciones en todas las cuentas"
 
+#. placeholder {0}: k.label
+#: src/pages/admin/RevenueSection.tsx
+msgid "{0} trend"
+msgstr "Tendencia: {0}"
+
 #. placeholder {0}: uncategorizedData.total
 #: src/pages/accounts/AccountsPage.tsx
 msgid "{0} uncategorized"
@@ -884,6 +900,13 @@ msgstr "{0} se abrirá automáticamente la próxima vez."
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "{0}: {1} on {2}"
 msgstr "{0}: {1} el {2}"
+
+#. placeholder {0}: src.provider
+#. placeholder {1}: src.payments
+#. placeholder {2}: src.subscriptions
+#: src/pages/admin/RevenueSection.tsx
+msgid "{0}: {1} payments, {2} subscriptions"
+msgstr "{0}: {1} pagos, {2} suscripciones"
 
 #. placeholder {0}: cell.active
 #. placeholder {1}: cell.cohort_size
@@ -1591,6 +1614,10 @@ msgstr "{org} necesita atención en SimpleFIN Bridge. Inicia sesión allí, arre
 msgid "{overText} over the goal"
 msgstr "{overText} por encima del objetivo"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "{p}M"
+msgstr "{p} M"
+
 #: src/pages/accounts/components/AccountGroupSection.tsx
 #: src/pages/accounts/components/NetWorthCard.tsx
 msgid "{periodLabel} change"
@@ -1734,6 +1761,10 @@ msgstr "{unsafeTransactionCount, plural, one {# transacción contiene un importe
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "{upcomingCount} upcoming"
 msgstr "{upcomingCount} próximas"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "{value} vs previous"
+msgstr "{value} frente al anterior"
 
 #: src/features/reports/ui/notebook/viz/CalendarHeatmapView.tsx
 msgid "{yearText}: {total} over {activeDays} days"
@@ -2487,6 +2518,10 @@ msgstr "<0/>Reintentar"
 msgid "<0/>Reveal Encryption Key"
 msgstr "<0/>Mostrar clave de cifrado"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "<0/>Revenue"
+msgstr "<0/>Ingresos"
+
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
 #: src/pages/admin/admin-users/UserTableRow.tsx
 msgid "<0/>Revoke Access"
@@ -3184,6 +3219,10 @@ msgstr "Un radar necesita al menos 3 valores para comparar"
 msgid "A rate for one transaction"
 msgstr "Un tipo para una transacción"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "A receipt is on its way to your email. You can see invoices, change your plan or cancel at any time in Settings → Subscription."
+msgstr "Te hemos enviado el recibo por correo. Puedes ver tus facturas, cambiar de plan o cancelar cuando quieras en Ajustes → Suscripción."
+
 #: src/entities/recurring/lib/error-message.ts
 msgid "A recurring transfer can't be split. Remove the split lines first."
 msgstr "Una transferencia recurrente no se puede dividir. Elimina primero las líneas divididas."
@@ -3539,6 +3578,14 @@ msgstr "Espacios activos"
 #: src/pages/admin/AdminDashboard.tsx
 msgid "Active Subscribers"
 msgstr "Suscriptores activos"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Active subscriptions"
+msgstr "Suscripciones activas"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Active subscriptions over time"
+msgstr "Suscripciones activas a lo largo del tiempo"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Active, paused, or ended (no more occurrences)."
@@ -3909,6 +3956,10 @@ msgstr "Después de {0}"
 msgid "After N occurrences"
 msgstr "Después de N repeticiones"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "after refunds"
+msgstr "tras reembolsos"
+
 #: src/features/reports/ui/SaveReportDialog.tsx
 msgid "Aggregate Function"
 msgstr "Función de agregación"
@@ -3962,6 +4013,7 @@ msgstr "Algoritmo"
 #: src/features/budgeting/ui/BudgetContextPanel.tsx
 #: src/features/import/ui/steps/PreviewStep.tsx
 #: src/features/reports/ui/notebook/viz/ChartSettings.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/reports/ReportsHomePage.tsx
 msgid "All"
 msgstr "Todos"
@@ -5729,11 +5781,16 @@ msgstr "Dólar canadiense"
 msgid "Cancel"
 msgstr "Cancelar"
 
+#: src/pages/settings/subscription/PlanSelection.tsx
+msgid "Cancel anytime"
+msgstr "Cancela cuando quieras"
+
 #: src/pages/settings/subscription/CancelDialog.tsx
 msgid "Cancel Subscription"
 msgstr "Cancelar suscripción"
 
 #: src/features/chat/ui/ToolConfirmation.tsx
+#: src/pages/admin/RevenueSection.tsx
 msgid "Cancelled"
 msgstr "Cancelada"
 
@@ -6087,6 +6144,14 @@ msgstr "Los cambios empiezan con un mes. Los meses anteriores se siguen liquidan
 msgid "Changing..."
 msgstr "Cambiando..."
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Charged"
+msgstr "Cobrado"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Charged per period after refunds, tax included"
+msgstr "Cobrado por periodo tras reembolsos, impuestos incluidos"
+
 #: src/features/reports/ui/notebook/QuestionVisualization.tsx
 #: src/pages/analytics/reports/SpendingReport.tsx
 #: src/pages/explorer-page/SqlQuestionView.tsx
@@ -6413,6 +6478,10 @@ msgstr "Elige tu esquema de colores preferido"
 #: src/pages/analytics/reports/PlanRealityReport.tsx
 msgid "chronic"
 msgstr "crónico"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Churn"
+msgstr "Cancelaciones (churn)"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Cinema"
@@ -7267,6 +7336,10 @@ msgstr "No se pudo actualizar el estado de confirmación"
 msgid "Could not update goal funding settings"
 msgstr "No se han podido actualizar los ajustes de financiación de objetivos"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Could not update the payment history"
+msgstr "No se pudo actualizar el historial de pagos"
+
 #: src/pages/onboarding/invite-code.ts
 msgid "Couldn’t check the code. Try again in a moment."
 msgstr "No se pudo comprobar el código. Inténtalo de nuevo en un momento."
@@ -8023,6 +8096,10 @@ msgstr "Fecha en la que empezó el préstamo o se desembolsó."
 msgid "date_trunc time_bucket strftime epoch list array_agg string_agg approx_count_distinct arg_max arg_min"
 msgstr "date_trunc time_bucket strftime epoch list array_agg string_agg approx_count_distinct arg_max arg_min"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Dates are UTC."
+msgstr "Fechas en UTC."
+
 #: src/features/budget-management/ui/create-budget-form/YnabDateOrderChoice.tsx
 msgid "Dates in this export"
 msgstr "Fechas de esta exportación"
@@ -8036,6 +8113,7 @@ msgid "DAU/MAU"
 msgstr "DAU/MAU"
 
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 msgid "Day"
 msgstr "Día"
@@ -9130,6 +9208,10 @@ msgstr "Fin de cada periodo (hoy para el actual)."
 msgid "Ended"
 msgstr "Finalizada"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Ended (access ran out)"
+msgstr "Finalizadas (acceso vencido)"
+
 #: src/pages/settings/push-api/PushApiPage.tsx
 msgid "Endpoint"
 msgstr "Endpoint"
@@ -9953,6 +10035,10 @@ msgstr "No se ha podido cargar el perfil."
 msgid "Failed to load Push API settings. Please try again later."
 msgstr "Error al cargar la configuración de Push API. Inténtalo de nuevo más tarde."
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Failed to load revenue"
+msgstr "No se pudieron cargar los ingresos"
+
 #: src/pages/admin/SignupsSection.tsx
 msgid "Failed to load signups"
 msgstr "No se pudieron cargar los registros"
@@ -10486,6 +10572,7 @@ msgstr "Amigo o colega"
 
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/reports/ui/notebook/FilterEditor.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
@@ -10895,6 +10982,7 @@ msgstr "Compra"
 msgid "Groceries & Food"
 msgstr "Compra y alimentación"
 
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 msgid "Group by"
 msgstr "Agrupar por"
@@ -12547,13 +12635,13 @@ msgstr "Se eliminan los vínculos, las revisiones pendientes y la clave de Enabl
 msgid "List all tables"
 msgstr "Listar todas las tablas"
 
-#: src/pages/admin/admin-users/user-details/BillingTab.tsx
-msgid "Live LemonSqueezy plan details with recent invoice history."
-msgstr "Detalles del plan de LemonSqueezy en vivo con historial de facturas reciente."
-
 #: src/pages/admin/sql-explorer/QueryCard.tsx
 msgid "Live Mode"
 msgstr "Modo en vivo"
+
+#: src/pages/admin/admin-users/user-details/BillingTab.tsx
+msgid "Live plan details from the payment provider with recent invoice history."
+msgstr "Detalles del plan en vivo del proveedor de pagos con el historial reciente de facturas."
 
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
 msgid "Live SaaS account details across activity, mutations, workspaces, and billing."
@@ -12703,6 +12791,7 @@ msgstr "Cargando..."
 #: src/features/budget-planning/ui/CCPaymentActivityDialog.tsx
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/custom-dashboards/components/WidgetCard.tsx
@@ -12852,6 +12941,10 @@ msgstr "Gestiona cuentas locales, contraseñas y datos."
 #: src/pages/settings/PayeesPage.tsx
 msgid "Manage Payees"
 msgstr "Gestionar beneficiarios"
+
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Manage subscription"
+msgstr "Gestionar suscripción"
 
 #: src/pages/admin/admin-users/AdminUsersHeader.tsx
 msgid "Manage user accounts and access levels"
@@ -13263,6 +13356,7 @@ msgstr "Espacio de trabajo de presupuestos monocromo con lienzo de pergamino y a
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 #: src/features/budget-planning/ui/category-row/CCUnderfundedDetails.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 #: src/pages/analytics/reports/InOutReport.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
@@ -13292,6 +13386,7 @@ msgstr "mensualmente"
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/settings/BudgetSettingsPage.tsx
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
@@ -13338,6 +13433,10 @@ msgstr "Ritmo mensual"
 #: src/features/debt/ui/PayoffSimulator.tsx
 msgid "Monthly payment"
 msgstr "Pago mensual"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Monthly plans plus yearly plans ÷ 12, at the end of each period"
+msgstr "Planes mensuales más anuales ÷ 12, al final de cada periodo"
 
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Monthly Savings Goal"
@@ -13427,8 +13526,8 @@ msgid "Mortgage"
 msgstr "Hipoteca"
 
 #: src/pages/admin/admin-users/user-details/BillingTab.tsx
-msgid "Most recent LemonSqueezy invoices, capped at ten records."
-msgstr "Facturas más recientes de LemonSqueezy, con un máximo de diez registros."
+msgid "Most recent invoices, capped at ten records."
+msgstr "Facturas más recientes, con un máximo de diez registros."
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Most used category"
@@ -13496,6 +13595,14 @@ msgstr "Media móvil ({window} periodos)"
 #: src/features/account-management/ui/DevSimulateRateMoveButton.tsx
 msgid "Moving rates…"
 msgstr "Moviendo tipos…"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "MRR"
+msgstr "MRR"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "MRR over time"
+msgstr "MRR a lo largo del tiempo"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "Multi-Month Budget View"
@@ -13806,6 +13913,7 @@ msgstr "Nunca compartas esta clave públicamente"
 #: src/features/budget-management/ui/CreateBudgetForm.tsx
 #: src/features/import/ui/steps/PreviewStep.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
+#: src/pages/admin/RevenueSection.tsx
 msgid "New"
 msgstr "Nuevo"
 
@@ -13824,6 +13932,10 @@ msgstr "Nombre de la cuenta nueva para {source}"
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 msgid "New amount"
 msgstr "Nuevo importe"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "New and cancelled subscriptions"
+msgstr "Suscripciones nuevas y canceladas"
 
 #: src/features/rules/ui/rule-editor/useRuleEditorState.ts
 msgid "New automation rule"
@@ -13914,6 +14026,10 @@ msgstr "Nueva consulta SQL"
 #: src/pages/explorer-page/SqlQuestionView.tsx
 msgid "New SQL question"
 msgstr "Nueva pregunta SQL"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "New subscriptions"
+msgstr "Suscripciones nuevas"
 
 #: src/pages/onboarding/steps/StartModeStep.tsx
 msgid "New to zero-based budgeting, or starting clean."
@@ -14270,6 +14386,10 @@ msgstr "No se ha encontrado fecha: se usa hoy"
 msgid "No description"
 msgstr "Sin descripción"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "no earlier data"
+msgstr "sin datos anteriores"
+
 #: src/features/goal-management/ui/GoalSection.tsx
 msgid "No earlier month has its own goal, so it is removed from every month. You can undo this."
 msgstr "Ningún mes anterior tiene su propio objetivo, así que se elimina de todos los meses. Puedes deshacerlo."
@@ -14509,6 +14629,10 @@ msgstr "No se encontraron beneficiarios."
 msgid "No payees yet"
 msgstr "Aún no hay beneficiarios"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "No payment history yet. It fills within an hour of the server starting."
+msgstr "Aún no hay historial de pagos. Se llena en la hora siguiente al inicio del servidor."
+
 #: src/features/budget-planning/ui/CCPaymentActivityDialog.tsx
 msgid "No payments to this card yet this month."
 msgstr "Aún no hay pagos a esta tarjeta este mes."
@@ -14524,6 +14648,10 @@ msgstr "No hay cambios pendientes que procesar"
 #: src/pages/reports/ReportsHomePage.tsx
 msgid "No prebuilt report matches your search."
 msgstr "Ningún informe predefinido coincide con tu búsqueda."
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "No provider data yet."
+msgstr "Aún no hay datos de proveedores."
 
 #: src/pages/admin/sql-explorer/useSqlExplorerState.ts
 msgid "No query"
@@ -15269,6 +15397,10 @@ msgstr "Abrir como pregunta"
 msgid "Open balance"
 msgstr "Saldo pendiente"
 
+#: src/pages/PaddleCheckoutPage.tsx
+#~ msgid "Open Budgero"
+#~ msgstr "Abrir Budgero"
+
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Open Budgero tomorrow and record yesterday’s spending."
 msgstr "Abre Budgero mañana y registra lo que gastaste ayer."
@@ -15345,6 +15477,10 @@ msgstr "Abre los ajustes del espacio de trabajo para completar la invitación"
 msgid "Open YNAB Developer Settings<0/>"
 msgstr "Abrir los ajustes de desarrollador de YNAB<0/>"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Open your budget"
+msgstr "Abrir tu presupuesto"
+
 #: src/features/budget-management/ui/create-budget-form/YnabExportGuide.tsx
 msgid "Open your budget in the {YNAB_WEB_APP_LINK} and go to <0>Plan Settings</0>"
 msgstr "Abre tu presupuesto en el {YNAB_WEB_APP_LINK}y ve a <0>Ajustes del plan</0>"
@@ -15360,6 +15496,10 @@ msgstr "Saldo de apertura de esta cuenta."
 #: src/pages/settings/subscription/PlanSelection.tsx
 msgid "Opening checkout..."
 msgstr "Abriendo el pago..."
+
+#: src/pages/PaddleCheckoutPage.tsx
+#~ msgid "Opening secure checkout…"
+#~ msgstr "Abriendo el pago seguro…"
 
 #: src/features/bank-sync/model/bank-auth-popup.ts
 msgid "Opening your bank…"
@@ -15715,6 +15855,10 @@ msgstr "¡Pagado! ¡Enhorabuena!"
 msgid "Paid off!"
 msgstr "¡Pagado!"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Paid so far"
+msgstr "Pagado hasta ahora"
+
 #: src/features/account-management/ui/AddAccountDialog.tsx
 msgid "Paid So Far (optional)"
 msgstr "Pagado hasta ahora (opcional)"
@@ -15726,6 +15870,10 @@ msgstr "Pagado hasta ahora debe editarse mediante transacciones (ingresos). Aqu�
 #: src/pages/admin/AdminDashboard.tsx
 msgid "Paid Users"
 msgstr "Usuarios de pago"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Paid within 30 days"
+msgstr "Pagado en 30 días"
 
 #: src/shared/lib/theme/presets.ts
 msgid "Paper"
@@ -15917,18 +16065,40 @@ msgstr "Nota de la categoría de pago: {0}"
 msgid "Payment Failed"
 msgstr "Pago fallido"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Payment history updated"
+msgstr "Historial de pagos actualizado"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Payment history updated {lastSync}."
+msgstr "Historial de pagos actualizado {lastSync}."
+
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Payment method:"
 msgstr "Método de pago:"
 
-#. placeholder {0}: portalMutation.isPending ? ( t`Preparing portal...` ) : ( <> <ExternalLink className="w-4 h-4" /> Open Lemon Squeezy portal </> )
+#. placeholder {0}: portalMutation.isPending ? ( t`Preparing portal...` ) : ( <> <ExternalLink className="w-4 h-4" /> Open billing portal </> )
 #: src/pages/settings/subscription/PlanSelection.tsx
-msgid "Payment methods, invoice downloads, and billing info updates are handled in your Lemon Squeezy customer portal. Click below to generate a secure, pre-signed session.<0>{0}</0>"
-msgstr "Los métodos de pago, las descargas de facturas y las actualizaciones de los datos de facturación se gestionan en tu portal de clientes de Lemon Squeezy. Haz clic abajo para generar una sesión segura prefirmada.<0>{0}</0>"
+msgid "Payment methods, invoice downloads, and billing info updates are handled in your billing portal. Click below to generate a secure, pre-signed session.<0>{0}</0>"
+msgstr "Los métodos de pago, las descargas de facturas y las actualizaciones de los datos de facturación se gestionan en tu portal de facturación. Haz clic abajo para generar una sesión segura y prefirmada.<0>{0}</0>"
 
 #: src/features/debt/ui/PayoffPlanSheet.tsx
 msgid "Payment Plan"
 msgstr "Plan de pago"
+
+#: src/pages/admin/admin-users/user-details/OverviewTab.tsx
+msgid "Payment Provider"
+msgstr "Proveedor de pagos"
+
+#: src/features/subscription/api/useSubscription.ts
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+#~ msgid "Payment received. Activating your subscription…"
+#~ msgstr "Pago recibido. Activando tu suscripción…"
+
+#: src/features/subscription/api/useSubscription.ts
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+#~ msgid "Payment received. Activation is taking longer than usual; it will show up within a few minutes."
+#~ msgstr "Pago recibido. La activación está tardando más de lo habitual; aparecerá en unos minutos."
 
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Payment Required"
@@ -15947,6 +16117,10 @@ msgstr "El pago es demasiado bajo para cubrir los intereses mensuales. Aumenta e
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Payment:"
 msgstr "Pago:"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Payments"
+msgstr "Pagos"
 
 #: src/features/budget-planning/ui/AvailableInfoPopover.tsx
 msgid "Payments made:"
@@ -16916,6 +17090,10 @@ msgstr "Pregunta actualizada"
 msgid "Questions"
 msgstr "Preguntas"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Questions? Write to us at <0>{CONTACT_EMAIL}</0>"
+msgstr "¿Preguntas? Escríbenos a <0>{CONTACT_EMAIL}</0>"
+
 #: src/pages/settings/push-api/QueueStatsPanel.tsx
 msgid "Queue Status"
 msgstr "Estado de la cola"
@@ -16957,6 +17135,10 @@ msgstr "Radar"
 #: src/features/reports/ui/notebook/viz/RadarView.tsx
 msgid "Radar chart"
 msgstr "Gráfico de radar"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Range"
+msgstr "Rango"
 
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/pages/settings/CurrencySettingsPage.tsx
@@ -17159,6 +17341,7 @@ msgid "Recent users"
 msgstr "Usuarios recientes"
 
 #: src/features/reports/ui/notebook/viz/ChartTypePicker.tsx
+#: src/pages/settings/subscription/PlanSelection.tsx
 msgid "Recommended"
 msgstr "Recomendados"
 
@@ -17383,6 +17566,10 @@ msgstr "Reembolso"
 #: src/pages/auth/AuthPage.tsx
 msgid "Refund Policy"
 msgstr "Política de reembolso"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Refunded"
+msgstr "Reembolsado"
 
 #: src/pages/settings/push-api/RegenerateDialog.tsx
 msgid "Regenerate API Token?"
@@ -17972,6 +18159,22 @@ msgstr "Devuelto a las categorías:"
 #: src/pages/settings/push-api/RegenerateDialog.tsx
 msgid "Reveal Key"
 msgstr "Mostrar clave"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Revenue"
+msgstr "Ingresos"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Revenue after refunds"
+msgstr "Ingresos tras reembolsos"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Revenue in range"
+msgstr "Ingresos en el rango"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Revenue per period"
+msgstr "Ingresos por periodo"
 
 #. placeholder {0}: formatOpCode(pendingAction.entry.op)
 #: src/pages/settings/AuditLogPage.tsx
@@ -19393,6 +19596,10 @@ msgstr "Proporción"
 msgid "Share feedback"
 msgstr "Compartir comentarios"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Share feedback or ideas"
+msgstr "Compartir comentarios o ideas"
+
 #: src/pages/settlement/SettlementPage.tsx
 msgid "Share household expenses fairly: pick who takes part, assign each person their personal accounts and the shared expense categories, and see each month who owes whom."
 msgstr "Reparte los gastos del hogar de forma justa: elige quién participa, asigna a cada persona sus cuentas personales y las categorías de gastos compartidos, y mira cada mes quién debe a quién."
@@ -19755,6 +19962,15 @@ msgstr "CERRAR SESIÓN"
 msgid "Sign up at <0>SimpleFIN Bridge<1/></0> and connect your banks there."
 msgstr "Regístrate en <0>SimpleFIN Bridge<1/></0> y conecta allí tus bancos."
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Sign-ups"
+msgstr "Registros"
+
+#. placeholder {0}: cohortLabels[i]
+#: src/pages/admin/RevenueSection.tsx
+msgid "Signed up {0}"
+msgstr "Registrados en {0}"
+
 #: src/pages/auth/AuthPage.tsx
 msgid "Signing in…"
 msgstr "Iniciando sesión…"
@@ -19876,6 +20092,10 @@ msgstr "Desenfocar la página detrás de los diálogos. Desactívalo para manten
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Some accounts had errors"
 msgstr "Algunas cuentas tuvieron errores"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Some providers could not be read: {names}. They are tried again next hour."
+msgstr "No se pudieron leer algunos proveedores: {names}. Se volverá a intentar en la próxima hora."
 
 #: src/app/startup/StartupController.tsx
 msgid "Some queued changes still need retry."
@@ -20228,6 +20448,10 @@ msgstr "Apilado"
 msgid "Stacked bars: each month's total, split by category"
 msgstr "Barras apiladas: el total de cada mes, dividido por categoría"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Star Budgero on GitHub"
+msgstr "Dar una estrella a Budgero en GitHub"
+
 #: src/shared/ui/date-range-picker.tsx
 msgid "Start"
 msgstr "Iniciar"
@@ -20297,8 +20521,8 @@ msgid "Start typing on a picker to search it"
 msgstr "Escribir sobre un selector para buscar en él"
 
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
-msgid "Start Using Budgero"
-msgstr "Empezar a usar Budgero"
+#~ msgid "Start Using Budgero"
+#~ msgstr "Empezar a usar Budgero"
 
 #: src/features/chat/ui/VoiceInputButton.tsx
 msgid "Start voice input"
@@ -20859,6 +21083,10 @@ msgstr "Objetivo: asignar {target} para {targetDate}"
 msgid "Targets"
 msgstr "Objetivos"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Tax included"
+msgstr "Impuestos incluidos"
+
 #: src/pages/settings/push-api/EncryptionInfoPanel.tsx
 msgid "Technical details for encrypting your payloads."
 msgstr "Detalles técnicos para cifrar tus payloads."
@@ -20910,6 +21138,10 @@ msgstr "Tamaño del texto"
 #: src/features/rules/ui/rule-editor/RuleConditionRow.tsx
 msgid "Text to match"
 msgstr "Texto a coincidir"
+
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Thank you for subscribing!"
+msgstr "¡Gracias por suscribirte!"
 
 #: src/features/bank-sync/lib/simplefin-client.ts
 msgid "That doesn't look like a SimpleFIN setup token."
@@ -21505,6 +21737,10 @@ msgstr "Este cambio provocará un valor Disponible negativo en los próximos mes
 msgid "This changes an amount that is already reconciled. Saving marks it as uncleared, so you'll need to reconcile the account again."
 msgstr "Esto cambia un importe que ya está conciliado. Al guardar se marcará como sin confirmar y tendrás que volver a conciliar la cuenta."
 
+#: src/pages/PaddleCheckoutPage.tsx
+#~ msgid "This checkout link is not available. Manage billing from Settings."
+#~ msgstr "Este enlace de pago no está disponible. Gestiona la facturación desde Ajustes."
+
 #. placeholder {0}: inUse.length > 0 && ( <Trans> {' '} {inUse.length === 1 ? 'One of them is' : `${inUse.length} of them are`} still in use, affecting {affected.toLocaleString()}{' '} {affected === 1 ? 'transaction' : 'transactions'}. </Trans> )
 #: src/pages/settings/PayeesPage.tsx
 msgid "This clears the selected payees from your transactions in this budget.{0} You can add them back later if needed."
@@ -21912,6 +22148,7 @@ msgstr "Título en el panel (opcional)"
 
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/reports/ui/notebook/FilterEditor.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
@@ -22030,6 +22267,7 @@ msgstr "Principales beneficiarios por gasto (30d)"
 #: src/features/reports/ui/notebook/viz/PivotTableView.tsx
 #: src/features/reports/ui/notebook/viz/WaterfallView.tsx
 #: src/pages/admin/admin-users/user-details/BillingTab.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/analytics/components/TargetTable.tsx
 #: src/pages/analytics/reports/FlowReport.tsx
 #: src/pages/analytics/reports/SpendingReport.tsx
@@ -22417,6 +22655,18 @@ msgstr "Fin de prueba"
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Trial ends:"
 msgstr "Fin de la prueba:"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Trial to paid"
+msgstr "De prueba a pago"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Trial to paid by sign-up period"
+msgstr "De prueba a pago por periodo de registro"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Trial to paid, by sign-up period"
+msgstr "De prueba a pago, por periodo de registro"
 
 #. placeholder {0}: formatShortDate(user.trial_ends_at)
 #: src/pages/admin/admin-users/admin-users.utils.tsx
@@ -22955,6 +23205,7 @@ msgstr "Actualizar filtro"
 msgid "Update Goal"
 msgstr "Actualizar objetivo"
 
+#: src/pages/admin/RevenueSection.tsx
 #: src/shared/pwa/UpdateRequiredDialog.tsx
 msgid "Update now"
 msgstr "Actualizar ahora"
@@ -23036,6 +23287,10 @@ msgstr "Actualizando las consultas en caché para que todo refleje los nuevos ca
 #: src/pages/settings/SecurityPage.tsx
 msgid "Updating workspace access credentials..."
 msgstr "Actualizando credenciales de acceso del espacio de trabajo..."
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Updating…"
+msgstr "Actualizando…"
 
 #. placeholder {0}: t(SUPPORTED_IMPORT_FORMATS_LABEL)
 #: src/features/import/ui/steps/UploadStep.tsx
@@ -23408,6 +23663,10 @@ msgstr "Esperando para empezar"
 msgid "Wallets and exchange balances held in cryptocurrency"
 msgstr "Saldos de monederos y exchanges en criptomonedas"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Want to help Budgero grow?"
+msgstr "¿Quieres ayudar a que Budgero crezca?"
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "WANTS"
 msgstr "DESEOS"
@@ -23495,8 +23754,8 @@ msgid "We switched you to the new workspace automatically."
 msgstr "Te hemos cambiado al nuevo espacio de trabajo automáticamente."
 
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
-msgid "We were unable to collect your subscription payment. Update your billing details in the Lemon Squeezy portal below to restore access."
-msgstr "No hemos podido cobrar tu pago de suscripción. Actualiza tus datos de facturación en el portal de Lemon Squeezy que aparece a continuación para recuperar el acceso."
+msgid "We were unable to collect your subscription payment. Update your billing details in the billing portal below to restore access."
+msgstr "No pudimos cobrar el pago de tu suscripción. Actualiza tus datos de facturación en el portal de facturación de abajo para recuperar el acceso."
 
 #. placeholder {0}: occurrence.dueDate
 #: src/pages/settings/recurring/components/RecurringOccurrenceRow.tsx
@@ -23565,12 +23824,15 @@ msgid "WebSocket"
 msgstr "WebSocket"
 
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 msgid "Week"
 msgstr "Semana"
 
+#. placeholder {0}: labels[i]
 #. placeholder {0}: point.start
 #. placeholder {0}: week.week
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SelfHostInstallsSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 msgid "Week of {0}"
@@ -23609,8 +23871,8 @@ msgid "Welcome to Budgero"
 msgstr "Bienvenido a Budgero"
 
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
-msgid "Welcome to Budgero!"
-msgstr "¡Bienvenido a Budgero!"
+#~ msgid "Welcome to Budgero!"
+#~ msgstr "¡Bienvenido a Budgero!"
 
 #: src/pages/onboarding/steps/StartModeStep.tsx
 msgid "Welcome to Budgero."
@@ -23975,6 +24237,7 @@ msgstr "anual"
 
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 #: src/pages/settings/subscription/PlanSelection.tsx
 msgid "Yearly"
@@ -24257,8 +24520,8 @@ msgid "You can install Budgero anytime from your browser menu"
 msgstr "Puedes instalar Budgero en cualquier momento desde el menú de tu navegador"
 
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
-msgid "You can manage your subscription anytime from your account settings."
-msgstr "Puedes gestionar tu suscripción en cualquier momento desde los ajustes de tu cuenta."
+#~ msgid "You can manage your subscription anytime from your account settings."
+#~ msgstr "Puedes gestionar tu suscripción en cualquier momento desde los ajustes de tu cuenta."
 
 #: src/pages/onboarding/steps/YnabImportStep.tsx
 msgid "You can still import from YNAB later as a new budget."
@@ -24505,7 +24768,7 @@ msgstr "Tu clave de cifrado (Base64)"
 msgid "Your first steps"
 msgstr "Tus primeros pasos"
 
-#. placeholder {0}: user.customer_id ? ( <> We'll process your first subscription charge on{' '} <span className="font-semibold"> {trialEndsAt ? format(trialEndsAt, 'MMM dd, yyyy') : t`your trial end date`} </span>{' '} when your trial ends. You can review or change your billing details anytime from the Lemon Squeezy portal below. </> ) : ( <> Enjoy full access to Budgero during your trial. When your trial ends, you'll need to subscribe to continue using the app. </> )
+#. placeholder {0}: user.customer_id ? ( <> We'll process your first subscription charge on{' '} <span className="font-semibold"> {trialEndsAt ? format(trialEndsAt, 'MMM dd, yyyy') : t`your trial end date`} </span>{' '} when your trial ends. You can review or change your billing details anytime from the billing portal below. </> ) : ( <> Enjoy full access to Budgero during your trial. When your trial ends, you'll need to subscribe to continue using the app. </> )
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Your free trial expires in {trialTimeLeftLabel}. {0}"
 msgstr "Tu prueba gratuita caduca en {trialTimeLeftLabel}. {0}"
@@ -24594,6 +24857,14 @@ msgstr "Tus espacios de trabajo están bloqueados para edición hasta que te vue
 msgid "Your payment failed. Please update your payment method to continue your subscription."
 msgstr "Tu pago ha fallado. Actualiza tu método de pago para continuar con tu suscripción."
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Your payment went through. Activating your subscription…"
+msgstr "Tu pago se ha completado. Activando tu suscripción…"
+
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Your payment went through. Activation is taking longer than usual, so your plan may take a few minutes to show as active. You can keep using Budgero in the meantime."
+msgstr "Tu pago se ha completado. La activación está tardando más de lo normal, así que tu plan puede tardar unos minutos en aparecer como activo. Mientras tanto, puedes seguir usando Budgero."
+
 #: src/pages/reports/question-examples.ts
 msgid "Your plan next to what really happened, from the budget"
 msgstr "Tu plan junto a lo que realmente pasó, desde el presupuesto"
@@ -24614,9 +24885,17 @@ msgstr "Tu suscripción ha sido cancelada. Tendrás acceso hasta el final del pe
 msgid "Your subscription has been resumed successfully."
 msgstr "Tu suscripción se ha reanudado correctamente."
 
+#: src/features/subscription/api/useSubscription.ts
+#~ msgid "Your subscription is active. Thank you!"
+#~ msgstr "Tu suscripción está activa. ¡Gracias!"
+
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
-msgid "Your subscription is now active. You have full access to all features of Budgero. Start managing your finances with confidence!"
-msgstr "Tu suscripción ya está activa. Tienes acceso completo a todas las funciones de Budgero. ¡Empieza a gestionar tus finanzas con confianza!"
+msgid "Your subscription is active. Your support keeps Budgero independent and private."
+msgstr "Tu suscripción está activa. Tu apoyo mantiene a Budgero independiente y privado."
+
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+#~ msgid "Your subscription is now active. You have full access to all features of Budgero. Start managing your finances with confidence!"
+#~ msgstr "Tu suscripción ya está activa. Tienes acceso completo a todas las funciones de Budgero. ¡Empieza a gestionar tus finanzas con confianza!"
 
 #: src/features/subscription/api/useSubscription.ts
 msgid "Your subscription plan has been updated successfully."

@@ -13,6 +13,7 @@ import {
 } from '@shared/ui/dropdown-menu';
 import { MoreVertical, Shield, Gift, Ban, Clock, UserCheck, Copy, RotateCcw } from 'lucide-react';
 import type { User, ActionType } from '@features/admin/model/admin-users';
+import { paymentProviderName } from '@features/admin/model/admin-users';
 import { formatShortDate, getStatusBadge, getSubscriptionInfo } from './admin-users.utils';
 
 interface UserTableRowProps {
@@ -64,6 +65,11 @@ export const UserTableRow = React.memo(function UserTableRow({
                   <Gift className="w-3 h-3 mr-1" />
                   Founding
                 </Trans>
+              </Badge>
+            )}
+            {user.payment_provider && (
+              <Badge variant="secondary" className="text-xs">
+                {paymentProviderName(user.payment_provider)}
               </Badge>
             )}
             {user.is_blocked && (

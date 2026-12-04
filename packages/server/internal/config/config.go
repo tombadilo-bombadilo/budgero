@@ -16,6 +16,8 @@ type Config struct {
 	Auth         AuthConfig
 	Database     DatabaseConfig
 	LemonSqueezy LemonSqueezyConfig
+	Creem        CreemConfig
+	Billing      BillingConfig
 	Features     FeatureConfig
 	RateLimit    RateLimitConfig
 	External     ExternalConfig
@@ -128,6 +130,35 @@ type LemonSqueezyConfig struct {
 	LegacyVariantIDs []string `env:"LEMONSQUEEZY_LEGACY_VARIANT_IDS" envSeparator:","`
 }
 
+// CreemConfig contains Creem settings. The API key's prefix picks the
+// environment: creem_test_… is test mode (test-api.creem.io).
+type CreemConfig struct {
+	APIKey        string `env:"CREEM_API_KEY"`
+	WebhookSecret string `env:"CREEM_WEBHOOK_SECRET"`
+	// VisibleProductIDs lists the products offered in the plan picker and
+	// allowed for checkout and plan changes. Empty allows every active
+	// recurring product.
+	VisibleProductIDs []string `env:"CREEM_VISIBLE_PRODUCT_IDS" envSeparator:","`
+	// APIBaseURL overrides the API host picked from the key (tests).
+	APIBaseURL string `env:"CREEM_API_BASE_URL"`
+}
+
+// Enabled reports whether Creem is configured.
+func (c *CreemConfig) Enabled() bool { return c.APIKey != "" }
+
+// IsTest reports whether the key is a test-mode key.
+func (c *CreemConfig) IsTest() bool { return strings.HasPrefix(c.APIKey, "creem_test_") }
+
+// BillingConfig picks the provider for new checkouts.
+type BillingConfig struct {
+	// CheckoutProvider is "creem" or "lemonsqueezy". Empty picks Creem when
+	// it is configured, else Lemon Squeezy.
+	CheckoutProvider string `env:"BILLING_CHECKOUT_PROVIDER"`
+	// LedgerIncludeTest keeps provider test-mode payments and subscriptions
+	// in the admin revenue page (QA stacks on sandbox keys). Off in prod.
+	LedgerIncludeTest bool `env:"BILLING_LEDGER_INCLUDE_TEST"`
+}
+
 // FeatureConfig contains feature flags and feature-specific settings.
 type FeatureConfig struct {
 
@@ -224,6 +255,9 @@ func Load() (*Config, error) {
 	}
 	for i, id := range cfg.LemonSqueezy.LegacyVariantIDs {
 		cfg.LemonSqueezy.LegacyVariantIDs[i] = strings.TrimSpace(id)
+	}
+	for i, id := range cfg.Creem.VisibleProductIDs {
+		cfg.Creem.VisibleProductIDs[i] = strings.TrimSpace(id)
 	}
 
 	// Default WebSocket origins to AppURL if not specified

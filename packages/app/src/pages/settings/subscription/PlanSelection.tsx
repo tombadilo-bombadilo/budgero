@@ -3,6 +3,8 @@ import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shared/ui/card';
 import { Button } from '@shared/ui/button';
 import { Separator } from '@shared/ui/separator';
+import { Badge } from '@shared/ui/badge';
+import { cn } from '@shared/lib/utils';
 import { CreditCard, ExternalLink } from 'lucide-react';
 import type { SubscriptionViewModel } from '@pages/settings/subscription/useSubscriptionViewModel';
 
@@ -52,7 +54,7 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
                 <Trans>Plans are not available right now. Please try again in a moment.</Trans>
               </p>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-3 md:grid-cols-2">
                 {orderedPlans.map((plan) => {
                   const isYearly = plan.interval === 'year';
                   const monthsCovered =
@@ -73,20 +75,26 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
                   return (
                     <div
                       key={plan.id}
-                      className={`flex h-full flex-col rounded-[1.6rem] border p-5 shadow-sm transition-colors ${
+                      className={cn(
+                        'flex h-full flex-col rounded-lg border p-4 md:p-5',
                         isYearly
-                          ? 'border-amber-300 bg-[radial-gradient(circle_at_top,_rgba(251,191,36,0.18),_transparent_50%),linear-gradient(180deg,rgba(255,251,235,0.95),rgba(255,247,237,0.85))]'
-                          : 'border-border/80 bg-card/90'
-                      }`}
+                          ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                          : 'border-border bg-card'
+                      )}
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <h3 className="text-2xl font-semibold leading-none text-foreground">
+                      <div className="flex min-h-6 items-center justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-foreground">
                           {isYearly ? t`Yearly` : t`Monthly`}
                         </h3>
+                        {isYearly && (
+                          <Badge>
+                            <Trans>Recommended</Trans>
+                          </Badge>
+                        )}
                       </div>
 
-                      <div className="mt-4 flex items-baseline gap-2">
-                        <p className="text-4xl font-semibold tracking-tight text-foreground">
+                      <div className="mt-3 flex items-baseline gap-1">
+                        <p className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
                           {plan.price_formatted}
                         </p>
                         <p className="text-sm text-muted-foreground">
@@ -94,25 +102,26 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
                         </p>
                       </div>
 
-                      {isYearly && yearlyMonthlyEquivalent && (
-                        <p className="mt-1 text-sm font-medium text-amber-900">
-                          ${yearlyMonthlyEquivalent}/month
-                          {yearlySavingsPercent && yearlySavingsPercent > 0 ? (
-                            <span className="text-amber-900/70">
-                              <Trans> · save {yearlySavingsPercent}% vs. monthly</Trans>
+                      <p className="mt-1 min-h-4 text-xs text-muted-foreground">
+                        {isYearly && yearlyMonthlyEquivalent ? (
+                          <>
+                            <span className="font-medium text-foreground">
+                              ${yearlyMonthlyEquivalent}/month
                             </span>
-                          ) : null}
-                        </p>
-                      )}
+                            {yearlySavingsPercent && yearlySavingsPercent > 0 ? (
+                              <Trans> · save {yearlySavingsPercent}% vs. monthly</Trans>
+                            ) : null}
+                          </>
+                        ) : (
+                          <Trans>Cancel anytime</Trans>
+                        )}
+                      </p>
 
-                      <div className="mt-6 flex-1" />
+                      <div className="mt-5 flex-1" />
 
                       <Button
-                        className={`w-full ${
-                          isYearly
-                            ? 'bg-amber-500 text-black hover:bg-amber-400'
-                            : 'bg-slate-800 text-white hover:bg-slate-700'
-                        }`}
+                        className="w-full"
+                        variant={isYearly ? 'default' : 'outline'}
                         disabled={checkoutMutation.isPending}
                         loading={checkoutMutation.isPending}
                         onClick={() => handleStartSubscription(plan.id)}
@@ -149,7 +158,7 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
             <div className="text-sm text-gray-600 dark:text-gray-400">
               <Trans>
                 Payment methods, invoice downloads, and billing info updates are handled in your
-                Lemon Squeezy customer portal. Click below to generate a secure, pre-signed session.
+                billing portal. Click below to generate a secure, pre-signed session.
                 <Button
                   onClick={handleManageSubscription}
                   disabled={portalMutation.isPending}
@@ -162,7 +171,7 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
                   ) : (
                     <>
                       <ExternalLink className="w-4 h-4" />
-                      Open Lemon Squeezy portal
+                      Open billing portal
                     </>
                   )}
                 </Button>

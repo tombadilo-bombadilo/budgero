@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -25,16 +26,35 @@ type Client struct {
 	httpClient    *http.Client
 }
 
+// ErrNotConfigured is returned for every API call when LEMONSQUEEZY_API_KEY
+// is empty. The call never reaches the network: unauthenticated requests
+// only earn 401s and count toward Lemon Squeezy's rate limit for this IP.
+var ErrNotConfigured = errors.New("lemon squeezy is not configured (LEMONSQUEEZY_API_KEY is empty)")
+
+// notConfiguredTransport refuses every request without sending it.
+type notConfiguredTransport struct{}
+
+func (notConfiguredTransport) RoundTrip(*http.Request) (*http.Response, error) {
+	return nil, ErrNotConfigured
+}
+
 // NewClientWithConfig creates a new LemonSqueezy client using config.
 func NewClientWithConfig(cfg *config.Config) *Client {
+	httpClient := &http.Client{Timeout: 10 * time.Second}
+	if cfg.LemonSqueezy.APIKey == "" {
+		httpClient.Transport = notConfiguredTransport{}
+	}
 	return &Client{
 		apiKey:        cfg.LemonSqueezy.APIKey,
 		storeID:       cfg.LemonSqueezy.StoreID,
 		webhookSecret: cfg.LemonSqueezy.WebhookSecret,
 		appURL:        cfg.Server.AppURL,
-		httpClient:    &http.Client{Timeout: 10 * time.Second},
+		httpClient:    httpClient,
 	}
 }
+
+// Configured reports whether an API key is set.
+func (c *Client) Configured() bool { return c != nil && c.apiKey != "" }
 
 // CheckoutResponse represents the response from creating a checkout
 type CheckoutResponse struct {
@@ -49,8 +69,10 @@ type CheckoutResponse struct {
 // CreateCheckout creates a new checkout session.
 func (c *Client) CreateCheckout(userID, userEmail, variantID string) (string, error) {
 	checkoutData := map[string]interface{}{
-		"email":  userEmail,
 		"custom": map[string]interface{}{"user_id": userID},
+	}
+	if userEmail != "" {
+		checkoutData["email"] = userEmail
 	}
 
 	payload := map[string]interface{}{

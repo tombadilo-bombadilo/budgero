@@ -109,6 +109,7 @@ function PreloadRouteBridge() {
   React.useEffect(() => {
     if (
       location.pathname.startsWith('/auth') ||
+      location.pathname === '/checkout' ||
       location.pathname.startsWith('/invite/') ||
       location.pathname.startsWith('/admin')
     ) {
