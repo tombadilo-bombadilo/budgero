@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"errors"
 	"sync"
 
 	"context"
@@ -141,6 +142,9 @@ func (h *Handlers) syncLemonSqueezySubscriptions(ctx context.Context) (LemonSque
 	}
 
 	ls := h.subscriptionSvc.Client()
+	if !ls.Configured() {
+		return res, lemonsqueezy.ErrNotConfigured
+	}
 	users, err := h.services.Admin.ListUsersWithSubscription(ctx)
 	if err != nil {
 		return res, fmt.Errorf("failed to query users: %w", err)
@@ -258,9 +262,13 @@ func (h *Handlers) StartProviderSyncLoop(ctx context.Context, interval time.Dura
 				}
 
 				lsRes, lsErr := h.syncLemonSqueezySubscriptions(cycleCtx)
+				if errors.Is(lsErr, lemonsqueezy.ErrNotConfigured) {
+					log.Debug().Msg("Background LemonSqueezy sync skipped: not configured")
+					lsErr = nil
+				}
 				if lsErr != nil {
 					log.Warn().Err(lsErr).Msg("Background LemonSqueezy sync failed")
-				} else {
+				} else if h.subscriptionSvc.Client().Configured() {
 					log.Info().
 						Int("checked", lsRes.Checked).
 						Int("updated", lsRes.Updated).

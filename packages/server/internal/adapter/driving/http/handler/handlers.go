@@ -300,7 +300,12 @@ func NewSubscriptionService(entitlements driving.EntitlementService, users drivi
 		Bool("creem", svc.creem != nil).
 		Msg("Billing providers configured")
 
-	// Prefetch products on startup (non-blocking)
+	// Prefetch products on startup (non-blocking). Without an API key (dev,
+	// QA, Creem-only servers) there is nothing to fetch.
+	if !client.Configured() {
+		log.Info().Msg("LemonSqueezy not configured; skipping product prefetch")
+		return svc
+	}
 	go func() {
 		log.Info().Msg("Prefetching LemonSqueezy products...")
 		if err := cache.Prefetch(); err != nil {
