@@ -97,6 +97,11 @@ export interface RuntimeCoordinatorDeps {
   opfsSuffix?: string;
 
   runtimeLog?: RuntimeComponentLogFn;
+  /**
+   * How long a mutation waits for a reconnection in progress to finish before
+   * it fails (default 30 s).
+   */
+  reconnectMutationWaitMs?: number;
   reconnectionPolicy?: {
     cooldownMs?: number;
     recentDownloadWindowMs?: number;

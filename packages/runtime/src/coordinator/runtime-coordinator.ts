@@ -33,6 +33,9 @@ import type {
   SyncDiagnostics,
 } from './runtime-coordinator-types';
 
+/** A mutation waits at most this long for a reconnection in progress. */
+const DEFAULT_RECONNECT_MUTATION_WAIT_MS = 30_000;
+
 export class RuntimeCoordinator {
   private abortController: AbortController | null = null;
 
@@ -356,6 +359,11 @@ export class RuntimeCoordinator {
   // ---- Mutation Execution ----
 
   async executeMutation<T = unknown>(spec: MutationSpec): Promise<MutationResult<T>> {
+    // Coming online starts a short reconnection (catch-up, queue resend,
+    // upload). A write made in that moment waits for it instead of failing:
+    // the first socket of a new workspace connects while its setup is still
+    // writing, and the demo seed failed on that (2026-12-04).
+    if (this.state === 'Reconnecting') await this.waitWhileReconnecting();
     if (!this.statePolicy.canExecuteMutation(this.state)) {
       throw new Error(`Cannot execute mutations in state: ${this.state}`);
     }
@@ -368,6 +376,22 @@ export class RuntimeCoordinator {
       this.hasLocalChangesSinceLastDownload = true;
     }
     return result;
+  }
+
+  private waitWhileReconnecting(): Promise<void> {
+    const limitMs = this.deps.reconnectMutationWaitMs ?? DEFAULT_RECONNECT_MUTATION_WAIT_MS;
+    return new Promise((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        unsubscribe();
+        resolve();
+      };
+      const timer = setTimeout(done, limitMs);
+      const unsubscribe = this.onStateChange((next) => {
+        if (next !== 'Reconnecting') done();
+      });
+      if (this.state !== 'Reconnecting') done();
+    });
   }
 
   // ---- Accessors ----
