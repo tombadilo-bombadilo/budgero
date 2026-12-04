@@ -25,7 +25,7 @@ Voordat het budget wordt opgeslagen, vergelijkt Budgero het resultaat met dezelf
 - Te verdelen wordt voor elke maand vergeleken.
 - YNAB Money Movements worden onafhankelijk gecontroleerd tegen maandelijkse toewijzingen.
 
-Fouten in bronintegriteit of rekeningboekingen stoppen de import en verwijderen het onvolledige budget. Verschillen in categoriegeschiedenis of Te verdelen openen een controlescherm. Dat laat eerst zien wat overeenkomt (je rekeningsaldi en alle transacties) en in hoeveel maanden of waarden de rapporten afwijken van YNAB. **Dit budget behouden** is de aanbevolen keuze, omdat er niets is gewijzigd om de cijfers kloppend te maken; **Deze import verwijderen** verwijdert hem. **Details tonen** toont de betrokken maanden en bedragen. Geaccepteerde waarschuwingen blijven zichtbaar onder **Instellingen › Importen › Importgeschiedenis**.
+Fouten in bronintegriteit of rekeningboekingen stoppen de import en verwijderen het onvolledige budget. Verschillen in categoriegeschiedenis of Te verdelen openen een controlescherm. Dat laat eerst zien wat overeenkomt (je rekeningsaldi en alle transacties) en in hoeveel maanden of waarden de rapporten afwijken van YNAB. **Dit budget behouden** is de aanbevolen keuze, omdat er niets is gewijzigd om de cijfers kloppend te maken; **Deze import verwijderen** verwijdert hem. **Details tonen** toont de betrokken maanden en bedragen. Geaccepteerde waarschuwingen blijven zichtbaar onder **Importen › Importgeschiedenis** in de zijbalk.
 
 ## Alternatief: een export-ZIP importeren
 
@@ -133,7 +133,7 @@ Stem ten slotte elke rekening één keer af met je bank (zie [Rekeningen](/docs/
 
 De meest voorkomende verrassingen na het importeren, in volgorde:
 
-- **Te verdelen wijkt af van YNAB**: directe imports vergelijken elke maand vóór opslaan en tonen de exacte YNAB- en Budgero-waarde, het verschil en de berekeningsgegevens. Open geaccepteerde waarschuwingen via **Instellingen › Importgeschiedenis**. ZIP-imports kunnen deze API-vergelijking niet doen; controleer eerst typen en stem elke rekening af.
+- **Te verdelen wijkt af van YNAB**: directe imports vergelijken elke maand vóór opslaan en tonen de exacte YNAB- en Budgero-waarde, het verschil en de berekeningsgegevens. Open geaccepteerde waarschuwingen via **Importen › Importgeschiedenis** in de zijbalk. ZIP-imports kunnen deze API-vergelijking niet doen; controleer eerst typen en stem elke rekening af.
 - **Datums of bedragen kloppen niet** — bijna altijd een probleem met het exportformaat. Exporteer opnieuw vanuit YNAB met Date Format `2025-12-30`, Number Format `123,456.78`, en Currency Placement "Don't Show" (zie hierboven), en importeer daarna in een nieuw budget.
 - **Transacties die dubbel lijken**: volledige aaneengesloten groepen van `Split (1/n)` tot `Split (n/n)` worden één gesplitste transactie. Onvolledige of onduidelijke groepen blijven apart zodat Budgero geen ongerelateerde regels samenvoegt.
 - **Vragen over valuta** — YNAB-budgetten gebruiken één valuta, dus alles wordt in die valuta geïmporteerd. Als je overstapt naar een multivaluta-instelling, lees dan [Budget-valuta](/docs/budget-currency) voordat je iets wijzigt.

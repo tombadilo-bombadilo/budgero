@@ -485,6 +485,8 @@ export const EVENT_SCHEMA = {
     path: ONBOARDING_PATHS,
     duration_bucket: DURATION_BUCKETS,
   },
+  // A reload reopened setup where it was left (since v1.23.2).
+  onboarding_resumed: { step: ONBOARDING_STEP_IDS, path: ONBOARDING_PATHS },
   onboarding_finished: { path: ONBOARDING_PATHS, duration_bucket: DURATION_BUCKETS },
   // The invite-code step turned a code down (the code itself is never sent).
   onboarding_invite_code_rejected: { reason: INVITE_CODE_PROBLEMS },

@@ -25,7 +25,7 @@ Avant l’enregistrement, Budgero compare le résultat importé au même instant
 - À affecter est comparé pour chaque mois.
 - Les Money Movements YNAB sont vérifiés indépendamment par rapport aux affectations mensuelles.
 
-Les erreurs d’intégrité de la source ou du registre des comptes arrêtent l’import et suppriment le budget incomplet. Les différences d’historique des catégories ou À affecter ouvrent un écran de vérification. Il indique d’abord ce qui correspond (les soldes de vos comptes et toutes les transactions) et sur combien de mois ou de valeurs les rapports diffèrent de YNAB. **Garder ce budget** est le choix recommandé, car rien n’a été modifié pour forcer les chiffres à correspondre ; **Supprimer cet import** le supprime. **Afficher les détails** liste les mois et montants concernés. Les avertissements acceptés restent dans **Paramètres › Imports › Historique des imports**.
+Les erreurs d’intégrité de la source ou du registre des comptes arrêtent l’import et suppriment le budget incomplet. Les différences d’historique des catégories ou À affecter ouvrent un écran de vérification. Il indique d’abord ce qui correspond (les soldes de vos comptes et toutes les transactions) et sur combien de mois ou de valeurs les rapports diffèrent de YNAB. **Garder ce budget** est le choix recommandé, car rien n’a été modifié pour forcer les chiffres à correspondre ; **Supprimer cet import** le supprime. **Afficher les détails** liste les mois et montants concernés. Les avertissements acceptés restent dans **Imports › Historique des imports** dans la barre latérale.
 
 ## Autre option : importer un ZIP d’export
 
@@ -133,7 +133,7 @@ Enfin, rapprochez chaque compte avec votre banque une fois (voir [Comptes](/docs
 
 Les surprises les plus courantes après l'import, par ordre de fréquence :
 
-- **À affecter ne correspond pas à YNAB** : les imports directs comparent chaque mois avant l’enregistrement et affichent les valeurs YNAB et Budgero, l’écart et les données de calcul. Retrouvez les avertissements acceptés dans **Paramètres › Historique des imports**. Les ZIP ne permettent pas cette comparaison API ; vérifiez d’abord les types et rapprochez chaque compte.
+- **À affecter ne correspond pas à YNAB** : les imports directs comparent chaque mois avant l’enregistrement et affichent les valeurs YNAB et Budgero, l’écart et les données de calcul. Retrouvez les avertissements acceptés dans **Imports › Historique des imports** dans la barre latérale. Les ZIP ne permettent pas cette comparaison API ; vérifiez d’abord les types et rapprochez chaque compte.
 - **Les dates ou les montants semblent incorrects** — presque toujours un problème de format d'export. Réexportez depuis YNAB avec le format de date `2025-12-30`, le format de nombre `123,456.78`, et l'affichage de la devise sur « Don't Show » (voir ci-dessus), puis importez dans un nouveau budget.
 - **Transactions apparemment en double** : les groupes complets et contigus de `Split (1/n)` à `Split (n/n)` deviennent une seule transaction ventilée. Les groupes incomplets ou ambigus restent séparés pour éviter de combiner des lignes sans lien.
 - **Questions de devise** — les budgets YNAB sont à devise unique, donc tout est importé dans cette devise. Si vous passez à une configuration multidevise, consultez [Devise du budget](/docs/budget-currency) avant de modifier quoi que ce soit.

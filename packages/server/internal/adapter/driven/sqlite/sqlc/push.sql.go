@@ -165,6 +165,25 @@ func (q *Queries) GetPushAPITokenByHash(ctx context.Context, tokenHash string) (
 	return i, err
 }
 
+const getPushBacklog = `-- name: GetPushBacklog :one
+SELECT count(*) AS pending, CAST(COALESCE(MIN(created_at), '') AS TEXT) AS oldest
+FROM push_queue
+WHERE status = 'pending'
+`
+
+type GetPushBacklogRow struct {
+	Pending int64  `json:"pending"`
+	Oldest  string `json:"oldest"`
+}
+
+// Server-wide pending items and the oldest one's arrival, for monitoring.
+func (q *Queries) GetPushBacklog(ctx context.Context) (GetPushBacklogRow, error) {
+	row := q.db.QueryRowContext(ctx, getPushBacklog)
+	var i GetPushBacklogRow
+	err := row.Scan(&i.Pending, &i.Oldest)
+	return i, err
+}
+
 const getPushQueueItem = `-- name: GetPushQueueItem :one
 SELECT id, user_id, space_id, message_id, encrypted_payload, status, created_at, processed_at FROM push_queue WHERE id = ?
 `

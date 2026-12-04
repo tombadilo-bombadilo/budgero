@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import OnboardingFlow from './OnboardingFlow';
@@ -69,6 +69,7 @@ function stepViews() {
 }
 
 beforeEach(() => {
+  sessionStorage.clear();
   vi.clearAllMocks();
   mocks.readInvite.mockResolvedValue(null);
 });
@@ -307,5 +308,75 @@ describe('joining with an invite code', () => {
       expect.objectContaining({ joinSecret: 'from-link' }),
       expect.objectContaining({ activePath: 'join' })
     );
+  });
+});
+
+describe('a reload mid-setup', () => {
+  async function reachPassword() {
+    renderFlow();
+    await screen.findByText('Welcome to Budgero.');
+    fireEvent.click(screen.getByRole('button', { name: /Start my own budget/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Set up my budget →' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next →' })); // currency
+    fireEvent.change(screen.getByPlaceholderText(/name$/), { target: { value: 'Main bank' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Next →' })); // accounts
+    fireEvent.click(screen.getByRole('button', { name: 'Next →' })); // categories
+    const [first, confirm] = document.querySelectorAll<HTMLInputElement>('input[type=password]');
+    fireEvent.change(first, { target: { value: 'secret-pass-123' } });
+    fireEvent.change(confirm, { target: { value: 'secret-pass-123' } });
+  }
+
+  it('reopens the same step with the same choices, but never keeps the password', async () => {
+    const first = await (async () => {
+      await reachPassword();
+      return stepViews().at(-1);
+    })();
+    expect(first).toEqual({ step: 'password', path: 'fresh' });
+    expect(JSON.stringify(sessionStorage.getItem('budgero:onboarding-draft'))).not.toContain(
+      'secret-pass-123'
+    );
+
+    cleanup();
+    mocks.track.mockClear();
+    renderFlow();
+
+    await waitFor(() => expect(stepViews()).toEqual([{ step: 'password', path: 'fresh' }]));
+    expect(mocks.track).toHaveBeenCalledWith('onboarding_resumed', {
+      step: 'password',
+      path: 'fresh',
+    });
+    for (const input of document.querySelectorAll<HTMLInputElement>('input[type=password]')) {
+      expect(input.value).toBe('');
+    }
+    fireEvent.click(screen.getByRole('button', { name: /Back/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Back/ }));
+    expect(screen.getByDisplayValue('Main bank')).toBeInTheDocument();
+  });
+
+  it('starts over after setup finished', async () => {
+    await reachPassword();
+    fireEvent.click(screen.getByRole('button', { name: 'Next →' }));
+    // The final click finishes setup; apply calls onComplete.
+    mocks.apply.mockImplementation(async (_state, deps: { onComplete: () => void }) =>
+      deps.onComplete()
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Open my budget →' }));
+    await waitFor(() => expect(mocks.apply).toHaveBeenCalled());
+    expect(sessionStorage.getItem('budgero:onboarding-draft')).toBeNull();
+
+    cleanup();
+    mocks.track.mockClear();
+    renderFlow();
+    await waitFor(() => expect(stepViews()).toEqual([{ step: 'start_mode', path: 'fresh' }]));
+  });
+
+  it('an invite link wins over setup in progress', async () => {
+    await reachPassword();
+    cleanup();
+    mocks.track.mockClear();
+    mocks.readInvite.mockResolvedValue('secret');
+    renderFlow();
+    await waitFor(() => expect(stepViews()).toEqual([{ step: 'welcome', path: 'join' }]));
+    expect(mocks.track).not.toHaveBeenCalledWith('onboarding_resumed', expect.anything());
   });
 });

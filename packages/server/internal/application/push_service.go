@@ -151,3 +151,8 @@ func (s *PushService) DeleteUserPushData(ctx context.Context, userID string) err
 	// Delete token
 	return s.pushRepo.DeleteToken(ctx, userID)
 }
+
+// Backlog returns the server-wide pending push queue (monitoring).
+func (s *PushService) Backlog(ctx context.Context) (*domain.PushBacklog, error) {
+	return s.pushRepo.Backlog(ctx)
+}

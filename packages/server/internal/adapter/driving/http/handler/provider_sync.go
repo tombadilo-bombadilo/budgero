@@ -1,6 +1,8 @@
 package handler
 
 import (
+	"sync"
+
 	"context"
 	"fmt"
 	"strings"
@@ -172,6 +174,38 @@ func (h *Handlers) syncLemonSqueezySubscriptions(ctx context.Context) (LemonSque
 	return res, nil
 }
 
+// providerSyncState is what the status endpoint reports about the hourly
+// Clerk / Lemon Squeezy sync loop.
+type providerSyncState struct {
+	mu          sync.Mutex
+	started     time.Time
+	lastFinish  time.Time
+	lastOK      bool
+	lastSuccess time.Time
+}
+
+func (s *providerSyncState) start(at time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.started = at
+}
+
+func (s *providerSyncState) finish(at time.Time, ok bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.lastFinish = at
+	s.lastOK = ok
+	if ok {
+		s.lastSuccess = at
+	}
+}
+
+func (s *providerSyncState) snapshot() (started, lastFinish, lastSuccess time.Time, lastOK bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.started, s.lastFinish, s.lastSuccess, s.lastOK
+}
+
 // StartProviderSyncLoop starts a background reconciliation loop for external providers.
 // It is intended for SaaS deployments and keeps provider data fresh without blocking request paths.
 func (h *Handlers) StartProviderSyncLoop(ctx context.Context, interval time.Duration) {
@@ -183,6 +217,7 @@ func (h *Handlers) StartProviderSyncLoop(ctx context.Context, interval time.Dura
 	}
 
 	log.Info().Dur("interval", interval).Msg("Starting background provider sync loop")
+	h.providerSync.start(time.Now())
 
 	go func() {
 		ticker := time.NewTicker(interval)
@@ -222,6 +257,7 @@ func (h *Handlers) StartProviderSyncLoop(ctx context.Context, interval time.Dura
 				}
 
 				cancel()
+				h.providerSync.finish(time.Now(), clerkErr == nil && lsErr == nil)
 
 				log.Info().
 					Dur("duration", time.Since(cycleStart)).

@@ -64,6 +64,9 @@ type Handlers struct {
 	bankRelay            *bankrelay.Relay
 	blobLocks            spaceBlobLocks
 	telemetry            external.SyncTelemetry
+	ops                  *middleware.OpsWindow
+	providerSync         providerSyncState
+	startedAt            time.Time
 }
 
 // NewHandlers creates a new Handlers instance.
@@ -118,7 +121,14 @@ func NewHandlers(services *application.Services, syncHub *synchub.Hub, opts Opti
 		registrationDisabled: opts.RegistrationDisabled,
 		latestVersion:        opts.LatestVersion,
 		email:                opts.Email,
+		startedAt:            time.Now(),
 	}
+}
+
+// SetOpsWindow gives the internal status endpoint the last hour of request
+// outcomes (fed by middleware.OpsStats). Without it no request numbers are reported.
+func (h *Handlers) SetOpsWindow(w *middleware.OpsWindow) {
+	h.ops = w
 }
 
 // parseVariantIDList builds a lookup map from a slice of variant IDs.

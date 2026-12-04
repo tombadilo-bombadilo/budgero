@@ -41,6 +41,13 @@ type PushQueueStats struct {
 	Total     int `json:"total"`
 }
 
+// PushBacklog is the server-wide pending push queue: items no device has
+// picked up yet, and when the oldest one arrived (nil when none wait).
+type PushBacklog struct {
+	Pending int64
+	Oldest  *time.Time
+}
+
 // PushStatus constants.
 const (
 	PushStatusPending   = "pending"

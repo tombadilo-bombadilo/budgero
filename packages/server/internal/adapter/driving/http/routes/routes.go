@@ -28,6 +28,8 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	api.GET("/health", h.HealthCheck)
 	api.HEAD("/health", h.HealthCheck)
 	api.GET("/version/latest", h.GetLatestVersion)
+	// Operational numbers for the uptime monitor; own token (STATUS_API_TOKEN).
+	api.GET("/internal/status", h.GetInternalStatus)
 
 	// Currency proxy/cache is public to support unauthenticated exchange-rate fetches from clients
 	api.GET("/exchange-rates", h.GetExchangeRates)

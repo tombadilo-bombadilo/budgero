@@ -48,6 +48,9 @@ type PushRepository interface {
 	// GetStats returns push queue statistics for a user.
 	GetStats(ctx context.Context, userID string) (*domain.PushQueueStats, error)
 
+	// Backlog returns the server-wide pending push queue.
+	Backlog(ctx context.Context) (*domain.PushBacklog, error)
+
 	// ClearPendingQueue clears pending push queue items for a user.
 	ClearPendingQueue(ctx context.Context, userID string) (int64, error)
 

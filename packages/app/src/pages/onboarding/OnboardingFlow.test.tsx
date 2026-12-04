@@ -220,6 +220,7 @@ const passedResult: YNABImportResult = {
 
 describe('OnboardingFlow YNAB import verification', () => {
   beforeEach(() => {
+    sessionStorage.clear();
     mockRunOnboardingApply.mockReset();
     mockReviewDecision.mockReset();
   });
