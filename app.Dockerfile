@@ -95,7 +95,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=0 GOOS=linux go build -ldflags="-w -s" -o budgero-server ./cmd/saas
 
 # Final stage - minimal runtime image
-FROM alpine:3.24 AS runtime
+FROM alpine:3.25 AS runtime
 
 # Install ca-certificates for HTTPS requests and wget for health checks
 # Apply the security updates currently available from Alpine.

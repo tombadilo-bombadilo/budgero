@@ -73,7 +73,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 
 
 ### Stage 3: Runtime
-FROM alpine:3.24 AS runtime
+FROM alpine:3.25 AS runtime
 
 # Apply the security updates currently available from Alpine.
 RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata

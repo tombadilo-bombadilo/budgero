@@ -45,6 +45,12 @@ export const changelogEntries: ChangelogEntry[] = [
         description:
           'Nothing changes for current subscribers. Your subscription, renewals and billing portal keep working as before.',
       },
+      {
+        type: 'improved',
+        title: 'Security updates',
+        description:
+          'Updated the server image to Alpine 3.25 and refreshed the sign-in and network libraries, which fixes the known issues reported for the Docker image.',
+      },
     ],
   },
   {

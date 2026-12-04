@@ -10,7 +10,7 @@
 # scripts/release-selfhost.mjs prepares it under dist/docker.
 # To build the image from source instead, use selfhost.Dockerfile.
 
-FROM alpine:3.24 AS runtime
+FROM alpine:3.25 AS runtime
 
 # Apply the security updates currently available from Alpine.
 RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata
