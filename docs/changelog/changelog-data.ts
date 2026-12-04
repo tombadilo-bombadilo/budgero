@@ -21,7 +21,7 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
-    version: 'v1.24.0',
+    version: 'v1.23.2',
     date: 'December 4, 2026',
     summary:
       'Household settlement for couples and housemates, faster transaction entry from the keyboard, a bank sync progress banner, a read-only headless client for self-hosted servers, and fixes for restores on other devices, lost saves, large uploads on slow connections and settings pages opened directly.',
