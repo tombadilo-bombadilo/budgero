@@ -21,11 +21,30 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.23.3',
+    date: 'December 4, 2026',
+    summary: 'Fixes setup with the demo budget, and changes made while the app reconnects.',
+    isLatest: true,
+    items: [
+      {
+        type: 'fixed',
+        title: 'Setup with the demo budget',
+        description:
+          'Choosing the demo budget during setup could fail after the password step and start the step again. The demo budget now opens as expected.',
+      },
+      {
+        type: 'fixed',
+        title: 'Changes while reconnecting',
+        description:
+          'A change made at the moment the app came back online could fail. It now waits for the connection and is saved.',
+      },
+    ],
+  },
+  {
     version: 'v1.23.2',
     date: 'December 4, 2026',
     summary:
       'Household settlement for couples and housemates, faster transaction entry from the keyboard, a bank sync progress banner, a read-only headless client for self-hosted servers, and fixes for setup after a reload, restores on other devices, lost saves, large uploads on slow connections and settings pages opened directly.',
-    isLatest: true,
     items: [
       {
         type: 'new',
