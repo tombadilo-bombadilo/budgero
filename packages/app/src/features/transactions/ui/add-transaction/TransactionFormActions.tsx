@@ -67,6 +67,9 @@ export const TransactionFormActions = React.memo(function TransactionFormActions
   const submitButtonClassName = React.useMemo(() => {
     const base =
       'h-auto min-h-9 min-w-0 whitespace-normal px-3 py-2 leading-tight transition-colors';
+    // Saving a recurring template is not an expense or income being added:
+    // red would read as delete, so it keeps the normal button colour.
+    if (recurringMode) return base;
     if (isInflow) {
       return `${base} bg-success hover:bg-success/90 text-white`;
     }
@@ -74,7 +77,7 @@ export const TransactionFormActions = React.memo(function TransactionFormActions
       return `${base} bg-destructive hover:bg-destructive/90 text-white`;
     }
     return base;
-  }, [isInflow, isOutflow]);
+  }, [isInflow, isOutflow, recurringMode]);
 
   const submitButtonLabel = React.useMemo(() => {
     if (isCalculatingTransfer || isSubmitting) {

@@ -161,10 +161,13 @@ export default function StartupController() {
   // which left the status `pending` and dropped the "where did you hear about
   // us" answer. A device with a master password is past onboarding (the
   // intro gate agrees); send what the device kept, or a plain "completed".
+  // Not while the onboarding flow is open: setup records the master password
+  // when it creates the workspace, before the rest of setup has run.
   const onboardingStatusHealedRef = useRef(false);
   const { user: authUser, canProceedOffline: authOffline } = auth;
   useEffect(() => {
-    if (resolution.state !== 'ready' || onboardingStatusHealedRef.current) return;
+    if (resolution.state !== 'ready' || introFlowPinned || onboardingStatusHealedRef.current)
+      return;
     const user = authUser;
     if (authOffline || !user?.is_master_password_set) return;
     if (user.onboarding_status !== 'pending') {
@@ -183,7 +186,7 @@ export default function StartupController() {
         console.warn('[Startup] Failed to mark onboarding completed on server', err);
       }
     })();
-  }, [authOffline, authUser, queryClient, resolution.state]);
+  }, [authOffline, authUser, introFlowPinned, queryClient, resolution.state]);
 
   useEffect(() => {
     if (resolution.screen === 'intro' && !introCompletionRequestedRef.current) {

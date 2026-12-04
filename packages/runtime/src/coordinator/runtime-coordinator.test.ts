@@ -459,6 +459,47 @@ describe('RuntimeCoordinator', () => {
     );
   });
 
+  it('lets a mutation started during a reconnection run once it ends', async () => {
+    vi.stubGlobal('localStorage', localStorageMock as unknown as Storage);
+    vi.stubGlobal('sessionStorage', sessionStorageMock as unknown as Storage);
+    vi.stubGlobal('indexedDB', new FakeIndexedDBFactory() as unknown as IDBFactory);
+
+    const { coordinator, queryClient } = createCoordinator();
+    await coordinator.init({ masterPassword: 'master', queryClient });
+    const setState = (next: string) =>
+      (coordinator as unknown as { trySetState(next: string): boolean }).trySetState(next);
+
+    // A new workspace's socket connects while its setup writes (the demo
+    // seed, 2026-12-04): the reconnection briefly owns the state.
+    expect(setState('Reconnecting')).toBe(true);
+    let settled = false;
+    const pending = coordinator
+      .executeMutation({ op: 'budgets.create', payload: { budget_id: 9 } })
+      .finally(() => {
+        settled = true;
+      });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(settled).toBe(false);
+
+    setState('Ready');
+    const result = await pending;
+    expect(result.queued || result.synced).toBe(true);
+  });
+
+  it('gives up on a reconnection that does not end', async () => {
+    vi.stubGlobal('localStorage', localStorageMock as unknown as Storage);
+    vi.stubGlobal('sessionStorage', sessionStorageMock as unknown as Storage);
+    vi.stubGlobal('indexedDB', new FakeIndexedDBFactory() as unknown as IDBFactory);
+
+    const { coordinator, queryClient } = createCoordinator({ reconnectMutationWaitMs: 20 });
+    await coordinator.init({ masterPassword: 'master', queryClient });
+    (coordinator as unknown as { trySetState(next: string): boolean }).trySetState('Reconnecting');
+
+    await expect(
+      coordinator.executeMutation({ op: 'budgets.create', payload: { budget_id: 9 } })
+    ).rejects.toThrow('Cannot execute mutations in state: Reconnecting');
+  });
+
   it('supports noop init while preserving replacement queryClient', async () => {
     vi.stubGlobal('localStorage', localStorageMock as unknown as Storage);
     vi.stubGlobal('sessionStorage', sessionStorageMock as unknown as Storage);

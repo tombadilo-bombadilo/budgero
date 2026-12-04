@@ -336,6 +336,42 @@ describe('StartupController', () => {
     );
   });
 
+  it('does not mark onboarding completed while the onboarding flow is still open', async () => {
+    mockUpdateOnboarding.mockResolvedValue({});
+    const acknowledgeIntro = vi.fn();
+    introSnapshot = createIntroSnapshot({ status: 'intro_required', acknowledgeIntro });
+    authSnapshot = createAuthSnapshot({
+      user: {
+        id: 'user-1',
+        is_master_password_set: false,
+        onboarding_status: 'pending',
+      } as AuthStartupSnapshot['user'],
+    });
+    const view = renderController();
+    expect(await screen.findByTestId('intro-required-screen')).toBeInTheDocument();
+
+    // Setup records the master password as soon as it creates the workspace,
+    // so the profile turns "past onboarding" before setup has finished (the
+    // demo seed failed after this point on 2026-12-04, and the server still
+    // said "completed").
+    authSnapshot = createAuthSnapshot({
+      user: {
+        id: 'user-1',
+        is_master_password_set: true,
+        onboarding_status: 'pending',
+      } as AuthStartupSnapshot['user'],
+    });
+    introSnapshot = createIntroSnapshot({ status: 'ready', acknowledgeIntro });
+    view.rerender(<TestHarness path="/dashboard" queryClient={view.queryClient} />);
+    expect(await screen.findByTestId('intro-required-screen')).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(mockUpdateOnboarding).not.toHaveBeenCalled();
+
+    // Setup finished: the repair may run again (on later starts too).
+    fireEvent.click(screen.getByRole('button', { name: 'Complete onboarding' }));
+    await waitFor(() => expect(mockUpdateOnboarding).toHaveBeenCalledTimes(1));
+  });
+
   it('leaves a completed onboarding status alone', async () => {
     authSnapshot = createAuthSnapshot({
       user: {
