@@ -250,6 +250,11 @@
       "file": "src/shared/lib/focus-navigation.ts",
       "text": "form, [role=\"dialog\"]",
       "reason": "CSS selector for the focus scope, not user-visible copy."
+    },
+    {
+      "file": "src/features/admin/model/admin-users.ts",
+      "text": "Lemon Squeezy",
+      "reason": "Payment provider brand name shown in the admin; brand names are not translated."
     }
   ]
 }
