@@ -404,6 +404,12 @@ type AdminService interface {
 	// GetSignupSeries returns signups per day, week or month for the
 	// inclusive UTC date range from..to, zero-filled.
 	GetSignupSeries(ctx context.Context, from, to time.Time, granularity domain.AnalyticsGranularity) (*domain.SignupSeries, error)
+	// SyncBillingLedger pulls payments and subscriptions from the payment
+	// providers into the billing ledger tables.
+	SyncBillingLedger(ctx context.Context) (*domain.LedgerSyncResult, error)
+	// GetRevenueReport builds the admin revenue page for the inclusive UTC
+	// date range from..to at "day", "week" or "month" granularity.
+	GetRevenueReport(ctx context.Context, from, to time.Time, granularity string) (*domain.RevenueReport, error)
 }
 
 // DatabaseBrowserService defines the interface for database browsing (admin only).

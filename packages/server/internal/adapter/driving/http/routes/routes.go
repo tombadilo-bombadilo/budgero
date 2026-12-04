@@ -247,6 +247,8 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	if !opts.SelfHost {
 		admin.GET("/stickiness", h.GetAdminStickinessAnalytics)
 		admin.GET("/signups", h.GetAdminSignups)
+		admin.GET("/revenue", h.GetAdminRevenue)
+		admin.POST("/revenue/sync", h.SyncAdminRevenue)
 	}
 
 	// Weekly active self-host installs from the update check (cloud only —

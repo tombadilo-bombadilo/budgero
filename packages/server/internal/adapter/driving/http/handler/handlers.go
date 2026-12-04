@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"budgero-server/internal/adapter/driven/creem"
@@ -49,6 +50,8 @@ type Options struct {
 
 // Handlers contains HTTP request handlers for the API.
 type Handlers struct {
+	// ledgerLastSync is when the billing ledger last synced (nil: not yet).
+	ledgerLastSync       atomic.Pointer[time.Time]
 	registrationDisabled func() (bool, error)
 	cfg                  *config.Config
 	services             *application.Services

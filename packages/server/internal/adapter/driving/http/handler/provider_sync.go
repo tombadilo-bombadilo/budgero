@@ -229,6 +229,7 @@ func (h *Handlers) StartProviderSyncLoop(ctx context.Context, interval time.Dura
 
 	log.Info().Dur("interval", interval).Msg("Starting background provider sync loop")
 	h.providerSync.start(time.Now())
+	h.startBillingLedgerLoop(ctx, time.Minute, interval)
 
 	go func() {
 		ticker := time.NewTicker(interval)
@@ -285,4 +286,44 @@ func hasClerkManagedUser(users []repository.AdminUser) bool {
 		}
 	}
 	return false
+}
+
+// startBillingLedgerLoop pulls the providers' payment history into the
+// billing ledger shortly after start, then every interval.
+func (h *Handlers) startBillingLedgerLoop(ctx context.Context, firstDelay, interval time.Duration) {
+	if h.services == nil || h.services.Admin == nil {
+		return
+	}
+	go func() {
+		timer := time.NewTimer(firstDelay)
+		defer timer.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-timer.C:
+			}
+			runCtx, cancel := context.WithTimeout(ctx, 20*time.Minute)
+			res, err := h.services.Admin.SyncBillingLedger(runCtx)
+			cancel()
+			if err != nil {
+				log.Warn().Err(err).Msg("Billing ledger sync skipped")
+			} else {
+				ok := true
+				for _, p := range res.Providers {
+					if p.Error != "" {
+						ok = false
+						log.Warn().Str("provider", p.Provider).Str("error", p.Error).Msg("Billing ledger sync failed")
+						continue
+					}
+					log.Info().Str("provider", p.Provider).Int("payments", p.Payments).Int("subscriptions", p.Subscriptions).Msg("Billing ledger sync")
+				}
+				if ok {
+					now := time.Now()
+					h.ledgerLastSync.Store(&now)
+				}
+			}
+			timer.Reset(interval)
+		}
+	}()
 }

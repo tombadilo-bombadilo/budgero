@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 	"time"
 
 	synchub "budgero-server/internal/adapter/driving/http/websocket"
+	"budgero-server/internal/application"
 	"budgero-server/internal/domain"
 
 	clerk "github.com/clerk/clerk-sdk-go/v2"
@@ -420,4 +422,68 @@ func (h *Handlers) GetAdminSignups(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusInternalServerError, "analytics query failed")
 	}
 	return c.JSON(http.StatusOK, out)
+}
+
+// GetAdminRevenue returns the revenue page data (payments, MRR, active
+// subscriptions, churn, trial-to-paid cohorts) for the UTC days from..to
+// (YYYY-MM-DD, both inclusive) at day, week or month granularity.
+// Defaults: the last 12 months, monthly. SaaS only.
+func (h *Handlers) GetAdminRevenue(c echo.Context) error {
+	if h.selfHostMode {
+		return echo.NewHTTPError(http.StatusNotFound, "saas admin dashboard unavailable in self-host mode")
+	}
+	to := time.Now().UTC()
+	from := to.AddDate(-1, 0, 1)
+	for name, dst := range map[string]*time.Time{"from": &from, "to": &to} {
+		s := c.QueryParam(name)
+		if s == "" {
+			continue
+		}
+		t, err := time.Parse("2006-01-02", s)
+		if err != nil {
+			if t, err = time.Parse(time.RFC3339, s); err != nil {
+				return echo.NewHTTPError(http.StatusBadRequest, "invalid "+name+": use YYYY-MM-DD")
+			}
+		}
+		*dst = t
+	}
+	granularity, err := application.RevenueGranularity(c.QueryParam("granularity"))
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
+	}
+	if to.Before(from) {
+		return echo.NewHTTPError(http.StatusBadRequest, "from must not be after to")
+	}
+	if to.Sub(from) > 5*366*24*time.Hour {
+		return echo.NewHTTPError(http.StatusBadRequest, "range is limited to 5 years")
+	}
+	if granularity == "day" && to.Sub(from) > 400*24*time.Hour {
+		return echo.NewHTTPError(http.StatusBadRequest, "daily view is limited to about a year")
+	}
+	out, err := h.services.Admin.GetRevenueReport(c.Request().Context(), from, to, granularity)
+	if err != nil {
+		log.Error().Err(err).Msg("revenue report failed")
+		return echo.NewHTTPError(http.StatusInternalServerError, "revenue report failed")
+	}
+	if last := h.ledgerLastSync.Load(); last != nil {
+		out.LastSyncAt = last.UTC().Format(time.RFC3339)
+	}
+	return c.JSON(http.StatusOK, out)
+}
+
+// SyncAdminRevenue pulls the payment providers' history into the billing
+// ledger now instead of waiting for the hourly run. SaaS only.
+func (h *Handlers) SyncAdminRevenue(c echo.Context) error {
+	if h.selfHostMode {
+		return echo.NewHTTPError(http.StatusNotFound, "saas admin dashboard unavailable in self-host mode")
+	}
+	ctx, cancel := context.WithTimeout(c.Request().Context(), 5*time.Minute)
+	defer cancel()
+	res, err := h.services.Admin.SyncBillingLedger(ctx)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusConflict, err.Error())
+	}
+	now := time.Now()
+	h.ledgerLastSync.Store(&now)
+	return c.JSON(http.StatusOK, res)
 }

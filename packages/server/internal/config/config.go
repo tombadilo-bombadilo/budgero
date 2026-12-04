@@ -154,6 +154,9 @@ type BillingConfig struct {
 	// CheckoutProvider is "creem" or "lemonsqueezy". Empty picks Creem when
 	// it is configured, else Lemon Squeezy.
 	CheckoutProvider string `env:"BILLING_CHECKOUT_PROVIDER"`
+	// LedgerIncludeTest keeps provider test-mode payments and subscriptions
+	// in the admin revenue page (QA stacks on sandbox keys). Off in prod.
+	LedgerIncludeTest bool `env:"BILLING_LEDGER_INCLUDE_TEST"`
 }
 
 // FeatureConfig contains feature flags and feature-specific settings.
