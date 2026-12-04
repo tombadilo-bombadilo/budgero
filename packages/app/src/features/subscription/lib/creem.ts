@@ -1,6 +1,8 @@
 // Creem's overlay checkout (@creem_io/embed): the hosted checkout in a modal
 // iframe on top of the app. Loaded on demand, only when a Creem checkout opens.
 
+import { i18n } from '@lingui/core';
+
 interface CreemOverlayOptions {
   checkoutUrl: string;
   /** Fired when payment completes, after the overlay has closed. */
@@ -27,7 +29,9 @@ export async function openCreemCheckout({
   handle = await CreemEmbedCheckout.create({
     checkoutUrl,
     theme: currentTheme(),
-    locale: navigator.language || undefined,
+    // The app's language, not the browser's: someone who set Budgero to
+    // German pays in German even on an English browser.
+    locale: i18n.locale || navigator.language || undefined,
     onComplete: () => {
       completed = true;
       handle?.close();
