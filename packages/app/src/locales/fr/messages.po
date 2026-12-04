@@ -15272,10 +15272,10 @@ msgstr "Ouvrir comme question"
 #: src/pages/settlement/components/SettlementPeriodPicker.tsx
 msgid "Open balance"
 msgstr "Solde ouvert"
+
 #: src/pages/PaddleCheckoutPage.tsx
 msgid "Open Budgero"
 msgstr "Ouvrir Budgero"
-
 
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Open Budgero tomorrow and record yesterday’s spending."
