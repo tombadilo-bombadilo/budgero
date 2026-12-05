@@ -21,11 +21,23 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.24.1',
+    date: 'December 5, 2026',
+    summary: 'Updates to cloud admin ui.',
+    isLatest: true,
+    items: [
+      {
+        type: 'improved',
+        title: 'Cloud admin',
+        description: 'Updates to cloud admin ui.',
+      },
+    ],
+  },
+  {
     version: 'v1.24.0',
     date: 'December 4, 2026',
     summary:
       'New subscriptions now go through Creem, with checkout inside the app in your language and a new thank-you page.',
-    isLatest: true,
     items: [
       {
         type: 'new',

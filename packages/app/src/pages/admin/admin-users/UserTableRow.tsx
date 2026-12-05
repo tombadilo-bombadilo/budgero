@@ -1,6 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import React from 'react';
-import { Badge } from '@shared/ui/badge';
+import { Pill } from '@pages/admin/components/admin-ui';
 import { Button } from '@shared/ui/button';
 import { TableCell, TableRow } from '@shared/ui/table';
 import {
@@ -41,6 +41,7 @@ export const UserTableRow = React.memo(function UserTableRow({
             variant="ghost"
             className="h-6 w-6 p-0"
             onClick={() => onCopyId(user.id)}
+            aria-label={t`Copy user ID`}
           >
             <Copy className="w-3 h-3" />
           </Button>
@@ -50,35 +51,22 @@ export const UserTableRow = React.memo(function UserTableRow({
         <div>
           <div className="font-medium">{user.name}</div>
           <div className="text-sm text-muted-foreground">{user.email}</div>
-          <div className="flex gap-1 mt-1">
+          <div className="mt-1 flex flex-wrap gap-1">
             {user.is_admin && (
-              <Badge variant="outline" className="text-xs">
-                <Trans>
-                  <Shield className="w-3 h-3 mr-1" />
-                  Admin
-                </Trans>
-              </Badge>
+              <Pill tone="violet" icon={Shield}>
+                <Trans>Admin</Trans>
+              </Pill>
             )}
             {user.is_founding_member && (
-              <Badge variant="outline" className="text-xs">
-                <Trans>
-                  <Gift className="w-3 h-3 mr-1" />
-                  Founding
-                </Trans>
-              </Badge>
+              <Pill tone="amber" icon={Gift}>
+                <Trans>Founding</Trans>
+              </Pill>
             )}
-            {user.payment_provider && (
-              <Badge variant="secondary" className="text-xs">
-                {paymentProviderName(user.payment_provider)}
-              </Badge>
-            )}
+            {user.payment_provider && <Pill>{paymentProviderName(user.payment_provider)}</Pill>}
             {user.is_blocked && (
-              <Badge variant="destructive" className="text-xs">
-                <Trans>
-                  <Ban className="w-3 h-3 mr-1" />
-                  Blocked
-                </Trans>
-              </Badge>
+              <Pill tone="red" icon={Ban}>
+                <Trans>Blocked</Trans>
+              </Pill>
             )}
           </div>
         </div>
@@ -136,7 +124,10 @@ export const UserTableRow = React.memo(function UserTableRow({
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => onAction('reset_data', user)} className="text-red-600">
+            <DropdownMenuItem
+              onClick={() => onAction('reset_data', user)}
+              className="text-red-600 dark:text-red-400"
+            >
               <Trans>
                 <RotateCcw className="w-4 h-4 mr-2" />
                 Reset User Data
@@ -144,14 +135,14 @@ export const UserTableRow = React.memo(function UserTableRow({
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => onAction(user.is_blocked ? 'unblock' : 'block', user)}
-              className="text-red-600"
+              className="text-red-600 dark:text-red-400"
             >
               <Ban className="w-4 h-4 mr-2" />
               {user.is_blocked ? t`Unblock User` : t`Block User`}
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => onAction('revoke_access', user)}
-              className="text-red-600"
+              className="text-red-600 dark:text-red-400"
             >
               <Trans>
                 <Ban className="w-4 h-4 mr-2" />

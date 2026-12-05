@@ -57,7 +57,7 @@ ORDER BY started_at;
 -- name: ListRevenueUsers :many
 -- Every non-placeholder account with its raw (Go time.String) dates; the
 -- revenue code parses them, since SQLite date functions can't.
-SELECT id,
+SELECT id, name, email,
        CAST(COALESCE(created_at, '') AS TEXT) AS created_at_raw,
        CAST(COALESCE(subscribed_at, '') AS TEXT) AS subscribed_at_raw,
        COALESCE(subscription_id, '') AS subscription_id,

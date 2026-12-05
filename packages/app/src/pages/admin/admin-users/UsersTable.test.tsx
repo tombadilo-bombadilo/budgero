@@ -26,6 +26,8 @@ describe('UsersTable', () => {
       <UsersTable
         users={[baseUser]}
         loading={false}
+        searchTerm=""
+        onSearchChange={vi.fn()}
         onViewDetails={onViewDetails}
         onAction={vi.fn()}
         onCopyId={vi.fn()}

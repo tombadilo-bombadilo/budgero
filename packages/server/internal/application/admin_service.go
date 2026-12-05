@@ -55,7 +55,15 @@ var _ driving.AdminService = (*AdminService)(nil)
 
 // GetStats returns administrative statistics for the platform.
 func (s *AdminService) GetStats(ctx context.Context) (*repository.AdminStats, error) {
-	return s.adminRepo.GetStats(ctx)
+	stats, err := s.adminRepo.GetStats(ctx)
+	if err != nil {
+		return nil, err
+	}
+	s.withLedger(ctx, stats)
+	if stats.RecentActivity == nil {
+		stats.RecentActivity = []domain.ActivityItem{}
+	}
+	return stats, nil
 }
 
 // GetSelfHostStats returns statistics for self-hosted deployments.

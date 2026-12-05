@@ -1,7 +1,8 @@
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, RefreshCw, Trash2 } from 'lucide-react';
+import { Loader2, RefreshCw, Trash2, UserX } from 'lucide-react';
+import { IconChip } from '@pages/admin/components/admin-ui';
 import { toast } from 'sonner';
 import { useAdminApi } from '@features/admin/api/useAdminApi';
 import type { InactiveUser, PurgeUserResult } from '@features/admin/model/admin-users';
@@ -134,17 +135,20 @@ export function InactiveUsersCard({ onPurged }: { onPurged?: () => void }) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
-        <div className="space-y-1">
-          <CardTitle>
-            <Trans>Inactive users</Trans>
-          </CardTitle>
-          <CardDescription>
-            <Trans>
-              Accounts with no heartbeat, Clerk activity or sign-up in the chosen period. Deleting
-              removes everything: budgets, sync history, activity and, optionally, the Clerk
-              account. Admins, paying subscribers and founding members can't be deleted.
-            </Trans>
-          </CardDescription>
+        <div className="flex items-start gap-3">
+          <IconChip icon={UserX} tone="amber" />
+          <div className="space-y-1">
+            <CardTitle className="text-base">
+              <Trans>Inactive users</Trans>
+            </CardTitle>
+            <CardDescription>
+              <Trans>
+                Accounts with no heartbeat, Clerk activity or sign-up in the chosen period. Deleting
+                removes everything: budgets, sync history, activity and, optionally, the Clerk
+                account. Admins, paying subscribers and founding members can't be deleted.
+              </Trans>
+            </CardDescription>
+          </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Select value={String(days)} onValueChange={(value) => setDays(Number(value))}>

@@ -44,12 +44,12 @@ export default function AdminSidebar() {
     <TooltipProvider>
       <div
         className={cn(
-          'bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col transition-all duration-300 ease-in-out',
+          'bg-card border-r flex flex-col transition-all duration-300 ease-in-out',
           collapsed ? 'w-16' : 'w-64'
         )}
       >
         {/* Admin Header */}
-        <div className="border-b border-gray-200 dark:border-gray-700 p-3">
+        <div className="border-b p-3">
           <div
             className={cn(
               'flex items-center',
@@ -57,10 +57,12 @@ export default function AdminSidebar() {
             )}
           >
             <div className={cn('flex items-center gap-2', collapsed && 'justify-center')}>
-              <Shield className="text-purple-600 w-6 h-6" />
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <Shield className="h-4 w-4" />
+              </span>
               {!collapsed && (
                 <div>
-                  <h2 className="font-bold text-lg">
+                  <h2 className="font-semibold text-sm leading-tight">
                     <Trans>Admin Panel</Trans>
                   </h2>
                   <p className="text-xs text-muted-foreground">
@@ -98,8 +100,8 @@ export default function AdminSidebar() {
                   'flex items-center rounded-lg text-sm font-medium transition-colors',
                   collapsed ? 'justify-center px-2 py-2' : 'gap-3 px-3 py-2',
                   active
-                    ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'
-                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 )}
               >
                 <Icon className="w-4 h-4" />
@@ -124,12 +126,7 @@ export default function AdminSidebar() {
         </nav>
 
         {/* Footer Actions */}
-        <div
-          className={cn(
-            'border-t border-gray-200 dark:border-gray-700 space-y-2',
-            collapsed ? 'px-2 py-3' : 'p-4'
-          )}
-        >
+        <div className={cn('border-t space-y-2', collapsed ? 'px-2 py-3' : 'p-4')}>
           <Tooltip delayDuration={200}>
             <TooltipTrigger asChild>
               <Link to="/dashboard">
@@ -159,7 +156,7 @@ export default function AdminSidebar() {
               <Button
                 variant="ghost"
                 className={cn(
-                  'w-full text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20',
+                  'w-full text-red-600 hover:text-red-700 hover:bg-red-500/10 dark:text-red-400',
                   collapsed ? 'justify-center' : 'justify-start'
                 )}
                 size="sm"

@@ -98,7 +98,7 @@ func (q *Queries) ListBillingSubscriptions(ctx context.Context) ([]BillingSubscr
 }
 
 const listRevenueUsers = `-- name: ListRevenueUsers :many
-SELECT id,
+SELECT id, name, email,
        CAST(COALESCE(created_at, '') AS TEXT) AS created_at_raw,
        CAST(COALESCE(subscribed_at, '') AS TEXT) AS subscribed_at_raw,
        COALESCE(subscription_id, '') AS subscription_id,
@@ -110,6 +110,8 @@ WHERE email NOT LIKE '%@clerk.user'
 
 type ListRevenueUsersRow struct {
 	ID              string `json:"id"`
+	Name            string `json:"name"`
+	Email           string `json:"email"`
 	CreatedAtRaw    string `json:"created_at_raw"`
 	SubscribedAtRaw string `json:"subscribed_at_raw"`
 	SubscriptionID  string `json:"subscription_id"`
@@ -131,6 +133,8 @@ func (q *Queries) ListRevenueUsers(ctx context.Context) ([]ListRevenueUsersRow, 
 		var i ListRevenueUsersRow
 		if err := rows.Scan(
 			&i.ID,
+			&i.Name,
+			&i.Email,
 			&i.CreatedAtRaw,
 			&i.SubscribedAtRaw,
 			&i.SubscriptionID,

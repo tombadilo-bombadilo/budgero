@@ -206,3 +206,27 @@ type LedgerSyncProvider struct {
 	Subscriptions int    `json:"subscriptions"`
 	Error         string `json:"error,omitempty"`
 }
+
+// Admin activity feed event types.
+const (
+	ActivitySignup       = "signup"
+	ActivitySubscription = "subscription"
+	ActivityPayment      = "payment"
+	ActivityRefund       = "refund"
+	ActivityCancellation = "cancellation"
+)
+
+// ActivityItem is one account-level event in the admin's recent activity
+// feed. It never carries budget contents.
+type ActivityItem struct {
+	ID          string    `json:"id"`
+	Type        string    `json:"type"`
+	UserID      string    `json:"userId,omitempty"`
+	User        string    `json:"user"`
+	Email       string    `json:"email,omitempty"`
+	Timestamp   time.Time `json:"timestamp"`
+	Provider    string    `json:"provider,omitempty"`
+	Interval    string    `json:"interval,omitempty"`
+	AmountCents *int64    `json:"amountCents,omitempty"`
+	Currency    string    `json:"currency,omitempty"`
+}
