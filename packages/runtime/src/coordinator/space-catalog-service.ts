@@ -55,7 +55,7 @@ interface SpaceCatalogServiceDeps {
  * as they are instead of asking the server again.
  */
 export interface LoadedAccountData {
-  profile: { primary_space_id?: string } | null;
+  profile: { primary_space_id?: string | null } | null;
   spaces: SpaceSummary[];
 }
 

@@ -123,4 +123,41 @@ describe('useMasterPasswordStartupSnapshot', () => {
       expect(result.current.status).toBe('required');
     });
   });
+
+  it('opens with a password kept on the device before the first connectivity probe', async () => {
+    connectivityState = { ...connectivityState, lastChecked: 0 };
+    masterPasswordManagerMock.get.mockResolvedValue('kept-password');
+    const profile = { id: 'user-2', is_master_password_set: true } as unknown as User;
+
+    const { result } = renderHook(() => useMasterPasswordStartupSnapshot(true, profile), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.status).toBe('ready');
+    });
+  });
+
+  it('waits for the connectivity probe before asking for the password', async () => {
+    connectivityState = { ...connectivityState, lastChecked: 0 };
+    masterPasswordManagerMock.get.mockResolvedValue(null);
+    const profile = { id: 'user-3', is_master_password_set: true } as unknown as User;
+
+    const { result, rerender } = renderHook(() => useMasterPasswordStartupSnapshot(true, profile), {
+      wrapper: createWrapper(),
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(result.current.status).toBe('loading');
+
+    connectivityState = { ...connectivityState, lastChecked: 5 };
+    rerender();
+
+    await waitFor(() => {
+      expect(result.current.status).toBe('required');
+    });
+    expect(result.current.isOffline).toBe(false);
+  });
 });

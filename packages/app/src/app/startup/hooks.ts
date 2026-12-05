@@ -14,6 +14,7 @@ import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
 import { buildAuthRedirect } from '@shared/lib/auth-redirect';
 import { getErrorMessage } from '@shared/lib/errors';
 import { MasterPasswordManager } from '@shared/lib/crypto';
+import { preloadSqlJs } from '@shared/lib/sql/preload-sql-js';
 import {
   readIntroAcknowledged,
   writeIntroAcknowledged,
@@ -123,6 +124,7 @@ export function useAuthStartupSnapshot(): AuthStartupSnapshot {
   const { t } = useLingui();
 
   const location = useLocation();
+  const queryClient = useQueryClient();
   const profileQuery = useProfile();
   const user = profileQuery.data;
   const { error } = profileQuery;
@@ -203,6 +205,19 @@ export function useAuthStartupSnapshot(): AuthStartupSnapshot {
       });
     }
   }, [clerkAuth, error, isError, sessionExpired]);
+
+  // Nothing below needs the profile to start: the space list of a device
+  // that has opened a workspace before, and the database engine. Load them
+  // alongside the profile instead of after it. A device with no cached
+  // workspace may be in onboarding, which creates the first one; its list is
+  // loaded by the workspace gate, once setup is done.
+  const profileLoading = profileQuery.isLoading;
+  useEffect(() => {
+    if (!profileLoading) return;
+    preloadSqlJs();
+    if (loadCachedSpaces().length === 0) return;
+    void queryClient.prefetchQuery({ ...getBudgetSpacesQueryOptions(), retry: false });
+  }, [profileLoading, queryClient]);
 
   useEffect(() => {
     if (IS_SELF_HOSTABLE_BUILD || !user) return;
@@ -555,10 +570,6 @@ export function useMasterPasswordStartupSnapshot(
       return;
     }
     if (gateResolvedRef.current) return;
-    if (!setupConnectivity.lastChecked) {
-      setStatus('loading');
-      return;
-    }
 
     let cancelled = false;
     const attempt = gateAttemptRef.current + 1;
@@ -567,20 +578,19 @@ export function useMasterPasswordStartupSnapshot(
 
     void (async () => {
       try {
-        const [onlineForSetup, cachedKey] = await Promise.all([
-          isSetupOnlineSnapshot(setupConnectivity),
-          (async () => {
-            const timeoutPromise = new Promise<null>((_, reject) => {
-              window.setTimeout(() => reject(new Error('mpw-get-timeout')), 1500);
-            });
-            try {
-              return (await Promise.race([MasterPasswordManager.get(), timeoutPromise])) as
-                string | null;
-            } catch {
-              return null;
-            }
-          })(),
-        ]);
+        // A password kept on this device opens the gate on its own; only the
+        // prompt below needs to know whether the server can be reached.
+        const cachedKey = await (async () => {
+          const timeoutPromise = new Promise<null>((_, reject) => {
+            window.setTimeout(() => reject(new Error('mpw-get-timeout')), 1500);
+          });
+          try {
+            return (await Promise.race([MasterPasswordManager.get(), timeoutPromise])) as
+              string | null;
+          } catch {
+            return null;
+          }
+        })();
 
         if (cancelled || attempt !== gateAttemptRef.current) return;
 
@@ -600,6 +610,12 @@ export function useMasterPasswordStartupSnapshot(
           gateResolvedRef.current = true;
           return;
         }
+
+        // The prompt differs online and offline: wait for the first
+        // connectivity probe (the effect runs again when it lands).
+        if (!setupConnectivity.lastChecked) return;
+        const onlineForSetup = await isSetupOnlineSnapshot(setupConnectivity);
+        if (cancelled || attempt !== gateAttemptRef.current) return;
 
         let hasLocalState = false;
         try {

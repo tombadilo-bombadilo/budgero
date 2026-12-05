@@ -173,4 +173,5 @@ export type {
   SyncDiagnostics,
   SpaceActivationOutcome,
   SpaceActivationPath,
+  LoadedAccountData,
 } from './coordinator';
