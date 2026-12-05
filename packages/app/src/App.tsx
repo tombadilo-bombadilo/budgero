@@ -12,6 +12,7 @@ import { captureAppError } from '@shared/lib/analytics/error-capture';
 import { toErrorCode } from '@shared/lib/analytics/error-codes';
 import { queryRetry, queryRetryDelay } from '@shared/api/query-retry';
 import { useRefetchWhenServicesReady } from '@shared/api/useRefetchWhenServicesReady';
+import { useStorageFullNotice } from '@/app/storage-full';
 import { AppErrorBoundary } from '@app/system/AppErrorBoundary';
 import { ThemeProvider } from 'next-themes';
 import { RuntimeProvider } from '@shared/runtime/runtime-provider';
@@ -340,6 +341,7 @@ function CommonProviders({ children }: { children: React.ReactNode }) {
 
 function AppContentBase({ topSlot }: { topSlot?: React.ReactNode }) {
   useRefetchWhenServicesReady();
+  useStorageFullNotice();
   const { isVisible, phase, hideOverlay } = useReconnectionOverlay();
   const currencyConversion = useUiStore((state) => state.currencyConversion);
 

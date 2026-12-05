@@ -540,8 +540,22 @@ export function isAwayFailure(code: unknown, now = Date.now()): boolean {
   return visibleSince > 0 && now - visibleSince < AWAY_GRACE_MS;
 }
 
+let storageFullHandler: (() => void) | null = null;
+
+/**
+ * Called when a captured error means the browser's storage for Budgero is
+ * full (QuotaExceededError anywhere in the cause chain), so the UI can tell
+ * the user. Runs even when the report itself is rate-limited or deduped.
+ */
+export function setStorageFullHandler(handler: (() => void) | null): void {
+  storageFullHandler = handler;
+}
+
 export function captureAppError(error: unknown, options: CaptureOptions = {}): void {
   try {
+    if (storageFullHandler && causeChain(error).some((e) => toErrorCode(e) === 'quota_exceeded')) {
+      storageFullHandler();
+    }
     if (error && typeof error === 'object') {
       if (seen.has(error)) return;
       seen.add(error);

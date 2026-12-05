@@ -17420,6 +17420,10 @@ msgstr "Letzte Aktivität"
 msgid "Recent App Activity Snapshot"
 msgstr "Snapshot der letzten App-Aktivität"
 
+#: src/app/storage-full.ts
+msgid "Recent changes could not be saved on this device. Free up disk space, or remove other websites' data in your browser settings, then reload Budgero."
+msgstr "Die letzten Änderungen konnten auf diesem Gerät nicht gespeichert werden. Gib Speicherplatz frei oder lösche die Daten anderer Websites in den Browser-Einstellungen und lade Budgero dann neu."
+
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Recent Signups"
 msgstr "Neueste Registrierungen"
@@ -24873,6 +24877,10 @@ msgstr "Dein Browser hat die von Budgero benötigten Verschlüsselungsfunktionen
 #: src/pages/settings/AppearancePage.tsx
 msgid "Your browser does not support the automatic install prompt. You can still try manual installation:"
 msgstr "Dein Browser unterstützt den automatischen Installationshinweis nicht. Du kannst trotzdem eine manuelle Installation versuchen:"
+
+#: src/app/storage-full.ts
+msgid "Your browser is out of storage space for Budgero"
+msgstr "Dein Browser hat keinen Speicherplatz mehr für Budgero"
 
 #: src/app/startup/screens.tsx
 #: src/pages/JoinWorkspacePage.tsx
