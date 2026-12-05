@@ -11,6 +11,7 @@ import {
 import { MigrationRunner } from './migrations.js';
 import { createMigrationDatabase } from './migration-database-factory.js';
 import { readAllRows, readRow } from './sqljs-rows.js';
+import { hasSqliteHeader } from './backup-check.js';
 import { needsOpfsWorkerWriter, writeOpfsFileViaWorker } from './opfs-sync-writer.js';
 import {
   deleteLocalFile,
@@ -22,6 +23,7 @@ import {
 } from './local-file-store.js';
 
 import { createLogger } from '../logger.js';
+import { NotABudgeroBackupError } from '../types/index.js';
 
 const debugLog = createLogger('database:web-adapter');
 
@@ -535,6 +537,9 @@ export class WebDatabaseAdapter extends BaseDatabaseAdapter {
   }
 
   private async replaceDatabase(data: Uint8Array, migrate: boolean): Promise<void> {
+    // A restore is a file the user picked: refuse anything that is not a
+    // Budgero database before the migrations fail on it with a raw SQLite error.
+    if (migrate && !hasSqliteHeader(data)) throw new NotABudgeroBackupError();
     const candidate = new this.SQL.Database(data);
     try {
       if (migrate) {

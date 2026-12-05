@@ -7,7 +7,7 @@
 export const SERVICES_NOT_READY_RETRIES = 30;
 export const SERVICES_NOT_READY_DELAY_MS = 500;
 
-function isServicesNotReady(error: unknown): boolean {
+export function isServicesNotReady(error: unknown): boolean {
   return (error as { name?: unknown } | null)?.name === 'ServicesNotReadyError';
 }
 

@@ -50,6 +50,7 @@ import { ManualRatePrompt } from '@features/currencies/ui/ManualRatePrompt';
 import { getLocalOrManualRate, saveManualRate } from '@entities/currency/lib/currency-utils';
 import { getTodayISO } from '@shared/lib/date-utils';
 import { toastError } from '@shared/lib/errors';
+import { splitExistingSelection } from '@features/transactions/lib/selection';
 
 interface TransactionsBatchToolbarProps {
   selectedRowIds: number[];
@@ -196,11 +197,20 @@ export function TransactionsBatchToolbar({
         }
       }
 
+      // A selected transaction can be deleted meanwhile (sync from another
+      // device, another tab). Leave those out so the rest is still applied.
+      const { existing, missingCount } = splitExistingSelection(selectedRowIds, rows);
+      if (existing.length === 0) {
+        toast.info(t`The selected transactions no longer exist. Nothing was changed.`);
+        clearSelection();
+        return;
+      }
+
       // One op for the whole selection: one write, one sync op, one undo step.
       // selectedAccount is null on the All Transactions page; the edits only
       // need the transaction ids.
       await batchEditMutation.mutateAsync({
-        edits: selectedRowIds.map((id) => ({
+        edits: existing.map((id) => ({
           id,
           ...(newAccountIdInt != -1 ? { accountId: newAccountIdInt } : {}),
           ...(categoryId != -1 ? { categoryId } : {}),
@@ -209,12 +219,20 @@ export function TransactionsBatchToolbar({
         })),
       });
 
-      const count = selectedRowIds.length;
+      const count = existing.length;
       toast.success(
         plural(count, {
           one: `# transaction updated`,
           other: `# transactions updated`,
-        })
+        }),
+        missingCount > 0
+          ? {
+              description: plural(missingCount, {
+                one: `# selected transaction no longer exists and was skipped.`,
+                other: `# selected transactions no longer exist and were skipped.`,
+              }),
+            }
+          : undefined
       );
 
       clearSelection();

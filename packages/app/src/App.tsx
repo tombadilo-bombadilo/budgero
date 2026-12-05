@@ -11,6 +11,8 @@ import {
 import { captureAppError } from '@shared/lib/analytics/error-capture';
 import { toErrorCode } from '@shared/lib/analytics/error-codes';
 import { queryRetry, queryRetryDelay } from '@shared/api/query-retry';
+import { useRefetchWhenServicesReady } from '@shared/api/useRefetchWhenServicesReady';
+import { useStorageFullNotice } from '@/app/storage-full';
 import { AppErrorBoundary } from '@app/system/AppErrorBoundary';
 import { ThemeProvider } from 'next-themes';
 import { RuntimeProvider } from '@shared/runtime/runtime-provider';
@@ -119,8 +121,19 @@ function dispatchStartupIntent(intent: string): void {
   );
 }
 
-/** Codes that are not bugs: connectivity and session expiry are tracked by their own events. */
-const NOT_A_BUG = new Set(['network', 'offline', 'timeout', 'cancelled', 'unauthorized']);
+/**
+ * Codes that are not bugs: connectivity and session expiry are tracked by
+ * their own events, and a query that ran before the database was open is
+ * refetched once it is (useRefetchWhenServicesReady).
+ */
+const NOT_A_BUG = new Set([
+  'network',
+  'offline',
+  'timeout',
+  'cancelled',
+  'unauthorized',
+  'services_not_ready',
+]);
 
 /** Report every failed query/mutation once; the hooks keep their own toasts. */
 function reportCacheError(
@@ -327,6 +340,8 @@ function CommonProviders({ children }: { children: React.ReactNode }) {
 }
 
 function AppContentBase({ topSlot }: { topSlot?: React.ReactNode }) {
+  useRefetchWhenServicesReady();
+  useStorageFullNotice();
   const { isVisible, phase, hideOverlay } = useReconnectionOverlay();
   const currencyConversion = useUiStore((state) => state.currencyConversion);
 

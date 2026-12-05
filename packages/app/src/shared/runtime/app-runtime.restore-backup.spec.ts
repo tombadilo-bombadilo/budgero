@@ -53,3 +53,19 @@ describe('AppRuntime.restoreBackup', () => {
     expect(budgets.map((b) => b.Name)).toEqual(['Restored']);
   });
 });
+
+describe('AppRuntime.restoreBackup with a file that is not a Budgero backup', () => {
+  it('refuses a non-SQLite file and keeps the open database', async () => {
+    const db = await nodeDb();
+    const manager = new ServiceManager();
+    await manager.initialize(db);
+    const runtime = runtimeOn(db, 'space-now-open');
+
+    const notABackup = new TextEncoder().encode('Date,Payee,Amount\n2026-12-01,Shop,4.00\n');
+    await expect(runtime.restoreBackup(notABackup)).rejects.toMatchObject({
+      code: 'NOT_A_BUDGERO_BACKUP',
+    });
+    // The open database still answers.
+    expect(() => manager.getServices().budgets.getAllBudgets('space-now-open')).not.toThrow();
+  });
+});
