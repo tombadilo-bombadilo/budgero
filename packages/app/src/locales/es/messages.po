@@ -1447,7 +1447,7 @@ msgstr "{metrics} por {by}"
 
 #: src/features/transactions/ui/TransactionsBatchToolbar.tsx
 msgid "{missingCount, plural, one {# selected transaction no longer exists and was skipped.} other {# selected transactions no longer exist and were skipped.}}"
-msgstr ""
+msgstr "{missingCount, plural, one {# transacción seleccionada ya no existe y se omitió.} other {# transacciones seleccionadas ya no existen y se omitieron.}}"
 
 #: src/features/debt/ui/PayoffSimulator.tsx
 #: src/pages/accounts/AccountsPage.tsx
@@ -21636,7 +21636,7 @@ msgstr "La columna de fecha seleccionada no tiene año (p. ej. \"25 oct\"). Toda
 
 #: src/features/transactions/ui/TransactionsBatchToolbar.tsx
 msgid "The selected transactions no longer exist. Nothing was changed."
-msgstr ""
+msgstr "Las transacciones seleccionadas ya no existen. No se ha cambiado nada."
 
 #: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
 msgid "The selected transfer does not have one source and one destination. To repeat a split with a transfer line, make its split transaction recurring instead."
