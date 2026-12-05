@@ -516,6 +516,16 @@ export function useMasterPasswordStartupSnapshot(
         ? 'required'
         : 'ready'
   );
+  // The gate turns on (the profile arrived) before its effect has looked for
+  // a password. Report "loading" from that very render: a "ready" left over
+  // from the disabled state would let startup go on without a password.
+  const [wasEnabled, setWasEnabled] = useState(enabled);
+  if (wasEnabled !== enabled) {
+    setWasEnabled(enabled);
+    const resolvedForProfile =
+      cachedGateSnapshot?.resolved && cachedGateSnapshot.profileId === (profile?.id ?? null);
+    if (enabled && !resolvedForProfile) setStatus('loading');
+  }
   const [isOffline, setIsOffline] = useState(cachedGateSnapshot?.isOffline ?? false);
   const [isFirstTimeSetup, setIsFirstTimeSetup] = useState(
     cachedGateSnapshot?.isFirstTimeSetup ?? false

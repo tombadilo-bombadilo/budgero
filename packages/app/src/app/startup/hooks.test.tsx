@@ -160,4 +160,30 @@ describe('useMasterPasswordStartupSnapshot', () => {
     });
     expect(result.current.isOffline).toBe(false);
   });
+
+  it('never reports ready between being enabled and finding the password', async () => {
+    masterPasswordManagerMock.get.mockResolvedValue(null);
+    const profile = { id: 'user-4', is_master_password_set: true } as unknown as User;
+    const seen: string[] = [];
+
+    const { result, rerender } = renderHook(
+      ({ enabled }: { enabled: boolean }) => {
+        const snapshot = useMasterPasswordStartupSnapshot(enabled, enabled ? profile : undefined);
+        // Committed renders only: what the rest of startup can act on.
+        React.useEffect(() => {
+          if (enabled) seen.push(snapshot.status);
+        });
+        return snapshot;
+      },
+      { initialProps: { enabled: false }, wrapper: createWrapper() }
+    );
+    expect(result.current.status).toBe('ready');
+
+    rerender({ enabled: true });
+
+    await waitFor(() => {
+      expect(result.current.status).toBe('required');
+    });
+    expect(seen).not.toContain('ready');
+  });
 });
