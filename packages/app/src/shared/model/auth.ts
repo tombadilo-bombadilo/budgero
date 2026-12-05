@@ -13,6 +13,7 @@ export type ClassicFontPreference =
   | 'ibm-plex-mono';
 export type HomePagePreference = 'dashboard' | 'planning' | 'accounts' | 'analytics';
 export type BudgetLayoutPreference = 'cards' | 'compact' | 'table';
+export type MobileBudgetLayoutPreference = BudgetLayoutPreference | 'tight';
 
 export type MasterPasswordStorageMode = 'memory' | 'session';
 
@@ -23,7 +24,7 @@ export interface UserPreferences {
   home_page: HomePagePreference;
   desktop_budget_layout: BudgetLayoutPreference;
   compact_mobile_layout: boolean;
-  mobile_budget_layout: BudgetLayoutPreference;
+  mobile_budget_layout: MobileBudgetLayoutPreference;
   master_password_storage_mode: MasterPasswordStorageMode;
   master_password_storage_days: number;
 }

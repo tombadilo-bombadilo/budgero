@@ -1,11 +1,17 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Eye, EyeOff, ChevronUp, ChevronDown, Target } from 'lucide-react';
+import { Eye, EyeOff, ChevronUp, ChevronDown, Target, MoreHorizontal } from 'lucide-react';
 import { AssignDropdown } from '@features/budget-planning/ui/assign-dropdown';
 import { SearchAndFilterControls } from '@features/budget-planning/ui/SearchAndFilterControls';
 import type { BudgetTableToolbarControls } from '@features/budget-planning/ui/BudgetTable';
 import type { Goal, GetMonthlyBudgetRow } from '@budgero/core/browser';
 import { ReadyToAssignHelpPopover } from '@features/budgeting/ui/ReadyToAssignHelpPopover';
 import { Button } from '@shared/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@shared/ui/dropdown-menu';
 import { cn } from '@shared/lib/utils';
 import { useEffect, type ReactNode } from 'react';
 import { noteReadyToAssign } from '@shared/lib/analytics/first-month';
@@ -31,6 +37,11 @@ interface BudgetToolbarProps {
   extraContent?: ReactNode;
   hideResetOrder?: boolean;
   compact?: boolean;
+  /**
+   * Single horizontal chrome row for the mobile Tight layout (month + RTA +
+   * Assign + overflow). Takes precedence over `compact` / `stackedHeader`.
+   */
+  tight?: boolean;
   /**
    * Stack the Ready-to-Assign hero and the period controls as two full-width
    * rows instead of placing them side by side. Used on mobile (non-compact)
@@ -63,6 +74,7 @@ export function BudgetToolbar({
   extraContent,
   hideResetOrder = false,
   compact = false,
+  tight = false,
   stackedHeader = false,
   showHiddenCategories = false,
   onToggleHiddenCategories,
@@ -104,6 +116,90 @@ export function BudgetToolbar({
             dot: 'bg-muted-foreground/40',
           };
 
+  if (tight) {
+    const allExpanded = controls.collapsedGroups.size === 0;
+    return (
+      <div
+        className={cn('sticky z-30', className)}
+        style={{ top: stickyOffset }}
+        data-budget-toolbar
+      >
+        <div className="flex items-center gap-1 px-1 py-1">
+          {extraContent ? <div className="flex shrink-0 items-center">{extraContent}</div> : null}
+          <div
+            className={cn(
+              'flex min-w-0 flex-1 items-center justify-center gap-1 rounded-md border px-1.5 py-0.5 text-xs shadow-sm',
+              rtaTone.box
+            )}
+          >
+            <span className="shrink-0 text-muted-foreground">
+              <Trans>RTA</Trans>
+            </span>
+            <PlanningAnimatedNumber
+              value={readyToAssign}
+              formatter={formatAmount}
+              className={cn('min-w-0 truncate font-semibold tabular-nums', rtaTone.value)}
+              data-testid="ready-to-assign-value"
+            />
+            <AssignDropdown
+              readyToAssign={readyToAssign}
+              currentMonth={currentMonth}
+              budgetId={budgetId}
+              budgetData={budgetRows}
+              goals={goals}
+              globalLocalizer={globalLocalizer}
+              variant="small"
+            />
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 shrink-0"
+                aria-label={t`More budget actions`}
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-[10rem]">
+              {!hideCollapseButton && (
+                <DropdownMenuItem onSelect={() => controls.onToggleAllGroups()}>
+                  {allExpanded ? (
+                    <>
+                      <ChevronUp className="mr-2 h-3.5 w-3.5" />
+                      <Trans>Collapse all</Trans>
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown className="mr-2 h-3.5 w-3.5" />
+                      <Trans>Expand all</Trans>
+                    </>
+                  )}
+                </DropdownMenuItem>
+              )}
+              {hasHiddenCategories && onToggleHiddenCategories && (
+                <DropdownMenuItem onSelect={() => onToggleHiddenCategories()}>
+                  {showHiddenCategories ? (
+                    <>
+                      <EyeOff className="mr-2 h-3.5 w-3.5" />
+                      <Trans>Hide hidden</Trans>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="mr-2 h-3.5 w-3.5" />
+                      <Trans>Show hidden</Trans>
+                    </>
+                  )}
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+    );
+  }
+
   if (compact) {
     return (
       <div
@@ -118,7 +214,9 @@ export function BudgetToolbar({
               rtaTone.box
             )}
           >
-            <span className="text-muted-foreground shrink-0">RTA</span>
+            <span className="text-muted-foreground shrink-0">
+              <Trans>RTA</Trans>
+            </span>
             <PlanningAnimatedNumber
               value={readyToAssign}
               formatter={formatAmount}

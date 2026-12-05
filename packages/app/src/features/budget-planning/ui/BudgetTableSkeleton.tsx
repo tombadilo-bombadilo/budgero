@@ -1,7 +1,14 @@
 import { Skeleton } from '@shared/ui/skeleton';
 
 type BudgetTableSkeletonProps = {
-  layoutVariant?: 'default' | 'desktop-compact' | 'desktop-table' | 'cards' | 'compact' | 'table';
+  layoutVariant?:
+    | 'default'
+    | 'desktop-compact'
+    | 'desktop-table'
+    | 'cards'
+    | 'compact'
+    | 'table'
+    | 'tight';
 };
 
 const CARD_ROWS = Array.from({ length: 2 });
@@ -100,6 +107,7 @@ function normalizeVariant(
   switch (variant) {
     case 'desktop-table':
     case 'table':
+    case 'tight':
       return 'table';
     case 'desktop-compact':
     case 'compact':

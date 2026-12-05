@@ -2274,6 +2274,14 @@ msgid "<0/>Hide"
 msgstr "<0/>Verbergen"
 
 #: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "<0/>Collapse all"
+msgstr "<0/>Alles samenvouwen"
+
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "<0/>Expand all"
+msgstr "<0/>Alles uitklappen"
+
+#: src/features/budgeting/ui/BudgetToolbar.tsx
 msgid "<0/>Hide hidden"
 msgstr "<0/>Verborgen verbergen"
 
@@ -21136,6 +21144,33 @@ msgstr "Tabel"
 msgid "Table view"
 msgstr "Tabelweergave"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "More budget actions"
+msgstr "Meer budgetacties"
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "RTA"
+msgstr "TV"
+#: src/pages/settings/AppearancePage.tsx
+msgid "Minimal top bar and toolbar; one-row lists on Planning, Accounts, and Transactions; sticky group headers."
+msgstr "Minimale bovenbalk en werkbalk; éénregelige lijsten op Planning, Rekeningen en Transacties; vastzittende groepskoppen."
+#: src/pages/settings/AppearancePage.tsx
+msgid "Tight"
+msgstr "Strak"
+#: src/pages/accounts/AccountsPage.tsx
+msgid "NW"
+msgstr "NW"
+#: src/pages/accounts/AccountsPage.tsx
+msgid "More account actions"
+msgstr "Meer rekeningacties"
+#: src/pages/accounts/AccountsPage.tsx
+msgid "Hide search"
+msgstr "Zoeken verbergen"
+#: src/pages/accounts/AccountPage.tsx
+msgid "Bal"
+msgstr "Saldo"
+#: src/features/transactions/ui/TransactionsToolbar.tsx
+msgid "More transaction actions"
+msgstr "Meer transactieacties"
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Take 10%"
 msgstr "10% nemen"
