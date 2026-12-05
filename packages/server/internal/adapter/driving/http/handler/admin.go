@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -32,7 +33,12 @@ func (h *Handlers) GetAdminStats(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusInternalServerError, "failed to get stats")
 	}
 
-	// Fetch MRR from LemonSqueezy via subscription service
+	// MRR comes from the billing ledger (every provider) once it has data;
+	// before that, from Lemon Squeezy's API.
+	if stats.LedgerMRRCents != nil {
+		stats.MRR = int(math.Round(*stats.LedgerMRRCents))
+		return c.JSON(http.StatusOK, stats)
+	}
 	if revenueStats, err := h.subscriptionSvc.GetRevenueStats(); err != nil {
 		log.Warn().Err(err).Msg("Failed to fetch revenue stats")
 		stats.MRR = int(stats.PaidUsers) * 800

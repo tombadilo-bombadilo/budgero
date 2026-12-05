@@ -3,6 +3,8 @@ package repository
 import (
 	"context"
 	"time"
+
+	"budgero-server/internal/domain"
 )
 
 // AdminStats contains dashboard statistics.
@@ -15,6 +17,10 @@ type AdminStats struct {
 	FoundingMembers int64 `json:"foundingMembers"`
 	TotalRevenue    int   `json:"totalRevenue"`
 	MRR             int   `json:"mrr"`
+	// From the billing ledger (every provider); nil until it has data.
+	LedgerMRRCents      *float64              `json:"ledgerMrrCents,omitempty"`
+	ActiveSubscriptions *int64                `json:"activeSubscriptions,omitempty"`
+	RecentActivity      []domain.ActivityItem `json:"recentActivity"`
 }
 
 // SelfHostStats contains self-host deployment statistics.

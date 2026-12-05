@@ -65,7 +65,8 @@ func (s *AdminService) loadUserIndex(ctx context.Context) (*userIndex, []sqlc.Li
 		return nil, nil, err
 	}
 	idx := &userIndex{bySub: map[string]string{}, byCustomer: map[string]string{}, known: map[string]bool{}}
-	for _, r := range rows {
+	for i := range rows {
+		r := &rows[i]
 		prov := r.PaymentProvider
 		if prov == "" {
 			prov = domain.PaymentProviderLemonSqueezy
@@ -208,6 +209,43 @@ func (s *AdminService) GetRevenueReport(ctx context.Context, from, to time.Time,
 	if err != nil {
 		return nil, err
 	}
+	l, err := s.loadLedger(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return ComputeRevenueReport(l.payments, l.subs, l.revenueUsers(), from, to, g, time.Now()), nil
+}
+
+// ledgerData is the billing ledger plus the users it refers to, test-mode
+// rows dropped unless BILLING_LEDGER_INCLUDE_TEST is set.
+type ledgerData struct {
+	payments []domain.LedgerPayment
+	subs     []domain.LedgerSubscription
+	users    []sqlc.ListRevenueUsersRow
+}
+
+// revenueUsers is users with a readable created_at, for cohort math.
+func (l *ledgerData) revenueUsers() []domain.RevenueUser {
+	users := make([]domain.RevenueUser, 0, len(l.users))
+	for i := range l.users {
+		r := &l.users[i]
+		created, ok := domain.ParseStoredTime(r.CreatedAtRaw)
+		if !ok {
+			continue
+		}
+		u := domain.RevenueUser{ID: r.ID, CreatedAt: created, Blocked: r.IsBlocked}
+		if t, ok := domain.ParseStoredTime(r.SubscribedAtRaw); ok {
+			u.SubscribedAt = &t
+		}
+		users = append(users, u)
+	}
+	return users
+}
+
+func (s *AdminService) loadLedger(ctx context.Context) (*ledgerData, error) {
+	if s.queries == nil {
+		return nil, errors.New("billing ledger: queries not configured")
+	}
 	includeTest := s.cfg != nil && s.cfg.Billing.LedgerIncludeTest
 
 	payRows, err := s.queries.ListBillingPayments(ctx)
@@ -248,17 +286,5 @@ func (s *AdminService) GetRevenueReport(ctx context.Context, from, to time.Time,
 	if err != nil {
 		return nil, fmt.Errorf("list users: %w", err)
 	}
-	users := make([]domain.RevenueUser, 0, len(userRows))
-	for _, r := range userRows {
-		created, ok := domain.ParseStoredTime(r.CreatedAtRaw)
-		if !ok {
-			continue
-		}
-		u := domain.RevenueUser{ID: r.ID, CreatedAt: created, Blocked: r.IsBlocked}
-		if t, ok := domain.ParseStoredTime(r.SubscribedAtRaw); ok {
-			u.SubscribedAt = &t
-		}
-		users = append(users, u)
-	}
-	return ComputeRevenueReport(payments, subs, users, from, to, g, time.Now()), nil
+	return &ledgerData{payments: payments, subs: subs, users: userRows}, nil
 }
