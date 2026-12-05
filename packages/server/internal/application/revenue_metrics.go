@@ -171,7 +171,7 @@ func ComputeRevenueReport(payments []domain.LedgerPayment, subs []domain.LedgerS
 		out.Buckets = append(out.Buckets, domain.RevenueBucket{
 			Start: b.Format("2006-01-02"), End: nb.AddDate(0, 0, -1).Format("2006-01-02"),
 			GrossCents: gross, RefundCents: refunds, NetCents: gross - refunds, TaxCents: tax, Payments: n,
-			NewSubs: started, Cancellations: canceled, Churned: ended, ChurnPct: pct(ended, active),
+			NewSubs: started, Cancellations: canceled, Churned: ended, ChurnPct: pct(canceled, active),
 			MRRCents: mrr, ActiveYearly: yearly, ActiveMonthly: monthly,
 		})
 	}
@@ -182,8 +182,10 @@ func ComputeRevenueReport(payments []domain.LedgerPayment, subs []domain.LedgerS
 	k.MRRCents, k.ActiveSubs = mrr, y+m
 	gross, refunds, _, _ := st.money(from, end)
 	k.NetCents = gross - refunds
-	_, _, churned, activeAtFrom := st.subFlow(from, end)
-	k.Churned, k.ChurnPct = churned, pct(churned, activeAtFrom)
+	// Churn counts cancellations: a cancelled subscription stops counting as
+	// active the day it is cancelled (see LedgerSubscription.ActiveAt).
+	_, canceled, _, activeAtFrom := st.subFlow(from, end)
+	k.Churned, k.ChurnPct = canceled, pct(canceled, activeAtFrom)
 	if first := st.earliest(); first != nil && first.Before(from) {
 		length := end.Sub(from)
 		pFrom := from.Add(-length)
@@ -191,7 +193,7 @@ func ComputeRevenueReport(payments []domain.LedgerPayment, subs []domain.LedgerS
 		pa := py + pmo
 		pg, pr, _, _ := st.money(pFrom, from)
 		pn := pg - pr
-		_, _, pc, pact := st.subFlow(pFrom, from)
+		_, pc, _, pact := st.subFlow(pFrom, from)
 		k.PrevMRRCents, k.PrevActiveSubs, k.PrevNetCents, k.PrevChurnPct = &pm, &pa, &pn, pct(pc, pact)
 	}
 

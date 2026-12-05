@@ -59,9 +59,16 @@ func (s *LedgerSubscription) MonthlyCents() float64 {
 	return float64(s.PriceCents) / months
 }
 
-// ActiveAt reports whether the subscription counts as active at t.
+// ActiveAt reports whether the subscription counts as active at t: started,
+// not ended and not cancelled. A cancelled subscription stops counting on the
+// day it is cancelled even though its paid period runs on, because it will
+// not renew (the same "active" the providers' dashboards show, and MRR the
+// business can count on).
 func (s *LedgerSubscription) ActiveAt(t time.Time) bool {
 	if s.StartedAt.After(t) {
+		return false
+	}
+	if s.CanceledAt != nil && !s.CanceledAt.After(t) {
 		return false
 	}
 	return s.EndedAt == nil || s.EndedAt.After(t)
