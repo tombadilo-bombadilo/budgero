@@ -152,6 +152,9 @@ export class AppRuntime {
     // Runtime warn/error logs become error reports (console output alone is stripped in prod).
     deps.runtimeLog = runtimeErrorBridge;
     deps.onSpaceActivated = reportSpaceActivation;
+    // Bound before the runtime reports Ready: queries that start on Ready
+    // would otherwise hit ServicesNotReadyError and sit out a retry delay.
+    deps.onDatabaseActivated = () => this.initializeServices();
 
     this.coordinator = new RuntimeCoordinator(deps);
 

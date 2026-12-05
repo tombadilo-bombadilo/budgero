@@ -139,6 +139,44 @@ describe('RuntimeCoordinator', () => {
     expect(queryClient.removeQueries).toHaveBeenCalledWith();
   });
 
+  it('reports Ready only after the app has bound its services to the new database', async () => {
+    vi.stubGlobal('localStorage', localStorageMock as unknown as Storage);
+    vi.stubGlobal('sessionStorage', sessionStorageMock as unknown as Storage);
+    vi.stubGlobal('indexedDB', new FakeIndexedDBFactory() as unknown as IDBFactory);
+
+    const seen: string[] = [];
+    let coordinatorRef: RuntimeCoordinator | undefined;
+    const { coordinator, queryClient } = createCoordinator({
+      onDatabaseActivated: async () => {
+        await Promise.resolve();
+        seen.push(`${coordinatorRef?.state}:${coordinatorRef?.getDatabase() ? 'db' : 'no-db'}`);
+      },
+    });
+    coordinatorRef = coordinator;
+
+    await coordinator.init({ masterPassword: 'master', queryClient });
+
+    expect(seen).toEqual(['Initializing:db']);
+    expect(coordinator.state).toBe('Ready');
+  });
+
+  it('fails init when binding the services fails', async () => {
+    vi.stubGlobal('localStorage', localStorageMock as unknown as Storage);
+    vi.stubGlobal('sessionStorage', sessionStorageMock as unknown as Storage);
+    vi.stubGlobal('indexedDB', new FakeIndexedDBFactory() as unknown as IDBFactory);
+
+    const { coordinator, queryClient } = createCoordinator({
+      onDatabaseActivated: async () => {
+        throw new Error('services failed');
+      },
+    });
+
+    await expect(coordinator.init({ masterPassword: 'master', queryClient })).rejects.toThrow(
+      'services failed'
+    );
+    expect(coordinator.state).toBe('Error');
+  });
+
   it('initializes the runtime and exposes accessors', async () => {
     vi.stubGlobal('localStorage', localStorageMock as unknown as Storage);
     vi.stubGlobal('sessionStorage', sessionStorageMock as unknown as Storage);

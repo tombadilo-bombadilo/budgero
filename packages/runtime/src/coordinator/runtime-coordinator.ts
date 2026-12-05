@@ -315,6 +315,7 @@ export class RuntimeCoordinator {
             this.hasLocalChangesSinceLastDownload = false;
           },
         });
+        await this.deps.onDatabaseActivated?.();
         this.applyIntent('init:success');
       } catch (error) {
         if (error instanceof CancellationError) return;
@@ -359,6 +360,7 @@ export class RuntimeCoordinator {
         forceSnapshotDownload: options?.forceSnapshotDownload,
         signal: this.signal,
       });
+      await this.deps.onDatabaseActivated?.();
       this.applyIntent('switch:success');
     } catch (error) {
       if (error instanceof CancellationError) return;
