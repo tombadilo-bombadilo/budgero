@@ -24,8 +24,8 @@ export function RuntimeProvider({ children }: { children: React.ReactNode }) {
   // Kick off connectivity probing early so guards have a ready snapshot
   useEffect(() => {
     const cs = getConnectivityService();
+    // start() probes once right away.
     cs.start();
-    cs.refresh();
     return () => cs.stop();
   }, []);
 

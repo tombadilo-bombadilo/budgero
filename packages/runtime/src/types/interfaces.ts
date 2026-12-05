@@ -356,13 +356,17 @@ export interface MutationExecutionContext {
 /**
  * QueryClient-like interface (minimal surface of TanStack QueryClient).
  */
+interface QueryPredicateFilter {
+  predicate?: (query: { queryKey: readonly unknown[] }) => boolean;
+}
+
 export interface QueryClientLike {
   invalidateQueries(options?: {
     queryKey?: string[];
     predicate?: (q: { queryKey: unknown[] }) => boolean;
   }): Promise<void>;
-  cancelQueries?(): void;
-  removeQueries?(): void;
+  cancelQueries?(filters?: QueryPredicateFilter): void;
+  removeQueries?(filters?: QueryPredicateFilter): void;
   clear?(): void;
 }
 

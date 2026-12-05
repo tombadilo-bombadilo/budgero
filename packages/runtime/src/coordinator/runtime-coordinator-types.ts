@@ -80,6 +80,19 @@ export interface RuntimeCoordinatorDeps {
   getInvalidatesForCall?(op: string, args: Record<string, unknown>): string[][] | undefined;
 
   getQueryClient?(): QueryClientLike | undefined;
+  /**
+   * Called once a space's database is active (init, space switch), and
+   * awaited before the runtime reports Ready. The app binds its services to
+   * the new database here, so nothing that waits for Ready finds them missing
+   * or still bound to the previous database.
+   */
+  onDatabaseActivated?(): Promise<void>;
+  /**
+   * True for queries that hold account data (profile, space list) rather than
+   * rows of the active space's database. Init keeps them when it ran on data
+   * the caller had just loaded (`init({ accountData })`).
+   */
+  isAccountQuery?(queryKey: readonly unknown[]): boolean;
   pushUndo?(entry: import('../types').UndoEntry): void;
   clearUndo?(): void;
   recordHistory?(entry: import('../types').HistoryEntry): void;

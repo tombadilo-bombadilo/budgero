@@ -18,6 +18,7 @@ import {
   reconcileSpaceScope,
 } from '@budgero/core/browser';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
+import { isAccountQuery } from '@shared/runtime/account-queries';
 import { useUndoStore } from '@shared/mutations/UndoStore';
 
 type MigrationDatabase = ConstructorParameters<typeof CoreMigrationRunner>[0];
@@ -193,6 +194,8 @@ export function createRuntimeDeps(): RuntimeCoordinatorDeps {
     },
 
     // recordHistory and getQueryClient are set by AppRuntime after ServiceManager init
+
+    isAccountQuery,
 
     syncTransportPolicy: {
       onFormatTooNew: () => {

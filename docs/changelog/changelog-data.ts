@@ -21,11 +21,41 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.24.3',
+    date: 'December 5, 2026',
+    summary: 'Budgero opens your budget faster, and switching workspaces no longer pauses.',
+    isLatest: true,
+    items: [
+      {
+        type: 'improved',
+        title: 'Faster start',
+        description:
+          'Opening your budget asked the server for the same things several times, then waited half a second it did not need. It now asks once. Everyone saves that half second; far from our servers, for example in the US, the start is up to a second faster.',
+      },
+      {
+        type: 'improved',
+        title: 'Faster workspace switch',
+        description: 'Switching to another workspace no longer pauses for half a second.',
+      },
+      {
+        type: 'improved',
+        title: 'Quieter background tabs',
+        description:
+          'A Budgero tab left in the background no longer checks the server every ten seconds while it is connected.',
+      },
+      {
+        type: 'fixed',
+        title: 'New workspace after deleting your last one',
+        description:
+          'If you deleted your last workspace and created a new one, Budgero stayed on a loading screen until you reloaded. The new workspace now opens right away.',
+      },
+    ],
+  },
+  {
     version: 'v1.24.2',
     date: 'December 5, 2026',
     summary:
       'Fixes reminders on Android, a silent failure when browser storage is full, empty reports after start-up, batch edits and restoring the wrong file.',
-    isLatest: true,
     items: [
       {
         type: 'fixed',

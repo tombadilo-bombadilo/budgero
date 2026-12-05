@@ -4,7 +4,7 @@ import type { RuntimeContext } from './runtime-context-factory';
 interface ActiveSpaceSessionDeps {
   setActiveSpaceId(spaceId: string | null): void;
   setWebSocketProvider(provider: () => boolean): void;
-  clearQueryClient(): void;
+  clearQueryClient(options?: { keepAccountQueries?: boolean }): void;
   clearUndo?(): void;
   onConnectionChange(connected: boolean): void;
   onSyncStatus(status: SyncStatus): void;
@@ -41,7 +41,12 @@ export class ActiveSpaceSession {
     }
   }
 
-  replace(context: RuntimeContext): void {
+  /**
+   * `keepAccountQueries` leaves the account-level queries (profile, space
+   * list) in the query cache: they don't read the space database, and
+   * startup has just loaded them.
+   */
+  replace(context: RuntimeContext, options?: { keepAccountQueries?: boolean }): void {
     if (this.context && this.context !== context) {
       // A replaced context must not write its (stale) DB over the new one.
       this.context.disposeLocalPersistence?.();
@@ -60,7 +65,7 @@ export class ActiveSpaceSession {
 
     this.context = context;
     this.deps.setActiveSpaceId(context.spaceId);
-    this.deps.clearQueryClient();
+    this.deps.clearQueryClient({ keepAccountQueries: options?.keepAccountQueries });
     try {
       this.deps.clearUndo?.();
     } catch {

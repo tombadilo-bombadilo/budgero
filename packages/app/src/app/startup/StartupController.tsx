@@ -22,6 +22,7 @@ import {
 import { BUDGET_SPACES_QUERY_KEY } from '@features/budget-sharing/lib/workspaces/queries';
 import { toast } from 'sonner';
 import { noteStartupPrompt } from '@shared/lib/analytics/startup-timing';
+import { readLoadedAccountData } from './account-data';
 import BackupReminderManager from './BackupReminderManager';
 import { bypassesStartupGuards, isDecryptionFailure, isSecureContextFailure } from './policy';
 import { hideStartupPreload } from './preload';
@@ -260,7 +261,8 @@ export default function StartupController() {
       return;
     }
 
-    // NOTE: no `cancelled` teardown flag here, on purpose. runtime.init()
+    // NOTE: no `cancelled` teardown flag here, on purpose. When init has to
+    // load the account data itself (accountData below is undefined), it
     // clears the query cache mid-flight (session.replace), which flips the
     // profile/spaces queries back to loading — auth.status/workspace.status
     // are deps of this effect, so it re-runs and would cancel the in-flight
@@ -280,7 +282,11 @@ export default function StartupController() {
           return;
         }
 
-        await runtime.init({ masterPassword: masterPasswordValue, queryClient });
+        await runtime.init({
+          masterPassword: masterPasswordValue,
+          queryClient,
+          accountData: readLoadedAccountData(queryClient),
+        });
         const activeSpaceId = runtime.getActiveSpaceId();
         if (activeSpaceId) {
           await queryClient.ensureQueryData(getBudgetsQueryOptions(runtime, activeSpaceId));

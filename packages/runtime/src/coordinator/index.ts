@@ -1,4 +1,5 @@
 export { RuntimeCoordinator } from './runtime-coordinator';
+export type { LoadedAccountData } from './space-catalog-service';
 export {
   NoAcceptedSpacesError,
   NoWorkspaceToActivateError,

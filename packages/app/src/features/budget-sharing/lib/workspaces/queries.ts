@@ -1,6 +1,7 @@
 import { spaceApi } from '@shared/api/api-client';
+import { BUDGET_SPACES_QUERY_KEY } from '@shared/runtime/account-queries';
 
-export const BUDGET_SPACES_QUERY_KEY = ['budget-spaces'] as const;
+export { BUDGET_SPACES_QUERY_KEY };
 
 export function getBudgetSpacesQueryOptions() {
   return {

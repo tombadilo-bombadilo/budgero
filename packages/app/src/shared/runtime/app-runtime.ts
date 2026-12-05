@@ -27,6 +27,7 @@ import {
   type PayloadWithBudgetId,
   type PendingMutationInfo,
   type SyncDiagnostics,
+  type LoadedAccountData,
 } from '@budgero/runtime';
 import { captureAppError, setErrorContext } from '@shared/lib/analytics/error-capture';
 import { toErrorCode } from '@shared/lib/analytics/error-codes';
@@ -151,6 +152,9 @@ export class AppRuntime {
     // Runtime warn/error logs become error reports (console output alone is stripped in prod).
     deps.runtimeLog = runtimeErrorBridge;
     deps.onSpaceActivated = reportSpaceActivation;
+    // Bound before the runtime reports Ready: queries that start on Ready
+    // would otherwise hit ServicesNotReadyError and sit out a retry delay.
+    deps.onDatabaseActivated = () => this.initializeServices();
 
     this.coordinator = new RuntimeCoordinator(deps);
 
@@ -176,6 +180,8 @@ export class AppRuntime {
     masterPassword?: string;
     skipServerDownload?: boolean;
     queryClient?: unknown;
+    /** The profile and space list, when they were loaded moments ago (see RuntimeCoordinator.init). */
+    accountData?: LoadedAccountData;
   }): Promise<void> {
     if (options?.queryClient) {
       this.capturedQueryClient = options.queryClient as QueryClientLike;
@@ -183,6 +189,7 @@ export class AppRuntime {
     await this.coordinator.init({
       masterPassword: options?.masterPassword,
       skipServerDownload: options?.skipServerDownload,
+      accountData: options?.accountData,
       queryClient: options?.queryClient as unknown as QueryClientLike | undefined,
     });
 
