@@ -44,6 +44,23 @@ describe('ActiveSpaceSession', () => {
     expect(deps.onSyncStatus).toHaveBeenCalled();
   });
 
+  it('passes the request to keep account queries on to the query cache', () => {
+    const deps = {
+      setActiveSpaceId: vi.fn(),
+      setWebSocketProvider: vi.fn(),
+      clearQueryClient: vi.fn(),
+      onConnectionChange: vi.fn(),
+      onSyncStatus: vi.fn(),
+    };
+    const session = new ActiveSpaceSession(deps);
+
+    session.replace(createContext() as never, { keepAccountQueries: true });
+    expect(deps.clearQueryClient).toHaveBeenLastCalledWith({ keepAccountQueries: true });
+
+    session.dispose();
+    expect(deps.clearQueryClient).toHaveBeenLastCalledWith();
+  });
+
   it('disposes context safely', () => {
     const deps = {
       setActiveSpaceId: vi.fn(),

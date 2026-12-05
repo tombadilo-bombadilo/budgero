@@ -89,6 +89,56 @@ describe('RuntimeCoordinator', () => {
     return { coordinator: new RuntimeCoordinator(deps), deps, queryClient };
   }
 
+  it('initializes from account data the app already loaded, and keeps those queries cached', async () => {
+    vi.stubGlobal('localStorage', localStorageMock as unknown as Storage);
+    vi.stubGlobal('sessionStorage', sessionStorageMock as unknown as Storage);
+    vi.stubGlobal('indexedDB', new FakeIndexedDBFactory() as unknown as IDBFactory);
+
+    const { coordinator, deps, queryClient } = createCoordinator({
+      isAccountQuery: (queryKey) => queryKey[0] === 'profile' || queryKey[0] === 'budget-spaces',
+    });
+    const spaces = await deps.listSpaces();
+    deps.listSpaces.mockClear();
+
+    await coordinator.init({
+      masterPassword: 'master',
+      queryClient,
+      accountData: { profile: { primary_space_id: 'local-core-space' }, spaces },
+    });
+
+    expect(coordinator.state).toBe('Ready');
+    expect(coordinator.getActiveSpaceId()).toBe('local-core-space');
+    expect(deps.getProfile).not.toHaveBeenCalled();
+    expect(deps.listSpaces).not.toHaveBeenCalled();
+
+    // Only space-scoped queries are dropped; the cache is not wiped.
+    expect(queryClient.clear).not.toHaveBeenCalled();
+    expect(queryClient.removeQueries).toHaveBeenCalledTimes(1);
+    const { predicate } = queryClient.removeQueries.mock.calls[0][0] as {
+      predicate(query: { queryKey: readonly unknown[] }): boolean;
+    };
+    expect(predicate({ queryKey: ['profile'] })).toBe(false);
+    expect(predicate({ queryKey: ['budget-spaces'] })).toBe(false);
+    expect(predicate({ queryKey: ['budgets', 'local-core-space'] })).toBe(true);
+  });
+
+  it('wipes the query cache on init when the account data was not handed over', async () => {
+    vi.stubGlobal('localStorage', localStorageMock as unknown as Storage);
+    vi.stubGlobal('sessionStorage', sessionStorageMock as unknown as Storage);
+    vi.stubGlobal('indexedDB', new FakeIndexedDBFactory() as unknown as IDBFactory);
+
+    const { coordinator, deps, queryClient } = createCoordinator({
+      isAccountQuery: (queryKey) => queryKey[0] === 'profile',
+    });
+
+    await coordinator.init({ masterPassword: 'master', queryClient });
+
+    expect(deps.getProfile).toHaveBeenCalledTimes(1);
+    expect(deps.listSpaces).toHaveBeenCalledTimes(1);
+    expect(queryClient.clear).toHaveBeenCalled();
+    expect(queryClient.removeQueries).toHaveBeenCalledWith();
+  });
+
   it('initializes the runtime and exposes accessors', async () => {
     vi.stubGlobal('localStorage', localStorageMock as unknown as Storage);
     vi.stubGlobal('sessionStorage', sessionStorageMock as unknown as Storage);

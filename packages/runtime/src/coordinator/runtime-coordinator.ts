@@ -21,7 +21,11 @@ import { RuntimeContextFactory, type RuntimeContext } from './runtime-context-fa
 import { SpaceActivationService } from './space-activation-service';
 import { MutationDispatchService } from './mutation-dispatch-service';
 import { RuntimeStateMachine } from './runtime-state-machine';
-import { isNoAcceptedSpacesError, SpaceCatalogService } from './space-catalog-service';
+import {
+  isNoAcceptedSpacesError,
+  SpaceCatalogService,
+  type LoadedAccountData,
+} from './space-catalog-service';
 import { ActiveSpaceSession } from './active-space-session';
 import { RuntimeStatePolicy, type RuntimeStateIntent } from './runtime-state-policy';
 import { RuntimeLifecycleService } from './runtime-lifecycle-service';
@@ -171,7 +175,7 @@ export class RuntimeCoordinator {
     this.session = new ActiveSpaceSession({
       setActiveSpaceId: (spaceId) => this.spaceRegistry.setActiveSpaceId(spaceId),
       setWebSocketProvider: (provider) => this.connectivity.setWebSocketProvider(provider),
-      clearQueryClient: () => this.clearQueryClient(),
+      clearQueryClient: (options) => this.clearQueryClient(options),
       clearUndo: () => this.deps.clearUndo?.(),
       onConnectionChange: (connected) => this.events.emitConnectionChange(connected),
       onSyncStatus: (status) => this.events.emitSyncStatus(status),
@@ -265,6 +269,12 @@ export class RuntimeCoordinator {
     masterPassword?: string;
     skipServerDownload?: boolean;
     queryClient?: QueryClientLike;
+    /**
+     * The profile and space list, when the caller loaded them moments ago.
+     * Init then uses them instead of fetching both again, and leaves the
+     * caller's cached copies in place.
+     */
+    accountData?: LoadedAccountData;
   }): Promise<void> {
     if (this.state === 'Initializing' && this.initInFlight) {
       // Allow late callers to replace query client while initialization is in progress.
@@ -298,6 +308,7 @@ export class RuntimeCoordinator {
         await this.lifecycle.initialize({
           masterPassword: options?.masterPassword,
           skipServerDownload: options?.skipServerDownload,
+          accountData: options?.accountData,
           signal: this.signal,
           onSnapshotReset: () => {
             this.lastSnapshotDownloadAt = Date.now();
@@ -949,9 +960,26 @@ export class RuntimeCoordinator {
     return this.statePolicy.isInitialized(this.state);
   }
 
-  private clearQueryClient(): void {
+  private clearQueryClient(options?: { keepAccountQueries?: boolean }): void {
     const qc = this.getQueryClient();
     if (!qc) return;
+    const { isAccountQuery } = this.deps;
+    if (options?.keepAccountQueries && isAccountQuery) {
+      const spaceQueries = {
+        predicate: (query: { queryKey: readonly unknown[] }) => !isAccountQuery(query.queryKey),
+      };
+      try {
+        qc.cancelQueries?.(spaceQueries);
+      } catch {
+        /* no-op */
+      }
+      try {
+        qc.removeQueries?.(spaceQueries);
+      } catch {
+        /* no-op */
+      }
+      return;
+    }
     try {
       qc.cancelQueries?.();
     } catch {

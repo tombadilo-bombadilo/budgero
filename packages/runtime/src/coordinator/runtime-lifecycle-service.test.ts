@@ -58,17 +58,125 @@ describe('RuntimeLifecycleService', () => {
     });
 
     expect(keyVault.store).toHaveBeenCalledWith('master');
-    expect(spaceCatalog.prepareInitialSpace).toHaveBeenCalledWith('master', expect.any(Object));
+    expect(spaceCatalog.prepareInitialSpace).toHaveBeenCalledWith(
+      'master',
+      expect.any(Object),
+      expect.objectContaining({ accountData: undefined })
+    );
     expect(activation.activateSpace).toHaveBeenCalledWith(
       expect.objectContaining({
         spaceId: 'space_1',
         forceServerDownload: true,
       })
     );
-    expect(session.replace).toHaveBeenCalledWith(context);
+    expect(session.replace).toHaveBeenCalledWith(context, { keepAccountQueries: false });
     expect(onSnapshotReset).toHaveBeenCalledTimes(1);
     expect(connectivity.start).toHaveBeenCalledTimes(1);
     expect(reconnection.start).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts the server state request during space preparation and keeps account queries when account data is given', async () => {
+    const context = createBaseContext();
+    const accountData = { profile: { primary_space_id: 'space_1' }, spaces: [] };
+    const serverState = Promise.resolve({ blobVersion: 3, mutationVersion: 9 });
+    const order: string[] = [];
+    const keyVault = {
+      get: vi.fn(async () => null),
+      store: vi.fn(async () => {}),
+    };
+    const activation = {
+      fetchServerState: vi.fn(() => {
+        order.push('state-requested');
+        return serverState;
+      }),
+      activateSpace: vi.fn(async () => {
+        order.push('activate');
+        return context;
+      }),
+    };
+    const spaceCatalog = {
+      prepareInitialSpace: vi.fn(
+        async (
+          _mp: string,
+          _signal: AbortSignal,
+          options: { onInitialSpaceResolved?(id: string): void }
+        ) => {
+          options.onInitialSpaceResolved?.('space_1');
+          order.push('keys-unwrapped');
+          return 'space_1';
+        }
+      ),
+    };
+    const session = { getContext: vi.fn(() => null), dispose: vi.fn(), replace: vi.fn() };
+
+    const service = new RuntimeLifecycleService({
+      keyVault: keyVault as never,
+      spaceRegistry: {} as never,
+      connectivity: { start: vi.fn(), stop: vi.fn(), refresh: vi.fn() } as never,
+      spaceCatalog: spaceCatalog as never,
+      activation: activation as never,
+      session: session as never,
+      reconnection: { start: vi.fn(), stop: vi.fn() },
+    });
+
+    await service.initialize({
+      masterPassword: 'master',
+      accountData,
+      signal: createAbortSignal(),
+      onSnapshotReset: vi.fn(),
+    });
+
+    expect(order).toEqual(['state-requested', 'keys-unwrapped', 'activate']);
+    expect(spaceCatalog.prepareInitialSpace).toHaveBeenCalledWith(
+      'master',
+      expect.any(Object),
+      expect.objectContaining({ accountData })
+    );
+    expect(activation.fetchServerState).toHaveBeenCalledWith('space_1');
+    expect(activation.activateSpace).toHaveBeenCalledWith(
+      expect.objectContaining({ spaceId: 'space_1', serverState })
+    );
+    expect(session.replace).toHaveBeenCalledWith(context, { keepAccountQueries: true });
+  });
+
+  it('does not hand over a server state requested for another space', async () => {
+    const context = createBaseContext();
+    const activation = {
+      fetchServerState: vi.fn(async () => ({ blobVersion: 1 })),
+      activateSpace: vi.fn(async () => context),
+    };
+    const spaceCatalog = {
+      prepareInitialSpace: vi.fn(
+        async (
+          _mp: string,
+          _signal: AbortSignal,
+          options: { onInitialSpaceResolved?(id: string): void }
+        ) => {
+          options.onInitialSpaceResolved?.('space_other');
+          return 'space_1';
+        }
+      ),
+    };
+
+    const service = new RuntimeLifecycleService({
+      keyVault: { get: vi.fn(async () => null), store: vi.fn(async () => {}) } as never,
+      spaceRegistry: {} as never,
+      connectivity: { start: vi.fn(), stop: vi.fn(), refresh: vi.fn() } as never,
+      spaceCatalog: spaceCatalog as never,
+      activation: activation as never,
+      session: { getContext: vi.fn(() => null), dispose: vi.fn(), replace: vi.fn() } as never,
+      reconnection: { start: vi.fn(), stop: vi.fn() },
+    });
+
+    await service.initialize({
+      masterPassword: 'master',
+      signal: createAbortSignal(),
+      onSnapshotReset: vi.fn(),
+    });
+
+    expect(activation.activateSpace).toHaveBeenCalledWith(
+      expect.objectContaining({ spaceId: 'space_1', serverState: undefined })
+    );
   });
 
   it('switches space with force snapshot download option', async () => {
@@ -116,7 +224,7 @@ describe('RuntimeLifecycleService', () => {
       })
     );
     expect(session.dispose).toHaveBeenCalledTimes(1);
-    expect(session.replace).toHaveBeenCalledWith(context);
+    expect(session.replace).toHaveBeenCalledWith(context, { keepAccountQueries: undefined });
   });
 
   it('tears down reconnection, session, and connectivity', () => {

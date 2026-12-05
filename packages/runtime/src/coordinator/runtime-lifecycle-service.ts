@@ -6,7 +6,7 @@ import type { SpaceRegistry } from '../space-registry';
 import type { ConnectivityMonitor } from '../connectivity';
 import type { MutationExecutor } from '../mutation-executor';
 import { SpaceActivationService } from './space-activation-service';
-import type { SpaceCatalogService } from './space-catalog-service';
+import type { LoadedAccountData, SpaceCatalogService } from './space-catalog-service';
 import type { ActiveSpaceSession } from './active-space-session';
 
 interface RuntimeLifecycleServiceDeps {
@@ -30,6 +30,8 @@ interface RuntimeLifecycleServiceDeps {
 interface InitParams {
   masterPassword?: string;
   skipServerDownload?: boolean;
+  /** See RuntimeCoordinator.init. */
+  accountData?: LoadedAccountData;
   signal: AbortSignal;
   onSnapshotReset(): void;
 }
@@ -72,9 +74,20 @@ export class RuntimeLifecycleService {
 
     checkAbort(params.signal);
 
+    // Ask the server where the space stands while its key is still being
+    // unwrapped; activation picks the answer up instead of asking again.
+    let serverState:
+      | { spaceId: string; promise: ReturnType<SpaceActivationService['fetchServerState']> }
+      | undefined;
     const initialSpaceId = await this.deps.spaceCatalog.prepareInitialSpace(
       masterPassword,
-      params.signal
+      params.signal,
+      {
+        accountData: params.accountData,
+        onInitialSpaceResolved: (spaceId) => {
+          serverState = { spaceId, promise: this.deps.activation.fetchServerState(spaceId) };
+        },
+      }
     );
 
     checkAbort(params.signal);
@@ -82,6 +95,10 @@ export class RuntimeLifecycleService {
     await this.activateSpace(initialSpaceId, masterPassword, {
       skipServerDownload: params.skipServerDownload,
       forceServerDownload: true,
+      serverState: serverState?.spaceId === initialSpaceId ? serverState.promise : undefined,
+      // The caller's profile and space list are what this init ran on: they
+      // stay in the query cache instead of being dropped and fetched again.
+      keepAccountQueries: params.accountData !== undefined,
       signal: params.signal,
     });
 
@@ -178,6 +195,8 @@ export class RuntimeLifecycleService {
     options: {
       skipServerDownload?: boolean;
       forceServerDownload?: boolean;
+      serverState?: ReturnType<SpaceActivationService['fetchServerState']>;
+      keepAccountQueries?: boolean;
       signal: AbortSignal;
     }
   ): Promise<void> {
@@ -201,6 +220,7 @@ export class RuntimeLifecycleService {
       localPersistenceCipher: cipher,
       skipServerDownload: options.skipServerDownload,
       forceServerDownload: options.forceServerDownload,
+      serverState: options.serverState,
       onRemoteMutation: async (op, args, id, offlineQueue, executor) => {
         if (gen !== this.generation) return;
         if (offlineQueue.isApplied(id) || offlineQueue.isInFlight(id)) {
@@ -254,7 +274,7 @@ export class RuntimeLifecycleService {
       throw error;
     }
 
-    this.deps.session.replace(context);
+    this.deps.session.replace(context, { keepAccountQueries: options.keepAccountQueries });
   }
 
   private async applyRemoteMutation(
