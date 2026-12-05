@@ -40,7 +40,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="flex h-screen bg-muted/40 text-foreground">
       <AdminSidebar />
       <div className="flex-1 overflow-auto">
         <Outlet />

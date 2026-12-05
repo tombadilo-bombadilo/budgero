@@ -15,6 +15,7 @@ import type {
   CohortRetentionCell,
   AnalyticsGranularity,
 } from '@features/admin/model/admin-dashboard';
+import { IconChip } from './components/admin-ui';
 import { dateInputToISO } from './admin-analytics.utils';
 import { useAnalyticsQuery } from './useAnalyticsQuery';
 import { adminAxes, areaFill } from './admin-chart-style';
@@ -138,12 +139,17 @@ export default function StickinessAnalyticsSection() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Trans>
-            <Activity className="h-5 w-5 text-blue-500" />
-            Stickiness & retention
-          </Trans>
-        </CardTitle>
+        <div className="flex items-center gap-3">
+          <IconChip icon={Activity} tone="violet" />
+          <div className="space-y-0.5">
+            <CardTitle className="text-base">
+              <Trans>Stickiness & retention</Trans>
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">
+              <Trans>Daily vs monthly active users, and how sign-up cohorts keep coming back</Trans>
+            </p>
+          </div>
+        </div>
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Controls */}
@@ -222,16 +228,12 @@ export default function StickinessAnalyticsSection() {
 
         {/* Headline DAU/MAU + sparkline */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                <Trans>
-                  <Users className="h-4 w-4" />
-                  Current DAU/MAU
-                </Trans>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
+          <div className="min-w-0 rounded-xl border p-4 lg:col-span-1">
+            <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+              <Users className="h-4 w-4" aria-hidden="true" />
+              <Trans>Current DAU/MAU</Trans>
+            </div>
+            <div>
               <div className="text-4xl font-semibold tabular-nums">
                 {current ? pct(current.stickiness) : '—'}
               </div>
@@ -254,15 +256,13 @@ export default function StickinessAnalyticsSection() {
                   <Trans>50%+ — exceptional</Trans>
                 </p>
               </div>
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-2">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                <Trans>Stickiness over time</Trans>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
+            </div>
+          </div>
+          <div className="min-w-0 rounded-xl border p-4 lg:col-span-2">
+            <h3 className="mb-2 text-xs text-muted-foreground">
+              <Trans>Stickiness over time</Trans>
+            </h3>
+            <div>
               {series.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   <Trans>No activity in the selected window.</Trans>
@@ -274,12 +274,12 @@ export default function StickinessAnalyticsSection() {
                   ariaLabel="DAU/MAU stickiness over time"
                 />
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
 
         {/* Cohort retention heatmap */}
-        <div>
+        <div className="min-w-0 rounded-xl border p-4">
           <h3 className="text-sm font-medium mb-2">
             <Trans>Cohort retention</Trans>
           </h3>

@@ -627,6 +627,11 @@ msgstr "{0}| Éligible {1}| Déjà envoyé {2}{3}"
 msgid "{0} accounts"
 msgstr "{0} comptes"
 
+#. placeholder {0}: active.toLocaleString(locale)
+#: src/pages/admin/AdminDashboard.tsx
+msgid "{0} active"
+msgstr "{0} actifs"
+
 #. placeholder {0}: current.dau.toLocaleString()
 #. placeholder {1}: current.mau.toLocaleString()
 #: src/pages/admin/StickinessAnalyticsSection.tsx
@@ -660,6 +665,11 @@ msgstr "{0} en retard"
 msgid "{0} can log in again"
 msgstr "{0} peut se reconnecter"
 
+#. placeholder {0}: k.churned
+#: src/pages/admin/RevenueSection.tsx
+msgid "{0} cancelled"
+msgstr "{0} résiliés"
+
 #. placeholder {0}: user.email
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "{0} cannot log in"
@@ -691,8 +701,8 @@ msgstr "{0} doublons · {1} ignorés manuellement · {2} invalides · {3} échec
 
 #. placeholder {0}: k.churned
 #: src/pages/admin/RevenueSection.tsx
-msgid "{0} ended"
-msgstr "{0} terminés"
+#~ msgid "{0} ended"
+#~ msgstr "{0} terminés"
 
 #. placeholder {0}: state.selectedCats.length
 #: src/pages/onboarding/steps/CategoriesStep.tsx
@@ -1270,6 +1280,10 @@ msgstr "{firstGroup} et {secondGroup}"
 msgid "{formattedPayment}/mo"
 msgstr "{formattedPayment}/mois"
 
+#: src/pages/admin/AdminDashboard.tsx
+msgid "{founding} founding, {beta} free"
+msgstr "{founding} fondateurs, {beta} gratuits"
+
 #: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "{from} pays {to} {amount}. It is recorded as transfers between your personal accounts, so the open balance goes down by what you enter here."
 msgstr "{from} paie {amount} à {to}. C'est enregistré comme virements entre vos comptes personnels, le solde ouvert baisse donc de ce que vous saisissez ici."
@@ -1762,7 +1776,7 @@ msgstr "{unsafeTransactionCount, plural, one {# transaction contient un montant 
 msgid "{upcomingCount} upcoming"
 msgstr "{upcomingCount} à venir"
 
-#: src/pages/admin/RevenueSection.tsx
+#: src/pages/admin/components/admin-ui.tsx
 msgid "{value} vs previous"
 msgstr "{value} par rapport à avant"
 
@@ -1902,8 +1916,6 @@ msgstr "<0/>Ajouter un utilisateur"
 msgid "<0/>Add Warranty"
 msgstr "<0/>Ajouter une garantie"
 
-#: src/pages/admin/admin-users/UserDetailsDialog.tsx
-#: src/pages/admin/admin-users/UserTableRow.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "<0/>Admin"
 msgstr "<0/>Administrateur"
@@ -1988,7 +2000,6 @@ msgstr "<0/>Plus grosses transactions"
 msgid "<0/>Billing Management"
 msgstr "<0/>Gestion de la facturation"
 
-#: src/pages/admin/admin-users/UserTableRow.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "<0/>Blocked"
 msgstr "<0/>Bloqué"
@@ -2062,8 +2073,8 @@ msgid "<0/>Clear selection"
 msgstr "<0/>Effacer la sélection"
 
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
-msgid "<0/>Collaboration"
-msgstr "<0/>Collaboration"
+#~ msgid "<0/>Collaboration"
+#~ msgstr "<0/>Collaboration"
 
 #: src/features/budgeting/ui/BudgetToolbar.tsx
 msgid "<0/>Collapse"
@@ -2128,8 +2139,8 @@ msgid "<0/>Creating workspace..."
 msgstr "<0/>Création de l'espace de travail..."
 
 #: src/pages/admin/StickinessAnalyticsSection.tsx
-msgid "<0/>Current DAU/MAU"
-msgstr "<0/>DAU/MAU actuels"
+#~ msgid "<0/>Current DAU/MAU"
+#~ msgstr "<0/>DAU/MAU actuels"
 
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "<0/>Current Plan"
@@ -2139,7 +2150,6 @@ msgstr "<0/>Abonnement actuel"
 msgid "<0/>Custom Exchange Rates"
 msgstr "<0/>Taux de change personnalisés"
 
-#: src/pages/admin/sql-explorer/SchemaSidebar.tsx
 #: src/pages/explorer-page/components/SchemaSidebar.tsx
 msgid "<0/>Database Schema"
 msgstr "<0/>Schéma de base de données"
@@ -2240,8 +2250,8 @@ msgstr "<0/>Statistiques financières"
 
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
 #: src/pages/admin/admin-users/UserTableRow.tsx
-msgid "<0/>Founding"
-msgstr "<0/>Fondateur"
+#~ msgid "<0/>Founding"
+#~ msgstr "<0/>Fondateur"
 
 #: src/widgets/dashboard/AtAGlance.tsx
 msgid "<0/>Goals Progress"
@@ -2353,8 +2363,8 @@ msgid "<0/>Make Admin"
 msgstr "<0/>Nommer administrateur"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "<0/>Manage Users"
-msgstr "<0/>Gérer les utilisateurs"
+#~ msgid "<0/>Manage Users"
+#~ msgstr "<0/>Gérer les utilisateurs"
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "<0/>Mobile Budget View"
@@ -2469,8 +2479,6 @@ msgstr "<0/>Rapprocher le compte"
 msgid "<0/>Reconciled {0}"
 msgstr "<0/>Rapproché {0}"
 
-#: src/pages/admin/admin-users/AdminUsersHeader.tsx
-#: src/pages/admin/AdminDashboard.tsx
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
 #: src/pages/settings/AuditLogPage.tsx
@@ -2519,8 +2527,8 @@ msgid "<0/>Reveal Encryption Key"
 msgstr "<0/>Afficher la clé de chiffrement"
 
 #: src/pages/admin/RevenueSection.tsx
-msgid "<0/>Revenue"
-msgstr "<0/>Revenus"
+#~ msgid "<0/>Revenue"
+#~ msgstr "<0/>Revenus"
 
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
 #: src/pages/admin/admin-users/UserTableRow.tsx
@@ -2587,24 +2595,24 @@ msgid "<0/>Sidebar"
 msgstr "<0/>Barre latérale"
 
 #: src/pages/admin/SignupsSection.tsx
-msgid "<0/>Signups"
-msgstr "<0/>Inscriptions"
+#~ msgid "<0/>Signups"
+#~ msgstr "<0/>Inscriptions"
 
 #: src/pages/admin/sql-explorer/AdminSqlExplorer.tsx
-msgid "<0/>SQL Explorer"
-msgstr "<0/>Explorateur SQL"
+#~ msgid "<0/>SQL Explorer"
+#~ msgstr "<0/>Explorateur SQL"
 
 #: src/pages/admin/StickinessAnalyticsSection.tsx
-msgid "<0/>Stickiness & retention"
-msgstr "<0/>Rétention et fidélisation"
+#~ msgid "<0/>Stickiness & retention"
+#~ msgstr "<0/>Rétention et fidélisation"
 
 #: src/pages/admin/admin-users/AdminUsersHeader.tsx
-msgid "<0/>Sync Clerk Users"
-msgstr "<0/>Synchroniser les utilisateurs Clerk"
+#~ msgid "<0/>Sync Clerk Users"
+#~ msgstr "<0/>Synchroniser les utilisateurs Clerk"
 
 #: src/pages/admin/admin-users/AdminUsersHeader.tsx
-msgid "<0/>Sync Subscriptions"
-msgstr "<0/>Synchroniser les abonnements"
+#~ msgid "<0/>Sync Subscriptions"
+#~ msgstr "<0/>Synchroniser les abonnements"
 
 #: src/pages/settings/components/IncomeCategoriesCard.tsx
 msgid "<0/>System category · always available"
@@ -2706,8 +2714,8 @@ msgstr "<0>{0}</0> inscriptions du {1} au {2} (UTC)"
 #. placeholder {0}: stats?.foundingMembers || 0
 #. placeholder {1}: stats?.betaUsers || 0
 #: src/pages/admin/AdminDashboard.tsx
-msgid "<0>{0}</0>founding, <1>{1}</1>free access"
-msgstr "<0>{0}</0> fondateur, <1>{1}</1> accès gratuit"
+#~ msgid "<0>{0}</0>founding, <1>{1}</1>free access"
+#~ msgstr "<0>{0}</0> fondateur, <1>{1}</1> accès gratuit"
 
 #. placeholder {0}: account.Name
 #. placeholder {1}: toDecimal(asMilli(balance)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2, })
@@ -2729,8 +2737,8 @@ msgstr "<0>{0}</0>adhésions<1/><2>{1}</2>possédées"
 
 #. placeholder {0}: stats?.trialUsers || 0
 #: src/pages/admin/AdminDashboard.tsx
-msgid "<0>{0}</0>on trial"
-msgstr "<0>{0}</0> en essai"
+#~ msgid "<0>{0}</0>on trial"
+#~ msgstr "<0>{0}</0> en essai"
 
 #. placeholder {0}: formatOpCode(pendingAction.entry.op)
 #: src/pages/settings/AuditLogPage.tsx
@@ -2743,8 +2751,8 @@ msgstr "<0>{currentVersion}</0>→ dernière version"
 
 #. placeholder {0}: stats?.activeUsers || 0
 #: src/pages/admin/AdminDashboard.tsx
-msgid "<0>+{0}</0>active"
-msgstr "<0>+{0}</0> actif"
+#~ msgid "<0>+{0}</0>active"
+#~ msgstr "<0>+{0}</0> actif"
 
 #: src/features/budgeting/ui/BudgetContextPanel.tsx
 msgid "<0><1/></0>Activity"
@@ -3576,8 +3584,8 @@ msgid "Active spaces"
 msgstr "Espaces actifs"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Active Subscribers"
-msgstr "Abonnés actifs"
+#~ msgid "Active Subscribers"
+#~ msgstr "Abonnés actifs"
 
 #: src/pages/admin/RevenueSection.tsx
 msgid "Active subscriptions"
@@ -3931,9 +3939,15 @@ msgstr "Ajustez vos filtres ou ajoutez une nouvelle transaction pour commencer."
 msgid "Adjustment Needed:"
 msgstr "Ajustement nécessaire :"
 
+#: src/pages/admin/admin-users/UserDetailsDialog.tsx
+#: src/pages/admin/admin-users/UserTableRow.tsx
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Admin Dashboard"
-msgstr "Tableau de bord administrateur"
+msgid "Admin"
+msgstr "Admin"
+
+#: src/pages/admin/AdminDashboard.tsx
+#~ msgid "Admin Dashboard"
+#~ msgstr "Tableau de bord administrateur"
 
 #: src/app/layout/AdminSidebar.tsx
 msgid "Admin Panel"
@@ -4100,6 +4114,10 @@ msgstr "Tous les comptes dans le budget"
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
 msgid "All payees"
 msgstr "Tous les bénéficiaires"
+
+#: src/pages/admin/AdminDashboard.tsx
+msgid "all providers"
+msgstr "tous les fournisseurs"
 
 #: src/shared/model/nav-registry.ts
 msgid "All reports"
@@ -5143,8 +5161,8 @@ msgid "Beta Tester"
 msgstr "Bêta-testeur"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Beta Testers"
-msgstr "Bêta-testeurs"
+#~ msgid "Beta Testers"
+#~ msgstr "Bêta-testeurs"
 
 #: src/features/reports/ui/notebook/HavingEditor.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
@@ -5217,6 +5235,7 @@ msgstr "Bloquer l'utilisateur"
 #: src/pages/admin/admin-users/InactiveUsersCard.tsx
 #: src/pages/admin/admin-users/useAdminUsersState.ts
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
+#: src/pages/admin/admin-users/UserTableRow.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "Blocked"
 msgstr "Bloqué"
@@ -5270,8 +5289,8 @@ msgid "Breakdown and time series in one card, with tabs (the phone’s home card
 msgstr "Répartition et évolution dans une seule carte, avec des onglets (la carte d’accueil sur téléphone)."
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Breakdown of user types"
-msgstr "Répartition par type d'utilisateur"
+#~ msgid "Breakdown of user types"
+#~ msgstr "Répartition par type d'utilisateur"
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Bring in a file from your bank"
@@ -5347,6 +5366,10 @@ msgstr "Police Budgero Classic"
 #: src/pages/auth/AuthPage.tsx
 msgid "Budgero Cloud"
 msgstr "Budgero Cloud"
+
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Budgero Cloud at a glance: people, money and engagement"
+msgstr "Budgero Cloud en un coup d’œil : utilisateurs, revenus et engagement"
 
 #: src/app/startup/screens.tsx
 msgid "Budgero couldn't finish starting"
@@ -5793,6 +5816,14 @@ msgstr "Annuler l'abonnement"
 #: src/pages/admin/RevenueSection.tsx
 msgid "Cancelled"
 msgstr "Annulé"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Cancelled {p} subscription"
+msgstr "Abonnement {p} résilié"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Cancelled subscription"
+msgstr "Abonnement résilié"
 
 #. placeholder {0}: formatShortDate(user.subscription_ends_at)
 #: src/pages/admin/admin-users/admin-users.utils.tsx
@@ -6690,6 +6721,10 @@ msgstr "Segment de cohorte"
 msgid "Cohort retention"
 msgstr "Rétention de cohorte"
 
+#: src/pages/admin/admin-users/UserDetailsDialog.tsx
+msgid "Collaboration"
+msgstr "Collaboration"
+
 #. placeholder {0}: seatUsage.isLoading ? t`Loading…` : `${seatUsage.occupiedSlots}/5`
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 msgid "Collaborator seats used across your owned workspaces: <0>{0}</0>"
@@ -7168,6 +7203,10 @@ msgstr "Copiez le lien ou ouvrez-le dans votre client de messagerie pour le part
 #: src/features/budget-management/ui/create-budget-form/YnabPatHelpPopover.tsx
 msgid "Copy the token when it appears and paste it here."
 msgstr "Copiez le jeton lorsqu'il apparaît et collez-le ici."
+
+#: src/pages/admin/admin-users/UserTableRow.tsx
+msgid "Copy user ID"
+msgstr "Copier l’ID utilisateur"
 
 #: src/pages/admin/admin-users/user-details/OverviewTab.tsx
 msgid "Core account and entitlement metadata."
@@ -7785,6 +7824,10 @@ msgstr "Actuel"
 msgid "Current balance"
 msgstr "Solde actuel"
 
+#: src/pages/admin/StickinessAnalyticsSection.tsx
+msgid "Current DAU/MAU"
+msgstr "DAU/MAU actuel"
+
 #: src/pages/explorer-page/sql-utils.ts
 msgid "Current month by category group"
 msgstr "Mois en cours par groupe de catégories"
@@ -7938,6 +7981,10 @@ msgstr "Calendrier des dépenses quotidiennes"
 msgid "Daily value changes from exchange-rate moves"
 msgstr "Variations quotidiennes de valeur dues aux fluctuations des taux de change"
 
+#: src/pages/admin/StickinessAnalyticsSection.tsx
+msgid "Daily vs monthly active users, and how sign-up cohorts keep coming back"
+msgstr "Utilisateurs actifs quotidiens vs mensuels, et fidélité des cohortes d’inscription"
+
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Damped trend (Holt)"
 msgstr "Tendance amortie (Holt)"
@@ -8037,6 +8084,7 @@ msgstr "Base de données restaurée avec succès !"
 msgid "Database schema"
 msgstr "Schéma de base de données"
 
+#: src/pages/admin/sql-explorer/SchemaSidebar.tsx
 #: src/pages/explorer-page/SqlQuestionView.tsx
 msgid "Database Schema"
 msgstr "Schéma de la base de données"
@@ -10356,8 +10404,8 @@ msgid "Find the IDs you need for API requests. Click any ID to copy it. Payees a
 msgstr "Trouvez les identifiants nécessaires pour les requêtes API. Cliquez sur n'importe quel identifiant pour le copier. Les bénéficiaires sont référencés par nom, et non par identifiant."
 
 #: src/pages/admin/admin-users/UserSearchCard.tsx
-msgid "Find users by ID, email, or name"
-msgstr "Rechercher des utilisateurs par identifiant, e-mail ou nom"
+#~ msgid "Find users by ID, email, or name"
+#~ msgstr "Rechercher des utilisateurs par identifiant, e-mail ou nom"
 
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Finish"
@@ -10522,6 +10570,11 @@ msgstr "{0} transactions trouvées<0>{1} % de confiance</0>"
 msgid "Found <0>{0}</0>uncategorized transactions. The AI will analyze each transaction and suggest the best matching category."
 msgstr "<0>{0}</0> transactions non catégorisées trouvées. L'IA analysera chaque transaction et suggérera la catégorie la plus pertinente."
 
+#: src/pages/admin/admin-users/UserDetailsDialog.tsx
+#: src/pages/admin/admin-users/UserTableRow.tsx
+msgid "Founding"
+msgstr "Fondateur"
+
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 #: src/pages/settings/subscription/useSubscriptionViewModel.ts
 #: src/shared/model/access.ts
@@ -10529,8 +10582,16 @@ msgid "Founding Member"
 msgstr "Membre fondateur"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Founding Members"
+msgid "Founding members"
 msgstr "Membres fondateurs"
+
+#: src/pages/admin/AdminDashboard.tsx
+#~ msgid "Founding Members"
+#~ msgstr "Membres fondateurs"
+
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Free access"
+msgstr "Accès gratuit"
 
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 #: src/pages/settings/subscription/useSubscriptionViewModel.ts
@@ -12149,8 +12210,8 @@ msgid "Keep cached rates for"
 msgstr "Conserver les taux en cache pendant"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Keep Clerk users aligned with Budgero."
-msgstr "Garder les utilisateurs Clerk synchronisés avec Budgero."
+#~ msgid "Keep Clerk users aligned with Budgero."
+#~ msgstr "Garder les utilisateurs Clerk synchronisés avec Budgero."
 
 #: src/features/transactions/ui/TransactionsBatchToolbar.tsx
 msgid "Keep current labels"
@@ -12445,8 +12506,8 @@ msgid "Latest updates"
 msgstr "Dernières mises à jour"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Latest user actions"
-msgstr "Dernières actions des utilisateurs"
+#~ msgid "Latest user actions"
+#~ msgstr "Dernières actions des utilisateurs"
 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Latest users created on this deployment."
@@ -12946,9 +13007,13 @@ msgstr "Gérer les bénéficiaires"
 msgid "Manage subscription"
 msgstr "Gérer l'abonnement"
 
-#: src/pages/admin/admin-users/AdminUsersHeader.tsx
+#: src/pages/admin/admin-users/AdminUsers.tsx
 msgid "Manage user accounts and access levels"
 msgstr "Gérer les comptes utilisateurs et les niveaux d'accès"
+
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Manage users"
+msgstr "Gérer les utilisateurs"
 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Manage Users"
@@ -13342,8 +13407,8 @@ msgid "Money you can still assign to categories. Positive means funds to allocat
 msgstr "Argent que vous pouvez encore affecter aux catégories. Un montant positif indique des fonds à répartir ; un montant négatif indique que vous avez dépassé le budget."
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Monitor and manage your Budgero platform"
-msgstr "Surveiller et gérer votre plateforme Budgero"
+#~ msgid "Monitor and manage your Budgero platform"
+#~ msgstr "Surveiller et gérer votre plateforme Budgero"
 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Monitor your private Budgero deployment and act on user accounts."
@@ -13380,6 +13445,7 @@ msgid "Month to date"
 msgstr "Depuis le début du mois"
 
 #: src/features/goal-management/lib/goal-cycle-label.ts
+#: src/pages/admin/RecentActivityCard.tsx
 msgid "monthly"
 msgstr "mensuellement"
 
@@ -13596,6 +13662,7 @@ msgstr "Moyenne mobile ({window} périodes)"
 msgid "Moving rates…"
 msgstr "Déplacement des taux…"
 
+#: src/pages/admin/AdminDashboard.tsx
 #: src/pages/admin/RevenueSection.tsx
 msgid "MRR"
 msgstr "MRR"
@@ -13929,6 +13996,10 @@ msgstr "Nouveau compte en {newCurrency}"
 msgid "New account name for {source}"
 msgstr "Nom du nouveau compte pour {source}"
 
+#: src/pages/admin/SignupsSection.tsx
+msgid "New accounts per day, week or month"
+msgstr "Nouveaux comptes par jour, semaine ou mois"
+
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 msgid "New amount"
 msgstr "Nouveau montant"
@@ -14182,6 +14253,10 @@ msgstr "Aucun abonnement actif"
 msgid "No activity in the selected window."
 msgstr "Aucune activité dans la période sélectionnée."
 
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "No activity yet. It fills as people sign up and pay."
+msgstr "Pas encore d’activité. Elle apparaît dès que des personnes s’inscrivent et paient."
+
 #: src/features/import/lib/import-display-text.ts
 msgid "No amount column mapped"
 msgstr "Aucune colonne de montant associée"
@@ -14386,7 +14461,7 @@ msgstr "Aucune date trouvée — date du jour utilisée"
 msgid "No description"
 msgstr "Aucune description"
 
-#: src/pages/admin/RevenueSection.tsx
+#: src/pages/admin/components/admin-ui.tsx
 msgid "no earlier data"
 msgstr "pas de données antérieures"
 
@@ -14671,8 +14746,8 @@ msgid "No question matches."
 msgstr "Aucune question ne correspond."
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "No recent activity"
-msgstr "Aucune activité récente"
+#~ msgid "No recent activity"
+#~ msgstr "Aucune activité récente"
 
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
 msgid "No recorded changes for this run."
@@ -15220,6 +15295,10 @@ msgstr "Sur la bonne voie — il reste {needed} sur {monthsMore} mois supplémen
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "On track — {needed} still needed over 1 more month."
 msgstr "Sur la bonne voie — il reste {needed} sur 1 mois supplémentaire."
+
+#: src/pages/admin/AdminDashboard.tsx
+msgid "On trial"
+msgstr "En essai"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "On-budget account"
@@ -15868,8 +15947,8 @@ msgid "Paid So Far should be edited via transactions (inflows). Here you can adj
 msgstr "Le montant payé à ce jour doit être modifié via les transactions (entrées). Ici, vous pouvez ajuster les métadonnées telles que la dette initiale, le TAEG et les dates."
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Paid Users"
-msgstr "Utilisateurs payants"
+#~ msgid "Paid Users"
+#~ msgstr "Utilisateurs payants"
 
 #: src/pages/admin/RevenueSection.tsx
 msgid "Paid within 30 days"
@@ -16048,6 +16127,10 @@ msgstr "Bénéficiaires"
 msgid "Payees ({count})"
 msgstr "Bénéficiaires ({count})"
 
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Paying subscribers"
+msgstr "Abonnés payants"
+
 #: src/pages/settings/push-api/PushApiPage.tsx
 msgid "Payload Format v2 (before encryption)"
 msgstr "Format de charge utile v2 (avant chiffrement)"
@@ -16125,6 +16208,10 @@ msgstr "Paiements"
 #: src/features/budget-planning/ui/AvailableInfoPopover.tsx
 msgid "Payments made:"
 msgstr "Paiements effectués :"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Payments, MRR, subscriptions and trial to paid"
+msgstr "Paiements, MRR, abonnements et essai vers payant"
 
 #: src/features/debt/ui/PayoffSimulator.tsx
 #: src/features/debt/ui/PayoffSummaryGrid.tsx
@@ -17053,6 +17140,10 @@ msgstr "Nom de la requête..."
 msgid "Query saved"
 msgstr "Requête enregistrée"
 
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Query the database"
+msgstr "Interroger la base de données"
+
 #: src/app/layout/desktop-shell/useDesktopShellState.ts
 #: src/pages/custom-dashboards/components/AddToDashboardDialog.tsx
 #: src/pages/custom-dashboards/components/WidgetCard.tsx
@@ -17107,7 +17198,6 @@ msgid "Queued changes will retry automatically."
 msgstr "Les modifications en attente seront réessayées automatiquement."
 
 #: src/features/budgeting/ui/BudgetContextPanel.tsx
-#: src/pages/admin/AdminDashboard.tsx
 #: src/widgets/command-palette/CommandPalette.tsx
 msgid "Quick Actions"
 msgstr "Actions rapides"
@@ -17314,9 +17404,13 @@ msgstr "Reçu en {0}"
 msgid "Received in {0} ({1})"
 msgstr "Reçu sur {0} ({1})"
 
-#: src/pages/admin/AdminDashboard.tsx
-msgid "Recent Activity"
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Recent activity"
 msgstr "Activité récente"
+
+#: src/pages/admin/AdminDashboard.tsx
+#~ msgid "Recent Activity"
+#~ msgstr "Activité récente"
 
 #: src/pages/admin/admin-users/user-details/OverviewTab.tsx
 msgid "Recent App Activity Snapshot"
@@ -17541,7 +17635,9 @@ msgstr "Échec de la réduction"
 
 #: src/features/reports/ui/notebook/QuestionResult.tsx
 #: src/features/sync-diagnostics/ui/SyncActions.tsx
+#: src/pages/admin/admin-users/AdminUsers.tsx
 #: src/pages/admin/admin-users/InactiveUsersCard.tsx
+#: src/pages/admin/AdminDashboard.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/custom-dashboards/components/WidgetCard.tsx
 msgid "Refresh"
@@ -17570,6 +17666,10 @@ msgstr "Politique de remboursement"
 #: src/pages/admin/RevenueSection.tsx
 msgid "Refunded"
 msgstr "Remboursé"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Refunded {amount}"
+msgstr "{amount} remboursé"
 
 #: src/pages/settings/push-api/RegenerateDialog.tsx
 msgid "Regenerate API Token?"
@@ -17836,6 +17936,14 @@ msgstr "Renommer le tableau de bord"
 #: src/pages/settings/WorkspaceSettingsPage.tsx
 msgid "Rename failed"
 msgstr "Échec du renommage"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Renewal payment {amount}"
+msgstr "Paiement de renouvellement {amount}"
+
+#: src/pages/admin/AdminDashboard.tsx
+msgid "renewing"
+msgstr "renouvelés"
 
 #. placeholder {0}: formatShortDate(user.current_period_end)
 #: src/pages/admin/admin-users/admin-users.utils.tsx
@@ -18837,7 +18945,7 @@ msgstr "Rechercher une banque…"
 msgid "Search built-in cards"
 msgstr "Rechercher des cartes intégrées"
 
-#: src/pages/admin/admin-users/UserSearchCard.tsx
+#: src/pages/admin/admin-users/UsersTable.tsx
 msgid "Search by ID, email, or name..."
 msgstr "Rechercher par ID, e-mail ou nom…"
 
@@ -18937,7 +19045,10 @@ msgstr "Rechercher des transactions"
 msgid "Search transactions..."
 msgstr "Rechercher des transactions..."
 
-#: src/pages/admin/admin-users/UserSearchCard.tsx
+#: src/pages/admin/admin-users/UsersTable.tsx
+msgid "Search users"
+msgstr "Rechercher des utilisateurs"
+
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "Search Users"
 msgstr "Rechercher des utilisateurs"
@@ -19658,6 +19769,10 @@ msgstr "Répartition au sein d'une priorité"
 msgid "Shopping"
 msgstr "Shopping"
 
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Shortcuts"
+msgstr "Raccourcis"
+
 #: src/shared/ui/calculator-cell/CalculatorDisplay.tsx
 msgid "Shortcuts: {half} (half), {double} (double), {zero} (zero), {tenPercent} (10%)"
 msgstr "Raccourcis : {half} (moitié), {double} (double), {zero} (zéro), {tenPercent} (10 %)"
@@ -19966,6 +20081,14 @@ msgstr "Inscrivez-vous sur <0>SimpleFIN Bridge<1/></0> et connectez-y vos banque
 msgid "Sign-ups"
 msgstr "Inscriptions"
 
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Sign-ups, subscriptions, payments and cancellations"
+msgstr "Inscriptions, abonnements, paiements et résiliations"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Signed up"
+msgstr "Inscrit"
+
 #. placeholder {0}: cohortLabels[i]
 #: src/pages/admin/RevenueSection.tsx
 msgid "Signed up {0}"
@@ -20212,8 +20335,12 @@ msgid "Spaces"
 msgstr "Espaces"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Special Access"
+msgid "Special access"
 msgstr "Accès spécial"
+
+#: src/pages/admin/AdminDashboard.tsx
+#~ msgid "Special Access"
+#~ msgstr "Accès spécial"
 
 #: src/pages/settings/ai/AISettingsPage.tsx
 msgid "Speech Model"
@@ -20424,6 +20551,10 @@ msgstr "SQL (avancé) · requêtes en lecture seule"
 #: src/features/reports/ui/notebook/ViewSqlDialog.tsx
 msgid "SQL copied"
 msgstr "SQL copié"
+
+#: src/pages/admin/sql-explorer/AdminSqlExplorer.tsx
+msgid "SQL Explorer"
+msgstr "Explorateur SQL"
 
 #: src/features/reports/ui/notebook/ViewSqlDialog.tsx
 #: src/pages/custom-dashboards/components/question-choices.ts
@@ -20642,6 +20773,10 @@ msgid "STEP {stepLabel} / {totalLabel}"
 msgstr "ÉTAPE {stepLabel} / {totalLabel}"
 
 #: src/pages/admin/StickinessAnalyticsSection.tsx
+msgid "Stickiness & retention"
+msgstr "Fidélité et rétention"
+
+#: src/pages/admin/StickinessAnalyticsSection.tsx
 msgid "Stickiness over time"
 msgstr "Rétention dans le temps"
 
@@ -20720,6 +20855,14 @@ msgstr "Abonnez-vous pour débloquer vos propres espaces de travail"
 #: src/features/subscription/ui/SharedWorkspaceAccessRequired.tsx
 msgid "Subscribe to unlock your workspaces"
 msgstr "Abonnez-vous pour débloquer vos espaces de travail"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Subscribed, {amount}"
+msgstr "Abonné, {amount}"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Subscribed, {p}, {amount}"
+msgstr "Abonné, {p}, {amount}"
 
 #: src/pages/admin/admin-users/UsersTable.tsx
 #: src/pages/settings/subscription/SubscriptionPage.tsx
@@ -20896,9 +21039,14 @@ msgid "Sync"
 msgstr "Synchronisation"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Sync Clerk -> Budgero"
-msgstr "Synchronisation Clerk -> Budgero"
+#~ msgid "Sync Clerk -> Budgero"
+#~ msgstr "Synchronisation Clerk -> Budgero"
 
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Sync Clerk users"
+msgstr "Synchroniser les utilisateurs Clerk"
+
+#: src/pages/admin/admin-users/AdminUsers.tsx
 #: src/pages/admin/AdminDashboard.tsx
 msgid "Sync Clerk Users"
 msgstr "Synchroniser les utilisateurs Clerk"
@@ -20929,9 +21077,13 @@ msgstr "Position de synchronisation"
 msgid "Sync status"
 msgstr "État de la synchronisation"
 
+#: src/pages/admin/admin-users/AdminUsers.tsx
+msgid "Sync Subscriptions"
+msgstr "Synchroniser les abonnements"
+
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Sync Utilities"
-msgstr "Utilitaires de synchronisation"
+#~ msgid "Sync Utilities"
+#~ msgstr "Utilitaires de synchronisation"
 
 #: src/features/bank-sync/ui/BankSyncButton.tsx
 msgid "Sync with bank"
@@ -22381,7 +22533,6 @@ msgstr "Total à affecter"
 msgid "Total users"
 msgstr "Total des utilisateurs"
 
-#: src/pages/admin/AdminDashboard.tsx
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Total Users"
 msgstr "Total des utilisateurs"
@@ -22678,8 +22829,8 @@ msgid "Trial User"
 msgstr "Utilisateur d'essai"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Trial Users"
-msgstr "Utilisateurs d'essai"
+#~ msgid "Trial Users"
+#~ msgstr "Utilisateurs d'essai"
 
 #: src/pages/onboarding/steps/StartModeStep.tsx
 msgid "Try a demo budget"
@@ -23057,6 +23208,7 @@ msgid "Unknown"
 msgstr "Inconnu"
 
 #: src/features/rules/ui/RuleSummary.tsx
+#: src/pages/admin/RecentActivityCard.tsx
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 #: src/widgets/dashboard/UncategorizedTransactionsCard.tsx
 msgid "Unknown account"
@@ -23440,8 +23592,8 @@ msgid "User deleted"
 msgstr "Utilisateur supprimé"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "User Distribution"
-msgstr "Répartition des utilisateurs"
+#~ msgid "User Distribution"
+#~ msgstr "Répartition des utilisateurs"
 
 #: src/pages/admin/admin-users/user-details/OverviewTab.tsx
 msgid "User ID"
@@ -23450,6 +23602,10 @@ msgstr "Identifiant utilisateur"
 #: src/pages/admin/admin-users/useAdminUsersState.ts
 msgid "User ID copied to clipboard"
 msgstr "Identifiant utilisateur copié dans le presse-papiers"
+
+#: src/pages/admin/AdminDashboard.tsx
+msgid "User mix"
+msgstr "Répartition des utilisateurs"
 
 #. placeholder {0}: dialog.user.email
 #: src/pages/admin/admin-users/ActionDialog.tsx
@@ -23466,7 +23622,8 @@ msgid "Username required"
 msgstr "Nom d'utilisateur requis"
 
 #: src/app/layout/AdminSidebar.tsx
-#: src/pages/admin/admin-users/AdminUsersHeader.tsx
+#: src/pages/admin/admin-users/AdminUsers.tsx
+#: src/pages/admin/AdminDashboard.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "Users"
 msgstr "Utilisateurs"
@@ -24051,6 +24208,10 @@ msgstr "Quels jours de la semaine coûtent le plus, sur les 12 derniers mois"
 msgid "Whisper model for on-device transcription"
 msgstr "Modèle Whisper pour la transcription sur l'appareil"
 
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Who has which kind of access"
+msgstr "Qui a quel type d’accès"
+
 #: src/app/startup/screens.tsx
 msgid "Why do I need a master password?"
 msgstr "Pourquoi ai-je besoin d'un mot de passe principal ?"
@@ -24232,6 +24393,7 @@ msgid "Year-end bonus"
 msgstr "Prime de fin d’année"
 
 #: src/features/goal-management/lib/goal-cycle-label.ts
+#: src/pages/admin/RecentActivityCard.tsx
 msgid "yearly"
 msgstr "annuel"
 

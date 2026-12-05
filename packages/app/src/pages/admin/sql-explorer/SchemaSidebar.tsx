@@ -2,18 +2,17 @@ import { Trans } from '@lingui/react/macro';
 import { memo } from 'react';
 import { Badge } from '@shared/ui/badge';
 import { ScrollArea } from '@shared/ui/scroll-area';
+import { IconChip } from '@pages/admin/components/admin-ui';
 import { Database, TableIcon, ChevronRight, ChevronDown } from 'lucide-react';
 import type { SchemaSidebarProps } from './types';
 
 export const SchemaSidebar = memo(
   ({ tableSchema, expandedTables, onToggleTable, onInsertColumnName }: SchemaSidebarProps) => (
-    <div className="flex flex-col h-full bg-muted/20">
+    <div className="flex h-full flex-col bg-card">
       <div className="p-4 border-b border-border/60">
-        <h2 className="font-semibold text-sm flex items-center gap-2">
-          <Trans>
-            <Database className="h-4 w-4 text-purple-600" />
-            Database Schema
-          </Trans>
+        <h2 className="flex items-center gap-2 text-sm font-semibold">
+          <IconChip icon={Database} tone="violet" />
+          <Trans>Database Schema</Trans>
         </h2>
         <p className="text-xs text-muted-foreground mt-1">
           <Trans>{tableSchema.length} tables - Click to insert</Trans>

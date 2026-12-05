@@ -11,6 +11,7 @@ import {
 } from '@shared/ui/dialog';
 import { Sheet, SheetContent } from '@shared/ui/sheet';
 import { Columns, Menu } from 'lucide-react';
+import { IconChip } from '@pages/admin/components/admin-ui';
 import { useSqlExplorerState } from './useSqlExplorerState';
 import { SchemaSidebar } from './SchemaSidebar';
 import { QueryCard } from './QueryCard';
@@ -66,13 +67,11 @@ export function AdminSqlExplorer() {
 
       {/* Main content area */}
       <div className="flex-1 flex flex-col h-full">
-        <div className="border-b px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center justify-between border-b bg-card px-4 py-3">
           <div>
-            <h1 className="text-lg font-semibold flex items-center gap-2">
-              <Trans>
-                <Columns className="h-5 w-5 text-purple-600" />
-                SQL Explorer
-              </Trans>
+            <h1 className="flex items-center gap-3 text-lg font-semibold">
+              <IconChip icon={Columns} tone="violet" />
+              <Trans>SQL Explorer</Trans>
             </h1>
             <p className="text-sm text-muted-foreground">
               <Trans>

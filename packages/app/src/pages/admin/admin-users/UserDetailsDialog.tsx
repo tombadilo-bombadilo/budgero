@@ -13,7 +13,7 @@ import {
   CreditCard,
 } from 'lucide-react';
 
-import { Badge } from '@shared/ui/badge';
+import { Pill } from '@pages/admin/components/admin-ui';
 import { Button } from '@shared/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@shared/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shared/ui/tabs';
@@ -83,33 +83,24 @@ export const UserDetailsDialog = React.memo(function UserDetailsDialog({
             <div className="flex flex-wrap gap-2">
               {getStatusBadge(resolvedUser)}
               {resolvedUser.is_admin && (
-                <Badge variant="outline">
-                  <Trans>
-                    <Shield className="mr-1 h-3 w-3" />
-                    Admin
-                  </Trans>
-                </Badge>
+                <Pill tone="violet" icon={Shield}>
+                  <Trans>Admin</Trans>
+                </Pill>
               )}
               {resolvedUser.is_founding_member && (
-                <Badge variant="outline">
-                  <Trans>
-                    <Gift className="mr-1 h-3 w-3" />
-                    Founding
-                  </Trans>
-                </Badge>
+                <Pill tone="amber" icon={Gift}>
+                  <Trans>Founding</Trans>
+                </Pill>
               )}
               {resolvedUser.has_collaboration_access && (
-                <Badge variant="outline">
-                  <Trans>
-                    <Users className="mr-1 h-3 w-3" />
-                    Collaboration
-                  </Trans>
-                </Badge>
+                <Pill tone="blue" icon={Users}>
+                  <Trans>Collaboration</Trans>
+                </Pill>
               )}
               {resolvedUser.is_blocked && (
-                <Badge variant="destructive">
+                <Pill tone="red">
                   <Trans>Blocked</Trans>
-                </Badge>
+                </Pill>
               )}
             </div>
           </div>

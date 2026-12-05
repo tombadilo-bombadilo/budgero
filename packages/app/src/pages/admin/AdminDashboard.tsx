@@ -1,28 +1,34 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shared/ui/card';
-import { Badge } from '@shared/ui/badge';
 import { Button } from '@shared/ui/button';
 import {
   Users,
   CreditCard,
-  TrendingUp,
   Gift,
-  Activity,
   DollarSign,
-  UserCheck,
-  UserX,
   RefreshCw,
   MailQuestion,
   Send,
+  Clock,
+  Database,
+  PieChart,
+  ArrowRight,
+  Wrench,
 } from 'lucide-react';
 import { useAdminApi } from '@features/admin/api/useAdminApi';
-import { formatRelativeToNow as formatDistanceToNow } from '@shared/lib/date-format';
 import { cn } from '@shared/lib/utils';
 import { toast } from 'sonner';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
-import { StatCard } from '@pages/admin/components/StatCard';
+import {
+  AdminCard,
+  AdminPage,
+  KpiTile,
+  TONE_CLASS,
+  type Tone,
+} from '@pages/admin/components/admin-ui';
+import { RecentActivityCard } from '@pages/admin/RecentActivityCard';
+import { formatUsd } from '@pages/admin/revenue.utils';
 import SelfHostAdminDashboard from '@pages/admin/SelfHostAdminDashboard';
 import StickinessAnalyticsSection from '@pages/admin/StickinessAnalyticsSection';
 import SelfHostInstallsSection from '@pages/admin/SelfHostInstallsSection';
@@ -36,7 +42,8 @@ import type {
 } from '@features/admin/model/admin-dashboard';
 
 export default function AdminDashboard() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
+  const locale = i18n.locale || 'en';
 
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -132,280 +139,115 @@ export default function AdminDashboard() {
 
   if (loading && !stats) {
     return (
-      <div className="p-8">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-gray-200 rounded w-1/4" />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-32 bg-gray-200 rounded" />
-            ))}
-          </div>
+      <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-8" aria-busy="true">
+        <div className="h-8 w-48 animate-pulse rounded-md bg-muted" />
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="h-28 animate-pulse rounded-xl bg-muted" />
+          ))}
         </div>
+        <div className="h-72 animate-pulse rounded-xl bg-muted" />
       </div>
     );
   }
 
+  const total = stats?.totalUsers ?? 0;
+  const active = stats?.activeUsers ?? 0;
+  const trials = stats?.trialUsers ?? 0;
+  const paying = stats?.activeSubscriptions ?? stats?.paidUsers ?? 0;
+  const founding = stats?.foundingMembers ?? 0;
+  const beta = stats?.betaUsers ?? 0;
+  const mrrCents = stats?.ledgerMrrCents ?? stats?.mrr ?? 0;
+
+  const mix: { label: string; value: number; tone: Tone; bar: string }[] = [
+    { label: t`Paying subscribers`, value: paying, tone: 'green', bar: 'bg-emerald-500' },
+    { label: t`On trial`, value: trials, tone: 'blue', bar: 'bg-sky-500' },
+    { label: t`Free access`, value: beta, tone: 'indigo', bar: 'bg-indigo-500' },
+    { label: t`Founding members`, value: founding, tone: 'amber', bar: 'bg-amber-500' },
+    {
+      label: t`Inactive`,
+      value: Math.max(0, total - active),
+      tone: 'neutral',
+      bar: 'bg-muted-foreground/40',
+    },
+  ];
+
   return (
-    <div className="p-8 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">
-            <Trans>Admin Dashboard</Trans>
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            <Trans>Monitor and manage your Budgero platform</Trans>
-          </p>
-        </div>
-        <Button onClick={loadStats} disabled={refreshing} size="sm">
-          <Trans>
-            <RefreshCw className={cn('w-4 h-4 mr-2', refreshing && 'animate-spin')} />
-            Refresh
-          </Trans>
+    <AdminPage
+      title={<Trans>Admin</Trans>}
+      description={<Trans>Budgero Cloud at a glance: people, money and engagement</Trans>}
+      actions={
+        <Button onClick={() => void loadStats()} disabled={refreshing} size="sm" variant="outline">
+          <RefreshCw className={cn('mr-2 h-4 w-4', refreshing && 'animate-spin')} />
+          <Trans>Refresh</Trans>
         </Button>
-      </div>
-
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
+      }
+    >
+      {/* Overview */}
+      <div
+        className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
+        data-testid="admin-kpis"
+      >
+        <KpiTile
           icon={Users}
-          label={t`Total Users`}
-          value={stats?.totalUsers || 0}
-          helper={
-            <Trans>
-              <span className="text-green-600">+{stats?.activeUsers || 0}</span>active
-            </Trans>
-          }
+          label={t`Users`}
+          value={total.toLocaleString(locale)}
+          note={t`${active.toLocaleString(locale)} active`}
         />
-
-        <StatCard
+        <KpiTile icon={Clock} label={t`On trial`} value={trials.toLocaleString(locale)} />
+        <KpiTile
           icon={CreditCard}
-          label={t`Paid Users`}
-          value={stats?.paidUsers || 0}
-          helper={
-            <Trans>
-              <span className="text-blue-600">{stats?.trialUsers || 0}</span>on trial
-            </Trans>
-          }
+          label={t`Paying subscribers`}
+          value={paying.toLocaleString(locale)}
+          note={t`renewing`}
         />
-
-        <StatCard
+        <KpiTile
           icon={DollarSign}
-          label="MRR"
-          value={`$${((stats?.mrr || 0) / 100).toFixed(2)}`}
-          helper="Monthly recurring revenue"
+          label={t`MRR`}
+          value={formatUsd(mrrCents, locale, 2)}
+          note={t`all providers`}
         />
-
-        <StatCard
+        <KpiTile
           icon={Gift}
-          label={t`Special Access`}
-          value={(stats?.foundingMembers || 0) + (stats?.betaUsers || 0)}
-          helper={
-            <Trans>
-              <span className="text-orange-600">{stats?.foundingMembers || 0}</span>founding,{' '}
-              <span className="text-indigo-600">{stats?.betaUsers || 0}</span>free access
-            </Trans>
-          }
+          label={t`Special access`}
+          value={(founding + beta).toLocaleString(locale)}
+          note={t`${founding} founding, ${beta} free`}
         />
       </div>
 
-      {/* Sync Utilities */}
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <Trans>Sync Utilities</Trans>
-          </CardTitle>
-          <CardDescription>
-            <Trans>Keep Clerk users aligned with Budgero.</Trans>
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="flex flex-col gap-3 rounded-lg border p-4">
-              <div className="flex items-start gap-3">
-                <Users className="h-5 w-5 text-muted-foreground" />
-                <div className="space-y-1">
-                  <p className="font-medium">
-                    <Trans>Sync Clerk -&gt; Budgero</Trans>
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    <Trans>Create or migrate Budgero users from the latest Clerk directory.</Trans>
-                  </p>
-                </div>
-              </div>
-              {clerkSyncResult && (
-                <div className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
-                  <Trans>
-                    Synced {clerkSyncResult.Synced ?? 0} | Created {clerkSyncResult.Created ?? 0} |
-                    Migrated {clerkSyncResult.Migrated ?? 0} | Updated{' '}
-                    {clerkSyncResult.Updated ?? 0}
-                  </Trans>
-                </div>
-              )}
-              <div>
-                <Button size="sm" onClick={handleSyncClerkUsers} disabled={syncingClerk}>
-                  <RefreshCw className={cn('mr-2 h-4 w-4', syncingClerk && 'animate-spin')} />
-                  {syncingClerk ? t`Syncing...` : t`Sync Clerk Users`}
-                </Button>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-3 rounded-lg border p-4">
-              <div className="flex items-start gap-3">
-                <MailQuestion className="h-5 w-5 text-muted-foreground" />
-                <div className="space-y-1">
-                  <p className="font-medium">
-                    <Trans>Quarterly Feedback Email</Trans>
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    <Trans>
-                      Ask everyone active in the last 30 days what's working and what isn't. Replies
-                      go to hello@.
-                    </Trans>
-                  </p>
-                </div>
-              </div>
-              {feedbackStatus && (
-                <div className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
-                  <Trans>
-                    {feedbackStatus.quarter} | Eligible {feedbackStatus.eligible} | Already sent{' '}
-                    {feedbackStatus.alreadySent}
-                    {feedbackStatus.dryRun ? t` | DRY RUN` : ''}
-                  </Trans>
-                </div>
-              )}
-              {feedbackResult && (
-                <div className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
-                  <Trans>
-                    Last run: sent {feedbackResult.sent ?? 0} | failed {feedbackResult.failed ?? 0}
-                  </Trans>
-                </div>
-              )}
-              <div>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={handleSendFeedbackBroadcast}
-                  disabled={sendingFeedback || !feedbackStatus || feedbackStatus.eligible === 0}
-                >
-                  <Send className={cn('mr-2 h-4 w-4', sendingFeedback && 'animate-pulse')} />
-                  {sendingFeedback
-                    ? t`Sending...`
-                    : feedbackStatus && feedbackStatus.eligible === 0
-                      ? t`All caught up`
-                      : t`Send Feedback Email`}
-                </Button>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* User Distribution */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <Trans>User Distribution</Trans>
-            </CardTitle>
-            <CardDescription>
-              <Trans>Breakdown of user types</Trans>
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-green-600" />
-                  <span className="text-sm">
-                    <Trans>Active Subscribers</Trans>
-                  </span>
-                </div>
-                <Badge variant="secondary">{stats?.paidUsers || 0}</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-blue-600" />
-                  <span className="text-sm">
-                    <Trans>Trial Users</Trans>
-                  </span>
-                </div>
-                <Badge variant="secondary">{stats?.trialUsers || 0}</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Gift className="w-4 h-4 text-indigo-600" />
-                  <span className="text-sm">
-                    <Trans>Beta Testers</Trans>
-                  </span>
-                </div>
-                <Badge variant="secondary">{stats?.betaUsers || 0}</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-orange-600" />
-                  <span className="text-sm">
-                    <Trans>Founding Members</Trans>
-                  </span>
-                </div>
-                <Badge variant="secondary">{stats?.foundingMembers || 0}</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <UserX className="w-4 h-4 text-gray-600" />
-                  <span className="text-sm">
-                    <Trans>Inactive</Trans>
-                  </span>
-                </div>
-                <Badge variant="secondary">
-                  {(stats?.totalUsers || 0) - (stats?.activeUsers || 0)}
-                </Badge>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Recent Activity */}
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <Trans>Recent Activity</Trans>
-            </CardTitle>
-            <CardDescription>
-              <Trans>Latest user actions</Trans>
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {stats?.recentActivity?.slice(0, 5).map((activity) => (
-                <div key={activity.id} className="flex items-start gap-3 text-sm">
-                  <div
+      {/* Activity and user mix */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <RecentActivityCard items={stats?.recentActivity ?? []} className="lg:col-span-2" />
+        <AdminCard
+          icon={PieChart}
+          tone="green"
+          title={<Trans>User mix</Trans>}
+          description={<Trans>Who has which kind of access</Trans>}
+        >
+          <ul className="space-y-3" data-testid="user-mix">
+            {mix.map((m) => (
+              <li key={m.label} className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2 text-sm">
+                  <span>{m.label}</span>
+                  <span
                     className={cn(
-                      'w-2 h-2 rounded-full mt-1.5',
-                      activity.type === 'signup' && 'bg-green-500',
-                      activity.type === 'payment' && 'bg-blue-500',
-                      activity.type === 'cancellation' && 'bg-red-500',
-                      activity.type === 'login' && 'bg-gray-500'
+                      'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
+                      TONE_CLASS[m.tone]
                     )}
-                  />
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium">{activity.user}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">{activity.details}</p>
-                  </div>
+                  >
+                    {m.value.toLocaleString(locale)}
+                  </span>
                 </div>
-              )) || (
-                <p className="text-sm text-muted-foreground">
-                  <Trans>No recent activity</Trans>
-                </p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className={cn('h-full rounded-full', m.bar)}
+                    style={{ width: `${total > 0 ? Math.min(100, (m.value / total) * 100) : 0}%` }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </AdminCard>
       </div>
 
       {/* Revenue, MRR, subscriptions, churn and trial-to-paid. */}
@@ -420,29 +262,100 @@ export default function AdminDashboard() {
       {/* Weekly active self-host installs (SaaS admin only). */}
       <SelfHostInstallsSection />
 
-      {/* Quick Actions */}
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <Trans>Quick Actions</Trans>
-          </CardTitle>
-          <CardDescription>
-            <Trans>Common administrative tasks</Trans>
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" asChild>
-              <Link to="/admin/users">
-                <Trans>
-                  <Users className="w-4 h-4 mr-2" />
-                  Manage Users
-                </Trans>
-              </Link>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+      {/* Tools */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <AdminCard
+          icon={Users}
+          tone="blue"
+          title={<Trans>Sync Clerk users</Trans>}
+          description={
+            <Trans>Create or migrate Budgero users from the latest Clerk directory.</Trans>
+          }
+          contentClassName="space-y-3"
+        >
+          {clerkSyncResult && (
+            <div className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+              <Trans>
+                Synced {clerkSyncResult.Synced ?? 0} | Created {clerkSyncResult.Created ?? 0} |
+                Migrated {clerkSyncResult.Migrated ?? 0} | Updated {clerkSyncResult.Updated ?? 0}
+              </Trans>
+            </div>
+          )}
+          <Button size="sm" onClick={handleSyncClerkUsers} disabled={syncingClerk}>
+            <RefreshCw className={cn('mr-2 h-4 w-4', syncingClerk && 'animate-spin')} />
+            {syncingClerk ? t`Syncing...` : t`Sync Clerk Users`}
+          </Button>
+        </AdminCard>
+
+        <AdminCard
+          icon={MailQuestion}
+          tone="violet"
+          title={<Trans>Quarterly Feedback Email</Trans>}
+          description={
+            <Trans>
+              Ask everyone active in the last 30 days what's working and what isn't. Replies go to
+              hello@.
+            </Trans>
+          }
+          contentClassName="space-y-3"
+        >
+          {feedbackStatus && (
+            <div className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+              <Trans>
+                {feedbackStatus.quarter} | Eligible {feedbackStatus.eligible} | Already sent{' '}
+                {feedbackStatus.alreadySent}
+                {feedbackStatus.dryRun ? t` | DRY RUN` : ''}
+              </Trans>
+            </div>
+          )}
+          {feedbackResult && (
+            <div className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+              <Trans>
+                Last run: sent {feedbackResult.sent ?? 0} | failed {feedbackResult.failed ?? 0}
+              </Trans>
+            </div>
+          )}
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={handleSendFeedbackBroadcast}
+            disabled={sendingFeedback || !feedbackStatus || feedbackStatus.eligible === 0}
+          >
+            <Send className={cn('mr-2 h-4 w-4', sendingFeedback && 'animate-pulse')} />
+            {sendingFeedback
+              ? t`Sending...`
+              : feedbackStatus && feedbackStatus.eligible === 0
+                ? t`All caught up`
+                : t`Send Feedback Email`}
+          </Button>
+        </AdminCard>
+
+        <AdminCard
+          icon={Wrench}
+          title={<Trans>Shortcuts</Trans>}
+          description={<Trans>Common administrative tasks</Trans>}
+          contentClassName="grid gap-2"
+        >
+          <Button size="sm" variant="outline" className="justify-between" asChild>
+            <Link to="/admin/users">
+              <span className="inline-flex items-center">
+                <Users className="mr-2 h-4 w-4" />
+                <Trans>Manage users</Trans>
+              </span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+          <Button size="sm" variant="outline" className="justify-between" asChild>
+            <Link to="/admin/database">
+              <span className="inline-flex items-center">
+                <Database className="mr-2 h-4 w-4" />
+                <Trans>Query the database</Trans>
+              </span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </AdminCard>
+      </div>
+    </AdminPage>
   );
 }

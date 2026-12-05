@@ -11,6 +11,7 @@ import { EChart } from '@shared/ui/echart';
 import { BAR_RADIUS_TOP, tooltipHtml, useChartPalette } from '@shared/lib/charts/echarts-chrome';
 import { useAdminApi } from '@features/admin/api/useAdminApi';
 import type { AnalyticsGranularity, SignupSeries } from '@features/admin/model/admin-dashboard';
+import { IconChip } from './components/admin-ui';
 import { dateInputToISO } from './admin-analytics.utils';
 import { useAnalyticsQuery } from './useAnalyticsQuery';
 import { adminAxes } from './admin-chart-style';
@@ -74,12 +75,17 @@ export default function SignupsSection() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Trans>
-            <UserPlus className="h-5 w-5 text-blue-500" />
-            Signups
-          </Trans>
-        </CardTitle>
+        <div className="flex items-center gap-3">
+          <IconChip icon={UserPlus} tone="blue" />
+          <div className="space-y-0.5">
+            <CardTitle className="text-base">
+              <Trans>Signups</Trans>
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">
+              <Trans>New accounts per day, week or month</Trans>
+            </p>
+          </div>
+        </div>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
@@ -129,7 +135,7 @@ export default function SignupsSection() {
           </Button>
         </div>
 
-        <div className="text-sm text-muted-foreground">
+        <div className="rounded-xl border p-4 text-sm text-muted-foreground">
           {data ? (
             <Trans>
               <span className="text-2xl font-semibold text-foreground tabular-nums">
@@ -143,7 +149,9 @@ export default function SignupsSection() {
         </div>
 
         {points.length > 0 && (
-          <EChart option={option} className="h-64 w-full" ariaLabel={t`Signups over time`} />
+          <div className="rounded-xl border p-4">
+            <EChart option={option} className="h-64 w-full" ariaLabel={t`Signups over time`} />
+          </div>
         )}
       </CardContent>
     </Card>

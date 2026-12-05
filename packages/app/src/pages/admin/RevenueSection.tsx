@@ -18,6 +18,7 @@ import {
 import { useAdminApi } from '@features/admin/api/useAdminApi';
 import type { RevenueGranularity, RevenueReport } from '@features/admin/model/admin-dashboard';
 import { adminAxes, areaFill, sparklineOption } from './admin-chart-style';
+import { DeltaPill, IconChip } from './components/admin-ui';
 import {
   REVENUE_PRESETS,
   type RevenuePreset,
@@ -27,35 +28,6 @@ import {
   presetRange,
   ratePct,
 } from './revenue.utils';
-
-type Tone = 'up' | 'down' | 'flat';
-
-function DeltaPill({ change, invert = false }: { change: number | null; invert?: boolean }) {
-  if (change === null || !Number.isFinite(change)) {
-    return (
-      <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-        <Trans>no earlier data</Trans>
-      </span>
-    );
-  }
-  const raw: Tone = change > 0.5 ? 'up' : change < -0.5 ? 'down' : 'flat';
-  const good = invert ? raw === 'down' : raw === 'up';
-  const bad = invert ? raw === 'up' : raw === 'down';
-  const arrow = raw === 'up' ? '▲' : raw === 'down' ? '▼' : '■';
-  const value = `${arrow} ${Math.abs(change).toFixed(0)}%`;
-  return (
-    <span
-      className={cn(
-        'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
-        good && 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
-        bad && 'bg-red-500/15 text-red-700 dark:text-red-400',
-        !good && !bad && 'bg-muted text-muted-foreground'
-      )}
-    >
-      <Trans>{value} vs previous</Trans>
-    </span>
-  );
-}
 
 interface Kpi {
   id: string;
@@ -448,12 +420,17 @@ export default function RevenueSection() {
     <Card>
       <CardHeader className="gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle className="flex items-center gap-2">
-            <Trans>
-              <DollarSign className="h-5 w-5 text-emerald-500" />
-              Revenue
-            </Trans>
-          </CardTitle>
+          <div className="flex items-center gap-3">
+            <IconChip icon={DollarSign} tone="green" />
+            <div className="space-y-0.5">
+              <CardTitle className="text-base">
+                <Trans>Revenue</Trans>
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                <Trans>Payments, MRR, subscriptions and trial to paid</Trans>
+              </p>
+            </div>
+          </div>
           <Button variant="outline" size="sm" onClick={() => void syncNow()} disabled={syncing}>
             <RefreshCw className={cn('mr-2 h-4 w-4', syncing && 'animate-spin')} />
             {syncing ? t`Updating…` : t`Update now`}

@@ -7,13 +7,26 @@ export interface AdminStats {
   foundingMembers: number;
   totalRevenue: number;
   mrr: number;
-  recentActivity: {
-    id: string;
-    type: string;
-    user: string;
-    timestamp: string;
-    details: string;
-  }[];
+  /** From the billing ledger (every provider); absent until it has data. */
+  ledgerMrrCents?: number;
+  activeSubscriptions?: number;
+  recentActivity: AdminActivityItem[];
+}
+
+export type AdminActivityType = 'signup' | 'subscription' | 'payment' | 'refund' | 'cancellation';
+
+/** One account-level event in the admin's recent activity feed. */
+export interface AdminActivityItem {
+  id: string;
+  type: AdminActivityType;
+  userId?: string;
+  user: string;
+  email?: string;
+  timestamp: string;
+  provider?: string;
+  interval?: string;
+  amountCents?: number;
+  currency?: string;
 }
 
 export interface ClerkSyncResult {
