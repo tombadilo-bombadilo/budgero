@@ -10,6 +10,8 @@ import {
 import { MigrationRunner } from './migrations.js';
 import { createMigrationDatabase } from './migration-database-factory.js';
 import { readAllRows, readRow } from './sqljs-rows.js';
+import { hasSqliteHeader } from './backup-check.js';
+import { NotABudgeroBackupError } from '../types/index.js';
 
 import { createLogger } from '../logger.js';
 
@@ -206,6 +208,8 @@ export class NodeSqlJsAdapter extends BaseDatabaseAdapter {
   }
 
   restoreAndMigrate(data: Uint8Array): void {
+    // Refuse a file that is not an SQLite database before closing the open one.
+    if (!hasSqliteHeader(data)) throw new NotABudgeroBackupError();
     this.db.close();
     this.db = new this.SQL.Database(data);
     const runner = new MigrationRunner(createMigrationDatabase(this.db));

@@ -21,10 +21,48 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.24.2',
+    date: 'December 5, 2026',
+    summary:
+      'Fixes reminders on Android, a silent failure when browser storage is full, empty reports after start-up, batch edits and restoring the wrong file.',
+    isLatest: true,
+    items: [
+      {
+        type: 'fixed',
+        title: 'Reminders on Android',
+        description:
+          'Recurring transaction reminders did not appear in Chrome on Android. They now show up like on desktop.',
+      },
+      {
+        type: 'fixed',
+        title: 'Browser storage full',
+        description:
+          'When the browser had no space left, changes were not saved and nothing told you. Budgero now explains what happened and what to do, and asks the browser to keep its data.',
+      },
+      {
+        type: 'fixed',
+        title: 'Empty reports and settings after start-up',
+        description:
+          'Reports and the AI and chat settings could stay empty after opening the app or restoring a backup. They now load as soon as your budget is unlocked.',
+      },
+      {
+        type: 'fixed',
+        title: 'Batch edits with a deleted transaction',
+        description:
+          'Changing several transactions at once failed if one of them had been deleted on another device. The rest are now updated, and Budgero tells you how many were skipped.',
+      },
+      {
+        type: 'fixed',
+        title: 'Restoring the wrong file',
+        description:
+          'Choosing a file that is not a Budgero backup now says so plainly, and your budget stays as it was.',
+      },
+    ],
+  },
+  {
     version: 'v1.24.1',
     date: 'December 5, 2026',
     summary: 'Updates to cloud admin ui.',
-    isLatest: true,
     items: [
       {
         type: 'improved',

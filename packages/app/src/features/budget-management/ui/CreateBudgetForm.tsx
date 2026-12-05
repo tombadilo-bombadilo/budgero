@@ -720,8 +720,13 @@ const CreateBudgetForm: React.FC<CreateBudgetFormProps> = ({
         coreFileInputRef.current.value = '';
       }
     } catch (err) {
-      console.error('Budgero backup import error:', err);
       setCoreStatus(null);
+      // A wrong file is the user's pick, not a bug: say so, don't report it.
+      if ((err as { code?: string })?.code === 'NOT_A_BUDGERO_BACKUP') {
+        toast.error(t`This file is not a Budgero backup. Choose a .db file exported from Budgero.`);
+        return;
+      }
+      console.error('Budgero backup import error:', err);
       // Backup file from a newer app version — its schema is ahead of this
       // build; prompt for an update instead of a generic failure.
       if ((err as { code?: string })?.code === 'DB_NEWER_THAN_APP') {
