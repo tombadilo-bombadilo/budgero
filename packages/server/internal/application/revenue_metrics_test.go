@@ -50,15 +50,18 @@ func TestComputeRevenueReportMonthly(t *testing.T) {
 	if jan.GrossCents != 4000 || jan.TaxCents != 300 || jan.Payments != 2 || jan.NewSubs != 2 {
 		t.Errorf("jan = %+v", jan)
 	}
-	if feb.GrossCents != 400 || feb.RefundCents != 400 || feb.NetCents != 0 || feb.Cancellations != 1 || feb.Churned != 0 {
-		t.Errorf("feb = %+v", feb)
+	// m1 is cancelled on 2026-02-20: churn is 1 of the 2 active at February start.
+	if feb.GrossCents != 400 || feb.RefundCents != 400 || feb.NetCents != 0 || feb.Cancellations != 1 ||
+		feb.Churned != 0 || feb.ChurnPct == nil || *feb.ChurnPct != 50 {
+		t.Errorf("feb = %+v churn=%v", feb, feb.ChurnPct)
 	}
-	// m1 ends on 2026-03-01: churned in March, 1 of 2 active at March start.
-	if mar.Churned != 1 || mar.ChurnPct == nil || *mar.ChurnPct != 50 || mar.NewSubs != 1 {
+	// m1's access ends on 2026-03-01 (Churned counts ends), but no cancellation in March.
+	if mar.Churned != 1 || mar.ChurnPct == nil || *mar.ChurnPct != 0 || mar.NewSubs != 1 {
 		t.Errorf("mar = %+v churn=%v", mar, mar.ChurnPct)
 	}
-	// Feb end: y1 (300) + m1 (400, still in its paid period).
-	if feb.MRRCents != 700 || feb.ActiveYearly != 1 || feb.ActiveMonthly != 1 {
+	// Feb end: only y1 (300). m1 still has paid time left, but it is cancelled
+	// and will not renew, so it no longer counts (matches the providers' "active").
+	if feb.MRRCents != 300 || feb.ActiveYearly != 1 || feb.ActiveMonthly != 0 {
 		t.Errorf("feb snapshot = %+v", feb)
 	}
 	if mar.MRRCents != 800 || mar.ActiveMonthly != 1 {

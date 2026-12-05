@@ -190,7 +190,7 @@ export default function RevenueSection() {
         id: 'churn',
         label: t`Churn`,
         value: k.churn_pct === null ? '–' : `${k.churn_pct.toFixed(1)}%`,
-        note: t`${k.churned} ended`,
+        note: t`${k.churned} cancelled`,
         change:
           k.churn_pct === null || k.prev_churn_pct === null
             ? null
