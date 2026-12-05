@@ -20,6 +20,8 @@ interface TransactionCardHeaderProps {
   displayCategoryOverride?: string;
   accountLocalizer: Intl.NumberFormat;
   onSelectionChange: (checked: boolean) => void;
+  /** Mobile Tight: one-line payee/memo (date lives in sticky group header). */
+  tight?: boolean;
 }
 
 export const TransactionCardHeader = React.memo(function TransactionCardHeader({
@@ -30,6 +32,7 @@ export const TransactionCardHeader = React.memo(function TransactionCardHeader({
   displayCategoryOverride,
   accountLocalizer,
   onSelectionChange,
+  tight = false,
 }: TransactionCardHeaderProps) {
   const { t } = useLingui();
   const { showTime } = useRegisterDisplay();
@@ -45,6 +48,60 @@ export const TransactionCardHeader = React.memo(function TransactionCardHeader({
   const categoryDisplay = displayCategoryOverride || transaction.Category || '';
   // A transfer's other account, or a split's line payees, when it has no payee.
   const transferLabel = transferPayeeLabel(transaction) ?? splitPayeesLabel(transaction);
+  const primaryLabel =
+    transaction.Payee || transaction.Memo || transferLabel || categoryDisplay || t`No memo`;
+
+  const statusControls = (
+    <>
+      {transaction.Reconciled == true ? (
+        <StatusIndicatorPopover
+          status="reconciled"
+          buttonSize={tight ? 'h-5 w-5' : 'h-6 w-6'}
+          iconSize={tight ? 'h-3 w-3' : 'h-3.5 w-3.5'}
+          contentWidth="w-60"
+        />
+      ) : (
+        transaction.Cleared !== undefined && (
+          <ClearedToggle
+            transactionId={transaction.ID}
+            cleared={Boolean(transaction.Cleared)}
+            size={tight ? 'h-5 w-5' : 'h-6 w-6'}
+            iconSize={tight ? 'h-3 w-3' : 'h-3.5 w-3.5'}
+          />
+        )
+      )}
+      {isFutureTransaction && (
+        <StatusIndicatorPopover
+          status="future"
+          buttonSize={tight ? 'h-5 w-5' : 'h-6 w-6'}
+          iconSize={tight ? 'h-3 w-3' : 'h-3.5 w-3.5'}
+          contentWidth="w-64"
+        />
+      )}
+    </>
+  );
+
+  if (tight) {
+    return (
+      <div className="flex min-w-0 flex-1 items-start gap-1.5">
+        {!hideSelection && (
+          <div className="shrink-0 pt-0.5">
+            <TransactionSelectionCheckbox
+              checked={isSelected}
+              onCheckedChange={onSelectionChange}
+              aria-label={t`Select transaction: ${transaction.Memo || 'No memo'} - ${formatMilli(accountLocalizer, asMilli(transaction.InflowConverted > 0 ? transaction.InflowConverted : transaction.OutflowConverted))}`}
+              className="rounded-full scale-90"
+            />
+          </div>
+        )}
+        <span className="min-w-0 flex-1 whitespace-normal break-words text-[0.6875rem] font-medium leading-snug">
+          {primaryLabel}
+        </span>
+        <div className="flex shrink-0 items-center gap-0.5 pt-0.5">{statusControls}</div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-1 items-center gap-2 min-w-0">
       {!hideSelection && (
@@ -67,31 +124,7 @@ export const TransactionCardHeader = React.memo(function TransactionCardHeader({
               <span className="ml-1 text-muted-foreground">{transaction.Time}</span>
             ) : null}
           </div>
-          {transaction.Reconciled == true ? (
-            <StatusIndicatorPopover
-              status="reconciled"
-              buttonSize="h-6 w-6"
-              iconSize="h-3.5 w-3.5"
-              contentWidth="w-60"
-            />
-          ) : (
-            transaction.Cleared !== undefined && (
-              <ClearedToggle
-                transactionId={transaction.ID}
-                cleared={Boolean(transaction.Cleared)}
-                size="h-6 w-6"
-                iconSize="h-3.5 w-3.5"
-              />
-            )
-          )}
-          {isFutureTransaction && (
-            <StatusIndicatorPopover
-              status="future"
-              buttonSize="h-6 w-6"
-              iconSize="h-3.5 w-3.5"
-              contentWidth="w-64"
-            />
-          )}
+          {statusControls}
         </div>
         <div className="text-xs text-muted-foreground truncate flex items-center gap-2 min-[1900px]:text-sm">
           <span className="inline-flex items-center gap-1 min-w-0 truncate">

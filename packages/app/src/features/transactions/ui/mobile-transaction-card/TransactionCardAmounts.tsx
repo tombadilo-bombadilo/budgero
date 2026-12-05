@@ -19,6 +19,8 @@ interface TransactionCardAmountsProps {
   getSecondaryOutflow: (transaction: GetTransactionsByAccountRow) => number;
   hideRunningBalance?: boolean;
   hideSecondaryAmounts?: boolean;
+  /** Mobile Tight: primary amount only, denser type. */
+  tight?: boolean;
   // For split transactions, use the total from splits instead of filtered transaction amount
   splits?: TransactionSplit[];
   splitTotal?: number;
@@ -36,6 +38,7 @@ export const TransactionCardAmounts = React.memo(function TransactionCardAmounts
   getSecondaryOutflow,
   hideRunningBalance = false,
   hideSecondaryAmounts = false,
+  tight = false,
   splits = [],
   splitTotal,
 }: TransactionCardAmountsProps) {
@@ -64,15 +67,21 @@ export const TransactionCardAmounts = React.memo(function TransactionCardAmounts
   return (
     <div className="text-right">
       {/* Primary amount display */}
-      <div className="text-xs font-mono font-semibold inline-flex items-center justify-end gap-1 min-[1900px]:text-sm">
+      <div
+        className={
+          tight
+            ? 'inline-flex items-center justify-end gap-0.5 text-[0.6875rem] font-semibold leading-none tabular-nums'
+            : 'text-xs font-mono font-semibold inline-flex items-center justify-end gap-1 min-[1900px]:text-sm'
+        }
+      >
         {primaryInflow > 0 ? (
           <>
-            <ArrowDownRight className="h-3 w-3 text-success" />
+            {!tight && <ArrowDownRight className="h-3 w-3 text-success" />}
             <span className="text-success">+{formatAmount(currentFormatter, primaryInflow)}</span>
           </>
         ) : primaryOutflow > 0 ? (
           <>
-            <ArrowUpRight className="h-3 w-3 text-destructive" />
+            {!tight && <ArrowUpRight className="h-3 w-3 text-destructive" />}
             <span className="text-destructive">
               -{formatAmount(currentFormatter, primaryOutflow)}
             </span>
@@ -83,7 +92,7 @@ export const TransactionCardAmounts = React.memo(function TransactionCardAmounts
       </div>
 
       {/* Secondary amount display - show when different currencies exist */}
-      {!hideSecondaryAmounts && (
+      {!tight && !hideSecondaryAmounts && (
         <>
           <SecondaryAmount
             amount={transaction.InflowConverted}
@@ -108,7 +117,7 @@ export const TransactionCardAmounts = React.memo(function TransactionCardAmounts
         </>
       )}
 
-      {!hideRunningBalance && balanceValue !== null && (
+      {!tight && !hideRunningBalance && balanceValue !== null && (
         <div className="text-xs text-muted-foreground font-mono">
           <Trans>Balance: {formatAmount(currentFormatter, balanceValue)}</Trans>
         </div>

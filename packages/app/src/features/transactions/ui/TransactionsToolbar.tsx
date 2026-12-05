@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@shared/ui/button';
 import { cn } from '@shared/lib/utils';
 import { getKeyboardShortcutLabels } from '@shared/lib/keyboard-shortcuts';
@@ -11,7 +11,13 @@ import { DialogTrigger } from '@shared/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
 import { Input } from '@shared/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
-import { PlusCircle, Search, Filter, Tag, Folder, Store, Wallet } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@shared/ui/dropdown-menu';
+import { MoreHorizontal, PlusCircle, Search, Filter, Tag, Folder, Store, Wallet } from 'lucide-react';
 import { CountryFlag } from '@shared/ui/country-flag';
 import { CryptoIcon } from '@entities/currency/ui/CryptoIcon';
 import { isCryptoCurrency } from '@budgero/core/browser';
@@ -27,6 +33,7 @@ import type {
 import type { Account, Budget } from '@budgero/core/browser';
 import type { TransactionTableColumns } from '@features/transactions/lib/table-columns';
 import { TransactionColumnsMenu } from '@features/transactions/ui/TransactionColumnsMenu';
+import { OPAQUE_CARD_SURFACE } from '@features/budget-planning/ui/mobile-table-columns';
 
 // Currency → flag country code, derived from the canonical currency list.
 const currencyCountryMap: Record<string, string> = Object.fromEntries(
@@ -107,6 +114,8 @@ interface TransactionsToolbarProps {
   unclearedCount: number;
   showOnlyUncleared: boolean;
   setShowOnlyUncleared: React.Dispatch<React.SetStateAction<boolean>>;
+  /** Mobile Tight: one sticky chrome row; extras behind overflow. */
+  tight?: boolean;
 }
 
 export function TransactionsToolbar({
@@ -150,10 +159,13 @@ export function TransactionsToolbar({
   unclearedCount,
   showOnlyUncleared,
   setShowOnlyUncleared,
+  tight = false,
 }: TransactionsToolbarProps) {
   const { t } = useLingui();
   const { shift } = getKeyboardShortcutLabels();
   const searchInputRef = React.useRef<HTMLInputElement>(null);
+  const chromeRef = useRef<HTMLDivElement>(null);
+  const [showSearch, setShowSearch] = useState(() => searchQuery.trim().length > 0);
   const suggestionKindLabel = (kind: SearchSuggestionKind) => {
     switch (kind) {
       case 'category':
@@ -181,27 +193,246 @@ export function TransactionsToolbar({
   const trackCaret = (input: HTMLInputElement) =>
     setCaret(input.selectionStart ?? input.value.length);
 
+  useEffect(() => {
+    if (!tight || !isMobile) {
+      document.documentElement.style.removeProperty('--transactions-chrome-offset');
+      return;
+    }
+    const el = chromeRef.current;
+    if (!el) return;
+    const update = () => {
+      document.documentElement.style.setProperty(
+        '--transactions-chrome-offset',
+        `${el.offsetHeight}px`
+      );
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      document.documentElement.style.removeProperty('--transactions-chrome-offset');
+    };
+  }, [tight, isMobile, showSearch, searchQuery, parsedQuery.matchedTokens.length]);
+
+  const addButton = onInlineAdd ? (
+    <Button
+      variant={tight ? 'ghost' : 'outline'}
+      size={tight ? 'icon' : 'sm'}
+      className={tight ? 'h-7 w-7 shrink-0' : 'gap-2'}
+      onClick={onInlineAdd}
+      aria-label={t`Add Transaction`}
+    >
+      {tight ? (
+        <PlusCircle className="h-4 w-4" />
+      ) : (
+        <>
+          <PlusCircle className="h-4 w-4" />
+          <Trans>Add Transaction</Trans>
+        </>
+      )}
+    </Button>
+  ) : (
+    <DialogTrigger asChild>
+      <Button
+        variant={tight ? 'ghost' : 'outline'}
+        size={tight ? 'icon' : 'sm'}
+        disabled={addTransactionPending}
+        className={tight ? 'h-7 w-7 shrink-0' : 'gap-2'}
+        aria-label={t`Add Transaction`}
+      >
+        {tight ? (
+          <PlusCircle className="h-4 w-4" />
+        ) : (
+          <>
+            <PlusCircle className="h-4 w-4" />
+            <Trans>Add Transaction</Trans>
+          </>
+        )}
+      </Button>
+    </DialogTrigger>
+  );
+
+  if (tight && isMobile) {
+    return (
+      <div
+        ref={chromeRef}
+        className={cn('sticky top-0 z-30 mb-0', OPAQUE_CARD_SURFACE)}
+        data-transactions-chrome
+      >
+        <div className="flex items-center gap-1 px-1 py-1">
+          {headerActions ? (
+            <div className="flex min-w-0 flex-1 items-center gap-1">{headerActions}</div>
+          ) : (
+            <div className="min-w-0 flex-1" />
+          )}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 shrink-0"
+            aria-label={showSearch ? t`Hide search` : t`Search transactions`}
+            onClick={() => {
+              setShowSearch((v) => {
+                if (v) {
+                  handleClearAll();
+                  return false;
+                }
+                return true;
+              });
+            }}
+          >
+            <Search className="h-3.5 w-3.5" />
+          </Button>
+          {addButton}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 shrink-0"
+                aria-label={t`More transaction actions`}
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-[11rem]">
+              {!forceBudgetCurrency && (
+                <DropdownMenuItem
+                  onSelect={() =>
+                    setTransactionCurrencyDisplay(
+                      storeCurrencyDisplay === 'budget' ? 'account' : 'budget'
+                    )
+                  }
+                >
+                  {transactionCurrencyDisplay === 'budget'
+                    ? t`Account Currency`
+                    : t`Budget Currency`}
+                </DropdownMenuItem>
+              )}
+              {PAGE_SIZE_OPTIONS.map((size) => (
+                <DropdownMenuItem
+                  key={size}
+                  onSelect={() => handlePageSizeChange(String(size))}
+                  className={pageSize === size ? 'font-semibold' : undefined}
+                >
+                  {t`Rows:`} {size}
+                </DropdownMenuItem>
+              ))}
+              {hideAccountColumn && (unclearedCount > 0 || showOnlyUncleared) && (
+                <DropdownMenuItem onSelect={() => setShowOnlyUncleared((v) => !v)}>
+                  <Filter className="mr-2 h-3.5 w-3.5" />
+                  {!showOnlyUncleared
+                    ? t`Uncleared (${unclearedCount})`
+                    : unclearedCount > 0
+                      ? t`Showing Uncleared`
+                      : t`All transactions`}
+                </DropdownMenuItem>
+              )}
+              {hideAccountColumn && (uncategorizedCount > 0 || showOnlyUncategorized) && (
+                <DropdownMenuItem onSelect={() => setShowOnlyUncategorized((v) => !v)}>
+                  <Filter className="mr-2 h-3.5 w-3.5" />
+                  {!showOnlyUncategorized
+                    ? t`Uncategorized (${uncategorizedCount})`
+                    : uncategorizedCount > 0
+                      ? t`Showing Uncategorized`
+                      : t`All transactions`}
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        {showSearch && (
+          <div className="space-y-1 border-t border-border/40 px-2 pb-1.5 pt-1">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                ref={searchInputRef}
+                placeholder={t`Search: groceries, last 30 days, outflows...`}
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value, e.target.selectionStart ?? undefined);
+                  setIsSearchFocused(true);
+                }}
+                onSelect={(e) => trackCaret(e.currentTarget)}
+                onFocus={() => setIsSearchFocused(true)}
+                onBlur={() => {
+                  setTimeout(() => setIsSearchFocused(false), 150);
+                }}
+                onKeyDown={(e) => {
+                  if (suggestions.length > 0) {
+                    if (e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      setHighlightedIndex((i) => Math.min(i + 1, suggestions.length - 1));
+                    } else if (e.key === 'ArrowUp') {
+                      e.preventDefault();
+                      setHighlightedIndex((i) => Math.max(i - 1, 0));
+                    } else if (e.key === 'Enter' || e.key === 'Tab') {
+                      const picked = suggestions[highlightedIndex];
+                      if (picked) {
+                        e.preventDefault();
+                        pickSuggestion(picked);
+                      }
+                    } else if (e.key === 'Escape') {
+                      setIsSearchFocused(false);
+                    }
+                  }
+                }}
+                className="h-7 pl-7 pr-8 text-xs"
+                aria-label={t`Search transactions`}
+                autoFocus
+              />
+              <SearchHelpPopover onPickExample={setSearchQuery} />
+              {suggestions.length > 0 && (
+                <div
+                  role="listbox"
+                  aria-label={t`Search suggestions`}
+                  className="absolute top-full left-0 right-0 z-50 mt-1 overflow-hidden rounded-md border border-border bg-popover shadow-md"
+                >
+                  {suggestions.map((suggestion, index) => {
+                    const Icon = SUGGESTION_ICONS[suggestion.kind];
+                    return (
+                      <button
+                        key={`${suggestion.kind}:${suggestion.name}`}
+                        type="button"
+                        role="option"
+                        aria-selected={index === highlightedIndex}
+                        className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors ${
+                          index === highlightedIndex ? 'bg-muted' : 'hover:bg-muted/50'
+                        }`}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          pickSuggestion(suggestion);
+                        }}
+                        onMouseEnter={() => setHighlightedIndex(index)}
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                        <span className="truncate">{suggestion.name}</span>
+                        <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                          {suggestionKindLabel(suggestion.kind)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+            <SearchActiveFilters
+              parsed={parsedQuery}
+              onRemoveToken={handleRemoveToken}
+              onClearAll={handleClearAll}
+              currencyFormatter={amountFormatter}
+            />
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4 mb-4">
       <div className="flex justify-between items-center gap-4">
         <div className="flex items-center gap-2">{headerActions}</div>
-        {onInlineAdd ? (
-          <Button variant="outline" size="sm" className="gap-2" onClick={onInlineAdd}>
-            <Trans>
-              <PlusCircle className="h-4 w-4" />
-              Add Transaction
-            </Trans>
-          </Button>
-        ) : (
-          <DialogTrigger asChild>
-            <Button variant="outline" size="sm" disabled={addTransactionPending} className="gap-2">
-              <Trans>
-                <PlusCircle className="h-4 w-4" />
-                Add Transaction
-              </Trans>
-            </Button>
-          </DialogTrigger>
-        )}
+        {addButton}
       </div>
 
       {/* Search Bar */}

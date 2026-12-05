@@ -89,7 +89,7 @@ export type ClassicFontId =
   | 'ibm-plex-mono';
 
 export type DesktopBudgetLayout = 'cards' | 'compact' | 'table';
-export type MobileBudgetLayout = 'cards' | 'compact' | 'table';
+export type MobileBudgetLayout = 'cards' | 'compact' | 'table' | 'tight';
 
 const CLASSIC_FONT_STORAGE_KEY = 'budgero:classic-font';
 const DESKTOP_LAYOUT_STORAGE_KEY = 'budgero:desktop-budget-layout';
@@ -348,7 +348,7 @@ export const useUiStore = create<UiState>((set) => ({
   mobileBudgetLayout: readStoredPref<MobileBudgetLayout>(
     MOBILE_BUDGET_LAYOUT_KEY,
     (stored) => {
-      if (stored === 'cards' || stored === 'compact' || stored === 'table') {
+      if (stored === 'cards' || stored === 'compact' || stored === 'table' || stored === 'tight') {
         return stored;
       }
       // Legacy migration: map old compact table flag to table layout
@@ -364,6 +364,13 @@ export const useUiStore = create<UiState>((set) => ({
     // cleanup legacy flag
     writeStoredPref(LEGACY_COMPACT_MOBILE_TABLE_KEY, null);
     persistUserPreferencesPatch({ mobile_budget_layout: value });
+    // Tight includes a minimal toolbar; keep the Compact header pref in sync.
+    if (value === 'tight') {
+      writeStoredPref(COMPACT_MOBILE_LAYOUT_KEY, '1');
+      persistUserPreferencesPatch({ compact_mobile_layout: true });
+      set({ mobileBudgetLayout: value, compactMobileLayout: true });
+      return;
+    }
     set({ mobileBudgetLayout: value });
   },
   // Default to the planning workspace (resolved to the /budgeting route by

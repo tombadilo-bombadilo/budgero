@@ -32,8 +32,11 @@ export function BudgetingPageMobile() {
   const setCurrentMonth = useUiStore((state) => state.setCurrentMonth);
   const selectedCategories = useUiStore((state) => state.selectedCategories);
   const compactMobileLayout = useUiStore((state) => state.compactMobileLayout);
+  const mobileBudgetLayout = useUiStore((state) => state.mobileBudgetLayout);
   const showHiddenCategories = useUiStore((state) => state.showHiddenCategories);
   const setShowHiddenCategories = useUiStore((state) => state.setShowHiddenCategories);
+  const isTightLayout = mobileBudgetLayout === 'tight';
+  const useCompactChrome = isTightLayout || compactMobileLayout;
 
   const [contextOpen, setContextOpen] = useState(false);
   // The goal walkthrough's card sits where the Context button floats; the
@@ -89,9 +92,16 @@ export function BudgetingPageMobile() {
     selectedCategories.length > 0 ? t`Context (${selectedCategories.length})` : t`View context`;
 
   return (
-    <div className="flex h-[calc(100dvh-6rem)] flex-col p-4">
+    <div
+      className={cn(
+        'flex flex-col',
+        isTightLayout
+          ? 'h-[calc(100dvh-var(--app-topbar-height,4rem)-var(--mobile-bottom-nav-height,96px))] px-2 pt-2 pb-2'
+          : 'h-[calc(100dvh-6rem)] p-4'
+      )}
+    >
       <FirstStepsCard
-        className="mb-3 shrink-0"
+        className={cn('shrink-0', isTightLayout ? 'mb-2' : 'mb-3')}
         budgetId={budgetId}
         readyToAssign={readyToAssign}
         readyToAssignLabel={formatAmount(readyToAssign)}
@@ -112,7 +122,14 @@ export function BudgetingPageMobile() {
       <Card className="flex-1 min-h-0 overflow-hidden py-0">
         <CardContent className="h-full px-0 overflow-hidden">
           {/* Bottom room: the last card scrolls clear of the floating View context button. */}
-          <div className="h-full overflow-y-auto pb-36">
+          <div
+            className={cn(
+              'h-full overflow-y-auto',
+              isTightLayout
+                ? 'pb-[calc(var(--mobile-bottom-nav-height,96px)+4.5rem)] scroll-pt-[var(--budget-chrome-offset,0px)]'
+                : 'pb-36'
+            )}
+          >
             <BudgetTable
               rawRows={budgetData || []}
               goals={goalsData || []}
@@ -123,6 +140,7 @@ export function BudgetingPageMobile() {
               focusCategoryId={focusCategoryId}
               onHideCategory={(item) => hideCategory(item.categoryId)}
               showHiddenCategories={showHiddenCategories}
+              disableDragAndReorder={isTightLayout}
               renderToolbar={(controls) => (
                 // Opaque: the toolbar's own background is see-through (blur).
                 <div
@@ -139,10 +157,11 @@ export function BudgetingPageMobile() {
                     goals={goalsData || []}
                     controls={controls}
                     hideCollapseButton={false}
-                    showFilter
+                    showFilter={!isTightLayout}
                     hideResetOrder
-                    compact={compactMobileLayout}
-                    stackedHeader={!compactMobileLayout}
+                    tight={isTightLayout}
+                    compact={!isTightLayout && compactMobileLayout}
+                    stackedHeader={!isTightLayout && !compactMobileLayout}
                     showHiddenCategories={showHiddenCategories}
                     onToggleHiddenCategories={() => setShowHiddenCategories(!showHiddenCategories)}
                     hasHiddenCategories={hasHiddenCategories}
@@ -150,17 +169,22 @@ export function BudgetingPageMobile() {
                       <div
                         className={cn(
                           'flex items-center',
-                          !compactMobileLayout && 'w-full justify-between'
+                          !useCompactChrome && 'w-full justify-between'
                         )}
                       >
                         <Button
                           variant="ghost"
                           size="icon"
-                          className={cn('h-8 w-8 shrink-0', compactMobileLayout && 'h-6 w-6')}
+                          className={cn(
+                            'shrink-0',
+                            isTightLayout ? 'h-7 w-7' : useCompactChrome ? 'h-6 w-6' : 'h-8 w-8'
+                          )}
                           onClick={() => navigateMonth('prev')}
                         >
                           <ChevronLeft
-                            className={cn('h-4 w-4', compactMobileLayout && 'h-3.5 w-3.5')}
+                            className={cn(
+                              useCompactChrome || isTightLayout ? 'h-3.5 w-3.5' : 'h-4 w-4'
+                            )}
                           />
                         </Button>
                         <MonthPickerPopover
@@ -168,17 +192,24 @@ export function BudgetingPageMobile() {
                           onChange={setCurrentMonth}
                           labelFormat="MMM yyyy"
                           triggerClassName={cn(
-                            compactMobileLayout ? 'text-xs px-0.5' : 'justify-center text-sm'
+                            useCompactChrome || isTightLayout
+                              ? 'text-xs px-0.5'
+                              : 'justify-center text-sm'
                           )}
                         />
                         <Button
                           variant="ghost"
                           size="icon"
-                          className={cn('h-8 w-8 shrink-0', compactMobileLayout && 'h-6 w-6')}
+                          className={cn(
+                            'shrink-0',
+                            isTightLayout ? 'h-7 w-7' : useCompactChrome ? 'h-6 w-6' : 'h-8 w-8'
+                          )}
                           onClick={() => navigateMonth('next')}
                         >
                           <ChevronRight
-                            className={cn('h-4 w-4', compactMobileLayout && 'h-3.5 w-3.5')}
+                            className={cn(
+                              useCompactChrome || isTightLayout ? 'h-3.5 w-3.5' : 'h-4 w-4'
+                            )}
                           />
                         </Button>
                       </div>

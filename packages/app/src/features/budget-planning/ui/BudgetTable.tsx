@@ -521,7 +521,12 @@ export function BudgetTable({
       ref={stickyRootRef}
       data-budget-categories
       className={cn('flex flex-col relative', layoutVariant !== 'desktop-table' && 'select-none')}
-      style={{ '--budget-toolbar-offset': `${toolbarOffset}px` } as CSSProperties}
+      style={
+        {
+          '--budget-toolbar-offset': `${toolbarOffset}px`,
+          '--budget-chrome-offset': `${toolbarOffset}px`,
+        } as CSSProperties
+      }
     >
       {/* Search and Filter Controls (no box of its own, so a sticky toolbar
           still sticks across the whole table) */}

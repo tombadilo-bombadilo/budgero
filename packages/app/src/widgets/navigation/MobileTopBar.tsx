@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { cn } from '@shared/lib/utils';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@shared/ui/button';
 import { Avatar, AvatarFallback } from '@shared/ui/avatar';
 import { Wallet, Undo2, Redo2, Eye, EyeOff } from 'lucide-react';
@@ -37,7 +37,15 @@ export function MobileTopBar() {
   const selectedBudget = useUiStore((state) => state.selectedBudget);
   const privacyMaskNumbers = useUiStore((state) => state.privacyMaskNumbers);
   const togglePrivacyMaskNumbers = useUiStore((state) => state.togglePrivacyMaskNumbers);
+  const mobileBudgetLayout = useUiStore((state) => state.mobileBudgetLayout);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const compressForTightMobile =
+    mobileBudgetLayout === 'tight' &&
+    (pathname === '/budgeting' ||
+      pathname.startsWith('/budgeting/') ||
+      pathname === '/accounts' ||
+      pathname.startsWith('/accounts/'));
   const activeSpace = useActiveSpace();
   const canManageBudgets = activeSpace?.role === 'owner';
   const setCommandPaletteOpen = useUiStore((state) => state.setCommandPaletteOpen);
@@ -136,21 +144,36 @@ export function MobileTopBar() {
       {/* Top Bar */}
       <div
         ref={topBarRef}
-        className="sticky top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center px-4 py-3 border-b bg-card relative"
+        className={cn(
+          'sticky top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center border-b bg-card relative',
+          compressForTightMobile ? 'px-3 py-1.5' : 'px-4 py-3'
+        )}
         data-mobile-top-bar
+        data-compact={compressForTightMobile ? 'true' : undefined}
       >
         {/* Left: Budget selector and sync status */}
-        <div className="flex items-center gap-2 justify-start">
+        <div className={cn('flex items-center justify-start', compressForTightMobile ? 'gap-1' : 'gap-2')}>
           {/* Budget Selector with full management functionality */}
           <DropdownMenu open={budgetDropdownOpen} onOpenChange={setBudgetDropdownOpen}>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-10 w-10 rounded-full p-0">
+              <Button
+                variant="ghost"
+                className={cn(
+                  'rounded-full p-0',
+                  compressForTightMobile ? 'h-8 w-8' : 'h-10 w-10'
+                )}
+              >
                 {selectedBudget ? (
-                  <div className="flex aspect-square h-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                  <div
+                    className={cn(
+                      'flex aspect-square items-center justify-center rounded-full bg-primary text-primary-foreground',
+                      compressForTightMobile ? 'h-7' : 'h-8'
+                    )}
+                  >
                     {getBudgetIcon(selectedBudget.BadgeIcon) || <Wallet className="h-4 w-4" />}
                   </div>
                 ) : (
-                  <Avatar className="h-8 w-8">
+                  <Avatar className={cn(compressForTightMobile ? 'h-7 w-7' : 'h-8 w-8')}>
                     <AvatarFallback>
                       <Wallet className="h-4 w-4" />
                     </AvatarFallback>
@@ -170,7 +193,11 @@ export function MobileTopBar() {
               />
             </DropdownMenuContent>
           </DropdownMenu>
-          <PageGuideButton iconOnly className="h-9 w-9 rounded-full" extraItems={guideMenuItems} />
+          <PageGuideButton
+            iconOnly
+            className={cn('rounded-full', compressForTightMobile ? 'h-8 w-8' : 'h-9 w-9')}
+            extraItems={guideMenuItems}
+          />
           <ConnectivityStatus className="ml-auto" />
         </div>
 
@@ -182,14 +209,21 @@ export function MobileTopBar() {
             className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 transition focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             aria-label={t`Open command menu`}
           >
-            <img src={logoImg} alt={t`Logo`} className="h-10 w-10 rounded-full shadow-sm" />
+            <img
+              src={logoImg}
+              alt={t`Logo`}
+              className={cn(
+                'rounded-full shadow-sm',
+                compressForTightMobile ? 'h-7 w-7' : 'h-10 w-10'
+              )}
+            />
           </button>
         </div>
 
         {/* Right: Actions */}
         <div className="flex items-center justify-end gap-1">
           <TooltipProvider>
-            <div className="flex items-center pr-4">
+            <div className={cn('flex items-center', compressForTightMobile ? 'pr-2' : 'pr-4')}>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -230,7 +264,7 @@ export function MobileTopBar() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-6 mr-3"
+                    className={cn('h-8 w-6', compressForTightMobile ? 'mr-1' : 'mr-3')}
                     disabled={!canUndo}
                     onClick={() => {
                       undo().catch((error: unknown) =>
