@@ -172,7 +172,7 @@ test('record-pass runs after skipped checks jobs but only marks fully successful
   const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
   const job = workflow.split('\n  record-pass:\n')[1].split(/\n  [a-z-]+:\n/)[0];
   const condition = job.match(/^    if: (.*)$/m)[1];
-  // Without a status function a skipped server-checks/web-checks skips this job.
+  // Without a status function a skipped server-checks or web job skips this job.
   assert.match(condition, /!cancelled\(\)/);
   for (const need of ['changes', 'web', 'server']) {
     assert.ok(condition.includes(`needs.${need}.result == 'success'`), `record-pass must require ${need} success`);

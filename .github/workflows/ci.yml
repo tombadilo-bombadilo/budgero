@@ -55,112 +55,134 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/ci/changes.mjs
 
-  web-checks:
+  # The web checks run as separate jobs at the same time: a run takes as long
+  # as its slowest job, not the sum of all of them.
+  web-quick:
     needs: changes
     if: needs.changes.outputs.app == 'true'
     runs-on: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.DELL_RUNNER_ENABLED == 'true' && '["self-hosted","linux","x64","budgero-build"]' || '["ubuntu-latest"]') }}
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          run_install: false
+      - name: Web setup
+        uses: ./.github/actions/web-setup
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      # The cheapest checks run first, so a missing translation or a type
+      # error reports in about a minute.
+      - name: Check translation catalogs
+        run: pnpm run i18n:check
+
+      - name: Audit untranslated strings
+        run: pnpm run i18n:sweep
+
+      - name: Test release tooling
+        run: node --experimental-strip-types --test scripts/release.test.mjs
+
+      - name: Type-check
+        run: pnpm run type-check:all
+
+      - name: Lint core
+        run: pnpm run lint:core
+
+      - name: Lint runtime
+        run: pnpm run lint:runtime
+
+      - name: Lint ops
+        run: pnpm run lint:ops
+
+      - name: Lint headless
+        run: pnpm run lint:headless
+  web-lint-app:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.DELL_RUNNER_ENABLED == 'true' && '["self-hosted","linux","x64","budgero-build"]' || '["ubuntu-latest"]') }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
-          node-version: 22
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+          persist-credentials: false
+
+      - name: Web setup
+        uses: ./.github/actions/web-setup
+
+      # Type-aware app lint outgrows Node's default ~2 GB heap on the Dell runner.
+      - name: Lint app
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: pnpm run lint:app
+  web-test-app:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.DELL_RUNNER_ENABLED == 'true' && '["self-hosted","linux","x64","budgero-build"]' || '["ubuntu-latest"]') }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Web setup
+        uses: ./.github/actions/web-setup
+
+      - name: Test app
+        run: pnpm --dir packages/app run test --shard=${{ matrix.shard }}/2
+  web-test-packages:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.DELL_RUNNER_ENABLED == 'true' && '["self-hosted","linux","x64","budgero-build"]' || '["ubuntu-latest"]') }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Web setup
+        uses: ./.github/actions/web-setup
+
+      - name: Test core
+        run: pnpm run test:core
+
+      - name: Test runtime
+        run: pnpm --dir packages/runtime run test
+
+      - name: Test ops
+        run: pnpm run test:ops
+
+      - name: Test headless
+        run: pnpm run test:headless
+  web-build:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.DELL_RUNNER_ENABLED == 'true' && '["self-hosted","linux","x64","budgero-build"]' || '["ubuntu-latest"]') }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Web setup
+        uses: ./.github/actions/web-setup
 
       - name: Setup Go
-        if: needs.changes.outputs.app == 'true'
         uses: actions/setup-go@v5
         with:
           cache: ${{ runner.environment == 'github-hosted' }}
           go-version-file: packages/server/go.mod
           cache-dependency-path: packages/server/go.sum
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # core and runtime dist must exist before type-check: app resolves
-      # @budgero/core against ../core/dist
-      - name: Build core
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run build:core
-
-      - name: Build runtime
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run build:runtime
-
-      - name: Test release tooling
-        if: needs.changes.outputs.app == 'true'
-        run: node --experimental-strip-types --test scripts/release.test.mjs
-
-      - name: Type-check
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run type-check:all
-
-      - name: Lint core
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run lint:core
-
-      - name: Lint runtime
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run lint:runtime
-
-      - name: Lint ops
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run lint:ops
-
-      - name: Lint headless
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run lint:headless
-
-      # Type-aware app lint outgrows Node's default ~2 GB heap on the Dell runner.
-      - name: Lint app
-        if: needs.changes.outputs.app == 'true'
-        env:
-          NODE_OPTIONS: --max-old-space-size=4096
-        run: pnpm run lint:app
-
-      - name: Check translation catalogs
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run i18n:check
-
-      - name: Audit untranslated strings
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run i18n:sweep
-
-      - name: Test core
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run test:core
-
-      - name: Test runtime
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm --dir packages/runtime run test
-
-      - name: Test ops
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run test:ops
-
-      - name: Test headless
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run test:headless
-
-      - name: Test app
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run test:app
-
       - name: Build app + server binary
-        if: needs.changes.outputs.app == 'true'
         run: pnpm run build:app
-
   server-checks:
     needs: changes
     if: needs.changes.outputs.server == 'true'
@@ -198,7 +220,7 @@ jobs:
           working-directory: packages/server
 
   web:
-    needs: [changes, web-checks]
+    needs: [changes, web-quick, web-lint-app, web-test-app, web-test-packages, web-build]
     if: always() && github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -206,7 +228,9 @@ jobs:
       - name: Require successful affected checks
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
-          CHECKS_RESULT: ${{ needs.web-checks.result }}
+          # One result for the web jobs: success only if every one succeeded,
+          # skipped only if every one was skipped, failure otherwise.
+          CHECKS_RESULT: ${{ (needs.web-quick.result == 'success' && needs.web-lint-app.result == 'success' && needs.web-test-app.result == 'success' && needs.web-test-packages.result == 'success' && needs.web-build.result == 'success') && 'success' || (needs.web-quick.result == 'skipped' && needs.web-lint-app.result == 'skipped' && needs.web-test-app.result == 'skipped' && needs.web-test-packages.result == 'skipped' && needs.web-build.result == 'skipped') && 'skipped' || 'failure' }}
           SELECTED: ${{ needs.changes.outputs.app == 'true' }}
         run: |
           test "$CHANGES_RESULT" = success
