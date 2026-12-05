@@ -1447,6 +1447,10 @@ msgstr "{metricName} in {period}: {value}."
 msgid "{metrics} by {by}"
 msgstr "{metrics} by {by}"
 
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
+msgid "{missingCount, plural, one {# selected transaction no longer exists and was skipped.} other {# selected transactions no longer exist and were skipped.}}"
+msgstr "{missingCount, plural, one {# selected transaction no longer exists and was skipped.} other {# selected transactions no longer exist and were skipped.}}"
+
 #: src/features/debt/ui/PayoffSimulator.tsx
 #: src/pages/accounts/AccountsPage.tsx
 msgid "{months, plural, one {# month} other {# months}}"
@@ -21632,6 +21636,10 @@ msgstr "The rest are added up as “Other”."
 msgid "The selected date column has no year (e.g. \"Oct 25\"). All transactions will be imported using this year. Change it if the statement covers a different year."
 msgstr "The selected date column has no year (e.g. \"Oct 25\"). All transactions will be imported using this year. Change it if the statement covers a different year."
 
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
+msgid "The selected transactions no longer exist. Nothing was changed."
+msgstr "The selected transactions no longer exist. Nothing was changed."
+
 #: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
 msgid "The selected transfer does not have one source and one destination. To repeat a split with a transfer line, make its split transaction recurring instead."
 msgstr "The selected transfer does not have one source and one destination. To repeat a split with a transfer line, make its split transaction recurring instead."
@@ -21920,6 +21928,11 @@ msgstr "This expression is nested too deeply."
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "This expression is too long."
 msgstr "This expression is too long."
+
+#: src/features/budget-management/ui/CreateBudgetForm.tsx
+#: src/pages/settings/DataManagementPage.tsx
+msgid "This file is not a Budgero backup. Choose a .db file exported from Budgero."
+msgstr "This file is not a Budgero backup. Choose a .db file exported from Budgero."
 
 #: src/features/import/lib/import-display-text.ts
 msgid "This file row was already imported"

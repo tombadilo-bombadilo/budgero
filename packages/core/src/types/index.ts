@@ -27,6 +27,17 @@ export class ValidationError extends BudgetError {
   }
 }
 
+/**
+ * The file picked for a restore is not a Budgero backup (not an SQLite
+ * database, or one without Budgero's tables). A user mistake, not a bug.
+ */
+export class NotABudgeroBackupError extends BudgetError {
+  constructor() {
+    super('This file is not a Budgero backup.', 'NOT_A_BUDGERO_BACKUP');
+    this.name = 'NotABudgeroBackupError';
+  }
+}
+
 export class DatabaseNewerThanAppError extends BudgetError {
   constructor(
     public readonly databaseVersion: number,

@@ -1445,6 +1445,10 @@ msgstr "{metricName} im {period}: {value}."
 msgid "{metrics} by {by}"
 msgstr "{metrics} nach {by}"
 
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
+msgid "{missingCount, plural, one {# selected transaction no longer exists and was skipped.} other {# selected transactions no longer exist and were skipped.}}"
+msgstr ""
+
 #: src/features/debt/ui/PayoffSimulator.tsx
 #: src/pages/accounts/AccountsPage.tsx
 msgid "{months, plural, one {# month} other {# months}}"
@@ -21630,6 +21634,10 @@ msgstr "Der Rest wird als „Sonstige“ zusammengefasst."
 msgid "The selected date column has no year (e.g. \"Oct 25\"). All transactions will be imported using this year. Change it if the statement covers a different year."
 msgstr "Die ausgewählte Datumsspalte enthält kein Jahr (z. B. \"25. Okt.\"). Alle Transaktionen werden mit diesem Jahr importiert. Ändere es, falls der Kontoauszug ein anderes Jahr abdeckt."
 
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
+msgid "The selected transactions no longer exist. Nothing was changed."
+msgstr ""
+
 #: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
 msgid "The selected transfer does not have one source and one destination. To repeat a split with a transfer line, make its split transaction recurring instead."
 msgstr "Die ausgewählte Umbuchung hat nicht genau ein Quell- und ein Zielkonto. Um eine Aufteilung mit einer Umbuchungs-Teilbuchung zu wiederholen, mach stattdessen die geteilte Transaktion wiederkehrend."
@@ -21918,6 +21926,11 @@ msgstr "Dieser Ausdruck ist zu tief verschachtelt."
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "This expression is too long."
 msgstr "Dieser Ausdruck ist zu lang."
+
+#: src/features/budget-management/ui/CreateBudgetForm.tsx
+#: src/pages/settings/DataManagementPage.tsx
+msgid "This file is not a Budgero backup. Choose a .db file exported from Budgero."
+msgstr "Diese Datei ist keine Budgero-Sicherung. Wähle eine .db-Datei, die aus Budgero exportiert wurde."
 
 #: src/features/import/lib/import-display-text.ts
 msgid "This file row was already imported"

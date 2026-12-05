@@ -1445,6 +1445,10 @@ msgstr "{metricName} en {period}: {value}."
 msgid "{metrics} by {by}"
 msgstr "{metrics} por {by}"
 
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
+msgid "{missingCount, plural, one {# selected transaction no longer exists and was skipped.} other {# selected transactions no longer exist and were skipped.}}"
+msgstr ""
+
 #: src/features/debt/ui/PayoffSimulator.tsx
 #: src/pages/accounts/AccountsPage.tsx
 msgid "{months, plural, one {# month} other {# months}}"
@@ -21630,6 +21634,10 @@ msgstr "El resto se suma como «Otros»."
 msgid "The selected date column has no year (e.g. \"Oct 25\"). All transactions will be imported using this year. Change it if the statement covers a different year."
 msgstr "La columna de fecha seleccionada no tiene año (p. ej. \"25 oct\"). Todas las transacciones se importarán usando este año. Cámbialo si el extracto corresponde a un año diferente."
 
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
+msgid "The selected transactions no longer exist. Nothing was changed."
+msgstr ""
+
 #: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
 msgid "The selected transfer does not have one source and one destination. To repeat a split with a transfer line, make its split transaction recurring instead."
 msgstr "La transferencia seleccionada no tiene un único origen y destino. Para repetir una división con una línea de transferencia, haz recurrente la transacción dividida."
@@ -21918,6 +21926,11 @@ msgstr "Esta expresión está demasiado anidada."
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "This expression is too long."
 msgstr "Esta expresión es demasiado larga."
+
+#: src/features/budget-management/ui/CreateBudgetForm.tsx
+#: src/pages/settings/DataManagementPage.tsx
+msgid "This file is not a Budgero backup. Choose a .db file exported from Budgero."
+msgstr "Este archivo no es una copia de seguridad de Budgero. Elige un archivo .db exportado desde Budgero."
 
 #: src/features/import/lib/import-display-text.ts
 msgid "This file row was already imported"
