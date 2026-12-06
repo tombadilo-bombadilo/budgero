@@ -9,14 +9,26 @@ import {
 } from '@entities/account/api/useMonthlyAssetHistory';
 import { Card, CardContent, CardHeader } from '@shared/ui/card';
 import { Skeleton } from '@shared/ui/skeleton';
-import { AlertCircle, Archive as ArchiveIcon, Search } from 'lucide-react';
+import {
+  AlertCircle,
+  Archive as ArchiveIcon,
+  MoreHorizontal,
+  Plus,
+  Search,
+} from 'lucide-react';
 import { Input } from '@shared/ui/input';
 import { AddAccountDialog } from '@features/account-management/ui/AddAccountDialog';
 import { DevSeedAccountsButton } from '@features/account-management/ui/DevSeedAccountsButton';
 import { DevSeedTransactionsButton } from '@features/account-management/ui/DevSeedTransactionsButton';
 import { DevSimulateRateMoveButton } from '@features/account-management/ui/DevSimulateRateMoveButton';
 import { Button } from '@shared/ui/button';
-import { useCallback, useMemo, useState } from 'react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@shared/ui/dropdown-menu';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@shared/lib/utils';
 import { roundMilli } from '@shared/lib/currency/round-amount';
 import { PeriodTabs } from '@shared/ui/PeriodTabs';
@@ -25,6 +37,8 @@ import { differenceInMonths, differenceInDays } from 'date-fns';
 import { useUncategorizedTransactions } from '@entities/transaction/api/useUncategorizedTransactions';
 import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
 import { isLiabilityType } from '@entities/account/model/accountTypes';
+import { useIsMobile } from '@shared/hooks/useIsMobile';
+import { isTightMobileLayout, OPAQUE_CARD_SURFACE } from '@features/budget-planning/ui/mobile-table-columns';
 import {
   AccountGroupSection,
   AssetLiabilityHistoryChart,
@@ -53,10 +67,16 @@ export default function AccountsPage() {
   const selectedBudget = useUiStore((s) => s.selectedBudget);
   const globalLocalizer = useUiStore((s) => s.globalLocalizer);
   const privacyMaskNumbers = useUiStore((s) => s.privacyMaskNumbers);
+  const mobileBudgetLayout = useUiStore((s) => s.mobileBudgetLayout);
+  const isMobile = useIsMobile();
+  const isTightLayout = isMobile && isTightMobileLayout(mobileBudgetLayout);
   const budgetId = selectedBudget?.ID || 0;
 
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
   const [activeTab, setActiveTab] = useState('summary');
+  const [showSearch, setShowSearch] = useState(false);
+  const [addAccountOpen, setAddAccountOpen] = useState(false);
+  const chromeRef = useRef<HTMLDivElement>(null);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     cash: true,
     credit: true,
@@ -67,6 +87,28 @@ export default function AccountsPage() {
     realEstate: true,
     otherAssets: true,
   });
+
+  useEffect(() => {
+    if (!isTightLayout) {
+      document.documentElement.style.removeProperty('--accounts-chrome-offset');
+      return;
+    }
+    const el = chromeRef.current;
+    if (!el) return;
+    const update = () => {
+      document.documentElement.style.setProperty(
+        '--accounts-chrome-offset',
+        `${el.offsetHeight}px`
+      );
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      document.documentElement.style.removeProperty('--accounts-chrome-offset');
+    };
+  }, [isTightLayout, showSearch]);
 
   const periodMonths = useMemo(() => {
     if (!dateRange?.from || !dateRange?.to) return 1;
@@ -300,80 +342,181 @@ export default function AccountsPage() {
     );
   }
 
+  const groupSectionProps = {
+    periodLabel,
+    periodMonths,
+    ...currencyProps,
+    formatCurrency,
+    tight: isTightLayout,
+  };
+
   return (
-    <div className="p-4 lg:p-6 space-y-6 pb-20 lg:pb-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          <h1 className="text-xl sm:text-2xl font-bold">
-            <Trans>Accounts</Trans>
-          </h1>
-          <PeriodTabs value={dateRange} onChange={setDateRange} defaultPeriod="1M" />
-        </div>
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+    <div
+      className={cn(
+        isTightLayout
+          ? 'space-y-0 px-0 pb-[calc(var(--mobile-bottom-nav-height,96px)+1rem)]'
+          : 'space-y-6 p-4 pb-20 lg:p-6 lg:pb-6'
+      )}
+    >
+      {isTightLayout ? (
+        <div
+          ref={chromeRef}
+          className={cn('sticky top-0 z-30', OPAQUE_CARD_SURFACE)}
+          data-accounts-chrome
+        >
+          <div className="flex items-center gap-1 px-1 py-1">
+            <PeriodTabs
+              value={dateRange}
+              onChange={setDateRange}
+              defaultPeriod="1M"
+              className="min-w-0 shrink gap-0 [&_[data-slot=tabs-list]]:h-7 [&_[data-slot=tabs-list]]:gap-0.5 [&_[data-slot=tabs-trigger]]:h-6 [&_[data-slot=tabs-trigger]]:px-1.5 [&_[data-slot=tabs-trigger]]:text-[0.625rem]"
+            />
+            <div className="ml-auto flex min-w-0 items-center gap-1">
+              <div className="min-w-0 truncate text-right">
+                <div className="text-[0.5625rem] uppercase tracking-wide text-muted-foreground">
+                  <Trans>NW</Trans>
+                </div>
+                <div className="truncate text-[0.6875rem] font-semibold tabular-nums">
+                  {formatCurrency(netWorth)}
+                </div>
+              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 shrink-0"
+                    aria-label={t`More account actions`}
+                  >
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="min-w-[10rem]">
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setShowSearch((v) => !v);
+                      if (showSearch) setAccountQuery('');
+                    }}
+                  >
+                    <Search className="mr-2 h-3.5 w-3.5" />
+                    {showSearch ? t`Hide search` : t`Search accounts`}
+                  </DropdownMenuItem>
+                  {archivedAccountsData.length > 0 && (
+                    <DropdownMenuItem onSelect={() => setShowArchived((v) => !v)}>
+                      <ArchiveIcon className="mr-2 h-3.5 w-3.5" />
+                      {showArchived ? t`Hide Archived` : t`Show Archived`}
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onSelect={() => setAddAccountOpen(true)}>
+                    <Plus className="mr-2 h-3.5 w-3.5" />
+                    <Trans>Add Account</Trans>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <AddAccountDialog
+                open={addAccountOpen}
+                onOpenChange={setAddAccountOpen}
+                renderTrigger={() => null}
+              />
+            </div>
+          </div>
+          {showSearch && (
+            <div className="relative px-2 pb-1.5">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={accountQuery}
+                onChange={(e) => setAccountQuery(e.target.value)}
+                placeholder={t`Search accounts…`}
+                className="h-7 pl-8 text-xs"
+                aria-label={t`Search accounts`}
+                autoFocus
+              />
+            </div>
+          )}
           {uncategorizedData && uncategorizedData.total > 0 && (
-            <div className="flex shrink-0 items-center gap-2 rounded-md bg-destructive/10 px-3 py-1.5 text-destructive">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span className="whitespace-nowrap text-sm font-medium">
+            <div className="flex items-center gap-1.5 border-t border-border/40 px-2 py-1 text-[0.625rem] text-destructive">
+              <AlertCircle className="h-3 w-3 shrink-0" />
+              <span className="truncate font-medium">
                 <Trans>{uncategorizedData.total} uncategorized</Trans>
               </span>
             </div>
           )}
-          {archivedAccountsData.length > 0 && (
-            <Button
-              variant={showArchived ? 'secondary' : 'outline'}
-              size="sm"
-              onClick={() => setShowArchived((v) => !v)}
-              className="gap-1.5"
-            >
-              <ArchiveIcon className="h-4 w-4" />
-              {showArchived ? t`Hide Archived` : t`Show Archived`}
-              <span className="text-xs text-muted-foreground">({archivedAccountsData.length})</span>
-            </Button>
-          )}
-          {import.meta.env.DEV && <DevSeedAccountsButton />}
-          {import.meta.env.DEV && <DevSeedTransactionsButton />}
-          {import.meta.env.DEV && <DevSimulateRateMoveButton />}
-          <AddAccountDialog />
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        {/* Main Content */}
-        <div className="xl:col-span-2 space-y-6">
-          {/* Net Worth Summary */}
-          <NetWorthCard
-            netWorth={netWorth}
-            netWorthChange={netWorthChange}
-            periodLabel={periodLabel}
-            chartData={netWorthChartData}
-            formatCurrency={formatCurrency}
-          />
-
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-            <Input
-              value={accountQuery}
-              onChange={(e) => setAccountQuery(e.target.value)}
-              placeholder={t`Search accounts…`}
-              className="pl-9"
-              aria-label={t`Search accounts`}
-            />
+      ) : (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <h1 className="text-xl sm:text-2xl font-bold">
+              <Trans>Accounts</Trans>
+            </h1>
+            <PeriodTabs value={dateRange} onChange={setDateRange} defaultPeriod="1M" />
           </div>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            {uncategorizedData && uncategorizedData.total > 0 && (
+              <div className="flex shrink-0 items-center gap-2 rounded-md bg-destructive/10 px-3 py-1.5 text-destructive">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span className="whitespace-nowrap text-sm font-medium">
+                  <Trans>{uncategorizedData.total} uncategorized</Trans>
+                </span>
+              </div>
+            )}
+            {archivedAccountsData.length > 0 && (
+              <Button
+                variant={showArchived ? 'secondary' : 'outline'}
+                size="sm"
+                onClick={() => setShowArchived((v) => !v)}
+                className="gap-1.5"
+              >
+                <ArchiveIcon className="h-4 w-4" />
+                {showArchived ? t`Hide Archived` : t`Show Archived`}
+                <span className="text-xs text-muted-foreground">({archivedAccountsData.length})</span>
+              </Button>
+            )}
+            {import.meta.env.DEV && <DevSeedAccountsButton />}
+            {import.meta.env.DEV && <DevSeedTransactionsButton />}
+            {import.meta.env.DEV && <DevSimulateRateMoveButton />}
+            <AddAccountDialog />
+          </div>
+        </div>
+      )}
 
-          {/* Account Groups */}
-          <div className="space-y-4">
+      <div
+        className={cn(
+          isTightLayout ? 'grid grid-cols-1' : 'grid grid-cols-1 gap-6 xl:grid-cols-3'
+        )}
+      >
+        <div className={cn(isTightLayout ? 'space-y-0' : 'space-y-6 xl:col-span-2')}>
+          {!isTightLayout && (
+            <NetWorthCard
+              netWorth={netWorth}
+              netWorthChange={netWorthChange}
+              periodLabel={periodLabel}
+              chartData={netWorthChartData}
+              formatCurrency={formatCurrency}
+            />
+          )}
+
+          {!isTightLayout && (
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+              <Input
+                value={accountQuery}
+                onChange={(e) => setAccountQuery(e.target.value)}
+                placeholder={t`Search accounts…`}
+                className="pl-9"
+                aria-label={t`Search accounts`}
+              />
+            </div>
+          )}
+
+          <div className={cn(isTightLayout ? 'space-y-0' : 'space-y-4')}>
             <AccountGroupSection
               title={t`Cash`}
               accounts={filteredGroups.cash}
               isOpen={isSearching || openSections.cash}
               onToggle={() => toggleSection('cash')}
               trend={groupTrends.cash}
-              periodLabel={periodLabel}
-              periodMonths={periodMonths}
-              {...currencyProps}
               chartColor={CHART_COLORS.cash}
-              formatCurrency={formatCurrency}
+              {...groupSectionProps}
             />
 
             <AccountGroupSection
@@ -382,12 +525,9 @@ export default function AccountsPage() {
               isOpen={isSearching || openSections.credit}
               onToggle={() => toggleSection('credit')}
               trend={groupTrends.credit}
-              periodLabel={periodLabel}
-              periodMonths={periodMonths}
-              {...currencyProps}
               chartColor={CHART_COLORS.credit}
               isLiability
-              formatCurrency={formatCurrency}
+              {...groupSectionProps}
             />
 
             <AccountGroupSection
@@ -396,11 +536,8 @@ export default function AccountsPage() {
               isOpen={isSearching || openSections.investments}
               onToggle={() => toggleSection('investments')}
               trend={groupTrends.investments}
-              periodLabel={periodLabel}
-              periodMonths={periodMonths}
-              {...currencyProps}
               chartColor={CHART_COLORS.investments}
-              formatCurrency={formatCurrency}
+              {...groupSectionProps}
             />
 
             <AccountGroupSection
@@ -409,11 +546,8 @@ export default function AccountsPage() {
               isOpen={isSearching || openSections.crypto}
               onToggle={() => toggleSection('crypto')}
               trend={groupTrends.crypto}
-              periodLabel={periodLabel}
-              periodMonths={periodMonths}
-              {...currencyProps}
               chartColor={CHART_COLORS.crypto}
-              formatCurrency={formatCurrency}
+              {...groupSectionProps}
             />
 
             <AccountGroupSection
@@ -422,11 +556,8 @@ export default function AccountsPage() {
               isOpen={isSearching || openSections.retirement}
               onToggle={() => toggleSection('retirement')}
               trend={groupTrends.retirement}
-              periodLabel={periodLabel}
-              periodMonths={periodMonths}
-              {...currencyProps}
               chartColor={CHART_COLORS.retirement}
-              formatCurrency={formatCurrency}
+              {...groupSectionProps}
             />
 
             <AccountGroupSection
@@ -435,12 +566,9 @@ export default function AccountsPage() {
               isOpen={isSearching || openSections.loans}
               onToggle={() => toggleSection('loans')}
               trend={groupTrends.loans}
-              periodLabel={periodLabel}
-              periodMonths={periodMonths}
-              {...currencyProps}
               chartColor={CHART_COLORS.loans}
               isLiability
-              formatCurrency={formatCurrency}
+              {...groupSectionProps}
             />
 
             <AccountGroupSection
@@ -449,11 +577,8 @@ export default function AccountsPage() {
               isOpen={isSearching || openSections.realEstate}
               onToggle={() => toggleSection('realEstate')}
               trend={groupTrends.realEstate}
-              periodLabel={periodLabel}
-              periodMonths={periodMonths}
-              {...currencyProps}
               chartColor={CHART_COLORS.realEstate}
-              formatCurrency={formatCurrency}
+              {...groupSectionProps}
             />
 
             <AccountGroupSection
@@ -462,11 +587,8 @@ export default function AccountsPage() {
               isOpen={isSearching || openSections.otherAssets}
               onToggle={() => toggleSection('otherAssets')}
               trend={groupTrends.otherAssets}
-              periodLabel={periodLabel}
-              periodMonths={periodMonths}
-              {...currencyProps}
               chartColor={CHART_COLORS.otherAssets}
-              formatCurrency={formatCurrency}
+              {...groupSectionProps}
             />
 
             {showArchived && visibleArchived.length > 0 && (
@@ -476,11 +598,8 @@ export default function AccountsPage() {
                 isOpen={isSearching || (openSections.archived ?? true)}
                 onToggle={() => toggleSection('archived')}
                 trend={{ change: 0, percentage: 0 }}
-                periodLabel={periodLabel}
-                periodMonths={periodMonths}
-                {...currencyProps}
                 chartColor={CHART_COLORS.otherAssets}
-                formatCurrency={formatCurrency}
+                {...groupSectionProps}
               />
             )}
 
@@ -494,46 +613,46 @@ export default function AccountsPage() {
           </div>
         </div>
 
-        {/* Right Sidebar */}
-        <div className="space-y-6">
-          <Card>
-            <CardHeader className="pb-3">
-              {/* Custom Styled Tabs */}
-              <div className="flex flex-wrap items-center p-1 bg-muted rounded-lg">
-                {[
-                  { id: 'summary', label: t`Summary` },
-                  { id: 'totals', label: t`Totals` },
-                  { id: 'percent', label: t`Percent` },
-                  { id: 'history', label: t`History` },
-                ].map(({ id: tab, label }) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className={cn(
-                      'flex-1 py-1.5 px-2 sm:py-2 sm:px-3 text-xs sm:text-sm font-medium rounded-md transition-all duration-200',
-                      activeTab === tab
-                        ? 'bg-background text-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </CardHeader>
-            <CardContent>
-              <SidebarContent
-                activeTab={activeTab}
-                totalAssets={totalAssets}
-                totalLiabilities={totalLiabilities}
-                netWorth={netWorth}
-                accountGroups={accountGroups}
-                formatCurrency={formatCurrency}
-                monthlyAssetHistory={monthlyAssetHistory}
-              />
-            </CardContent>
-          </Card>
-        </div>
+        {!isTightLayout && (
+          <div className="space-y-6">
+            <Card>
+              <CardHeader className="pb-3">
+                <div className="flex flex-wrap items-center p-1 bg-muted rounded-lg">
+                  {[
+                    { id: 'summary', label: t`Summary` },
+                    { id: 'totals', label: t`Totals` },
+                    { id: 'percent', label: t`Percent` },
+                    { id: 'history', label: t`History` },
+                  ].map(({ id: tab, label }) => (
+                    <button
+                      key={tab}
+                      onClick={() => setActiveTab(tab)}
+                      className={cn(
+                        'flex-1 py-1.5 px-2 sm:py-2 sm:px-3 text-xs sm:text-sm font-medium rounded-md transition-all duration-200',
+                        activeTab === tab
+                          ? 'bg-background text-foreground shadow-sm'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </CardHeader>
+              <CardContent>
+                <SidebarContent
+                  activeTab={activeTab}
+                  totalAssets={totalAssets}
+                  totalLiabilities={totalLiabilities}
+                  netWorth={netWorth}
+                  accountGroups={accountGroups}
+                  formatCurrency={formatCurrency}
+                  monthlyAssetHistory={monthlyAssetHistory}
+                />
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   );

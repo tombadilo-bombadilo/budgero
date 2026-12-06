@@ -4,6 +4,8 @@ import { GripVertical } from 'lucide-react';
 import { cn } from '@shared/lib/utils';
 import { CategoryRow } from '@features/budget-planning/ui/category-row';
 import { BudgetRow } from '@features/budget-planning/lib/budget-transforms';
+import type { MobileBudgetLayout } from '@shared/store/useUiStore';
+import { isTightMobileLayout } from '@features/budget-planning/ui/mobile-table-columns';
 import type { MouseEvent, PointerEvent } from 'react';
 
 interface DraggableCategoryRowProps {
@@ -27,7 +29,7 @@ interface DraggableCategoryRowProps {
   onLongPress?: (event: PointerEvent<HTMLDivElement>) => void;
   longPressDuration?: number;
   layoutVariant?: 'default' | 'desktop-compact';
-  mobileLayout?: 'cards' | 'compact' | 'table';
+  mobileLayout?: MobileBudgetLayout;
   onToggleExpand?: () => void;
 }
 
@@ -71,6 +73,8 @@ export function DraggableCategoryRow({
     transition,
   };
 
+  const hideGrip = isTightMobileLayout(mobileLayout);
+
   return (
     <div
       ref={setNodeRef}
@@ -82,20 +86,22 @@ export function DraggableCategoryRow({
         isOver && !isDragging && 'ring-2 ring-primary/30 bg-primary/3'
       )}
     >
-      <div className="ml-1 md:ml-2 flex">
-        <div className="flex flex-none w-4 items-center md:opacity-70 md:hover:opacity-100 md:transition-opacity">
-          <div
-            {...attributes}
-            {...restListeners}
-            onPointerDown={(event) => {
-              event.stopPropagation();
-              sortablePointerDown?.(event);
-            }}
-            className="cursor-grab active:cursor-grabbing p-0 hover:bg-muted/60 rounded transition-colors touch-none select-none"
-          >
-            <GripVertical className="h-4 w-4 text-muted-foreground" />
+      <div className={cn('flex', !hideGrip && 'ml-1 md:ml-2')}>
+        {!hideGrip && (
+          <div className="flex flex-none w-4 items-center md:opacity-70 md:hover:opacity-100 md:transition-opacity">
+            <div
+              {...attributes}
+              {...restListeners}
+              onPointerDown={(event) => {
+                event.stopPropagation();
+                sortablePointerDown?.(event);
+              }}
+              className="cursor-grab active:cursor-grabbing p-0 hover:bg-muted/60 rounded transition-colors touch-none select-none"
+            >
+              <GripVertical className="h-4 w-4 text-muted-foreground" />
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="flex-1">
           <CategoryRow

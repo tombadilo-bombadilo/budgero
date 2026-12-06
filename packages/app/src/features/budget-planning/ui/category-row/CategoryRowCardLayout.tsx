@@ -8,6 +8,8 @@ import { GoalSection } from '@features/goal-management';
 import type { BudgetRow } from '@features/budget-planning/lib/budget-transforms';
 import { useMaskedLocalizer } from '@shared/lib/privacy/useMaskedLocalizer';
 import type { MilliUnits } from '@shared/lib/currency/milli';
+import type { MobileBudgetLayout } from '@shared/store/useUiStore';
+import { isDenseMobileLayout } from '@features/budget-planning/ui/mobile-table-columns';
 import { ActivityButton } from './ActivityButton';
 import { CategoryRowHeader } from './CategoryRowHeader';
 import {
@@ -27,7 +29,7 @@ export interface CategoryRowCardLayoutProps {
   currentMonth: string;
   selectedBudgetId: number;
   layoutVariant: 'default' | 'desktop-compact';
-  mobileLayout: 'cards' | 'compact' | 'table';
+  mobileLayout: MobileBudgetLayout;
   highlightAllocated: boolean;
   highlightGoalSection: boolean;
   headerGoalProgressValue: number;
@@ -97,8 +99,8 @@ export function CategoryRowCardLayout({
 
   const goal = item.goal ?? null;
   const isCompactLayout = mobileLayout === 'compact';
-  const isTableLayout = mobileLayout === 'table';
-  const forceExpanded = !isTableLayout && !isCompactLayout;
+  const isDenseLayout = isDenseMobileLayout(mobileLayout);
+  const forceExpanded = !isDenseLayout && !isCompactLayout;
 
   const statusParams: StatusColorParams = {
     available: item.available,

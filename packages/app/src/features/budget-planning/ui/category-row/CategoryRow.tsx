@@ -1,5 +1,7 @@
 import type { MouseEvent, PointerEvent } from 'react';
 import type { BudgetRow } from '@features/budget-planning/lib/budget-transforms';
+import type { MobileBudgetLayout } from '@shared/store/useUiStore';
+import { isDenseMobileLayout } from '@features/budget-planning/ui/mobile-table-columns';
 import { useCategoryRowState } from './useCategoryRowState';
 import { CategoryRowTableLayout } from './CategoryRowTableLayout';
 import { CategoryRowCardLayout } from './CategoryRowCardLayout';
@@ -22,7 +24,7 @@ export interface CategoryRowProps {
   onLongPress?: (event: PointerEvent<HTMLDivElement>) => void;
   longPressDuration?: number;
   layoutVariant?: 'default' | 'desktop-compact';
-  mobileLayout?: 'cards' | 'compact' | 'table';
+  mobileLayout?: MobileBudgetLayout;
   onToggleExpand?: () => void;
 }
 
@@ -47,7 +49,7 @@ export function CategoryRow({
   mobileLayout = 'cards',
   onToggleExpand,
 }: CategoryRowProps) {
-  const isTableLayout = mobileLayout === 'table';
+  const isDenseLayout = isDenseMobileLayout(mobileLayout);
 
   const state = useCategoryRowState({
     categoryId: item.categoryId,
@@ -64,7 +66,7 @@ export function CategoryRow({
     longPressDuration,
   });
 
-  if (isTableLayout) {
+  if (isDenseLayout) {
     return (
       <CategoryRowTableLayout
         item={item}
@@ -76,6 +78,7 @@ export function CategoryRow({
         selectedBudgetId={selectedBudgetId}
         highlightAllocated={state.highlightAllocated}
         highlightGoalSection={state.highlightGoalSection}
+        densePadding={mobileLayout === 'tight'}
         onEditCategory={onEditCategory}
         onDeleteCategory={onDeleteCategory}
         onHideCategory={onHideCategory}

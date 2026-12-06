@@ -15,9 +15,11 @@ import { AllocatedCell } from './AllocatedCell';
 import { ActivityButton } from './ActivityButton';
 import { getStatusColor, getStatusDotClasses, type StatusColorParams } from './category-row.utils';
 import {
+  MOBILE_DENSE_ROW_PY,
   MOBILE_TABLE_ALLOCATED_CELL,
   MOBILE_TABLE_AVAILABLE_CELL,
   MOBILE_TABLE_GRID,
+  MOBILE_TIGHT_ROW_PY,
 } from '../mobile-table-columns';
 
 export interface CategoryRowTableLayoutProps {
@@ -30,6 +32,8 @@ export interface CategoryRowTableLayoutProps {
   selectedBudgetId: number;
   highlightAllocated: boolean;
   highlightGoalSection: boolean;
+  /** Tight layout uses slightly denser vertical padding. */
+  densePadding?: boolean;
   onEditCategory: (item: BudgetRow) => void;
   onDeleteCategory: (item: BudgetRow) => void;
   onHideCategory?: (item: BudgetRow) => void;
@@ -63,6 +67,7 @@ export function CategoryRowTableLayout({
   selectedBudgetId,
   highlightAllocated,
   highlightGoalSection,
+  densePadding = false,
   onEditCategory,
   onDeleteCategory,
   onHideCategory,
@@ -111,10 +116,16 @@ export function CategoryRowTableLayout({
       onClick={handleClick}
     >
       {/* Table row */}
-      <div className={cn(MOBILE_TABLE_GRID, 'py-1.5 pl-1 pr-2')}>
+      <div
+        className={cn(
+          MOBILE_TABLE_GRID,
+          'pl-1 pr-2',
+          densePadding ? MOBILE_TIGHT_ROW_PY : MOBILE_DENSE_ROW_PY
+        )}
+      >
         {/* Category name column */}
         <div
-          className="flex items-center gap-1 min-w-0 cursor-pointer"
+          className="relative flex items-center gap-1 min-w-0 cursor-pointer after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']"
           data-select-handle
           {...buttonizeProps((e) => {
             e.stopPropagation();
@@ -124,7 +135,7 @@ export function CategoryRowTableLayout({
         >
           <ChevronRight
             className={cn(
-              'h-2.5 w-2.5 shrink-0 text-muted-foreground/40 transition-transform',
+              'h-2.5 w-2.5 shrink-0 text-muted-foreground/40 motion-safe:transition-transform',
               isExpanded && 'rotate-90'
             )}
           />
@@ -147,7 +158,7 @@ export function CategoryRowTableLayout({
         >
           <AllocatedCell
             item={item}
-            globalLocalizer={globalLocalizer}
+            globalLocalizer={maskedLocalizer}
             onUpdateAssignment={onUpdateAssignment}
             onEditingChange={setIsEditingAllocated}
             inputAlign="right"

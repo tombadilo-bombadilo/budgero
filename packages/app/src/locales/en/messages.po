@@ -2280,6 +2280,14 @@ msgid "<0/>Hide"
 msgstr "<0/>Hide"
 
 #: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "<0/>Collapse all"
+msgstr "<0/>Collapse all"
+
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "<0/>Expand all"
+msgstr "<0/>Expand all"
+
+#: src/features/budgeting/ui/BudgetToolbar.tsx
 msgid "<0/>Hide hidden"
 msgstr "<0/>Hide hidden"
 
@@ -21146,6 +21154,33 @@ msgstr "Table"
 msgid "Table view"
 msgstr "Table view"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "More budget actions"
+msgstr "More budget actions"
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "RTA"
+msgstr "RTA"
+#: src/pages/settings/AppearancePage.tsx
+msgid "Minimal top bar and toolbar; one-row lists on Planning, Accounts, and Transactions; sticky group headers."
+msgstr "Minimal top bar and toolbar; one-row lists on Planning, Accounts, and Transactions; sticky group headers."
+#: src/pages/settings/AppearancePage.tsx
+msgid "Tight"
+msgstr "Tight"
+#: src/pages/accounts/AccountsPage.tsx
+msgid "NW"
+msgstr "NW"
+#: src/pages/accounts/AccountsPage.tsx
+msgid "More account actions"
+msgstr "More account actions"
+#: src/pages/accounts/AccountsPage.tsx
+msgid "Hide search"
+msgstr "Hide search"
+#: src/pages/accounts/AccountPage.tsx
+msgid "Bal"
+msgstr "Bal"
+#: src/features/transactions/ui/TransactionsToolbar.tsx
+msgid "More transaction actions"
+msgstr "More transaction actions"
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Take 10%"
 msgstr "Take 10%"
