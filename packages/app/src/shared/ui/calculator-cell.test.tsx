@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import * as useIsMobileModule from '@shared/hooks/useIsMobile';
 import { useUiStore } from '@shared/store/useUiStore';
@@ -89,6 +89,63 @@ describe('CalculatorCell Mobile Behavior', () => {
     expect(screen.getByText('$*****')).toBeInTheDocument();
     fireEvent.click(screen.getByText('$*****'));
     expect(screen.getAllByText('100').length).toBeGreaterThan(0);
+  });
+
+  // The keypad sheet covers the lower half of the screen, so opening it on its
+  // own blocks every other field of the form it sits in.
+  const flushFrames = () =>
+    act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+  const sheet = () => document.querySelector('[data-calculator-sheet]');
+
+  it('does not open the keypad on mount on mobile despite autoFocus', async () => {
+    vi.spyOn(useIsMobileModule, 'useIsMobile').mockReturnValue(true);
+
+    render(<CalculatorCell value={asMilli(0)} onCommit={vi.fn()} placeholder="0.00" autoFocus />);
+    await flushFrames();
+    expect(sheet()).toBeNull();
+
+    fireEvent.click(screen.getByRole('button'));
+    await flushFrames();
+    expect(sheet()).not.toBeNull();
+  });
+
+  it('does not open the keypad on mount on a touch screen wider than the breakpoint', async () => {
+    vi.spyOn(useIsMobileModule, 'useIsMobile').mockReturnValue(false);
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn((query: string) => ({
+      ...originalMatchMedia(query),
+      matches: query === '(pointer: coarse)',
+    }));
+
+    try {
+      const onEditingChange = vi.fn();
+      render(
+        <CalculatorCell
+          value={asMilli(0)}
+          onCommit={vi.fn()}
+          onEditingChange={onEditingChange}
+          autoFocus
+        />
+      );
+      await flushFrames();
+      expect(sheet()).toBeNull();
+      expect(onEditingChange).not.toHaveBeenCalled();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it('does not open the keypad on a focus signal on mobile', async () => {
+    vi.spyOn(useIsMobileModule, 'useIsMobile').mockReturnValue(true);
+
+    const { rerender } = render(
+      <CalculatorCell value={asMilli(0)} onCommit={vi.fn()} focusSignal={0} />
+    );
+    rerender(<CalculatorCell value={asMilli(0)} onCommit={vi.fn()} focusSignal={1} />);
+    await flushFrames();
+    expect(sheet()).toBeNull();
   });
 });
 
