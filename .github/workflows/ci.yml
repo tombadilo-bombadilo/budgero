@@ -96,6 +96,9 @@ jobs:
 
       - name: Lint headless
         run: pnpm run lint:headless
+
+      - name: Lint cli
+        run: pnpm run lint:cli
   web-lint-app:
     needs: changes
     if: needs.changes.outputs.app == 'true'
@@ -160,6 +163,9 @@ jobs:
 
       - name: Test headless
         run: pnpm run test:headless
+
+      - name: Test cli
+        run: pnpm run test:cli
   web-build:
     needs: changes
     if: needs.changes.outputs.app == 'true'

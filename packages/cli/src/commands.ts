@@ -1,0 +1,657 @@
+import { existsSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { parseArgs, type ParseArgsConfig } from 'node:util';
+import * as actions from './actions.js';
+import { confirm, table, promptHidden, type Io } from './io.js';
+import { httpToken, DEFAULT_HTTP_PORT, runStdio, startHttp } from './mcp/run.js';
+import { TOOL_NAMES } from './mcp/tools.js';
+import { formatAmount, parseAmount } from './money.js';
+import {
+  apiBaseFrom,
+  checkAccessKey,
+  decryptBundle,
+  DEFAULT_SERVER,
+  deriveFromCode,
+  fetchPairing,
+  normalizeCode,
+  type Fetcher,
+} from './pairing.js';
+import { CliError, profileDir, readTextOrUndefined, UsageError } from './paths.js';
+import { FILES, listProfiles, readMeta, writeProfile } from './profile.js';
+import {
+  isAlive,
+  openSession,
+  readSupervisorFile,
+  type OpenOptions,
+  type Session,
+} from './session.js';
+import type { WorkerStatus } from './supervisor.js';
+import {
+  accountView,
+  assertMonth,
+  Lookup,
+  monthView,
+  requireWrite,
+  thisMonth,
+  txView,
+  type RawMonth,
+  type RawTx,
+} from './views.js';
+
+declare const __VERSION__: string | undefined;
+export const VERSION = typeof __VERSION__ === 'string' ? __VERSION__ : '0.0.0-dev';
+
+export interface Ctx {
+  io: Io;
+  profile: string;
+  json: boolean;
+  verbose: boolean;
+  fetcher?: Fetcher;
+  /** Session opener, swappable in tests. */
+  open?: (name: string, opts?: OpenOptions) => Promise<Session>;
+  /** Set while a command holds a session, so a signal can stop its worker. */
+  active?: Session;
+}
+
+type Opts = NonNullable<ParseArgsConfig['options']>;
+const COMMON: Opts = {
+  profile: { type: 'string', short: 'p' },
+  json: { type: 'boolean' },
+  verbose: { type: 'boolean', short: 'v' },
+  help: { type: 'boolean', short: 'h' },
+};
+
+export function parse(argv: string[], options: Opts) {
+  try {
+    return parseArgs({
+      args: argv,
+      options: { ...COMMON, ...options },
+      allowPositionals: true,
+      strict: true,
+    });
+  } catch (e) {
+    throw new UsageError((e as Error).message.replace(/^.*?: /, '').split('\n')[0]!);
+  }
+}
+
+function needWrite(ctx: Ctx): void {
+  requireWrite(readMeta(ctx.profile).meta.rights);
+}
+
+const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
+
+async function withSession<T>(
+  ctx: Ctx,
+  fn: (s: Session) => Promise<T>,
+  opts: OpenOptions = {}
+): Promise<T> {
+  const open = ctx.open ?? openSession;
+  const s = await open(ctx.profile, {
+    onEvent: ctx.verbose ? (m) => ctx.io.err(`budgero: ${m}`) : undefined,
+    fetcher: ctx.fetcher as typeof fetch | undefined,
+    ...opts,
+  });
+  ctx.active = s;
+  try {
+    return await fn(s);
+  } finally {
+    ctx.active = undefined;
+    await s.close();
+  }
+}
+
+function printWrite(ctx: Ctx, r: actions.ActionResult, what: string): void {
+  if (ctx.json) return ctx.io.out(JSON.stringify(r));
+  ctx.io.out(`${what}${r.id !== undefined ? ` (id ${r.id})` : ''}.`);
+  if (r.state === 'pending')
+    ctx.io.err(
+      'Saved on this device; the server has not confirmed it yet. It syncs the next time budgero runs.'
+    );
+}
+
+// ---- connect / disconnect / status ----------------------------------------------------------------
+
+export async function cmdConnect(ctx: Ctx, argv: string[]): Promise<void> {
+  const { values, positionals } = parse(argv, {
+    code: { type: 'string' },
+    server: { type: 'string' },
+    force: { type: 'boolean' },
+  });
+  const dir = profileDir(ctx.profile);
+  const sup = readSupervisorFile(dir);
+  if (sup && isAlive(sup.pid))
+    throw new CliError(
+      `budgero is running for this profile (pid ${sup.pid})`,
+      'stop `budgero serve`/`budgero mcp` first'
+    );
+  if (existsSync(join(dir, FILES.meta)) && !values.force && !ctx.io.isTTY)
+    throw new CliError(
+      `profile "${ctx.profile}" is already connected`,
+      'pass --force to replace it, or --profile <name>'
+    );
+  if (existsSync(join(dir, FILES.meta)) && !values.force) {
+    const { meta } = readMeta(ctx.profile);
+    if (
+      !(await confirm(
+        ctx.io,
+        `Profile "${ctx.profile}" is connected to "${meta.spaceName}". Replace it?`
+      ))
+    )
+      throw new CliError('cancelled');
+  }
+  let code = str(values.code) ?? positionals[0] ?? process.env.BUDGERO_PAIRING_CODE;
+  if (!code) {
+    ctx.io.err(
+      'In Budgero open Settings → Access keys → Connect a device, then type the code shown there.'
+    );
+    code = await promptHidden(ctx.io, 'Pairing code: ');
+  }
+  normalizeCode(code); // fail fast before 600k PBKDF2 rounds
+  const server = apiBaseFrom(str(values.server) ?? process.env.BUDGERO_SERVER ?? DEFAULT_SERVER);
+  const { lookupId, encKey } = await deriveFromCode(code);
+  const ciphertext = await fetchPairing(server, lookupId, ctx.fetcher);
+  const bundle = decryptBundle(ciphertext, encKey);
+  let apiUrl = bundle.apiUrl.replace(/\/+$/, '');
+  let self;
+  try {
+    self = await checkAccessKey(apiUrl, bundle.accessKey, ctx.fetcher);
+  } catch (e) {
+    // the app's own URL may not be reachable from here (e.g. a LAN name); the one we paired through is
+    if (apiUrl === server || !(e instanceof CliError) || !e.message.startsWith('cannot reach'))
+      throw e;
+    self = await checkAccessKey(server, bundle.accessKey, ctx.fetcher);
+    apiUrl = server;
+  }
+  if (self.accessKey.spaceId && self.accessKey.spaceId !== bundle.spaceId)
+    throw new CliError('the access key belongs to another space than the bundle says');
+  const rights = self.accessKey.rights ?? bundle.rights;
+  const { meta } = writeProfile(
+    ctx.profile,
+    {
+      ...bundle,
+      rights,
+      allowDestructive: self.accessKey.allowDestructive ?? bundle.allowDestructive,
+    },
+    apiUrl,
+    self.accessKey.id
+  );
+  if (ctx.json) return ctx.io.out(JSON.stringify({ profile: ctx.profile, ...meta }));
+  ctx.io.out(`Connected to "${meta.budgetName}" in "${meta.spaceName}" (${new URL(apiUrl).host}).`);
+  ctx.io.out(
+    `Access: ${meta.rights === 'write' ? 'read and write' : 'read only'}${meta.rights === 'write' ? (meta.allowDestructive ? ', deletes allowed' : ', no deletes') : ''}. Key: "${meta.keyName}". Profile: ${ctx.profile}.`
+  );
+  ctx.io.out('Try: budgero budget');
+}
+
+export async function cmdDisconnect(ctx: Ctx, argv: string[]): Promise<void> {
+  parse(argv, {});
+  const { dir, meta } = readMeta(ctx.profile);
+  const sup = readSupervisorFile(dir);
+  if (sup && isAlive(sup.pid))
+    throw new CliError(`budgero is running for this profile (pid ${sup.pid})`, 'stop it first');
+  rmSync(dir, { recursive: true, force: true });
+  if (ctx.json) return ctx.io.out(JSON.stringify({ profile: ctx.profile, disconnected: true }));
+  ctx.io.out(`Removed profile "${ctx.profile}" and its local data.`);
+  ctx.io.out(
+    `The access key "${meta.keyName}" still exists: revoke it in Budgero (Settings → Access keys).`
+  );
+}
+
+const NOT_SETTLING = new Set(['bootstrapping', 'restoring', 'not_configured']);
+
+export async function cmdStatus(ctx: Ctx, argv: string[]): Promise<void> {
+  const { values } = parse(argv, { log: { type: 'boolean' }, lines: { type: 'string' } });
+  if (values.log) {
+    const text = readTextOrUndefined(join(profileDir(ctx.profile), FILES.log)) ?? '';
+    const n = Number(str(values.lines) ?? 50);
+    ctx.io.out(text.trimEnd().split('\n').slice(-n).join('\n') || '(no worker log yet)');
+    return;
+  }
+  const { meta } = readMeta(ctx.profile);
+  const status = await withSession(ctx, (s) => s.client.status(), {
+    accept: (st: WorkerStatus) => !NOT_SETTLING.has(st.state),
+  });
+  const versions = {
+    server: status.serverVersion ?? status.versions?.server ?? null,
+    bundled: status.bundledVersion ?? status.versions?.bundled ?? null,
+  };
+  if (ctx.json)
+    return ctx.io.out(
+      JSON.stringify({ profile: ctx.profile, ...meta, cliVersion: VERSION, worker: status })
+    );
+  const lines = [
+    `Profile:   ${ctx.profile} (${listProfiles().length} connected)`,
+    `Space:     ${meta.spaceName}`,
+    `Budget:    ${meta.budgetName}`,
+    `Server:    ${new URL(meta.apiUrl).host}${versions.server ? ` (v${versions.server})` : ''}`,
+    `Access:    ${meta.rights === 'write' ? `read and write${meta.allowDestructive ? ', deletes allowed' : ', no deletes'}` : 'read only'} (key "${meta.keyName}")`,
+    `State:     ${status.state}${status.reason ? ` (${status.reason})` : ''}`,
+    `Unsynced:  ${status.outbox_size ?? 0} change(s)`,
+    `Version:   budgero ${VERSION}${versions.bundled ? `, worker ${versions.bundled}` : ''}`,
+  ];
+  if (versions.server && versions.bundled && versions.server !== versions.bundled)
+    lines.push(
+      'Note:      the server runs another version; if something fails, run npx budgero@latest'
+    );
+  ctx.io.out(lines.join('\n'));
+}
+
+// ---- reads ----------------------------------------------------------------------------------------
+
+export async function cmdAccounts(ctx: Ctx, argv: string[]): Promise<void> {
+  const { values } = parse(argv, { all: { type: 'boolean' } });
+  const rows = await withSession(ctx, async (s) =>
+    (await new Lookup(s.client).listAccounts()).map(accountView)
+  );
+  const shown = rows.filter((a) => values.all || !a.closed);
+  if (ctx.json) return ctx.io.out(JSON.stringify(shown));
+  const money = (v: number) => formatAmount(Math.round(v * 1000));
+  ctx.io.out(
+    table(shown, [
+      { title: 'ID', value: (a) => String(a.id), align: 'right' },
+      { title: 'Account', value: (a) => a.name, max: 32 },
+      { title: 'Type', value: (a) => a.type },
+      { title: 'Budget', value: (a) => (a.onBudget ? 'on' : 'off') },
+      { title: 'Balance', value: (a) => money(a.balance), align: 'right' },
+      { title: 'Cleared', value: (a) => money(a.clearedBalance), align: 'right' },
+      { title: 'Cur', value: (a) => a.currency },
+      ...(values.all
+        ? [{ title: 'Closed', value: (a: { closed: boolean }) => (a.closed ? 'yes' : '') }]
+        : []),
+    ])
+  );
+}
+
+export async function cmdCategories(ctx: Ctx, argv: string[]): Promise<void> {
+  parse(argv, {});
+  const rows = await withSession(ctx, (s) => new Lookup(s.client).listCategories());
+  if (ctx.json) return ctx.io.out(JSON.stringify(rows));
+  ctx.io.out(
+    table(rows, [
+      { title: 'ID', value: (c) => String(c.id), align: 'right' },
+      { title: 'Group', value: (c) => c.group, max: 28 },
+      { title: 'Category', value: (c) => c.name, max: 36 },
+    ])
+  );
+}
+
+export async function cmdBudget(ctx: Ctx, argv: string[]): Promise<void> {
+  const { values, positionals } = parse(argv, { month: { type: 'string', short: 'm' } });
+  const month = assertMonth(str(values.month) ?? positionals[0] ?? thisMonth());
+  const view = monthView(
+    await withSession(ctx, (s) => s.client.get<RawMonth>(`/v1/months/${month}`))
+  );
+  if (ctx.json) return ctx.io.out(JSON.stringify(view));
+  const money = (v: number) => formatAmount(Math.round(v * 1000));
+  type Row = {
+    name: string;
+    assigned: number;
+    activity: number;
+    available: number;
+    group?: boolean;
+  };
+  const rows: Row[] = [];
+  for (const g of view.groups) {
+    rows.push({ ...g, name: g.name.toUpperCase(), group: true });
+    for (const c of g.categories) rows.push({ ...c, name: `  ${c.name}` });
+  }
+  ctx.io.out(`${view.month}   Ready to Assign: ${money(view.readyToAssign)}\n`);
+  ctx.io.out(
+    table(rows, [
+      { title: 'Category', value: (r) => r.name, max: 40 },
+      { title: 'Assigned', value: (r) => money(r.assigned), align: 'right' },
+      { title: 'Activity', value: (r) => money(r.activity), align: 'right' },
+      { title: 'Available', value: (r) => money(r.available), align: 'right' },
+    ])
+  );
+}
+
+// ---- tx -------------------------------------------------------------------------------------------
+
+const lastDay = (month: string) => {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  return `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
+};
+
+async function txList(ctx: Ctx, argv: string[]): Promise<void> {
+  const { values } = parse(argv, {
+    month: { type: 'string', short: 'm' },
+    since: { type: 'string' },
+    until: { type: 'string' },
+    account: { type: 'string', short: 'a' },
+    category: { type: 'string', short: 'c' },
+    payee: { type: 'string' },
+    limit: { type: 'string', short: 'n' },
+    offset: { type: 'string' },
+  });
+  const month = str(values.month);
+  if (month) assertMonth(month);
+  const limit = Number(str(values.limit) ?? 50);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 1000)
+    throw new UsageError('--limit must be 1-1000');
+  const offset = Number(str(values.offset) ?? 0);
+  if (!Number.isInteger(offset) || offset < 0) throw new UsageError('--offset must be 0 or more');
+  const rows = await withSession(ctx, async (s) => {
+    const lookup = new Lookup(s.client);
+    const account = str(values.account);
+    const category = str(values.category);
+    return (
+      await s.client.get<RawTx[]>('/v1/transactions', {
+        since: month ? `${month}-01` : str(values.since),
+        until: month ? lastDay(month) : str(values.until),
+        account: account === undefined ? undefined : (await lookup.account(account)).ID,
+        category: category === undefined ? undefined : (await lookup.category(category)).id,
+        payee: str(values.payee),
+        limit,
+        offset,
+      })
+    ).map(txView);
+  });
+  if (ctx.json) return ctx.io.out(JSON.stringify(rows));
+  if (rows.length === 0) return ctx.io.out('No transactions.');
+  ctx.io.out(
+    table(rows, [
+      { title: 'ID', value: (t) => String(t.id), align: 'right' },
+      { title: 'Date', value: (t) => t.date },
+      { title: 'Account', value: (t) => t.account ?? '', max: 18 },
+      {
+        title: 'Payee',
+        value: (t) => (t.transferAccount ? `→ ${t.transferAccount}` : t.payee),
+        max: 24,
+      },
+      { title: 'Category', value: (t) => t.category ?? '', max: 22 },
+      { title: 'Amount', value: (t) => formatAmount(Math.round(t.amount * 1000)), align: 'right' },
+      { title: 'C', value: (t) => (t.reconciled ? 'R' : t.cleared ? 'c' : '') },
+      { title: 'Memo', value: (t) => t.memo, max: 30 },
+    ])
+  );
+}
+
+const TX_FIELDS: Opts = {
+  account: { type: 'string', short: 'a' },
+  category: { type: 'string', short: 'c' },
+  payee: { type: 'string' },
+  date: { type: 'string', short: 'd' },
+  memo: { type: 'string' },
+  inflow: { type: 'boolean' },
+  outflow: { type: 'boolean' },
+  cleared: { type: 'boolean' },
+};
+
+async function txAdd(ctx: Ctx, argv: string[]): Promise<void> {
+  const { values, positionals } = parse(argv, TX_FIELDS);
+  const [amountText, payee, ...rest] = positionals;
+  if (!amountText)
+    throw new UsageError(
+      'usage: budgero tx add <amount> [payee] --account <account> [--category <category>]'
+    );
+  if (rest.length)
+    throw new UsageError(`unexpected argument "${rest[0]}" (quote a payee with spaces)`);
+  const account = str(values.account);
+  if (!account) throw new UsageError('--account is required');
+  if (values.inflow && values.outflow)
+    throw new UsageError('--inflow and --outflow exclude each other');
+  const amount = parseAmount(amountText);
+  needWrite(ctx);
+  const r = await withSession(ctx, (s) =>
+    actions.addTransaction(s.client, new Lookup(s.client), {
+      account,
+      amount,
+      direction: values.inflow ? 'inflow' : 'outflow',
+      payee: str(values.payee) ?? payee,
+      category: str(values.category),
+      date: str(values.date),
+      memo: str(values.memo),
+      cleared: values.cleared === true ? true : undefined,
+    })
+  );
+  printWrite(ctx, r, `Added ${values.inflow ? 'inflow' : 'outflow'} ${formatAmount(amount)}`);
+}
+
+async function txEdit(ctx: Ctx, argv: string[]): Promise<void> {
+  const { values, positionals } = parse(argv, {
+    ...TX_FIELDS,
+    amount: { type: 'string' },
+    uncleared: { type: 'boolean' },
+  });
+  const id = Number(positionals[0]);
+  if (!Number.isSafeInteger(id) || id < 1)
+    throw new UsageError('usage: budgero tx edit <id> [--amount 12.50] [--payee ...]');
+  if (values.inflow && values.outflow)
+    throw new UsageError('--inflow and --outflow exclude each other');
+  if (values.cleared && values.uncleared)
+    throw new UsageError('--cleared and --uncleared exclude each other');
+  const amountText = str(values.amount);
+  needWrite(ctx);
+  const r = await withSession(ctx, (s) =>
+    actions.updateTransaction(s.client, new Lookup(s.client), {
+      id,
+      amount: amountText === undefined ? undefined : parseAmount(amountText, { allowZero: true }),
+      direction: values.inflow ? 'inflow' : values.outflow ? 'outflow' : undefined,
+      payee: str(values.payee),
+      category: str(values.category),
+      account: str(values.account),
+      date: str(values.date),
+      memo: str(values.memo),
+      cleared: values.cleared ? true : values.uncleared ? false : undefined,
+    })
+  );
+  printWrite(ctx, r, `Updated transaction ${id}`);
+}
+
+async function txDelete(ctx: Ctx, argv: string[]): Promise<void> {
+  const { values, positionals } = parse(argv, { yes: { type: 'boolean', short: 'y' } });
+  const id = Number(positionals[0]);
+  if (!Number.isSafeInteger(id) || id < 1)
+    throw new UsageError('usage: budgero tx delete <id> [--yes]');
+  const { meta } = readMeta(ctx.profile);
+  requireWrite(meta.rights);
+  if (!meta.allowDestructive)
+    throw new CliError(
+      'this access key does not allow deletes',
+      'make a key with "allow deletes" in Budgero and run `budgero connect`'
+    );
+  if (!values.yes) {
+    if (!ctx.io.isTTY) throw new UsageError('pass --yes to delete without a prompt');
+    if (!(await confirm(ctx.io, `Delete transaction ${id}?`))) throw new CliError('cancelled');
+  }
+  const r = await withSession(ctx, (s) => actions.deleteTransaction(s.client, id));
+  printWrite(ctx, r, `Deleted transaction ${id}`);
+}
+
+export async function cmdTx(ctx: Ctx, argv: string[]): Promise<void> {
+  const [sub, ...rest] = argv;
+  switch (sub) {
+    case 'list':
+    case 'ls':
+      return txList(ctx, rest);
+    case 'add':
+      return txAdd(ctx, rest);
+    case 'edit':
+      return txEdit(ctx, rest);
+    case 'delete':
+    case 'rm':
+      return txDelete(ctx, rest);
+    case undefined:
+      return txList(ctx, []);
+    default:
+      throw new UsageError(`unknown tx command "${sub}" (list, add, edit, delete)`);
+  }
+}
+
+// ---- money moves ----------------------------------------------------------------------------------
+
+export async function cmdTransfer(ctx: Ctx, argv: string[]): Promise<void> {
+  const { values, positionals } = parse(argv, {
+    from: { type: 'string', short: 'f' },
+    to: { type: 'string', short: 't' },
+    'to-amount': { type: 'string' },
+    date: { type: 'string', short: 'd' },
+    memo: { type: 'string' },
+    category: { type: 'string', short: 'c' },
+  });
+  const from = str(values.from);
+  const to = str(values.to);
+  if (!positionals[0] || !from || !to)
+    throw new UsageError('usage: budgero transfer <amount> --from <account> --to <account>');
+  const amount = parseAmount(positionals[0]);
+  const toAmountText = str(values['to-amount']);
+  needWrite(ctx);
+  const r = await withSession(ctx, (s) =>
+    actions.addTransfer(s.client, new Lookup(s.client), {
+      from,
+      to,
+      amount,
+      toAmount: toAmountText === undefined ? undefined : parseAmount(toAmountText),
+      date: str(values.date),
+      memo: str(values.memo),
+      category: str(values.category),
+    })
+  );
+  printWrite(ctx, r, `Transferred ${formatAmount(amount)} from ${from} to ${to}`);
+}
+
+const OVER: Opts = {
+  month: { type: 'string', short: 'm' },
+  'allow-over-assign': { type: 'boolean' },
+  'allow-overspend': { type: 'boolean' },
+};
+
+export async function cmdAssign(ctx: Ctx, argv: string[]): Promise<void> {
+  const { values, positionals } = parse(argv, {
+    ...OVER,
+    category: { type: 'string', short: 'c' },
+  });
+  const category = str(values.category) ?? positionals[1];
+  if (!positionals[0] || !category)
+    throw new UsageError('usage: budgero assign <amount> --category <category> [--month YYYY-MM]');
+  const amount = parseAmount(positionals[0], { allowZero: true });
+  const month = assertMonth(str(values.month) ?? thisMonth());
+  needWrite(ctx);
+  const r = await withSession(ctx, (s) =>
+    actions.assign(s.client, new Lookup(s.client), {
+      month,
+      category,
+      amount,
+      allowOverAssign: values['allow-over-assign'] === true,
+      allowOverspend: values['allow-overspend'] === true,
+    })
+  );
+  printWrite(ctx, r, `Assigned ${formatAmount(amount)} to ${category} for ${month}`);
+}
+
+export async function cmdMove(ctx: Ctx, argv: string[]): Promise<void> {
+  const { values, positionals } = parse(argv, {
+    ...OVER,
+    from: { type: 'string', short: 'f' },
+    to: { type: 'string', short: 't' },
+  });
+  const from = str(values.from);
+  const to = str(values.to);
+  if (!positionals[0] || !from || !to)
+    throw new UsageError(
+      'usage: budgero move <amount> --from <category|rta> --to <category|rta> [--month YYYY-MM]'
+    );
+  const amount = parseAmount(positionals[0]);
+  const month = assertMonth(str(values.month) ?? thisMonth());
+  needWrite(ctx);
+  const r = await withSession(ctx, (s) =>
+    actions.move(s.client, new Lookup(s.client), {
+      month,
+      from,
+      to,
+      amount,
+      allowOverAssign: values['allow-over-assign'] === true,
+      allowOverspend: values['allow-overspend'] === true,
+    })
+  );
+  printWrite(ctx, r, `Moved ${formatAmount(amount)} from ${from} to ${to} in ${month}`);
+}
+
+// ---- long-running ---------------------------------------------------------------------------------
+
+function untilSignal(): Promise<void> {
+  return new Promise((resolve) => {
+    process.once('SIGINT', resolve);
+    process.once('SIGTERM', resolve);
+  });
+}
+
+export async function cmdServe(ctx: Ctx, argv: string[]): Promise<void> {
+  parse(argv, {});
+  const s = await (ctx.open ?? openSession)(ctx.profile, {
+    persistent: true,
+    kind: 'serve',
+    noWait: true,
+    onEvent: (m) => ctx.io.err(`budgero: ${m}`),
+  });
+  ctx.active = s;
+  ctx.io.err(
+    `Keeping Budgero in sync for "${s.meta.budgetName}" (profile ${ctx.profile}). Ctrl-C to stop.`
+  );
+  void s.supervisor
+    ?.waitReady({ timeoutMs: 24 * 3600_000 })
+    .then(() => ctx.io.err('Live. Other budgero commands and `budgero mcp` now use this worker.'))
+    .catch((e: CliError) => ctx.io.err(`budgero: ${e.message}${e.hint ? `\n  ${e.hint}` : ''}`));
+  await untilSignal();
+  ctx.io.err('Stopping…');
+  ctx.active = undefined;
+  await s.close();
+}
+
+export async function cmdMcp(ctx: Ctx, argv: string[]): Promise<void> {
+  const { values, positionals } = parse(argv, {
+    http: { type: 'boolean' },
+    port: { type: 'string' },
+    'new-token': { type: 'boolean' },
+  });
+  // `--http 8790` arrives as --http plus a positional
+  const portText = str(values.port) ?? (values.http ? positionals[0] : undefined);
+  const port = portText === undefined ? DEFAULT_HTTP_PORT : Number(portText);
+  if (!Number.isInteger(port) || port < 0 || port > 65535)
+    throw new UsageError(`invalid port "${portText}"`);
+  const s = await (ctx.open ?? openSession)(ctx.profile, {
+    persistent: true,
+    kind: 'mcp',
+    noWait: true,
+    onEvent: (m) => ctx.io.err(`budgero: ${m}`), // stderr only: stdout is the protocol in stdio mode
+  });
+  ctx.active = s;
+  const ensureReady = async () => {
+    if (s.supervisor) await s.supervisor.waitReady({ timeoutMs: 60_000 });
+    else {
+      const st = await s.client.status();
+      if (st.state !== 'live')
+        throw new CliError(`Budgero is not ready (state: ${st.state})`, 'try again in a moment');
+    }
+  };
+  const mctx = { meta: s.meta, client: s.client, ensureReady, version: VERSION };
+  try {
+    if (!values.http && portText === undefined) {
+      const { closed } = await runStdio(mctx);
+      await Promise.race([closed, untilSignal()]);
+    } else {
+      const token = httpToken(s.dir, values['new-token'] === true);
+      const http = await startHttp(mctx, port, token);
+      const addr = http.address();
+      const bound = typeof addr === 'object' && addr ? addr.port : port;
+      const tools = [
+        ...TOOL_NAMES.read,
+        ...(s.meta.rights === 'write' ? TOOL_NAMES.write : []),
+        ...(s.meta.rights === 'write' && s.meta.allowDestructive ? TOOL_NAMES.destructive : []),
+      ];
+      ctx.io.out(`Budgero MCP server (Streamable HTTP) for "${s.meta.budgetName}"`);
+      ctx.io.out(`  URL:    http://127.0.0.1:${bound}/mcp`);
+      ctx.io.out(`  Header: Authorization: Bearer ${token}`);
+      ctx.io.out(`  Tools:  ${tools.join(', ')}`);
+      ctx.io.out(
+        'The token stays the same across restarts (--new-token makes a new one). Ctrl-C to stop.'
+      );
+      await untilSignal();
+      await new Promise<void>((r) => http.close(() => r()));
+    }
+  } finally {
+    ctx.active = undefined;
+    await s.close();
+  }
+}

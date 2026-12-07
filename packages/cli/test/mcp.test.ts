@@ -1,0 +1,143 @@
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { describe, expect, it } from 'vitest';
+import { ApiClient } from '../src/api.js';
+import { startHttp } from '../src/mcp/run.js';
+import { buildMcpServer, type McpContext } from '../src/mcp/tools.js';
+import type { ProfileMeta } from '../src/profile.js';
+
+const META: ProfileMeta = {
+  apiUrl: 'https://my.budgero.app/api/v1',
+  spaceId: 's',
+  spaceName: 'Household',
+  budgetId: 1,
+  budgetName: 'Household budget',
+  keyName: 'Agent',
+  rights: 'write',
+  allowDestructive: false,
+  connectedAt: '2026-12-07T00:00:00Z',
+};
+
+const DATA: Record<string, unknown> = {
+  '/v1/accounts': [{ ID: 1, Name: 'Checking', Currency: 'EUR', Type: 'Checking', BalanceNative: 1000, OnBudget: true }],
+  '/v1/category-groups': [{ ID: 11, Name: 'Everyday', Position: 1 }],
+  '/v1/categories': [{ ID: 101, Name: 'Groceries', CategoryGroupID: 11, Position: 1 }],
+};
+
+/** A fake worker API: reads from DATA, writes answer 503 pending `pending` times, then 200. */
+function fakeApi(pending: number) {
+  const writes: { method: string; url: string; key: string | null; body: string }[] = [];
+  const fetcher = (async (url: string, init?: RequestInit) => {
+    const u = new URL(url);
+    const method = init?.method ?? 'GET';
+    if (method === 'GET') return Response.json({ data: DATA[u.pathname] ?? [], stale: false });
+    writes.push({ method, url: u.pathname, key: new Headers(init?.headers).get('idempotency-key'), body: String(init?.body ?? '') });
+    if (pending-- > 0) return Response.json({ error: 'pending' }, { status: 503 });
+    return Response.json({ mutationIds: ['hdl_1'], results: [{ id: 42 }] });
+  }) as typeof fetch;
+  const client = new ApiClient({ baseUrl: () => 'http://127.0.0.1:1', token: 't'.repeat(20), fetcher, sleep: async () => {} });
+  return { client, writes };
+}
+
+async function connect(ctx: McpContext) {
+  const server = buildMcpServer(ctx);
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  await server.connect(a);
+  const client = new Client({ name: 'test', version: '1' });
+  await client.connect(b);
+  return client;
+}
+
+const ctxFor = (meta: Partial<ProfileMeta>, pending = 0) => {
+  const api = fakeApi(pending);
+  return { api, ctx: { meta: { ...META, ...meta }, client: api.client, ensureReady: async () => {}, version: 'test' } };
+};
+
+describe('MCP server', () => {
+  it('lists read and write tools; delete only when the key allows it', async () => {
+    const names = async (m: Partial<ProfileMeta>) =>
+      (await (await connect(ctxFor(m).ctx)).listTools()).tools.map((t) => t.name).sort();
+    expect(await names({ rights: 'write' })).toEqual([
+      'add_transaction',
+      'add_transfer',
+      'assign_to_category',
+      'get_budget_month',
+      'get_ready_to_assign',
+      'list_accounts',
+      'list_categories',
+      'list_transactions',
+      'move_money',
+      'update_transaction',
+    ]);
+    expect(await names({ rights: 'write', allowDestructive: true })).toContain('delete_transaction');
+    expect(await names({ rights: 'read' })).toEqual([
+      'get_budget_month',
+      'get_ready_to_assign',
+      'list_accounts',
+      'list_categories',
+      'list_transactions',
+    ]);
+  });
+
+  it('every tool has a description and an object input schema', async () => {
+    const { tools } = await (await connect(ctxFor({ allowDestructive: true }).ctx)).listTools();
+    for (const t of tools) {
+      expect(t.description!.length).toBeGreaterThan(30);
+      expect(t.inputSchema.type).toBe('object');
+    }
+  });
+
+  it('add_transaction retries 503 pending with the same Idempotency-Key and body', async () => {
+    const { api, ctx } = ctxFor({}, 2);
+    const client = await connect(ctx);
+    const res = await client.callTool({
+      name: 'add_transaction',
+      arguments: { account: 'Checking', amount: 12.5, payee: 'Lidl', category: 'Groceries', date: '2026-12-06' },
+    });
+    expect(res.isError).toBeFalsy();
+    const out = JSON.parse((res.content as { text: string }[])[0]!.text);
+    expect(out).toMatchObject({ state: 'synced', id: 42 });
+    expect(api.writes).toHaveLength(3);
+    expect(new Set(api.writes.map((w) => w.key)).size).toBe(1);
+    expect(new Set(api.writes.map((w) => w.body)).size).toBe(1);
+    expect(JSON.parse(api.writes[0]!.body)).toMatchObject({ accountId: 1, categoryId: 101, outflow: 12500 });
+  });
+
+  it('two calls use two keys', async () => {
+    const { api, ctx } = ctxFor({});
+    const client = await connect(ctx);
+    for (let i = 0; i < 2; i++)
+      await client.callTool({ name: 'move_money', arguments: { from: 'rta', to: 101, amount: '5', month: '2026-12' } });
+    expect(api.writes[0]!.key).not.toBe(api.writes[1]!.key);
+    expect(JSON.parse(api.writes[0]!.body)).toEqual({ from: 'rta', to: 101, amount: 5000 });
+  });
+
+  it('a bad name comes back as a tool error, not a crash', async () => {
+    const client = await connect(ctxFor({}).ctx);
+    const res = await client.callTool({ name: 'add_transaction', arguments: { account: 'Nope', amount: 1 } });
+    expect(res.isError).toBe(true);
+    expect((res.content as { text: string }[])[0]!.text).toMatch(/no account named "Nope"/);
+  });
+
+  it('HTTP mode needs the bearer token', async () => {
+    const { ctx } = ctxFor({ rights: 'read' });
+    const http = await startHttp(ctx, 0, 'x'.repeat(40));
+    const addr = http.address() as { port: number };
+    const url = `http://127.0.0.1:${addr.port}/mcp`;
+    const init = {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
+    };
+    try {
+      expect((await fetch(url, init)).status).toBe(401);
+      const ok = await fetch(url, { ...init, headers: { ...init.headers, authorization: `Bearer ${'x'.repeat(40)}` } });
+      expect(ok.status).toBe(200);
+      expect(await ok.text()).toContain('list_accounts');
+      const evil = await fetch(url, { ...init, headers: { ...init.headers, origin: 'https://evil.example', authorization: `Bearer ${'x'.repeat(40)}` } });
+      expect(evil.status).toBe(403);
+    } finally {
+      await new Promise((r) => http.close(r));
+    }
+  });
+});
