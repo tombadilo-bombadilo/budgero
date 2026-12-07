@@ -108,6 +108,31 @@ L'assistant reçoit ces outils :
 
 Avec une clé en Lecture seule, l'assistant reçoit seulement les outils de lecture. Pour un assistant qui se connecte en HTTP, lancez `budgero mcp --http`. Le serveur écoute uniquement sur votre propre ordinateur et affiche un jeton à donner à l'assistant.
 
+### Claude Desktop
+
+1. Installez Node.js 22 ou plus récent sur le même ordinateur. Sous Windows, installez Node.js pour Windows lui-même (un environnement Linux dans WSL ne compte pas).
+2. Connectez cet ordinateur : `npx budgero connect`.
+3. Dans Claude Desktop, ouvrez **Settings → Developer → Edit Config** et ajoutez la configuration ci-dessus dans `claude_desktop_config.json`.
+4. Quittez complètement Claude Desktop puis rouvrez-le. Les outils Budgero apparaissent dans le menu des outils.
+
+### Assistants en ligne de commande
+
+```bash
+claude mcp add budgero -- npx -y budgero mcp   # Claude Code
+codex mcp add budgero -- npx -y budgero mcp    # OpenAI Codex
+gemini mcp add budgero npx -y budgero mcp      # Gemini CLI
+```
+
+### Pourquoi il tourne sur votre ordinateur
+
+Les serveurs de Budgero ne stockent que des données chiffrées et n'ont jamais la clé de votre espace de travail : ils ne peuvent donc pas lire votre budget. Votre budget n'existe en clair que sur un appareil qui détient la clé. `budgero mcp` le déchiffre sur votre ordinateur, et votre assistant lui parle là.
+
+C'est aussi pourquoi les assistants qui se connectent uniquement à des serveurs sur Internet, comme ChatGPT sur le web et dans l'application ChatGPT, ne peuvent pas utiliser Budgero. OpenAI Codex lance les serveurs MCP sur votre ordinateur et fonctionne.
+
+### Mises à jour
+
+`npx -y budgero` lance toujours la version la plus récente. Après une mise à jour, redémarrez votre assistant pour qu'il lance la nouvelle version.
+
 ## Révoquer une clé
 
 Allez dans **Paramètres → Clés d'accès** et sélectionnez l'icône de suppression à côté de l'appareil. La clé cesse de fonctionner immédiatement et les connexions ouvertes de cet appareil sont fermées. Pour reconnecter l'appareil, créez un nouveau code.
@@ -118,3 +143,4 @@ Allez dans **Paramètres → Clés d'accès** et sélectionnez l'icône de suppr
 - L'appareil enregistre sa clé d'accès et la clé de l'espace de travail dans son propre dossier de configuration Budgero. Traitez ce dossier comme un mot de passe.
 - Une clé d'accès n'atteint que l'espace de travail pour lequel elle a été créée. Elle ne peut pas créer ni révoquer d'autres clés.
 - Si vous perdez un appareil, révoquez sa clé.
+- Ce qu'un assistant IA lit avec ces outils (par exemple les transactions et les montants) est envoyé à l'entreprise qui fait fonctionner l'assistant, comme tout ce que vous partagez dans une conversation. Utilisez une clé en lecture seule si l'assistant ne doit rien modifier.

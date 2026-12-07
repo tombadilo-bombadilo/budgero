@@ -1,12 +1,15 @@
 # budgero
 
 Your [Budgero](https://budgero.app) budget from the terminal, and an MCP server so AI agents
-(Claude, ChatGPT/Codex, Cursor, VS Code Copilot, Gemini CLI, Windsurf, Zed, …) can read and update it.
+(Claude Desktop and Code, OpenAI Codex, Cursor, VS Code Copilot, Gemini CLI, Windsurf, Zed, …) can read
+and update it.
 
 Budgero is end-to-end encrypted: the server never sees your budget. `budgero` runs a small sync
-worker on your machine that holds an encrypted copy of your budget, keeps it in sync, and answers
-the commands below. Nothing about your budget leaves your machine except the encrypted changes
-the app would send too.
+worker on your machine that holds your workspace key, decrypts your budget in memory, keeps it in
+sync, and answers the commands below. Budgero's servers only ever receive the encrypted changes the
+app would send too. (What an AI assistant reads through the MCP tools goes to the company that runs
+that assistant, like anything else you share in a chat; use a read-only key if it should not change
+anything.)
 
 Needs Node.js 22 or later. Works with Budgero Cloud and self-hosted Budgero.
 

@@ -108,6 +108,31 @@ Der Assistent erhält diese Werkzeuge:
 
 Mit einem Schlüssel mit Nur lesen erhält der Assistent nur die Werkzeuge zum Lesen. Für einen Assistenten, der sich über HTTP verbindet, führe `budgero mcp --http` aus. Der Server lauscht nur auf deinem eigenen Computer und zeigt ein Token, das du dem Assistenten gibst.
 
+### Claude Desktop
+
+1. Installiere Node.js 22 oder neuer auf demselben Computer. Unter Windows installierst du Node.js für Windows selbst (eine Linux-Umgebung in WSL zählt nicht).
+2. Verbinde diesen Computer: `npx budgero connect`.
+3. Öffne in Claude Desktop **Settings → Developer → Edit Config** und füge die Konfiguration von oben in `claude_desktop_config.json` ein.
+4. Beende Claude Desktop vollständig und öffne es erneut. Die Budgero-Werkzeuge erscheinen im Werkzeugmenü.
+
+### Assistenten in der Kommandozeile
+
+```bash
+claude mcp add budgero -- npx -y budgero mcp   # Claude Code
+codex mcp add budgero -- npx -y budgero mcp    # OpenAI Codex
+gemini mcp add budgero npx -y budgero mcp      # Gemini CLI
+```
+
+### Warum es auf deinem Computer läuft
+
+Die Server von Budgero speichern nur verschlüsselte Daten und haben nie den Schlüssel deines Arbeitsbereichs, deshalb können sie dein Budget nicht lesen. Lesbar ist dein Budget nur auf einem Gerät, das den Schlüssel hat. `budgero mcp` entschlüsselt es auf deinem Computer, und dein Assistent spricht dort mit ihm.
+
+Deshalb können Assistenten, die sich nur mit Servern im Internet verbinden, etwa ChatGPT im Web und in der ChatGPT-App, Budgero nicht nutzen. OpenAI Codex startet MCP-Server auf deinem Computer und funktioniert.
+
+### Updates
+
+`npx -y budgero` startet immer die neueste Version. Starte nach einem Update deinen Assistenten neu, damit er die neue Version startet.
+
 ## Einen Schlüssel widerrufen
 
 Gehe zu **Einstellungen → Zugriffsschlüssel** und wähle das Löschsymbol neben dem Gerät. Der Schlüssel funktioniert sofort nicht mehr, und offene Verbindungen dieses Geräts werden geschlossen. Um das Gerät wieder zu verbinden, erstelle einen neuen Code.
@@ -118,3 +143,4 @@ Gehe zu **Einstellungen → Zugriffsschlüssel** und wähle das Löschsymbol neb
 - Das Gerät speichert seinen Zugriffsschlüssel und den Schlüssel des Arbeitsbereichs in seinem eigenen Budgero-Konfigurationsordner. Behandle diesen Ordner wie ein Passwort.
 - Ein Zugriffsschlüssel erreicht nur den einen Arbeitsbereich, für den er erstellt wurde. Er kann keine anderen Schlüssel erstellen oder widerrufen.
 - Wenn du ein Gerät verlierst, widerrufe seinen Schlüssel.
+- Was ein KI-Assistent über diese Werkzeuge liest (zum Beispiel Buchungen und Beträge), geht an das Unternehmen, das den Assistenten betreibt, wie alles andere, was du in einem Chat teilst. Verwende einen Schlüssel mit nur Lesezugriff, wenn der Assistent nichts ändern soll.

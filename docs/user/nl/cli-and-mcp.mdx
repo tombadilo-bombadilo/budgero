@@ -108,6 +108,31 @@ De assistent krijgt deze tools:
 
 Met een sleutel met Alleen lezen krijgt de assistent alleen de tools die lezen. Voor een assistent die via HTTP verbindt, voer je `budgero mcp --http` uit. Hij luistert alleen op je eigen computer en toont een token voor de assistent.
 
+### Claude Desktop
+
+1. Installeer Node.js 22 of nieuwer op dezelfde computer. Installeer op Windows Node.js voor Windows zelf (een Linux-omgeving in WSL telt niet).
+2. Verbind die computer: `npx budgero connect`.
+3. Open in Claude Desktop **Settings → Developer → Edit Config** en voeg de configuratie hierboven toe aan `claude_desktop_config.json`.
+4. Sluit Claude Desktop helemaal af en open het opnieuw. De Budgero-tools verschijnen in het toolsmenu.
+
+### Assistenten op de opdrachtregel
+
+```bash
+claude mcp add budgero -- npx -y budgero mcp   # Claude Code
+codex mcp add budgero -- npx -y budgero mcp    # OpenAI Codex
+gemini mcp add budgero npx -y budgero mcp      # Gemini CLI
+```
+
+### Waarom het op je computer draait
+
+De servers van Budgero bewaren alleen versleutelde gegevens en hebben nooit de sleutel van je werkruimte, dus ze kunnen je budget niet lezen. Je budget is alleen leesbaar op een apparaat dat de sleutel heeft. `budgero mcp` ontsleutelt het op je computer en je assistent praat daar mee.
+
+Daarom kunnen assistenten die alleen met servers op internet verbinden, zoals ChatGPT op het web en in de ChatGPT-app, Budgero niet gebruiken. OpenAI Codex start MCP-servers op je computer en werkt wel.
+
+### Updates
+
+`npx -y budgero` start altijd de nieuwste versie. Start na een update je assistent opnieuw, zodat die de nieuwe versie start.
+
 ## Een sleutel intrekken
 
 Ga naar **Instellingen → Toegangssleutels** en kies het verwijderpictogram naast het apparaat. De sleutel werkt meteen niet meer en open verbindingen van dat apparaat worden gesloten. Wil je het apparaat opnieuw koppelen, maak dan een nieuwe code.
@@ -118,3 +143,4 @@ Ga naar **Instellingen → Toegangssleutels** en kies het verwijderpictogram naa
 - Het apparaat bewaart zijn toegangssleutel en de sleutel van de werkruimte in zijn eigen Budgero-configuratiemap. Behandel die map als een wachtwoord.
 - Een toegangssleutel bereikt alleen de werkruimte waarvoor hij is gemaakt. Hij kan geen andere sleutels maken of intrekken.
 - Verlies je een apparaat, trek dan de sleutel in.
+- Wat een AI-assistent via deze tools leest (bijvoorbeeld transacties en bedragen) gaat naar het bedrijf dat de assistent draait, net als alles wat je in een chat deelt. Gebruik een sleutel met alleen leesrechten als de assistent niets mag wijzigen.
