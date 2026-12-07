@@ -779,7 +779,7 @@ export function mcpSetupHelp(profile: string): string {
     'budgero mcp is an MCP server: your AI app starts it and talks to it over stdin/stdout.',
     'Do not run it by hand. Add it to your app once, then restart the app:',
     '',
-    'Config file (Claude Desktop, Cursor, Windsurf, VS Code, Zed, …):',
+    'Config file (Claude Desktop, Cursor, Windsurf; VS Code and Zed use other keys, see the README):',
     JSON.stringify({ mcpServers: { budgero: { command: 'npx', args } } }, null, 2)
       .split('\n')
       .map((l) => `  ${l}`)
