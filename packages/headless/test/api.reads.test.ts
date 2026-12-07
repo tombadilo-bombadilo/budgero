@@ -229,6 +229,7 @@ describe('status', () => {
   it('/v1/status has exactly this field set', async () => {
     const { body } = await get('/v1/status', ADMIN);
     expect(Object.keys(body).sort()).toEqual([
+      'bundledVersion',
       'cursor',
       'last_exit',
       'last_nack',
@@ -239,11 +240,13 @@ describe('status', () => {
       'reason',
       'restores_inproc_24h',
       'rules_in_budget',
+      'serverVersion',
       'stale',
       'state',
       'versions',
     ]);
     expect(body.versions).toEqual({ server: null, bundled: 'dev' });
+    expect(body).toMatchObject({ serverVersion: null, bundledVersion: 'dev' });
     expect(body.cursor).toBe(42);
     expect(body.rules_in_budget).toBe(0);
   });

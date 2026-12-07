@@ -164,7 +164,7 @@ export function moveMoney(month: string, body: Body, b: number): Plan {
         if (!r) throw new SchemaError(field);
         return r;
       };
-      let moved = amount;
+      const moved = amount;
       const assignments: Body[] = [];
       if (from === 'rta') {
         if (!allow.overAssign && amount > s.monthlyBudgets.getReadyToAssign(b, month)) {
@@ -172,8 +172,8 @@ export function moveMoney(month: string, body: Body, b: number): Plan {
         }
       } else {
         const src = row(from, 'from');
-        if (src.Available <= 0) throw new SchemaError('amount', 'nothing available to move');
-        moved = Math.min(amount, src.Available);
+        // never a silent cap: the caller learns the move did not fit instead of reading back a smaller one
+        if (amount > src.Available) throw new SchemaError('amount', 'amount exceeds Available');
         if (
           !allow.overspend &&
           s.monthlyBudgets.checkFutureOverspending(from, moved, month, b).length > 0

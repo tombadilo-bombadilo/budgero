@@ -426,12 +426,12 @@ const STEPS: Step[] = [
       post('monthlyBudgets.upsertAssignment', { categoryId: r.cat2, amount: 50_000, month: MONTH }),
   },
   {
-    name: 'POST /v1/months/{m}/move category → category (amount clamped to Available)',
-    app: (r, { device }) => [appMove(device, r.budget, r.cat1, 500_000, r.cat2)],
+    name: 'POST /v1/months/{m}/move category → category (within Available: no clamp on REST)',
+    app: (r, { device }) => [appMove(device, r.budget, r.cat1, 100_000, r.cat2)],
     rest: (r) => ({
       method: 'POST',
       path: `/v1/months/${MONTH}/move`,
-      body: { from: r.cat1, to: r.cat2, amount: 500_000 },
+      body: { from: r.cat1, to: r.cat2, amount: 100_000 },
     }),
   },
   {

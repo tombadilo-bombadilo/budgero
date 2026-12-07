@@ -65,6 +65,9 @@ export async function statusBody(ctx: ApiCtx) {
       })
     ),
     versions: { server: info.serverVersion ?? null, bundled: info.bundledVersion },
+    // the same pair under the names the CLI reads; a difference is fine (logged once at startup)
+    serverVersion: info.serverVersion ?? null,
+    bundledVersion: info.bundledVersion,
   };
 }
 

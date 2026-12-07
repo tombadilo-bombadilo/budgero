@@ -80,6 +80,8 @@ export async function runInit(argv: string[], io: InitIo): Promise<number> {
   if (f.port !== undefined) config.port = int(f.port);
   for (const [k, v] of Object.entries(config))
     if (!validators[k as keyof typeof validators](v)) return bad(`invalid or missing ${k}`);
+  // port 0 (a free loopback port) is for a local supervisor that reads api-port, not a container
+  if (config.port === 0) return bad('invalid or missing port');
   const dir = f.dir ?? envConfigDir(io.env);
 
   if (!force) {

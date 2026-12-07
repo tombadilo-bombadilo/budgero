@@ -77,6 +77,7 @@ describe('init', () => {
     if (r === 'not_configured') throw new Error('not configured');
     expect(r.config).toEqual({
       url: 'http://server:3001/api/v1',
+      auth: 'password',
       user: 'u',
       spaceId: 's',
       budgetId: 1,

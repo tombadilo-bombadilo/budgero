@@ -3,6 +3,7 @@ import { timingSafeEqual } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import { roleAllows, type Role, type Token } from '../config.js';
 import { log } from '../logging.js';
+import { writeApiPort } from '../api-port.js';
 import type { ApiCtx, ApiServer } from '../startup.js';
 import { json, NOT_FOUND, NOT_READY, type Kind, type Result, type Route } from './result.js';
 import { adminRoutes } from './routes-admin.js';
@@ -123,12 +124,15 @@ export async function startApi(ctx: ApiCtx): Promise<ApiServer & { port: number 
   });
   server.headersTimeout = 20_000; // a slow client must not hold a socket for the 300 s default
   server.requestTimeout = 30_000;
+  // port 0 is a local supervisor's worker (the CLI): loopback only, on whatever port is free
+  const ephemeral = ctx.port === 0;
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);
     // '::' is dual-stack: some container networks resolve localhost and service names to IPv6 (::1) first
-    server.listen(ctx.port, '::', () => resolve());
+    server.listen(ctx.port, ephemeral ? '127.0.0.1' : '::', () => resolve());
   });
   const { port } = server.address() as AddressInfo;
+  if (ephemeral) await writeApiPort(ctx.dir, port);
   log('info', 'api listening', { port });
   return {
     port,
