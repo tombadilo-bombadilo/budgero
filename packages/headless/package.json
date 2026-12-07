@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "license": "AGPL-3.0-only",
   "private": true,
-  "description": "Read-only headless Node client for a self-hosted Budgero space",
+  "description": "Headless Node client for a self-hosted Budgero space",
   "type": "module",
   "scripts": {
     "build": "node esbuild.mjs",

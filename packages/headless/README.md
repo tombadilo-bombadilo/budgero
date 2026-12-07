@@ -1,13 +1,14 @@
 # @budgero/headless
 
-Read-only Node client for a self-hosted Budgero space. Setup and operations:
+Node client for a self-hosted Budgero space: reads, and writes once enabled. Setup and operations:
 [docs/selfhost-headless.md](../../docs/selfhost-headless.md). REST API: [docs/api.md](docs/api.md).
 
 ## Layout
 
 - `src/` worker entry (`main.ts`), startup, config, `init`, state machine, exit codes.
-- `src/api/` REST server and routes (status, read, admin).
+- `src/api/` REST server and routes (status, read, write, admin).
 - `src/runtime/` coordinator wiring and restore/quarantine rules.
+- `src/writes/` write engine, ledger rules, request schemas, server verdicts, Push API queue drain.
 - `src/platform/` Node stand-ins for browser pieces: sql.js database, HTTP, WebSocket, storage, files.
 - `test/` unit and integration tests; `test/bench.*` the end-to-end bench.
 - `bench/` bench harness: Docker server, writing peer, proxy, worker runner.
