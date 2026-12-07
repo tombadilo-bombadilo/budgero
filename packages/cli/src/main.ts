@@ -31,7 +31,7 @@ Write (needs a read+write key)
 
 Run
   serve                                  keep a sync worker running; other commands use it
-  mcp [--http [PORT]] [--new-token]      MCP server: stdio, or Streamable HTTP on 127.0.0.1
+  mcp [--http [PORT]] [--new-token]      MCP server for AI apps (they start it; run by hand for setup help)
 
 Options (any command)
   -p, --profile NAME   connection to use (default "default"; one per space)

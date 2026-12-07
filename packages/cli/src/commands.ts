@@ -704,9 +704,16 @@ export async function cmdMcp(ctx: Ctx, argv: string[]): Promise<void> {
     http: { type: 'boolean' },
     port: { type: 'string' },
     'new-token': { type: 'boolean' },
+    stdio: { type: 'boolean' },
   });
   // `--http 8790` arrives as --http plus a positional
   const portText = str(values.port) ?? (values.http ? positionals[0] : undefined);
+  // stdio mode run by hand in a terminal: an AI app should start it, so explain how instead of
+  // waiting silently for JSON-RPC (an app's pipes are never a TTY; --stdio forces the server)
+  if (!values.http && portText === undefined && !values.stdio && ctx.io.isTTY) {
+    ctx.io.err(mcpSetupHelp(ctx.profile));
+    return;
+  }
   const port = portText === undefined ? DEFAULT_HTTP_PORT : Number(portText);
   if (!Number.isInteger(port) || port < 0 || port > 65535)
     throw new UsageError(`invalid port "${portText}"`);
@@ -762,4 +769,28 @@ export async function cmdMcp(ctx: Ctx, argv: string[]): Promise<void> {
     ctx.active = undefined;
     await s.close();
   }
+}
+
+/** What `budgero mcp` prints when started by hand: how an AI app should start it instead. */
+export function mcpSetupHelp(profile: string): string {
+  const args = ['-y', 'budgero', 'mcp', ...(profile === 'default' ? [] : ['--profile', profile])];
+  const cmd = `npx ${args.join(' ')}`;
+  return [
+    'budgero mcp is an MCP server: your AI app starts it and talks to it over stdin/stdout.',
+    'Do not run it by hand. Add it to your app once, then restart the app:',
+    '',
+    'Config file (Claude Desktop, Cursor, Windsurf, VS Code, Zed, …):',
+    JSON.stringify({ mcpServers: { budgero: { command: 'npx', args } } }, null, 2)
+      .split('\n')
+      .map((l) => `  ${l}`)
+      .join('\n'),
+    '',
+    'Command line:',
+    `  Claude Code:  claude mcp add budgero -- ${cmd}`,
+    `  Codex:        codex mcp add budgero -- ${cmd}`,
+    `  Gemini CLI:   gemini mcp add budgero ${cmd}`,
+    '',
+    'Apps that connect over HTTP instead: budgero mcp --http (prints a local URL and a token).',
+    'To start the stdio server here anyway: budgero mcp --stdio',
+  ].join('\n');
 }
