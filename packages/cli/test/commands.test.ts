@@ -151,4 +151,24 @@ describe('commands against a fake worker', () => {
     expect(await run(['accounts'], io)).toBe(1);
     expect(io.stderr.join('\n')).toMatch(/worker stopped \(exit 1\)/);
   });
+
+  it('serve exits with the reason when the worker halts (a revoked key)', async () => {
+    writeFileSync(join(dir, 'fake.json'), JSON.stringify({ haltAfterMs: 500, haltReason: 'auth_failed' }));
+    const io = memIo();
+    expect(await run(['serve'], io)).toBe(1);
+    const err = io.stderr.join('\n');
+    expect(err).toMatch(/Live\./);
+    expect(err).toMatch(/worker stopped: auth_failed[\s\S]*revoked or is invalid: run `budgero connect`/);
+    // the worker was stopped and the claim released
+    expect(() => readFileSync(join(dir, 'supervisor.json'))).toThrow();
+  }, 20_000);
+
+  it('status shows how to fix a halted worker', async () => {
+    writeFileSync(join(dir, 'fake.json'), JSON.stringify({ haltAfterMs: 0, haltReason: 'auth_failed' }));
+    const io = memIo();
+    expect(await run(['status'], io)).toBe(0);
+    const out = io.stdout.join('\n');
+    expect(out).toMatch(/State: +halted \(auth_failed\)/);
+    expect(out).toMatch(/Fix: +the access key was revoked/);
+  });
 });

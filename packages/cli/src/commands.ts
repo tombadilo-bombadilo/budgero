@@ -25,7 +25,7 @@ import {
   type OpenOptions,
   type Session,
 } from './session.js';
-import type { WorkerStatus } from './supervisor.js';
+import { haltError, type WorkerStatus } from './supervisor.js';
 import {
   accountView,
   assertMonth,
@@ -231,6 +231,10 @@ export async function cmdStatus(ctx: Ctx, argv: string[]): Promise<void> {
     `Unsynced:  ${status.outbox_size ?? 0} change(s)`,
     `Version:   budgero ${VERSION}${versions.bundled ? `, worker ${versions.bundled}` : ''}`,
   ];
+  if (status.state === 'halted') {
+    const { hint } = haltError(status.reason);
+    if (hint) lines.push(`Fix:       ${hint}`);
+  }
   if (versions.server && versions.bundled && versions.server !== versions.bundled)
     lines.push(
       'Note:      the server runs another version; if something fails, run npx budgero@latest'
@@ -579,6 +583,22 @@ function untilSignal(): Promise<void> {
   });
 }
 
+const HALT_POLL_MS = 2000;
+
+/**
+ * Resolves with the error once the worker halts (a revoked key, a removed space, …) or stops for good:
+ * a halted worker never recovers by itself, so `serve` reports it and exits instead of idling.
+ */
+async function untilHalted(s: Session, stopped: () => boolean): Promise<CliError> {
+  while (!stopped()) {
+    await new Promise((r) => setTimeout(r, HALT_POLL_MS).unref());
+    if (s.supervisor?.failure) return s.supervisor.failure;
+    const st = await s.client.status().catch(() => undefined);
+    if (st?.state === 'halted') return haltError(st.reason);
+  }
+  return new CliError('stopped');
+}
+
 export async function cmdServe(ctx: Ctx, argv: string[]): Promise<void> {
   parse(argv, {});
   const s = await (ctx.open ?? openSession)(ctx.profile, {
@@ -594,11 +614,17 @@ export async function cmdServe(ctx: Ctx, argv: string[]): Promise<void> {
   void s.supervisor
     ?.waitReady({ timeoutMs: 24 * 3600_000 })
     .then(() => ctx.io.err('Live. Other budgero commands and `budgero mcp` now use this worker.'))
-    .catch((e: CliError) => ctx.io.err(`budgero: ${e.message}${e.hint ? `\n  ${e.hint}` : ''}`));
-  await untilSignal();
-  ctx.io.err('Stopping…');
+    .catch(() => undefined); // a halt is reported below
+  let stopped = false;
+  const halt = await Promise.race([
+    untilSignal().then(() => undefined),
+    untilHalted(s, () => stopped),
+  ]);
+  stopped = true;
+  if (!halt) ctx.io.err('Stopping…');
   ctx.active = undefined;
   await s.close();
+  if (halt) throw halt;
 }
 
 export async function cmdMcp(ctx: Ctx, argv: string[]): Promise<void> {

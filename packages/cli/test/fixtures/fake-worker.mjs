@@ -1,6 +1,7 @@
 // A stand-in for the headless worker bundle: same CLI (`--config-dir <dir>`), same files
 // (config.json, access.key, space.key, tokens → api-port), a tiny REST API with fixed data.
-// Behaviour knobs in <dir>/fake.json: {"exitCodes":[75], "bootMs":0, "pending503":0}.
+// Behaviour knobs in <dir>/fake.json: {"exitCodes":[75], "bootMs":0, "pending503":0,
+// "haltAfterMs":0, "haltReason":"auth_failed"} (halt = /v1/status says halted, as after a revoked key).
 // Each start appends a line to <dir>/fake-starts; each write request to <dir>/fake-writes.jsonl.
 import { appendFileSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -81,9 +82,10 @@ const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     if (req.headers.authorization !== `Bearer ${token}`) return send(res, 401, { error: 'unauthorized' });
     const live = Date.now() >= bootAt;
-    const state = live ? 'live' : 'bootstrapping';
+    const halted = knobs.haltAfterMs !== undefined && Date.now() >= bootAt + knobs.haltAfterMs;
+    const state = halted ? 'halted' : live ? 'live' : 'bootstrapping';
     if (url.pathname === '/v1/status')
-      return send(res, 200, { state, reason: null, stale: !live, outbox_size: 0, serverVersion: '1.25.0', bundledVersion: '1.25.0' });
+      return send(res, 200, { state, reason: halted ? (knobs.haltReason ?? 'auth_failed') : null, stale: !live, outbox_size: 0, serverVersion: '1.25.0', bundledVersion: '1.25.0' });
     if (req.method === 'GET') {
       if (!live) return send(res, 503, { error: 'not_ready' });
       const data = {
