@@ -27,6 +27,8 @@ type Services struct {
 	SnapshotHistory driving.SnapshotHistoryService
 	// SettlementApproval records members' consent to settlement terms.
 	SettlementApproval driving.SettlementApprovalService
+	// AccessKey manages access keys for headless clients (CLI, MCP).
+	AccessKey driving.AccessKeyService
 	// Analytics is the server-side product analytics tracker. It drops
 	// everything on self-host and when POSTHOG_KEY is unset.
 	Analytics driving.AnalyticsTracker
@@ -55,6 +57,8 @@ type Repositories struct {
 	UserPurge repository.UserPurgeRepository
 	// SettlementApproval stores members' consent to settlement terms.
 	SettlementApproval repository.SettlementApprovalRepository
+	// AccessKey stores access keys and pairing bundles.
+	AccessKey repository.AccessKeyRepository
 	// CurrencyProvider fetches daily exchange rates from the external
 	// dataset (or a self-hosted mirror).
 	CurrencyProvider external.CurrencyProvider
@@ -88,5 +92,6 @@ func NewServices(repos *Repositories, cfg *config.Config) *Services {
 		UserPurge:          NewUserPurgeService(repos.UserPurge),
 		SnapshotHistory:    NewSnapshotHistoryService(repos.Space, cfg),
 		SettlementApproval: NewSettlementApprovalService(repos.SettlementApproval, spaces),
+		AccessKey:          NewAccessKeyService(repos.AccessKey, repos.Space),
 	}
 }

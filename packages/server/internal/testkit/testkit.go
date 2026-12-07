@@ -120,6 +120,7 @@ func NewTestServices(t *testing.T, selfHost bool) (*sql.DB, *sqlc.Queries, *appl
 		UpdatePing:         sqlite.NewUpdatePingRepository(sqlDB),
 		UserPurge:          sqlite.NewUserPurgeRepository(sqlDB),
 		SettlementApproval: sqlite.NewSettlementApprovalRepository(queries),
+		AccessKey:          sqlite.NewAccessKeyRepository(queries),
 		Queries:            queries,
 		// No CurrencyProvider: service-level tests exercise the cache path;
 		// provider behavior is covered by fakes in dedicated tests.

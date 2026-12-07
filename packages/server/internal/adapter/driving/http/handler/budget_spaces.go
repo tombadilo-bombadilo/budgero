@@ -63,6 +63,17 @@ func (h *Handlers) GetBudgetSpaces(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusInternalServerError, "failed to list budget spaces")
 	}
 
+	// An access key sees only its own space.
+	if key := middleware.AccessKeyFromContext(c); key != nil {
+		only := spaces[:0:0]
+		for i := range spaces {
+			if spaces[i].SpaceID == key.SpaceID {
+				only = append(only, spaces[i])
+			}
+		}
+		spaces = only
+	}
+
 	return c.JSON(http.StatusOK, spaces)
 }
 
