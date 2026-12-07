@@ -11,6 +11,12 @@ export interface RebuildCtx {
   coordinator: { halt(reason: string): void };
   dir: string;
   startedAt: number;
+  /** Outbox entries, for exit-info; absent ⇒ not recorded. */
+  outboxSize?(): number;
+  /** Answers every write request still waiting on dequeues before the exit. */
+  answerInFlight?(): Promise<void>;
+  /** 76 only: the triggering request's landed ops dequeue, or the timeout passes. */
+  waitLandedDequeues?(timeoutMs: number): Promise<void>;
 }
 
 const running = new WeakMap<StateMachine, Promise<never>>();
@@ -31,6 +37,20 @@ async function run(ctx: RebuildCtx, code: number, reason: string): Promise<never
   try {
     await ctx.applyPhaseLock.waitIdle();
     log('debug', 'rebuild: apply phase idle');
+    if (code === 76 && ctx.waitLandedDequeues) {
+      let timer: NodeJS.Timeout | undefined;
+      // the 30 s bound is enforced here: a callee that never resolves must not hang the rebuild
+      await Promise.race([
+        ctx.waitLandedDequeues(30_000),
+        new Promise<void>((r) => {
+          timer = setTimeout(r, 30_000);
+        }),
+      ]);
+      clearTimeout(timer);
+      log('debug', 'rebuild: landed dequeues settled');
+    }
+    await ctx.answerInFlight?.();
+    log('debug', 'rebuild: in-flight answered');
     ctx.coordinator.halt(reason);
     log('debug', 'rebuild: coordinator halted');
     await Promise.all(ctx.chains.map((c) => c.settled()));
@@ -46,11 +66,20 @@ async function run(ctx: RebuildCtx, code: number, reason: string): Promise<never
         halt: ctx.sm.haltReason,
       });
     } else {
+      // a 75 landing during the waits replaces the 76/77; fallback because coordinator.halt may clear it
+      ({ code, reason } = ctx.sm.scheduled ?? { code, reason });
+      let outbox: number | undefined;
+      try {
+        outbox = ctx.outboxSize?.();
+      } catch {
+        outbox = -1; // exit regardless
+      }
       writeExitInfo(ctx.dir, {
         code,
         reason,
         at: new Date().toISOString(),
         uptime_s: Math.round((Date.now() - ctx.startedAt) / 1000),
+        ...(outbox === undefined ? {} : { outbox_size: outbox }),
       });
       log('info', 'rebuild exit', { code, reason });
       process.exit(code);

@@ -1,31 +1,39 @@
-# Headless REST API (v1, read-only)
+# Headless REST API (v1)
 
-`node:http` on `[::]:<config.port>` (default 8787, dual-stack). JSON out, `content-type: application/json`.
+`node:http` on `[::]:<config.port>` (default 8787, dual-stack). JSON in and out, `content-type: application/json`.
 Setup and operations: [self-hosting the headless client](../../../docs/selfhost-headless.md).
 
 ## Auth
 
 `Authorization: Bearer <token>` (scheme case-insensitive) from the `tokens` file, compared in constant time
 against every token. Missing/unknown ⇒ `401 {"error":"unauthorized"}`; role too low ⇒ `403 {"error":"role"}`.
-Roles: `read` (every `GET` below except `/v1/debug/db`), `admin` (+ `/v1/admin/*` and `/v1/debug/db`).
-`write` is accepted in the file and grants the same as `read`. `GET /healthz` never needs a token;
-`GET /v1/status` needs none in `not_configured`.
+Roles: `read` (every `GET` below except `/v1/debug/db`), `write` (+ the [write routes](#writes)),
+`admin` (+ `/v1/admin/*` and `/v1/debug/db`). `GET /healthz` never needs a token; `GET /v1/status` needs
+none in `not_configured`.
 
-The client never writes to the budget: there are no write routes. Any other method or path, including a
-`POST`/`PUT`/`PATCH`/`DELETE` under `/v1/`, answers `404 {"error":"not_found"}`, whatever the token.
+With `readOnly: true` in `config.json` (the default) every write route answers
+`403 {"error":"read_only"}` after auth, and nothing reaches the ledger, the outbox or the server. Any
+method or path with no route, including a `POST`/`PUT`/`PATCH`/`DELETE` under `/v1/`, answers
+`404 {"error":"not_found"}`, whatever the token.
 
 ## States
 
-`not_configured`, `bootstrapping`, `restoring`, `live`, `halted`, `shutting_down`.
+`not_configured`, `bootstrapping`, `restoring`, `live`, `outbox_blocked`, `halted`, `shutting_down`.
+`outbox_blocked`: the server refused a queued write for good (a blocking nack); the process stays up, nothing
+is sent, and only `POST /v1/admin/outbox/{id}/drop` or a restart leaves it.
 
-| Route | not_configured | bootstrapping | restoring | live | halted | shutting_down |
-|---|---|---|---|---|---|---|
-| `GET /healthz` | 200 | 200 | 200 | 200 | 503 | 503 |
-| `GET /v1/status` | 200 | 200 | 200 | 200 | 200 | 200 |
-| reads | 503 | 503 (200 stale once the activation report was accepted) | 503 | 200 | 503 | 503 |
-| `POST /v1/admin/quarantine/{key}/ack` | 404 | 200 | 200 | 200 | 200 | 503 |
-| `POST /v1/admin/quarantine/{key}/retry` | 404 | 409 | 409 | 200 | 409 | 503 |
-| `GET /v1/debug/db` (`--bench` only, else 404) | 404 | 200 / 503 | 200 / 503 | 200 | 200 / 503 | 503 |
+| Route                                         | not_configured | bootstrapping                                           | restoring | live      | outbox_blocked | halted    | shutting_down |
+| --------------------------------------------- | -------------- | ------------------------------------------------------- | --------- | --------- | -------------- | --------- | ------------- |
+| `GET /healthz`                                | 200            | 200                                                     | 200       | 200       | 503            | 503       | 503           |
+| `GET /v1/status`                              | 200            | 200                                                     | 200       | 200       | 200            | 200       | 200           |
+| `GET /v1/mutations/{id}`                      | 404            | 200                                                     | 200       | 200       | 200            | 200       | 200           |
+| reads                                         | 503            | 503 (200 stale once the activation report was accepted) | 503       | 200       | 503            | 503       | 503           |
+| writes, new key                               | 503            | 503                                                     | 503       | 202 / 200 | 503            | 503       | 503           |
+| writes, key the ledger answers                | 503            | answer                                                  | answer    | answer    | answer         | answer    | answer        |
+| `POST /v1/admin/quarantine/{key}/ack`         | 404            | 200                                                     | 200       | 200       | 200            | 200       | 503           |
+| `POST /v1/admin/quarantine/{key}/retry`       | 404            | 409                                                     | 409       | 200       | 409            | 409       | 503           |
+| `POST /v1/admin/outbox/{id}/drop`             | 404            | 409                                                     | 409       | 409       | 200            | 409       | 503           |
+| `GET /v1/debug/db` (`--bench` only, else 404) | 404            | 200 / 503                                               | 200 / 503 | 200       | 200 / 503      | 200 / 503 | 503           |
 
 `GET /v1/debug/db` answers 200 once a database is open, `503 {"error":"not_ready"}` before.
 Reads outside the open states answer `503 {"error":"not_ready"}`; admin routes in `shutting_down` answer
@@ -38,16 +46,17 @@ Read routes return core's objects **verbatim** (core's own names: PascalCase row
 inside an envelope `{"data": ..., "stale": bool}`. Amounts are integer milliunits. Every read is scoped
 to `config.budgetId`. Status and admin bodies are snake_case.
 
-| Route | `data` |
-|---|---|
-| `GET /v1/accounts` | `accounts.listAccounts(budgetId)` |
-| `GET /v1/category-groups` | `categories.getAllCategoryGroups(budgetId)` |
-| `GET /v1/categories` | `categories.getAllCategories(budgetId)` |
-| `GET /v1/payees` | `payees.getPayeesWithUsage(budgetId)` |
-| `GET /v1/transactions` | `transactions.getAllTransactionsDetailed(budgetId)` rows, projected rows excluded, filtered |
-| `GET /v1/transactions/{id}` | one such row; `404` if not in the budget |
-| `GET /v1/months/{YYYY-MM}` | `{month, categories: getMonthlyBudget(month), readyToAssign: getReadyToAssignBreakdown(month)}` (process TZ); `400` on a bad month |
-| `GET /v1/recurring` | `recurring.listRecurringTransactions(budgetId)` (active templates) |
+| Route                       | `data`                                                                                                                             |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/accounts`          | `accounts.listAccounts(budgetId)`                                                                                                  |
+| `GET /v1/category-groups`   | `categories.getAllCategoryGroups(budgetId)`                                                                                        |
+| `GET /v1/categories`        | `categories.getAllCategories(budgetId)`                                                                                            |
+| `GET /v1/payees`            | `payees.getPayeesWithUsage(budgetId)`                                                                                              |
+| `GET /v1/transactions`      | `transactions.getAllTransactionsDetailed(budgetId)` rows, projected rows excluded, filtered                                        |
+| `GET /v1/transactions/{id}` | one such row; `404` if not in the budget                                                                                           |
+| `GET /v1/months/{YYYY-MM}`  | `{month, categories: getMonthlyBudget(month), readyToAssign: getReadyToAssignBreakdown(month)}` (process TZ); `400` on a bad month |
+| `GET /v1/recurring`         | `recurring.listRecurringTransactions(budgetId)` (active templates)                                                                 |
+| `GET /v1/ops`               | `{allowed, destructive, closed, closedPrefixes, allowDestructive}` (see [op tiers](#op-tiers))                                     |
 
 A split row (`Category: "Split"`) carries its lines under `splits`:
 `[{categoryId, category, transferAccountId, outflow, inflow, memo, payee}]`.
@@ -68,12 +77,23 @@ inclusive), `cleared` (`true|false`; reconciled counts as cleared), `limit` (def
   "reason": "catch_up_settled",
   "stale": false,
   "cursor": 42,
+  "outbox_size": 0,
+  "outbox_divergent": false,
+  "last_nack": null,
   "live_since": "2026-12-01T10:00:00.000Z",
   "last_exit": { "code": 77, "reason": "blob_newer", "at": "2026-12-01T09:59:58.000Z" },
   "rules_in_budget": 0,
   "restores_inproc_24h": 0,
   "quarantined": [
-    { "key": "k1", "version": 7, "op": "transactions.add", "error": { "name": "E", "message": "m" }, "acked": false, "covered": false }
+    {
+      "key": "k1",
+      "version": 7,
+      "op": "transactions.add",
+      "error": { "name": "E", "message": "m" },
+      "acked": false,
+      "covered": false,
+      "tainted": false
+    }
   ],
   "versions": { "server": "1.23.1", "bundled": "1.23.1" }
 }
@@ -81,18 +101,102 @@ inclusive), `cleared` (`true|false`; reconciled counts as cleared), `limit` (def
 
 - `stale`: `state` is not `live`.
 - `cursor`: the last applied server mutation version, `null` before the coordinator exists.
+- `outbox_size`: writes applied locally and not yet acked by the server (entries in `outbox.json`).
+- `outbox_divergent`: a nack left the local DB ahead of the server (it holds a write the server refused).
+- `last_nack`: `{id, code, at}` of the last nack the server sent, `null` if none.
 - `live_since`: when the worker last entered `live`, `null` outside it.
-- `last_exit`: the previous run's exit (`code` 1, 77, 78 or 143), `null` on a first start.
+- `last_exit`: the previous run's exit (`code` 1, 75, 76, 77, 78 or 143), `null` on a first start.
 - `rules_in_budget`: enabled continuous rules of the budget.
 - `restores_inproc_24h`: `restore_inproc` lines of `halts.log` in the last 24 h.
 - `quarantined`: remote mutations that failed to apply and are skipped; `covered` once a snapshot at or
   past `version` includes them.
 - `versions.server`: `null` until the version check answered.
 
+`GET /v1/mutations/{id}` (role `read`) ⇒ `{id, state, version, reordered}` for a write's op id (from a write
+answer's `mutationIds`); `intent` and `queued` show as `pending`, then `acked`, `nacked`, `failed`,
+`skipped`, `unknown` or `dropped`. `404` for an id not in the ledger.
+
 ## Admin (role `admin`)
 
 - `POST /v1/admin/quarantine/{key}/ack` ⇒ `{key, acked: true}`; `404` unknown key.
 - `POST /v1/admin/quarantine/{key}/retry` (only in `live`) ⇒ `{key, removed: true}`: entry removed, state
   `restoring`, exit 77 scheduled at once so the next start applies the mutation again.
+- `POST /v1/admin/outbox/{id}/drop` (only in `outbox_blocked`) ⇒ `{dropped: [ids]}`: `id` is any op id of
+  a record with a `nacked` op still in the outbox; every op of that record still in the outbox is marked
+  `dropped` in the ledger and removed from `outbox.json`, then exit 75 (the next start goes live without
+  them). Other records' ops stay queued. `409 {"error":"state"}` in another state or when the record has no
+  nacked op in the outbox; `404` for an id not in the ledger. A failed ledger or outbox write ⇒ halt
+  `durable_write_failed`, `500 {"error":"durable_write_failed"}`.
 - `GET /v1/debug/db` ⇒ the live database bytes (`application/octet-stream`), only when started with
   `--bench`; `404` otherwise.
+
+## Writes
+
+Role `write`, and `readOnly: false` in `config.json`. Every write needs an `Idempotency-Key` header
+(`[A-Za-z0-9_-]{16,128}`, not starting with `pushq_`) and, except `DELETE`, a JSON object body of at most
+64 KiB. Amounts are integer milliunits. Ids are checked against `config.budgetId`, and `budgetId` is forced
+wherever an op carries one.
+
+| Route                                               | Ops issued                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /v1/ops/{op}`                                 | the op, body = its args (tier from `GET /v1/ops`)                                                                                                                                                                                                                                                                                                                                                      |
+| `POST /v1/transactions`                             | 1 × `transactions.add`, body = its args                                                                                                                                                                                                                                                                                                                                                                |
+| `PATCH /v1/transactions/{id}`                       | one `transactions.updateColumn` per field, in this order: `memo`, `payee`, `date`, `categoryId`, `accountId`, `outflow`, `inflow`; then `cleared` ⇒ `transactions.setCleared`. At least one field. `accountId` moves the row (core converts across currencies); a missing or foreign account, a transfer leg, or a split parent moved onto one of its lines' transfer accounts ⇒ `422 field accountId` |
+| `DELETE /v1/transactions/{id}`                      | 1 × `transactions.delete` (no body)                                                                                                                                                                                                                                                                                                                                                                    |
+| `POST /v1/transfers`                                | 1 × `transactions.addTransfer` (`{source, destination, time?}`); `transferId` generated and kept for retries                                                                                                                                                                                                                                                                                           |
+| `PUT /v1/months/{YYYY-MM}/categories/{id}/assigned` | 1 × `monthlyBudgets.upsertAssignment`; body `{amount, allowOverAssign?, allowOverspend?}`, `amount` = the new assigned total                                                                                                                                                                                                                                                                           |
+| `POST /v1/months/{YYYY-MM}/move`                    | 1 × `monthlyBudgets.batchUpsertAssignments` (not subject to `allowDestructive`); body `{from: id\|"rta", to: id\|"rta", amount, allowOverAssign?, allowOverspend?}`                                                                                                                                                                                                                                    |
+
+Checks (the web app's, run on the live DB only when the request will execute; a retry the ledger answers
+skips them):
+
+- assigned: an increase above Ready to Assign ⇒ `422 field allowOverAssign` unless `allowOverAssign: true`;
+  a decrease that would overspend a later month ⇒ `422 field allowOverspend` unless `allowOverspend: true`.
+  The generic `POST /v1/ops/monthlyBudgets.upsertAssignment` applies the same checks with no override.
+- move: `amount > 0` (else `field amount`), `from ≠ to` (else `field to`). From a category its available must
+  be > 0 (else `field amount`) and the amount is clamped to it, as the web app's move does; the answer does
+  not report the clamped amount, so read the month back to see what moved. The future-overspend check runs
+  on the source (`allowOverspend`), and the op carries two absolute totals (source assigned − moved, target
+  assigned + moved), one when `to` is `rta`. From `rta`: one entry (target + amount), over-assign checked
+  (`allowOverAssign`). An id with no row in the month ⇒ `field from|to`.
+
+### Idempotency and the 202 flow
+
+The key names the request. The first request records it in the ledger (`ledger.json`), applies the ops on
+the local DB, queues them in the outbox and waits up to 30 s for the server's verdict. A retry with the same
+key, method, path and body never applies twice: it answers from the ledger, or waits on the ops still
+queued. The same key with another body ⇒ `422 {"error":"key_reuse"}`.
+
+`202` means applied locally and not yet acked: poll `GET /v1/mutations/{id}` for each of `mutationIds`, or
+retry with the same key. A write is never lost once answered `202`: the ledger and the outbox survive a
+crash, and the next start sends what is still queued.
+
+Answer body (`WriteAnswer`, `src/writes/ledger-rules.ts`):
+`{mutationIds: [opId], ops: [{id, state, version, result?, requery?, entry?}], results: [result of each acked op],
+status?, reordered?, partial?, error?}`, e.g. `200 {"results":[{"id":8631}],"mutationIds":["hdl_…"],"ops":[…]}`.
+
+### Op tiers
+
+`POST /v1/ops/{op}` takes registry op names, sorted into three tiers (`GET /v1/ops` lists them):
+
+- `allowed`: everyday edits (transactions, splits, assignments, categories, accounts, payees, recurring).
+- `destructive`: deletes, batch edits, reassignments, rules; refused unless `allowDestructive: true` in
+  `config.json` (default `false`).
+- `closed`: everything else, including whole families by prefix (`history.`, `importHistory.`, `bankSync.`,
+  `chat.`, `llmSettings.`), the reorder ops and the transfer edit/delete ops. Always refused.
+
+### Answers and refusals
+
+| Code | Body                                                                                         | When                                                                                              |
+| ---- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 200  | answer, optional `reordered`/`partial`, `requery: true` on a create op of a reordered record | every op the server acked (or settled with some failed/skipped: `partial`)                        |
+| 202  | answer + `status: pending\|blocked\|unknown`                                                 | not acked within 30 s, blocked in `outbox_blocked`, or outbox write unknown                       |
+| 403  | `{"error":"read_only"}`                                                                      | `readOnly: true`                                                                                  |
+| 403  | `{"error":"role"}`                                                                           | token role below `write`                                                                          |
+| 403  | `{"error":"policy"}`                                                                         | a `closed` op, or a `destructive` op without `allowDestructive`                                   |
+| 409  | answer + `error: dropped`                                                                    | an op was dropped by the admin                                                                    |
+| 422  | `{"error":"schema","field"}`                                                                 | bad key, body, args, foreign id, failed check; nothing recorded                                   |
+| 422  | `{"error":"key_reuse"}`                                                                      | same key, different method, path or body                                                          |
+| 422  | answer + `error: failed`                                                                     | the first op failed in prepare or apply                                                           |
+| 429  | `{"error":"rebuild_window"}`                                                                 | more than 5 exits 76 in 10 min                                                                    |
+| 503  | `{"error":"pending\|quarantine_pending\|not_ready"}`                                         | write gate closed: not `live`, sync not settled, outbox not empty, or a blocking quarantine entry |

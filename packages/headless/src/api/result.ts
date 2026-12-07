@@ -8,7 +8,7 @@ export interface Result {
   /** Runs once the response is flushed (or the socket closed): an exit must not cut the answer. */
   after?: () => void;
 }
-export type Kind = 'healthz' | 'status' | 'read' | 'admin';
+export type Kind = 'healthz' | 'status' | 'mutation' | 'read' | 'write' | 'admin';
 export interface Route {
   method: string;
   path: RegExp;

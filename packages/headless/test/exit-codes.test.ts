@@ -9,6 +9,8 @@ import { CRASH_POINTS, configureCrashPoints, crashAt } from '../src/crash-points
 describe('exit codes', () => {
   it('exit codes match the spec table', () => {
     expect(EXIT).toEqual({
+      REORDERED_OR_DRAIN: 75,
+      APPLY_THROW: 76,
       RESTORE: 77,
       RETRY_BOOTSTRAP: 78,
       CONFIG: 1,
@@ -53,13 +55,23 @@ describe('crashAt', () => {
     expect(typeof info.uptime_s).toBe('number');
   });
 
-  it('has the four read-path points in order', () => {
+  it('has the nine points in order and writes the real outbox size', () => {
     expect([...CRASH_POINTS]).toEqual([
       'snapshot_download',
       'create_database',
       'before_catchup_settled',
       'ws_before_apply',
+      'after_ledger_intent',
+      'after_ledger_queued_before_rename',
+      'after_outbox_add_before_send',
+      'after_send_before_ack',
+      'in_dequeuing_save',
     ]);
+    const dir = mkdtempSync(join(tmpdir(), 'crash-'));
+    vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    configureCrashPoints({ dir, point: 'after_send_before_ack' });
+    crashAt('after_send_before_ack', 3);
+    expect(JSON.parse(readFileSync(join(dir, 'exit-info'), 'utf8')).outbox_size).toBe(3);
   });
 
   it('does nothing when no point is configured', () => {

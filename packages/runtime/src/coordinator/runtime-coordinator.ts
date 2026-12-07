@@ -114,6 +114,9 @@ export class RuntimeCoordinator {
         beforeRestore: deps.beforeRestore,
         onRestoreCompleted: deps.onRestoreCompleted,
         queueStorage: deps.queueStorage,
+        allowUpload: deps.allowUpload,
+        onMutationAck: deps.onMutationAck,
+        onMutationNacked: deps.onMutationNacked,
         getToken: () => deps.getToken(),
         executeOp: (op, payload, context) => deps.executeOp(op, payload, context),
         getUndoSpec: (op) => deps.getUndoSpec(op),
@@ -780,6 +783,7 @@ export class RuntimeCoordinator {
       catchUpInProgress: ctx.sync.isCatchUpInProgress(),
       initialCatchUpSettled: ctx.sync.hasInitialCatchUpSettled(),
       pendingCount: ctx.offlineQueue.peekQueueLength(),
+      receiveIdle: ctx.sync.receiveIdle,
     };
   }
 

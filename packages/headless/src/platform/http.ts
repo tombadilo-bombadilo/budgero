@@ -1,7 +1,7 @@
 import { readSnapshotVersions, SYNC_PROTOCOL_VERSION } from '@budgero/runtime';
 import type { RuntimeCoordinatorDeps } from '@budgero/runtime';
 
-/** Download-only: no blob upload anywhere in this file; the one POST is the login. */
+/** Download-only for the database: no blob upload anywhere in this file. The one write is the Push API queue ack. */
 
 /** Every path used, relative to the API base; the contract test checks each against its source. */
 export const HTTP_PATHS = {
@@ -12,6 +12,7 @@ export const HTTP_PATHS = {
   databaseState: '/database/state',
   databaseBlob: '/database/blob',
   versionLatest: '/version/latest',
+  pushQueue: '/push/queue',
 } as const;
 
 const TIMEOUT_MS = 30_000;
@@ -94,6 +95,8 @@ interface Opts {
   getToken: () => string | null;
   fetch?: typeof fetch;
 }
+
+type PushQueueItem = { id: string; message_id?: string; encrypted_payload: string };
 
 export class HeadlessHttp {
   private readonly base: string;
@@ -205,6 +208,24 @@ export class HeadlessHttp {
       await this.request(HTTP_PATHS.versionLatest),
       HTTP_PATHS.versionLatest
     );
+  }
+
+  /** Pending Push API items of the space (the web app's pushApi.getQueue). */
+  async pushQueue(spaceId: string): Promise<PushQueueItem[]> {
+    const res = await this.request(
+      `${HTTP_PATHS.pushQueue}?space_id=${encodeURIComponent(spaceId)}`
+    );
+    const body = await jsonOf<{ items?: PushQueueItem[] | null }>(res, HTTP_PATHS.pushQueue);
+    return body.items ?? [];
+  }
+
+  /** Marks a Push API item done (the web app's pushApi.ackQueueItem). */
+  async ackPushItem(id: string, status: 'processed' | 'failed'): Promise<void> {
+    await this.request(`${HTTP_PATHS.pushQueue}/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    });
   }
 
   lastBlobBound(): { present: boolean; value?: number } {

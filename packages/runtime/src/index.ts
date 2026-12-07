@@ -113,7 +113,12 @@ export type { KeyVaultDeps, MasterPasswordPersistenceSetting } from './key-vault
 export { ConnectivityMonitor } from './connectivity';
 export type { ConnectivityListener } from './connectivity';
 
-export { OfflineQueue, IndexedDBQueueStorage, InMemoryQueueStorage } from './offline-queue';
+export {
+  OfflineQueue,
+  IndexedDBQueueStorage,
+  InMemoryQueueStorage,
+  deserializeMutation,
+} from './offline-queue';
 export type { QueueStorage } from './offline-queue';
 
 export { SpaceRegistry } from './space-registry';

@@ -542,6 +542,11 @@ export class SyncTransport {
   /** Tail of the receive queue; null when no message is being handled. */
   private receiveTail: Promise<void> | null = null;
 
+  /** No message is being handled and none is buffered for a running catch-up. */
+  get receiveIdle(): boolean {
+    return this.receiveTail === null && this.catchUpMutationBuffer.length === 0;
+  }
+
   /**
    * Handle cursor-moving messages (acks, live mutations, catch-up pages) one
    * at a time, in arrival order. Handlers await
@@ -1072,6 +1077,11 @@ export class SyncTransport {
     const mutationId = msg.id ?? msg.mutationId ?? '';
     const code = typeof msg.code === 'string' && NACK_CODES.has(msg.code) ? msg.code : 'other';
     this.log('warn', 'Server rejected a mutation', { mutationId, code, spaceId: this.spaceId });
+    try {
+      this.deps.onMutationNacked?.(mutationId, code);
+    } catch {
+      /* no-op — observer hook */
+    }
     this.updateSyncStatus({
       isSyncing: false,
       syncError: {

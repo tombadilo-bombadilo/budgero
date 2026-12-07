@@ -12,11 +12,12 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-const e = (key: string, version: number | undefined) => ({
+const e = (key: string, version: number | undefined, tainted = false) => ({
   key,
   version,
   error: { name: 'E', message: 'boom' },
   at: '2026-11-01T00:00:00Z',
+  tainted,
 });
 
 describe('Quarantine', () => {
@@ -52,16 +53,53 @@ describe('Quarantine', () => {
     expect(q.entries().every((x) => !x.covered)).toBe(true);
   });
 
-  it('skipKeys excludes covered, and is cached until a change', async () => {
+  it('skipKeys excludes covered and tainted, and is cached until a change', async () => {
     const q = new Quarantine(dir);
     await q.upsert(e('a', 7));
     await q.upsert(e('b', 11));
+    await q.upsert(e('t', 12, true));
     await q.recomputeCovered(10);
     const s1 = q.skipKeys();
     expect([...s1]).toEqual(['b']);
     expect(q.skipKeys()).toBe(s1);
     await q.ack('b');
     expect(q.skipKeys()).not.toBe(s1);
+  });
+
+  it('blocking ignores tainted and acked', async () => {
+    const q = new Quarantine(dir);
+    await q.upsert(e('t', 1, true));
+    expect(q.blocking()).toBe(false);
+    await q.upsert(e('a', 2));
+    expect(q.blocking()).toBe(true);
+    await q.ack('a');
+    expect(q.blocking()).toBe(false);
+  });
+
+  it('dropTainted removes only tainted entries and tainted failures', async () => {
+    const q = new Quarantine(dir);
+    await q.upsert(e('t', 1, true));
+    await q.upsert(e('a', 2));
+    await q.failures.upsert({ key: 'ft', version: 3, precedingVersion: 2, tainted: true });
+    await q.failures.upsert({ key: 'fa', version: 4, precedingVersion: 3, tainted: false });
+    await q.dropTainted();
+    expect(q.entries().map((x) => x.key)).toEqual(['a']);
+    expect([...q.failures.seed().keys()]).toEqual(['fa']);
+    const disk = JSON.parse(await readFile(join(dir, 'failures.json'), 'utf8'));
+    expect(disk.entries.map((x: { key: string }) => x.key)).toEqual(['fa']);
+  });
+
+  it('a PR-3 file without `tainted` loads as untainted', async () => {
+    await writeFile(
+      join(dir, 'quarantine.json'),
+      JSON.stringify({
+        entries: [{ ...e('old', 3), tainted: undefined, acked: false, covered: false }],
+      })
+    );
+    const q = new Quarantine(dir);
+    await q.load();
+    expect([...q.skipKeys()]).toEqual(['old']);
+    expect(q.blocking()).toBe(true);
   });
 
   it('load rejects an entry without a string key => config:quarantine.json', async () => {

@@ -8,12 +8,15 @@ import { json, NOT_FOUND, NOT_READY, type Kind, type Result, type Route } from '
 import { adminRoutes } from './routes-admin.js';
 import { readRoutes, readsOpen } from './routes-read.js';
 import { statusRoutes, trackLiveSince } from './routes-status.js';
+import { writeRoutes } from './routes-write.js';
 
-// read-only: no write routes, so any other method or path is a 404
-const ROUTES: Route[] = [...statusRoutes, ...readRoutes, ...adminRoutes];
+// any other method or path is a 404
+const ROUTES: Route[] = [...statusRoutes, ...readRoutes, ...adminRoutes, ...writeRoutes];
 const NEED: Record<Exclude<Kind, 'healthz'>, Role> = {
   status: 'read',
+  mutation: 'read',
   read: 'read',
+  write: 'write',
   admin: 'admin',
 };
 
@@ -62,11 +65,14 @@ async function dispatch(ctx: ApiCtx, req: IncomingMessage): Promise<Result> {
   if (kind === 'healthz') return run();
   if (state === 'not_configured') {
     if (kind === 'status') return run(); // no auth: there are no tokens yet
-    return kind === 'read' ? NOT_READY : NOT_FOUND;
+    return kind === 'read' || kind === 'write' ? NOT_READY : NOT_FOUND;
   }
   const token = matchToken(req.headers.authorization, ctx.tokens);
   if (!token) return json(401, { error: 'unauthorized' });
   if (!roleAllows(token.role, NEED[kind])) return json(403, { error: 'role' });
+  // read-only has no writes: without this a write would apply in memory, sit unsendable in the outbox (the
+  // send window refuses it) and the next start would exit 1 outbox_in_readonly. After auth: a bad token is a 401
+  if (kind === 'write' && ctx.config?.readOnly) return json(403, { error: 'read_only' });
   if (kind === 'read' && !readsOpen(ctx)) return NOT_READY;
   if (kind === 'admin') {
     if (state === 'shutting_down') return json(503, { error: 'shutting_down' });
@@ -91,7 +97,9 @@ function send(res: ServerResponse, r: Result): void {
       r.after!();
     };
     const fallback = setTimeout(run, 2_000); // neither event came: never hang the exit
-    res.once('finish', run).once('close', run);
+    if (res.destroyed)
+      run(); // the client left while the handler ran: 'close' already fired
+    else res.once('finish', run).once('close', run);
   }
   res.end(body);
 }
@@ -99,7 +107,7 @@ function send(res: ServerResponse, r: Result): void {
 export async function startApi(ctx: ApiCtx): Promise<ApiServer & { port: number }> {
   trackLiveSince(ctx);
   const server = createServer((req, res) => {
-    // no handler reads a body; resume discards it
+    // bodies are read only by write handlers (never logged); resume discards whatever is left
     dispatch(ctx, req)
       .finally(() => req.resume())
       .then(

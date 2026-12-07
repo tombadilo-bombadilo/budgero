@@ -292,6 +292,10 @@ export class DatabaseSync {
     keyVersion: number,
     outOfBand?: boolean
   ): Promise<void> {
+    if (this.deps.allowUpload && !this.deps.allowUpload()) {
+      this.log('debug', 'Upload skipped: gated by allowUpload');
+      return;
+    }
     // Never capture mid-operation (an upload's own awaits can let one start).
     // Nothing may await between this check and backup() below.
     if (this.activeOperations > 0) {

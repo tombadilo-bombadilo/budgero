@@ -50,7 +50,7 @@ describe('loadConfig', () => {
     await setup();
     const r = await loadConfig(dir, uid);
     if (r === 'not_configured') throw new Error('unexpected');
-    expect(r.config).toEqual({ ...GOOD, port: 8787 });
+    expect(r.config).toEqual({ ...GOOD, readOnly: true, allowDestructive: false, port: 8787 });
     expect(r.secrets.spaceKey).toHaveLength(32);
     expect(r.secrets.tokens.map((t) => t.name)).toEqual(['alice', 'bob']);
   });
@@ -58,8 +58,14 @@ describe('loadConfig', () => {
     await setup({ ...GOOD, port: '8787' });
     expect(await reason(loadConfig(dir, uid))).toBe('config:port');
   });
-  it.each(['readOnly', 'allowDestructive'])('write-era key %s => config:<key>', async (key) => {
-    await setup({ ...GOOD, [key]: true });
+  it('readOnly and allowDestructive given => loaded as written', async () => {
+    await setup({ ...GOOD, readOnly: false, allowDestructive: true });
+    const r = await loadConfig(dir, uid);
+    if (r === 'not_configured') throw new Error('unexpected');
+    expect(r.config).toMatchObject({ readOnly: false, allowDestructive: true });
+  });
+  it.each(['readOnly', 'allowDestructive'])('non-boolean %s => config:<key>', async (key) => {
+    await setup({ ...GOOD, [key]: 'false' });
     expect(await reason(loadConfig(dir, uid))).toBe(`config:${key}`);
   });
   it('unknown key => config:<key>', async () => {

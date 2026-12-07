@@ -53,6 +53,18 @@ runtime behaves as before.
 - `beforeRestore({ reason })` — awaited after a snapshot is downloaded, before it replaces
   the local database.
 - `onRestoreCompleted()` — the snapshot recovery after an unsafe catch-up finished.
+- `allowUpload()` — checked before every snapshot capture; `false` skips the upload.
+  Default: always upload.
+- `onMutationAck(id, version)` — awaited when the server acknowledges one of our mutations,
+  before the offline queue drops it; the queue still drops it afterwards. If it throws, the
+  entry is not dropped and is sent again, so the hook must be idempotent. Default: the queue
+  drops the entry directly.
+- `onMutationNacked(id, code)` — the server refused a mutation; `code` is normalised
+  (unknown codes become `other`). A throw is ignored. Default: none; the entry stays queued
+  as today.
+
+`getSyncDiagnostics()` reports `receiveIdle`: `true` when no cursor-moving message is being
+handled or buffered behind a running catch-up.
 
 Two coordinator methods serve the same clients and are never called by the web app:
 

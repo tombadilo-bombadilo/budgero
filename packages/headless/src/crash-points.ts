@@ -5,6 +5,11 @@ export const CRASH_POINTS = [
   'create_database',
   'before_catchup_settled',
   'ws_before_apply',
+  'after_ledger_intent',
+  'after_ledger_queued_before_rename',
+  'after_outbox_add_before_send',
+  'after_send_before_ack',
+  'in_dequeuing_save',
 ] as const;
 export type CrashPoint = (typeof CRASH_POINTS)[number];
 
@@ -16,12 +21,13 @@ export function configureCrashPoints(opts: { dir: string; point?: CrashPoint }):
   startedAt = Date.now();
 }
 
-export function crashAt(point: CrashPoint): void {
+export function crashAt(point: CrashPoint, outboxSize?: number): void {
   if (!config || config.point !== point) return;
   // Sync write: process.exit(137) follows immediately, nothing async survives.
   writeExitInfo(config.dir, {
     code: 137,
     reason: `crash_at:${point}`,
+    ...(outboxSize === undefined ? {} : { outbox_size: outboxSize }),
     at: new Date().toISOString(),
     uptime_s: Math.round((Date.now() - startedAt) / 1000),
   });

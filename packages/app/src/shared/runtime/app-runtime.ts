@@ -39,7 +39,6 @@ import {
   type Services,
   type DatabaseAdapter as CoreDatabaseAdapter,
   TransactionRule,
-  MarkOccurrenceReadyResult,
   MutationErrorCode,
   reconcileSpaceScope,
 } from '@budgero/core/browser';
@@ -48,7 +47,16 @@ import type { SyncStatus } from '@shared/lib/utils';
 import { MutationRouter } from '@shared/runtime/mutation-router';
 import { createRuntimeDeps } from '@shared/runtime/runtime-bridge';
 import { runInUndoGroup } from '@shared/mutations/UndoStore';
-import { getInvalidatesForOp, isUnrecordedOp, prepareMutationArgs } from '@budgero/ops';
+import {
+  asPushedArgs,
+  CONTINUOUS_RULE_TRIGGERS,
+  getInvalidatesForOp,
+  isUnrecordedOp,
+  pushMatchReview,
+  runMutationPipeline,
+  withoutInvalidPushTime,
+  withPushIdentity,
+} from '@budgero/ops';
 import { discardInterruptedImports } from '@shared/runtime/pending-import';
 import { getErrorMessage } from '@shared/lib/errors';
 import { notifyUpdateRequired } from '@shared/lib/update-required';
@@ -62,20 +70,6 @@ import {
   noteFirstStepsMutation,
 } from '@shared/lib/first-steps/first-steps';
 import { track } from '@shared/lib/analytics/track';
-import {
-  asPushedArgs,
-  pushMatchReview,
-  withoutInvalidPushTime,
-  withPushIdentity,
-} from './push-identity';
-
-/** Ops whose new rows the continuous rules run over (see applyContinuousRulesIfNeeded). */
-const CONTINUOUS_RULE_TRIGGERS = new Set([
-  'transactions.add',
-  'transactions.import',
-  'transactions.addTransfer',
-  'recurring.markReady',
-]);
 
 /** Ids per rules.execute op; keeps the IN (...) list well under SQLite's bind limit. */
 const CONTINUOUS_RULE_BATCH_SIZE = 500;
@@ -254,33 +248,39 @@ export class AppRuntime {
   }
 
   async executeMutation<T>(spec: MutationSpec): Promise<MutationResult<T>> {
-    // A mutation originating here gets its generated values (row IDs,
-    // exchange rates) once, before it runs, so the args executed locally are
-    // exactly the args every other device replays.
-    const prepared: MutationSpec = spec.mutationId
-      ? spec
-      : { ...spec, payload: await prepareMutationArgs(spec.op, spec.payload) };
-    const isLocal = !prepared.mutationId;
-    const before = isLocal ? readBeforeState(prepared, this.analyticsServices()) : null;
-    // Counted before it runs, so the figures it changes are already ours to celebrate.
-    if (isLocal) noteFirstStepsLocalAction(prepared.op);
-    const run = async () => {
-      const result = await this.coordinator.executeMutation<T>(prepared);
-      if (isLocal) {
+    const isLocal = !spec.mutationId;
+    let before: ReturnType<typeof readBeforeState> | null = null;
+    const isTransactionAdd = spec.op === 'transactions.add' || spec.op === 'transactions.import';
+    return runMutationPipeline<T>(spec, {
+      coordinator: this.coordinator,
+      services: () => this.services(),
+      runContinuousRules: true,
+      runRules: (budgetId, transactionIds) =>
+        this.runContinuousRules(budgetId, transactionIds, {
+          skipInvalidate: isTransactionAdd && spec.meta?.skipInvalidate === true,
+          recordUndo: this.recordsRuleUndo(spec),
+          analytics: spec.op === 'transactions.import' ? 'import' : 'on_add',
+        }),
+      onPrepared: (prepared) => {
+        if (!isLocal) return;
+        before = readBeforeState(prepared, this.analyticsServices());
+        // Counted before it runs, so the figures it changes are already ours to celebrate.
+        noteFirstStepsLocalAction(prepared.op);
+      },
+      onExecuted: (prepared, result) => {
+        if (!isLocal) return;
         try {
-          reportMutationAnalytics(prepared, result.result, this.analyticsServices(), before);
+          reportMutationAnalytics(prepared, result, this.analyticsServices(), before);
           noteFirstStepsMutation(this.getActiveSpaceId(), prepared.op);
         } catch {
           /* analytics and the first-steps checklist must never fail a mutation */
         }
-      }
-      await this.applyContinuousRulesIfNeeded(result.result, prepared, isLocal);
-      return result;
-    };
-    // The continuous rules an add triggers are part of that user action: one
-    // undo entry reverts the add and the rule runs together (and redo puts
-    // back the same runs instead of running the rules again).
-    return this.recordsRuleUndo(prepared) ? runInUndoGroup(run) : run();
+      },
+      // The continuous rules an add triggers are part of that user action: one
+      // undo entry reverts the add and the rule runs together (and redo puts
+      // back the same runs instead of running the rules again).
+      wrapRun: (run) => (this.recordsRuleUndo(spec) ? runInUndoGroup(run) : run()),
+    });
   }
 
   /** A local, undoable action that can trigger continuous rules. */
@@ -797,67 +797,6 @@ export class AppRuntime {
     }
 
     return { processed, failed };
-  }
-
-  private async applyContinuousRulesIfNeeded(
-    result: unknown,
-    spec: MutationSpec,
-    isMutator: boolean
-  ): Promise<void> {
-    if (!isMutator) return;
-    // An undo replay restores rows as they were (rules already applied, then
-    // maybe fixed by hand): running the rules again would overwrite those
-    // fixes or compound amount adjustments. Redo replays re-run the original
-    // action, so its rules run like they did the first time.
-    if (spec.meta?.replay === 'undo') return;
-    if (!CONTINUOUS_RULE_TRIGGERS.has(spec.op)) return;
-    const isTransactionAdd = spec.op === 'transactions.add' || spec.op === 'transactions.import';
-    const isTransferAdd = spec.op === 'transactions.addTransfer';
-    const isRecurringReady = spec.op === 'recurring.markReady';
-
-    let transactionIds: number[] = [];
-    let budgetId: number | null = null;
-
-    if (isTransactionAdd) {
-      if (spec.op === 'transactions.import') {
-        const imported = result as { transactionId: number; created: boolean };
-        if (!imported.created) return;
-        transactionIds = [imported.transactionId];
-      } else transactionIds = [Number(result)];
-      budgetId = Number((spec.payload as PayloadWithBudgetId)?.budgetId);
-    } else if (isTransferAdd) {
-      const transfer = result as { sourceId?: unknown; destinationId?: unknown };
-      transactionIds = [Number(transfer?.sourceId), Number(transfer?.destinationId)];
-      budgetId = Number((spec.payload as PayloadWithBudgetId)?.budgetId);
-    } else if (isRecurringReady) {
-      const ready = result as MarkOccurrenceReadyResult;
-      transactionIds = [Number(ready?.transactionId)];
-      budgetId = Number(
-        ready?.occurrence?.template?.budgetId ?? ready?.occurrence?.budgetId ?? undefined
-      );
-      if (!Number.isFinite(budgetId)) {
-        budgetId = Number((spec.payload as PayloadWithBudgetId)?.budgetId);
-      }
-    }
-
-    transactionIds = transactionIds.filter(Number.isFinite);
-    if (transactionIds.length === 0 || budgetId === null || !Number.isFinite(budgetId)) {
-      return;
-    }
-
-    // Batch importers (bank sync) run the rules themselves, once
-    // over every row they created — see runContinuousRules.
-    if (isTransactionAdd && spec.meta?.deferContinuousRules === true) return;
-
-    // Transfer legs stay one at a time: a rule edit on one leg can touch the
-    // other, so they keep the old (leg x rule) order.
-    for (const transactionId of transactionIds) {
-      await this.runContinuousRules(budgetId, [transactionId], {
-        skipInvalidate: isTransactionAdd && spec.meta?.skipInvalidate === true,
-        recordUndo: this.recordsRuleUndo(spec),
-        analytics: spec.op === 'transactions.import' ? 'import' : 'on_add',
-      });
-    }
   }
 
   /**

@@ -1,6 +1,7 @@
 import type { Services } from '@budgero/core/browser';
 import { servicesFor } from '../platform/services.js';
 import type { ApiCtx } from '../startup.js';
+import { CLOSED_PREFIXES, OP_POLICY } from './op-policy.js';
 import { json, NOT_FOUND, NOT_READY, type Result, type Route } from './result.js';
 
 /** Services over the coordinator's live DB (shared with the op registry); undefined until a DB is open. */
@@ -26,7 +27,8 @@ type Reader = (
   s: Services,
   budgetId: number,
   params: string[],
-  q: URLSearchParams
+  q: URLSearchParams,
+  ctx: ApiCtx
 ) => Result | unknown;
 
 /** Wraps a read: services present, budget-scoped, `{data, stale}` envelope. */
@@ -38,7 +40,7 @@ function read(path: RegExp, fn: Reader): Route {
     handle: (ctx, params, q) => {
       const s = readServices(ctx);
       if (!s || !ctx.config) return NOT_READY;
-      const out = fn(s, ctx.config.budgetId, params, q);
+      const out = fn(s, ctx.config.budgetId, params, q, ctx);
       if (out && typeof out === 'object' && 'status' in out && 'body' in out) return out as Result;
       return json(200, { data: out, stale: ctx.sm.state !== 'live' });
     },
@@ -123,4 +125,9 @@ export const readRoutes: Route[] = [
     };
   }),
   read(/^\/v1\/recurring$/, (s, b) => s.recurring.listRecurringTransactions(b)),
+  read(/^\/v1\/ops$/, (_s, _b, _p, _q, ctx) => ({
+    ...OP_POLICY,
+    closedPrefixes: CLOSED_PREFIXES,
+    allowDestructive: ctx.config!.allowDestructive,
+  })),
 ];

@@ -34,6 +34,13 @@ export interface RuntimeCoordinatorDeps {
   onRestoreCompleted?(): void;
   /** Offline-queue persistence; defaults to IndexedDB. */
   queueStorage?: import('../offline-queue').QueueStorage;
+  /** Upload gate, checked before every snapshot capture; false ⇒ skip. Default: always upload. */
+  allowUpload?(): boolean;
+  /** Awaited before the offline queue drops an acked mutation. A throw skips the drop and the entry
+   * is re-sent, so the hook must be idempotent. */
+  onMutationAck?(id: string, version: number): Promise<void> | void;
+  /** The server refused a mutation (normalised code). Fire-and-forget. */
+  onMutationNacked?(id: string, code: string): void;
   getToken(): Promise<string | null>;
 
   checkApiHealth(): Promise<boolean>;
@@ -171,6 +178,8 @@ export interface SyncDiagnostics {
   initialCatchUpSettled: boolean;
   /** Local mutations the server has not acknowledged yet. */
   pendingCount: number;
+  /** No cursor-moving message is being handled or buffered for catch-up. */
+  receiveIdle: boolean;
 }
 
 export interface PendingMutationInfo {

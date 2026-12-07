@@ -231,7 +231,10 @@ describe('status', () => {
     expect(Object.keys(body).sort()).toEqual([
       'cursor',
       'last_exit',
+      'last_nack',
       'live_since',
+      'outbox_divergent',
+      'outbox_size',
       'quarantined',
       'reason',
       'restores_inproc_24h',
