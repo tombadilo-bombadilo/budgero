@@ -414,7 +414,7 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
       info.lastExit = readExitInfo(dir);
       clearExitInfo(dir);
       await clearApiPort(dir); // a stale api-port would point a supervisor at the last run's port
-      loaded = await loadConfig(dir, process.getuid!());
+      loaded = await loadConfig(dir, process.getuid?.());
     } catch (e) {
       if (e instanceof ConfigError) return exitNow(1, e.reason);
       throw e;

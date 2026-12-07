@@ -114,6 +114,23 @@ describe('loadConfig', () => {
     await setup();
     expect(await reason(loadConfig(dir, uid + 1))).toBe('config:password');
   });
+  describe('on win32 (no POSIX modes or uids)', () => {
+    const real = Object.getOwnPropertyDescriptor(process, 'platform')!;
+    beforeEach(() => Object.defineProperty(process, 'platform', { ...real, value: 'win32' }));
+    afterEach(() => Object.defineProperty(process, 'platform', real));
+    it('skips the mode and owner checks', async () => {
+      await setup();
+      await chmod(join(dir, 'password'), 0o644);
+      const r = await loadConfig(dir, undefined);
+      expect(r).not.toBe('not_configured');
+    });
+    it('still refuses a secret that is not a regular file', async () => {
+      await setup();
+      await rm(join(dir, 'password'));
+      await mkdir(join(dir, 'password'));
+      expect(await reason(loadConfig(dir, undefined))).toBe('config:password');
+    });
+  });
   it('password trailing newline stripped', async () => {
     await setup();
     await secret('password', 'pw\n');

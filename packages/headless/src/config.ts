@@ -94,12 +94,17 @@ function parseConfig(raw: unknown): HeadlessConfig {
   return { ...DEFAULTS, ...(obj as unknown as HeadlessConfig) };
 }
 
-/** Secret must be a regular file, mode exactly 0600, owned by `uid`. Returns its text. */
-async function readSecret(dir: string, name: string, uid: number): Promise<string> {
+/**
+ * Secret must be a regular file, mode exactly 0600, owned by `uid`. Returns its text. Windows has no POSIX
+ * modes or uids (lstat reports 0666/0 whatever the ACL says), so there only the regular-file check applies.
+ */
+async function readSecret(dir: string, name: string, uid: number | undefined): Promise<string> {
   const path = join(dir, name);
   try {
     const st = await lstat(path);
-    if (!st.isFile() || (st.mode & 0o777) !== 0o600 || st.uid !== uid) throw new Error('perm');
+    if (!st.isFile()) throw new Error('perm');
+    if (process.platform !== 'win32' && ((st.mode & 0o777) !== 0o600 || st.uid !== uid))
+      throw new Error('perm');
     return await readFile(path, 'utf8');
   } catch {
     throw new ConfigError(`config:${name}`);
@@ -134,11 +139,11 @@ export function parseSpaceKey(text: string): Uint8Array {
 /**
  * Loads `config.json` plus the secret files `password` (or `access.key` with `auth: accessKey`), `space.key`,
  * `tokens` from `dir`. Secrets must be regular files, mode 0600, owned by `uid` (the worker's own uid), else
- * `config:<file>`.
+ * `config:<file>`. On Windows (no POSIX modes, `uid` undefined) only the regular-file check applies.
  */
 export async function loadConfig(
   dir: string,
-  uid: number
+  uid: number | undefined
 ): Promise<{ config: HeadlessConfig; secrets: Secrets } | 'not_configured'> {
   let raw: unknown;
   try {
