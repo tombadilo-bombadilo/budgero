@@ -34,9 +34,11 @@ import {
   type CoordinatorHttp,
 } from './runtime/coordinator.js';
 import { startApi } from './api/server.js';
+import { servicesFor } from './platform/services.js';
 import { WriteEngine } from './writes/engine.js';
 import { SendWindow, type NackStatus } from './writes/send-window.js';
 import { Verdicts } from './writes/verdict.js';
+import { drainPushQueue } from './writes/push-drain.js';
 
 export interface ApiServer {
   close(): Promise<void>;
@@ -79,12 +81,20 @@ export interface ApiCtx {
   bench?: boolean;
 }
 
-export type StartupHttp = CoordinatorHttp & Pick<HeadlessHttp, 'versionLatest' | 'login'>;
+export type StartupHttp = CoordinatorHttp &
+  Pick<HeadlessHttp, 'versionLatest' | 'login'> &
+  Partial<Pick<HeadlessHttp, 'pushQueue' | 'ackPushItem'>>;
 type Built = {
   coordinator: {
     halt(reason: string): void;
     getDatabase?(): unknown;
     getSyncDiagnostics(): SyncDiagnostics | null;
+    getEncryption?(): {
+      decryptMutation(
+        p: string
+      ): Promise<{ v?: number; op: string; args: Record<string, unknown> }>;
+    } | null;
+    isMutationApplied?(id: string): boolean;
   };
   executeMutation(spec: MutationSpec, onPrepared: () => void): Promise<{ result: unknown }>;
   activate(): Promise<void>;
@@ -119,6 +129,7 @@ export const defaultDeps: MainDeps = {
 const REFRESH_LEAD_MS = 5 * 60_000;
 const MAX_TIMER_MS = 2 ** 31 - 1; // setTimeout fires at once above this (720 h TTL is larger)
 const POLL_MS = 250;
+const PUSH_DRAIN_MS = 60_000;
 
 interface Args {
   dir: string;
@@ -181,6 +192,7 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
   let refreshTimer: NodeJS.Timeout | undefined;
   let refreshing: Promise<void> | undefined;
   let settleTimer: NodeJS.Timeout | undefined;
+  let drainTimer: NodeJS.Timeout | undefined;
   const sleeps = new Set<NodeJS.Timeout>();
 
   const uptime = () => Math.round((deps.now() - startedAt) / 1000);
@@ -330,10 +342,49 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
       if (sm.episode)
         sm.episode.priorState = 'live'; // a restore episode closes back to live
       else sm.set('live', 'catch_up_settled');
+      startPushDrain();
     };
     settleTimer = setInterval(check, POLL_MS);
     settleTimer.unref?.();
     check();
+  }
+
+  // Push API queue: what the web app does at startup, every minute while live. Read-only never writes.
+  let drainRunning = false;
+  let drainWrites: WriteEngine | undefined;
+  function startPushDrain(): void {
+    if (config!.readOnly || drainTimer || !http.pushQueue || !http.ackPushItem || !drainWrites)
+      return;
+    const writes = drainWrites;
+    const pass = async () => {
+      const c = built?.coordinator;
+      const enc = c?.getEncryption?.();
+      if (drainRunning || aborted() || sm.state !== 'live' || !c || !enc) return;
+      drainRunning = true;
+      try {
+        const o = await drainPushQueue({
+          queue: () => http.pushQueue!(config!.spaceId),
+          ack: (id, status) => http.ackPushItem!(id, status),
+          decrypt: (p) => enc.decryptMutation(p),
+          services: () => {
+            const db = c.getDatabase?.();
+            return db ? servicesFor(db as object) : undefined;
+          },
+          applied: (id) => c.isMutationApplied?.(id) ?? false,
+          recorded: (key) => writes.hasRecord(key),
+          execute: (req) => writes.execute(req),
+          budgetId: config!.budgetId,
+        });
+        if (o.processed || o.failed || o.left) log('info', 'push drain pass', { ...o });
+      } catch (e) {
+        log('warn', 'push drain pass failed, retried next minute', { err: e });
+      } finally {
+        drainRunning = false;
+      }
+    };
+    drainTimer = setInterval(() => void pass(), PUSH_DRAIN_MS);
+    drainTimer.unref?.();
+    void pass();
   }
 
   async function run(): Promise<void> {
@@ -434,6 +485,7 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
       exit: (code, reason) => built!.exit(code, reason),
       halt,
     });
+    drainWrites = writes;
     chains.push(box.chain, ledger.chain, quarantine.chain, quarantine.failuresChain);
     try {
       const entries = await box.load(spaceId);
@@ -573,6 +625,7 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
     workerLock?.stopHeartbeat();
     clearTimeout(refreshTimer);
     clearInterval(settleTimer);
+    clearInterval(drainTimer);
     for (const t of sleeps) clearTimeout(t);
     await api?.close();
   }
