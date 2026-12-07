@@ -208,8 +208,10 @@ export async function cmdStatus(ctx: Ctx, argv: string[]): Promise<void> {
     return;
   }
   const { meta } = readMeta(ctx.profile);
+  // a worker that cannot reach the server stays in bootstrapping: report it after a short wait
+  const giveUpAt = Date.now() + 10_000;
   const status = await withSession(ctx, (s) => s.client.status(), {
-    accept: (st: WorkerStatus) => !NOT_SETTLING.has(st.state),
+    accept: (st: WorkerStatus) => !NOT_SETTLING.has(st.state) || Date.now() > giveUpAt,
   });
   const versions = {
     server: status.serverVersion ?? status.versions?.server ?? null,
@@ -225,7 +227,7 @@ export async function cmdStatus(ctx: Ctx, argv: string[]): Promise<void> {
     `Budget:    ${meta.budgetName}`,
     `Server:    ${new URL(meta.apiUrl).host}${versions.server ? ` (v${versions.server})` : ''}`,
     `Access:    ${meta.rights === 'write' ? `read and write${meta.allowDestructive ? ', deletes allowed' : ', no deletes'}` : 'read only'} (key "${meta.keyName}")`,
-    `State:     ${status.state}${status.reason ? ` (${status.reason})` : ''}`,
+    `State:     ${status.state}${status.reason ? ` (${status.reason})` : ''}${status.state === 'bootstrapping' ? ' (still syncing, or the server is unreachable: see budgero status --log)' : ''}`,
     `Unsynced:  ${status.outbox_size ?? 0} change(s)`,
     `Version:   budgero ${VERSION}${versions.bundled ? `, worker ${versions.bundled}` : ''}`,
   ];

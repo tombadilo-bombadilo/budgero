@@ -193,6 +193,11 @@ export class Supervisor {
       }, wait);
       return;
     }
+    if (code === 143 || code === 0 || signal === 'SIGINT' || signal === 'SIGTERM') {
+      // Ctrl-C in a terminal reaches the worker too (same process group)
+      this.failure = new CliError('the Budgero worker was stopped');
+      return;
+    }
     const detail = code === 1 ? lastLoggedError(this.o.dir) : undefined;
     this.failure = new CliError(
       `the Budgero worker stopped (exit ${code ?? signal})${detail ? `: ${detail}` : ''}`,
