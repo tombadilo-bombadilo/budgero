@@ -162,7 +162,7 @@ describe('budgets of the space', () => {
     });
     // the same body for the default budget: the account is not in it
     const r = await write('POST', '/v1/transactions', add, 'key-trip-add-0000002');
-    expect(r).toEqual({ status: 422, body: { error: 'schema', field: 'accountId' } });
+    expect(r).toMatchObject({ status: 422, body: { error: 'schema', field: 'accountId' } });
     // the generic op endpoint forces the chosen budget too
     expect(
       (

@@ -145,7 +145,7 @@ const send = (fx: Fixture, method: string, path: string, body?: unknown, key = K
 const ops = (i = 0) => executed[i]!.ops.map((o) => ({ op: o.op, args: o.args }));
 async function schema(r: Response, field: string) {
   expect(r.status).toBe(422);
-  expect(await r.json()).toEqual({ error: 'schema', field });
+  expect(await r.json()).toMatchObject({ error: 'schema', field });
 }
 const rta = () => s.monthlyBudgets.getReadyToAssign(budgetId, M);
 const assigned = (cat: number) =>
@@ -179,8 +179,8 @@ describe('transaction wrappers', () => {
   it('PATCH maps every field to its column, in the fixed order', async () => {
     const fx = await setup();
     await send(fx, 'PATCH', `/v1/transactions/${tx}`, {
-      inflow: 1,
-      outflow: 2,
+      inflow: 10,
+      outflow: 20,
       categoryId: catA,
       date: '2026-11-02',
       payee: 'P',
@@ -193,8 +193,8 @@ describe('transaction wrappers', () => {
       'Date',
       'CategoryID',
       'AccountID',
-      'OutflowConverted',
-      'InflowConverted',
+      'OutflowNative',
+      'InflowNative',
     ]);
   });
 
@@ -267,7 +267,7 @@ describe('transaction wrappers', () => {
       inflow,
       outflow,
     });
-    await send(fx, 'POST', '/v1/transfers', { source: leg(0, 5), destination: leg(5, 0) }); // equal accounts pass the schema
+    await send(fx, 'POST', '/v1/transfers', { source: leg(0, 50), destination: leg(50, 0) }); // equal accounts pass the schema
     const id = ops()[0]!.args.transferId as string;
     expect(ops()[0]!.op).toBe('transactions.addTransfer');
     expect(id).toMatch(/^[0-9a-f-]{36}$/);
@@ -313,7 +313,7 @@ describe('PUT /v1/months/{m}/categories/{id}/assigned', () => {
 
   it('assigned over RTA ⇒ 422 unless allowOverAssign', async () => {
     const fx = await setup();
-    const amount = assigned(catB) + Math.max(rta(), 0) + 1;
+    const amount = assigned(catB) + Math.max(rta(), 0) + 10;
     await schema(await put(fx, catB, { amount }), 'allowOverAssign');
     expect(executed).toHaveLength(0);
     await put(fx, catB, { amount, allowOverAssign: true });
@@ -329,7 +329,7 @@ describe('PUT /v1/months/{m}/categories/{id}/assigned', () => {
     const fx = await setup();
     const r = await send(fx, 'POST', '/v1/ops/monthlyBudgets.upsertAssignment', {
       categoryId: catB,
-      amount: assigned(catB) + Math.max(rta(), 0) + 1,
+      amount: assigned(catB) + Math.max(rta(), 0) + 10,
       month: M,
     });
     await schema(r, 'allowOverAssign');
@@ -419,7 +419,7 @@ describe('POST /v1/months/{m}/move', () => {
 
   it('move from rta ⇒ one entry, over-assign checked', async () => {
     const fx = await setup();
-    const amount = Math.max(rta(), 0) + 1;
+    const amount = Math.max(rta(), 0) + 10;
     await schema(await move(fx, { from: 'rta', to: catB, amount }), 'allowOverAssign');
     expect(executed).toHaveLength(0);
     await move(fx, { from: 'rta', to: catB, amount, allowOverAssign: true });
@@ -430,11 +430,11 @@ describe('POST /v1/months/{m}/move', () => {
 
   it('move from == to, amount 0, month 2026-13, foreign category ⇒ 422', async () => {
     const fx = await setup();
-    await schema(await move(fx, { from: catA, to: catA, amount: 1 }), 'to');
-    await schema(await move(fx, { from: 'rta', to: 'rta', amount: 1 }), 'to');
+    await schema(await move(fx, { from: catA, to: catA, amount: 10 }), 'to');
+    await schema(await move(fx, { from: 'rta', to: 'rta', amount: 10 }), 'to');
     await schema(await move(fx, { from: catA, to: catB, amount: 0 }), 'amount');
-    await schema(await move(fx, { from: catA, to: catB, amount: 1 }, '2026-13'), 'month');
-    await schema(await move(fx, { from: catA, to: 999_999, amount: 1 }), 'to');
+    await schema(await move(fx, { from: catA, to: catB, amount: 10 }, '2026-13'), 'month');
+    await schema(await move(fx, { from: catA, to: 999_999, amount: 10 }), 'to');
     expect(executed).toHaveLength(0);
   });
 

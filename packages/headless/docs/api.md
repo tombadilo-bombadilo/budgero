@@ -68,16 +68,24 @@ query parameter `budgetId`: missing ⇒ `config.budgetId`; anything that is not 
 | `GET /v1/payees`            | `payees.getPayeesWithUsage(budgetId)`                                                                                              |
 | `GET /v1/transactions`      | `transactions.getAllTransactionsDetailed(budgetId)` rows, projected rows excluded, filtered                                        |
 | `GET /v1/transactions/{id}` | one such row; `404` if not in the budget                                                                                           |
-| `GET /v1/months/{YYYY-MM}`  | `{month, categories: getMonthlyBudget(month), readyToAssign: getReadyToAssignBreakdown(month)}` (process TZ); `400` on a bad month |
+| `GET /v1/months/{YYYY-MM}`  | `{month, categories: getMonthlyBudget(month), readyToAssign: getReadyToAssignBreakdown(month)}` (process TZ); `422` on a bad month |
 | `GET /v1/recurring`         | `recurring.listRecurringTransactions(budgetId)` (active templates)                                                                 |
 | `GET /v1/ops`               | `{allowed, destructive, closed, closedPrefixes, allowDestructive}` (see [op tiers](#op-tiers))                                     |
 
 A split row (`Category: "Split"`) carries its lines under `splits`:
 `[{categoryId, category, transferAccountId, outflow, inflow, memo, payee}]`.
 
-`/v1/transactions` query: `account`, `category` (ids), `payee` (exact), `since`/`until` (`YYYY-MM-DD`,
-inclusive), `cleared` (`true|false`; reconciled counts as cleared), `limit` (default 100, clamped to 1000,
-≥ 1), `offset` (≥ 0). A malformed value ⇒ `400 {"error":"schema","field":...}`.
+`/v1/transactions` query: `account`, `category` (ids), `payee` (a case-insensitive part of the payee; a transfer
+row also matches what clients show for it, `Transfer: <other account>`), `since`/`until` (real calendar days as
+`YYYY-MM-DD`, inclusive, `since` ≤ `until`), `cleared` (`true|false`; reconciled counts as cleared), `limit`
+(default 100, clamped to 1000, ≥ 1), `offset` (≥ 0). The envelope also carries
+`page: {total, limit, offset, hasMore}` (`total` = rows matching the filters). A malformed value ⇒
+`422 {"error":"schema","field":...,"message":...}` (all read routes).
+
+`readyToAssign.mode` is the budget's Ready to Assign setting. `cumulative` (the default): income and assignments
+add up over all time up to today, so every month answers the same breakdown (`month` is today's date).
+`monthly`: income and assignments through the asked month, minus last month's overspending
+(`priorCashOverspend`); categories start each month fresh. `futureAssignments` is reserved and always `0`.
 
 ## Status
 
@@ -155,18 +163,36 @@ Role `write`, and `readOnly: false` in `config.json`. Every write needs an `Idem
 64 KiB. Amounts are integer milliunits. The budget is `?budgetId=` or `config.budgetId` (see
 [Budgets](#budgets)): ids are checked against it, and `budgetId` is forced to it wherever an op carries one.
 
-| Route                                               | Ops issued                                                                                                                                                                                                                                                                                                                                                                                             |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `POST /v1/ops/{op}`                                 | the op, body = its args (tier from `GET /v1/ops`)                                                                                                                                                                                                                                                                                                                                                      |
-| `POST /v1/transactions`                             | 1 × `transactions.add`, body = its args                                                                                                                                                                                                                                                                                                                                                                |
-| `PATCH /v1/transactions/{id}`                       | one `transactions.updateColumn` per field, in this order: `memo`, `payee`, `date`, `categoryId`, `accountId`, `outflow`, `inflow`; then `cleared` ⇒ `transactions.setCleared`. At least one field. `accountId` moves the row (core converts across currencies); a missing or foreign account, a transfer leg, or a split parent moved onto one of its lines' transfer accounts ⇒ `422 field accountId` |
-| `DELETE /v1/transactions/{id}`                      | 1 × `transactions.delete` (no body)                                                                                                                                                                                                                                                                                                                                                                    |
-| `POST /v1/transfers`                                | 1 × `transactions.addTransfer` (`{source, destination, time?}`); `transferId` generated and kept for retries                                                                                                                                                                                                                                                                                           |
-| `PUT /v1/months/{YYYY-MM}/categories/{id}/assigned` | 1 × `monthlyBudgets.upsertAssignment`; body `{amount, allowOverAssign?, allowOverspend?}`, `amount` = the new assigned total                                                                                                                                                                                                                                                                           |
-| `POST /v1/months/{YYYY-MM}/move`                    | 1 × `monthlyBudgets.batchUpsertAssignments` (not subject to `allowDestructive`); body `{from: id\|"rta", to: id\|"rta", amount, allowOverAssign?, allowOverspend?}`                                                                                                                                                                                                                                    |
+| Route                                               | Ops issued                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /v1/ops/{op}`                                 | the op, body = its args (tier from `GET /v1/ops`)                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `POST /v1/transactions`                             | 1 × `transactions.add`, body = its args                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `PATCH /v1/transactions/{id}`                       | one `transactions.updateColumn` per field, in this order: `memo`, `payee`, `date`, `categoryId`, `accountId`, `outflow` (column `OutflowNative`), `inflow` (`InflowNative`); then `cleared` ⇒ `transactions.setCleared`. At least one field. Amounts are the account's own, as in `POST /v1/transactions`. `accountId` moves the row (core converts across currencies); a missing or foreign account, a transfer leg, or a split parent moved onto one of its lines' transfer accounts ⇒ `422 field accountId` |
+| `DELETE /v1/transactions/{id}`                      | 1 × `transactions.delete` (no body). The answer adds `deleted: [ids]`: every row the delete removes (a transfer's other leg, a split's transfer mirrors), kept in the record for retries                                                                                                                                                                                                                                                                                                                       |
+| `POST /v1/transfers`                                | 1 × `transactions.addTransfer` (`{source, destination, time?}`); `transferId` generated and kept for retries                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `PUT /v1/months/{YYYY-MM}/categories/{id}/assigned` | 1 × `monthlyBudgets.upsertAssignment`; body `{amount, allowOverAssign?, allowOverspend?}`, `amount` = the new assigned total                                                                                                                                                                                                                                                                                                                                                                                   |
+| `POST /v1/months/{YYYY-MM}/move`                    | 1 × `monthlyBudgets.batchUpsertAssignments` (not subject to `allowDestructive`); body `{from: id\|"rta", to: id\|"rta", amount, allowOverAssign?, allowOverspend?}`                                                                                                                                                                                                                                                                                                                                            |
 
 Checks (the web app's, run on the live DB only when the request will execute; a retry the ledger answers
-skips them):
+skips them). Every check applies to the same op sent through `POST /v1/ops/{op}` too
+(`src/writes/app-rules.ts`):
+
+- amounts fit the currency they are stored in, as the app's amount cells allow: fiat at most
+  `min(2, the currency's minor units)` decimals (USD 2, JPY 0: a milliunit amount must be a multiple of 10,
+  resp. 1000), crypto (stored at 1e8 per unit) any integer. Transactions, splits and `PATCH` amounts use the
+  account's currency (each transfer leg its own), assignments and moves the budget's ⇒ `422` on the amount's
+  field, e.g. `message: "USD amounts have at most 2 decimals"`.
+- assignments (`assigned`, `move`, `monthlyBudgets.upsertAssignment`/`batchUpsertAssignments`) only to a
+  category the planning view shows as a row (`getMonthlyBudget`): not Income, Transfers or Uncategorized
+  (credit card payment categories are rows). One exception: an amount already assigned to such a category can
+  be set back to `0`. Else `422 field categoryId` (`from`/`to` for a move).
+- the Transfers category only where the app's picker offers it: never on a plain transaction, a `PATCH`, a
+  batch edit or a reassign; on a split line only when it transfers from an on-budget account to an off-budget
+  one. A transfer between two on-budget accounts takes no `categoryId` (core sets Transfers); across the
+  budget boundary only the on-budget leg may name one. The category of a leg of a transfer between two
+  on-budget accounts cannot be changed (`422 field categoryId`).
+- an id that does not exist ⇒ `message: "no transaction 9999"` (likewise account, category, …); one of
+  another budget ⇒ `"… is in another budget"`.
 
 - assigned: an increase above Ready to Assign ⇒ `422 field allowOverAssign` unless `allowOverAssign: true`;
   a decrease that would overspend a later month ⇒ `422 field allowOverspend` unless `allowOverspend: true`.
@@ -215,8 +241,8 @@ status?, reordered?, partial?, error?}`, e.g. `200 {"results":[{"id":8631}],"mut
 | 403  | `{"error":"role"}`                                                                           | token role below `write`                                                                          |
 | 403  | `{"error":"policy"}`                                                                         | a `closed` op, or a `destructive` op without `allowDestructive`                                   |
 | 409  | answer + `error: dropped`                                                                    | an op was dropped by the admin                                                                    |
-| 422  | `{"error":"schema","field"}`                                                                 | bad key, body, args, foreign id, failed check; nothing recorded                                   |
+| 422  | `{"error":"schema","field","message"}`                                                       | bad key, body, args, foreign id, failed check; nothing recorded. `message` says why               |
 | 422  | `{"error":"key_reuse"}`                                                                      | same key, different method, path or body                                                          |
-| 422  | answer + `error: failed`                                                                     | the first op failed in prepare or apply                                                           |
+| 422  | answer + `error: failed`, `reason?`                                                          | the first op failed in prepare or apply; `reason` is core's refusal message when it gave one      |
 | 429  | `{"error":"rebuild_window"}`                                                                 | more than 5 exits 76 in 10 min                                                                    |
 | 503  | `{"error":"pending\|quarantine_pending\|not_ready"}`                                         | write gate closed: not `live`, sync not settled, outbox not empty, or a blocking quarantine entry |

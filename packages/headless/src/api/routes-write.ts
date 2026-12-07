@@ -3,6 +3,7 @@ import { SchemaError, validateArgs } from '../writes/schemas.js';
 import { bodyHash } from '../writes/canonical.js';
 import { decide } from '../writes/ledger-rules.js';
 import { assertOwnership } from '../writes/ownership.js';
+import { assertAppRules } from '../writes/app-rules.js';
 import {
   addTransaction,
   addTransfer,
@@ -48,6 +49,7 @@ async function submit(
     return json(422, { error: 'key_reuse' }); // needs no DB
   const answerable = rec !== undefined && decide(rec, rec.bodyHash).kind !== 'reexecute';
   let { ops } = plan;
+  let deleted: number[] | undefined;
   // outbox_blocked never returns to live in-process: nothing can execute, the engine answers (202 blocked / 503)
   if (!answerable && ctx.sm.state !== 'outbox_blocked') {
     const services = readServices(ctx);
@@ -56,9 +58,13 @@ async function submit(
         for (const o of xs) {
           try {
             assertOwnership(o.op, o.args, services, budgetId); // validated copies
+            assertAppRules(o.op, o.args, services, budgetId, o.hint);
           } catch (e) {
             throw e instanceof SchemaError && e.field === 'newValue' && o.field
-              ? new SchemaError(o.field)
+              ? new SchemaError(
+                  o.field,
+                  e.message === 'invalid argument: newValue' ? undefined : e.message
+                )
               : e;
           }
         }
@@ -66,9 +72,13 @@ async function submit(
       };
       ops = own(ops);
       if (plan.live) ops = own(plan.live(services));
+      if (plan.deletes) deleted = plan.deletes(services);
     } else return NOT_READY; // live checks need the DB
   }
-  const generated: { transferId?: string } = {};
+  const generated: { transferId?: string; deleted?: number[] } = {};
+  // kept with the record, so a retry answered from the ledger lists them too (the rows are gone by then)
+  deleted = rec?.generated.deleted ?? deleted;
+  if (deleted) generated.deleted = deleted;
   for (const o of ops) {
     if (o.op !== 'transactions.addTransfer') continue;
     // read outside the write lock: a racing loser is answered from the winner's record, so a spare UUID is harmless
@@ -76,7 +86,7 @@ async function submit(
     generated.transferId = rec?.generated.transferId ?? globalThis.crypto.randomUUID(); // the generator the op registry uses
     o.args.transferId = generated.transferId;
   }
-  return await ctx.writes!.execute({
+  const res = await ctx.writes!.execute({
     key,
     method,
     path,
@@ -84,6 +94,15 @@ async function submit(
     ops: ops.map(({ op, args }) => ({ op, args, create: CREATE_OPS.includes(op) })),
     generated,
   });
+  // DELETE: every row the delete removed (a transfer's other leg, a split's mirrors), on an applied answer
+  if (
+    deleted &&
+    (res.status === 200 || res.status === 202) &&
+    res.body &&
+    typeof res.body === 'object'
+  )
+    return { ...res, body: { ...(res.body as object), deleted } };
+  return res;
 }
 
 /** A write route: Idempotency-Key, body, `build` (policy + schemas), then `submit`. */
@@ -102,7 +121,8 @@ function writeRoute(method: string, path: RegExp, build: Build, readBody = true)
         if ('status' in plan) return plan;
         return await submit(ctx, key, method, hashedPath(req!, q), body, plan, budgetId);
       } catch (e) {
-        if (e instanceof SchemaError) return json(422, { error: 'schema', field: e.field });
+        if (e instanceof SchemaError)
+          return json(422, { error: 'schema', field: e.field, message: e.message });
         throw e;
       }
     },

@@ -23,7 +23,7 @@ export interface WriteRequest {
   body: unknown;
   /** Validated by the route (policy + schema). */
   ops: { op: string; args: Record<string, unknown>; create: boolean }[];
-  generated?: { transferId?: string };
+  generated?: { transferId?: string; deleted?: number[] };
   /** Fixed op ids (one per op) instead of the nonce-derived ones: the push-queue drain reuses the web app's id. */
   opIds?: string[];
 }
@@ -197,7 +197,7 @@ export class WriteEngine {
       );
 
       const landed: string[] = [];
-      let fail: { i: number; phase: 'prepare' | 'apply' | 'outbox' } | undefined;
+      let fail: { i: number; phase: 'prepare' | 'apply' | 'outbox'; reason?: string } | undefined;
       for (const i of todo) {
         const { opId } = rec.ops[i]!;
         let prepared = false;
@@ -225,7 +225,7 @@ export class WriteEngine {
             phase,
             err: { name: e?.name, code: e?.code },
           });
-          fail = { i, phase };
+          fail = { i, phase, reason: domainReason(err) };
           break;
         }
       }
@@ -233,6 +233,8 @@ export class WriteEngine {
       if (fail) {
         const r = ledger.byKey(req.key)!;
         r.ops[fail.i]!.state = fail.phase === 'outbox' ? 'unknown' : 'failed';
+        // returned to the caller (the local client that sent the request), never logged
+        if (fail.phase !== 'outbox' && fail.reason) r.ops[fail.i]!.reason = fail.reason;
         for (const o of r.ops.slice(fail.i + 1)) o.state = 'skipped';
         if (fail.i > 0) r.partial = true;
         // the consequence is decided before the write, so a failing ledger write cannot skip it
@@ -305,4 +307,22 @@ export class WriteEngine {
     if (d.kind === 'answer' && d.status !== 409) return json(d.status, d.body);
     return json(202, answerBody(rec, { status: 'pending' }));
   }
+}
+
+/** Core's user-facing refusal (ValidationError, NotFoundError: written for the app's toasts), else undefined. */
+function domainReason(err: unknown): string | undefined {
+  for (
+    let e = err as { name?: unknown; message?: unknown; cause?: unknown } | undefined, n = 0;
+    e && n < 4;
+    n++
+  ) {
+    if (
+      (e.name === 'ValidationError' || e.name === 'NotFoundError') &&
+      typeof e.message === 'string' &&
+      e.message
+    )
+      return e.message.slice(0, 500);
+    e = e.cause as typeof e;
+  }
+  return undefined;
 }

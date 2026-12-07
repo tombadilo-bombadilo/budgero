@@ -6,6 +6,8 @@
 export const UPDATE_COLUMN_ALLOWED = [
   'outflowconverted',
   'inflowconverted',
+  'outflownative',
+  'inflownative',
   'categoryid',
   'memo',
   'date',
@@ -224,6 +226,8 @@ const normaliseColumn = (name: unknown) =>
 const COLUMN_NAME: Record<(typeof UPDATE_COLUMN_ALLOWED)[number], string> = {
   outflowconverted: 'OutflowConverted',
   inflowconverted: 'InflowConverted',
+  outflownative: 'OutflowNative',
+  inflownative: 'InflowNative',
   categoryid: 'CategoryID',
   memo: 'Memo',
   date: 'Date',
@@ -233,6 +237,8 @@ const COLUMN_NAME: Record<(typeof UPDATE_COLUMN_ALLOWED)[number], string> = {
 const COLUMN_VALUE: Record<string, Field> = {
   outflowconverted: 'amount',
   inflowconverted: 'amount',
+  outflownative: 'amount',
+  inflownative: 'amount',
   categoryid: id('category'),
   memo: 'str',
   date: 'date',

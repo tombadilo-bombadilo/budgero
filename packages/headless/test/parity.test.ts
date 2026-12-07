@@ -313,7 +313,7 @@ const STEPS: Step[] = [
         ['Payee', 'Coop'],
         ['Date', '2026-10-12'],
         ['CategoryID', r.cat2],
-        ['OutflowConverted', 15_000],
+        ['OutflowNative', 15_000],
       ]
         .map(([columnName, newValue]): OpCall => ({
           op: 'transactions.updateColumn',

@@ -17,6 +17,7 @@ export interface LedgerOp {
   version?: number;
   create?: boolean; // set by the write engine: lets decide() flag requery on reordered creates
   requery?: true; // set by the verdict on a reordered create: its row id names another row elsewhere
+  reason?: string; // a failed op: core's refusal message (ValidationError/NotFoundError), for the answer
 }
 
 export interface LedgerRecord {
@@ -26,7 +27,7 @@ export interface LedgerRecord {
   base: number;
   reordered: boolean;
   partial: boolean;
-  generated: { transferId?: string };
+  generated: { transferId?: string; deleted?: number[] };
   ops: LedgerOp[];
   updatedAt?: string; // ISO, drives the 30-day prune
 }
