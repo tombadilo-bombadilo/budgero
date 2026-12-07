@@ -17,7 +17,22 @@ export function readsOpen(ctx: ApiCtx): boolean {
   );
 }
 
-const bad = (field: string): Result => json(400, { error: 'schema', field });
+const bad = (field: string, message = `invalid argument: ${field}`): Result =>
+  json(422, { error: 'schema', field, message });
+/** A real calendar day as YYYY-MM-DD (2026-02-31 is not one). */
+const isDay = (v: string) => {
+  if (!ISO_DATE.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+};
+
+/** A list page: `data` plus `page` in the envelope. */
+class Paged {
+  constructor(
+    readonly data: unknown[],
+    readonly page: { total: number; limit: number; offset: number; hasMore: boolean }
+  ) {}
+}
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const ID = /^[1-9]\d{0,15}$/;
@@ -65,7 +80,9 @@ function read(path: RegExp, fn: Reader, scoped = true): Route {
       if (typeof budgetId !== 'number') return budgetId;
       const out = fn(s, budgetId, params, q, ctx);
       if (out && typeof out === 'object' && 'status' in out && 'body' in out) return out as Result;
-      return json(200, { data: out, stale: ctx.sm.state !== 'live' });
+      const stale = ctx.sm.state !== 'live';
+      if (out instanceof Paged) return json(200, { data: out.data, stale, page: out.page });
+      return json(200, { data: out, stale });
     },
   };
 }
@@ -81,8 +98,12 @@ function listTransactions(s: Services, budgetId: number, q: URLSearchParams): Re
     if (Number.isNaN(v)) return bad(k);
   const since = q.get('since');
   const until = q.get('until');
-  if (since !== null && !ISO_DATE.test(since)) return bad('since');
-  if (until !== null && !ISO_DATE.test(until)) return bad('until');
+  if (since !== null && !isDay(since))
+    return bad('since', `invalid date "${since}": use a real day as YYYY-MM-DD`);
+  if (until !== null && !isDay(until))
+    return bad('until', `invalid date "${until}": use a real day as YYYY-MM-DD`);
+  if (since !== null && until !== null && since > until)
+    return bad('until', `until (${until}) is before since (${since})`);
   const cleared = q.get('cleared');
   if (cleared !== null && cleared !== 'true' && cleared !== 'false') return bad('cleared');
   const limitRaw = q.get('limit');
@@ -90,7 +111,12 @@ function listTransactions(s: Services, budgetId: number, q: URLSearchParams): Re
   const limit = Math.min(limitRaw === null ? 100 : Number(limitRaw), MAX_LIMIT);
   const offsetRaw = q.get('offset') ?? '0';
   if (!/^\d{1,15}$/.test(offsetRaw)) return bad('offset');
-  const payee = q.get('payee');
+  // case-insensitive part of the payee, or of what a transfer row without one shows: "Transfer: <account>"
+  const payee = q.get('payee')?.trim().toLowerCase() || null;
+  const shownPayee = (t: { Payee?: string | null; TransferAccountName?: string | null }) =>
+    [t.Payee ?? '', t.TransferAccountName ? `Transfer: ${t.TransferAccountName}` : '']
+      .join('\n')
+      .toLowerCase();
   // shortcut: filters in memory over the budget's rows; move to SQL if budgets grow past ~100k rows
   const rows = s.transactions
     .getAllTransactionsDetailed(budgetId)
@@ -99,13 +125,16 @@ function listTransactions(s: Services, budgetId: number, q: URLSearchParams): Re
         !t.IsProjected &&
         (account === undefined || t.AccountID === account) &&
         (category === undefined || t.CategoryID === category) &&
-        (payee === null || t.Payee === payee) &&
+        (payee === null || shownPayee(t).includes(payee)) &&
         (since === null || t.Date >= since) &&
         (until === null || t.Date <= until) &&
         (cleared === null || Boolean(t.Cleared || t.Reconciled) === (cleared === 'true'))
     );
   const offset = Number(offsetRaw);
-  return rows.slice(offset, offset + limit).map((t) => withSplits(s, t));
+  return new Paged(
+    rows.slice(offset, offset + limit).map((t) => withSplits(s, t)),
+    { total: rows.length, limit, offset, hasMore: offset + limit < rows.length }
+  );
 }
 
 /** A split row reads as Category "Split": its lines (category, amounts, memo) come along under `splits`. */
