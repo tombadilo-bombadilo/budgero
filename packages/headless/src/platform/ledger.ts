@@ -49,7 +49,7 @@ export class Ledger {
     private readonly isInOutbox: (id: string) => boolean
   ) {
     this.path = join(dir, 'ledger.json');
-    this.chain = new FileChain(this.path);
+    this.chain = new FileChain(this.path, 0o600); // holds decrypted args
   }
 
   async load(): Promise<void> {

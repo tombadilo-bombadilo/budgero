@@ -50,7 +50,7 @@ export class OutboxStorage implements QueueStorage {
     private readonly hooks: OutboxHooks
   ) {
     this.path = join(dir, 'outbox.json');
-    this.chain = new FileChain(this.path);
+    this.chain = new FileChain(this.path, 0o600); // holds decrypted args
   }
 
   async load(spaceId: string): Promise<MutationPayload[]> {

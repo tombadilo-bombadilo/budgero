@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, readFile, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { MutationPayload } from '@budgero/runtime';
@@ -37,6 +37,13 @@ const rec = (key: string, ops: [string, OpState, boolean?][]): LedgerRecord => (
   })),
 });
 const DAY = 86_400_000;
+
+describe('Ledger file', () => {
+  it('ledger.json holds decrypted args => written 0600', async () => {
+    await new Ledger(dir, () => false).upsert(rec('k', [['a', 'queued']]));
+    expect((await stat(join(dir, 'ledger.json'))).mode & 0o777).toBe(0o600);
+  });
+});
 
 describe('Ledger.reconcile', () => {
   it('queued op missing from the outbox => append its entry', async () => {

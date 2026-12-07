@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdir, mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, readFile, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { MutationPayload } from '@budgero/runtime';
@@ -38,6 +38,11 @@ afterEach(async () => {
 });
 
 describe('OutboxStorage', () => {
+  it('outbox.json holds decrypted args => written 0600', async () => {
+    await new OutboxStorage(dir, hooks).save('s1', [m('a')]);
+    expect((await stat(file())).mode & 0o777).toBe(0o600);
+  });
+
   it('save with a new id => onEnqueued before the promise resolves, timestamp ISO on disk', async () => {
     const s = new OutboxStorage(dir, hooks);
     const p = s.save('s1', [m('a')]);

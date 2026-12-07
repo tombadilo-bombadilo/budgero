@@ -7,7 +7,10 @@ import { ConfigError } from '../errors.js';
 export class FileChain {
   private tail: Promise<void> = Promise.resolve();
 
-  constructor(private readonly path: string) {}
+  constructor(
+    private readonly path: string,
+    private readonly mode = 0o666
+  ) {}
 
   async write(json: unknown): Promise<void> {
     // async: serialisation errors reject, not throw
@@ -24,7 +27,7 @@ export class FileChain {
   private async atomicWrite(data: string): Promise<void> {
     const tmp = `${this.path}.tmp-${randomBytes(6).toString('hex')}`;
     try {
-      const fh = await open(tmp, 'w');
+      const fh = await open(tmp, 'w', this.mode);
       try {
         await fh.writeFile(data);
         await fh.sync();
