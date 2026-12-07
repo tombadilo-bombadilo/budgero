@@ -138,13 +138,13 @@ export const isTransfersCategory = (name: string | null | undefined) =>
 const onBudget = (s: Services, accountId: number) =>
   Number(s.accounts.getAccount(accountId).OnBudget) !== 0;
 
-const TRANSFERS_HELP =
-  'Transfers is the system category of transfers between accounts; for a transfer use add_transfer (POST /v1/transfers)';
-
 function refuseTransfersCategory(field: string, s: Services, categoryId: unknown) {
   if (typeof categoryId !== 'number') return;
   if (isTransfersCategory(s.categories.getCategory(categoryId).Name))
-    throw new SchemaError(field, `a transaction cannot be put in Transfers: ${TRANSFERS_HELP}`);
+    throw new SchemaError(
+      field,
+      'a transaction cannot be put in Transfers: that category is only for transfers between accounts, so make a transfer instead'
+    );
 }
 
 /**
@@ -186,7 +186,7 @@ function transferLegCategories(args: Args, s: Services) {
     throw new SchemaError(
       `${side}.categoryId`,
       srcOn && dstOn
-        ? 'a transfer between two budget accounts has no category: leave categoryId out (only a transfer to or from an off-budget account can be spent from a category)'
+        ? 'a transfer between two budget accounts has no category (only a transfer to or from an off-budget account can be spent from a category)'
         : 'only the leg in the on-budget account can have a category'
     );
   }
