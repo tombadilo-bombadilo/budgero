@@ -11,7 +11,17 @@ export interface WriteAnswer {
   reordered?: boolean;
   partial?: boolean;
   error?: string;
+  /** DELETE: every row the delete removed (a transfer's other leg too). */
+  deleted?: number[];
   [k: string]: unknown;
+}
+
+/** A list page as the worker counted it. */
+export interface Page {
+  total: number;
+  limit: number;
+  offset: number;
+  hasMore: boolean;
 }
 
 export interface WriteResult {
@@ -43,18 +53,40 @@ export interface ApiClientOptions {
   sleep?: (ms: number) => Promise<void>;
   /** Sent as `?budgetId=` on every read and write: the budget of the space this client works in. */
   budgetId?: number;
+  /** Who reads the errors: the CLI names its flags (--allow-over-assign), MCP the tool parameters. */
+  transport?: Transport;
 }
+
+export type Transport = 'cli' | 'mcp';
 
 /** `[A-Za-z0-9_-]{16,128}`, never `pushq_`: what the headless accepts as an Idempotency-Key. */
 export const newIdempotencyKey = (): string => `cli_${randomBytes(18).toString('base64url')}`;
 
-const FIELD_HINTS: Record<string, string> = {
-  allowOverAssign: 'that is more than Ready to Assign (pass --allow-over-assign to do it anyway)',
-  allowOverspend:
-    'that would overspend this category in a later month (pass --allow-overspend to do it anyway)',
+/** Overrides the "anyway" switches: a flag in the CLI, a tool parameter in MCP. */
+const OVERRIDES: Record<string, { what: string; cli: string; mcp: string }> = {
+  allowOverAssign: {
+    what: 'that is more than Ready to Assign',
+    cli: 'pass --allow-over-assign to do it anyway',
+    mcp: 'set allowOverAssign: true to do it anyway',
+  },
+  allowOverspend: {
+    what: 'that would overspend this category in a later month',
+    cli: 'pass --allow-overspend to do it anyway',
+    mcp: 'set allowOverspend: true to do it anyway',
+  },
 };
 
-function describeError(status: number, body: Record<string, unknown>): ApiError {
+/** The headless's own message, unless it is the generic `invalid argument: <field>`. */
+const serverMessage = (body: Record<string, unknown>): string | undefined => {
+  const m = typeof body.message === 'string' ? body.message : undefined;
+  return m && m !== `invalid argument: ${String(body.field)}` ? m : undefined;
+};
+
+function describeError(
+  status: number,
+  body: Record<string, unknown>,
+  transport: Transport = 'cli'
+): ApiError {
   const err = String(body.error ?? 'error');
   if (status === 403 && err === 'read_only')
     return new ApiError(
@@ -72,18 +104,28 @@ function describeError(status: number, body: Record<string, unknown>): ApiError 
     );
   if (status === 422 && err === 'schema') {
     const field = String(body.field ?? '?');
-    return new ApiError(status, body, FIELD_HINTS[field] ?? `invalid value: ${field}`);
+    const o = OVERRIDES[field];
+    if (o) return new ApiError(status, body, `${o.what} (${o[transport]})`);
+    return new ApiError(status, body, serverMessage(body) ?? `invalid value: ${field}`);
   }
   if (status === 422 && err === 'key_reuse')
     return new ApiError(status, body, 'idempotency key reused with a different request');
   if (status === 422 && err === 'failed')
-    return new ApiError(status, body, 'Budgero could not apply this change');
+    return new ApiError(
+      status,
+      body,
+      typeof body.reason === 'string' && body.reason
+        ? `Budgero could not apply this change: ${body.reason}`
+        : 'Budgero could not apply this change'
+    );
   if (status === 404 && err === 'budget_not_found')
     return new ApiError(
       status,
       body,
       'that budget is not in this space',
-      'run `budgero budgets` to list the budgets'
+      transport === 'mcp'
+        ? 'call list_budgets to list the budgets'
+        : 'run `budgero budgets` to list the budgets'
     );
   if (status === 404) return new ApiError(status, body, 'not found');
   if (status === 409 && err === 'dropped')
@@ -119,6 +161,15 @@ export class ApiClient {
   /** The same worker, with every read and write in budget `budgetId` (one connection covers the whole space). */
   forBudget(budgetId: number): ApiClient {
     return new ApiClient({ ...this.o, budgetId });
+  }
+
+  /** The same worker, with errors worded for `transport` (CLI flags or MCP tool parameters). */
+  forTransport(transport: Transport): ApiClient {
+    return new ApiClient({ ...this.o, transport });
+  }
+
+  get transport(): Transport {
+    return this.o.transport ?? 'cli';
   }
 
   private withBudget(path: string): string {
@@ -178,7 +229,7 @@ export class ApiClient {
   async status(): Promise<WorkerStatus> {
     const r = await this.send('GET', '/v1/status', {});
     if (r === 'unreachable') throw new CliError('the Budgero worker is not reachable');
-    if (r.status !== 200) throw describeError(r.status, r.body);
+    if (r.status !== 200) throw describeError(r.status, r.body, this.transport);
     return r.body as WorkerStatus;
   }
 
@@ -187,12 +238,20 @@ export class ApiClient {
     path: string,
     query?: Record<string, string | number | boolean | undefined>
   ): Promise<T> {
+    return (await this.getPage<T>(path, query)).data;
+  }
+
+  /** A read route with its envelope: `data`, and `page` on a list that pages. */
+  async getPage<T>(
+    path: string,
+    query?: Record<string, string | number | boolean | undefined>
+  ): Promise<{ data: T; page?: Page }> {
     const qs = new URLSearchParams();
     for (const [k, v] of Object.entries(query ?? {})) if (v !== undefined) qs.set(k, String(v));
     const full = this.withBudget(qs.size ? `${path}?${qs}` : path);
     const r = await this.withRetry('GET', full, {});
-    if (r.status !== 200) throw describeError(r.status, r.body);
-    return r.body.data as T;
+    if (r.status !== 200) throw describeError(r.status, r.body, this.transport);
+    return { data: r.body.data as T, page: r.body.page as Page | undefined };
   }
 
   /**
@@ -208,6 +267,6 @@ export class ApiClient {
     const r = await this.withRetry(method, this.withBudget(path), { 'idempotency-key': key }, body);
     if (r.status === 200 || r.status === 202 || r.status === 201)
       return { httpStatus: r.status, answer: r.body as WriteAnswer, idempotencyKey: key };
-    throw describeError(r.status, r.body);
+    throw describeError(r.status, r.body, this.transport);
   }
 }
