@@ -70,6 +70,18 @@ const txs = [
   { ID: 500, Date: '2026-12-01', CategoryID: 103, Category: 'Income', Memo: 'pay', Payee: 'Employer', Reconciled: true, Cleared: true, InflowConverted: 2000000, OutflowConverted: 0, AccountID: 1, Account: 'Checking' },
 ];
 
+// a second budget of the same space: one connection covers both
+const budgets = [
+  { id: 1, name: 'Household budget', currency: 'EUR' },
+  { id: 2, name: 'Vacation', currency: 'USD' },
+];
+const second = {
+  '/v1/accounts': [{ ID: 4, Name: 'Travel card', Currency: 'USD', Type: 'Credit', BalanceNative: -50000, OnBudget: true, BudgetID: 2 }],
+  '/v1/category-groups': [{ ID: 20, Name: 'Trip', Position: 1 }],
+  '/v1/categories': [{ ID: 200, Name: 'Hotels', CategoryGroupID: 20, Position: 1 }],
+  '/v1/transactions': [],
+};
+
 const send = (res, status, body) => {
   res.writeHead(status, { 'content-type': 'application/json' });
   res.end(JSON.stringify(body));
@@ -86,14 +98,22 @@ const server = createServer((req, res) => {
     const state = halted ? 'halted' : live ? 'live' : 'bootstrapping';
     if (url.pathname === '/v1/status')
       return send(res, 200, { state, reason: halted ? (knobs.haltReason ?? 'auth_failed') : null, stale: !live, outbox_size: 0, serverVersion: '1.25.0', bundledVersion: '1.25.0' });
+    const budgetParam = url.searchParams.get('budgetId');
+    const budgetId = budgetParam === null ? config.budgetId : Number(budgetParam);
+    if (url.pathname !== '/v1/budgets' && !budgets.some((b) => b.id === budgetId))
+      return send(res, 404, { error: 'budget_not_found' });
     if (req.method === 'GET') {
       if (!live) return send(res, 503, { error: 'not_ready' });
-      const data = {
-        '/v1/accounts': accounts,
-        '/v1/category-groups': groups,
-        '/v1/categories': categories,
-        '/v1/transactions': txs,
-      }[url.pathname];
+      if (url.pathname === '/v1/budgets')
+        return send(res, 200, { data: budgets.map((b) => ({ ...b, isDefault: b.id === config.budgetId })), stale: false });
+      const data = (budgetId === 2
+        ? second
+        : {
+            '/v1/accounts': accounts,
+            '/v1/category-groups': groups,
+            '/v1/categories': categories,
+            '/v1/transactions': txs,
+          })[url.pathname];
       if (data) return send(res, 200, { data, stale: false });
       const tx = /^\/v1\/transactions\/(\d+)$/.exec(url.pathname);
       if (tx) {
@@ -117,7 +137,7 @@ const server = createServer((req, res) => {
     }
     // writes
     const key = req.headers['idempotency-key'];
-    appendFileSync(join(dir, 'fake-writes.jsonl'), `${JSON.stringify({ method: req.method, path: url.pathname, key, body: raw ? JSON.parse(raw) : null })}\n`);
+    appendFileSync(join(dir, 'fake-writes.jsonl'), `${JSON.stringify({ method: req.method, path: url.pathname, budgetId: budgetParam, key, body: raw ? JSON.parse(raw) : null })}\n`);
     if (config.readOnly) return send(res, 403, { error: 'read_only' });
     if (!key || !/^[A-Za-z0-9_-]{16,128}$/.test(key)) return send(res, 422, { error: 'schema', field: 'Idempotency-Key' });
     if (pendingLeft > 0) {

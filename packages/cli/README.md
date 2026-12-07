@@ -24,8 +24,24 @@ Needs Node.js 22 or later. Works with Budgero Cloud and self-hosted Budgero.
    and type the code. Self-hosted? Add your server: `npx budgero connect --server https://budget.example.com`.
 
 That is all. Everything is stored in `~/.config/budgero` (Windows: `%APPDATA%\budgero`, or
-`$BUDGERO_HOME`), readable only by you. To use several budget spaces, give each a profile:
+`$BUDGERO_HOME`), readable only by you. To use several spaces, give each a profile:
 `budgero connect --profile work`, then `budgero --profile work budget`.
+
+## Budgets
+
+One connection covers every budget of its space (workspace). The budget that was open in the app
+when you made the code is the default; the others work too:
+
+```sh
+budgero budgets                     # the space's budgets, the default marked
+budgero accounts --budget Vacation  # any command: --budget <name or id> (or -b)
+budgero tx add 80 "Hotel" --account "Travel card" --budget Vacation
+budgero use Vacation                # make Vacation the default
+```
+
+Accounts and categories are looked up inside the chosen budget. `use` takes effect at once for every
+command, also through a running `budgero serve`; a running `budgero mcp` keeps its default until you
+restart it.
 
 To remove a connection: `budgero disconnect` (then revoke the key in the app).
 
@@ -45,7 +61,7 @@ budgero transfer 300 --from Checking --to "Credit card"
 budgero assign 450 --category Groceries          # sets the month's assigned total
 budgero move 50 --from Fun --to Groceries        # move money between categories
 budgero move 100 --from rta --to Vacation        # rta = Ready to Assign
-budgero status                      # connection and sync state
+budgero status                      # connection, default budget and sync state
 ```
 
 - **Amounts** are plain decimals in the account's (or the budget's) currency: `12`, `12.5`, `12.50`,
@@ -72,6 +88,7 @@ stdio. Tools:
 
 | Tool | What it does |
 |---|---|
+| `list_budgets` | the budgets of the space, the default marked |
 | `get_budget_month` | Ready to Assign plus assigned / activity / available per category for a month |
 | `get_ready_to_assign` | Ready to Assign for a month with the numbers behind it |
 | `list_accounts` | accounts with balances |
@@ -84,7 +101,10 @@ stdio. Tools:
 | `assign_to_category` | set a category's assigned amount for a month |
 | `move_money` | move money between categories or Ready to Assign |
 
-A read-only key exposes only the read tools.
+A read-only key exposes only the read tools. Every tool except `list_budgets` takes an optional
+`budget` argument (name or id) to work in another budget of the space; without it the tool uses the
+default budget (`budgero use`, or `budgero mcp --budget <name>` for this server only). Agents are told
+to call `list_budgets` when you name a budget.
 
 Connect once in a terminal first (`npx budgero connect`), then add the server to your client.
 Use `--profile <name>` in the args for another profile.

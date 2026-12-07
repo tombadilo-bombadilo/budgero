@@ -4,6 +4,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import * as actions from '../actions.js';
 import type { ApiClient } from '../api.js';
+import { budgetClient, listBudgets } from '../budgets.js';
 import { parseAmount, toDecimal } from '../money.js';
 import { CliError } from '../paths.js';
 import type { ProfileMeta } from '../profile.js';
@@ -24,6 +25,8 @@ export interface McpContext {
   /** Resolves once the worker is live (first call after start waits for the sync). */
   ensureReady: () => Promise<void>;
   version: string;
+  /** `budgero mcp --budget X`: the budget tools use when they name none (else the profile's default). */
+  defaultBudget?: string;
 }
 
 const month = z
@@ -56,10 +59,30 @@ const text = (value: unknown) => ({
   content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }],
 });
 
-async function run(ctx: McpContext, fn: (lookup: Lookup) => Promise<unknown>) {
+const budgetArg = (defaultName: string) =>
+  z
+    .union([z.number().int().positive(), z.string().min(1)])
+    .optional()
+    .describe(
+      `Budget to use: its id or name from list_budgets. Default: "${defaultName}". When the user names a budget (or a budget other than the default may be meant), call list_budgets first and pass it here.`
+    );
+
+interface Scope {
+  lookup: Lookup;
+  client: ApiClient;
+  budget: { id: number; name: string };
+}
+
+/** Runs a tool in the budget it names (else the default), reporting errors as tool errors. */
+async function run(
+  ctx: McpContext,
+  budget: string | number | undefined,
+  fn: (scope: Scope) => Promise<unknown>
+) {
   try {
     await ctx.ensureReady();
-    return text(await fn(new Lookup(ctx.client)));
+    const scoped = await budgetClient(ctx.client, ctx.meta, budget ?? ctx.defaultBudget);
+    return text(await fn({ ...scoped, lookup: new Lookup(scoped.client) }));
   } catch (e) {
     const err = e as Error & { hint?: string };
     const msg =
@@ -73,8 +96,9 @@ async function run(ctx: McpContext, fn: (lookup: Lookup) => Promise<unknown>) {
   }
 }
 
-const written = (r: actions.ActionResult) => ({
+const written = (r: actions.ActionResult, budget: { id: number; name: string }) => ({
   ...r,
+  budget,
   note:
     r.state === 'pending'
       ? 'Saved on this device; the sync to the server is still in flight and will finish automatically.'
@@ -85,6 +109,7 @@ const amountMilli = (v: number | string, allowZero = false) => parseAmount(v, { 
 
 export const TOOL_NAMES = {
   read: [
+    'list_budgets',
     'get_budget_month',
     'get_ready_to_assign',
     'list_accounts',
@@ -105,11 +130,15 @@ export function buildMcpServer(ctx: McpContext): McpServer {
   const { meta } = ctx;
   const canWrite = meta.rights === 'write';
   const canDelete = canWrite && meta.allowDestructive;
+  const defaultName = ctx.defaultBudget ?? meta.budgetName;
+  const budget = budgetArg(defaultName);
   const server = new McpServer(
     { name: 'budgero', version: ctx.version },
     {
       instructions:
-        `Budgero envelope budget "${meta.budgetName}" in space "${meta.spaceName}". ` +
+        `Budgero envelope budgeting, space "${meta.spaceName}". A space can hold several budgets (each with its own accounts, categories and months); ` +
+        `list_budgets lists them. Every other tool works in one budget: the default "${defaultName}" unless its budget argument names another (id or name). ` +
+        `When the user names a budget, call list_budgets and pass that budget. ` +
         `Amounts are decimal numbers in the currency of the account (transactions) or of the budget (categories, Ready to Assign). ` +
         `Every dollar of income goes to Ready to Assign; assign_to_category and move_money give it a job. ` +
         `Use list_accounts and list_categories to find ids; tools also accept exact names. ${
@@ -121,17 +150,32 @@ export function buildMcpServer(ctx: McpContext): McpServer {
   );
 
   server.registerTool(
+    'list_budgets',
+    {
+      title: 'Budgets',
+      description:
+        'The budgets of this space with their id, name, currency and which one is the default. Other tools take a budget argument (id or name) to work in a budget other than the default.',
+      inputSchema: {},
+      annotations: { readOnlyHint: true },
+    },
+    () =>
+      run(ctx, undefined, async ({ budget: def }) =>
+        (await listBudgets(ctx.client, def.id)).map((b) => ({ ...b, isDefault: b.id === def.id }))
+      )
+  );
+
+  server.registerTool(
     'get_budget_month',
     {
       title: 'Budget month',
       description:
         'The budget for one month: Ready to Assign, and per category group and category the amount assigned, the activity (spending is negative) and what is available.',
-      inputSchema: { month: month.optional() },
+      inputSchema: { budget, month: month.optional() },
       annotations: { readOnlyHint: true },
     },
-    ({ month: m }) =>
-      run(ctx, async () =>
-        monthView(await ctx.client.get<RawMonth>(`/v1/months/${assertMonth(m ?? thisMonth())}`))
+    (a) =>
+      run(ctx, a.budget, async ({ client }) =>
+        monthView(await client.get<RawMonth>(`/v1/months/${assertMonth(a.month ?? thisMonth())}`))
       )
   );
 
@@ -141,17 +185,18 @@ export function buildMcpServer(ctx: McpContext): McpServer {
       title: 'Ready to Assign',
       description:
         'Money that has no job yet in the given month (income minus what is assigned to categories), with the numbers behind it. Negative means more was assigned than there is.',
-      inputSchema: { month: month.optional() },
+      inputSchema: { budget, month: month.optional() },
       annotations: { readOnlyHint: true },
     },
-    ({ month: m }) =>
-      run(ctx, async () => {
-        const raw = await ctx.client.get<RawMonth>(`/v1/months/${assertMonth(m ?? thisMonth())}`);
+    (a) =>
+      run(ctx, a.budget, async ({ client, budget: which }) => {
+        const raw = await client.get<RawMonth>(`/v1/months/${assertMonth(a.month ?? thisMonth())}`);
         const b = raw.readyToAssign ?? ({} as RawMonth['readyToAssign']);
         const breakdown: Record<string, unknown> = {};
         for (const [k, v] of Object.entries(b))
           if (typeof v === 'number' && k !== 'readyToAssign') breakdown[k] = toDecimal(v);
         return {
+          budget: which,
           month: raw.month,
           readyToAssign: toDecimal(b.readyToAssign),
           mode: b.mode,
@@ -167,13 +212,14 @@ export function buildMcpServer(ctx: McpContext): McpServer {
       description:
         'The accounts of the budget with their current and cleared balance, currency, and whether they are on budget.',
       inputSchema: {
+        budget,
         includeClosed: z.boolean().optional().describe('Also list closed accounts. Default false.'),
       },
       annotations: { readOnlyHint: true },
     },
-    ({ includeClosed }) =>
-      run(ctx, async (lookup) =>
-        (await lookup.listAccounts()).map(accountView).filter((a) => includeClosed || !a.closed)
+    (a) =>
+      run(ctx, a.budget, async ({ lookup }) =>
+        (await lookup.listAccounts()).map(accountView).filter((x) => a.includeClosed || !x.closed)
       )
   );
 
@@ -183,10 +229,10 @@ export function buildMcpServer(ctx: McpContext): McpServer {
       title: 'Categories',
       description:
         'All categories with their id and group, in budget order. Use get_budget_month for amounts.',
-      inputSchema: {},
+      inputSchema: { budget },
       annotations: { readOnlyHint: true },
     },
-    () => run(ctx, async (lookup) => lookup.listCategories())
+    (a) => run(ctx, a.budget, async ({ lookup }) => lookup.listCategories())
   );
 
   server.registerTool(
@@ -196,6 +242,7 @@ export function buildMcpServer(ctx: McpContext): McpServer {
       description:
         'Transactions, newest first. amount is signed in the account currency: negative = money out, positive = money in. Filter by month or date range, account, category or payee.',
       inputSchema: {
+        budget,
         month: month.optional().describe('Only this month (YYYY-MM). Overrides since/until.'),
         since: date.optional().describe('From this date, inclusive (YYYY-MM-DD).'),
         until: date.optional().describe('Up to this date, inclusive (YYYY-MM-DD).'),
@@ -219,14 +266,14 @@ export function buildMcpServer(ctx: McpContext): McpServer {
       annotations: { readOnlyHint: true },
     },
     (a) =>
-      run(ctx, async (lookup) => {
+      run(ctx, a.budget, async ({ lookup, client }) => {
         let { since, until } = a;
         if (a.month) {
           assertMonth(a.month);
           since = `${a.month}-01`;
           until = `${a.month}-31`;
         }
-        const rows = await ctx.client.get<RawTx[]>('/v1/transactions', {
+        const rows = await client.get<RawTx[]>('/v1/transactions', {
           since,
           until,
           account: a.account === undefined ? undefined : (await lookup.account(a.account)).ID,
@@ -247,6 +294,7 @@ export function buildMcpServer(ctx: McpContext): McpServer {
         description:
           'Records a transaction in an account. Spending is an outflow (default); income is an inflow, with the category "Income" (that money goes to Ready to Assign). Returns the new transaction id when the server confirmed it.',
         inputSchema: {
+          budget,
           account: ref('Account', 'list_accounts'),
           amount,
           direction: direction.optional(),
@@ -262,12 +310,13 @@ export function buildMcpServer(ctx: McpContext): McpServer {
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       },
       (a) =>
-        run(ctx, async (lookup) =>
+        run(ctx, a.budget, async ({ lookup, client, budget: b }) =>
           written(
-            await actions.addTransaction(ctx.client, lookup, {
+            await actions.addTransaction(client, lookup, {
               ...a,
               amount: amountMilli(a.amount),
-            })
+            }),
+            b
           )
         )
     );
@@ -279,6 +328,7 @@ export function buildMcpServer(ctx: McpContext): McpServer {
         description:
           'Changes fields of one transaction (id from list_transactions). Only the fields given change. A new amount keeps the current direction unless direction is given.',
         inputSchema: {
+          budget,
           id: z.number().int().positive().describe('Transaction id from list_transactions.'),
           amount: amount.optional(),
           direction: direction.optional(),
@@ -294,12 +344,13 @@ export function buildMcpServer(ctx: McpContext): McpServer {
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
       },
       (a) =>
-        run(ctx, async (lookup) =>
+        run(ctx, a.budget, async ({ lookup, client, budget: b }) =>
           written(
-            await actions.updateTransaction(ctx.client, lookup, {
+            await actions.updateTransaction(client, lookup, {
               ...a,
               amount: a.amount === undefined ? undefined : amountMilli(a.amount),
-            })
+            }),
+            b
           )
         )
     );
@@ -312,11 +363,15 @@ export function buildMcpServer(ctx: McpContext): McpServer {
           description:
             'Deletes one transaction (id from list_transactions). This cannot be undone from here.',
           inputSchema: {
+            budget,
             id: z.number().int().positive().describe('Transaction id from list_transactions.'),
           },
           annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
         },
-        ({ id }) => run(ctx, async () => written(await actions.deleteTransaction(ctx.client, id)))
+        (a) =>
+          run(ctx, a.budget, async ({ client, budget: b }) =>
+            written(await actions.deleteTransaction(client, a.id), b)
+          )
       );
 
     server.registerTool(
@@ -326,6 +381,7 @@ export function buildMcpServer(ctx: McpContext): McpServer {
         description:
           'Moves money from one account to another (for example paying a credit card from checking). Between accounts with different currencies also give toAmount, the amount that arrives.',
         inputSchema: {
+          budget,
           from: ref('Account the money leaves', 'list_accounts'),
           to: ref('Account the money arrives in', 'list_accounts'),
           amount: amount.describe(
@@ -347,13 +403,14 @@ export function buildMcpServer(ctx: McpContext): McpServer {
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       },
       (a) =>
-        run(ctx, async (lookup) =>
+        run(ctx, a.budget, async ({ lookup, client, budget: b }) =>
           written(
-            await actions.addTransfer(ctx.client, lookup, {
+            await actions.addTransfer(client, lookup, {
               ...a,
               amount: amountMilli(a.amount),
               toAmount: a.toAmount === undefined ? undefined : amountMilli(a.toAmount),
-            })
+            }),
+            b
           )
         )
     );
@@ -365,6 +422,7 @@ export function buildMcpServer(ctx: McpContext): McpServer {
         description:
           'Sets how much is assigned to a category in a month. amount is the NEW TOTAL assigned for that month, not an amount to add (use move_money to add or shift money). Refused when it needs more than Ready to Assign, unless allowOverAssign is true.',
         inputSchema: {
+          budget,
           category: categoryRef,
           amount: amount.describe(
             'The new assigned total for the month, a decimal ≥ 0 (0 clears it).'
@@ -384,13 +442,14 @@ export function buildMcpServer(ctx: McpContext): McpServer {
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
       },
       (a) =>
-        run(ctx, async (lookup) =>
+        run(ctx, a.budget, async ({ lookup, client, budget: b }) =>
           written(
-            await actions.assign(ctx.client, lookup, {
+            await actions.assign(client, lookup, {
               ...a,
               month: a.month ?? thisMonth(),
               amount: amountMilli(a.amount, true),
-            })
+            }),
+            b
           )
         )
     );
@@ -402,6 +461,7 @@ export function buildMcpServer(ctx: McpContext): McpServer {
         description:
           'Moves an amount between two categories in a month, or between a category and Ready to Assign (use "rta" for Ready to Assign as from or to). From a category, the amount must not be more than its available amount.',
         inputSchema: {
+          budget,
           from: categoryRef.describe(
             'Source: a category (id, name or "Group/Name") or "rta" for Ready to Assign.'
           ),
@@ -424,13 +484,14 @@ export function buildMcpServer(ctx: McpContext): McpServer {
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       },
       (a) =>
-        run(ctx, async (lookup) =>
+        run(ctx, a.budget, async ({ lookup, client, budget: b }) =>
           written(
-            await actions.move(ctx.client, lookup, {
+            await actions.move(client, lookup, {
               ...a,
               month: a.month ?? thisMonth(),
               amount: amountMilli(a.amount),
-            })
+            }),
+            b
           )
         )
     );

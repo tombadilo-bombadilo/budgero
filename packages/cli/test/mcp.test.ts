@@ -19,19 +19,31 @@ const META: ProfileMeta = {
 };
 
 const DATA: Record<string, unknown> = {
+  '/v1/budgets': [
+    { id: 1, name: 'Household budget', currency: 'EUR', isDefault: true },
+    { id: 2, name: 'Vacation', currency: 'USD', isDefault: false },
+  ],
   '/v1/accounts': [{ ID: 1, Name: 'Checking', Currency: 'EUR', Type: 'Checking', BalanceNative: 1000, OnBudget: true }],
   '/v1/category-groups': [{ ID: 11, Name: 'Everyday', Position: 1 }],
   '/v1/categories': [{ ID: 101, Name: 'Groceries', CategoryGroupID: 11, Position: 1 }],
 };
+/** Budget 2 of the same space. */
+const DATA2: Record<string, unknown> = {
+  '/v1/accounts': [{ ID: 4, Name: 'Travel card', Currency: 'USD', Type: 'Credit', BalanceNative: 0, OnBudget: true }],
+  '/v1/category-groups': [{ ID: 20, Name: 'Trip', Position: 1 }],
+  '/v1/categories': [{ ID: 200, Name: 'Hotels', CategoryGroupID: 20, Position: 1 }],
+};
 
 /** A fake worker API: reads from DATA, writes answer 503 pending `pending` times, then 200. */
 function fakeApi(pending: number) {
-  const writes: { method: string; url: string; key: string | null; body: string }[] = [];
+  const writes: { method: string; url: string; budgetId: string | null; key: string | null; body: string }[] = [];
   const fetcher = (async (url: string, init?: RequestInit) => {
     const u = new URL(url);
     const method = init?.method ?? 'GET';
-    if (method === 'GET') return Response.json({ data: DATA[u.pathname] ?? [], stale: false });
-    writes.push({ method, url: u.pathname, key: new Headers(init?.headers).get('idempotency-key'), body: String(init?.body ?? '') });
+    const budgetId = u.searchParams.get('budgetId');
+    if (method === 'GET')
+      return Response.json({ data: (budgetId === '2' ? DATA2 : DATA)[u.pathname] ?? [], stale: false });
+    writes.push({ method, url: u.pathname, budgetId, key: new Headers(init?.headers).get('idempotency-key'), body: String(init?.body ?? '') });
     if (pending-- > 0) return Response.json({ error: 'pending' }, { status: 503 });
     return Response.json({ mutationIds: ['hdl_1'], results: [{ id: 42 }] });
   }) as typeof fetch;
@@ -64,6 +76,7 @@ describe('MCP server', () => {
       'get_budget_month',
       'get_ready_to_assign',
       'list_accounts',
+      'list_budgets',
       'list_categories',
       'list_transactions',
       'move_money',
@@ -74,6 +87,7 @@ describe('MCP server', () => {
       'get_budget_month',
       'get_ready_to_assign',
       'list_accounts',
+      'list_budgets',
       'list_categories',
       'list_transactions',
     ]);
@@ -101,6 +115,33 @@ describe('MCP server', () => {
     expect(new Set(api.writes.map((w) => w.key)).size).toBe(1);
     expect(new Set(api.writes.map((w) => w.body)).size).toBe(1);
     expect(JSON.parse(api.writes[0]!.body)).toMatchObject({ accountId: 1, categoryId: 101, outflow: 12500 });
+  });
+
+  it('list_budgets, and a budget argument that works in another budget of the space', async () => {
+    const { api, ctx } = ctxFor({});
+    const client = await connect(ctx);
+    const list = await client.callTool({ name: 'list_budgets', arguments: {} });
+    expect(JSON.parse((list.content as { text: string }[])[0]!.text)).toEqual([
+      { id: 1, name: 'Household budget', currency: 'EUR', isDefault: true },
+      { id: 2, name: 'Vacation', currency: 'USD', isDefault: false },
+    ]);
+    const res = await client.callTool({
+      name: 'add_transaction',
+      arguments: { budget: 'Vacation', account: 'Travel card', amount: 80, category: 'Hotels', date: '2026-12-06' },
+    });
+    expect(res.isError).toBeFalsy();
+    expect(JSON.parse((res.content as { text: string }[])[0]!.text)).toMatchObject({ budget: { id: 2, name: 'Vacation' } });
+    expect(api.writes[0]).toMatchObject({ url: '/v1/transactions', budgetId: '2' });
+    expect(JSON.parse(api.writes[0]!.body)).toMatchObject({ accountId: 4, categoryId: 200, outflow: 80000 });
+    // no budget argument: the default budget, sent explicitly
+    await client.callTool({ name: 'add_transaction', arguments: { account: 'Checking', amount: 1 } });
+    expect(api.writes[1]).toMatchObject({ budgetId: '1' });
+    const bad = await client.callTool({ name: 'list_accounts', arguments: { budget: 'Nope' } });
+    expect(bad.isError).toBe(true);
+    expect((bad.content as { text: string }[])[0]!.text).toMatch(/no budget named "Nope"/);
+    const tools = (await client.listTools()).tools;
+    for (const t of tools.filter((x) => x.name !== 'list_budgets'))
+      expect(Object.keys(t.inputSchema.properties ?? {})).toContain('budget');
   });
 
   it('two calls use two keys', async () => {

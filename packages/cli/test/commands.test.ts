@@ -8,7 +8,7 @@ const writes = (dir: string) =>
   readFileSync(join(dir, 'fake-writes.jsonl'), 'utf8')
     .trim()
     .split('\n')
-    .map((l) => JSON.parse(l) as { method: string; path: string; key: string; body: unknown });
+    .map((l) => JSON.parse(l) as { method: string; path: string; budgetId: string | null; key: string; body: unknown });
 
 describe('argument parsing', () => {
   it('takes global flags anywhere', () => {
@@ -19,6 +19,9 @@ describe('argument parsing', () => {
     });
     expect(splitGlobals(['--profile=home', 'budget'])).toMatchObject({ rest: ['budget'], profile: 'home' });
     expect(() => splitGlobals(['-p', '../x', 'budget'])).toThrow(/invalid profile/);
+    expect(splitGlobals(['accounts', '--budget', 'Vacation'])).toMatchObject({ rest: ['accounts'], budget: 'Vacation' });
+    expect(splitGlobals(['-b', '2', 'tx', 'list'])).toMatchObject({ rest: ['tx', 'list'], budget: '2' });
+    expect(() => splitGlobals(['accounts', '--budget'])).toThrow(/--budget needs/);
   });
 
   it.each([
@@ -143,6 +146,58 @@ describe('commands against a fake worker', () => {
     io = memIo();
     expect(await run(['tx', 'list', '--json'], io)).toBe(0);
     expect(JSON.parse(io.stdout[0]!)[0]).toMatchObject({ id: 501, amount: -12.5, payee: 'Lidl' });
+  });
+
+  it('budgets lists every budget of the space, the default marked', async () => {
+    const io = memIo();
+    expect(await run(['budgets', '--json'], io)).toBe(0);
+    expect(JSON.parse(io.stdout[0]!)).toEqual([
+      { id: 1, name: 'Household budget', currency: 'EUR', isDefault: true },
+      { id: 2, name: 'Vacation', currency: 'USD', isDefault: false },
+    ]);
+  });
+
+  it('--budget works in another budget of the space: names resolve inside it', async () => {
+    let io = memIo();
+    expect(await run(['accounts', '--json', '--budget', 'vac'], io)).toBe(0);
+    expect(JSON.parse(io.stdout[0]!).map((a: { name: string }) => a.name)).toEqual(['Travel card']);
+
+    io = memIo();
+    expect(
+      await run(['tx', 'add', '80', 'Hotel', '--account', 'Travel', '--category', 'Hotels', '-d', '2026-12-06', '--budget', 'Vacation'], io)
+    ).toBe(0);
+    // without --budget the default budget is sent explicitly
+    expect(await run(['tx', 'add', '1', '--account', 'Checking', '-d', '2026-12-06'], memIo())).toBe(0);
+    const [w1, w2] = writes(dir);
+    expect(w1).toMatchObject({ path: '/v1/transactions', budgetId: '2', body: { accountId: 4, categoryId: 200, outflow: 80000 } });
+    expect(w2).toMatchObject({ path: '/v1/transactions', budgetId: '1', body: { accountId: 1 } });
+
+    // an account of the default budget is not found in the other one
+    io = memIo();
+    expect(await run(['tx', 'add', '1', '--account', 'Checking', '--budget', '2'], io)).toBe(2);
+    expect(io.stderr.join('\n')).toMatch(/no account named "Checking"/);
+
+    io = memIo();
+    expect(await run(['accounts', '--budget', 'Nope'], io)).toBe(2);
+    expect(io.stderr.join('\n')).toMatch(/no budget named "Nope"/);
+  });
+
+  it('use changes the default budget in config.json and profile.json; status shows it', async () => {
+    let io = memIo();
+    expect(await run(['use', 'Vacation'], io)).toBe(0);
+    expect(io.stdout[0]).toBe('Default budget is now "Vacation" (id 2).');
+    expect(JSON.parse(readFileSync(join(dir, 'config.json'), 'utf8')).budgetId).toBe(2);
+    expect(JSON.parse(readFileSync(join(dir, 'profile.json'), 'utf8'))).toMatchObject({ budgetId: 2, budgetName: 'Vacation' });
+
+    io = memIo();
+    expect(await run(['accounts', '--json'], io)).toBe(0);
+    expect(JSON.parse(io.stdout[0]!)[0].name).toBe('Travel card');
+
+    io = memIo();
+    expect(await run(['status'], io)).toBe(0);
+    expect(io.stdout.join('\n')).toMatch(/Budget: +Vacation \(default\); also Household budget \(use --budget\)/);
+
+    expect(await run(['use', '9'], memIo())).toBe(2);
   });
 
   it('a worker that halts at start is reported with a hint', async () => {

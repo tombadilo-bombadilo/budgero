@@ -215,7 +215,7 @@ export function monthView(m: RawMonth): MonthView {
 // ---- name → id ----------------------------------------------------------------------------------
 
 /** Exact (case-insensitive) name, else a unique prefix; numbers are ids. */
-function pick<T extends { id: number; label: string; alt?: string }>(
+export function pick<T extends { id: number; label: string; alt?: string }>(
   kind: string,
   items: T[],
   query: string | number

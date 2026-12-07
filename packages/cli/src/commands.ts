@@ -2,6 +2,7 @@ import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs, type ParseArgsConfig } from 'node:util';
 import * as actions from './actions.js';
+import { budgetClient, findBudget, listBudgets, setDefaultBudget } from './budgets.js';
 import { confirm, table, promptHidden, type Io } from './io.js';
 import { httpToken, DEFAULT_HTTP_PORT, runStdio, startHttp } from './mcp/run.js';
 import { TOOL_NAMES } from './mcp/tools.js';
@@ -46,6 +47,8 @@ export interface Ctx {
   profile: string;
   json: boolean;
   verbose: boolean;
+  /** `--budget <name|id>`: the budget of the space to work in (default: the profile's default budget). */
+  budget?: string;
   fetcher?: Fetcher;
   /** Session opener, swappable in tests. */
   open?: (name: string, opts?: OpenOptions) => Promise<Session>;
@@ -98,6 +101,14 @@ async function withSession<T>(
     ctx.active = undefined;
     await s.close();
   }
+}
+
+/** withSession, with `s.client` working in the budget `--budget` names (else the profile's default). */
+function inBudget<T>(ctx: Ctx, fn: (s: Session) => Promise<T>): Promise<T> {
+  return withSession(ctx, async (s) => {
+    const { client } = await budgetClient(s.client, s.meta, ctx.budget);
+    return fn({ ...s, client });
+  });
 }
 
 function printWrite(ctx: Ctx, r: actions.ActionResult, what: string): void {
@@ -176,7 +187,10 @@ export async function cmdConnect(ctx: Ctx, argv: string[]): Promise<void> {
     self.accessKey.id
   );
   if (ctx.json) return ctx.io.out(JSON.stringify({ profile: ctx.profile, ...meta }));
-  ctx.io.out(`Connected to "${meta.budgetName}" in "${meta.spaceName}" (${new URL(apiUrl).host}).`);
+  ctx.io.out(`Connected to "${meta.spaceName}" (${new URL(apiUrl).host}).`);
+  ctx.io.out(
+    `Default budget: "${meta.budgetName}". The space's other budgets work too: budgero budgets, then --budget <name>.`
+  );
   ctx.io.out(
     `Access: ${meta.rights === 'write' ? 'read and write' : 'read only'}${meta.rights === 'write' ? (meta.allowDestructive ? ', deletes allowed' : ', no deletes') : ''}. Key: "${meta.keyName}". Profile: ${ctx.profile}.`
   );
@@ -210,21 +224,39 @@ export async function cmdStatus(ctx: Ctx, argv: string[]): Promise<void> {
   const { meta } = readMeta(ctx.profile);
   // a worker that cannot reach the server stays in bootstrapping: report it after a short wait
   const giveUpAt = Date.now() + 10_000;
-  const status = await withSession(ctx, (s) => s.client.status(), {
-    accept: (st: WorkerStatus) => !NOT_SETTLING.has(st.state) || Date.now() > giveUpAt,
-  });
+  const { status, budgets } = await withSession(
+    ctx,
+    async (s) => {
+      const st = await s.client.status();
+      // reads answer only in live; elsewhere status shows what the profile knows
+      const list =
+        st.state === 'live'
+          ? await listBudgets(s.client, meta.budgetId).catch(() => undefined)
+          : undefined;
+      return { status: st, budgets: list };
+    },
+    { accept: (st: WorkerStatus) => !NOT_SETTLING.has(st.state) || Date.now() > giveUpAt }
+  );
+  const others = (budgets ?? []).filter((b) => !b.isDefault).map((b) => b.name);
+  const defaultName = budgets?.find((b) => b.isDefault)?.name ?? meta.budgetName;
   const versions = {
     server: status.serverVersion ?? status.versions?.server ?? null,
     bundled: status.bundledVersion ?? status.versions?.bundled ?? null,
   };
   if (ctx.json)
     return ctx.io.out(
-      JSON.stringify({ profile: ctx.profile, ...meta, cliVersion: VERSION, worker: status })
+      JSON.stringify({
+        profile: ctx.profile,
+        ...meta,
+        ...(budgets ? { budgets } : {}),
+        cliVersion: VERSION,
+        worker: status,
+      })
     );
   const lines = [
     `Profile:   ${ctx.profile} (${listProfiles().length} connected)`,
     `Space:     ${meta.spaceName}`,
-    `Budget:    ${meta.budgetName}`,
+    `Budget:    ${defaultName} (default)${others.length ? `; also ${others.join(', ')} (use --budget)` : ''}`,
     `Server:    ${new URL(meta.apiUrl).host}${versions.server ? ` (v${versions.server})` : ''}`,
     `Access:    ${meta.rights === 'write' ? `read and write${meta.allowDestructive ? ', deletes allowed' : ', no deletes'}` : 'read only'} (key "${meta.keyName}")`,
     `State:     ${status.state}${status.reason ? ` (${status.reason})` : ''}${status.state === 'bootstrapping' ? ' (still syncing, or the server is unreachable: see budgero status --log)' : ''}`,
@@ -246,7 +278,7 @@ export async function cmdStatus(ctx: Ctx, argv: string[]): Promise<void> {
 
 export async function cmdAccounts(ctx: Ctx, argv: string[]): Promise<void> {
   const { values } = parse(argv, { all: { type: 'boolean' } });
-  const rows = await withSession(ctx, async (s) =>
+  const rows = await inBudget(ctx, async (s) =>
     (await new Lookup(s.client).listAccounts()).map(accountView)
   );
   const shown = rows.filter((a) => values.all || !a.closed);
@@ -270,7 +302,7 @@ export async function cmdAccounts(ctx: Ctx, argv: string[]): Promise<void> {
 
 export async function cmdCategories(ctx: Ctx, argv: string[]): Promise<void> {
   parse(argv, {});
-  const rows = await withSession(ctx, (s) => new Lookup(s.client).listCategories());
+  const rows = await inBudget(ctx, (s) => new Lookup(s.client).listCategories());
   if (ctx.json) return ctx.io.out(JSON.stringify(rows));
   ctx.io.out(
     table(rows, [
@@ -284,9 +316,7 @@ export async function cmdCategories(ctx: Ctx, argv: string[]): Promise<void> {
 export async function cmdBudget(ctx: Ctx, argv: string[]): Promise<void> {
   const { values, positionals } = parse(argv, { month: { type: 'string', short: 'm' } });
   const month = assertMonth(str(values.month) ?? positionals[0] ?? thisMonth());
-  const view = monthView(
-    await withSession(ctx, (s) => s.client.get<RawMonth>(`/v1/months/${month}`))
-  );
+  const view = monthView(await inBudget(ctx, (s) => s.client.get<RawMonth>(`/v1/months/${month}`)));
   if (ctx.json) return ctx.io.out(JSON.stringify(view));
   const money = (v: number) => formatAmount(Math.round(v * 1000));
   type Row = {
@@ -310,6 +340,47 @@ export async function cmdBudget(ctx: Ctx, argv: string[]): Promise<void> {
       { title: 'Available', value: (r) => money(r.available), align: 'right' },
     ])
   );
+}
+
+// ---- budgets --------------------------------------------------------------------------------------
+
+export async function cmdBudgets(ctx: Ctx, argv: string[]): Promise<void> {
+  parse(argv, {});
+  const rows = await withSession(ctx, (s) => listBudgets(s.client, s.meta.budgetId));
+  if (ctx.json) return ctx.io.out(JSON.stringify(rows));
+  ctx.io.out(
+    table(rows, [
+      { title: 'ID', value: (b) => String(b.id), align: 'right' },
+      { title: 'Budget', value: (b) => b.name, max: 40 },
+      { title: 'Cur', value: (b) => b.currency ?? '' },
+      { title: 'Default', value: (b) => (b.isDefault ? 'yes' : '') },
+    ])
+  );
+  if (rows.length > 1)
+    ctx.io.err(
+      'Use another budget with --budget <name|id>, or make it the default: budgero use <name|id>'
+    );
+}
+
+export async function cmdUse(ctx: Ctx, argv: string[]): Promise<void> {
+  const { positionals } = parse(argv, {});
+  const query = positionals[0];
+  if (!query || positionals.length > 1) throw new UsageError('usage: budgero use <budget name|id>');
+  const { dir } = readMeta(ctx.profile);
+  const b = await withSession(ctx, (s) => findBudget(s.client, s.meta.budgetId, query));
+  const meta = setDefaultBudget(dir, b);
+  // commands send the budget with every request, so they follow at once; a running MCP server read it at start
+  const sup = readSupervisorFile(dir);
+  const mcpRunning = sup && isAlive(sup.pid) && sup.kind === 'mcp';
+  if (ctx.json)
+    return ctx.io.out(
+      JSON.stringify({ profile: ctx.profile, budgetId: meta.budgetId, budgetName: meta.budgetName })
+    );
+  ctx.io.out(`Default budget is now "${meta.budgetName}" (id ${meta.budgetId}).`);
+  if (mcpRunning)
+    ctx.io.err(
+      `The running \`budgero mcp\` (pid ${sup.pid}) keeps its default budget until you restart it.`
+    );
 }
 
 // ---- tx -------------------------------------------------------------------------------------------
@@ -337,7 +408,7 @@ async function txList(ctx: Ctx, argv: string[]): Promise<void> {
     throw new UsageError('--limit must be 1-1000');
   const offset = Number(str(values.offset) ?? 0);
   if (!Number.isInteger(offset) || offset < 0) throw new UsageError('--offset must be 0 or more');
-  const rows = await withSession(ctx, async (s) => {
+  const rows = await inBudget(ctx, async (s) => {
     const lookup = new Lookup(s.client);
     const account = str(values.account);
     const category = str(values.category);
@@ -399,7 +470,7 @@ async function txAdd(ctx: Ctx, argv: string[]): Promise<void> {
     throw new UsageError('--inflow and --outflow exclude each other');
   const amount = parseAmount(amountText);
   needWrite(ctx);
-  const r = await withSession(ctx, (s) =>
+  const r = await inBudget(ctx, (s) =>
     actions.addTransaction(s.client, new Lookup(s.client), {
       account,
       amount,
@@ -429,7 +500,7 @@ async function txEdit(ctx: Ctx, argv: string[]): Promise<void> {
     throw new UsageError('--cleared and --uncleared exclude each other');
   const amountText = str(values.amount);
   needWrite(ctx);
-  const r = await withSession(ctx, (s) =>
+  const r = await inBudget(ctx, (s) =>
     actions.updateTransaction(s.client, new Lookup(s.client), {
       id,
       amount: amountText === undefined ? undefined : parseAmount(amountText, { allowZero: true }),
@@ -461,7 +532,7 @@ async function txDelete(ctx: Ctx, argv: string[]): Promise<void> {
     if (!ctx.io.isTTY) throw new UsageError('pass --yes to delete without a prompt');
     if (!(await confirm(ctx.io, `Delete transaction ${id}?`))) throw new CliError('cancelled');
   }
-  const r = await withSession(ctx, (s) => actions.deleteTransaction(s.client, id));
+  const r = await inBudget(ctx, (s) => actions.deleteTransaction(s.client, id));
   printWrite(ctx, r, `Deleted transaction ${id}`);
 }
 
@@ -503,7 +574,7 @@ export async function cmdTransfer(ctx: Ctx, argv: string[]): Promise<void> {
   const amount = parseAmount(positionals[0]);
   const toAmountText = str(values['to-amount']);
   needWrite(ctx);
-  const r = await withSession(ctx, (s) =>
+  const r = await inBudget(ctx, (s) =>
     actions.addTransfer(s.client, new Lookup(s.client), {
       from,
       to,
@@ -534,7 +605,7 @@ export async function cmdAssign(ctx: Ctx, argv: string[]): Promise<void> {
   const amount = parseAmount(positionals[0], { allowZero: true });
   const month = assertMonth(str(values.month) ?? thisMonth());
   needWrite(ctx);
-  const r = await withSession(ctx, (s) =>
+  const r = await inBudget(ctx, (s) =>
     actions.assign(s.client, new Lookup(s.client), {
       month,
       category,
@@ -561,7 +632,7 @@ export async function cmdMove(ctx: Ctx, argv: string[]): Promise<void> {
   const amount = parseAmount(positionals[0]);
   const month = assertMonth(str(values.month) ?? thisMonth());
   needWrite(ctx);
-  const r = await withSession(ctx, (s) =>
+  const r = await inBudget(ctx, (s) =>
     actions.move(s.client, new Lookup(s.client), {
       month,
       from,
@@ -609,7 +680,7 @@ export async function cmdServe(ctx: Ctx, argv: string[]): Promise<void> {
   });
   ctx.active = s;
   ctx.io.err(
-    `Keeping Budgero in sync for "${s.meta.budgetName}" (profile ${ctx.profile}). Ctrl-C to stop.`
+    `Keeping Budgero in sync for "${s.meta.spaceName}", every budget (profile ${ctx.profile}). Ctrl-C to stop.`
   );
   void s.supervisor
     ?.waitReady({ timeoutMs: 24 * 3600_000 })
@@ -653,7 +724,13 @@ export async function cmdMcp(ctx: Ctx, argv: string[]): Promise<void> {
         throw new CliError(`Budgero is not ready (state: ${st.state})`, 'try again in a moment');
     }
   };
-  const mctx = { meta: s.meta, client: s.client, ensureReady, version: VERSION };
+  const mctx = {
+    meta: s.meta,
+    client: s.client,
+    ensureReady,
+    version: VERSION,
+    defaultBudget: ctx.budget,
+  };
   try {
     if (!values.http && portText === undefined) {
       const { closed } = await runStdio(mctx);
@@ -668,7 +745,9 @@ export async function cmdMcp(ctx: Ctx, argv: string[]): Promise<void> {
         ...(s.meta.rights === 'write' ? TOOL_NAMES.write : []),
         ...(s.meta.rights === 'write' && s.meta.allowDestructive ? TOOL_NAMES.destructive : []),
       ];
-      ctx.io.out(`Budgero MCP server (Streamable HTTP) for "${s.meta.budgetName}"`);
+      ctx.io.out(
+        `Budgero MCP server (Streamable HTTP) for "${s.meta.spaceName}" (default budget "${ctx.budget ?? s.meta.budgetName}")`
+      );
       ctx.io.out(`  URL:    http://127.0.0.1:${bound}/mcp`);
       ctx.io.out(`  Header: Authorization: Bearer ${token}`);
       ctx.io.out(`  Tools:  ${tools.join(', ')}`);

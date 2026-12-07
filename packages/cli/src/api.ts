@@ -41,6 +41,8 @@ export interface ApiClientOptions {
   /** How long writes (and reads) keep retrying while the worker answers 503 or restarts. */
   retryMs?: number;
   sleep?: (ms: number) => Promise<void>;
+  /** Sent as `?budgetId=` on every read and write: the budget of the space this client works in. */
+  budgetId?: number;
 }
 
 /** `[A-Za-z0-9_-]{16,128}`, never `pushq_`: what the headless accepts as an Idempotency-Key. */
@@ -76,6 +78,13 @@ function describeError(status: number, body: Record<string, unknown>): ApiError 
     return new ApiError(status, body, 'idempotency key reused with a different request');
   if (status === 422 && err === 'failed')
     return new ApiError(status, body, 'Budgero could not apply this change');
+  if (status === 404 && err === 'budget_not_found')
+    return new ApiError(
+      status,
+      body,
+      'that budget is not in this space',
+      'run `budgero budgets` to list the budgets'
+    );
   if (status === 404) return new ApiError(status, body, 'not found');
   if (status === 409 && err === 'dropped')
     return new ApiError(status, body, 'the change was dropped');
@@ -100,6 +109,21 @@ export class ApiClient {
     this.fetcher = o.fetcher ?? fetch;
     this.retryMs = o.retryMs ?? 30_000;
     this.sleep = o.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+  }
+
+  /** The budget this client's reads and writes go to (undefined: the worker's default budget). */
+  get budgetId(): number | undefined {
+    return this.o.budgetId;
+  }
+
+  /** The same worker, with every read and write in budget `budgetId` (one connection covers the whole space). */
+  forBudget(budgetId: number): ApiClient {
+    return new ApiClient({ ...this.o, budgetId });
+  }
+
+  private withBudget(path: string): string {
+    if (this.o.budgetId === undefined) return path;
+    return `${path}${path.includes('?') ? '&' : '?'}budgetId=${this.o.budgetId}`;
   }
 
   private async send(
@@ -165,7 +189,7 @@ export class ApiClient {
   ): Promise<T> {
     const qs = new URLSearchParams();
     for (const [k, v] of Object.entries(query ?? {})) if (v !== undefined) qs.set(k, String(v));
-    const full = qs.size ? `${path}?${qs}` : path;
+    const full = this.withBudget(qs.size ? `${path}?${qs}` : path);
     const r = await this.withRetry('GET', full, {});
     if (r.status !== 200) throw describeError(r.status, r.body);
     return r.body.data as T;
@@ -181,7 +205,7 @@ export class ApiClient {
     body?: unknown,
     key = newIdempotencyKey()
   ): Promise<WriteResult> {
-    const r = await this.withRetry(method, path, { 'idempotency-key': key }, body);
+    const r = await this.withRetry(method, this.withBudget(path), { 'idempotency-key': key }, body);
     if (r.status === 200 || r.status === 202 || r.status === 201)
       return { httpStatus: r.status, answer: r.body as WriteAnswer, idempotencyKey: key };
     throw describeError(r.status, r.body);

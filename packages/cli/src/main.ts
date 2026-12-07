@@ -10,6 +10,8 @@ Connect
   connect [--code CODE] [--server URL]   pair with a code from Budgero (Settings → Access keys)
   disconnect                             remove this profile and its local data
   status [--log]                         connection, sync state, versions (--log: worker log)
+  budgets                                the budgets of the space (one connection covers all)
+  use <budget>                           make another budget of the space the default
 
 Read
   budget [--month YYYY-MM]               the month: Ready to Assign, assigned, activity, available
@@ -32,7 +34,8 @@ Run
   mcp [--http [PORT]] [--new-token]      MCP server: stdio, or Streamable HTTP on 127.0.0.1
 
 Options (any command)
-  -p, --profile NAME   connection to use (default "default"; one per budget space)
+  -p, --profile NAME   connection to use (default "default"; one per space)
+  -b, --budget NAME    budget of the space to use, name or id (default: see budgero budgets)
       --json           machine-readable output (amounts as decimal numbers)
   -v, --verbose        show worker restarts
   -h, --help
@@ -45,6 +48,8 @@ const COMMANDS: Record<string, (ctx: c.Ctx, argv: string[]) => Promise<void>> = 
   connect: c.cmdConnect,
   disconnect: c.cmdDisconnect,
   status: c.cmdStatus,
+  budgets: c.cmdBudgets,
+  use: c.cmdUse,
   accounts: c.cmdAccounts,
   categories: c.cmdCategories,
   budget: c.cmdBudget,
@@ -61,6 +66,7 @@ const COMMANDS: Record<string, (ctx: c.Ctx, argv: string[]) => Promise<void>> = 
 export function splitGlobals(argv: string[]): {
   rest: string[];
   profile: string;
+  budget?: string;
   json: boolean;
   verbose: boolean;
   help: boolean;
@@ -68,6 +74,7 @@ export function splitGlobals(argv: string[]): {
 } {
   const rest: string[] = [];
   let profile = process.env.BUDGERO_PROFILE || DEFAULT_PROFILE;
+  let budget: string | undefined;
   let json = false;
   let verbose = false;
   let help = false;
@@ -83,13 +90,20 @@ export function splitGlobals(argv: string[]): {
       if (v === undefined) throw new UsageError('--profile needs a name');
       profile = v;
     } else if (a.startsWith('--profile=')) profile = a.slice('--profile='.length);
-    else if (a === '--json') json = true;
+    else if (a === '--budget' || a === '-b') {
+      const v = argv[++i];
+      if (v === undefined || v.trim() === '') throw new UsageError('--budget needs a name or id');
+      budget = v;
+    } else if (a.startsWith('--budget=')) {
+      budget = a.slice('--budget='.length);
+      if (budget.trim() === '') throw new UsageError('--budget needs a name or id');
+    } else if (a === '--json') json = true;
     else if (a === '--verbose' || a === '-v') verbose = true;
     else if (a === '--help' || a === '-h') help = true;
     else if (a === '--version' || a === '-V') version = true;
     else rest.push(a);
   }
-  return { rest, profile: checkProfileName(profile), json, verbose, help, version };
+  return { rest, profile: checkProfileName(profile), budget, json, verbose, help, version };
 }
 
 export async function run(
@@ -118,7 +132,14 @@ export async function run(
       io.out(HELP);
       return 0;
     }
-    ctx = { io, profile: g.profile, json: g.json, verbose: g.verbose, ...extra };
+    ctx = {
+      io,
+      profile: g.profile,
+      budget: g.budget,
+      json: g.json,
+      verbose: g.verbose,
+      ...extra,
+    };
     // serve/mcp handle signals themselves; one-off commands stop their worker on Ctrl-C
     if (name !== 'serve' && name !== 'mcp') {
       process.once('SIGINT', stopActive);

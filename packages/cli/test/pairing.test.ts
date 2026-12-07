@@ -106,7 +106,8 @@ describe('budgero connect', () => {
     expect(io.stderr).toEqual([]);
     expect(code).toBe(0);
     expect(calls).toHaveLength(2);
-    expect(io.stdout[0]).toContain('Connected to "Household budget" in "Household"');
+    expect(io.stdout[0]).toContain('Connected to "Household" (my.budgero.app).');
+    expect(io.stdout[1]).toMatch(/^Default budget: "Household budget"\. The space's other budgets work too/);
 
     const dir = join(env.home, 'profiles', 'default');
     expect(statSync(dir).mode & 0o777).toBe(0o700);
