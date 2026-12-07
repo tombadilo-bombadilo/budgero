@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import vectors from './pairing.vectors.json';
 import {
   PAIRING_ALPHABET,
+  connectCommand,
   decryptPairingBundle,
   derivePairingKeys,
   encryptPairingBundle,
@@ -91,6 +92,16 @@ describe('helpers', () => {
     );
     expect(resolveApiUrl('https://api.example.com/api/v1/', 'http://localhost:4170')).toBe(
       'https://api.example.com/api/v1'
+    );
+  });
+
+  it('names the server in the connect command unless it is Budgero Cloud', () => {
+    expect(connectCommand('https://my.budgero.app/api/v1')).toBe('npx budgero connect');
+    expect(connectCommand('https://budget.example.com/api/v1')).toBe(
+      'npx budgero connect --server https://budget.example.com/api/v1'
+    );
+    expect(connectCommand('http://192.168.1.5:3001/api/v1')).toBe(
+      'npx budgero connect --server http://192.168.1.5:3001/api/v1'
     );
   });
 });

@@ -136,6 +136,18 @@ export function resolveApiUrl(base: string, origin: string): string {
   return new URL(base, origin).href.replace(/\/+$/, '');
 }
 
+/** The API base the `budgero` CLI uses when `connect` gets no `--server`. */
+export const CLOUD_API_URL = 'https://my.budgero.app/api/v1';
+
+/**
+ * The command a device runs to redeem a code. The code alone does not say which server holds the pairing,
+ * so any server other than Budgero Cloud is named with `--server` (the same apiUrl the bundle carries).
+ */
+export function connectCommand(apiUrl: string): string {
+  const base = 'npx budgero connect';
+  return apiUrl.replace(/\/+$/, '') === CLOUD_API_URL ? base : `${base} --server ${apiUrl}`;
+}
+
 export function toHex(bytes: Uint8Array): string {
   let out = '';
   for (const b of bytes) out += b.toString(16).padStart(2, '0');

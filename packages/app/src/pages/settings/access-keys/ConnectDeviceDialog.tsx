@@ -21,6 +21,7 @@ import { useRuntime, useActiveSpace } from '@shared/runtime/runtime-provider';
 import { useUiStore } from '@shared/store/useUiStore';
 import {
   PAIRING_TTL_MS,
+  connectCommand,
   derivePairingKeys,
   encryptPairingBundle,
   formatPairingCode,
@@ -30,8 +31,12 @@ import {
   type PairingBundle,
 } from '@features/access-keys/lib/pairing';
 
-export const CONNECT_COMMAND = 'npx budgero connect';
 const NAME_MAX = 60;
+
+/** The API base this app talks to: what the bundle carries and what `--server` names. */
+function appApiUrl(): string {
+  return resolveApiUrl(import.meta.env.VITE_API_BASE_URL || '/api/v1', window.location.origin);
+}
 
 interface ConnectDeviceDialogProps {
   open: boolean;
@@ -95,7 +100,7 @@ export function ConnectDeviceDialog({ open, onOpenChange }: ConnectDeviceDialogP
     const { lookupId, encKey } = await derivePairingKeys(code);
     const bundle: PairingBundle = {
       v: 1,
-      apiUrl: resolveApiUrl(import.meta.env.VITE_API_BASE_URL || '/api/v1', window.location.origin),
+      apiUrl: appApiUrl(),
       spaceId: activeSpace.space_id,
       spaceName: activeSpace.display_name,
       budgetId: selectedBudget.ID,
@@ -190,6 +195,7 @@ export function ConnectDeviceDialog({ open, onOpenChange }: ConnectDeviceDialogP
     }
   };
 
+  const command = connectCommand(appApiUrl());
   const remainingMs = shown ? Math.max(0, shown.expiresAt - now) : 0;
   const expired = shown !== null && remainingMs === 0;
   const minutes = Math.floor(remainingMs / 60000);
@@ -225,12 +231,12 @@ export function ConnectDeviceDialog({ open, onOpenChange }: ConnectDeviceDialogP
               <div className="flex gap-2">
                 <div className="flex flex-1 items-center gap-2 rounded-md bg-muted px-3 py-2 font-mono text-sm">
                   <Terminal className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  <span className="truncate">{CONNECT_COMMAND}</span>
+                  <span className="break-all">{command}</span>
                 </div>
                 <Button
                   variant="outline"
                   size="icon"
-                  onClick={() => void copy(CONNECT_COMMAND)}
+                  onClick={() => void copy(command)}
                   aria-label={t`Copy command`}
                 >
                   <Copy className="h-4 w-4" />
