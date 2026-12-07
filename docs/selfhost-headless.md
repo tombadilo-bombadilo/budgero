@@ -225,7 +225,7 @@ The worker exits with these codes. `restart: unless-stopped` starts it again aft
 | Code | Meaning |
 |---|---|
 | 75 | Writes only. A fresh start is needed after a write: a change from another device was ordered between this client's writes (`reordered`), the writes queued at the last start were sent (`drain_complete`, `drain_ended`), or an admin dropped a blocked write (`admin_drop`). Normal. |
-| 76 | Writes only. A write failed while being applied to the local copy (`apply_throw`); the request got a 422 and the local copy is rebuilt. After more than 5 of these in 10 minutes, writes answer 429 until the window has passed. |
+| 76 | Writes only. A write failed while being applied to the local copy (`apply_throw`); the request got a 422, or a partial 200 if an earlier op already went through, and the local copy is rebuilt. After more than 5 of these in 10 minutes, writes answer 429 until the window has passed. |
 | 77 | The local copy must be rebuilt from the server (a newer snapshot, a restore, a quarantined change). Normal. |
 | 78 | The server could not be reached during bootstrap. It is retried; Docker spaces the restarts out. |
 | 1 | Configuration error (`config:<file or key>`) or an unexpected error (`uncaught`). Docker restarts it as well, so it keeps failing until you fix the cause. |
@@ -295,6 +295,9 @@ The full list of answers is in the [API reference](../packages/headless/docs/api
 To turn writes off again, set `readOnly` back to `true` once `outbox_size` in `/v1/status` is 0 and
 restart. A worker started read-only with writes still queued exits 1 with `outbox_in_readonly`.
 
+`init --force` writes a fresh `config.json` and `tokens`: `readOnly` is back to `true` and the
+`write` token is gone. With writes enabled, redo steps 1 and 2 after any `init --force`.
+
 ### A blocked write
 
 If the server refuses a queued write for good (a blocking nack), the client cannot send anything
@@ -317,12 +320,18 @@ server. A later request with the same idempotency key answers 409 `dropped`.
 The [Push API](user/push-api.mdx) queues transactions on the server for the web app to
 apply the next time someone opens it. With writes enabled, the client applies them too, so a pushed
 transaction reaches every reader without a browser. Every minute while `live` it reads the space's
-queue, applies each item it can through the same path as a REST write, and marks it processed (or
-failed, when the write is refused). A read-only client leaves the queue alone.
+queue, applies each item it can through the same write engine as a REST write, and marks it
+processed (or failed, when the write is refused). A read-only client leaves the queue alone.
+
+The drain does not apply the REST op policy. Like the web app's own drain, it runs every op the
+Push API queues, including `bankSync.addReviews` and `transactions.deleteTransfer` (closed on REST)
+and `transactions.deleteByRef` (destructive), even with `allowDestructive: false`.
 
 - Each item is sent under the web app's own mutation id, `pushq_<item id>`. If a browser drains the
   same item at the same time, the server keeps one copy. The browser that lost the race can show
-  its own row until it reloads.
+  its own row until it reloads. In the rare case where the browser lands `pushq_<id>` while the
+  client is executing it, the client may restart once (exit 75) to rebuild its copy; it never
+  blocks.
 - Continuous rules do not run on items the client drains, while the web app runs them on the items
   it drains. If your pushed transactions rely on rules, keep the client read-only and let the web
   app drain the queue.

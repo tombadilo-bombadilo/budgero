@@ -56,7 +56,8 @@ runtime behaves as before.
 - `allowUpload()` — checked before every snapshot capture; `false` skips the upload.
   Default: always upload.
 - `onMutationAck(id, version)` — awaited when the server acknowledges one of our mutations,
-  before the offline queue drops it; the queue still drops it afterwards. Default: the queue
+  before the offline queue drops it; the queue still drops it afterwards. If it throws, the
+  entry is not dropped and is sent again, so the hook must be idempotent. Default: the queue
   drops the entry directly.
 - `onMutationNacked(id, code)` — the server refused a mutation; `code` is normalised
   (unknown codes become `other`). A throw is ignored. Default: none; the entry stays queued

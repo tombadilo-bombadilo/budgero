@@ -127,7 +127,7 @@ const op = (name: string, payload: Args): OpCall[] => [{ op: name, payload }];
 const post = (o: string, body: unknown) => ({ method: 'POST', path: `/v1/ops/${o}`, body });
 
 // Every `allowed` op (op-policy.ts) at least once, plus every wrapper. Where an app hook sends keys the headless
-// schema refuses by design, the app payload here is the hook's minus those keys (see the report).
+// schema refuses by design, the app payload here is the hook's minus those keys.
 const STEPS: Step[] = [
   {
     name: 'payees.add (budgetId forced over a foreign one)',

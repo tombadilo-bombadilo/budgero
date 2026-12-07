@@ -36,7 +36,8 @@ export interface RuntimeCoordinatorDeps {
   queueStorage?: import('../offline-queue').QueueStorage;
   /** Upload gate, checked before every snapshot capture; false ⇒ skip. Default: always upload. */
   allowUpload?(): boolean;
-  /** Awaited before the offline queue drops an acked mutation. */
+  /** Awaited before the offline queue drops an acked mutation. A throw skips the drop and the entry
+   * is re-sent, so the hook must be idempotent. */
   onMutationAck?(id: string, version: number): Promise<void> | void;
   /** The server refused a mutation (normalised code). Fire-and-forget. */
   onMutationNacked?(id: string, code: string): void;
