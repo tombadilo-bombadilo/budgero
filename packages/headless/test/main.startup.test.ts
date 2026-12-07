@@ -644,6 +644,41 @@ describe('outbox and ledger at startup', () => {
     expect(existsSync(join(dir, 'halts.log'))).toBe(false);
   });
 
+  it('blocking nack ⇒ outbox_blocked, /healthz 503, status nack_blocked; admin drop ⇒ exit 75, next start live', async () => {
+    await configure(WRITABLE, {
+      'outbox.json': [m('a')],
+      'ledger.json': { records: [record([{ opId: 'a', state: 'nacked' }])] },
+    });
+    let api: Awaited<ReturnType<typeof startApi>> | undefined;
+    const { h } = await start([], {
+      startApi: async (ctx) => (api = await startApi({ ...ctx, port: 0 })),
+    });
+    await h.ready;
+    const req = (method: string, path: string) =>
+      fetch(`http://127.0.0.1:${api!.port}${path}`, {
+        method,
+        headers: { authorization: `Bearer ${'a'.repeat(20)}` },
+      });
+    expect(h.sm.state).toBe('outbox_blocked');
+    const health = await req('GET', '/healthz');
+    expect(health.status).toBe(503);
+    expect(await health.json()).toEqual({ state: 'outbox_blocked', reason: 'nack_blocked' });
+    expect(await (await req('GET', '/v1/status')).json()).toMatchObject({
+      state: 'outbox_blocked',
+      reason: 'nack_blocked',
+      outbox_size: 1,
+    });
+    const drop = await req('POST', '/v1/admin/outbox/a/drop');
+    expect(drop.status).toBe(200);
+    expect(await drop.json()).toEqual({ dropped: ['a'] });
+    await vi.waitFor(() => expect(exitCodes).toEqual([75]));
+    expect(readExitInfo(dir)).toMatchObject({ code: 75, reason: 'admin_drop', outbox_size: 0 });
+    await api!.close();
+    const { h: h2 } = await start();
+    await h2.ready;
+    await vi.waitFor(() => expect(h2.sm.state).toBe('live'));
+  });
+
   it('ledger reconcile appends a queued op missing from the outbox', async () => {
     await configure(WRITABLE, {
       'ledger.json': { records: [record([{ opId: 'b', state: 'queued' }])] },

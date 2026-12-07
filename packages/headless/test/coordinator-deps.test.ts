@@ -461,6 +461,37 @@ describe('activation through a real RuntimeCoordinator', () => {
     expect(services.payees.getPayeeNames(budgetId)).toContain('Esselunga');
   });
 
+  it('executeMutation: one op ⇒ onPrepared fired, applied, exactly one entry in outbox.json', async () => {
+    const t = await setup({
+      blob: true,
+      bound: { present: true, value: 12 },
+      state: { version: 1, mutation_version: 20 },
+    });
+    await t.activate();
+    const services = servicesFor(t.coordinator.getDatabase()!);
+    const budgetId = await services.budgets.createBudget({
+      name: 'B',
+      display_currency: 'EUR',
+      badge_icon: 'x',
+      number_format: 'en-US',
+      create_default_categories: false,
+    });
+    const onPrepared = vi.fn();
+    await t.executeMutation(
+      { op: 'payees.add', payload: { budgetId, name: 'Esselunga' }, idempotencyKey: 'hdl_one' },
+      onPrepared
+    );
+    expect(onPrepared).toHaveBeenCalledTimes(1);
+    expect(services.payees.getPayeeNames(budgetId)).toContain('Esselunga');
+    await vi.waitFor(async () => {
+      const outbox = JSON.parse(await readFile(join(dir, 'outbox.json'), 'utf8')) as {
+        id: string;
+        op: string;
+      }[];
+      expect(outbox.map((e) => [e.id, e.op])).toEqual([['hdl_one', 'payees.add']]);
+    });
+  });
+
   it('a catch-up mutation is recorded in mutation_history under its MutationID (as the app)', async () => {
     const t = await setup({
       blob: true,

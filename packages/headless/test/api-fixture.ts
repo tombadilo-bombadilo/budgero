@@ -5,8 +5,9 @@ import type { MutationPayload } from '@budgero/runtime';
 import type { HeadlessConfig, Token } from '../src/config.js';
 import { Mutex } from '../src/locks.js';
 import { startApi } from '../src/api/server.js';
-import type { LedgerRecord } from '../src/platform/ledger.js';
+import { Ledger, type LedgerRecord } from '../src/platform/ledger.js';
 import { Quarantine } from '../src/platform/quarantine.js';
+import { OutboxStorage } from '../src/platform/queue-storage.js';
 import { StateMachine, type HeadlessState } from '../src/state.js';
 import type { ApiCtx } from '../src/startup.js';
 
@@ -69,7 +70,7 @@ export async function apiFixture(
     state?: HeadlessState;
     db?: unknown;
     readsOpen?: boolean;
-    seed?: (ctx: Required<Pick<ApiCtx, 'quarantine'>>) => Promise<void>;
+    seed?: (ctx: Required<Pick<ApiCtx, 'ledger' | 'quarantine' | 'outbox'>>) => Promise<void>;
     over?: Partial<ApiCtx>;
   } = {}
 ): Promise<Fixture> {
@@ -96,9 +97,12 @@ export async function apiFixture(
     },
   };
   if (sm.state !== 'not_configured') {
+    const outbox = new OutboxStorage(dir, { onEnqueued() {}, onDequeued() {}, onClear() {} });
+    await outbox.load('space');
+    const ledger = new Ledger(dir, (id) => outbox.currentIds().has(id));
     const quarantine = new Quarantine(dir);
-    await opts.seed?.({ quarantine });
-    ctx = { ...ctx, tokens: TOKENS, config: CONFIG, quarantine };
+    await opts.seed?.({ ledger, quarantine, outbox });
+    ctx = { ...ctx, tokens: TOKENS, config: CONFIG, ledger, quarantine, outbox };
   }
   ctx = { ...ctx, ...opts.over };
   const server = await startApi(ctx);

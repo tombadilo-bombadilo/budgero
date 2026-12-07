@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { OP_POLICY } from '../src/api/op-policy.js';
 import {
   SCHEMAS,
   SchemaError,
@@ -349,6 +350,17 @@ describe('validateArgs', () => {
 
   it('unknown op ⇒ schema', () => {
     expect(field('transactions.import', {})).toBe('op');
+  });
+
+  it('coverage guard: every allowed/destructive op has a schema entry', () => {
+    const missing = [...OP_POLICY.allowed, ...OP_POLICY.destructive].filter(
+      (op) => !(op in SCHEMAS)
+    );
+    expect(missing).toEqual([]);
+    const extra = Object.keys(SCHEMAS).filter(
+      (op) => !OP_POLICY.allowed.includes(op) && !OP_POLICY.destructive.includes(op)
+    );
+    expect(extra).toEqual([]);
   });
 });
 
