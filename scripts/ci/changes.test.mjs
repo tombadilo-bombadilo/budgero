@@ -21,6 +21,7 @@ for (const [name, paths, expected] of [
   ['user docs and changelog (checked by the changes job itself)', ['docs/user/push-api.mdx', 'docs/user/de/push-api.mdx', 'docs/changelog/changelog-data.ts'], none],
   ['app and shared libraries', ['packages/app/src/app.ts', 'packages/core/src/index.ts', 'packages/runtime/src/index.ts', 'packages/ops/src/index.ts', 'packages/eslint-config/index.js'], { ...none, app: true }],
   ['headless client', ['packages/headless/src/main.ts'], { ...none, app: true }],
+  ['cli and MCP', ['packages/cli/src/main.ts'], { ...none, app: true }],
   ['app catalogs', ['scripts/i18n/check-catalogs.mjs', 'packages/app/src/locales/de/messages.po'], { ...none, app: true }],
   ['Go server', ['packages/server/internal/application/push.go', 'packages/server/go.sum'], { ...none, server: true }],
   ['server build script consumed by app build', ['packages/server/package.json'], { ...none, app: true, server: true }],
