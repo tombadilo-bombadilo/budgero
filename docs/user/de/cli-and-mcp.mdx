@@ -9,6 +9,7 @@ takeaways:
   - "Wähle unter Einstellungen → Zugriffsschlüssel die Option Gerät verbinden, gib einen Namen und die Rechte an und du erhältst einen Einmalcode, der 10 Minuten gilt."
   - "Führe auf dem Gerät npx budgero connect aus und gib den Code ein. Das Gerät erhält einen eigenen Zugriffsschlüssel und den Schlüssel des Arbeitsbereichs, verschlüsselt mit dem Code."
   - "Schlüssel mit Nur lesen können nichts ändern. Schlüssel mit Lesen und schreiben können hinzufügen und bearbeiten; zum Löschen braucht es zusätzlich Löschen erlauben. Widerrufe einen Schlüssel, um das Gerät sofort zu trennen."
+  - "Eine Verbindung deckt alle Budgets des Arbeitsbereichs ab: budgero budgets listet sie auf, --budget wählt eines für einen Befehl, und budgero use ändert das Standardbudget."
 ---
 
 Mit dem Budgero-Kommandozeilentool (`budgero` auf npm) kannst du dein Budget im Terminal lesen und ändern. Es enthält auch einen MCP-Server, sodass KI-Assistenten mit Unterstützung für das Model Context Protocol (MCP), zum Beispiel Claude Desktop, Claude Code, Cursor oder VS Code, mit deinem Budget arbeiten können.
@@ -17,7 +18,7 @@ Jedes verbundene Gerät erhält einen eigenen **Zugriffsschlüssel** für einen 
 
 ## Ein Gerät verbinden
 
-1. Öffne in Budgero das Budget, das du verwenden möchtest, und gehe zu **Einstellungen → Zugriffsschlüssel**.
+1. Öffne in Budgero das Budget, das dein Standardbudget sein soll, und gehe zu **Einstellungen → Zugriffsschlüssel**.
 2. Wähle **Gerät verbinden**.
 3. Gib einen Namen für das Gerät ein, zum Beispiel „Laptop“.
 4. Wähle die Rechte (siehe unten) und dann **Code erstellen**.
@@ -27,7 +28,7 @@ Jedes verbundene Gerät erhält einen eigenen **Zugriffsschlüssel** für einen 
    npx budgero connect
    ```
 
-6. Gib den Code ein, wenn der Befehl danach fragt. Der Befehl zeigt dir, mit welchem Arbeitsbereich und Budget er verbunden ist.
+6. Gib den Code ein, wenn der Befehl danach fragt. Der Befehl zeigt dir, mit welchem Arbeitsbereich er verbunden ist und welches Budget das Standardbudget ist.
 
 Der Code funktioniert **einmal** und läuft nach **10 Minuten** ab. Wenn er abgelaufen ist, wähle im selben Dialog **Neuen Code erstellen**.
 
@@ -66,9 +67,21 @@ Führe nach dem Verbinden `budgero` (oder `npx budgero`) mit einem Befehl aus:
 | `budgero transfer 300 --from Girokonto --to Sparkonto` | Geld zwischen Konten verschieben. |
 | `budgero assign 450 --category Lebensmittel` | Den zugewiesenen Betrag einer Kategorie für den Monat festlegen. |
 | `budgero move 50 --from Freizeit --to Lebensmittel` | Geld zwischen Kategorien verschieben. `rta` steht für Zu budgetieren. |
-| `budgero status` | Verbindungs- und Synchronisierungsstatus. |
+| `budgero status` | Verbindung, Standardbudget und Synchronisierungsstatus. |
 
 Mit `--json` gibt jeder Befehl eine Ausgabe für Skripte aus. Wie die App lassen `assign` und `move` nicht zu, dass du mehr als Zu budgetieren zuweist oder einen späteren Monat überziehst.
+
+## Alle Budgets des Arbeitsbereichs
+
+Eine Verbindung deckt **alle Budgets des Arbeitsbereichs** ab. Das Budget, das beim Erstellen des Codes geöffnet war, ist das **Standardbudget**. Befehle verwenden es, wenn du kein anderes wählst:
+
+| Befehl | Was er tut |
+|---|---|
+| `budgero budgets` | Die Budgets des Arbeitsbereichs. Das Standardbudget ist markiert. |
+| `budgero accounts --budget Urlaub` | Mit `--budget` und einem Namen oder einer ID verwendet jeder Befehl ein anderes Budget. |
+| `budgero use Urlaub` | Ein anderes Budget zum Standardbudget machen. |
+
+Konten und Kategorien werden im gewählten Budget nach Namen gesucht. Wenn `budgero mcp` läuft, während du das Standardbudget änderst, starte es neu.
 
 ## Mit einem KI-Assistenten verwenden (MCP)
 
@@ -87,6 +100,7 @@ Mit `--json` gibt jeder Befehl eine Ausgabe für Skripte aus. Wie die App lassen
 
 Der Assistent erhält diese Werkzeuge:
 
+- **list_budgets**: die Budgets des Arbeitsbereichs. Alle anderen Werkzeuge haben ein optionales Argument **budget** (ein Name oder eine ID). Ohne dieses Argument verwenden sie das Standardbudget. Wenn du ein Budget nennst, findet der Assistent es mit list_budgets.
 - **get_budget_month** und **get_ready_to_assign**: das Budget eines Monats und Zu budgetieren.
 - **list_accounts**, **list_categories** und **list_transactions**: Konten, Kategorien und Transaktionen.
 - **add_transaction**, **update_transaction** und **delete_transaction**: Transaktionen hinzufügen und ändern. Löschen braucht **Löschen erlauben**.

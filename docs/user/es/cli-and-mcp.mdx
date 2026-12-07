@@ -9,6 +9,7 @@ takeaways:
   - "En Ajustes → Claves de acceso, selecciona Conectar un dispositivo, elige un nombre y los permisos, y obtienes un código de un solo uso válido durante 10 minutos."
   - "En el dispositivo, ejecuta npx budgero connect y escribe el código. El dispositivo recibe su propia clave de acceso y la clave del espacio de trabajo, cifradas con el código."
   - "Las claves de Solo lectura no pueden cambiar nada. Las claves de Lectura y escritura pueden añadir y editar; para eliminar hace falta además la opción Permitir eliminar. Revoca una clave para desconectar el dispositivo al instante."
+  - "Una conexión cubre todos los presupuestos del espacio de trabajo: budgero budgets los muestra, --budget elige uno para un comando y budgero use cambia el presupuesto predeterminado."
 ---
 
 La herramienta de línea de comandos de Budgero (`budgero` en npm) te permite leer y cambiar tu presupuesto desde una terminal. También incluye un servidor MCP, así que los asistentes de IA compatibles con el Model Context Protocol (MCP), como Claude Desktop, Claude Code, Cursor o VS Code, pueden trabajar con tu presupuesto.
@@ -17,7 +18,7 @@ Cada dispositivo conectado recibe su propia **clave de acceso** para un espacio 
 
 ## Conectar un dispositivo
 
-1. En Budgero, abre el presupuesto que quieres usar y ve a **Ajustes → Claves de acceso**.
+1. En Budgero, abre el presupuesto que quieres como predeterminado y ve a **Ajustes → Claves de acceso**.
 2. Selecciona **Conectar un dispositivo**.
 3. Escribe un nombre para el dispositivo, por ejemplo «Portátil».
 4. Elige los permisos (ver abajo) y selecciona **Crear código**.
@@ -27,7 +28,7 @@ Cada dispositivo conectado recibe su propia **clave de acceso** para un espacio 
    npx budgero connect
    ```
 
-6. Escribe el código cuando el comando lo pida. El comando te indica a qué espacio de trabajo y presupuesto se ha conectado.
+6. Escribe el código cuando el comando lo pida. El comando te indica a qué espacio de trabajo se ha conectado y cuál es el presupuesto predeterminado.
 
 El código funciona **una sola vez** y caduca a los **10 minutos**. Si caduca, selecciona **Crear un código nuevo** en el mismo diálogo.
 
@@ -66,9 +67,21 @@ Después de conectar, ejecuta `budgero` (o `npx budgero`) con un comando:
 | `budgero transfer 300 --from Corriente --to Ahorro` | Mover dinero entre cuentas. |
 | `budgero assign 450 --category Supermercado` | Fijar la cantidad asignada a una categoría en el mes. |
 | `budgero move 50 --from Ocio --to Supermercado` | Mover dinero entre categorías. `rta` significa Por asignar. |
-| `budgero status` | El estado de la conexión y de la sincronización. |
+| `budgero status` | La conexión, el presupuesto predeterminado y el estado de la sincronización. |
 
 Añade `--json` a cualquier comando para obtener una salida para scripts. Igual que la app, `assign` y `move` no te dejan asignar más que Por asignar ni gastar de más en un mes posterior.
+
+## Todos los presupuestos del espacio de trabajo
+
+Una conexión cubre **todos los presupuestos del espacio de trabajo**. El presupuesto que estaba abierto cuando creaste el código es el **presupuesto predeterminado**. Los comandos lo usan, salvo que elijas otro:
+
+| Comando | Qué hace |
+|---|---|
+| `budgero budgets` | Los presupuestos del espacio de trabajo. El predeterminado aparece marcado. |
+| `budgero accounts --budget Vacaciones` | Añade `--budget` con un nombre o un id a cualquier comando para usar otro presupuesto. |
+| `budgero use Vacaciones` | Hacer que otro presupuesto sea el predeterminado. |
+
+Las cuentas y las categorías se buscan por nombre dentro del presupuesto elegido. Si `budgero mcp` está en marcha cuando cambias el predeterminado, reinícialo.
 
 ## Usarlo con un asistente de IA (MCP)
 
@@ -87,6 +100,7 @@ Añade `--json` a cualquier comando para obtener una salida para scripts. Igual 
 
 El asistente recibe estas herramientas:
 
+- **list_budgets**: los presupuestos del espacio de trabajo. Todas las demás herramientas tienen un argumento opcional **budget** (un nombre o un id). Sin él, usan el presupuesto predeterminado. Cuando nombras un presupuesto, el asistente lo busca con list_budgets.
 - **get_budget_month** y **get_ready_to_assign**: el presupuesto de un mes y Por asignar.
 - **list_accounts**, **list_categories** y **list_transactions**: cuentas, categorías y transacciones.
 - **add_transaction**, **update_transaction** y **delete_transaction**: añadir y cambiar transacciones. Eliminar necesita **Permitir eliminar**.

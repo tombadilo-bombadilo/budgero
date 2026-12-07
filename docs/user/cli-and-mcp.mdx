@@ -9,6 +9,7 @@ takeaways:
   - In Settings → Access keys, select Connect a device, pick a name and the rights, and you get a one-time code that works for 10 minutes.
   - On the device, run npx budgero connect and type the code. The device gets its own access key and the workspace key, encrypted with the code.
   - Read only keys cannot change anything. Read and write keys can add and edit; deletes need the extra Allow deletes option. Revoke a key to disconnect the device at once.
+  - "One connection covers every budget of the workspace: budgero budgets lists them, --budget picks one for a command, and budgero use changes the default budget."
 ---
 
 The Budgero command line tool (`budgero` on npm) lets you read and change your budget from a terminal. It also includes an MCP server, so AI assistants that support the Model Context Protocol (MCP), such as Claude Desktop, Claude Code, Cursor or VS Code, can work with your budget.
@@ -17,7 +18,7 @@ Each connected device gets its own **access key** for one workspace. You choose 
 
 ## Connect a device
 
-1. In Budgero, open the budget you want to use and go to **Settings → Access keys**.
+1. In Budgero, open the budget you want as the default and go to **Settings → Access keys**.
 2. Select **Connect a device**.
 3. Type a name for the device, for example "Laptop".
 4. Choose the rights (see below), then select **Create code**.
@@ -27,7 +28,7 @@ Each connected device gets its own **access key** for one workspace. You choose 
    npx budgero connect
    ```
 
-6. Type the code when the command asks for it. The command tells you which workspace and budget it connected to.
+6. Type the code when the command asks for it. The command tells you which workspace it connected to and which budget is the default.
 
 The code works **one time** and expires after **10 minutes**. If it expires, select **Make a new code** in the same dialog.
 
@@ -66,9 +67,21 @@ After you connect, run `budgero` (or `npx budgero`) with a command:
 | `budgero transfer 300 --from Checking --to Savings` | Move money between accounts. |
 | `budgero assign 450 --category Groceries` | Set the amount assigned to a category for the month. |
 | `budgero move 50 --from Fun --to Groceries` | Move money between categories. Use `rta` for Ready to Assign. |
-| `budgero status` | Connection and sync state. |
+| `budgero status` | Connection, default budget and sync state. |
 
 Add `--json` to any command to get output for scripts. Like the app, `assign` and `move` do not let you assign more than Ready to Assign or overspend a later month.
+
+## All budgets of the workspace
+
+One connection covers **every budget of the workspace**. The budget that was open when you made the code is the **default budget**. Commands use it unless you choose another one:
+
+| Command | What it does |
+|---|---|
+| `budgero budgets` | The budgets of the workspace. The default budget is marked. |
+| `budgero accounts --budget Vacation` | Add `--budget` with a name or id to any command to use another budget. |
+| `budgero use Vacation` | Make another budget the default. |
+
+Accounts and categories are found by name inside the budget you choose. If `budgero mcp` is running when you change the default, restart it.
 
 ## Use it with an AI assistant (MCP)
 
@@ -87,6 +100,7 @@ Add `--json` to any command to get output for scripts. Like the app, `assign` an
 
 The assistant gets these tools:
 
+- **list_budgets**: the budgets of the workspace. All other tools have an optional **budget** argument (a name or id). Without it, they use the default budget. When you name a budget, the assistant finds it with list_budgets.
 - **get_budget_month** and **get_ready_to_assign**: the budget for a month and Ready to Assign.
 - **list_accounts**, **list_categories** and **list_transactions**: accounts, categories and transactions.
 - **add_transaction**, **update_transaction** and **delete_transaction**: add and change transactions. Delete needs **Allow deletes**.
