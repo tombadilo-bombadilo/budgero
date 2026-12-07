@@ -1,0 +1,72 @@
+---
+title: "CLI y MCP"
+summary: "Conecta la herramienta de línea de comandos de Budgero o un asistente de IA (MCP) a tu presupuesto con un código de un solo uso, elige lo que puede hacer y revócalo cuando quieras."
+section: integrations
+topicId: cli-and-mcp
+badge: "Nuevo"
+order: 30
+takeaways:
+  - "En Ajustes → Claves de acceso, selecciona Conectar un dispositivo, elige un nombre y los permisos, y obtienes un código de un solo uso válido durante 10 minutos."
+  - "En el dispositivo, ejecuta npx budgero connect y escribe el código. El dispositivo recibe su propia clave de acceso y la clave del espacio de trabajo, cifradas con el código."
+  - "Las claves de Solo lectura no pueden cambiar nada. Las claves de Lectura y escritura pueden añadir y editar; para eliminar hace falta además la opción Permitir eliminar. Revoca una clave para desconectar el dispositivo al instante."
+---
+
+La herramienta de línea de comandos de Budgero (`budgero` en npm) te permite leer y cambiar tu presupuesto desde una terminal. También incluye un servidor MCP, así que los asistentes de IA compatibles con el Model Context Protocol (MCP), como Claude Desktop, Claude Code, Cursor o VS Code, pueden trabajar con tu presupuesto.
+
+Cada dispositivo conectado recibe su propia **clave de acceso** para un espacio de trabajo. Tú eliges lo que puede hacer la clave y puedes revocarla cuando quieras.
+
+## Conectar un dispositivo
+
+1. En Budgero, abre el presupuesto que quieres usar y ve a **Ajustes → Claves de acceso**.
+2. Selecciona **Conectar un dispositivo**.
+3. Escribe un nombre para el dispositivo, por ejemplo «Portátil».
+4. Elige los permisos (ver abajo) y selecciona **Crear código**.
+5. Budgero muestra un código como `K7QM-2XRP-9DWA`. En el dispositivo, ejecuta:
+
+   ```bash
+   npx budgero connect
+   ```
+
+6. Escribe el código cuando el comando lo pida. El comando te indica a qué espacio de trabajo y presupuesto se ha conectado.
+
+El código funciona **una sola vez** y caduca a los **10 minutos**. Si caduca, selecciona **Crear un código nuevo** en el mismo diálogo.
+
+Necesitas Node.js en el dispositivo para ejecutar `npx`.
+
+## Permisos
+
+| Opción | Qué puede hacer el dispositivo |
+|---|---|
+| **Solo lectura** | Ver cuentas, categorías, transacciones y el presupuesto. No puede cambiar nada. |
+| **Lectura y escritura** | Además, añadir y editar transacciones, asignar dinero y mover dinero entre categorías. |
+| **Permitir eliminar** | Además, eliminar transacciones. Solo disponible con Lectura y escritura. |
+
+Empieza con **Solo lectura** si solo quieres informes o respuestas a tus preguntas. Para cambiar los permisos de un dispositivo, revoca su clave y vuelve a conectarlo con un código nuevo.
+
+## Usarlo con un asistente de IA (MCP)
+
+Después de conectar, añade el servidor MCP de Budgero a tu asistente. La mayoría de los asistentes usan una configuración como esta:
+
+```json
+{
+  "mcpServers": {
+    "budgero": {
+      "command": "npx",
+      "args": ["budgero", "mcp"]
+    }
+  }
+}
+```
+
+El asistente puede entonces leer tu presupuesto y, con una clave de Lectura y escritura, añadir transacciones o mover dinero por ti.
+
+## Revocar una clave
+
+Ve a **Ajustes → Claves de acceso** y selecciona el icono de eliminar junto al dispositivo. La clave deja de funcionar al instante y se cierran las conexiones abiertas de ese dispositivo. Para volver a conectar el dispositivo, crea un código nuevo.
+
+## Privacidad y seguridad
+
+- Tu presupuesto sigue cifrado de extremo a extremo. La app cifra los datos de conexión (la clave de acceso y la clave del espacio de trabajo) en tu navegador con una clave derivada del código. El código nunca llega al servidor de Budgero, así que el servidor no puede leerlos.
+- El dispositivo guarda su clave de acceso y la clave del espacio de trabajo en su propia carpeta de configuración de Budgero. Trata esa carpeta como una contraseña.
+- Una clave de acceso solo llega al espacio de trabajo para el que se creó. No puede crear ni revocar otras claves.
+- Si pierdes un dispositivo, revoca su clave.
