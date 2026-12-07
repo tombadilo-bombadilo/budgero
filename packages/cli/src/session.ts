@@ -7,7 +7,14 @@ import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ApiClient } from './api.js';
 import { CliError, readJsonOrUndefined, readTextOrUndefined, writePrivateFile } from './paths.js';
-import { FILES, readMeta, readRunToken, refreshSpaceName, writeRunToken, type ProfileMeta } from './profile.js';
+import {
+  FILES,
+  readMeta,
+  readRunToken,
+  refreshSpaceName,
+  writeRunToken,
+  type ProfileMeta,
+} from './profile.js';
 import { Supervisor, haltError, type WorkerStatus } from './supervisor.js';
 
 export interface SupervisorFile {
