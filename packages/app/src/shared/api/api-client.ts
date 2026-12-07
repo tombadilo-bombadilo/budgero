@@ -770,3 +770,34 @@ export const pushApi = {
   // Get encryption info for setting up external clients
   getEncryptionInfo: () => apiClient.get<PushEncryptionInfo>('/push/info'),
 };
+
+export type AccessKeyRights = 'read' | 'write';
+
+export interface AccessKey {
+  id: string;
+  name: string;
+  spaceId: string;
+  rights: AccessKeyRights;
+  allowDestructive: boolean;
+  createdAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+}
+
+export interface CreateAccessKeyRequest {
+  spaceId: string;
+  name: string;
+  rights: AccessKeyRights;
+  allowDestructive: boolean;
+}
+
+// Access keys for the CLI / MCP (one user, one space). Management routes only
+// work with a normal login, never with an access key.
+export const accessKeysApi = {
+  list: () => apiClient.get<{ accessKeys: AccessKey[] }>('/access-keys'),
+  create: (request: CreateAccessKeyRequest) =>
+    apiClient.post<{ key: string; accessKey: AccessKey }>('/access-keys', request),
+  revoke: (id: string) => apiClient.delete<void>(`/access-keys/${encodeURIComponent(id)}`),
+  createPairing: (request: { lookupId: string; ciphertext: string; accessKeyId: string }) =>
+    apiClient.post<{ expiresAt: string }>('/access-keys/pairings', request),
+};

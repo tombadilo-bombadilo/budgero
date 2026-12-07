@@ -1,0 +1,43 @@
+{
+  "description": "Pairing test vectors (contract section 2). PBKDF2-HMAC-SHA256, salt \"budgero-pair-v1\", 600000 iterations, 64 bytes: lookupId = hex(0..31), encKey = 32..63. ciphertext = base64(nonce || AES-256-GCM(encKey, nonce, plaintext) incl. tag), plaintext = UTF-8 of plaintextJson exactly.",
+  "derivation": [
+    {
+      "code": "K7QM2XRP9DWA",
+      "formatted": "K7QM-2XRP-9DWA",
+      "lookupId": "fea1d5e0c4c592fd11648a46ddb89f887de557f2a060911dcfd3e6b8807808af",
+      "encKeyHex": "5a74965777ea8cf885e75bae36dadb0ae37c30ea6bb6caa2e9645d27c7b3e8c0"
+    }
+  ],
+  "bundle": {
+    "code": "K7QM2XRP9DWA",
+    "nonceHex": "000102030405060708090a0b",
+    "plaintextJson": "{\"v\":1,\"apiUrl\":\"https://my.budgero.app/api/v1\",\"spaceId\":\"7b0c7a52-2f4e-4d7b-9a51-3f3c1a1b2c3d\",\"spaceName\":\"Household\",\"budgetId\":1,\"budgetName\":\"Household budget\",\"accessKey\":\"bgk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\",\"spaceKey\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"rights\":\"write\",\"allowDestructive\":false,\"keyName\":\"Laptop\"}",
+    "ciphertext": "AAECAwQFBgcICQoL2Y7kRDCbyPHAQ+Sa7XRA2pWKaVrHtT0aXY4AIl8F6PIrBULlzZlQPfPlx7I0Aodc7MbhSNjr2l/vY4aY2s+PhFGFJ8iukXQ0/B3gnH85fEuu1P+AvnG4BvFbj1j6pJKaOn4Fi1e1TEVWCNBrqFblj5j7l+kbYZ2sWFWMr7fxgpTf2bO6E9yOOytlma+NHEUXhVWVawXoxuGWWE+s3/pF9ra9T1IY+1IjnCVaxrBAg3wMH0bib8yH6J99fy0Kq7tK+e+DYL8VpChyYdrIuhSS35NDFs1najaZKzkkANB4MxmcIaFhQrcpMUsgY1tvD3EWg3OZEibN7EsGeGv5bTF2ZVT7rgJ+9hGGLJxjYJ2CwIa6EloAabJm1Xx4u4aM6jz/WWXoOlHDWpdtkGhZXyerKR7mRMoDQE0I17Qv1Ufcuaju/TxXGtR4uLHQmyh7oHeuYyovlUSuACnaq+VbBoVgiI4/24h/ZP/wTbrM"
+  },
+  "normalize": [
+    {
+      "input": "k7qm-2xrp-9dwa",
+      "output": "K7QM2XRP9DWA"
+    },
+    {
+      "input": " K7QM 2XRP 9DWA ",
+      "output": "K7QM2XRP9DWA"
+    },
+    {
+      "input": "oil0-OIL0-1234",
+      "output": "011001101234"
+    },
+    {
+      "input": "K7QM-2XRP-9DW",
+      "output": null
+    },
+    {
+      "input": "K7QM-2XRP-9DWU",
+      "output": null
+    },
+    {
+      "input": "K7QM-2XRP-9DWA-0",
+      "output": null
+    }
+  ]
+}

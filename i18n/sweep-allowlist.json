@@ -255,6 +255,16 @@
       "file": "src/features/admin/model/admin-users.ts",
       "text": "Lemon Squeezy",
       "reason": "Payment provider brand name shown in the admin; brand names are not translated."
+    },
+    {
+      "file": "src/features/access-keys/lib/pairing.ts",
+      "text": "*",
+      "reason": "Pairing crypto (WebCrypto algorithm names), no user-visible copy."
+    },
+    {
+      "file": "src/pages/settings/access-keys/ConnectDeviceDialog.tsx",
+      "text": "npx budgero connect",
+      "reason": "Shell command the user runs, must stay literal."
     }
   ]
 }
