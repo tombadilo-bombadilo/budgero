@@ -121,3 +121,40 @@ export function listProfiles(): string[] {
     return [];
   }
 }
+
+/**
+ * The space can be renamed in the app after pairing: ask the server for its current name (GET
+ * /budget-spaces with the key, which answers only the key's space) and keep profile.json in step.
+ * Best effort: offline or any error keeps the stored name.
+ */
+export async function refreshSpaceName(
+  dir: string,
+  meta: ProfileMeta,
+  fetcher: typeof fetch = fetch
+): Promise<ProfileMeta> {
+  try {
+    const key = readTextOrUndefined(join(dir, FILES.accessKey))?.trim();
+    if (!key) return meta;
+    const res = await fetcher(`${meta.apiUrl}/budget-spaces`, {
+      headers: { authorization: `Bearer ${key}`, accept: 'application/json' },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return meta;
+    const body = (await res.json()) as unknown;
+    const list = Array.isArray(body)
+      ? body
+      : ((body as { spaces?: unknown[]; budget_spaces?: unknown[] })?.spaces ??
+        (body as { budget_spaces?: unknown[] })?.budget_spaces ??
+        []);
+    const space = (list as { space_id?: unknown; display_name?: unknown }[]).find(
+      (s) => s?.space_id === meta.spaceId
+    );
+    const name = typeof space?.display_name === 'string' ? space.display_name.trim() : '';
+    if (!name || name === meta.spaceName) return meta;
+    const next = { ...meta, spaceName: name };
+    writePrivateFile(join(dir, FILES.meta), `${JSON.stringify(next, null, 2)}\n`);
+    return next;
+  } catch {
+    return meta;
+  }
+}

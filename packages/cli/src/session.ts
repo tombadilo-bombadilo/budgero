@@ -7,7 +7,7 @@ import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ApiClient } from './api.js';
 import { CliError, readJsonOrUndefined, readTextOrUndefined, writePrivateFile } from './paths.js';
-import { FILES, readMeta, readRunToken, writeRunToken, type ProfileMeta } from './profile.js';
+import { FILES, readMeta, readRunToken, refreshSpaceName, writeRunToken, type ProfileMeta } from './profile.js';
 import { Supervisor, haltError, type WorkerStatus } from './supervisor.js';
 
 export interface SupervisorFile {
@@ -144,7 +144,9 @@ export interface OpenOptions {
 }
 
 export async function openSession(name: string, opts: OpenOptions = {}): Promise<Session> {
-  const { dir, meta } = readMeta(name);
+  const { dir, meta: stored } = readMeta(name);
+  // serve/mcp run for a long time and print the space name: take the current one (renames in the app)
+  const meta = opts.persistent ? await refreshSpaceName(dir, stored, opts.fetcher) : stored;
   const accept = opts.accept ?? ((s: WorkerStatus) => s.state === 'live');
   const until = Date.now() + (opts.timeoutMs ?? 60_000);
 

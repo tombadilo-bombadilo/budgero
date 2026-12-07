@@ -18,7 +18,7 @@ import {
   type Fetcher,
 } from './pairing.js';
 import { CliError, profileDir, readTextOrUndefined, UsageError } from './paths.js';
-import { FILES, listProfiles, readMeta, writeProfile } from './profile.js';
+import { FILES, listProfiles, readMeta, refreshSpaceName, writeProfile } from './profile.js';
 import {
   isAlive,
   openSession,
@@ -221,7 +221,8 @@ export async function cmdStatus(ctx: Ctx, argv: string[]): Promise<void> {
     ctx.io.out(text.trimEnd().split('\n').slice(-n).join('\n') || '(no worker log yet)');
     return;
   }
-  const { meta } = readMeta(ctx.profile);
+  const { dir: profileDirPath, meta: stored } = readMeta(ctx.profile);
+  const meta = await refreshSpaceName(profileDirPath, stored); // the space may have been renamed in the app
   // a worker that cannot reach the server stays in bootstrapping: report it after a short wait
   const giveUpAt = Date.now() + 10_000;
   const { status, budgets } = await withSession(
