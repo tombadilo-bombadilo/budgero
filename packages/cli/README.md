@@ -68,14 +68,27 @@ budgero status                      # connection, default budget and sync state
 ```
 
 - **Amounts** are plain decimals in the account's (or the budget's) currency: `12`, `12.5`, `12.50`,
-  `12,50`; at most 3 decimals, no sign. Transactions are outflows unless you pass `--inflow`.
-  Internally Budgero counts in milliunits (12.50 = 12500); `budgero` converts for you.
+  `12,50`; no sign, and at most the decimals the currency has, as in the app: 2 for most currencies
+  (USD, EUR), none for JPY, 8 for crypto (`1.005` USD is refused). Transactions are outflows unless you
+  pass `--inflow`. Internally Budgero counts in milliunits (12.50 = 12500; crypto in 1e-8 units);
+  `budgero` converts for you.
 - **Accounts and categories** take a name (any case), the unique start of a name, an id, or
   `Group/Category` when two groups have a category with the same name.
-- **Dates** are `YYYY-MM-DD` (default today), months `YYYY-MM` (default this month).
+- **Dates** are real days as `YYYY-MM-DD` (default today), months `YYYY-MM` (default this month).
+  `tx list --since` must not be after `--until`; `--payee` matches any part of the payee, any case
+  (a transfer matches `Transfer: <account>`). A page that does not show every match ends with
+  `Showing 1–50 of 120. Next: --offset 50`.
 - **`--json`** prints machine-readable output (amounts as decimal numbers) for scripts.
 - `assign` and `move` refuse to over-assign Ready to Assign or overspend a later month, like the app.
-  Pass `--allow-over-assign` / `--allow-overspend` to do it anyway.
+  Pass `--allow-over-assign` / `--allow-overspend` to do it anyway. They only take the categories the
+  app's budget page shows: not Income, Transfers or Uncategorized (an amount already stuck there can be
+  set back to 0 with `assign 0`). Transactions cannot go in the Transfers category: use `transfer`.
+- `budget` says which Ready to Assign mode the budget uses: **cumulative** (the default, one figure for
+  every month) or **monthly** (each month its own figure). See
+  [Ready to Assign](https://budgero.app/docs/ready-to-assign).
+- `accounts` shows the balance as of today (future-dated transactions left out) and the cleared
+  balance, like the app; `--json` adds `balanceIncludingFuture`.
+- `tx delete` on one side of a transfer deletes both sides and says so.
 
 Each command starts the sync worker, waits until it is up to date (a few seconds), runs, and stops it.
 To keep it running (faster commands, background sync), run `budgero serve` in a terminal or as a
@@ -92,14 +105,14 @@ stdio. Tools:
 | Tool | What it does |
 |---|---|
 | `list_budgets` | the budgets of the space, the default marked |
-| `get_budget_month` | Ready to Assign plus assigned / activity / available per category for a month |
-| `get_ready_to_assign` | Ready to Assign for a month with the numbers behind it |
-| `list_accounts` | accounts with balances |
+| `get_budget_month` | Ready to Assign plus assigned / activity / available per category for a month, with the budget and the Ready to Assign mode |
+| `get_ready_to_assign` | Ready to Assign for a month, the mode (`cumulative` or `monthly`), a one-line `explanation` and the lines that add up to it |
+| `list_accounts` | accounts with balance (today), cleared balance and balance including future-dated transactions |
 | `list_categories` | categories with ids and groups |
-| `list_transactions` | transactions, newest first, filter by month, dates, account, category, payee |
-| `add_transaction` | record spending or income |
+| `list_transactions` | transactions, newest first, filter by month, dates, account, category, payee (any part); returns `total`, `hasMore`, `limit`, `offset` |
+| `add_transaction` | record spending or income (Income is for income and refunds of it) |
 | `update_transaction` | change fields of a transaction |
-| `delete_transaction` | delete a transaction (only if the key allows deletes) |
+| `delete_transaction` | delete a transaction (only if the key allows deletes); one side of a transfer deletes both, `deleted` lists the ids |
 | `add_transfer` | move money between accounts |
 | `assign_to_category` | set a category's assigned amount for a month |
 | `move_money` | move money between categories or Ready to Assign |
@@ -107,7 +120,8 @@ stdio. Tools:
 A read-only key exposes only the read tools. Every tool except `list_budgets` takes an optional
 `budget` argument (name or id) to work in another budget of the space; without it the tool uses the
 default budget (`budgero use`, or `budgero mcp --budget <name>` for this server only). Agents are told
-to call `list_budgets` when you name a budget.
+to call `list_budgets` when you name a budget. Tool errors say what to change in the tool's own terms
+(for example `set allowOverAssign: true to do it anyway`).
 
 Connect once in a terminal first (`npx budgero connect`), then add the server to your client.
 Use `--profile <name>` in the args for another profile.

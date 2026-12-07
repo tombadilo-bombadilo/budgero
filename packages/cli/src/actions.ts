@@ -1,6 +1,8 @@
-// The write actions shared by the CLI commands and the MCP tools. Amounts here are milliunits.
+// The write actions shared by the CLI commands and the MCP tools. Amounts arrive as Decimals and are
+// converted here, once the account's (transactions) or the budget's (assignments) currency is known.
 
 import { ApiError, type ApiClient, type WriteResult } from './api.js';
+import { toUnits, type Decimal } from './money.js';
 import { UsageError } from './paths.js';
 import { assertDate, assertMonth, today, type Lookup, type RawTx } from './views.js';
 
@@ -10,6 +12,8 @@ export interface ActionResult {
   id?: number;
   /** add_transfer: the two new rows (source leg, destination leg), so they can be edited or deleted. */
   transfer?: { sourceId: number; destinationId: number };
+  /** delete: every transaction the delete removed (both sides of a transfer). */
+  deleted?: number[];
   mutationIds: string[];
 }
 
@@ -31,19 +35,34 @@ function resultOf(w: WriteResult): ActionResult {
     legs.destinationId != null
       ? { sourceId: Number(legs.sourceId), destinationId: Number(legs.destinationId) }
       : undefined;
+  const deleted = Array.isArray(w.answer.deleted)
+    ? w.answer.deleted.filter((x): x is number => Number.isInteger(x))
+    : undefined;
   return {
     state: w.httpStatus === 202 ? 'pending' : 'synced',
     ...(id !== undefined ? { id } : {}),
     ...(transfer ? { transfer } : {}),
+    ...(deleted ? { deleted } : {}),
     mutationIds: w.answer.mutationIds ?? [],
   };
 }
 
 export type Direction = 'outflow' | 'inflow';
 
+/** A not-found answer from the worker for `what` (e.g. "transaction 12") as a plain usage error. */
+async function orNotFound<T>(what: string, p: Promise<T>): Promise<T> {
+  try {
+    return await p;
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404 && e.body.error === 'not_found')
+      throw new UsageError(`no ${what}`);
+    throw e;
+  }
+}
+
 export interface AddTransactionInput {
   account: string | number;
-  amount: number;
+  amount: Decimal;
   direction?: Direction;
   payee?: string;
   category?: string | number;
@@ -64,7 +83,7 @@ export async function addTransaction(
   const body: Record<string, unknown> = {
     accountId: account.ID,
     date: assertDate(i.date ?? today()),
-    [dir]: i.amount,
+    [dir]: toUnits(i.amount, account.Currency),
     payee: i.payee ?? '',
     memo: i.memo ?? '',
     ...(category ? { categoryId: category.id } : {}),
@@ -75,7 +94,7 @@ export async function addTransaction(
 
 export interface UpdateTransactionInput {
   id: number;
-  amount?: number;
+  amount?: Decimal;
   direction?: Direction;
   payee?: string;
   category?: string | number;
@@ -97,15 +116,20 @@ export async function updateTransaction(
   if (i.category !== undefined) body.categoryId = (await lookup.category(i.category)).id;
   if (i.account !== undefined) body.accountId = (await lookup.account(i.account)).ID;
   if (i.amount !== undefined || i.direction !== undefined) {
-    let dir = i.direction;
-    let { amount } = i;
-    if (dir === undefined || amount === undefined) {
-      const cur = await client.get<RawTx>(`/v1/transactions/${i.id}`);
-      const inflow = cur.InflowNative ?? cur.InflowConverted ?? 0;
-      const outflow = cur.OutflowNative ?? cur.OutflowConverted ?? 0;
-      dir ??= inflow > outflow ? 'inflow' : 'outflow';
-      amount ??= Math.abs(inflow - outflow);
-    }
+    // amounts are the account's own: in the account it moves to, else the one it is in
+    const cur = await orNotFound(
+      `transaction ${i.id}`,
+      client.get<RawTx>(`/v1/transactions/${i.id}`)
+    );
+    const currency =
+      i.account !== undefined
+        ? (await lookup.account(i.account)).Currency
+        : await lookup.accountCurrency(cur.AccountID);
+    const inflow = cur.InflowNative ?? cur.InflowConverted ?? 0;
+    const outflow = cur.OutflowNative ?? cur.OutflowConverted ?? 0;
+    const dir = i.direction ?? (inflow > outflow ? 'inflow' : 'outflow');
+    const amount =
+      i.amount === undefined ? Math.abs(inflow - outflow) : toUnits(i.amount, currency);
     body.outflow = dir === 'outflow' ? amount : 0;
     body.inflow = dir === 'inflow' ? amount : 0;
   }
@@ -114,6 +138,10 @@ export async function updateTransaction(
   return resultOf(await client.write('PATCH', `/v1/transactions/${i.id}`, body));
 }
 
+/** The transaction `id` (its row as the worker reads it), or "no transaction <id>". */
+export const getTransaction = (client: ApiClient, id: number): Promise<RawTx> =>
+  orNotFound(`transaction ${id}`, client.get<RawTx>(`/v1/transactions/${id}`));
+
 export async function deleteTransaction(client: ApiClient, id: number): Promise<ActionResult> {
   return resultOf(await client.write('DELETE', `/v1/transactions/${id}`));
 }
@@ -121,9 +149,9 @@ export async function deleteTransaction(client: ApiClient, id: number): Promise<
 export interface TransferInput {
   from: string | number;
   to: string | number;
-  amount: number;
+  amount: Decimal;
   /** What arrives, in the destination account's currency (cross-currency); default = amount. */
-  toAmount?: number;
+  toAmount?: Decimal;
   date?: string;
   memo?: string;
   /** For a transfer to an off-budget account: the spending category of the outgoing leg. */
@@ -149,11 +177,16 @@ export async function addTransfer(
     source: {
       accountId: from.ID,
       date,
-      outflow: i.amount,
+      outflow: toUnits(i.amount, from.Currency),
       memo,
       ...(category ? { categoryId: category.id } : {}),
     },
-    destination: { accountId: to.ID, date, inflow: i.toAmount ?? i.amount, memo },
+    destination: {
+      accountId: to.ID,
+      date,
+      inflow: toUnits(i.toAmount ?? i.amount, to.Currency),
+      memo,
+    },
   };
   return resultOf(await client.write('POST', '/v1/transfers', body));
 }
@@ -162,7 +195,7 @@ export interface AssignInput {
   month: string;
   category: string | number;
   /** The new assigned total for the month (not a delta). */
-  amount: number;
+  amount: Decimal;
   allowOverAssign?: boolean;
   allowOverspend?: boolean;
 }
@@ -173,9 +206,10 @@ export async function assign(
   i: AssignInput
 ): Promise<ActionResult> {
   const cat = await lookup.category(i.category);
+  const amount = toUnits(i.amount, await lookup.budgetCurrency());
   return resultOf(
     await client.write('PUT', `/v1/months/${assertMonth(i.month)}/categories/${cat.id}/assigned`, {
-      amount: i.amount,
+      amount,
       ...(i.allowOverAssign ? { allowOverAssign: true } : {}),
       ...(i.allowOverspend ? { allowOverspend: true } : {}),
     })
@@ -188,7 +222,7 @@ export interface MoveInput {
   month: string;
   from: string | number;
   to: string | number;
-  amount: number;
+  amount: Decimal;
   allowOverAssign?: boolean;
   allowOverspend?: boolean;
 }
@@ -201,18 +235,25 @@ export async function move(client: ApiClient, lookup: Lookup, i: MoveInput): Pro
   const from = await side(i.from);
   const to = await side(i.to);
   if (from === to) throw new UsageError('from and to are the same');
+  const amount = toUnits(i.amount, await lookup.budgetCurrency());
   try {
     return resultOf(
       await client.write('POST', `/v1/months/${assertMonth(i.month)}/move`, {
         from,
         to,
-        amount: i.amount,
+        amount,
         ...(i.allowOverAssign ? { allowOverAssign: true } : {}),
         ...(i.allowOverspend ? { allowOverspend: true } : {}),
       })
     );
   } catch (e) {
-    if (e instanceof ApiError && e.status === 422 && e.body.field === 'amount' && from !== 'rta')
+    if (
+      e instanceof ApiError &&
+      e.status === 422 &&
+      e.body.field === 'amount' &&
+      from !== 'rta' &&
+      typeof e.body.message !== 'string'
+    )
       throw new UsageError('the amount is more than the source category has available');
     throw e;
   }

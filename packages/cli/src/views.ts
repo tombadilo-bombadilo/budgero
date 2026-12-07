@@ -12,6 +12,8 @@ export interface RawAccount {
   Type: string;
   BalanceNative: number;
   BalanceConverted?: number;
+  /** Net of future-dated rows inside BalanceNative (the app shows the balance without them). */
+  FutureImpactNative?: number;
   UnclearedNative?: number;
   OnBudget: boolean;
   Archived?: boolean;
@@ -83,9 +85,14 @@ export interface AccountView {
   currency: string;
   onBudget: boolean;
   closed: boolean;
+  /** As of today, as the app shows it: future-dated transactions are left out. */
   balance: number;
+  /** Cleared transactions only (any date), as the app's Cleared figure. */
   clearedBalance: number;
+  /** Also counting future-dated (scheduled) transactions. */
+  balanceIncludingFuture: number;
 }
+/** The app's account figures (useAccountMetrics.ts, AccountsList.tsx realizedBalance). */
 export const accountView = (a: RawAccount): AccountView => ({
   id: a.ID,
   name: a.Name,
@@ -93,8 +100,9 @@ export const accountView = (a: RawAccount): AccountView => ({
   currency: a.Currency,
   onBudget: Boolean(a.OnBudget),
   closed: Boolean(a.Archived),
-  balance: toDecimal(a.BalanceNative),
-  clearedBalance: toDecimal((a.BalanceNative ?? 0) - (a.UnclearedNative ?? 0)),
+  balance: toDecimal((a.BalanceNative ?? 0) - (a.FutureImpactNative ?? 0), a.Currency),
+  clearedBalance: toDecimal((a.BalanceNative ?? 0) - (a.UnclearedNative ?? 0), a.Currency),
+  balanceIncludingFuture: toDecimal(a.BalanceNative ?? 0, a.Currency),
 });
 
 export interface CategoryView {
@@ -127,7 +135,12 @@ export interface TransactionView {
     payee: string;
   }[];
 }
-export function txView(t: RawTx): TransactionView {
+/** `currency`: the account's (its native amounts' scale); `budgetCurrency`: split lines (budget amounts). */
+export function txView(
+  t: RawTx,
+  currency?: string | null,
+  budgetCurrency?: string | null
+): TransactionView {
   const inflow = t.InflowNative ?? t.InflowConverted ?? 0;
   const outflow = t.OutflowNative ?? t.OutflowConverted ?? 0;
   return {
@@ -139,7 +152,7 @@ export function txView(t: RawTx): TransactionView {
     categoryId: t.CategoryID || null,
     category: t.Category || null,
     memo: t.Memo ?? '',
-    amount: toDecimal(inflow - outflow),
+    amount: toDecimal(inflow - outflow, currency),
     cleared: Boolean(t.Cleared || t.Reconciled),
     reconciled: Boolean(t.Reconciled),
     transferAccount: t.TransferAccountName ?? null,
@@ -148,7 +161,7 @@ export function txView(t: RawTx): TransactionView {
           splits: t.splits.map((s) => ({
             categoryId: s.categoryId,
             category: s.category,
-            amount: toDecimal((s.inflow ?? 0) - (s.outflow ?? 0)),
+            amount: toDecimal((s.inflow ?? 0) - (s.outflow ?? 0), budgetCurrency),
             memo: s.memo ?? '',
             payee: s.payee ?? '',
           })),
@@ -157,9 +170,57 @@ export function txView(t: RawTx): TransactionView {
   };
 }
 
+export type RtaMode = 'cumulative' | 'monthly';
+
+/** The budget's Ready to Assign setting, in one line (the app's help popover, ReadyToAssignHelpPopover.tsx). */
+export function rtaExplanation(mode: RtaMode, month: string): string {
+  return mode === 'monthly'
+    ? `Monthly mode: Ready to Assign for ${month} counts income and assignments through ${month} and subtracts last month's overspending, so each month has its own figure.`
+    : 'Cumulative mode (the default): income and assignments add up across all time up to today, so Ready to Assign is the same in every month and the month does not change it.';
+}
+
+export interface RtaView {
+  mode: RtaMode;
+  explanation: string;
+  readyToAssign: number;
+  /** The lines that add up to readyToAssign, signed as they count (spent or assigned money is negative). */
+  breakdown: { label: string; amount: number }[];
+}
+
+/** The app's Ready to Assign math for one month, labelled as the app labels it in each mode. */
+export function rtaView(m: RawMonth, currency?: string | null): RtaView {
+  const b = (m.readyToAssign ?? {}) as Record<string, unknown>;
+  const mode: RtaMode = b.mode === 'monthly' ? 'monthly' : 'cumulative';
+  const monthly = mode === 'monthly';
+  const num = (k: string) => (typeof b[k] === 'number' ? (b[k] as number) : 0);
+  const lines: [string, number, boolean][] = [
+    [monthly ? 'Income through this month' : 'Income (all time, up to today)', num('income'), true],
+    [
+      monthly ? 'Assigned through this month' : 'Assigned to categories (all months)',
+      -num('assignments'),
+      true,
+    ],
+    ['Transfers off budget', -num('offBudgetTransfers'), false],
+    ['Transfers onto budget', num('inBudgetTransfers'), false],
+    ['Inflow from debt accounts', num('debtInflows'), false],
+    ['Currency rate changes', num('revaluations'), false],
+    ["Last month's overspending", -num('priorCashOverspend'), false],
+  ];
+  return {
+    mode,
+    explanation: rtaExplanation(mode, m.month),
+    readyToAssign: toDecimal(num('readyToAssign'), currency),
+    breakdown: lines
+      .filter(([, v, always]) => always || v !== 0)
+      .map(([label, v]) => ({ label, amount: toDecimal(v, currency) })),
+  };
+}
+
 export interface MonthView {
   month: string;
   readyToAssign: number;
+  mode: RtaMode;
+  explanation: string;
   groups: {
     id: number;
     name: string;
@@ -175,7 +236,8 @@ export interface MonthView {
     }[];
   }[];
 }
-export function monthView(m: RawMonth): MonthView {
+export function monthView(m: RawMonth, currency?: string | null): MonthView {
+  const toDecimalIn = (v: number | null | undefined) => toDecimal(v, currency);
   const groups = new Map<number, MonthView['groups'][number]>();
   for (const r of m.categories) {
     let g = groups.get(r.CategoryGroupID);
@@ -193,22 +255,25 @@ export function monthView(m: RawMonth): MonthView {
     g.categories.push({
       id: r.CategoryID,
       name: r.Category,
-      assigned: toDecimal(r.Assigned),
-      activity: toDecimal(r.Activity),
-      available: toDecimal(r.Available),
+      assigned: toDecimalIn(r.Assigned),
+      activity: toDecimalIn(r.Activity),
+      available: toDecimalIn(r.Available),
     });
     g.assigned += r.Assigned ?? 0;
     g.activity += r.Activity ?? 0;
     g.available += r.Available ?? 0;
   }
+  const rta = rtaView(m, currency);
   return {
     month: m.month,
-    readyToAssign: toDecimal(m.readyToAssign?.readyToAssign),
+    readyToAssign: rta.readyToAssign,
+    mode: rta.mode,
+    explanation: rta.explanation,
     groups: [...groups.values()].map((g) => ({
       ...g,
-      assigned: toDecimal(g.assigned),
-      activity: toDecimal(g.activity),
-      available: toDecimal(g.available),
+      assigned: toDecimalIn(g.assigned),
+      activity: toDecimalIn(g.activity),
+      available: toDecimalIn(g.available),
     })),
   };
 }
@@ -303,6 +368,35 @@ export class Lookup {
   async accountName(id: number): Promise<string> {
     return (await this.listAccounts()).find((a) => a.ID === id)?.Name ?? String(id);
   }
+
+  /** The currency of account `id` (undefined when it is not one of this budget's). */
+  async accountCurrency(id: number | null | undefined): Promise<string | undefined> {
+    return (await this.listAccounts()).find((a) => a.ID === id)?.Currency;
+  }
+
+  private budgetCur?: string | null;
+
+  /** The budget's own currency (assignments, moves, Ready to Assign): the client's budget, else the default. */
+  async budgetCurrency(): Promise<string | null> {
+    if (this.budgetCur === undefined) {
+      const list =
+        await this.client.get<{ id: number; currency?: string; isDefault?: boolean }[]>(
+          '/v1/budgets'
+        );
+      const id = this.client.budgetId;
+      const b = list.find((x) => (id === undefined ? x.isDefault : x.id === id));
+      this.budgetCur = b?.currency ?? null;
+    }
+    return this.budgetCur;
+  }
+
+  /** Rows as TransactionViews, each amount in its account's currency. */
+  async txViews(rows: RawTx[]): Promise<TransactionView[]> {
+    const budget = await this.budgetCurrency();
+    const out: TransactionView[] = [];
+    for (const t of rows) out.push(txView(t, await this.accountCurrency(t.AccountID), budget));
+    return out;
+  }
 }
 
 export function assertMonth(m: string): string {
@@ -310,11 +404,25 @@ export function assertMonth(m: string): string {
     throw new UsageError(`invalid month "${m}" (use YYYY-MM)`);
   return m;
 }
-export function assertDate(d: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(`${d}T00:00:00Z`)))
-    throw new UsageError(`invalid date "${d}" (use YYYY-MM-DD)`);
+/** A real calendar day as YYYY-MM-DD (2026-02-31 is not one). */
+export function assertDate(d: string, what = 'date'): string {
+  const t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T00:00:00Z`) : undefined;
+  if (!t || Number.isNaN(t.getTime()) || t.toISOString().slice(0, 10) !== d)
+    throw new UsageError(`invalid ${what} "${d}" (use a real day as YYYY-MM-DD)`);
   return d;
 }
+/** since/until filters: real days, since not after until. */
+export function assertRange(since?: string, until?: string): void {
+  if (since !== undefined) assertDate(since, 'since date');
+  if (until !== undefined) assertDate(until, 'until date');
+  if (since !== undefined && until !== undefined && since > until)
+    throw new UsageError(`until (${until}) is before since (${since})`);
+}
+/** The last day of a YYYY-MM month. */
+export const lastDay = (month: string): string => {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  return `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
+};
 const pad = (n: number) => String(n).padStart(2, '0');
 export const today = (now = new Date()): string =>
   `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;

@@ -6,7 +6,7 @@ import { budgetClient, findBudget, listBudgets, setDefaultBudget } from './budge
 import { confirm, table, promptHidden, type Io } from './io.js';
 import { httpToken, DEFAULT_HTTP_PORT, runStdio, startHttp } from './mcp/run.js';
 import { TOOL_NAMES } from './mcp/tools.js';
-import { formatAmount, parseAmount } from './money.js';
+import { formatDecimal, parseDecimal, showDecimal } from './money.js';
 import {
   apiBaseFrom,
   checkAccessKey,
@@ -30,11 +30,12 @@ import { haltError, type WorkerStatus } from './supervisor.js';
 import {
   accountView,
   assertMonth,
+  assertRange,
+  lastDay,
   Lookup,
   monthView,
   requireWrite,
   thisMonth,
-  txView,
   type RawMonth,
   type RawTx,
 } from './views.js';
@@ -289,7 +290,7 @@ export async function cmdAccounts(ctx: Ctx, argv: string[]): Promise<void> {
   );
   const shown = rows.filter((a) => values.all || !a.closed);
   if (ctx.json) return ctx.io.out(JSON.stringify(shown));
-  const money = (v: number) => formatAmount(Math.round(v * 1000));
+  const money = formatDecimal;
   ctx.io.out(
     table(shown, [
       { title: 'ID', value: (a) => String(a.id), align: 'right' },
@@ -322,9 +323,14 @@ export async function cmdCategories(ctx: Ctx, argv: string[]): Promise<void> {
 export async function cmdBudget(ctx: Ctx, argv: string[]): Promise<void> {
   const { values, positionals } = parse(argv, { month: { type: 'string', short: 'm' } });
   const month = assertMonth(str(values.month) ?? positionals[0] ?? thisMonth());
-  const view = monthView(await inBudget(ctx, (s) => s.client.get<RawMonth>(`/v1/months/${month}`)));
+  const view = await inBudget(ctx, async (s) =>
+    monthView(
+      await s.client.get<RawMonth>(`/v1/months/${month}`),
+      await new Lookup(s.client).budgetCurrency()
+    )
+  );
   if (ctx.json) return ctx.io.out(JSON.stringify(view));
-  const money = (v: number) => formatAmount(Math.round(v * 1000));
+  const money = formatDecimal;
   type Row = {
     name: string;
     assigned: number;
@@ -337,7 +343,8 @@ export async function cmdBudget(ctx: Ctx, argv: string[]): Promise<void> {
     rows.push({ ...g, name: g.name.toUpperCase(), group: true });
     for (const c of g.categories) rows.push({ ...c, name: `  ${c.name}` });
   }
-  ctx.io.out(`${view.month}   Ready to Assign: ${money(view.readyToAssign)}\n`);
+  ctx.io.out(`${view.month}   Ready to Assign: ${money(view.readyToAssign)}`);
+  ctx.io.out(`${view.explanation}\n`);
   ctx.io.out(
     table(rows, [
       { title: 'Category', value: (r) => r.name, max: 40 },
@@ -391,11 +398,6 @@ export async function cmdUse(ctx: Ctx, argv: string[]): Promise<void> {
 
 // ---- tx -------------------------------------------------------------------------------------------
 
-const lastDay = (month: string) => {
-  const [y, m] = month.split('-').map(Number) as [number, number];
-  return `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
-};
-
 async function txList(ctx: Ctx, argv: string[]): Promise<void> {
   const { values } = parse(argv, {
     month: { type: 'string', short: 'm' },
@@ -414,24 +416,30 @@ async function txList(ctx: Ctx, argv: string[]): Promise<void> {
     throw new UsageError('--limit must be 1-1000');
   const offset = Number(str(values.offset) ?? 0);
   if (!Number.isInteger(offset) || offset < 0) throw new UsageError('--offset must be 0 or more');
-  const rows = await inBudget(ctx, async (s) => {
+  const since = month ? `${month}-01` : str(values.since);
+  const until = month ? lastDay(month) : str(values.until);
+  assertRange(since, until);
+  const { rows, page } = await inBudget(ctx, async (s) => {
     const lookup = new Lookup(s.client);
     const account = str(values.account);
     const category = str(values.category);
-    return (
-      await s.client.get<RawTx[]>('/v1/transactions', {
-        since: month ? `${month}-01` : str(values.since),
-        until: month ? lastDay(month) : str(values.until),
-        account: account === undefined ? undefined : (await lookup.account(account)).ID,
-        category: category === undefined ? undefined : (await lookup.category(category)).id,
-        payee: str(values.payee),
-        limit,
-        offset,
-      })
-    ).map(txView);
+    const { data, page: p } = await s.client.getPage<RawTx[]>('/v1/transactions', {
+      since,
+      until,
+      account: account === undefined ? undefined : (await lookup.account(account)).ID,
+      category: category === undefined ? undefined : (await lookup.category(category)).id,
+      payee: str(values.payee),
+      limit,
+      offset,
+    });
+    return { rows: await lookup.txViews(data), page: p };
   });
   if (ctx.json) return ctx.io.out(JSON.stringify(rows));
-  if (rows.length === 0) return ctx.io.out('No transactions.');
+  const total = page?.total ?? rows.length;
+  if (rows.length === 0)
+    return ctx.io.out(
+      total > 0 ? `No transactions past ${offset} (there are ${total}).` : 'No transactions.'
+    );
   ctx.io.out(
     table(rows, [
       { title: 'ID', value: (t) => String(t.id), align: 'right' },
@@ -443,11 +451,15 @@ async function txList(ctx: Ctx, argv: string[]): Promise<void> {
         max: 24,
       },
       { title: 'Category', value: (t) => t.category ?? '', max: 22 },
-      { title: 'Amount', value: (t) => formatAmount(Math.round(t.amount * 1000)), align: 'right' },
+      { title: 'Amount', value: (t) => formatDecimal(t.amount), align: 'right' },
       { title: 'C', value: (t) => (t.reconciled ? 'R' : t.cleared ? 'c' : '') },
       { title: 'Memo', value: (t) => t.memo, max: 30 },
     ])
   );
+  if (offset > 0 || total > rows.length)
+    ctx.io.out(
+      `Showing ${offset + 1}–${offset + rows.length} of ${total}.${page?.hasMore ? ` Next: --offset ${offset + rows.length}` : ''}`
+    );
 }
 
 const TX_FIELDS: Opts = {
@@ -474,7 +486,7 @@ async function txAdd(ctx: Ctx, argv: string[]): Promise<void> {
   if (!account) throw new UsageError('--account is required');
   if (values.inflow && values.outflow)
     throw new UsageError('--inflow and --outflow exclude each other');
-  const amount = parseAmount(amountText);
+  const amount = parseDecimal(amountText);
   needWrite(ctx);
   const r = await inBudget(ctx, (s) =>
     actions.addTransaction(s.client, new Lookup(s.client), {
@@ -488,7 +500,7 @@ async function txAdd(ctx: Ctx, argv: string[]): Promise<void> {
       cleared: values.cleared === true ? true : undefined,
     })
   );
-  printWrite(ctx, r, `Added ${values.inflow ? 'inflow' : 'outflow'} ${formatAmount(amount)}`);
+  printWrite(ctx, r, `Added ${values.inflow ? 'inflow' : 'outflow'} ${showDecimal(amount)}`);
 }
 
 async function txEdit(ctx: Ctx, argv: string[]): Promise<void> {
@@ -509,7 +521,7 @@ async function txEdit(ctx: Ctx, argv: string[]): Promise<void> {
   const r = await inBudget(ctx, (s) =>
     actions.updateTransaction(s.client, new Lookup(s.client), {
       id,
-      amount: amountText === undefined ? undefined : parseAmount(amountText, { allowZero: true }),
+      amount: amountText === undefined ? undefined : parseDecimal(amountText, { allowZero: true }),
       direction: values.inflow ? 'inflow' : values.outflow ? 'outflow' : undefined,
       payee: str(values.payee),
       category: str(values.category),
@@ -539,7 +551,14 @@ async function txDelete(ctx: Ctx, argv: string[]): Promise<void> {
     if (!(await confirm(ctx.io, `Delete transaction ${id}?`))) throw new CliError('cancelled');
   }
   const r = await inBudget(ctx, (s) => actions.deleteTransaction(s.client, id));
-  printWrite(ctx, r, `Deleted transaction ${id}`);
+  const others = (r.deleted ?? []).filter((x) => x !== id);
+  printWrite(
+    ctx,
+    r,
+    others.length
+      ? `Deleted transaction ${id} and ${others.length === 1 ? 'the other side of its transfer' : 'its linked transactions'} (${others.join(', ')})`
+      : `Deleted transaction ${id}`
+  );
 }
 
 export async function cmdTx(ctx: Ctx, argv: string[]): Promise<void> {
@@ -577,7 +596,7 @@ export async function cmdTransfer(ctx: Ctx, argv: string[]): Promise<void> {
   const to = str(values.to);
   if (!positionals[0] || !from || !to)
     throw new UsageError('usage: budgero transfer <amount> --from <account> --to <account>');
-  const amount = parseAmount(positionals[0]);
+  const amount = parseDecimal(positionals[0]);
   const toAmountText = str(values['to-amount']);
   needWrite(ctx);
   const r = await inBudget(ctx, (s) =>
@@ -585,13 +604,13 @@ export async function cmdTransfer(ctx: Ctx, argv: string[]): Promise<void> {
       from,
       to,
       amount,
-      toAmount: toAmountText === undefined ? undefined : parseAmount(toAmountText),
+      toAmount: toAmountText === undefined ? undefined : parseDecimal(toAmountText),
       date: str(values.date),
       memo: str(values.memo),
       category: str(values.category),
     })
   );
-  printWrite(ctx, r, `Transferred ${formatAmount(amount)} from ${from} to ${to}`);
+  printWrite(ctx, r, `Transferred ${showDecimal(amount)} from ${from} to ${to}`);
 }
 
 const OVER: Opts = {
@@ -608,7 +627,7 @@ export async function cmdAssign(ctx: Ctx, argv: string[]): Promise<void> {
   const category = str(values.category) ?? positionals[1];
   if (!positionals[0] || !category)
     throw new UsageError('usage: budgero assign <amount> --category <category> [--month YYYY-MM]');
-  const amount = parseAmount(positionals[0], { allowZero: true });
+  const amount = parseDecimal(positionals[0], { allowZero: true });
   const month = assertMonth(str(values.month) ?? thisMonth());
   needWrite(ctx);
   const r = await inBudget(ctx, (s) =>
@@ -620,7 +639,7 @@ export async function cmdAssign(ctx: Ctx, argv: string[]): Promise<void> {
       allowOverspend: values['allow-overspend'] === true,
     })
   );
-  printWrite(ctx, r, `Assigned ${formatAmount(amount)} to ${category} for ${month}`);
+  printWrite(ctx, r, `Assigned ${showDecimal(amount)} to ${category} for ${month}`);
 }
 
 export async function cmdMove(ctx: Ctx, argv: string[]): Promise<void> {
@@ -635,7 +654,7 @@ export async function cmdMove(ctx: Ctx, argv: string[]): Promise<void> {
     throw new UsageError(
       'usage: budgero move <amount> --from <category|rta> --to <category|rta> [--month YYYY-MM]'
     );
-  const amount = parseAmount(positionals[0]);
+  const amount = parseDecimal(positionals[0]);
   const month = assertMonth(str(values.month) ?? thisMonth());
   needWrite(ctx);
   const r = await inBudget(ctx, (s) =>
@@ -648,7 +667,7 @@ export async function cmdMove(ctx: Ctx, argv: string[]): Promise<void> {
       allowOverspend: values['allow-overspend'] === true,
     })
   );
-  printWrite(ctx, r, `Moved ${formatAmount(amount)} from ${from} to ${to} in ${month}`);
+  printWrite(ctx, r, `Moved ${showDecimal(amount)} from ${from} to ${to} in ${month}`);
 }
 
 // ---- long-running ---------------------------------------------------------------------------------

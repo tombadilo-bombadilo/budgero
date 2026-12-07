@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { run, splitGlobals } from '../src/main.js';
@@ -317,5 +317,82 @@ describe('commands against a fake worker', () => {
     const out = io.stdout.join('\n');
     expect(out).toMatch(/State: +halted \(auth_failed\)/);
     expect(out).toMatch(/Fix: +the access key was revoked/);
+  });
+});
+
+describe('QA findings in the CLI', () => {
+  let env: ReturnType<typeof tempHome>;
+  let dir: string;
+  beforeEach(() => {
+    env = tempHome();
+    dir = makeProfile('default', { allowDestructive: true }).dir;
+  });
+  afterEach(() => env.cleanup());
+  const sent = () => (existsSync(join(dir, 'fake-writes.jsonl')) ? writes(dir) : []);
+
+  it('1: an amount finer than the currency is refused before anything is sent', async () => {
+    let io = memIo();
+    expect(await run(['tx', 'add', '1.005', '--account', 'Checking'], io)).toBe(2);
+    expect(io.stderr.join('\n')).toMatch('EUR amounts have at most 2 decimals');
+    io = memIo();
+    expect(await run(['assign', '0.005', '--category', 'Groceries'], io)).toBe(2);
+    expect(io.stderr.join('\n')).toMatch('EUR amounts have at most 2 decimals');
+    expect(sent()).toEqual([]);
+  });
+
+  it('2: the headless refusal is shown as it words it', async () => {
+    const io = memIo();
+    expect(await run(['assign', '10', '--category', 'Income'], io)).not.toBe(0);
+    expect(io.stderr.join('\n')).toMatch('Income is not a budget category');
+  });
+
+  it('6: the over-assign hint names the CLI flag', async () => {
+    const io = memIo();
+    expect(await run(['assign', '9000', '--category', 'Groceries'], io)).not.toBe(0);
+    expect(io.stderr.join('\n')).toMatch('pass --allow-over-assign');
+  });
+
+  it('8: impossible dates and since after until are refused', async () => {
+    let io = memIo();
+    expect(await run(['tx', 'list', '--since', '2026-02-31'], io)).toBe(2);
+    expect(io.stderr.join('\n')).toMatch('invalid since date "2026-02-31"');
+    io = memIo();
+    expect(await run(['tx', 'list', '--since', '2026-03-02', '--until', '2026-03-01'], io)).toBe(2);
+    expect(io.stderr.join('\n')).toMatch('is before since');
+  });
+
+  it('13: a page shows "Showing X–Y of N"', async () => {
+    const io = memIo();
+    expect(await run(['tx', 'list', '-n', '1'], io)).toBe(0);
+    expect(io.stdout.join('\n')).toMatch('Showing 1–1 of 2. Next: --offset 1');
+  });
+
+  it('11: deleting one side of a transfer says the other side went too', async () => {
+    const io = memIo();
+    expect(await run(['tx', 'delete', '11', '--yes'], io)).toBe(0);
+    expect(io.stdout[0]).toBe('Deleted transaction 11 and the other side of its transfer (12).');
+  });
+
+  it('10: editing the amount of an unknown transaction names it', async () => {
+    const io = memIo();
+    expect(await run(['tx', 'edit', '9999', '--amount', '5'], io)).not.toBe(0);
+    expect(io.stderr.join('\n')).toMatch('no transaction 9999');
+  });
+
+  it('3: budget prints which Ready to Assign mode is on', async () => {
+    const io = memIo();
+    expect(await run(['budget', '--month', '2026-12'], io)).toBe(0);
+    expect(io.stdout.join('\n')).toMatch(/Monthly mode: Ready to Assign for 2026-12/);
+  });
+
+  it('b: account balances are as of today, as the app shows them', async () => {
+    const io = memIo();
+    expect(await run(['accounts', '--json'], io)).toBe(0);
+    const [checking] = JSON.parse(io.stdout[0]!);
+    expect(checking).toMatchObject({
+      balance: 1234.5,
+      clearedBalance: 1230,
+      balanceIncludingFuture: 1234.5,
+    });
   });
 });

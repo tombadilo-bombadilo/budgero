@@ -191,6 +191,15 @@ const server = createServer((req, res) => {
               '/v1/transactions': txs,
             }
       )[url.pathname];
+      if (url.pathname === '/v1/transactions' && data) {
+        const limit = Number(url.searchParams.get('limit') ?? 100);
+        const offset = Number(url.searchParams.get('offset') ?? 0);
+        return send(res, 200, {
+          data: data.slice(offset, offset + limit),
+          stale: false,
+          page: { total: data.length, limit, offset, hasMore: offset + limit < data.length },
+        });
+      }
       if (data) return send(res, 200, { data, stale: false });
       const tx = /^\/v1\/transactions\/(\d+)$/.exec(url.pathname);
       if (tx) {
@@ -251,6 +260,23 @@ const server = createServer((req, res) => {
     }
     if (req.method === 'DELETE' && !config.allowDestructive)
       return send(res, 403, { error: 'policy' });
+    // the headless's refusals, worded as it words them
+    const put = /^\/v1\/months\/[^/]+\/categories\/(\d+)\/assigned$/.exec(url.pathname);
+    const body = raw ? JSON.parse(raw) : {};
+    if (put && put[1] === '103')
+      return send(res, 422, {
+        error: 'schema',
+        field: 'categoryId',
+        message: 'Income is not a budget category (the planning view has no row for it)',
+      });
+    if (put && body.amount > 5_000_000 && !body.allowOverAssign)
+      return send(res, 422, {
+        error: 'schema',
+        field: 'allowOverAssign',
+        message: 'assignment exceeds Ready to Assign',
+      });
+    if (req.method === 'DELETE' && url.pathname === '/v1/transactions/11')
+      return send(res, 200, { mutationIds: ['hdl_1'], ops: [], results: [null], deleted: [11, 12] });
     return send(res, 200, {
       mutationIds: ['hdl_1'],
       ops: [],
