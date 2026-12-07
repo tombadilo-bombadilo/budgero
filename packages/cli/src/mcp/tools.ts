@@ -379,7 +379,7 @@ export function buildMcpServer(ctx: McpContext): McpServer {
       {
         title: 'Transfer between accounts',
         description:
-          'Moves money from one account to another (for example paying a credit card from checking). Between accounts with different currencies also give toAmount, the amount that arrives.',
+          'Moves money from one account to another (for example paying a credit card from checking). Between accounts with different currencies also give toAmount, the amount that arrives. The result fields transfer.sourceId and transfer.destinationId are the two new transactions (use them with update_transaction or delete_transaction).',
         inputSchema: {
           budget,
           from: ref('Account the money leaves', 'list_accounts'),

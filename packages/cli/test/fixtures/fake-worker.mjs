@@ -50,9 +50,35 @@ const bootAt = Date.now() + (knobs.bootMs ?? 0);
 let pendingLeft = knobs.pending503 ?? 0;
 
 const accounts = [
-  { ID: 1, Name: 'Checking', Currency: 'EUR', Type: 'Checking', BalanceNative: 1234500, UnclearedNative: 4500, OnBudget: true, BudgetID: 1 },
-  { ID: 2, Name: 'Savings', Currency: 'EUR', Type: 'Savings', BalanceNative: 5000000, OnBudget: true, BudgetID: 1 },
-  { ID: 3, Name: 'Old card', Currency: 'EUR', Type: 'Credit', BalanceNative: 0, OnBudget: true, Archived: true, BudgetID: 1 },
+  {
+    ID: 1,
+    Name: 'Checking',
+    Currency: 'EUR',
+    Type: 'Checking',
+    BalanceNative: 1234500,
+    UnclearedNative: 4500,
+    OnBudget: true,
+    BudgetID: 1,
+  },
+  {
+    ID: 2,
+    Name: 'Savings',
+    Currency: 'EUR',
+    Type: 'Savings',
+    BalanceNative: 5000000,
+    OnBudget: true,
+    BudgetID: 1,
+  },
+  {
+    ID: 3,
+    Name: 'Old card',
+    Currency: 'EUR',
+    Type: 'Credit',
+    BalanceNative: 0,
+    OnBudget: true,
+    Archived: true,
+    BudgetID: 1,
+  },
 ];
 const groups = [
   { ID: 10, Name: 'Bills', Position: 1 },
@@ -66,8 +92,36 @@ const categories = [
   { ID: 103, Name: 'Income', CategoryGroupID: 12, Position: 1 },
 ];
 const txs = [
-  { ID: 501, Date: '2026-12-05', CategoryID: 101, Category: 'Groceries', Memo: '', Payee: 'Lidl', Reconciled: false, Cleared: true, InflowConverted: 0, OutflowConverted: 12500, InflowNative: 0, OutflowNative: 12500, AccountID: 1, Account: 'Checking' },
-  { ID: 500, Date: '2026-12-01', CategoryID: 103, Category: 'Income', Memo: 'pay', Payee: 'Employer', Reconciled: true, Cleared: true, InflowConverted: 2000000, OutflowConverted: 0, AccountID: 1, Account: 'Checking' },
+  {
+    ID: 501,
+    Date: '2026-12-05',
+    CategoryID: 101,
+    Category: 'Groceries',
+    Memo: '',
+    Payee: 'Lidl',
+    Reconciled: false,
+    Cleared: true,
+    InflowConverted: 0,
+    OutflowConverted: 12500,
+    InflowNative: 0,
+    OutflowNative: 12500,
+    AccountID: 1,
+    Account: 'Checking',
+  },
+  {
+    ID: 500,
+    Date: '2026-12-01',
+    CategoryID: 103,
+    Category: 'Income',
+    Memo: 'pay',
+    Payee: 'Employer',
+    Reconciled: true,
+    Cleared: true,
+    InflowConverted: 2000000,
+    OutflowConverted: 0,
+    AccountID: 1,
+    Account: 'Checking',
+  },
 ];
 
 // a second budget of the same space: one connection covers both
@@ -76,7 +130,17 @@ const budgets = [
   { id: 2, name: 'Vacation', currency: 'USD' },
 ];
 const second = {
-  '/v1/accounts': [{ ID: 4, Name: 'Travel card', Currency: 'USD', Type: 'Credit', BalanceNative: -50000, OnBudget: true, BudgetID: 2 }],
+  '/v1/accounts': [
+    {
+      ID: 4,
+      Name: 'Travel card',
+      Currency: 'USD',
+      Type: 'Credit',
+      BalanceNative: -50000,
+      OnBudget: true,
+      BudgetID: 2,
+    },
+  ],
   '/v1/category-groups': [{ ID: 20, Name: 'Trip', Position: 1 }],
   '/v1/categories': [{ ID: 200, Name: 'Hotels', CategoryGroupID: 20, Position: 1 }],
   '/v1/transactions': [],
@@ -92,12 +156,20 @@ const server = createServer((req, res) => {
   req.on('data', (d) => (raw += d));
   req.on('end', () => {
     const url = new URL(req.url, 'http://x');
-    if (req.headers.authorization !== `Bearer ${token}`) return send(res, 401, { error: 'unauthorized' });
+    if (req.headers.authorization !== `Bearer ${token}`)
+      return send(res, 401, { error: 'unauthorized' });
     const live = Date.now() >= bootAt;
     const halted = knobs.haltAfterMs !== undefined && Date.now() >= bootAt + knobs.haltAfterMs;
     const state = halted ? 'halted' : live ? 'live' : 'bootstrapping';
     if (url.pathname === '/v1/status')
-      return send(res, 200, { state, reason: halted ? (knobs.haltReason ?? 'auth_failed') : null, stale: !live, outbox_size: 0, serverVersion: '1.25.0', bundledVersion: '1.25.0' });
+      return send(res, 200, {
+        state,
+        reason: halted ? (knobs.haltReason ?? 'auth_failed') : null,
+        stale: !live,
+        outbox_size: 0,
+        serverVersion: '1.25.0',
+        bundledVersion: '1.25.0',
+      });
     const budgetParam = url.searchParams.get('budgetId');
     const budgetId = budgetParam === null ? config.budgetId : Number(budgetParam);
     if (url.pathname !== '/v1/budgets' && !budgets.some((b) => b.id === budgetId))
@@ -105,20 +177,27 @@ const server = createServer((req, res) => {
     if (req.method === 'GET') {
       if (!live) return send(res, 503, { error: 'not_ready' });
       if (url.pathname === '/v1/budgets')
-        return send(res, 200, { data: budgets.map((b) => ({ ...b, isDefault: b.id === config.budgetId })), stale: false });
-      const data = (budgetId === 2
-        ? second
-        : {
-            '/v1/accounts': accounts,
-            '/v1/category-groups': groups,
-            '/v1/categories': categories,
-            '/v1/transactions': txs,
-          })[url.pathname];
+        return send(res, 200, {
+          data: budgets.map((b) => ({ ...b, isDefault: b.id === config.budgetId })),
+          stale: false,
+        });
+      const data = (
+        budgetId === 2
+          ? second
+          : {
+              '/v1/accounts': accounts,
+              '/v1/category-groups': groups,
+              '/v1/categories': categories,
+              '/v1/transactions': txs,
+            }
+      )[url.pathname];
       if (data) return send(res, 200, { data, stale: false });
       const tx = /^\/v1\/transactions\/(\d+)$/.exec(url.pathname);
       if (tx) {
         const t = txs.find((x) => x.ID === Number(tx[1]));
-        return t ? send(res, 200, { data: t, stale: false }) : send(res, 404, { error: 'not_found' });
+        return t
+          ? send(res, 200, { data: t, stale: false })
+          : send(res, 404, { error: 'not_found' });
       }
       const m = /^\/v1\/months\/(\d{4}-\d{2})$/.exec(url.pathname);
       if (m)
@@ -126,10 +205,32 @@ const server = createServer((req, res) => {
           data: {
             month: m[1],
             categories: [
-              { Category: 'Rent', CategoryID: 100, CategoryGroup: 'Bills', CategoryGroupID: 10, Assigned: 900000, Activity: -900000, Available: 0 },
-              { Category: 'Groceries', CategoryID: 101, CategoryGroup: 'Everyday', CategoryGroupID: 11, Assigned: 300000, Activity: -12500, Available: 287500 },
+              {
+                Category: 'Rent',
+                CategoryID: 100,
+                CategoryGroup: 'Bills',
+                CategoryGroupID: 10,
+                Assigned: 900000,
+                Activity: -900000,
+                Available: 0,
+              },
+              {
+                Category: 'Groceries',
+                CategoryID: 101,
+                CategoryGroup: 'Everyday',
+                CategoryGroupID: 11,
+                Assigned: 300000,
+                Activity: -12500,
+                Available: 287500,
+              },
             ],
-            readyToAssign: { mode: 'monthly', month: m[1], income: 2000000, assignments: 1200000, readyToAssign: 800000 },
+            readyToAssign: {
+              mode: 'monthly',
+              month: m[1],
+              income: 2000000,
+              assignments: 1200000,
+              readyToAssign: 800000,
+            },
           },
           stale: false,
         });
@@ -137,15 +238,29 @@ const server = createServer((req, res) => {
     }
     // writes
     const key = req.headers['idempotency-key'];
-    appendFileSync(join(dir, 'fake-writes.jsonl'), `${JSON.stringify({ method: req.method, path: url.pathname, budgetId: budgetParam, key, body: raw ? JSON.parse(raw) : null })}\n`);
+    appendFileSync(
+      join(dir, 'fake-writes.jsonl'),
+      `${JSON.stringify({ method: req.method, path: url.pathname, budgetId: budgetParam, key, body: raw ? JSON.parse(raw) : null })}\n`
+    );
     if (config.readOnly) return send(res, 403, { error: 'read_only' });
-    if (!key || !/^[A-Za-z0-9_-]{16,128}$/.test(key)) return send(res, 422, { error: 'schema', field: 'Idempotency-Key' });
+    if (!key || !/^[A-Za-z0-9_-]{16,128}$/.test(key))
+      return send(res, 422, { error: 'schema', field: 'Idempotency-Key' });
     if (pendingLeft > 0) {
       pendingLeft -= 1;
       return send(res, 503, { error: 'pending' });
     }
-    if (req.method === 'DELETE' && !config.allowDestructive) return send(res, 403, { error: 'policy' });
-    return send(res, 200, { mutationIds: ['hdl_1'], ops: [], results: req.method === 'POST' ? [{ id: 777 }] : [null] });
+    if (req.method === 'DELETE' && !config.allowDestructive)
+      return send(res, 403, { error: 'policy' });
+    return send(res, 200, {
+      mutationIds: ['hdl_1'],
+      ops: [],
+      results:
+        url.pathname === '/v1/transfers'
+          ? [{ sourceId: 11, destinationId: 12 }]
+          : req.method === 'POST'
+            ? [{ id: 777 }]
+            : [null],
+    });
   });
 });
 

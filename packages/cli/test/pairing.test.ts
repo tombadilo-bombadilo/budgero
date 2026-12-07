@@ -3,12 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { run } from '../src/main.js';
-import {
-  apiBaseFrom,
-  decryptBundle,
-  deriveFromCode,
-  normalizeCode,
-} from '../src/pairing.js';
+import { apiBaseFrom, decryptBundle, deriveFromCode, normalizeCode } from '../src/pairing.js';
 import { BUNDLE, memIo, tempHome } from './helpers.js';
 
 // Copied from the app (packages/app/src/features/access-keys/lib/pairing.vectors.json): both sides must agree.
@@ -65,7 +60,9 @@ describe('pairing crypto (contract section 2)', () => {
 
   it('turns --server into an API base', () => {
     expect(apiBaseFrom('https://budget.example.com')).toBe('https://budget.example.com/api/v1');
-    expect(apiBaseFrom('https://budget.example.com/api/v1/')).toBe('https://budget.example.com/api/v1');
+    expect(apiBaseFrom('https://budget.example.com/api/v1/')).toBe(
+      'https://budget.example.com/api/v1'
+    );
     expect(apiBaseFrom('http://nas:8080/budgero')).toBe('http://nas:8080/budgero/api/v1');
     expect(() => apiBaseFrom('ftp://x')).toThrow();
   });
@@ -89,7 +86,13 @@ describe('budgero connect', () => {
         if (auth !== `Bearer ${JSON.parse(vectors.bundle.plaintextJson).accessKey}`)
           return new Response('{}', { status: 401 });
         return Response.json({
-          accessKey: { id: 'ak-1', name: 'Laptop', spaceId: '7b0c7a52-2f4e-4d7b-9a51-3f3c1a1b2c3d', rights, allowDestructive: false },
+          accessKey: {
+            id: 'ak-1',
+            name: 'Laptop',
+            spaceId: '7b0c7a52-2f4e-4d7b-9a51-3f3c1a1b2c3d',
+            rights,
+            allowDestructive: false,
+          },
           userId: 'u1',
         });
       }
@@ -107,7 +110,9 @@ describe('budgero connect', () => {
     expect(code).toBe(0);
     expect(calls).toHaveLength(2);
     expect(io.stdout[0]).toContain('Connected to "Household" (my.budgero.app).');
-    expect(io.stdout[1]).toMatch(/^Default budget: "Household budget"\. The space's other budgets work too/);
+    expect(io.stdout[1]).toMatch(
+      /^Default budget: "Household budget"\. The space's other budgets work too/
+    );
 
     const dir = join(env.home, 'profiles', 'default');
     expect(statSync(dir).mode & 0o777).toBe(0o700);
@@ -132,7 +137,9 @@ describe('budgero connect', () => {
   it('takes the rights the server reports for the key over the bundle', async () => {
     const { lookupId } = await deriveFromCode(vectors.bundle.code);
     const { fetcher } = fakeServer(vectors.bundle.ciphertext, lookupId, 'read');
-    expect(await run(['connect', '--code', vectors.bundle.code, '--json'], memIo(), { fetcher })).toBe(0);
+    expect(
+      await run(['connect', '--code', vectors.bundle.code, '--json'], memIo(), { fetcher })
+    ).toBe(0);
     const config = JSON.parse(
       readFileSync(join(env.home, 'profiles', 'default', 'config.json'), 'utf8')
     );
@@ -142,7 +149,9 @@ describe('budgero connect', () => {
   it('explains an expired or used code and writes nothing', async () => {
     const io = memIo();
     const fetcher = async () => new Response('{}', { status: 404 });
-    expect(await run(['connect', '--code', 'K7QM-2XRP-9DWA', '-p', 'work'], io, { fetcher })).toBe(1);
+    expect(await run(['connect', '--code', 'K7QM-2XRP-9DWA', '-p', 'work'], io, { fetcher })).toBe(
+      1
+    );
     expect(io.stderr.join('\n')).toMatch(/no pairing found.*\n.*expire after 10 minutes/);
     expect(existsSync(join(env.home, 'profiles', 'work'))).toBe(false);
   });

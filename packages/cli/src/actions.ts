@@ -8,6 +8,8 @@ export interface ActionResult {
   /** `synced`: the server accepted the change. `pending`: saved locally, the sync is still in flight. */
   state: 'synced' | 'pending';
   id?: number;
+  /** add_transfer: the two new rows (source leg, destination leg), so they can be edited or deleted. */
+  transfer?: { sourceId: number; destinationId: number };
   mutationIds: string[];
 }
 
@@ -19,9 +21,20 @@ function resultOf(w: WriteResult): ActionResult {
       : first && typeof first === 'object' && typeof (first as { id?: unknown }).id === 'number'
         ? (first as { id: number }).id
         : undefined;
+  const legs = first as { sourceId?: unknown; destinationId?: unknown } | null | undefined;
+  const transfer =
+    legs &&
+    typeof legs === 'object' &&
+    Number.isInteger(Number(legs.sourceId)) &&
+    Number.isInteger(Number(legs.destinationId)) &&
+    legs.sourceId != null &&
+    legs.destinationId != null
+      ? { sourceId: Number(legs.sourceId), destinationId: Number(legs.destinationId) }
+      : undefined;
   return {
     state: w.httpStatus === 202 ? 'pending' : 'synced',
     ...(id !== undefined ? { id } : {}),
+    ...(transfer ? { transfer } : {}),
     mutationIds: w.answer.mutationIds ?? [],
   };
 }

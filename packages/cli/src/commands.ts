@@ -113,7 +113,12 @@ function inBudget<T>(ctx: Ctx, fn: (s: Session) => Promise<T>): Promise<T> {
 
 function printWrite(ctx: Ctx, r: actions.ActionResult, what: string): void {
   if (ctx.json) return ctx.io.out(JSON.stringify(r));
-  ctx.io.out(`${what}${r.id !== undefined ? ` (id ${r.id})` : ''}.`);
+  const ids = r.transfer
+    ? ` (ids ${r.transfer.sourceId} and ${r.transfer.destinationId})`
+    : r.id !== undefined
+      ? ` (id ${r.id})`
+      : '';
+  ctx.io.out(`${what}${ids}.`);
   if (r.state === 'pending')
     ctx.io.err(
       'Saved on this device; the server has not confirmed it yet. It syncs the next time budgero runs.'
@@ -434,7 +439,7 @@ async function txList(ctx: Ctx, argv: string[]): Promise<void> {
       { title: 'Account', value: (t) => t.account ?? '', max: 18 },
       {
         title: 'Payee',
-        value: (t) => (t.transferAccount ? `→ ${t.transferAccount}` : t.payee),
+        value: (t) => (t.transferAccount ? `→ ${t.transferAccount}` : (t.payee ?? '')),
         max: 24,
       },
       { title: 'Category', value: (t) => t.category ?? '', max: 22 },

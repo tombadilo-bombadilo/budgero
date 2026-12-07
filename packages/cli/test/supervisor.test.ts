@@ -57,7 +57,9 @@ describe('worker supervision', () => {
       await borrowed.close();
       // still running for the owner
       expect((await owner.client.status()).state).toBe('live');
-      await expect(openSession('default', { persistent: true, kind: 'serve' })).rejects.toThrow(/already running/);
+      await expect(openSession('default', { persistent: true, kind: 'serve' })).rejects.toThrow(
+        /already running/
+      );
     } finally {
       await owner.close();
     }

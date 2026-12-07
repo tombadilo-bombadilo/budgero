@@ -8,7 +8,16 @@ const writes = (dir: string) =>
   readFileSync(join(dir, 'fake-writes.jsonl'), 'utf8')
     .trim()
     .split('\n')
-    .map((l) => JSON.parse(l) as { method: string; path: string; budgetId: string | null; key: string; body: unknown });
+    .map(
+      (l) =>
+        JSON.parse(l) as {
+          method: string;
+          path: string;
+          budgetId: string | null;
+          key: string;
+          body: unknown;
+        }
+    );
 
 describe('argument parsing', () => {
   it('takes global flags anywhere', () => {
@@ -17,10 +26,19 @@ describe('argument parsing', () => {
       profile: 'work',
       json: true,
     });
-    expect(splitGlobals(['--profile=home', 'budget'])).toMatchObject({ rest: ['budget'], profile: 'home' });
+    expect(splitGlobals(['--profile=home', 'budget'])).toMatchObject({
+      rest: ['budget'],
+      profile: 'home',
+    });
     expect(() => splitGlobals(['-p', '../x', 'budget'])).toThrow(/invalid profile/);
-    expect(splitGlobals(['accounts', '--budget', 'Vacation'])).toMatchObject({ rest: ['accounts'], budget: 'Vacation' });
-    expect(splitGlobals(['-b', '2', 'tx', 'list'])).toMatchObject({ rest: ['tx', 'list'], budget: '2' });
+    expect(splitGlobals(['accounts', '--budget', 'Vacation'])).toMatchObject({
+      rest: ['accounts'],
+      budget: 'Vacation',
+    });
+    expect(splitGlobals(['-b', '2', 'tx', 'list'])).toMatchObject({
+      rest: ['tx', 'list'],
+      budget: '2',
+    });
     expect(() => splitGlobals(['accounts', '--budget'])).toThrow(/--budget needs/);
   });
 
@@ -61,13 +79,26 @@ describe('commands against a fake worker', () => {
   it('not connected profile', async () => {
     const io = memIo();
     expect(await run(['budget', '-p', 'other'], io)).toBe(1);
-    expect(io.stderr.join('\n')).toMatch(/no profile named "other"[\s\S]*budgero connect --profile other/);
+    expect(io.stderr.join('\n')).toMatch(
+      /no profile named "other"[\s\S]*budgero connect --profile other/
+    );
   });
 
   it('tx add converts 12.50 to milliunits and resolves names', async () => {
     const io = memIo();
     const code = await run(
-      ['tx', 'add', '12.50', 'Lidl', '--account', 'check', '--category', 'Everyday/Groceries', '--date', '2026-12-06'],
+      [
+        'tx',
+        'add',
+        '12.50',
+        'Lidl',
+        '--account',
+        'check',
+        '--category',
+        'Everyday/Groceries',
+        '--date',
+        '2026-12-06',
+      ],
       io
     );
     expect(io.stderr).toEqual([]);
@@ -77,7 +108,14 @@ describe('commands against a fake worker', () => {
     expect(w).toMatchObject({
       method: 'POST',
       path: '/v1/transactions',
-      body: { accountId: 1, categoryId: 101, date: '2026-12-06', outflow: 12500, payee: 'Lidl', memo: '' },
+      body: {
+        accountId: 1,
+        categoryId: 101,
+        date: '2026-12-06',
+        outflow: 12500,
+        payee: 'Lidl',
+        memo: '',
+      },
     });
     expect(w!.key).toMatch(/^cli_[A-Za-z0-9_-]{24}$/);
     // the one-off worker is stopped and the claim released
@@ -94,11 +132,23 @@ describe('commands against a fake worker', () => {
   });
 
   it('move and assign send month routes; rta is Ready to Assign', async () => {
-    expect(await run(['move', '50', '--from', 'Fun', '--to', 'Groceries', '-m', '2026-12'], memIo())).toBe(0);
-    expect(await run(['assign', '300', '--category', 'Rent', '-m', '2026-12', '--allow-over-assign'], memIo())).toBe(0);
-    expect(await run(['move', '5', '--from', 'rta', '--to', 'Fun', '-m', '2026-12'], memIo())).toBe(0);
+    expect(
+      await run(['move', '50', '--from', 'Fun', '--to', 'Groceries', '-m', '2026-12'], memIo())
+    ).toBe(0);
+    expect(
+      await run(
+        ['assign', '300', '--category', 'Rent', '-m', '2026-12', '--allow-over-assign'],
+        memIo()
+      )
+    ).toBe(0);
+    expect(await run(['move', '5', '--from', 'rta', '--to', 'Fun', '-m', '2026-12'], memIo())).toBe(
+      0
+    );
     const w = writes(dir);
-    expect(w[0]).toMatchObject({ path: '/v1/months/2026-12/move', body: { from: 102, to: 101, amount: 50000 } });
+    expect(w[0]).toMatchObject({
+      path: '/v1/months/2026-12/move',
+      body: { from: 102, to: 101, amount: 50000 },
+    });
     expect(w[1]).toMatchObject({
       method: 'PUT',
       path: '/v1/months/2026-12/categories/100/assigned',
@@ -107,8 +157,15 @@ describe('commands against a fake worker', () => {
     expect(w[2]).toMatchObject({ body: { from: 'rta', to: 102, amount: 5000 } });
   });
 
-  it('transfer builds both legs', async () => {
-    expect(await run(['transfer', '100', '--from', 'Checking', '--to', 'Savings', '-d', '2026-12-06'], memIo())).toBe(0);
+  it('transfer builds both legs and reports both new ids', async () => {
+    const io = memIo();
+    expect(
+      await run(
+        ['transfer', '100', '--from', 'Checking', '--to', 'Savings', '-d', '2026-12-06'],
+        io
+      )
+    ).toBe(0);
+    expect(io.stdout.join('\n')).toContain('ids 11 and 12');
     expect(writes(dir)[0]).toMatchObject({
       path: '/v1/transfers',
       body: {
@@ -164,12 +221,34 @@ describe('commands against a fake worker', () => {
 
     io = memIo();
     expect(
-      await run(['tx', 'add', '80', 'Hotel', '--account', 'Travel', '--category', 'Hotels', '-d', '2026-12-06', '--budget', 'Vacation'], io)
+      await run(
+        [
+          'tx',
+          'add',
+          '80',
+          'Hotel',
+          '--account',
+          'Travel',
+          '--category',
+          'Hotels',
+          '-d',
+          '2026-12-06',
+          '--budget',
+          'Vacation',
+        ],
+        io
+      )
     ).toBe(0);
     // without --budget the default budget is sent explicitly
-    expect(await run(['tx', 'add', '1', '--account', 'Checking', '-d', '2026-12-06'], memIo())).toBe(0);
+    expect(
+      await run(['tx', 'add', '1', '--account', 'Checking', '-d', '2026-12-06'], memIo())
+    ).toBe(0);
     const [w1, w2] = writes(dir);
-    expect(w1).toMatchObject({ path: '/v1/transactions', budgetId: '2', body: { accountId: 4, categoryId: 200, outflow: 80000 } });
+    expect(w1).toMatchObject({
+      path: '/v1/transactions',
+      budgetId: '2',
+      body: { accountId: 4, categoryId: 200, outflow: 80000 },
+    });
     expect(w2).toMatchObject({ path: '/v1/transactions', budgetId: '1', body: { accountId: 1 } });
 
     // an account of the default budget is not found in the other one
@@ -187,7 +266,10 @@ describe('commands against a fake worker', () => {
     expect(await run(['use', 'Vacation'], io)).toBe(0);
     expect(io.stdout[0]).toBe('Default budget is now "Vacation" (id 2).');
     expect(JSON.parse(readFileSync(join(dir, 'config.json'), 'utf8')).budgetId).toBe(2);
-    expect(JSON.parse(readFileSync(join(dir, 'profile.json'), 'utf8'))).toMatchObject({ budgetId: 2, budgetName: 'Vacation' });
+    expect(JSON.parse(readFileSync(join(dir, 'profile.json'), 'utf8'))).toMatchObject({
+      budgetId: 2,
+      budgetName: 'Vacation',
+    });
 
     io = memIo();
     expect(await run(['accounts', '--json'], io)).toBe(0);
@@ -195,7 +277,9 @@ describe('commands against a fake worker', () => {
 
     io = memIo();
     expect(await run(['status'], io)).toBe(0);
-    expect(io.stdout.join('\n')).toMatch(/Budget: +Vacation \(default\); also Household budget \(use --budget\)/);
+    expect(io.stdout.join('\n')).toMatch(
+      /Budget: +Vacation \(default\); also Household budget \(use --budget\)/
+    );
 
     expect(await run(['use', '9'], memIo())).toBe(2);
   });
@@ -208,18 +292,26 @@ describe('commands against a fake worker', () => {
   });
 
   it('serve exits with the reason when the worker halts (a revoked key)', async () => {
-    writeFileSync(join(dir, 'fake.json'), JSON.stringify({ haltAfterMs: 500, haltReason: 'auth_failed' }));
+    writeFileSync(
+      join(dir, 'fake.json'),
+      JSON.stringify({ haltAfterMs: 500, haltReason: 'auth_failed' })
+    );
     const io = memIo();
     expect(await run(['serve'], io)).toBe(1);
     const err = io.stderr.join('\n');
     expect(err).toMatch(/Live\./);
-    expect(err).toMatch(/worker stopped: auth_failed[\s\S]*revoked or is invalid: run `budgero connect`/);
+    expect(err).toMatch(
+      /worker stopped: auth_failed[\s\S]*revoked or is invalid: run `budgero connect`/
+    );
     // the worker was stopped and the claim released
     expect(() => readFileSync(join(dir, 'supervisor.json'))).toThrow();
   }, 20_000);
 
   it('status shows how to fix a halted worker', async () => {
-    writeFileSync(join(dir, 'fake.json'), JSON.stringify({ haltAfterMs: 0, haltReason: 'auth_failed' }));
+    writeFileSync(
+      join(dir, 'fake.json'),
+      JSON.stringify({ haltAfterMs: 0, haltReason: 'auth_failed' })
+    );
     const io = memIo();
     expect(await run(['status'], io)).toBe(0);
     const out = io.stdout.join('\n');

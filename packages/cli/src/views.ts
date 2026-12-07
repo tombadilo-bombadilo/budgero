@@ -109,7 +109,8 @@ export interface TransactionView {
   date: string;
   accountId: number | null;
   account: string | null;
-  payee: string;
+  /** The payee; a transfer row without one shows `Transfer: <other account>`; null when there is none. */
+  payee: string | null;
   categoryId: number | null;
   category: string | null;
   memo: string;
@@ -134,7 +135,7 @@ export function txView(t: RawTx): TransactionView {
     date: t.Date,
     accountId: t.AccountID ?? null,
     account: t.Account ?? null,
-    payee: t.Payee ?? '',
+    payee: t.Payee || (t.TransferAccountName ? `Transfer: ${t.TransferAccountName}` : null),
     categoryId: t.CategoryID || null,
     category: t.Category || null,
     memo: t.Memo ?? '',

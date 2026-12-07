@@ -291,3 +291,34 @@ describe('budgero mcp started by hand', () => {
     expect(text).toContain('codex mcp add budgero');
   });
 });
+
+describe('MCP result shapes', () => {
+  it('a transfer write reports both new transaction ids', async () => {
+    const { addTransfer } = await import('../src/actions.js');
+    const fake = {
+      write: async () => ({
+        httpStatus: 200,
+        answer: { mutationIds: ['hdl_1'], results: [{ sourceId: 11, destinationId: 12 }] },
+      }),
+    };
+    const accounts: Record<number, { ID: number; Name: string; Currency: string }> = {
+      1: { ID: 1, Name: 'Checking', Currency: 'EUR' },
+      2: { ID: 2, Name: 'Cash', Currency: 'EUR' },
+    };
+    const lookup = { account: async (r: number) => accounts[r] };
+    const r = await addTransfer(fake as never, lookup as never, { from: 1, to: 2, amount: 5000 });
+    expect(r.transfer).toEqual({ sourceId: 11, destinationId: 12 });
+  });
+
+  it('a transfer row without a payee shows the other account', async () => {
+    const { txView } = await import('../src/views.js');
+    const v = txView({
+      ID: 11,
+      Date: '2026-12-07',
+      Payee: '',
+      TransferAccountName: 'Cash',
+    } as never);
+    expect(v.payee).toBe('Transfer: Cash');
+    expect(txView({ ID: 12, Date: '2026-12-07', Payee: '' } as never).payee).toBeNull();
+  });
+});

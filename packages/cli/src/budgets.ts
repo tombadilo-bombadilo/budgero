@@ -56,11 +56,16 @@ export async function budgetClient(
   meta: Pick<ProfileMeta, 'budgetId' | 'budgetName'>,
   query?: string | number
 ): Promise<{ client: ApiClient; budget: { id: number; name: string } }> {
-  if (query === undefined || query === '')
+  if (query === undefined || query === '') {
+    // the name the budget has now (it may have been renamed in the app since pairing)
+    const live = await listBudgets(client, meta.budgetId)
+      .then((list) => list.find((b) => b.id === meta.budgetId))
+      .catch(() => undefined);
     return {
       client: client.forBudget(meta.budgetId),
-      budget: { id: meta.budgetId, name: meta.budgetName },
+      budget: { id: meta.budgetId, name: live?.name ?? meta.budgetName },
     };
+  }
   const b = await findBudget(client, meta.budgetId, query);
   return { client: client.forBudget(b.id), budget: { id: b.id, name: b.name } };
 }
