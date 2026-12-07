@@ -1,6 +1,8 @@
 # Headless REST API (v1)
 
-`node:http` on `[::]:<config.port>` (default 8787, dual-stack). JSON in and out, `content-type: application/json`.
+`node:http` on `[::]:<config.port>` (default 8787, dual-stack). With `port: 0` it binds `127.0.0.1` on a free
+port and writes that port to `<config dir>/api-port` (mode 0600, one line) once listening; a stale `api-port`
+is removed at startup. JSON in and out, `content-type: application/json`.
 Setup and operations: [self-hosting the headless client](../../../docs/selfhost-headless.md).
 
 ## Auth
@@ -95,7 +97,9 @@ inclusive), `cleared` (`true|false`; reconciled counts as cleared), `limit` (def
       "tainted": false
     }
   ],
-  "versions": { "server": "1.23.1", "bundled": "1.23.1" }
+  "versions": { "server": "1.23.2", "bundled": "1.23.1" },
+  "serverVersion": "1.23.2",
+  "bundledVersion": "1.23.1"
 }
 ```
 
@@ -110,7 +114,9 @@ inclusive), `cleared` (`true|false`; reconciled counts as cleared), `limit` (def
 - `restores_inproc_24h`: `restore_inproc` lines of `halts.log` in the last 24 h.
 - `quarantined`: remote mutations that failed to apply and are skipped; `covered` once a snapshot at or
   past `version` includes them.
-- `versions.server`: `null` until the version check answered.
+- `versions.server` / `serverVersion`: the server's `build_version`, `null` until the version check answered.
+  `versions.bundled` / `bundledVersion`: this bundle's version (`dev` unbundled). They may differ: a different
+  build is logged once (`server version differs`) and is not a halt.
 
 `GET /v1/mutations/{id}` (role `read`) ⇒ `{id, state, version, reordered}` for a write's op id (from a write
 answer's `mutationIds`); `intent` and `queued` show as `pending`, then `acked`, `nacked`, `failed`,
@@ -153,9 +159,9 @@ skips them):
 - assigned: an increase above Ready to Assign ⇒ `422 field allowOverAssign` unless `allowOverAssign: true`;
   a decrease that would overspend a later month ⇒ `422 field allowOverspend` unless `allowOverspend: true`.
   The generic `POST /v1/ops/monthlyBudgets.upsertAssignment` applies the same checks with no override.
-- move: `amount > 0` (else `field amount`), `from ≠ to` (else `field to`). From a category its available must
-  be > 0 (else `field amount`) and the amount is clamped to it, as the web app's move does; the answer does
-  not report the clamped amount, so read the month back to see what moved. The future-overspend check runs
+- move: `amount > 0` (else `field amount`), `from ≠ to` (else `field to`). From a category the amount must be
+  at most its Available (else `422 field amount`); unlike the web app's move it is never clamped, so what
+  the request names is what moves. The future-overspend check runs
   on the source (`allowOverspend`), and the op carries two absolute totals (source assigned − moved, target
   assigned + moved), one when `to` is `rta`. From `rta`: one entry (target + amount), over-assign checked
   (`allowOverAssign`). An id with no row in the month ⇒ `field from|to`.

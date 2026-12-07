@@ -19,9 +19,12 @@ changes the way it receives a browser's, one encrypted mutation at a time.
 - A Budgero self-host server you run with Docker Compose (see the
   [self-hosting guide](user/self-hosting-guide.mdx)).
 - A checkout of this repository at the **same release tag** as the server image. The client asks
-  the server for its version at every start and halts with `version_mismatch` if the two differ.
-  A server on `budgero/budgero:latest` moves to a new version on the next pull, so pin the server
-  image to a tag.
+  the server for its version at every start. A different version is not an error: the client logs
+  `server version differs` once and shows both in `/v1/status` (`serverVersion`, `bundledVersion`).
+  The sync protocol and the data format are checked on their own: a server that needs a newer
+  client halts it with `protocol_426` or `format_too_new`. Keep the two on the same tag anyway: it
+  is the pair that is tested together. A server on `budgero/budgero:latest` moves to a new version on
+  the next pull, so pin the server image to a tag.
 - Docker with Compose v2.
 
 The examples below write the release tag as `<release>`. Replace it with the
@@ -159,19 +162,29 @@ The configuration directory holds:
 
 | File | Content |
 |---|---|
-| `config.json` | `url`, `user`, `spaceId`, `budgetId`, and optionally `port` (default 8787), `readOnly` (default `true`) and `allowDestructive` (default `false`). Any other key is an error. |
-| `password` | The account password. |
+| `config.json` | `url`, `user`, `spaceId`, `budgetId`, and optionally `auth` (default `password`), `port` (default 8787), `readOnly` (default `true`) and `allowDestructive` (default `false`). Any other key is an error. |
+| `password` | The account password (`auth: password`). |
+| `access.key` | Instead of `password` with `auth: accessKey`: one line `bgk_…`. |
 | `space.key` | The space key, base64 of 32 bytes. |
 | `tokens` | API tokens, one per line. |
 
-`password`, `space.key` and `tokens` must be regular files with mode `0600`, owned by the uid the
-worker runs as (1001 in the image). `init` writes them that way. On a fresh named volume no `chown`
+With `auth: accessKey` (written by the `budgero` CLI) `config.json` has no `user`: the access key is
+the bearer on every request and on the WebSocket, with no login and no token refresh. A key the server
+refuses (revoked or unknown) halts `auth_failed`.
+
+`port: 0` binds `127.0.0.1` on a free port and writes it to `api-port` (mode `0600`) once listening.
+`init` does not accept it: it is for a local supervisor, not the image.
+
+`password` (or `access.key`), `space.key` and `tokens` must be regular files with mode `0600`, owned by
+the uid the worker runs as (1001 in the image). `init` writes them that way. On a fresh named volume no `chown`
 is needed. If any of them is missing, has another mode or another owner, the worker exits 1 with
 `config:<file>`.
 
 The worker also writes `halts.log`, `quarantine.json`, `failures.json`, `exit-info` and
 `worker.lock` in the same directory, and with writes enabled `ledger.json` (every write request by
-idempotency key) and `outbox.json` (writes applied locally and not yet acknowledged by the server).
+idempotency key; finished records older than 30 days are pruned at startup and once a day) and
+`outbox.json` (writes applied locally and not yet acknowledged by the server). With `port: 0` it also
+writes `api-port`.
 Don't edit or delete them while the client runs; `outbox.json` holds writes the server has not seen.
 
 Keep `port` at 8787 when you use the image: its health check calls `http://127.0.0.1:8787/healthz`.
@@ -321,7 +334,9 @@ The [Push API](user/push-api.mdx) queues transactions on the server for the web 
 apply the next time someone opens it. With writes enabled, the client applies them too, so a pushed
 transaction reaches every reader without a browser. Every minute while `live` it reads the space's
 queue, applies each item it can through the same write engine as a REST write, and marks it
-processed (or failed, when the write is refused). A read-only client leaves the queue alone.
+processed. An item the write engine refuses (422) stays in the queue for the web app, which may
+still apply it; the log names it once (`push drain: item left for the web app`, `why: refused`). Only
+an item an admin dropped is marked failed. A read-only client leaves the queue alone.
 
 The drain does not apply the REST op policy. Like the web app's own drain, it runs every op the
 Push API queues, including `bankSync.addReviews` and `transactions.deleteTransfer` (closed on REST)
@@ -355,8 +370,9 @@ Then set the same tag on the `budgero` service in the compose file and run:
 docker compose up -d
 ```
 
-If only one side changes, the client halts with `version_mismatch`. A halt does not clear by itself: once
-both sides run the same version, run `docker compose restart headless`.
+If only one side changes, the client keeps running and logs `server version differs`. It halts only
+when the server needs a newer client (`protocol_426`, `format_too_new`). A halt does not clear by itself:
+once both sides run the same version, run `docker compose restart headless`.
 
 ## Security
 
@@ -378,8 +394,8 @@ Halts (`state: halted`, the reason in `/v1/status`):
 
 | Reason | Cause | Fix |
 |---|---|---|
-| `version_mismatch` | The client and the server run different versions, or the version check failed. | Build the client and pin the server at the same tag. |
-| `auth_failed` | The server refused the user or password. | Check `user`; run `init --force` with the right password. |
+| `version_mismatch` | The version check failed: `url` does not answer as a Budgero API (an error status, or no `build_version`). | Make `url` point at the server's `/api/v1`. |
+| `auth_failed` | The server refused the user or password, or the access key (revoked or unknown). | Check `user`; run `init --force` with the right password. For a key, connect again with the CLI. |
 | `protocol_426` | The server refused the sync protocol version. | Run the same version on both sides. |
 | `space_reset` | The space was reset or no longer exists on the server. | Run `init --force` with the current space ID. |
 | `ws_forbidden` | The server refused the WebSocket (403), usually the origin check. | Set `BUDGERO_ORIGIN` to an origin the server allows (see Compose). |
@@ -409,9 +425,9 @@ keeps the exit-info from being written, so only the logs show it):
 | Reason | Cause | Fix |
 |---|---|---|
 | `config:config.json` | `config.json` is not valid JSON or not an object. | Run `init --force`. |
-| `config:url`, `config:user`, `config:spaceId`, `config:budgetId`, `config:port` | That key is missing or invalid. | Run `init --force`. |
+| `config:url`, `config:auth`, `config:user`, `config:spaceId`, `config:budgetId`, `config:port` | That key is missing or invalid (`config:user` also when `auth: accessKey` has a `user`). | Run `init --force`. |
 | `config:<other key>` | `config.json` has a key the client does not know. | Remove the key. |
-| `config:password`, `config:space.key`, `config:tokens` | The file is missing, empty, malformed, not mode `0600` or not owned by uid 1001. | Run `init --force`, or fix mode and owner. |
+| `config:password`, `config:access.key`, `config:space.key`, `config:tokens` | The file is missing, empty, malformed, not mode `0600` or not owned by the worker's uid (1001 in the image). | Run `init --force`, or fix mode and owner. |
 | `config:quarantine.json`, `config:failures.json` | The worker's state file is corrupt. | Move the file aside and restart. |
 | `config:dir` | The configuration directory is not writable by uid 1001, often a bind mount owned by your host user. The log names the directory and the uid. | Use a named volume, or `chown 1001:1001` the host directory. |
 | `config:locked` | Another worker holds `worker.lock` on the same volume. | Run one client per volume. |

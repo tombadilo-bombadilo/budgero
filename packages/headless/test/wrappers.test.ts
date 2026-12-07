@@ -368,10 +368,17 @@ describe('POST /v1/months/{m}/move', () => {
   const move = (fx: Fixture, body: unknown, m = M) =>
     send(fx, 'POST', `/v1/months/${m}/move`, body);
 
-  it('move cat→cat clamps to available and issues two absolute totals', async () => {
+  it('move cat→cat above Available ⇒ 422 amount, nothing executed (no silent cap)', async () => {
+    const fx = await setup();
+    await schema(await move(fx, { from: catA, to: catB, amount: 5000 }), 'amount'); // catA has 1000
+    await schema(await move(fx, { from: catA, to: catB, amount: 1001 }), 'amount');
+    expect(executed).toHaveLength(0);
+  });
+
+  it('move cat→cat of exactly Available issues two absolute totals', async () => {
     const fx = await setup();
     const b = assigned(catB);
-    await move(fx, { from: catA, to: catB, amount: 5000 });
+    await move(fx, { from: catA, to: catB, amount: 1000 });
     expect(ops()).toEqual([
       {
         op: 'monthlyBudgets.batchUpsertAssignments',

@@ -1,4 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { createServer, type AddressInfo } from 'node:net';
+import { join } from 'node:path';
 import { createHeadlessDatabase } from '../src/platform/database.js';
 import type { HeadlessState } from '../src/state.js';
 import { matchToken } from '../src/api/server.js';
@@ -13,6 +16,17 @@ import {
   WRITE,
   type Fixture,
 } from './api-fixture.js';
+
+/** A port free right now (a fixed, non-zero port for startApi). */
+const freePort = () =>
+  new Promise<number>((resolve, reject) => {
+    const srv = createServer();
+    srv.once('error', reject);
+    srv.listen(0, '::', () => {
+      const { port } = srv.address() as AddressInfo;
+      srv.close(() => resolve(port));
+    });
+  });
 
 const STATES: HeadlessState[] = [
   'not_configured',
@@ -88,9 +102,18 @@ describe('route × state table', () => {
   });
 
   it('listens on IPv6 loopback too: some container networks resolve localhost to ::1 first', async () => {
-    f = await apiFixture({ state: 'live' });
+    f = await apiFixture({ state: 'live', over: { port: await freePort() } });
     const r = await fetch(`http://[::1]:${f.port}/healthz`);
     expect(r.status).toBe(200);
+    expect(existsSync(join(f.ctx.dir, 'api-port'))).toBe(false); // a fixed port writes no api-port
+  });
+
+  it('port 0 binds 127.0.0.1 only and writes api-port (0600)', async () => {
+    f = await apiFixture({ state: 'live' });
+    expect((await fetch(`http://127.0.0.1:${f.port}/healthz`)).status).toBe(200);
+    await expect(fetch(`http://[::1]:${f.port}/healthz`)).rejects.toThrow();
+    expect(readFileSync(join(f.ctx.dir, 'api-port'), 'utf8')).toBe(`${f.port}\n`);
+    expect(statSync(join(f.ctx.dir, 'api-port')).mode & 0o777).toBe(0o600);
   });
 
   it('/v1/status outbox and nack fields: defaults, then the live values', async () => {
