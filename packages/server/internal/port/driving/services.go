@@ -258,6 +258,9 @@ type PushService interface {
 	// ListPendingItems returns pending push queue items for a user.
 	ListPendingItems(ctx context.Context, userID, spaceID string) ([]domain.PushQueueItem, error)
 
+	// GetQueueItem returns one push queue item.
+	GetQueueItem(ctx context.Context, itemID string) (*domain.PushQueueItem, error)
+
 	// AckItem marks a push queue item as processed or failed.
 	AckItem(ctx context.Context, userID, itemID, status string) error
 
@@ -518,4 +521,26 @@ type SettlementApprovalService interface {
 
 	// Revoke removes the caller's approval of a fingerprint (idempotent).
 	Revoke(ctx context.Context, userID, spaceID, fingerprint string) error
+}
+
+// AccessKeyService manages access keys for headless clients and their
+// one-time pairing bundles.
+type AccessKeyService interface {
+	// Create makes a key for one of the user's spaces; the key string is
+	// returned once and never stored.
+	Create(ctx context.Context, userID, spaceID, name, rights string, allowDestructive bool) (key string, record *domain.AccessKey, err error)
+	// List returns the user's keys (all spaces), newest first.
+	List(ctx context.Context, userID string) ([]domain.AccessKey, error)
+	// Revoke revokes one of the user's keys and deletes its unfetched pairings.
+	Revoke(ctx context.Context, userID, id string) error
+	// Authenticate resolves a key string; refusals are domain.ErrAccessKeyInvalid.
+	Authenticate(ctx context.Context, key string) (*domain.AccessKey, error)
+	// CreatePairing stores an encrypted bundle and returns when it expires.
+	CreatePairing(ctx context.Context, userID, lookupID, ciphertext, accessKeyID string) (time.Time, error)
+	// ConsumePairing returns the bundle once (domain.ErrPairingNotFound after).
+	ConsumePairing(ctx context.Context, lookupID string) (string, error)
+	// SweepPairings deletes expired pairings.
+	SweepPairings(ctx context.Context) (int64, error)
+	// RunPairingSweeper sweeps every interval until ctx ends.
+	RunPairingSweeper(ctx context.Context, interval time.Duration)
 }

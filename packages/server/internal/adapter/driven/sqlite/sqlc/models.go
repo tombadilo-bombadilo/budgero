@@ -9,6 +9,28 @@ import (
 	"time"
 )
 
+type AccessKey struct {
+	ID               string       `json:"id"`
+	UserID           string       `json:"user_id"`
+	SpaceID          string       `json:"space_id"`
+	Name             string       `json:"name"`
+	KeyHash          string       `json:"key_hash"`
+	Rights           string       `json:"rights"`
+	AllowDestructive bool         `json:"allow_destructive"`
+	CreatedAt        time.Time    `json:"created_at"`
+	LastUsedAt       sql.NullTime `json:"last_used_at"`
+	RevokedAt        sql.NullTime `json:"revoked_at"`
+}
+
+type AccessKeyPairing struct {
+	LookupHash  string `json:"lookup_hash"`
+	Ciphertext  string `json:"ciphertext"`
+	AccessKeyID string `json:"access_key_id"`
+	UserID      string `json:"user_id"`
+	ExpiresAt   int64  `json:"expires_at"`
+	Consumed    bool   `json:"consumed"`
+}
+
 type BetaInvite struct {
 	Code      string         `json:"code"`
 	CreatedBy string         `json:"created_by"`

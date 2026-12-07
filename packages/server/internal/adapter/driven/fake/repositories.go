@@ -1284,7 +1284,18 @@ func (r *PushRepository) ListPendingItemsForSpace(ctx context.Context, userID, s
 	return result, nil
 }
 
-// UpdateItemStatus updates the status of a push queue item.
+// GetQueueItem returns one push queue item.
+func (r *PushRepository) GetQueueItem(ctx context.Context, itemID string) (*domain.PushQueueItem, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	if item, ok := r.queueItems[itemID]; ok {
+		copied := *item
+		return &copied, nil
+	}
+	return nil, domain.ErrPushQueueItemNotFound
+}
+
+// UpdateItemStatus updates a push queue item's status.
 func (r *PushRepository) UpdateItemStatus(ctx context.Context, itemID, userID, status string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()

@@ -35,6 +35,8 @@ var (
 	// Push errors
 	ErrPushTokenNotFound = errors.New("push token not found")
 	ErrPushTokenInvalid  = errors.New("push token invalid")
+	// ErrPushQueueItemNotFound: no push queue item with that id.
+	ErrPushQueueItemNotFound = errors.New("push queue item not found")
 
 	// Sync errors
 	ErrSyncVersionConflict = errors.New("sync version conflict")

@@ -141,6 +141,13 @@ func (h *Handlers) GetProfile(c echo.Context) error {
 		localUser.OnboardingStatus = "pending"
 	}
 
+	if key := middleware.AccessKeyFromContext(c); key != nil {
+		// An access key acts in its own space only and is never an admin.
+		response := h.buildServiceUserResponse(ctx, localUser, false)
+		response["primary_space_id"] = key.SpaceID
+		return c.JSON(http.StatusOK, response)
+	}
+
 	return c.JSON(http.StatusOK, h.buildServiceUserResponse(ctx, localUser, isAdmin))
 }
 

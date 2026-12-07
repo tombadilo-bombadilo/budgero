@@ -61,9 +61,20 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	api.GET("/bank-relay/:ticket", h.BankRelay)
 	api.GET("/bank-relay/:ticket/", h.BankRelay)
 
+	// Every authenticated group accepts a login token or an access key
+	// (Bearer bgk_…). keyPolicy keeps key requests in their own space and
+	// limits what they may change (see accessKeyWriteRoutes); it runs before
+	// the workspace checks because it fills in ?space_id= for keys.
+	auth := middleware.AuthMiddleware(opts.Config, services.Credential, h.AccessKeyAuth())
+	keyPolicy := middleware.AccessKeyPolicy(accessKeyWriteRoutes...)
+	refuseKeys := middleware.RefuseAccessKeys()
+
+	// Pairing bundles for the CLI: public, single use, rate limited per IP.
+	api.GET("/access-keys/pairings/:lookupId", h.GetAccessKeyPairing)
+
 	// Auth-only routes (JWT required, no subscription check)
 	authOnly := api.Group("")
-	authOnly.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
+	authOnly.Use(auth, keyPolicy)
 	authOnly.Use(middleware.BlockedUserMiddleware(services.User))
 
 	// User profile and subscription management (accessible without active subscription)
@@ -109,10 +120,18 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	// Budget spaces list (auth only - needed for data export)
 	authOnly.GET("/budget-spaces", h.GetBudgetSpaces)
 
+	// Access keys for headless clients (CLI, MCP). Managed with a login only;
+	// a key can only look at itself.
+	authOnly.POST("/access-keys", h.CreateAccessKey, refuseKeys)
+	authOnly.GET("/access-keys", h.ListAccessKeys, refuseKeys)
+	authOnly.GET("/access-keys/self", h.GetAccessKeySelf)
+	authOnly.DELETE("/access-keys/:id", h.RevokeAccessKey, refuseKeys)
+	authOnly.POST("/access-keys/pairings", h.CreateAccessKeyPairing, refuseKeys)
+
 	// Workspace blob export recovery route. Locked owners may still download
 	// their encrypted workspace blob so they can export/recover their data.
 	workspaceExport := api.Group("")
-	workspaceExport.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
+	workspaceExport.Use(auth, keyPolicy)
 	workspaceExport.Use(middleware.BlockedUserMiddleware(services.User))
 	if !opts.SelfHost {
 		workspaceExport.Use(middleware.RequireWorkspaceBlobExportAccess(services.User, services.Space))
@@ -128,7 +147,7 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 
 	// Workspace write routes (allow collaboration-only users to sync/edit shared data)
 	workspaceWrite := api.Group("")
-	workspaceWrite.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
+	workspaceWrite.Use(auth, keyPolicy)
 	workspaceWrite.Use(middleware.BlockedUserMiddleware(services.User))
 	if !opts.SelfHost {
 		workspaceWrite.Use(middleware.RequireWorkspaceWriteAccess(services.User, services.Space))
@@ -145,7 +164,7 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 
 	// Protected routes (require JWT auth AND active subscription)
 	protected := api.Group("")
-	protected.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
+	protected.Use(auth, keyPolicy)
 	protected.Use(middleware.BlockedUserMiddleware(services.User))
 	if !opts.SelfHost {
 		protected.Use(middleware.RequireActiveSubscription(services.User, services.Space))
@@ -205,7 +224,7 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 
 	// Admin routes (require JWT auth AND admin role)
 	admin := api.Group("/admin")
-	admin.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
+	admin.Use(auth, refuseKeys)
 	admin.Use(middleware.BlockedUserMiddleware(services.User))
 	admin.Use(middleware.AdminMiddleware(opts.Config, services.User, services.Credential))
 
@@ -283,4 +302,15 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 		selfHostAdmin.DELETE("/users/:id", h.DeleteSelfHostUser)
 		selfHostAdmin.GET("/database/download", h.DownloadSelfHostDatabase)
 	}
+}
+
+// accessKeyWriteRoutes are the only state-changing routes a write access key
+// may call (read keys may call none): snapshot upload and push queue acks,
+// which is what a headless client needs. Everything else that changes state
+// is account-level (profile, subscription, credentials, space and member
+// administration, snapshot restore) and needs a normal login.
+var accessKeyWriteRoutes = []string{
+	"POST /api/v1/database/blob",
+	"POST /api/v1/database/upload",
+	"PUT /api/v1/push/queue/:id",
 }
