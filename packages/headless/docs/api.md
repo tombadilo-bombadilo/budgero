@@ -45,11 +45,23 @@ Reads outside the open states answer `503 {"error":"not_ready"}`; admin routes i
 
 Read routes return core's objects **verbatim** (core's own names: PascalCase rows such as `ID`, `Name`,
 `BudgetID`, `OutflowConverted`; camelCase objects such as recurring templates and the RTA breakdown),
-inside an envelope `{"data": ..., "stale": bool}`. Amounts are integer milliunits. Every read is scoped
-to `config.budgetId`. Status and admin bodies are snake_case.
+inside an envelope `{"data": ..., "stale": bool}`. Amounts are integer milliunits. Status and admin bodies
+are snake_case.
+
+### Budgets
+
+One connection covers every budget of its space. `config.budgetId` is the **default budget**: startup checks
+it exists (else halt `config:budget_not_found`). Every budget-scoped read and write route takes an optional
+query parameter `budgetId`: missing ⇒ `config.budgetId`; anything that is not the id of a budget of the space
+(another space's budget, an unknown id, not a positive integer) ⇒ `404 {"error":"budget_not_found"}`.
+`GET /v1/budgets` and `GET /v1/ops` are not budget-scoped.
+
+`GET /v1/budgets` ⇒ `{"data": [{"id": 1, "name": "Home", "currency": "EUR", "isDefault": true}, ...]}`
+(`currency` is the budget's display currency, left out when empty).
 
 | Route                       | `data`                                                                                                                             |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/budgets`           | the space's budgets (above)                                                                                                        |
 | `GET /v1/accounts`          | `accounts.listAccounts(budgetId)`                                                                                                  |
 | `GET /v1/category-groups`   | `categories.getAllCategoryGroups(budgetId)`                                                                                        |
 | `GET /v1/categories`        | `categories.getAllCategories(budgetId)`                                                                                            |
@@ -140,8 +152,8 @@ answer's `mutationIds`); `intent` and `queued` show as `pending`, then `acked`, 
 
 Role `write`, and `readOnly: false` in `config.json`. Every write needs an `Idempotency-Key` header
 (`[A-Za-z0-9_-]{16,128}`, not starting with `pushq_`) and, except `DELETE`, a JSON object body of at most
-64 KiB. Amounts are integer milliunits. Ids are checked against `config.budgetId`, and `budgetId` is forced
-wherever an op carries one.
+64 KiB. Amounts are integer milliunits. The budget is `?budgetId=` or `config.budgetId` (see
+[Budgets](#budgets)): ids are checked against it, and `budgetId` is forced to it wherever an op carries one.
 
 | Route                                               | Ops issued                                                                                                                                                                                                                                                                                                                                                                                             |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -171,7 +183,9 @@ skips them):
 The key names the request. The first request records it in the ledger (`ledger.json`), applies the ops on
 the local DB, queues them in the outbox and waits up to 30 s for the server's verdict. A retry with the same
 key, method, path and body never applies twice: it answers from the ledger, or waits on the ops still
-queued. The same key with another body ⇒ `422 {"error":"key_reuse"}`.
+queued. The same key with another body ⇒ `422 {"error":"key_reuse"}`. The path includes `?budgetId=` when the
+request names one, so the same key sent for another budget (or once with and once without `budgetId`) is
+`key_reuse` too.
 
 `202` means applied locally and not yet acked: poll `GET /v1/mutations/{id}` for each of `mutationIds`, or
 retry with the same key. A write is never lost once answered `202`: the ledger and the outbox survive a

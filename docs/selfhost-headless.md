@@ -10,6 +10,9 @@ serves the result over a local REST API. The API is described in
 End-to-end encryption is unchanged. The server still sees only ciphertext. The space key stays on
 the host that runs the client.
 
+One client covers every budget of its space. `budgetId` in the configuration is the default budget;
+`GET /v1/budgets` lists the others, and every read and write takes `?budgetId=` to use one of them.
+
 Out of the box the client only reads: every write route answers 403. Writes are opt-in, see
 [Enabling writes](#enabling-writes). Even then it never uploads a snapshot; the server receives its
 changes the way it receives a browser's, one encrypted mutation at a time.
@@ -126,7 +129,9 @@ docker compose restart headless
 
 `init` flags: `--url`, `--user`, `--space-id`, `--budget-id` (required), `--port`, `--config-dir`
 and `--force`. It exits 0 on success, 2 on invalid input or a directory it cannot write, and 3 when
-a configuration already exists. Pass `--force` to replace it.
+a configuration already exists. Pass `--force` to replace it. `--budget-id` names the default budget; the
+client still reaches the space's other budgets with `?budgetId=` (see the
+[API](../packages/headless/docs/api.md#budgets)).
 
 Without a terminal, `init` reads the password and the key from the first two lines of stdin. Pass
 `-T` instead of `-it`, since Compose refuses a TTY when stdin is a pipe:
@@ -334,7 +339,7 @@ The [Push API](user/push-api.mdx) queues transactions on the server for the web 
 apply the next time someone opens it. With writes enabled, the client applies them too, so a pushed
 transaction reaches every reader without a browser. Every minute while `live` it reads the space's
 queue, applies each item it can through the same write engine as a REST write, and marks it
-processed. An item the write engine refuses (422) stays in the queue for the web app, which may
+processed. Items for any budget of the space are applied, not only the default budget. An item the write engine refuses (422) stays in the queue for the web app, which may
 still apply it; the log names it once (`push drain: item left for the web app`, `why: refused`). Only
 an item an admin dropped is marked failed. A read-only client leaves the queue alone.
 
@@ -351,7 +356,7 @@ and `transactions.deleteByRef` (destructive), even with `allowDestructive: false
   it drains. If your pushed transactions rely on rules, keep the client read-only and let the web
   app drain the queue.
 - Items the client can't judge stay in the queue for the web app: an item that does not decrypt,
-  written by a newer version, or for an op or a budget it does not serve. The log says why
+  written by a newer version, for an op it does not serve, or for a budget outside the space. The log says why
   (`push drain: item left for the web app`).
 
 ## Upgrade

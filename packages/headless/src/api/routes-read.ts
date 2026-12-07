@@ -22,6 +22,27 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const ID = /^[1-9]\d{0,15}$/;
 const MAX_LIMIT = 1000;
+export const BUDGET_NOT_FOUND = json(404, { error: 'budget_not_found' });
+
+/** The budgets of the configured space (one connection covers all of them). */
+export function spaceBudgets(s: Services, ctx: ApiCtx) {
+  return s.budgets.getAllBudgets(ctx.config!.spaceId);
+}
+
+/**
+ * The budget a request is for: `?budgetId=` when given (it must be a budget of the space, else 404
+ * budget_not_found), else config.budgetId (the default budget). Without an open DB only the default is known.
+ */
+export function budgetFor(ctx: ApiCtx, q: URLSearchParams): number | Result {
+  const raw = q.get('budgetId');
+  const fallback = ctx.config!.budgetId;
+  if (raw === null) return fallback;
+  if (!ID.test(raw)) return BUDGET_NOT_FOUND;
+  const id = Number(raw);
+  const s = readServices(ctx);
+  if (!s) return id === fallback ? id : NOT_READY;
+  return spaceBudgets(s, ctx).some((b) => b.ID === id) ? id : BUDGET_NOT_FOUND;
+}
 
 type Reader = (
   s: Services,
@@ -31,8 +52,8 @@ type Reader = (
   ctx: ApiCtx
 ) => Result | unknown;
 
-/** Wraps a read: services present, budget-scoped, `{data, stale}` envelope. */
-function read(path: RegExp, fn: Reader): Route {
+/** Wraps a read: services present, budget-scoped (`?budgetId=` or the default), `{data, stale}` envelope. */
+function read(path: RegExp, fn: Reader, scoped = true): Route {
   return {
     method: 'GET',
     path,
@@ -40,7 +61,9 @@ function read(path: RegExp, fn: Reader): Route {
     handle: (ctx, params, q) => {
       const s = readServices(ctx);
       if (!s || !ctx.config) return NOT_READY;
-      const out = fn(s, ctx.config.budgetId, params, q, ctx);
+      const budgetId = scoped ? budgetFor(ctx, q) : ctx.config.budgetId;
+      if (typeof budgetId !== 'number') return budgetId;
+      const out = fn(s, budgetId, params, q, ctx);
       if (out && typeof out === 'object' && 'status' in out && 'body' in out) return out as Result;
       return json(200, { data: out, stale: ctx.sm.state !== 'live' });
     },
@@ -104,6 +127,17 @@ function withSplits<T extends { ID: number; Category?: string | null }>(
 }
 
 export const readRoutes: Route[] = [
+  read(
+    /^\/v1\/budgets$/,
+    (s, _b, _p, _q, ctx) =>
+      spaceBudgets(s, ctx).map((b) => ({
+        id: b.ID,
+        name: b.Name,
+        ...(b.DisplayCurrency ? { currency: b.DisplayCurrency } : {}),
+        isDefault: b.ID === ctx.config!.budgetId,
+      })),
+    false
+  ),
   read(/^\/v1\/accounts$/, (s, b) => s.accounts.listAccounts(b)),
   read(/^\/v1\/category-groups$/, (s, b) => s.categories.getAllCategoryGroups(b)),
   read(/^\/v1\/categories$/, (s, b) => s.categories.getAllCategories(b)),
@@ -125,9 +159,13 @@ export const readRoutes: Route[] = [
     };
   }),
   read(/^\/v1\/recurring$/, (s, b) => s.recurring.listRecurringTransactions(b)),
-  read(/^\/v1\/ops$/, (_s, _b, _p, _q, ctx) => ({
-    ...OP_POLICY,
-    closedPrefixes: CLOSED_PREFIXES,
-    allowDestructive: ctx.config!.allowDestructive,
-  })),
+  read(
+    /^\/v1\/ops$/,
+    (_s, _b, _p, _q, ctx) => ({
+      ...OP_POLICY,
+      closedPrefixes: CLOSED_PREFIXES,
+      allowDestructive: ctx.config!.allowDestructive,
+    }),
+    false
+  ),
 ];

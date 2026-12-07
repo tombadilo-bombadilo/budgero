@@ -37,7 +37,7 @@ function setup(
       reqs.push(r);
       return json(answers.shift() ?? 200, {});
     }),
-    budgetId: 4,
+    budgetIds: () => [4, 5], // both budgets of the space
   };
   return { deps, acks, reqs };
 }
@@ -67,6 +67,15 @@ describe('drainPushQueue', () => {
       (reqs[0]!.ops[0]!.args.importIdentities as { operationId: string }[])[0]!.operationId
     ).toBe('push:m1');
     expect(acks).toEqual([['q1', 'processed']]);
+  });
+
+  it('drains an item for any budget of the space, not only the default one', async () => {
+    const { deps, acks, reqs } = setup([{ id: 's2', encrypted_payload: 'second' }], {
+      second: { ...ADD, args: { ...ADD.args, budgetId: 5 } },
+    });
+    expect(await drainPushQueue(deps)).toEqual({ processed: 1, failed: 0, left: 0 });
+    expect(reqs[0]!.ops[0]!.args.budgetId).toBe(5);
+    expect(acks).toEqual([['s2', 'processed']]);
   });
 
   it('leaves for the web app what it cannot judge: undecryptable, other budget, op the Push API does not send', async () => {

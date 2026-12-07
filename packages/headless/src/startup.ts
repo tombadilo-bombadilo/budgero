@@ -384,7 +384,7 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
           applied: (id) => c.isMutationApplied?.(id) ?? false,
           recorded: (key) => writes.hasRecord(key),
           execute: (req) => writes.execute(req),
-          budgetId: config!.budgetId,
+          budgetIds: () => built?.budgetIds() ?? [],
           refused: drainRefused,
         });
         // items left pending come back every minute: log a pass only when something changed
