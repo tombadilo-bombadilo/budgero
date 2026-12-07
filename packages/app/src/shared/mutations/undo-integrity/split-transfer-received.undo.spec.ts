@@ -470,7 +470,7 @@ describe('split transfer lines carry the received amount', () => {
   });
 
   it('pushed split saves and adds never carry their own mirror amounts', async () => {
-    const { asPushedArgs } = await import('@shared/runtime/push-identity');
+    const { asPushedArgs } = await import('@budgero/ops');
     const raw = { InflowNative: 1, OutflowNative: 0, InflowConverted: 1, OutflowConverted: 0 };
     const pushed = asPushedArgs({
       transactionId: a.parent,
