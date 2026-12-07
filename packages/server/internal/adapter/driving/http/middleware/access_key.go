@@ -3,6 +3,7 @@ package middleware
 import (
 	"context"
 	"errors"
+	"net"
 	"net/http"
 	"strings"
 
@@ -47,13 +48,30 @@ func IsAccessKey(token string) bool { return strings.HasPrefix(token, domain.Acc
 // AccessKeyAuth checks access keys for HTTP requests and WebSocket upgrades.
 // One instance is shared by every route group so failure limits are global.
 type AccessKeyAuth struct {
-	keys     AccessKeyAuthenticator
-	failures *IPLimiter
+	keys             AccessKeyAuthenticator
+	failures         *IPLimiter
+	behindCloudflare bool
 }
 
 // NewAccessKeyAuth creates the shared access key checker.
-func NewAccessKeyAuth(keys AccessKeyAuthenticator) *AccessKeyAuth {
-	return &AccessKeyAuth{keys: keys, failures: NewIPLimiter(AccessKeyFailuresPerMinute)}
+//
+// behindCloudflare: the server only receives traffic through Cloudflare (cloud
+// mode), so RealIP() is Cloudflare's edge and CF-Connecting-IP is the client.
+func NewAccessKeyAuth(keys AccessKeyAuthenticator, behindCloudflare bool) *AccessKeyAuth {
+	return &AccessKeyAuth{keys: keys, failures: NewIPLimiter(AccessKeyFailuresPerMinute), behindCloudflare: behindCloudflare}
+}
+
+// ClientIP is the address rate limits key on. Behind Cloudflare it is
+// CF-Connecting-IP (RealIP() would be the shared edge, so one client could
+// lock out everyone on it); otherwise RealIP(), so a self-host cannot be
+// bypassed with a forged header.
+func ClientIP(c echo.Context, behindCloudflare bool) string {
+	if behindCloudflare {
+		if ip := strings.TrimSpace(c.Request().Header.Get("CF-Connecting-IP")); net.ParseIP(ip) != nil {
+			return ip
+		}
+	}
+	return c.RealIP()
 }
 
 // errResponseWritten tells callers the refusal was already written.
@@ -68,7 +86,7 @@ func IsResponseWritten(err error) bool { return errors.Is(err, errResponseWritte
 // 429 when this IP failed too often) and returns errResponseWritten; on an
 // infrastructure failure it returns a 503 error.
 func (a *AccessKeyAuth) Verify(c echo.Context, raw string) (*domain.AccessKey, error) {
-	ip := c.RealIP()
+	ip := ClientIP(c, a.behindCloudflare)
 	if a.failures.Exhausted(ip) {
 		_ = c.JSON(http.StatusTooManyRequests, map[string]string{"error": "rate_limited"})
 		return nil, errResponseWritten

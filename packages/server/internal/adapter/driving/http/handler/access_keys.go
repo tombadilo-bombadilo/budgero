@@ -128,7 +128,7 @@ func (h *Handlers) CreateAccessKeyPairing(c echo.Context) error {
 
 // GetAccessKeyPairing returns a pairing bundle once (public, rate limited per IP).
 func (h *Handlers) GetAccessKeyPairing(c echo.Context) error {
-	if !h.pairingLimiter.Allow(c.RealIP()) {
+	if !h.pairingLimiter.Allow(middleware.ClientIP(c, !h.selfHostMode)) {
 		return c.JSON(http.StatusTooManyRequests, map[string]string{"error": "rate_limited"})
 	}
 	ciphertext, err := h.services.AccessKey.ConsumePairing(c.Request().Context(), c.Param("lookupId"))

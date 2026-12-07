@@ -134,7 +134,7 @@ func NewHandlers(services *application.Services, syncHub *synchub.Hub, opts Opti
 		latestVersion:        opts.LatestVersion,
 		email:                opts.Email,
 		startedAt:            time.Now(),
-		accessKeyAuth:        middleware.NewAccessKeyAuth(services.AccessKey),
+		accessKeyAuth:        middleware.NewAccessKeyAuth(services.AccessKey, !opts.SelfHost),
 		pairingLimiter:       middleware.NewIPLimiter(middleware.PairingFetchesPerMinute),
 	}
 }
