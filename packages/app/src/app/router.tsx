@@ -47,6 +47,7 @@ const RecurringTransactionsPage = lazyPage(
 );
 const AboutPage = lazyPage(() => import('@pages/settings/AboutPage'));
 const PushApiPage = lazyPage(() => import('@pages/settings/push-api'));
+const AccessKeysPage = lazyPage(() => import('@pages/settings/access-keys'));
 const AuditLogPage = lazyPage(() => import('@pages/settings/AuditLogPage'));
 const AISettingsPage = lazyPage(() => import('@pages/settings/ai'));
 const BankSyncPage = lazyPage(() => import('@pages/settings/bank-sync'));
@@ -200,6 +201,7 @@ function AppRouter() {
             )}
             <Route path="/settings/workspaces" element={<WorkspaceSettingsPage />} />
             <Route path="/settings/api" element={<PushApiPage />} />
+            <Route path="/settings/access-keys" element={<AccessKeysPage />} />
             <Route path="/settings/security" element={<SecurityPage />} />
             <Route path="/imports" element={<ImportsPage />} />
             <Route path="/settings/data" element={<DataManagementPage />} />

@@ -1,0 +1,72 @@
+---
+title: "CLI et MCP"
+summary: "Connectez l'outil en ligne de commande Budgero ou un assistant IA (MCP) à votre budget avec un code à usage unique, choisissez ce qu'il peut faire et révoquez-le à tout moment."
+section: integrations
+topicId: cli-and-mcp
+badge: "Nouveau"
+order: 30
+takeaways:
+  - "Dans Paramètres → Clés d'accès, sélectionnez Connecter un appareil, choisissez un nom et les droits, et vous obtenez un code à usage unique valable 10 minutes."
+  - "Sur l'appareil, exécutez npx budgero connect et saisissez le code. L'appareil reçoit sa propre clé d'accès et la clé de l'espace de travail, chiffrées avec le code."
+  - "Les clés en Lecture seule ne peuvent rien modifier. Les clés en Lecture et écriture peuvent ajouter et modifier ; les suppressions demandent en plus l'option Autoriser les suppressions. Révoquez une clé pour déconnecter l'appareil immédiatement."
+---
+
+L'outil en ligne de commande Budgero (`budgero` sur npm) vous permet de lire et de modifier votre budget depuis un terminal. Il contient aussi un serveur MCP : les assistants IA compatibles avec le Model Context Protocol (MCP), comme Claude Desktop, Claude Code, Cursor ou VS Code, peuvent ainsi travailler avec votre budget.
+
+Chaque appareil connecté reçoit sa propre **clé d'accès** pour un espace de travail. Vous choisissez ce que la clé peut faire, et vous pouvez la révoquer à tout moment.
+
+## Connecter un appareil
+
+1. Dans Budgero, ouvrez le budget que vous voulez utiliser et allez dans **Paramètres → Clés d'accès**.
+2. Sélectionnez **Connecter un appareil**.
+3. Saisissez un nom pour l'appareil, par exemple « Ordinateur portable ».
+4. Choisissez les droits (voir ci-dessous), puis sélectionnez **Créer le code**.
+5. Budgero affiche un code comme `K7QM-2XRP-9DWA`. Sur l'appareil, exécutez :
+
+   ```bash
+   npx budgero connect
+   ```
+
+6. Saisissez le code quand la commande le demande. La commande indique l'espace de travail et le budget auxquels elle s'est connectée.
+
+Le code fonctionne **une seule fois** et expire après **10 minutes**. S'il expire, sélectionnez **Créer un nouveau code** dans la même fenêtre.
+
+Il faut Node.js sur l'appareil pour exécuter `npx`.
+
+## Droits
+
+| Option | Ce que l'appareil peut faire |
+|---|---|
+| **Lecture seule** | Voir les comptes, les catégories, les transactions et le budget. Il ne peut rien modifier. |
+| **Lecture et écriture** | Aussi ajouter et modifier des transactions, assigner de l'argent et déplacer de l'argent entre catégories. |
+| **Autoriser les suppressions** | Aussi supprimer des transactions. Disponible uniquement avec Lecture et écriture. |
+
+Commencez par **Lecture seule** si vous voulez seulement des rapports ou des réponses à vos questions. Pour changer les droits d'un appareil, révoquez sa clé et connectez-le de nouveau avec un nouveau code.
+
+## Utiliser avec un assistant IA (MCP)
+
+Une fois connecté, ajoutez le serveur MCP Budgero à votre assistant. La plupart des assistants utilisent une configuration comme celle-ci :
+
+```json
+{
+  "mcpServers": {
+    "budgero": {
+      "command": "npx",
+      "args": ["budgero", "mcp"]
+    }
+  }
+}
+```
+
+L'assistant peut alors lire votre budget et, avec une clé en Lecture et écriture, ajouter des transactions ou déplacer de l'argent pour vous.
+
+## Révoquer une clé
+
+Allez dans **Paramètres → Clés d'accès** et sélectionnez l'icône de suppression à côté de l'appareil. La clé cesse de fonctionner immédiatement et les connexions ouvertes de cet appareil sont fermées. Pour reconnecter l'appareil, créez un nouveau code.
+
+## Confidentialité et sécurité
+
+- Votre budget reste chiffré de bout en bout. L'application chiffre les informations de connexion (la clé d'accès et la clé de l'espace de travail) dans votre navigateur avec une clé dérivée du code. Le code lui-même n'est jamais envoyé au serveur Budgero, donc le serveur ne peut pas les lire.
+- L'appareil enregistre sa clé d'accès et la clé de l'espace de travail dans son propre dossier de configuration Budgero. Traitez ce dossier comme un mot de passe.
+- Une clé d'accès n'atteint que l'espace de travail pour lequel elle a été créée. Elle ne peut pas créer ni révoquer d'autres clés.
+- Si vous perdez un appareil, révoquez sa clé.

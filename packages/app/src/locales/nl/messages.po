@@ -3333,6 +3333,15 @@ msgstr "Toegang verlopen {until}. Koppel opnieuw om te blijven synchroniseren."
 msgid "Access expires {until}"
 msgstr "Toegang verloopt {until}"
 
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Access key revoked"
+msgstr "Toegangssleutel ingetrokken"
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+#: src/shared/model/nav-registry.ts
+msgid "Access keys"
+msgstr "Toegangssleutels"
+
 #: src/features/subscription/ui/SharedWorkspaceAccessRequired.tsx
 msgid "Access Required"
 msgstr "Toegang vereist"
@@ -4193,6 +4202,10 @@ msgstr "Nog {stillNeeded} toewijzen om het doel van deze maand te voltooien"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Allocate This Month"
 msgstr "Deze maand toewijzen"
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Allow deletes"
+msgstr "Verwijderen toestaan"
 
 #: src/pages/settings/BudgetSettingsPage.tsx
 msgid "Allow over-assignment"
@@ -5794,6 +5807,8 @@ msgstr "Canadese dollar"
 #: src/pages/dashboard/HomeDashboard.tsx
 #: src/pages/JoinWorkspacePage.tsx
 #: src/pages/reports/question/useDeleteQuestion.tsx
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
 #: src/pages/settings/components/IncomeCategoriesCard.tsx
 #: src/pages/settings/components/WorkspaceRow.tsx
 #: src/pages/settings/CurrencySettingsPage.tsx
@@ -6709,6 +6724,10 @@ msgstr "Gesloten"
 msgid "Clothing"
 msgstr "Kleding"
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Code"
+msgstr "Code"
+
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Coffee shop"
 msgstr "Koffiebar"
@@ -6838,6 +6857,10 @@ msgstr "Ruim"
 msgid "Comma (,)"
 msgstr "Komma (,)"
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Command"
+msgstr "Opdracht"
+
 #: src/pages/admin/AdminDashboard.tsx
 msgid "Common administrative tasks"
 msgstr "Veelvoorkomende beheertaken"
@@ -6953,6 +6976,11 @@ msgstr "Verbinden"
 msgid "CONNECT"
 msgstr "VERBINDEN"
 
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Connect a device"
+msgstr "Apparaat koppelen"
+
 #: src/pages/onboarding/steps/YnabImportStep.tsx
 msgid "CONNECT DIRECTLY"
 msgstr "RECHTSTREEKS VERBINDEN"
@@ -6964,6 +6992,10 @@ msgstr "Europese banken koppelen met Enable Banking"
 #: src/features/bank-sync/ui/ConnectSimpleFINCard.tsx
 msgid "Connect SimpleFIN Bridge"
 msgstr "SimpleFIN Bridge koppelen"
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Connect the Budgero command line tool or an AI assistant (MCP) to your budget."
+msgstr "Koppel de Budgero-opdrachtregeltool of een AI-assistent (MCP) aan je budget."
 
 #: src/pages/settings/ai/AISettingsPage.tsx
 msgid "Connect to a local LLM (Ollama, LM Studio) for maximum privacy, or point at a remote OpenAI-compatible API. Local servers keep your data on-device; remote ones do not."
@@ -6992,6 +7024,10 @@ msgstr "Verbonden"
 #: src/widgets/sync-status/ConnectivityStatus.tsx
 msgid "Connected - Real-time sync active"
 msgstr "Verbonden - Realtime synchronisatie actief"
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Connected devices"
+msgstr "Gekoppelde apparaten"
 
 #: src/pages/settings/ai/useAISettingsState.ts
 msgid "Connected successfully!"
@@ -7168,6 +7204,10 @@ msgstr "Omgezet naar SQL. Opslaan vervangt de notebookversie."
 msgid "Copied path"
 msgstr "Pad gekopieerd"
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Copied to clipboard"
+msgstr "Gekopieerd naar klembord"
+
 #: src/pages/admin/admin-users/useAdminUsersState.ts
 msgid "Copied!"
 msgstr "Gekopieerd!"
@@ -7182,9 +7222,17 @@ msgstr "Kopieën van deze werkruimte die de server bewaart om een synchronisatie
 msgid "Copy"
 msgstr "Kopiëren"
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Copy code"
+msgstr "Code kopiëren"
+
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 msgid "Copy code only"
 msgstr "Alleen code kopiëren"
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Copy command"
+msgstr "Opdracht kopiëren"
 
 #: src/features/sync-diagnostics/ui/SyncActions.tsx
 msgid "Copy diagnostics"
@@ -7247,6 +7295,10 @@ msgstr "Verbinding met YNAB mislukt"
 #: src/features/budget-management/ui/CreateBudgetForm.tsx
 msgid "Could not connect to YNAB."
 msgstr "Verbinding met YNAB mislukt."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Could not create the code: {message}"
+msgstr "Code maken mislukt: {message}"
 
 #: src/pages/custom-dashboards/components/AddToDashboardDialog.tsx
 msgid "Could not create the dashboard"
@@ -7604,6 +7656,10 @@ msgstr "Budget aanmaken"
 msgid "Create category groups to organize your spending, then add categories within each group."
 msgstr "Maak categoriegroepen aan om je uitgaven te organiseren, en voeg dan categorieën toe binnen elke groep."
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Create code"
+msgstr "Code maken"
+
 #: src/pages/custom-dashboards/components/DashboardSwitcher.tsx
 msgid "Create dashboard"
 msgstr "Dashboard aanmaken"
@@ -7687,6 +7743,12 @@ msgstr "Maak je werkruimte aan"
 #: src/pages/settings/push-api/TokenStatusCard.tsx
 msgid "Created"
 msgstr "Aangemaakt"
+
+#. placeholder {0}: formatWhen(key.createdAt)
+#. placeholder {1}: formatWhen(key.lastUsedAt)
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Created {0} · Last used {1}"
+msgstr "Gemaakt {0} · Laatst gebruikt {1}"
 
 #: src/pages/auth/AuthPage.tsx
 msgid "Creating account…"
@@ -8479,6 +8541,10 @@ msgstr "Verwijderd label"
 msgid "Deleted when you open yours"
 msgstr "Wordt verwijderd zodra je het jouwe opent"
 
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Deletes allowed"
+msgstr "Verwijderen toegestaan"
+
 #: src/features/account-management/ui/EditAccountDialog.tsx
 #: src/features/budget-planning/ui/GroupNameEditPopover.tsx
 #: src/features/category-management/ui/DeleteCategoryDialog.tsx
@@ -8581,6 +8647,10 @@ msgstr "Gevonden in deze export"
 #: src/features/budget-management/ui/create-budget-form/YnabImportTab.tsx
 msgid "Detected through the YNAB API"
 msgstr "Gevonden via de YNAB-API"
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Device name"
+msgstr "Apparaatnaam"
 
 #: src/features/sync-diagnostics/ui/SyncActions.tsx
 msgid "Diagnostics copied"
@@ -8704,6 +8774,7 @@ msgstr "Niet importeren"
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 #: src/features/sync-diagnostics/ui/SyncOverviewCards.tsx
 #: src/pages/custom-dashboards/components/DashboardEditBar.tsx
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
 msgid "Done"
 msgstr "Klaar"
 
@@ -8935,6 +9006,10 @@ msgstr "Elke categoriegroep op de planningspagina toont naast het toegewezen tot
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Each category is an envelope: money you put in it is kept for that one job. Group them by needs, wants and savings."
 msgstr "Elke categorie is een envelop: geld dat je erin stopt, blijft voor die ene taak. Groepeer ze in behoeften, wensen en sparen."
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Each device has its own key for one workspace. Revoke a key to disconnect the device at once."
+msgstr "Elk apparaat heeft een eigen sleutel voor één werkruimte. Trek een sleutel in om het apparaat meteen los te koppelen."
 
 #: src/pages/reports/question-examples.ts
 msgid "Each month vs the same month last year"
@@ -9934,6 +10009,7 @@ msgstr "Wachtrij legen mislukt: {0}"
 msgid "Failed to connect. Check your API key and endpoint."
 msgstr "Verbinding mislukt. Controleer je API-sleutel en het eindpunt."
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
 #: src/pages/settings/push-api/usePushApiState.ts
 msgid "Failed to copy"
 msgstr "Kopiëren mislukt"
@@ -10071,6 +10147,10 @@ msgstr "Rij kon niet worden geïmporteerd"
 msgid "Failed to import transactions"
 msgstr "Transacties konden niet worden geïmporteerd"
 
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Failed to load access keys. Please try again later."
+msgstr "Toegangssleutels laden mislukt. Probeer het later opnieuw."
+
 #: src/pages/explorer-page/hooks/useSchemaLoader.ts
 msgid "Failed to load database schema"
 msgstr "Databaseschema laden mislukt"
@@ -10180,6 +10260,11 @@ msgstr "Database kon niet worden hersteld"
 #: src/features/subscription/api/useSubscription.ts
 msgid "Failed to resume subscription. Please try again."
 msgstr "Abonnement hervatten mislukt. Probeer het opnieuw."
+
+#. placeholder {0}: err.message
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Failed to revoke the access key: {0}"
+msgstr "Toegangssleutel intrekken mislukt: {0}"
 
 #. placeholder {0}: error.message
 #: src/pages/settings/push-api/usePushApiState.ts
@@ -10841,6 +10926,14 @@ msgstr "Geef elke munt een taak, plan met doelen, noteer wat je uitgeeft en kijk
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 msgid "Give it a name."
 msgstr "Geef het een naam."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Give the Budgero command line tool or an AI assistant (MCP) access to this workspace."
+msgstr "Geef de Budgero-opdrachtregeltool of een AI-assistent (MCP) toegang tot deze werkruimte."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Give the device a name."
+msgstr "Geef het apparaat een naam."
 
 #: src/features/rules/ui/rule-editor/rule-editor.utils.ts
 msgid "Give your rule a name so you can recognise it later."
@@ -12343,6 +12436,10 @@ msgstr "De labels worden van de geselecteerde transacties verwijderd."
 msgid "Landlord"
 msgstr "Verhuurder"
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Laptop"
+msgstr "Laptop"
+
 #: src/pages/settings/AppearancePage.tsx
 msgctxt "text size"
 msgid "Large"
@@ -12952,6 +13049,10 @@ msgstr "Gemaakt met een nieuwer notebook. Als je deze SQL-wijzigingen opslaat, w
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Make a few envelopes"
 msgstr "Maak een paar enveloppen"
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Make a new code"
+msgstr "Nieuwe code maken"
 
 #: src/pages/admin/admin-users/ActionDialog.tsx
 msgid "Make Administrator"
@@ -13972,6 +14073,7 @@ msgstr "Nettovermogen ontwikkeling"
 #: src/features/goal-management/ui/GoalForm.tsx
 #: src/features/transactions/ui/add-transaction/RecurringOptionsSection.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
 #: src/pages/settings/automation-rules/RuleRow.tsx
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Never"
@@ -14464,6 +14566,10 @@ msgstr "Geen datum gevonden — vandaag wordt gebruikt"
 #: src/features/ai/ui/AICategorizeDialog.tsx
 msgid "No description"
 msgstr "Geen beschrijving"
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "No devices are connected."
+msgstr "Er zijn geen apparaten gekoppeld."
 
 #: src/pages/admin/components/admin-ui.tsx
 msgid "no earlier data"
@@ -15467,6 +15573,10 @@ msgstr "Open <0>werkruimte-instellingen</0> om vergrendelde werkruimtes en event
 #: src/features/subscription/ui/SharedWorkspaceAccessRequired.tsx
 msgid "Open <0>workspace settings</0> to see which shared workspaces are locked."
 msgstr "Open <0>werkruimte-instellingen</0> om te zien welke gedeelde werkruimtes zijn vergrendeld."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Open a budget first."
+msgstr "Open eerst een budget."
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Open an account, choose Reconcile and enter the balance your bank shows. Budgero compares it with your cleared balance, can add an adjustment for any difference, and locks the cleared transactions."
@@ -17297,9 +17407,19 @@ msgstr "Opnieuw downloaden van server"
 msgid "Re-download from server?"
 msgstr "Opnieuw downloaden van server?"
 
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Read and write"
+msgstr "Lezen en schrijven"
+
 #: src/features/page-guides/ui/PageGuideDialog.tsx
 msgid "Read more in the docs"
 msgstr "Meer in de documentatie"
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Read only"
+msgstr "Alleen lezen"
 
 #: src/features/reports/ui/notebook/ViewSqlDialog.tsx
 msgid "Read-only. Convert to SQL to edit it by hand; a converted question can’t go back to the notebook editor."
@@ -18346,9 +18466,22 @@ msgstr "Bekijk de resultaten hieronder. Mislukte rijen kun je opnieuw proberen d
 msgid "Review workspace status"
 msgstr "Werkruimtestatus controleren"
 
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Revoke"
+msgstr "Intrekken"
+
+#. placeholder {0}: key.name
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Revoke {0}"
+msgstr "{0} intrekken"
+
 #: src/pages/admin/admin-users/ActionDialog.tsx
 msgid "Revoke Access"
 msgstr "Toegang intrekken"
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Revoke access key?"
+msgstr "Toegangssleutel intrekken?"
 
 #: src/pages/settings/push-api/RevokeDialog.tsx
 msgid "Revoke API Token?"
@@ -18363,6 +18496,10 @@ msgstr "Token intrekken"
 msgid "Revoked access for {0}"
 msgstr "Toegang ingetrokken voor {0}"
 
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Revoking..."
+msgstr "Bezig met intrekken..."
+
 #: src/shared/lib/color/hex.ts
 msgid "rgba(148, 163, 184, {alpha})"
 msgstr "rgba(148, 163, 184, {alpha})"
@@ -18374,6 +18511,10 @@ msgstr "Uitgebreide kaarten met doeldetails en drag-and-drop-volgorde."
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Right after an import, undo (Ctrl+Z or ⌘Z, or the undo arrow on a phone) reverts all of it. Later, Undo in Import History removes the imported transactions and any empty accounts or categories the import created."
 msgstr "Direct na een import draait ongedaan maken (Ctrl+Z of ⌘Z, of de pijl voor ongedaan maken op een telefoon) alles terug. Later verwijdert ‘Ongedaan maken’ in de importgeschiedenis de geïmporteerde transacties en lege rekeningen of categorieën die de import heeft gemaakt."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Rights"
+msgstr "Rechten"
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "Roboto"
@@ -18541,6 +18682,10 @@ msgstr "Uitvoervolgorde"
 #: src/pages/admin/sql-explorer/AdminSqlExplorer.tsx
 msgid "Run read-only analysis or maintenance queries against the primary server database."
 msgstr "Voer alleen-lezen analyse- of onderhoudsqueries uit op de primaire serverdatabase."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Run the command on the device, then type the code. The code works one time."
+msgstr "Voer de opdracht uit op het apparaat en typ dan de code. De code werkt één keer."
 
 #: src/pages/settings/automation-rules/RuleRow.tsx
 msgid "Run this rule on past transactions?"
@@ -21441,6 +21586,14 @@ msgstr "De wijziging wordt ook naar de server gepusht voor deze werkruimte"
 msgid "The chart’s columns aren’t in this result, so its rows are shown instead."
 msgstr "De kolommen van de grafiek staan niet in dit resultaat, dus de rijen worden getoond."
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "The code expires in {minutes}:{seconds}."
+msgstr "De code verloopt over {minutes}:{seconds}."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "The code has expired. Make a new code to continue."
+msgstr "De code is verlopen. Maak een nieuwe code om verder te gaan."
+
 #: src/pages/onboarding/steps/InviteCodeStep.tsx
 msgid "The code stays on this device: Budgero only ever sees a fingerprint of it. Next, you pick a master password that keeps the shared budget encrypted here."
 msgstr "De code blijft op dit apparaat: Budgero ziet er alleen een vingerafdruk van. Daarna kies je een hoofdwachtwoord dat het gedeelde budget hier versleuteld houdt."
@@ -21456,6 +21609,23 @@ msgstr "de momenteel actieve werkruimte"
 #: src/pages/settings/push-api/PushApiPage.tsx
 msgid "The decrypted payload should follow this structure. Monetary values are integer milliunits — 1/1000 of a currency unit, so 25.50 is sent as <0>25500</0>. Payees are referenced by name."
 msgstr "De ontsleutelde payload moet deze structuur volgen. Monetaire waarden zijn gehele milli-eenheden — 1/1000 van een valuta-eenheid, dus 25.50 wordt verzonden als <0>25500</0>. Begunstigden worden aangeduid met hun naam."
+
+#. placeholder {0}: toRevoke?.name ?? ''
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "The device \"{0}\" loses access to this workspace at once. To connect it again, make a new code."
+msgstr "Het apparaat \"{0}\" verliest meteen de toegang tot deze werkruimte. Maak een nieuwe code om het opnieuw te koppelen."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "The device can add and edit transactions and move money."
+msgstr "Het apparaat kan transacties toevoegen en bewerken en geld verplaatsen."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "The device can delete transactions. Only with read and write."
+msgstr "Het apparaat kan transacties verwijderen. Alleen met Lezen en schrijven."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "The device can see the budget, but it cannot change anything."
+msgstr "Het apparaat kan het budget zien, maar niets wijzigen."
 
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "The direct transfer rate is manually overridden."
@@ -21717,6 +21887,10 @@ msgstr "De gebruiker wordt onmiddellijk offline gedwongen en alle API-verzoeken 
 #: src/pages/settings/WorkspaceSettingsPage.tsx
 msgid "The workspace and its data were deleted permanently."
 msgstr "De werkruimte en de bijbehorende gegevens zijn permanent verwijderd."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "The workspace key is not available. Unlock Budgero and try again."
+msgstr "De sleutel van de werkruimte is niet beschikbaar. Ontgrendel Budgero en probeer het opnieuw."
 
 #: src/pages/settings/WorkspaceSettingsPage.tsx
 msgid "The workspace name was updated successfully."
@@ -24351,6 +24525,11 @@ msgstr "Werkruimte gewisseld"
 #: src/pages/settings/DataManagementPage.tsx
 msgid "Workspace to export"
 msgstr "Werkruimte om te exporteren"
+
+#. placeholder {0}: spaceName(key.spaceId)
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Workspace: {0}"
+msgstr "Werkruimte: {0}"
 
 #: src/app/startup/screens.tsx
 msgid "Workspace: <0>{name}</0>"

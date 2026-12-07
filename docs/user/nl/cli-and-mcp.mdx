@@ -1,0 +1,72 @@
+---
+title: "CLI en MCP"
+summary: "Koppel de Budgero-opdrachtregeltool of een AI-assistent (MCP) met een eenmalige code aan je budget, kies wat hij mag doen en trek de toegang op elk moment in."
+section: integrations
+topicId: cli-and-mcp
+badge: "Nieuw"
+order: 30
+takeaways:
+  - "Kies in Instellingen → Toegangssleutels de optie Apparaat koppelen, geef een naam en de rechten op en je krijgt een eenmalige code die 10 minuten geldig is."
+  - "Voer op het apparaat npx budgero connect uit en typ de code. Het apparaat krijgt een eigen toegangssleutel en de sleutel van de werkruimte, versleuteld met de code."
+  - "Sleutels met Alleen lezen kunnen niets wijzigen. Sleutels met Lezen en schrijven kunnen toevoegen en bewerken; voor verwijderen is ook de optie Verwijderen toestaan nodig. Trek een sleutel in om het apparaat meteen los te koppelen."
+---
+
+Met de Budgero-opdrachtregeltool (`budgero` op npm) lees en wijzig je je budget vanuit een terminal. De tool bevat ook een MCP-server, zodat AI-assistenten die het Model Context Protocol (MCP) ondersteunen, zoals Claude Desktop, Claude Code, Cursor of VS Code, met je budget kunnen werken.
+
+Elk gekoppeld apparaat krijgt een eigen **toegangssleutel** voor één werkruimte. Jij kiest wat de sleutel mag doen, en je kunt hem op elk moment intrekken.
+
+## Een apparaat koppelen
+
+1. Open in Budgero het budget dat je wilt gebruiken en ga naar **Instellingen → Toegangssleutels**.
+2. Kies **Apparaat koppelen**.
+3. Typ een naam voor het apparaat, bijvoorbeeld "Laptop".
+4. Kies de rechten (zie hieronder) en kies dan **Code maken**.
+5. Budgero toont een code zoals `K7QM-2XRP-9DWA`. Voer op het apparaat uit:
+
+   ```bash
+   npx budgero connect
+   ```
+
+6. Typ de code wanneer de opdracht erom vraagt. De opdracht laat zien met welke werkruimte en welk budget hij is gekoppeld.
+
+De code werkt **één keer** en verloopt na **10 minuten**. Is hij verlopen, kies dan in hetzelfde venster **Nieuwe code maken**.
+
+Je hebt Node.js op het apparaat nodig om `npx` uit te voeren.
+
+## Rechten
+
+| Optie | Wat het apparaat kan |
+|---|---|
+| **Alleen lezen** | Rekeningen, categorieën, transacties en het budget bekijken. Het kan niets wijzigen. |
+| **Lezen en schrijven** | Ook transacties toevoegen en bewerken, geld toewijzen en geld tussen categorieën verplaatsen. |
+| **Verwijderen toestaan** | Ook transacties verwijderen. Alleen beschikbaar met Lezen en schrijven. |
+
+Begin met **Alleen lezen** als je alleen rapporten of antwoorden op vragen wilt. Wil je de rechten van een apparaat wijzigen, trek dan de sleutel in en koppel het opnieuw met een nieuwe code.
+
+## Gebruiken met een AI-assistent (MCP)
+
+Voeg na het koppelen de Budgero-MCP-server toe aan je assistent. De meeste assistenten gebruiken een configuratie zoals deze:
+
+```json
+{
+  "mcpServers": {
+    "budgero": {
+      "command": "npx",
+      "args": ["budgero", "mcp"]
+    }
+  }
+}
+```
+
+De assistent kan dan je budget lezen en, met een sleutel met Lezen en schrijven, transacties toevoegen of geld voor je verplaatsen.
+
+## Een sleutel intrekken
+
+Ga naar **Instellingen → Toegangssleutels** en kies het verwijderpictogram naast het apparaat. De sleutel werkt meteen niet meer en open verbindingen van dat apparaat worden gesloten. Wil je het apparaat opnieuw koppelen, maak dan een nieuwe code.
+
+## Privacy en beveiliging
+
+- Je budget blijft end-to-end versleuteld. De app versleutelt de koppelgegevens (de toegangssleutel en de sleutel van de werkruimte) in je browser met een sleutel die uit de code wordt afgeleid. De code zelf gaat nooit naar de Budgero-server, dus de server kan ze niet lezen.
+- Het apparaat bewaart zijn toegangssleutel en de sleutel van de werkruimte in zijn eigen Budgero-configuratiemap. Behandel die map als een wachtwoord.
+- Een toegangssleutel bereikt alleen de werkruimte waarvoor hij is gemaakt. Hij kan geen andere sleutels maken of intrekken.
+- Verlies je een apparaat, trek dan de sleutel in.

@@ -1,0 +1,72 @@
+---
+title: CLI and MCP
+summary: Connect the Budgero command line tool or an AI assistant (MCP) to your budget with a one-time code, choose what it may do, and revoke it at any time.
+section: integrations
+topicId: cli-and-mcp
+badge: New
+order: 30
+takeaways:
+  - In Settings → Access keys, select Connect a device, pick a name and the rights, and you get a one-time code that works for 10 minutes.
+  - On the device, run npx budgero connect and type the code. The device gets its own access key and the workspace key, encrypted with the code.
+  - Read only keys cannot change anything. Read and write keys can add and edit; deletes need the extra Allow deletes option. Revoke a key to disconnect the device at once.
+---
+
+The Budgero command line tool (`budgero` on npm) lets you read and change your budget from a terminal. It also includes an MCP server, so AI assistants that support the Model Context Protocol (MCP), such as Claude Desktop, Claude Code, Cursor or VS Code, can work with your budget.
+
+Each connected device gets its own **access key** for one workspace. You choose what the key may do, and you can revoke it at any time.
+
+## Connect a device
+
+1. In Budgero, open the budget you want to use and go to **Settings → Access keys**.
+2. Select **Connect a device**.
+3. Type a name for the device, for example "Laptop".
+4. Choose the rights (see below), then select **Create code**.
+5. Budgero shows a code like `K7QM-2XRP-9DWA`. On the device, run:
+
+   ```bash
+   npx budgero connect
+   ```
+
+6. Type the code when the command asks for it. The command tells you which workspace and budget it connected to.
+
+The code works **one time** and expires after **10 minutes**. If it expires, select **Make a new code** in the same dialog.
+
+You need Node.js on the device to run `npx`.
+
+## Rights
+
+| Option | What the device can do |
+|---|---|
+| **Read only** | See accounts, categories, transactions and the budget. It cannot change anything. |
+| **Read and write** | Also add and edit transactions, assign money and move money between categories. |
+| **Allow deletes** | Also delete transactions. Only available with Read and write. |
+
+Start with **Read only** if you only want reports or questions answered. To change the rights of a device, revoke its key and connect it again with a new code.
+
+## Use it with an AI assistant (MCP)
+
+After you connect, add the Budgero MCP server to your assistant. Most assistants use a configuration like this:
+
+```json
+{
+  "mcpServers": {
+    "budgero": {
+      "command": "npx",
+      "args": ["budgero", "mcp"]
+    }
+  }
+}
+```
+
+The assistant can then read your budget and, with a Read and write key, add transactions or move money for you.
+
+## Revoke a key
+
+Go to **Settings → Access keys** and select the delete icon next to the device. The key stops working at once, and open connections from that device are closed. To connect the device again, make a new code.
+
+## Privacy and security
+
+- Your budget stays end-to-end encrypted. The app encrypts the connection details (the access key and the workspace key) in your browser with a key made from the code. The code itself never goes to the Budgero server, so the server cannot read them.
+- The device stores its access key and the workspace key in its own Budgero configuration folder. Treat that folder like a password.
+- An access key can only reach the one workspace it was created for. It cannot create or revoke other keys.
+- If you lose a device, revoke its key.

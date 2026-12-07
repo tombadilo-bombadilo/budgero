@@ -1,0 +1,72 @@
+---
+title: "CLI und MCP"
+summary: "Verbinde das Budgero-Kommandozeilentool oder einen KI-Assistenten (MCP) mit einem Einmalcode mit deinem Budget, lege fest, was es darf, und widerrufe den Zugriff jederzeit."
+section: integrations
+topicId: cli-and-mcp
+badge: "Neu"
+order: 30
+takeaways:
+  - "Wähle unter Einstellungen → Zugriffsschlüssel die Option Gerät verbinden, gib einen Namen und die Rechte an und du erhältst einen Einmalcode, der 10 Minuten gilt."
+  - "Führe auf dem Gerät npx budgero connect aus und gib den Code ein. Das Gerät erhält einen eigenen Zugriffsschlüssel und den Schlüssel des Arbeitsbereichs, verschlüsselt mit dem Code."
+  - "Schlüssel mit Nur lesen können nichts ändern. Schlüssel mit Lesen und schreiben können hinzufügen und bearbeiten; zum Löschen braucht es zusätzlich Löschen erlauben. Widerrufe einen Schlüssel, um das Gerät sofort zu trennen."
+---
+
+Mit dem Budgero-Kommandozeilentool (`budgero` auf npm) kannst du dein Budget im Terminal lesen und ändern. Es enthält auch einen MCP-Server, sodass KI-Assistenten mit Unterstützung für das Model Context Protocol (MCP), zum Beispiel Claude Desktop, Claude Code, Cursor oder VS Code, mit deinem Budget arbeiten können.
+
+Jedes verbundene Gerät erhält einen eigenen **Zugriffsschlüssel** für einen Arbeitsbereich. Du legst fest, was der Schlüssel darf, und kannst ihn jederzeit widerrufen.
+
+## Ein Gerät verbinden
+
+1. Öffne in Budgero das Budget, das du verwenden möchtest, und gehe zu **Einstellungen → Zugriffsschlüssel**.
+2. Wähle **Gerät verbinden**.
+3. Gib einen Namen für das Gerät ein, zum Beispiel „Laptop“.
+4. Wähle die Rechte (siehe unten) und dann **Code erstellen**.
+5. Budgero zeigt einen Code wie `K7QM-2XRP-9DWA`. Führe auf dem Gerät aus:
+
+   ```bash
+   npx budgero connect
+   ```
+
+6. Gib den Code ein, wenn der Befehl danach fragt. Der Befehl zeigt dir, mit welchem Arbeitsbereich und Budget er verbunden ist.
+
+Der Code funktioniert **einmal** und läuft nach **10 Minuten** ab. Wenn er abgelaufen ist, wähle im selben Dialog **Neuen Code erstellen**.
+
+Auf dem Gerät brauchst du Node.js, um `npx` auszuführen.
+
+## Rechte
+
+| Option | Was das Gerät kann |
+|---|---|
+| **Nur lesen** | Konten, Kategorien, Transaktionen und das Budget sehen. Es kann nichts ändern. |
+| **Lesen und schreiben** | Zusätzlich Transaktionen hinzufügen und bearbeiten, Geld zuweisen und Geld zwischen Kategorien verschieben. |
+| **Löschen erlauben** | Zusätzlich Transaktionen löschen. Nur mit Lesen und schreiben verfügbar. |
+
+Beginne mit **Nur lesen**, wenn du nur Berichte oder Antworten auf Fragen möchtest. Um die Rechte eines Geräts zu ändern, widerrufe seinen Schlüssel und verbinde es mit einem neuen Code erneut.
+
+## Mit einem KI-Assistenten verwenden (MCP)
+
+Füge nach dem Verbinden den Budgero-MCP-Server zu deinem Assistenten hinzu. Die meisten Assistenten verwenden eine Konfiguration wie diese:
+
+```json
+{
+  "mcpServers": {
+    "budgero": {
+      "command": "npx",
+      "args": ["budgero", "mcp"]
+    }
+  }
+}
+```
+
+Der Assistent kann dann dein Budget lesen und mit einem Schlüssel mit Lesen und schreiben für dich Transaktionen hinzufügen oder Geld verschieben.
+
+## Einen Schlüssel widerrufen
+
+Gehe zu **Einstellungen → Zugriffsschlüssel** und wähle das Löschsymbol neben dem Gerät. Der Schlüssel funktioniert sofort nicht mehr, und offene Verbindungen dieses Geräts werden geschlossen. Um das Gerät wieder zu verbinden, erstelle einen neuen Code.
+
+## Datenschutz und Sicherheit
+
+- Dein Budget bleibt Ende-zu-Ende-verschlüsselt. Die App verschlüsselt die Verbindungsdaten (den Zugriffsschlüssel und den Schlüssel des Arbeitsbereichs) in deinem Browser mit einem Schlüssel, der aus dem Code erzeugt wird. Der Code selbst gelangt nie an den Budgero-Server, daher kann der Server sie nicht lesen.
+- Das Gerät speichert seinen Zugriffsschlüssel und den Schlüssel des Arbeitsbereichs in seinem eigenen Budgero-Konfigurationsordner. Behandle diesen Ordner wie ein Passwort.
+- Ein Zugriffsschlüssel erreicht nur den einen Arbeitsbereich, für den er erstellt wurde. Er kann keine anderen Schlüssel erstellen oder widerrufen.
+- Wenn du ein Gerät verlierst, widerrufe seinen Schlüssel.

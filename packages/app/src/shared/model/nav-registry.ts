@@ -24,6 +24,7 @@ import {
   SquarePlus,
   LayoutGrid,
   Scale,
+  KeyRound,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -93,6 +94,7 @@ export const NAV_SETTINGS_GROUPS: NavSettingsGroup[] = [
       { to: '/settings/bank-sync', icon: Building2, label: msg`Bank sync`, beta: true },
       { to: '/settings/ai', icon: Bot, label: msg`AI Assistant` },
       { to: '/settings/api', icon: Plug, label: msg`Push API` },
+      { to: '/settings/access-keys', icon: KeyRound, label: msg`Access keys` },
     ],
   },
   {
