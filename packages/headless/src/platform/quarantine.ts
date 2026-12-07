@@ -11,12 +11,15 @@ export interface QuarantineEntry {
   at: string;
   acked: boolean;
   covered: boolean;
+  /** Recorded while the outbox was non-empty: not served, dropped once the outbox empties. Absent = false. */
+  tainted?: boolean;
 }
 
 export interface FailureEntry {
   key: string;
   version: number;
   precedingVersion: number;
+  tainted?: boolean;
 }
 
 export type QuarantineInput = Omit<QuarantineEntry, 'acked' | 'covered'> & { acked?: boolean };
@@ -66,7 +69,7 @@ export class Quarantine {
     return Promise.all([this.chain.settled(), this.failuresChain.settled()]).then(() => {});
   }
 
-  /** Returns copies: mutate through upsert/ack/remove/recomputeCovered. */
+  /** Returns copies: mutate through upsert/ack/remove/recomputeCovered/dropTainted. */
   entries(): QuarantineEntry[] {
     return structuredClone([...this.map.values()]);
   }
@@ -98,19 +101,31 @@ export class Quarantine {
     return this.changed();
   }
 
+  dropTainted(): Promise<void> {
+    for (const [k, e] of this.map) if (e.tainted) this.map.delete(k);
+    for (const [k, f] of this.fails) if (f.tainted) this.fails.delete(k);
+    return Promise.all([this.changed(), this.writeFailures()]).then(() => {});
+  }
+
   /** Cached: upstream calls this once per mutation. */
   skipKeys(): ReadonlySet<string> {
-    this.skipCache ??= new Set([...this.map.values()].filter((e) => !e.covered).map((e) => e.key));
+    this.skipCache ??= new Set(
+      [...this.map.values()].filter((e) => !e.covered && !e.tainted).map((e) => e.key)
+    );
     return this.skipCache;
+  }
+
+  /** An entry that still closes the write gate (not tainted, acked or covered). */
+  blocking(): boolean {
+    return [...this.map.values()].some((e) => !e.tainted && !e.acked && !e.covered);
   }
 
   readonly failures = {
     seed: (): Map<string, { version: number; precedingVersion: number }> =>
       new Map(
-        [...this.fails.values()].map((f) => [
-          f.key,
-          { version: f.version, precedingVersion: f.precedingVersion },
-        ])
+        [...this.fails.values()]
+          .filter((f) => !f.tainted)
+          .map((f) => [f.key, { version: f.version, precedingVersion: f.precedingVersion }])
       ),
     upsert: (entry: FailureEntry): Promise<void> => {
       this.fails.set(entry.key, { ...entry });

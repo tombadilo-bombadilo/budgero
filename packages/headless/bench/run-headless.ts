@@ -106,7 +106,7 @@ export async function runHeadless(opts: RunHeadlessOpts): Promise<HeadlessHandle
   const { dir } = opts;
   await mkdir(dir, { recursive: true, mode: 0o700 });
   const port = opts.port ?? opts.config.port ?? (await freePort());
-  const config: HeadlessConfig = { ...opts.config, port };
+  const config = { ...opts.config, port }; // keys left out take loadConfig defaults
   await writeFile(join(dir, 'config.json'), JSON.stringify(config, null, 2));
   for (const [name, content] of [
     ['password', opts.secrets.password],

@@ -1,9 +1,11 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { MutationPayload } from '@budgero/runtime';
 import type { HeadlessConfig, Token } from '../src/config.js';
 import { Mutex } from '../src/locks.js';
 import { startApi } from '../src/api/server.js';
+import type { LedgerRecord } from '../src/platform/ledger.js';
 import { Quarantine } from '../src/platform/quarantine.js';
 import { StateMachine, type HeadlessState } from '../src/state.js';
 import type { ApiCtx } from '../src/startup.js';
@@ -15,11 +17,34 @@ export const TOKENS: Token[] = [
 ];
 export const [READ, WRITE, ADMIN] = TOKENS.map((t) => t.token) as [string, string, string];
 export const BUDGET = 1;
+
+export const entry = (id: string): MutationPayload =>
+  ({
+    id,
+    baseVersion: 0,
+    op: 'transactions.add',
+    args: {},
+    timestamp: new Date(),
+    spaceId: 'space',
+  }) as MutationPayload;
+
+export const record = (key: string, ops: LedgerRecord['ops']): LedgerRecord => ({
+  key,
+  bodyHash: 'h',
+  nonce: 'n',
+  base: 0,
+  reordered: false,
+  partial: false,
+  generated: {},
+  ops,
+});
 export const CONFIG: HeadlessConfig = {
   url: 'http://budgero.test',
   user: 'u',
   spaceId: 'space',
   budgetId: BUDGET,
+  readOnly: true,
+  allowDestructive: false,
   port: 0,
 };
 

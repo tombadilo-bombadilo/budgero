@@ -4,11 +4,18 @@ import {
   NoAcceptedSpacesError,
   NoWorkspaceToActivateError,
   RuntimeCoordinator,
+  type MutationSpec,
   type RuntimeCoordinatorDeps,
   type SpaceActivationOutcome,
   type SpaceSummary,
 } from '@budgero/runtime';
-import { executeMutationOp, getUndoSpec, getInvalidatesForOp, isUnrecordedOp } from '@budgero/ops';
+import {
+  executeMutationOp,
+  getUndoSpec,
+  getInvalidatesForOp,
+  isUnrecordedOp,
+  runMutationPipeline,
+} from '@budgero/ops';
 import { setRuntime } from '@budgero/ops/runtime';
 import { crashAt } from '../crash-points.js';
 import type { HaltReason } from '../exit-codes.js';
@@ -25,9 +32,12 @@ import {
 import type { FileChain } from '../platform/files.js';
 import { countHalts, recordHalt } from '../platform/halts.js';
 import { classifyFailure, throwingUploadBlob, type HeadlessHttp } from '../platform/http.js';
+import type { Ledger } from '../platform/ledger.js';
 import type { Quarantine } from '../platform/quarantine.js';
+import type { OutboxStorage } from '../platform/queue-storage.js';
 import { servicesFor } from '../platform/services.js';
 import { buildWebSocketUrl } from '../platform/websocket.js';
+import type { NackStatus, SendWindow } from '../writes/send-window.js';
 import { RestoreRules } from './restore-rules.js';
 
 export type CoordinatorHttp = Pick<
@@ -50,9 +60,23 @@ export interface CoordinatorCtx {
   applyPhaseLock: Mutex;
   http: CoordinatorHttp;
   getToken(): Promise<string | null>;
+  /** The durable outbox (queueStorage): own mutations survive a restart until acked. */
+  outbox: OutboxStorage;
+  /**
+   * Records the server version of an own ack (Verdicts); awaited by the runtime before the dequeue save.
+   * A throw skips the ack and the entry is re-sent, so a repeated ack for the same id must be tolerated.
+   */
+  onMutationAck?(id: string, version: number): Promise<void> | void;
+  /** Nack handling; absent ⇒ nacks are only logged by the runtime. */
+  writes?: { window: SendWindow; ledger: Ledger; status: NackStatus };
   quarantine: Quarantine;
   chains: FileChain[];
   startedAt: number;
+  /** The write engine's hooks for the rebuild; absent ⇒ no request ever waits. */
+  writesInFlight?: {
+    answerInFlight(): Promise<void>;
+    waitLandedDequeues(ms: number): Promise<void>;
+  };
   /** Test seam; defaults to rebuild(). */
   rebuild?: (ctx: RebuildCtx) => Promise<never>;
 }
@@ -62,6 +86,8 @@ const DECRYPT = /decrypt/i; // space-activation rethrows decrypt errors as 'Decr
 export function buildCoordinator(ctx: CoordinatorCtx) {
   const { sm, http, quarantine, dir } = ctx;
   let coordinator: RuntimeCoordinator; // assigned below; hooks run only after construction
+  // the in-memory queue length (offlineQueue.peekQueueLength), as the sync diagnostics report it
+  const outboxSize = () => coordinator.getSyncDiagnostics()?.pendingCount ?? 0;
 
   const rebuildCtx: RebuildCtx = {
     sm,
@@ -70,6 +96,9 @@ export function buildCoordinator(ctx: CoordinatorCtx) {
     coordinator: { halt: (r) => coordinator.halt(r) },
     dir,
     startedAt: ctx.startedAt,
+    outboxSize,
+    answerInFlight: () => ctx.writesInFlight?.answerInFlight() ?? Promise.resolve(),
+    waitLandedDequeues: (ms) => ctx.writesInFlight?.waitLandedDequeues(ms) ?? Promise.resolve(),
   };
 
   /**
@@ -104,11 +133,31 @@ export function buildCoordinator(ctx: CoordinatorCtx) {
     } else void haltWith('bootstrap_failed:download');
   };
 
+  // A blocking nack stops the sweep and parks the process in outbox_blocked, with no halts.log entry
+  const onMutationNacked = (id: string, code: string): void => {
+    const w = ctx.writes;
+    if (!w) return;
+    const action = w.window.onNack(id, code);
+    if (action === 'ignore') return;
+    const target = action.kind === 'block' ? action.id : id;
+    w.status.last = { id: target, code, at: new Date().toISOString() };
+    if (action.kind === 'version_mismatch') return void haltWith('version_mismatch'); // entry kept, ledger queued
+    if (action.kind !== 'block') return; // transient: ledger stays queued, upstream resends
+    log('error', 'blocking nack: outbox blocked', { mutationId: target, code });
+    w.status.divergent = true;
+    coordinator.halt('nack_blocked');
+    sm.set('outbox_blocked', 'nack_blocked'); // ignored if an exit is already scheduled: the restart blocks again
+    void w.ledger
+      .setOpState(target, { state: 'nacked' })
+      .catch((e) => log('error', 'ledger nacked write failed', { mutationId: target, err: e }));
+  };
+
   const rules = new RestoreRules({
     sm,
     applyPhaseLock: ctx.applyPhaseLock,
     quarantine,
     halts: { record: (r) => recordHalt(dir, r), count: (r, w) => countHalts(dir, r, w) },
+    outboxSize,
     http,
     halt: haltWith,
     exit,
@@ -159,6 +208,10 @@ export function buildCoordinator(ctx: CoordinatorCtx) {
 
   const deps: RuntimeCoordinatorDeps = {
     spaceKeySource: { spaceId: ctx.spaceId, key: ctx.spaceKey },
+    queueStorage: ctx.outbox,
+    onMutationAck: ctx.onMutationAck,
+    onMutationNacked,
+    allowUpload: () => false,
     uploadBlob: throwingUploadBlob,
     hasLocalDatabase: async () => false,
     getToken: () => ctx.getToken(),
@@ -250,11 +303,20 @@ export function buildCoordinator(ctx: CoordinatorCtx) {
     }
   };
 
+  // A REST op goes through the app's own pipeline, with no continuous rules
+  const executeMutation = (spec: MutationSpec, onPrepared: () => void) =>
+    runMutationPipeline(spec, {
+      coordinator,
+      services: () => servicesFor(currentDb!),
+      runContinuousRules: false,
+      onPrepared,
+    });
+
   const budgetIds = (): number[] =>
     currentDb === undefined
       ? []
       : servicesFor(currentDb)
           .budgets.getAllBudgets(ctx.spaceId)
           .map((b) => b.ID as number);
-  return { coordinator, activate, budgetIds, rules, deps, haltWith, exit };
+  return { coordinator, activate, budgetIds, rules, deps, haltWith, exit, executeMutation };
 }

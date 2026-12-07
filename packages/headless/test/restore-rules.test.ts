@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { MutationPayload } from '@budgero/runtime';
+import { OutboxStorage } from '../src/platform/queue-storage.js';
 import { StateMachine } from '../src/state.js';
 import { Mutex } from '../src/locks.js';
 import { Quarantine } from '../src/platform/quarantine.js';
@@ -22,6 +24,15 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
+const entry = (id: string) =>
+  ({
+    id,
+    baseVersion: 0,
+    op: 'transactions.add',
+    args: {},
+    timestamp: new Date(),
+    spaceId: 'space',
+  }) as MutationPayload;
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 function deferred() {
@@ -32,13 +43,14 @@ function deferred() {
   return { promise, resolve };
 }
 
-function setup(opts: { state?: 'live' | 'bootstrapping' } = {}) {
+function setup(opts: { state?: 'live' | 'bootstrapping' | 'restoring'; outbox?: number } = {}) {
   const sm = new StateMachine();
   sm.set(opts.state ?? 'live');
   const lock = new Mutex();
   const quarantine = new Quarantine(dir);
   pending.push(() => quarantine.settled());
   let settled = deferred();
+  let outbox = opts.outbox ?? 0;
   const http = {
     bound: { present: true, value: 0 } as { present: boolean; value?: number },
     state: { mutation_version: 0 } as { mutation_version?: number } | undefined,
@@ -61,6 +73,7 @@ function setup(opts: { state?: 'live' | 'bootstrapping' } = {}) {
       },
       count: (r, w) => countHalts(dir, r, w),
     },
+    outboxSize: () => outbox,
     http,
     halt: async (r) => {
       sm.halt(r);
@@ -76,6 +89,9 @@ function setup(opts: { state?: 'live' | 'bootstrapping' } = {}) {
     quarantine,
     rules,
     http,
+    setOutbox: (n: number) => {
+      outbox = n;
+    },
     settle: async () => {
       settled.resolve();
       await tick();
@@ -127,6 +143,21 @@ describe('RestoreRules — failure episode', () => {
     expect(t.quarantine.entries().find((e) => e.key === 'r2')?.op).toBeUndefined();
   });
 
+  it('onQuarantined with outbox>0 ⇒ tainted, nothing scheduled', async () => {
+    const t = setup({ outbox: 2 });
+    t.rules.onQuarantined(m, err);
+    expect(t.sm.scheduled).toBeNull();
+    expect(t.sm.state).toBe('live');
+    expect(t.quarantine.entries()[0]).toMatchObject({ key: 'r1', tainted: true });
+    expect(t.quarantine.skipKeys().size).toBe(0);
+  });
+
+  it('a failure with outbox>0 ⇒ tainted failures entry, not seeded', async () => {
+    const t = setup({ outbox: 1 });
+    await t.rules.onRemoteApplyFailed(m, err, 'catch_up', 8, false);
+    expect(t.quarantine.failures.seed().size).toBe(0);
+  });
+
   it('priorState never overwritten by a second failure', async () => {
     const t = setup({ state: 'bootstrapping' });
     await t.rules.onRemoteApplyFailed(m, err, 'catch_up', 8, false);
@@ -154,6 +185,37 @@ describe('RestoreRules — failure episode', () => {
     await tick();
     expect(t.sm.haltReason).toBe('durable_write_failed');
     expect(t.sm.scheduled).toBeNull();
+  });
+
+  it('implicit-ack echo whose dequeue save fails ⇒ halted durable_write_failed, no failures entry, no episode, entry kept', async () => {
+    const t = setup();
+    const outbox = new OutboxStorage(dir, {
+      onEnqueued() {},
+      onClear() {},
+      onDequeued: async () => {
+        throw new Error('ledger EIO');
+      },
+      onDurableFailure: async () => {
+        t.sm.halt('durable_write_failed');
+      },
+    });
+    await outbox.save('space', [entry('hdl_own')]);
+    // the transport's apply catch: our own mutation echoed back, ackMutation's save rejects inside onRemoteMutation
+    try {
+      await outbox.save('space', []);
+    } catch (e) {
+      await t.rules.onRemoteApplyFailed({ id: 'hdl_own', version: 9 }, e, 'catch_up', 8, false);
+      t.rules.onQuarantined({ id: 'hdl_own', version: 9 }, e);
+    }
+    await tick();
+    expect(t.sm.haltReason).toBe('durable_write_failed');
+    expect(t.sm.episode).toBeNull();
+    expect(t.quarantine.failures.seed().size).toBe(0);
+    expect(t.quarantine.entries()).toEqual([]);
+    expect(existsSync(join(dir, 'failures.json'))).toBe(false);
+    expect(existsSync(join(dir, 'quarantine.json'))).toBe(false);
+    const onDisk = JSON.parse(await readFile(join(dir, 'outbox.json'), 'utf8')) as { id: string }[];
+    expect(onDisk.map((x) => x.id)).toEqual(['hdl_own']);
   });
 
   it('after a halt, onRemoteApplyFailed and onQuarantined write nothing and change no state', async () => {
@@ -247,6 +309,48 @@ describe('RestoreRules — restore table', () => {
     await p;
     expect(proceeded).toBe(true);
     expect(t.sm.episode).toMatchObject({ priorState: 'live', applyDirty: false });
+  });
+
+  it('beforeRestore catchup_unsafe + settled with queuedAtRestore 2 ⇒ 77', async () => {
+    const t = setup({ outbox: 2 });
+    await t.rules.beforeRestore({ reason: 'catchup_unsafe' });
+    expect(t.sm.episode?.queuedAtRestore).toBe(2);
+    t.setOutbox(0); // acks landed meanwhile: the reapplied outbox already put the DB out of order
+    t.rules.onRestoreCompleted();
+    await t.settle();
+    expect(t.sm.scheduled).toEqual({ code: 77, reason: 'restore_queued' });
+  });
+
+  it('beforeRestore waits the apply-phase lock and records the outbox measured after it', async () => {
+    const t = setup();
+    const release = await t.lock.acquire();
+    const p = t.rules.beforeRestore({ reason: 'catchup_unsafe' });
+    t.setOutbox(1); // the write holding the lock enqueued an op
+    release();
+    await p;
+    expect(t.sm.episode?.queuedAtRestore).toBe(1);
+  });
+
+  it('settled during startupDrain with empty outbox ⇒ 75', async () => {
+    const t = setup({ state: 'restoring' });
+    t.sm.startupDrain = true;
+    await t.rules.beforeRestore({ reason: 'catchup_unsafe' });
+    t.rules.onRestoreCompleted();
+    await t.settle();
+    expect(t.sm.state).toBe('restoring');
+    expect(t.sm.scheduled).toEqual({ code: 75, reason: 'drain_ended' });
+  });
+
+  it('75 scheduled then 77 ⇒ 75 stays', async () => {
+    const t = setup({ state: 'restoring' });
+    t.sm.startupDrain = true;
+    await t.rules.beforeRestore({ reason: 'catchup_unsafe' });
+    t.rules.onRestoreCompleted();
+    await t.settle();
+    await t.rules.onRemoteApplyFailed(m, err, 'catch_up', 8, false);
+    t.rules.onSocketOpenOrClose();
+    t.rules.onQuarantined({ id: 'r3', version: 11 }, err);
+    expect(t.sm.scheduled).toEqual({ code: 75, reason: 'drain_ended' });
   });
 
   it('51st inproc in 24h ⇒ halt restore_loop', async () => {

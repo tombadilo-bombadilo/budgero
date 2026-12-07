@@ -17,6 +17,8 @@ export interface RestoreRulesDeps {
     record(reason: HaltLogReason): Promise<void>;
     count(reason: HaltLogReason, windowMs: number): Promise<number>;
   };
+  /** In-memory outbox length (getQueue().length). */
+  outboxSize(): number;
   http: {
     lastBlobBound(): { present: boolean; value?: number };
     lastDatabaseState(): { mutation_version?: number } | undefined;
@@ -34,7 +36,10 @@ type Mutation = { id?: string; version?: number; op?: string };
 // catchUpFailureKey (sync-transport): id, or version:N for an id-less mutation
 const keyOf = (m: Mutation) => m.id || `version:${m.version}`;
 
-/** Restore table and failure episode. Every state change goes through the StateMachine. */
+/**
+ * Restore table, failure episode and tainted entries (recorded while the outbox was non-empty).
+ * Every state change goes through the StateMachine.
+ */
 export class RestoreRules {
   /** Upstream's onQuarantined carries {id, version} only; the op comes with the willQuarantine failure just before it. */
   private quarantining: { key: string; op?: string } | undefined;
@@ -53,6 +58,10 @@ export class RestoreRules {
     write.catch((cause) => this.durableWriteFailed(cause)).catch(() => {});
   }
 
+  private tainted(): boolean {
+    return this.d.outboxSize() > 0;
+  }
+
   async onRemoteApplyFailed(
     m: Mutation,
     _err: unknown,
@@ -61,7 +70,8 @@ export class RestoreRules {
     willQuarantine: boolean
   ): Promise<void> {
     const { sm } = this.d;
-    if (sm.haltReason !== undefined) return; // halted: nothing to record
+    if (sm.haltReason !== undefined) return; // halted (e.g. our own echo's dequeue save failed): nothing to record
+    const tainted = this.tainted();
     if (willQuarantine) this.quarantining = { key: keyOf(m), op: m.op };
     else {
       // upstream will restore: first transition opens the episode; a later failure keeps its priorState
@@ -71,7 +81,7 @@ export class RestoreRules {
     }
     // awaited: upstream moves the cursor only after this hook resolves; a throw aborts its receive chain
     await this.d.quarantine.failures
-      .upsert({ key: keyOf(m), version: m.version ?? 0, precedingVersion: preceding })
+      .upsert({ key: keyOf(m), version: m.version ?? 0, precedingVersion: preceding, tainted })
       .catch(this.durableWriteFailed);
   }
 
@@ -80,6 +90,7 @@ export class RestoreRules {
     const key = keyOf(m);
     const op = m.op ?? (this.quarantining?.key === key ? this.quarantining.op : undefined);
     this.quarantining = undefined;
+    const tainted = this.tainted();
     const e = err instanceof Error ? err : new Error(String(err));
     this.guardWrite(
       this.d.quarantine.upsert({
@@ -89,12 +100,14 @@ export class RestoreRules {
         op,
         error: { name: e.name, message: e.message },
         at: new Date().toISOString(),
+        tainted,
       })
     );
     this.guardWrite(this.d.quarantine.failures.remove(key));
     this.d.halts
       .record('quarantine')
       .catch((cause) => log('error', 'quarantine: halts.log append failed', { key, err: cause }));
+    if (tainted) return; // the 77 after settledAfterRestore rebuilds anyway
     this.d.sm.set('restoring', 'quarantine');
     this.d.exit(77, 'quarantine');
   }
@@ -112,12 +125,10 @@ export class RestoreRules {
     }
     // taken now: markRestorePending ran just before this hook, so this is the post-restore connection's
     const settled = this.d.settledAfterRestore();
-    if (!sm.episode) {
-      sm.openEpisode(sm.state); // an open episode keeps its first priorState
-      sm.clearApplyDirty(); // dirty only when a failed apply opened it
-    }
+    sm.recordQueuedAtRestore(0); // opens a clean episode with the current priorState unless one is open
     sm.set('restoring', 'restore_inproc');
     await this.d.applyPhaseLock.waitIdle();
+    sm.recordQueuedAtRestore(this.d.outboxSize());
     void settled.then(() => this.onSettledAfterRestore());
     try {
       await this.d.halts.record('restore_inproc');
@@ -144,7 +155,12 @@ export class RestoreRules {
       this.d.exit(77, 'episode_unfinished'); // the restore never completed: partial writes remain
       return;
     }
+    if (ep.queuedAtRestore > 0) {
+      this.d.exit(77, 'restore_queued');
+      return;
+    }
     sm.set(sm.closeEpisodeTo(), 'restore_settled');
+    if (sm.startupDrain && this.d.outboxSize() === 0) this.d.exit(75, 'drain_ended');
   }
 
   onSocketOpenOrClose(): void {

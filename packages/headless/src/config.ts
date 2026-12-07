@@ -16,6 +16,10 @@ export interface HeadlessConfig {
   user: string;
   spaceId: string;
   budgetId: number;
+  /** No write routes and no mutation frame on the wire. Optional, default true. */
+  readOnly: boolean;
+  /** Opens the destructive op tier. Optional, default false. */
+  allowDestructive: boolean;
   port: number;
 }
 export type Role = 'read' | 'write' | 'admin';
@@ -47,8 +51,13 @@ export const validators: Record<keyof HeadlessConfig, (v: unknown) => boolean> =
   user: nonEmpty,
   spaceId: nonEmpty,
   budgetId: (v) => Number.isSafeInteger(v) && (v as number) >= 1,
+  readOnly: (v) => typeof v === 'boolean',
+  allowDestructive: (v) => typeof v === 'boolean',
   port: (v) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 65535,
 };
+
+// read-only unless the operator opts in: a config written before writes existed keeps its behaviour
+const DEFAULTS = { readOnly: true, allowDestructive: false, port: DEFAULT_PORT } as const;
 
 function parseConfig(raw: unknown): HeadlessConfig {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw))
@@ -57,13 +66,10 @@ function parseConfig(raw: unknown): HeadlessConfig {
   for (const k of Object.keys(obj))
     if (!Object.hasOwn(validators, k)) throw new ConfigError(`config:${k}`);
   for (const k of Object.keys(validators) as (keyof HeadlessConfig)[]) {
-    if (k === 'port' && obj[k] === undefined) continue; // the only optional key
+    if (k in DEFAULTS && obj[k] === undefined) continue;
     if (!validators[k](obj[k])) throw new ConfigError(`config:${k}`);
   }
-  return {
-    ...(obj as unknown as HeadlessConfig),
-    port: (obj.port as number | undefined) ?? DEFAULT_PORT,
-  };
+  return { ...DEFAULTS, ...(obj as unknown as HeadlessConfig) };
 }
 
 /** Secret must be a regular file, mode exactly 0600, owned by `uid`. Returns its text. */

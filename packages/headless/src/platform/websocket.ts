@@ -19,10 +19,42 @@ export class RefusedFrameError extends Error {
 
 export interface WebSocketShimOptions {
   origin: string;
+  /** `false` hands mutation frames to onFrameOut; absent or true ⇒ every mutation frame is refused. */
+  readOnly?: boolean;
   onOpen(): void;
   onUpgradeStatus(status: number): void;
   onCloseReason(reason: string, code: number): void;
+  /** Mutation frames only (writes enabled): send now, hold until releaseHeldFrames, or refuse. */
+  onFrameOut?(frame: WsMessage): 'send' | 'hold' | 'refuse';
   onFrameIn(frame: WsMessage): void;
+  /** A mutation frame just went on the wire (no ack yet). */
+  onMutationSent?(): void;
+}
+
+interface Held {
+  key: string | undefined;
+  raw: string;
+  frame: WsMessage;
+}
+interface ShimSocket {
+  readyState: number;
+  held: Held[];
+  sendRaw(raw: string): void;
+}
+
+const live = new Set<ShimSocket>();
+
+/** Sends held frames (all sockets, in hold order) matching `pred`; the rest stay held. */
+export function releaseHeldFrames(pred: (frame: WsMessage) => boolean = () => true): void {
+  for (const s of live) {
+    if (s.readyState !== WS.OPEN) continue;
+    const keep: Held[] = [];
+    for (const h of s.held) {
+      if (pred(h.frame)) s.sendRaw(h.raw);
+      else keep.push(h);
+    }
+    s.held = keep;
+  }
 }
 
 export function buildWebSocketUrl(
@@ -45,7 +77,7 @@ export function buildWebSocketUrl(
 type Listener = (ev: unknown) => void;
 
 export function installWebSocketShim(opts: WebSocketShimOptions): void {
-  class ShimWebSocket {
+  class ShimWebSocket implements ShimSocket {
     static readonly CONNECTING = 0;
 
     static readonly OPEN = 1;
@@ -62,6 +94,8 @@ export function installWebSocketShim(opts: WebSocketShimOptions): void {
 
     onerror: Listener | null = null;
 
+    held: Held[] = [];
+
     private readonly ws: WS;
 
     private readonly listeners = new Map<string, Set<Listener>>();
@@ -72,6 +106,7 @@ export function installWebSocketShim(opts: WebSocketShimOptions): void {
 
     constructor(url: string) {
       this.ws = new WS(url, { headers: { Origin: opts.origin } });
+      live.add(this);
       this.ws.on('open', () => {
         this.status = WS.OPEN;
         opts.onOpen();
@@ -116,6 +151,8 @@ export function installWebSocketShim(opts: WebSocketShimOptions): void {
       if (this.done) return;
       this.done = true;
       this.status = WS.CLOSED;
+      this.held = [];
+      live.delete(this);
       opts.onCloseReason(reason, code);
       this.emit('close', { code, reason });
     }
@@ -136,12 +173,26 @@ export function installWebSocketShim(opts: WebSocketShimOptions): void {
       this.listeners.get(type)?.delete(l);
     }
 
-    /** Only catch_up_request goes out: a read-only client never puts a mutation (or key/password) frame on the wire. */
+    sendRaw(raw: string): void {
+      this.ws.send(raw);
+      if (opts.onMutationSent && (JSON.parse(raw) as WsMessage).type === 'mutation')
+        opts.onMutationSent();
+    }
+
+    /** catch_up_request, and mutation frames the send window lets out; key/password frames never go on the wire. */
     send(data: string): void {
       const frame = JSON.parse(data) as WsMessage;
-      if (frame.type === 'catch_up_request') return this.ws.send(data);
-      if (frame.type === 'mutation') throw new ReadOnlyFrameError(frame.type);
-      throw new RefusedFrameError(frame.type);
+      if (frame.type === 'catch_up_request') return this.sendRaw(data);
+      if (frame.type !== 'mutation') throw new RefusedFrameError(frame.type);
+      if (opts.readOnly !== false || !opts.onFrameOut) throw new ReadOnlyFrameError(frame.type);
+      const verdict = opts.onFrameOut(frame);
+      if (verdict === 'send') return this.sendRaw(data);
+      if (verdict === 'refuse') throw new RefusedFrameError(frame.type);
+      if (this.status === WS.CLOSED) return log('debug', 'ws held frame dropped: socket closed');
+      const key = frame.mutationId ?? frame.id;
+      if (key === undefined || !this.held.some((h) => h.key === key)) {
+        this.held.push({ key, raw: data, frame });
+      }
     }
 
     close(code?: number, reason?: string): void {

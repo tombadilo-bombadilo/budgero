@@ -80,6 +80,8 @@ describe('init', () => {
       user: 'u',
       spaceId: 's',
       budgetId: 1,
+      readOnly: true, // init never asks about writes: the defaults apply
+      allowDestructive: false,
       port: 8787,
     });
     expect(r.secrets.password).toBe('pw');

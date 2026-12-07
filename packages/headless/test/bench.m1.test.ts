@@ -31,6 +31,11 @@ import {
   type SpaceCreds,
 } from './bench.helpers.js';
 
+// the write-path points need a write in flight: bench M2
+const READ_POINTS = CRASH_POINTS.filter((p) =>
+  ['snapshot_download', 'create_database', 'before_catchup_settled', 'ws_before_apply'].includes(p)
+);
+
 // End-to-end checks against a self-host server built from this checkout (bench/README.md):
 //   HEADLESS_BENCH=1 pnpm --filter @budgero/headless exec vitest run test/bench.m1.test.ts
 // HEADLESS_BENCH_KILLS (default 100) and HEADLESS_BENCH_SEED drive scenario 5; HEADLESS_BENCH_ECHO=1 echoes the workers.
@@ -233,8 +238,8 @@ describe.skipIf(!process.env.HEADLESS_BENCH).sequential('read bench', () => {
     await expectEqualToPeer(main);
   };
 
-  describe.sequential('4. every crash point ends live with equal dumpDb', () => {
-    it.each(CRASH_POINTS)(
+  describe.sequential('4. every read-path crash point ends live with equal dumpDb', () => {
+    it.each(READ_POINTS)(
       '%s',
       async (point) => {
         // a peer write the next start must catch up (no upload: it comes from the log, so ws_before_apply fires too)
