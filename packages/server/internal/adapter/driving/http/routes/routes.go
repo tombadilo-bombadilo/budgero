@@ -305,12 +305,12 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 }
 
 // accessKeyWriteRoutes are the only state-changing routes a write access key
-// may call (read keys may call none): snapshot upload and push queue acks,
-// which is what a headless client needs. Everything else that changes state
-// is account-level (profile, subscription, credentials, space and member
-// administration, snapshot restore) and needs a normal login.
+// may call (read keys may call none): push queue acks, which is what a
+// headless client needs (it sends changes as WebSocket mutations and never
+// uploads a snapshot, so a key cannot replace the space's whole snapshot).
+// Everything else that changes state is account-level (profile, subscription,
+// credentials, space and member administration, snapshot upload and restore)
+// and needs a normal login.
 var accessKeyWriteRoutes = []string{
-	"POST /api/v1/database/blob",
-	"POST /api/v1/database/upload",
 	"PUT /api/v1/push/queue/:id",
 }

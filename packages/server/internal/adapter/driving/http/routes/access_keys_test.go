@@ -276,11 +276,10 @@ func TestAccessKeyScopeAndRights(t *testing.T) {
 			env.expect("DELETE", "/api/v1/push/queue", read, "", http.StatusForbidden)
 			env.expect("PUT", "/api/v1/profile", read, `{"name":"x"}`, http.StatusForbidden)
 
-			// Write keys: snapshot upload and push acks pass the key checks;
+			// Write keys: push acks pass the key checks; snapshot uploads and
 			// account-level routes don't.
-			if rec := env.do("POST", "/api/v1/database/blob", write, ""); rec.Code == http.StatusForbidden || rec.Code == http.StatusUnauthorized {
-				t.Errorf("write key blob upload = %d (%s), want past auth", rec.Code, rec.Body.String())
-			}
+			env.expect("POST", "/api/v1/database/blob", write, "", http.StatusForbidden)
+			env.expect("POST", "/api/v1/database/upload", write, "", http.StatusForbidden)
 			env.expect("DELETE", "/api/v1/push/queue", write, "", http.StatusForbidden)
 			env.expect("PUT", "/api/v1/profile", write, `{"name":"x"}`, http.StatusForbidden)
 			env.expect("POST", "/api/v1/budget-spaces", write, `{"display_name":"x"}`, http.StatusForbidden)
