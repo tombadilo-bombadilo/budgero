@@ -216,7 +216,9 @@ export async function rawSpace(serverUrl: string): Promise<SpaceCreds & { blobVe
 export async function injectMutation(
   serverUrl: string,
   s: Pick<SpaceCreds, 'token' | 'spaceId' | 'spaceKey'>,
-  m: { op: string; args: Record<string, unknown> } | { encryptedPayload: string }
+  m: { op: string; args: Record<string, unknown> } | { encryptedPayload: string },
+  /** The mutation id; a fresh `bench-<uuid>` by default. */
+  mutationId?: string
 ): Promise<{ id: string; version: number }> {
   const encryptedPayload =
     'encryptedPayload' in m
@@ -224,7 +226,7 @@ export async function injectMutation(
       : await (
           await MutationEncryption.fromSpaceKey(s.spaceKey)
         ).encryptMutation({ v: mutationFormatVersion(m.op, m.args), op: m.op, args: m.args });
-  const id = `bench-${randomUUID()}`;
+  const id = mutationId ?? `bench-${randomUUID()}`;
   const ws = new WS(buildWebSocketUrl(serverUrl, s.spaceId, s.token, randomUUID()), {
     headers: { Origin: BENCH_ORIGIN },
   });
