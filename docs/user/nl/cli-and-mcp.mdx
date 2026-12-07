@@ -71,6 +71,18 @@ Voer na het koppelen `budgero` (of `npx budgero`) uit met een opdracht:
 
 Voeg `--json` toe aan een opdracht voor uitvoer voor scripts. Net als de app laten `assign` en `move` je niet meer toewijzen dan Te verdelen en geen latere maand overschrijden.
 
+## Dezelfde regels als de app
+
+Het opdrachtregelprogramma en de tools voor assistenten volgen de regels van de app. Ze weigeren een wijziging die de app niet toestaat, en de melding zegt waarom:
+
+- **Bedragen** hebben maximaal zoveel decimalen als de valuta: 2 voor de meeste valuta (USD, EUR), geen voor JPY en tot 8 voor crypto. Zo wordt 1.005 USD geweigerd.
+- **Toewijzen en verplaatsen** werken alleen met de categorieën die de budgetpagina toont. Inkomen, Overboekingen en Niet-gecategoriseerd zijn geen budgetcategorieën. Als er eerder geld aan een van deze is toegewezen, kun je dat bedrag terugzetten naar 0.
+- **De categorie Overboekingen** is alleen voor overboekingen. Gebruik `budgero transfer` (of **add_transfer**) om geld tussen rekeningen te verplaatsen. De categorie Inkomen is voor inkomen en voor terugbetalingen van inkomen.
+- **Eén kant van een overboeking** tussen twee budgetrekeningen heeft geen categorie en kan niet naar een andere rekening. Verwijder de overboeking en voeg een nieuwe toe. Als je één kant van een overboeking verwijdert, wordt de andere kant ook verwijderd, en het resultaat noemt ze allebei.
+- **Datums** moeten echte dagen zijn (2026-02-31 wordt geweigerd), en een begindatum mag niet na een einddatum liggen.
+
+`budgero budget` en **get_ready_to_assign** tonen ook welke modus voor [Te verdelen](/docs/ready-to-assign) het budget gebruikt. In de modus **Cumulatief** (standaard) is Te verdelen in elke maand hetzelfde. In de modus **Maandelijks** heeft elke maand een eigen bedrag. Rekeningsaldi zijn het saldo van vandaag, net als in de app: transacties met een datum in de toekomst tellen niet mee.
+
 ## Alle budgetten van de werkruimte
 
 Eén koppeling dekt **alle budgetten van de werkruimte**. Het budget dat open was toen je de code maakte, is het **standaardbudget**. Opdrachten gebruiken het, tenzij je een ander kiest:
@@ -101,8 +113,8 @@ Rekeningen en categorieën worden op naam gezocht in het gekozen budget. Draait 
 De assistent krijgt deze tools:
 
 - **list_budgets**: de budgetten van de werkruimte. Alle andere tools hebben een optioneel argument **budget** (een naam of id). Zonder dat argument gebruiken ze het standaardbudget. Noem je een budget, dan vindt de assistent het met list_budgets.
-- **get_budget_month** en **get_ready_to_assign**: het budget van een maand en Te verdelen.
-- **list_accounts**, **list_categories** en **list_transactions**: rekeningen, categorieën en transacties.
+- **get_budget_month** en **get_ready_to_assign**: het budget van een maand en Te verdelen, met de modus van Te verdelen en een korte uitleg.
+- **list_accounts**, **list_categories** en **list_transactions**: rekeningen, categorieën en transacties. **list_transactions** geeft ook het aantal transacties dat past, zodat de assistent weet wanneer er meer zijn.
 - **add_transaction**, **update_transaction** en **delete_transaction**: transacties toevoegen en wijzigen. Verwijderen vraagt **Verwijderen toestaan**.
 - **add_transfer**, **assign_to_category** en **move_money**: overboekingen tussen rekeningen, geld toewijzen en geld tussen categorieën verplaatsen.
 

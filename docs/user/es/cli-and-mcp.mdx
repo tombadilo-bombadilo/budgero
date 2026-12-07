@@ -71,6 +71,18 @@ Después de conectar, ejecuta `budgero` (o `npx budgero`) con un comando:
 
 Añade `--json` a cualquier comando para obtener una salida para scripts. Igual que la app, `assign` y `move` no te dejan asignar más que Por asignar ni gastar de más en un mes posterior.
 
+## Las mismas reglas que la app
+
+La herramienta de línea de comandos y las herramientas para asistentes siguen las reglas de la app. Rechazan un cambio que la app no te deja hacer, y el mensaje dice por qué:
+
+- **Los importes** tienen como máximo tantos decimales como la moneda: 2 en la mayoría de las monedas (USD, EUR), ninguno en JPY y hasta 8 en criptomonedas. Por ejemplo, 1.005 USD se rechaza.
+- **Asignar y mover** funcionan solo con las categorías que muestra la página del presupuesto. Ingresos, Transferencias y Sin categorizar no son categorías del presupuesto. Si antes se asignó dinero a una de ellas, puedes volver a poner ese importe en 0.
+- **La categoría Transferencias** es solo para transferencias. Para mover dinero entre cuentas, usa `budgero transfer` (o **add_transfer**). La categoría Ingresos es para ingresos y para devoluciones de ingresos.
+- **Un lado de una transferencia** entre dos cuentas del presupuesto no tiene categoría y no se puede mover a otra cuenta. Elimina la transferencia y añade una nueva. Si eliminas un lado de una transferencia, el otro lado también se elimina, y el resultado muestra los dos.
+- **Las fechas** deben ser días reales (2026-02-31 se rechaza), y una fecha de inicio no puede ser posterior a una fecha de fin.
+
+`budgero budget` y **get_ready_to_assign** también muestran qué modo de [Por asignar](/docs/ready-to-assign) usa el presupuesto. En el modo **Acumulativo** (predeterminado), Por asignar es igual en todos los meses. En el modo **Mensual**, cada mes tiene su propia cifra. Los saldos de las cuentas son el saldo de hoy, como en la app: las transacciones con una fecha futura no cuentan.
+
 ## Todos los presupuestos del espacio de trabajo
 
 Una conexión cubre **todos los presupuestos del espacio de trabajo**. El presupuesto que estaba abierto cuando creaste el código es el **presupuesto predeterminado**. Los comandos lo usan, salvo que elijas otro:
@@ -101,8 +113,8 @@ Las cuentas y las categorías se buscan por nombre dentro del presupuesto elegid
 El asistente recibe estas herramientas:
 
 - **list_budgets**: los presupuestos del espacio de trabajo. Todas las demás herramientas tienen un argumento opcional **budget** (un nombre o un id). Sin él, usan el presupuesto predeterminado. Cuando nombras un presupuesto, el asistente lo busca con list_budgets.
-- **get_budget_month** y **get_ready_to_assign**: el presupuesto de un mes y Por asignar.
-- **list_accounts**, **list_categories** y **list_transactions**: cuentas, categorías y transacciones.
+- **get_budget_month** y **get_ready_to_assign**: el presupuesto de un mes y Por asignar, con el modo de Por asignar y una explicación corta.
+- **list_accounts**, **list_categories** y **list_transactions**: cuentas, categorías y transacciones. **list_transactions** también da el número de transacciones que coinciden, para que el asistente sepa cuándo hay más.
 - **add_transaction**, **update_transaction** y **delete_transaction**: añadir y cambiar transacciones. Eliminar necesita **Permitir eliminar**.
 - **add_transfer**, **assign_to_category** y **move_money**: transferencias entre cuentas, asignar dinero y mover dinero entre categorías.
 

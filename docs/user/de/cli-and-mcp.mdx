@@ -71,6 +71,18 @@ Führe nach dem Verbinden `budgero` (oder `npx budgero`) mit einem Befehl aus:
 
 Mit `--json` gibt jeder Befehl eine Ausgabe für Skripte aus. Wie die App lassen `assign` und `move` nicht zu, dass du mehr als Zu budgetieren zuweist oder einen späteren Monat überziehst.
 
+## Dieselben Regeln wie in der App
+
+Das Befehlszeilenwerkzeug und die Werkzeuge für Assistenten folgen den Regeln der App. Sie lehnen eine Änderung ab, die die App nicht erlaubt, und die Meldung sagt, warum:
+
+- **Beträge** haben höchstens so viele Nachkommastellen wie die Währung: 2 bei den meisten Währungen (USD, EUR), keine bei JPY, bis zu 8 bei Kryptowährungen. Zum Beispiel wird 1.005 USD abgelehnt.
+- **Zuweisen und Verschieben** funktionieren nur mit den Kategorien, die die Budgetseite zeigt. Einkommen, Umbuchungen und Ohne Kategorie sind keine Budgetkategorien. Wenn einer davon früher Geld zugewiesen wurde, kannst du diesen Betrag wieder auf 0 setzen.
+- **Die Kategorie Umbuchungen** ist nur für Umbuchungen. Um Geld zwischen Konten zu verschieben, verwende `budgero transfer` (oder **add_transfer**). Die Kategorie Einkommen ist für Einnahmen und für Erstattungen von Einnahmen.
+- **Eine Seite einer Umbuchung** zwischen zwei Budgetkonten hat keine Kategorie und kann nicht in ein anderes Konto verschoben werden. Lösche die Umbuchung und füge eine neue hinzu. Wenn du eine Seite einer Umbuchung löschst, wird die andere Seite auch gelöscht, und das Ergebnis nennt beide.
+- **Daten** müssen echte Tage sein (2026-02-31 wird abgelehnt), und ein Startdatum darf nicht nach einem Enddatum liegen.
+
+`budgero budget` und **get_ready_to_assign** zeigen auch, welchen Modus für [Zu budgetieren](/docs/ready-to-assign) das Budget verwendet. Im Modus **Kumulativ** (Standard) ist Zu budgetieren in jedem Monat gleich. Im Modus **Monatlich** hat jeder Monat seinen eigenen Wert. Kontosalden sind der Saldo von heute, wie in der App: Transaktionen mit einem Datum in der Zukunft zählen nicht mit.
+
 ## Alle Budgets des Arbeitsbereichs
 
 Eine Verbindung deckt **alle Budgets des Arbeitsbereichs** ab. Das Budget, das beim Erstellen des Codes geöffnet war, ist das **Standardbudget**. Befehle verwenden es, wenn du kein anderes wählst:
@@ -101,8 +113,8 @@ Konten und Kategorien werden im gewählten Budget nach Namen gesucht. Wenn `budg
 Der Assistent erhält diese Werkzeuge:
 
 - **list_budgets**: die Budgets des Arbeitsbereichs. Alle anderen Werkzeuge haben ein optionales Argument **budget** (ein Name oder eine ID). Ohne dieses Argument verwenden sie das Standardbudget. Wenn du ein Budget nennst, findet der Assistent es mit list_budgets.
-- **get_budget_month** und **get_ready_to_assign**: das Budget eines Monats und Zu budgetieren.
-- **list_accounts**, **list_categories** und **list_transactions**: Konten, Kategorien und Transaktionen.
+- **get_budget_month** und **get_ready_to_assign**: das Budget eines Monats und Zu budgetieren, mit dem Modus von Zu budgetieren und einer kurzen Erklärung.
+- **list_accounts**, **list_categories** und **list_transactions**: Konten, Kategorien und Transaktionen. **list_transactions** nennt auch die Anzahl der passenden Transaktionen, damit der Assistent weiß, wann es mehr gibt.
 - **add_transaction**, **update_transaction** und **delete_transaction**: Transaktionen hinzufügen und ändern. Löschen braucht **Löschen erlauben**.
 - **add_transfer**, **assign_to_category** und **move_money**: Überweisungen zwischen Konten, Geld zuweisen und Geld zwischen Kategorien verschieben.
 

@@ -71,6 +71,18 @@ After you connect, run `budgero` (or `npx budgero`) with a command:
 
 Add `--json` to any command to get output for scripts. Like the app, `assign` and `move` do not let you assign more than Ready to Assign or overspend a later month.
 
+## The same rules as the app
+
+The command line tool and the assistant tools follow the rules of the app. They refuse a change that the app does not let you make, and the message says why:
+
+- **Amounts** have at most as many decimals as the currency: 2 for most currencies (USD, EUR), none for JPY, up to 8 for crypto. For example, 1.005 USD is refused.
+- **Assign and move** work only with the categories that the budget page shows. Income, Transfers and Uncategorized are not budget categories. If money was assigned to one of them before, you can set that amount back to 0.
+- **The Transfers category** is only for transfers. To move money between accounts, use `budgero transfer` (or **add_transfer**). The Income category is for income and for refunds of income.
+- **One side of a transfer** between two budget accounts has no category and cannot move to another account. Delete the transfer and add a new one. When you delete one side of a transfer, the other side is deleted too, and the result lists both.
+- **Dates** must be real days (2026-02-31 is refused), and a start date cannot be after an end date.
+
+`budgero budget` and **get_ready_to_assign** also show which [Ready to Assign](/docs/ready-to-assign) mode the budget uses. In **Cumulative** mode (the default), Ready to Assign is the same in every month. In **Monthly** mode, each month has its own figure. Account balances are the balance today, like in the app: transactions with a date in the future are not included.
+
 ## All budgets of the workspace
 
 One connection covers **every budget of the workspace**. The budget that was open when you made the code is the **default budget**. Commands use it unless you choose another one:
@@ -101,8 +113,8 @@ Accounts and categories are found by name inside the budget you choose. If `budg
 The assistant gets these tools:
 
 - **list_budgets**: the budgets of the workspace. All other tools have an optional **budget** argument (a name or id). Without it, they use the default budget. When you name a budget, the assistant finds it with list_budgets.
-- **get_budget_month** and **get_ready_to_assign**: the budget for a month and Ready to Assign.
-- **list_accounts**, **list_categories** and **list_transactions**: accounts, categories and transactions.
+- **get_budget_month** and **get_ready_to_assign**: the budget for a month and Ready to Assign, with the Ready to Assign mode and a short explanation.
+- **list_accounts**, **list_categories** and **list_transactions**: accounts, categories and transactions. **list_transactions** also gives the number of matching transactions, so the assistant knows when there are more.
 - **add_transaction**, **update_transaction** and **delete_transaction**: add and change transactions. Delete needs **Allow deletes**.
 - **add_transfer**, **assign_to_category** and **move_money**: transfers between accounts, assigning money and moving money between categories.
 

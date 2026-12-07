@@ -71,6 +71,18 @@ Une fois connecté, lancez `budgero` (ou `npx budgero`) avec une commande :
 
 Ajoutez `--json` à n'importe quelle commande pour obtenir une sortie pour des scripts. Comme l'application, `assign` et `move` ne vous laissent pas assigner plus que À affecter ni dépasser le budget d'un mois suivant.
 
+## Les mêmes règles que l'application
+
+L'outil en ligne de commande et les outils pour assistants suivent les règles de l'application. Ils refusent une modification que l'application ne vous permet pas de faire, et le message dit pourquoi :
+
+- **Les montants** ont au plus autant de décimales que la devise : 2 pour la plupart des devises (USD, EUR), aucune pour JPY, jusqu'à 8 pour les cryptomonnaies. Par exemple, 1.005 USD est refusé.
+- **Affecter et déplacer** fonctionnent seulement avec les catégories que montre la page du budget. Revenu, Virements et Non catégorisé ne sont pas des catégories du budget. Si de l'argent a été affecté à l'une d'elles avant, vous pouvez remettre ce montant à 0.
+- **La catégorie Virements** est seulement pour les virements. Pour déplacer de l'argent entre comptes, utilisez `budgero transfer` (ou **add_transfer**). La catégorie Revenu est pour les revenus et pour les remboursements de revenus.
+- **Un côté d'un virement** entre deux comptes du budget n'a pas de catégorie et ne peut pas aller dans un autre compte. Supprimez le virement et ajoutez-en un nouveau. Si vous supprimez un côté d'un virement, l'autre côté est aussi supprimé, et le résultat donne les deux.
+- **Les dates** doivent être de vrais jours (2026-02-31 est refusé), et une date de début ne peut pas être après une date de fin.
+
+`budgero budget` et **get_ready_to_assign** montrent aussi quel mode de calcul d'[À affecter](/docs/ready-to-assign) le budget utilise. En mode **Cumulatif** (par défaut), À affecter est le même chaque mois. En mode **Mensuel**, chaque mois a son propre montant. Les soldes des comptes sont le solde d'aujourd'hui, comme dans l'application : les transactions avec une date future ne comptent pas.
+
 ## Tous les budgets de l'espace de travail
 
 Une connexion couvre **tous les budgets de l'espace de travail**. Le budget ouvert quand vous avez créé le code est le **budget par défaut**. Les commandes l'utilisent, sauf si vous en choisissez un autre :
@@ -101,8 +113,8 @@ Les comptes et les catégories sont cherchés par nom dans le budget choisi. Si 
 L'assistant reçoit ces outils :
 
 - **list_budgets** : les budgets de l'espace de travail. Tous les autres outils ont un argument facultatif **budget** (un nom ou un id). Sans lui, ils utilisent le budget par défaut. Quand vous nommez un budget, l'assistant le trouve avec list_budgets.
-- **get_budget_month** et **get_ready_to_assign** : le budget d'un mois et le montant À affecter.
-- **list_accounts**, **list_categories** et **list_transactions** : les comptes, les catégories et les transactions.
+- **get_budget_month** et **get_ready_to_assign** : le budget d'un mois et le montant À affecter, avec le mode de calcul d'À affecter et une courte explication.
+- **list_accounts**, **list_categories** et **list_transactions** : les comptes, les catégories et les transactions. **list_transactions** donne aussi le nombre de transactions qui correspondent, pour que l'assistant sache quand il y en a d'autres.
 - **add_transaction**, **update_transaction** et **delete_transaction** : ajouter et modifier des transactions. La suppression demande **Autoriser les suppressions**.
 - **add_transfer**, **assign_to_category** et **move_money** : les virements entre comptes, l'assignation d'argent et le déplacement d'argent entre catégories.
 
