@@ -84,6 +84,11 @@ describe('ReconnectionService', () => {
             createQueueItem('m2', 'other'),
             createQueueItem('m3', 'space_1'),
           ],
+          getSendable: () => [
+            createQueueItem('m1', 'space_1'),
+            createQueueItem('m2', 'other'),
+            createQueueItem('m3', 'space_1'),
+          ],
           getStale: async () => [],
           noteSent,
         },
@@ -170,6 +175,7 @@ describe('ReconnectionService', () => {
         offlineQueue: {
           hasQueued: async () => true,
           getQueue: async () => [createQueueItem('m1', 'space_1')],
+          getSendable: () => [createQueueItem('m1', 'space_1')],
           getStale: async () => [],
           noteSent: vi.fn(),
         },
@@ -301,6 +307,7 @@ describe('ReconnectionService', () => {
         offlineQueue: {
           hasQueued: async () => false,
           getQueue: async () => [],
+          getSendable: () => [],
           getStale: async () => [],
           noteSent: () => {},
         },
@@ -684,6 +691,7 @@ describe('ReconnectionService', () => {
       offlineQueue: {
         hasQueued: async () => true,
         getQueue: async () => [createQueueItem('m1', 's1')],
+        getSendable: () => [createQueueItem('m1', 's1')],
         getStale: async () => [],
         noteSent: vi.fn(),
       },
@@ -752,6 +760,7 @@ describe('ReconnectionService', () => {
       offlineQueue: {
         hasQueued: async () => true,
         getQueue: async () => [createQueueItem('m1', 's1')],
+        getSendable: () => [createQueueItem('m1', 's1')],
         getStale: async () => [],
         noteSent: vi.fn(),
       },
@@ -839,6 +848,7 @@ describe('ReconnectionService', () => {
         offlineQueue: {
           hasQueued: async () => false,
           getQueue: async () => [],
+          getSendable: () => [],
           getStale: async () => [],
           noteSent: vi.fn(),
         },
@@ -916,6 +926,7 @@ describe('ReconnectionService', () => {
         offlineQueue: {
           hasQueued: async () => true,
           getQueue: async () => [createQueueItem('m1', 's1')],
+          getSendable: () => [createQueueItem('m1', 's1')],
           getStale: async () => [],
           noteSent: vi.fn(),
         },
@@ -962,6 +973,7 @@ describe('ReconnectionService', () => {
         offlineQueue: {
           hasQueued: async () => true,
           getQueue: async () => [],
+          getSendable: () => [],
           getStale: async () => [createQueueItem('m1', 's1'), createQueueItem('m2', 's1')],
           noteSent,
         },

@@ -113,6 +113,7 @@ export class RuntimeCoordinator {
         seedCatchUpFailures: deps.seedCatchUpFailures,
         beforeRestore: deps.beforeRestore,
         onRestoreCompleted: deps.onRestoreCompleted,
+        queueStorage: deps.queueStorage,
         getToken: () => deps.getToken(),
         executeOp: (op, payload, context) => deps.executeOp(op, payload, context),
         getUndoSpec: (op) => deps.getUndoSpec(op),

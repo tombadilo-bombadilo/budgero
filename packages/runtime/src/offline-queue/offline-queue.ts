@@ -27,6 +27,9 @@ export class OfflineQueue {
   /** Transient last-send timestamps; drives the unacked-resend sweep. */
   private sentAt = new Map<string, number>();
 
+  /** Ids whose storage.save has not resolved: not durable, so never sent. */
+  private persisting = new Set<string>();
+
   private storage: QueueStorage;
 
   private loaded = false;
@@ -66,7 +69,12 @@ export class OfflineQueue {
       mutation.spaceId = this.spaceId;
     }
     this.queue.push(mutation);
+    this.persisting.add(mutation.id);
+    const saved = this.queue.map((m) => m.id); // before the await: later pushes are not in this save
     await this.storage.save(this.spaceId, this.queue);
+    // Not in a finally: a rejected save leaves its entries non-durable and unsent. A resolved one
+    // proves every entry it wrote durable, including one held by an earlier rejected save.
+    for (const id of saved) this.persisting.delete(id);
     logRuntime('debug', 'OfflineQueue', 'Mutation queued', {
       id: mutation.id,
       op: mutation.op,
@@ -81,6 +89,17 @@ export class OfflineQueue {
   async getQueue(): Promise<MutationPayload[]> {
     await this.ensureLoaded();
     return [...this.queue];
+  }
+
+  /**
+   * The queue prefix up to (excluding) the first entry whose persist has not
+   * resolved: nothing behind a non-durable entry is sendable, or a later
+   * mutation would overtake it (FIFO/causal order). Call after the queue is
+   * loaded (any async accessor awaits that).
+   */
+  getSendable(): MutationPayload[] {
+    const held = this.queue.findIndex((m) => this.persisting.has(m.id));
+    return held === -1 ? [...this.queue] : this.queue.slice(0, held);
   }
 
   /**
@@ -131,7 +150,7 @@ export class OfflineQueue {
    */
   async getUnsent(): Promise<MutationPayload[]> {
     await this.ensureLoaded();
-    return this.queue.filter((m) => !this.sentAt.has(m.id));
+    return this.getSendable().filter((m) => !this.sentAt.has(m.id));
   }
 
   /**
@@ -140,7 +159,7 @@ export class OfflineQueue {
    */
   async getStale(thresholdMs: number, now: number = Date.now()): Promise<MutationPayload[]> {
     await this.ensureLoaded();
-    return this.queue.filter((m) => {
+    return this.getSendable().filter((m) => {
       if (m.spaceId && m.spaceId !== this.spaceId) return false;
       const last = this.sentAt.get(m.id);
       return last === undefined || now - last >= thresholdMs;
@@ -271,6 +290,7 @@ export class OfflineQueue {
    */
   async clear(): Promise<void> {
     this.queue = [];
+    this.persisting.clear();
     await this.storage.clear(this.spaceId);
   }
 
@@ -279,6 +299,7 @@ export class OfflineQueue {
    */
   async setQueue(remaining: MutationPayload[]): Promise<void> {
     this.queue = remaining;
+    this.persisting.clear();
     await this.storage.save(this.spaceId, this.queue);
   }
 

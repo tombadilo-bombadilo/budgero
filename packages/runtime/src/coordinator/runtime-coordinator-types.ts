@@ -32,6 +32,8 @@ export interface RuntimeCoordinatorDeps {
   beforeRestore?(info: { reason?: import('../types').RestoreReason }): Promise<void> | void;
   /** The catch-up-unsafe snapshot recovery completed normally. Sync; a throw is only logged. */
   onRestoreCompleted?(): void;
+  /** Offline-queue persistence; defaults to IndexedDB. */
+  queueStorage?: import('../offline-queue').QueueStorage;
   getToken(): Promise<string | null>;
 
   checkApiHealth(): Promise<boolean>;
