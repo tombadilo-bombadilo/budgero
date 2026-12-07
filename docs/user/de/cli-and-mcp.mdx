@@ -51,22 +51,48 @@ Der Dialog **Gerät verbinden** zeigt den vollständigen Befehl für deinen Serv
 
 Beginne mit **Nur lesen**, wenn du nur Berichte oder Antworten auf Fragen möchtest. Um die Rechte eines Geräts zu ändern, widerrufe seinen Schlüssel und verbinde es mit einem neuen Code erneut.
 
+## Befehle
+
+Führe nach dem Verbinden `budgero` (oder `npx budgero`) mit einem Befehl aus:
+
+| Befehl | Was er macht |
+|---|---|
+| `budgero budget` | Dieser Monat: Zu budgetieren sowie zugewiesen, Aktivität und verfügbar je Kategorie. Mit `--month 2026-11` für einen anderen Monat. |
+| `budgero accounts` | Konten und ihre Salden. |
+| `budgero categories` | Kategorien und ihre Gruppen. |
+| `budgero tx list` | Transaktionen, neueste zuerst. Filtern mit `--month`, `--account` oder `--category`. |
+| `budgero tx add 12.50 "Lidl" --account Girokonto --category Lebensmittel` | Eine Transaktion hinzufügen. Mit `--inflow` für Einnahmen. |
+| `budgero tx edit` / `budgero tx delete` | Eine Transaktion ändern oder löschen. Löschen braucht **Löschen erlauben**. |
+| `budgero transfer 300 --from Girokonto --to Sparkonto` | Geld zwischen Konten verschieben. |
+| `budgero assign 450 --category Lebensmittel` | Den zugewiesenen Betrag einer Kategorie für den Monat festlegen. |
+| `budgero move 50 --from Freizeit --to Lebensmittel` | Geld zwischen Kategorien verschieben. `rta` steht für Zu budgetieren. |
+| `budgero status` | Verbindungs- und Synchronisierungsstatus. |
+
+Mit `--json` gibt jeder Befehl eine Ausgabe für Skripte aus. Wie die App lassen `assign` und `move` nicht zu, dass du mehr als Zu budgetieren zuweist oder einen späteren Monat überziehst.
+
 ## Mit einem KI-Assistenten verwenden (MCP)
 
-Füge nach dem Verbinden den Budgero-MCP-Server zu deinem Assistenten hinzu. Die meisten Assistenten verwenden eine Konfiguration wie diese:
+`budgero mcp` ist ein Standard-MCP-Server und funktioniert daher mit jedem MCP-Client, zum Beispiel Claude Desktop, Claude Code, OpenAI Codex, Cursor, VS Code, Gemini CLI, Windsurf oder Zed. Füge ihn nach dem Verbinden zu deinem Assistenten hinzu. Die meisten Assistenten verwenden eine Konfiguration wie diese:
 
 ```json
 {
   "mcpServers": {
     "budgero": {
       "command": "npx",
-      "args": ["budgero", "mcp"]
+      "args": ["-y", "budgero", "mcp"]
     }
   }
 }
 ```
 
-Der Assistent kann dann dein Budget lesen und mit einem Schlüssel mit Lesen und schreiben für dich Transaktionen hinzufügen oder Geld verschieben.
+Der Assistent erhält diese Werkzeuge:
+
+- **get_budget_month** und **get_ready_to_assign**: das Budget eines Monats und Zu budgetieren.
+- **list_accounts**, **list_categories** und **list_transactions**: Konten, Kategorien und Transaktionen.
+- **add_transaction**, **update_transaction** und **delete_transaction**: Transaktionen hinzufügen und ändern. Löschen braucht **Löschen erlauben**.
+- **add_transfer**, **assign_to_category** und **move_money**: Überweisungen zwischen Konten, Geld zuweisen und Geld zwischen Kategorien verschieben.
+
+Mit einem Schlüssel mit Nur lesen erhält der Assistent nur die Werkzeuge zum Lesen. Für einen Assistenten, der sich über HTTP verbindet, führe `budgero mcp --http` aus. Der Server lauscht nur auf deinem eigenen Computer und zeigt ein Token, das du dem Assistenten gibst.
 
 ## Einen Schlüssel widerrufen
 

@@ -51,22 +51,48 @@ The **Connect a device** dialog shows the full command for the server you use.
 
 Start with **Read only** if you only want reports or questions answered. To change the rights of a device, revoke its key and connect it again with a new code.
 
+## Commands
+
+After you connect, run `budgero` (or `npx budgero`) with a command:
+
+| Command | What it does |
+|---|---|
+| `budgero budget` | This month: Ready to Assign, and assigned, activity and available for each category. Add `--month 2026-11` for another month. |
+| `budgero accounts` | Accounts and their balances. |
+| `budgero categories` | Categories and their groups. |
+| `budgero tx list` | Transactions, newest first. Filter with `--month`, `--account` or `--category`. |
+| `budgero tx add 12.50 "Lidl" --account Checking --category Groceries` | Add a transaction. Add `--inflow` for income. |
+| `budgero tx edit` / `budgero tx delete` | Change or delete a transaction. Delete needs **Allow deletes**. |
+| `budgero transfer 300 --from Checking --to Savings` | Move money between accounts. |
+| `budgero assign 450 --category Groceries` | Set the amount assigned to a category for the month. |
+| `budgero move 50 --from Fun --to Groceries` | Move money between categories. Use `rta` for Ready to Assign. |
+| `budgero status` | Connection and sync state. |
+
+Add `--json` to any command to get output for scripts. Like the app, `assign` and `move` do not let you assign more than Ready to Assign or overspend a later month.
+
 ## Use it with an AI assistant (MCP)
 
-After you connect, add the Budgero MCP server to your assistant. Most assistants use a configuration like this:
+`budgero mcp` is a standard MCP server, so it works with any MCP client, for example Claude Desktop, Claude Code, OpenAI Codex, Cursor, VS Code, Gemini CLI, Windsurf or Zed. After you connect, add it to your assistant. Most assistants use a configuration like this:
 
 ```json
 {
   "mcpServers": {
     "budgero": {
       "command": "npx",
-      "args": ["budgero", "mcp"]
+      "args": ["-y", "budgero", "mcp"]
     }
   }
 }
 ```
 
-The assistant can then read your budget and, with a Read and write key, add transactions or move money for you.
+The assistant gets these tools:
+
+- **get_budget_month** and **get_ready_to_assign**: the budget for a month and Ready to Assign.
+- **list_accounts**, **list_categories** and **list_transactions**: accounts, categories and transactions.
+- **add_transaction**, **update_transaction** and **delete_transaction**: add and change transactions. Delete needs **Allow deletes**.
+- **add_transfer**, **assign_to_category** and **move_money**: transfers between accounts, assigning money and moving money between categories.
+
+With a Read only key, the assistant gets only the tools that read. For an assistant that connects over HTTP, run `budgero mcp --http`. It listens only on your own computer and shows a token to give to the assistant.
 
 ## Revoke a key
 

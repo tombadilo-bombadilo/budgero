@@ -51,22 +51,48 @@ Het venster **Apparaat koppelen** toont de volledige opdracht voor je server.
 
 Begin met **Alleen lezen** als je alleen rapporten of antwoorden op vragen wilt. Wil je de rechten van een apparaat wijzigen, trek dan de sleutel in en koppel het opnieuw met een nieuwe code.
 
+## Opdrachten
+
+Voer na het koppelen `budgero` (of `npx budgero`) uit met een opdracht:
+
+| Opdracht | Wat hij doet |
+|---|---|
+| `budgero budget` | Deze maand: Te verdelen, en toegewezen, activiteit en beschikbaar per categorie. Voeg `--month 2026-11` toe voor een andere maand. |
+| `budgero accounts` | Rekeningen en hun saldo. |
+| `budgero categories` | Categorieën en hun groepen. |
+| `budgero tx list` | Transacties, nieuwste eerst. Filter met `--month`, `--account` of `--category`. |
+| `budgero tx add 12.50 "Lidl" --account Betaalrekening --category Boodschappen` | Een transactie toevoegen. Voeg `--inflow` toe voor inkomsten. |
+| `budgero tx edit` / `budgero tx delete` | Een transactie wijzigen of verwijderen. Verwijderen vraagt **Verwijderen toestaan**. |
+| `budgero transfer 300 --from Betaalrekening --to Spaarrekening` | Geld tussen rekeningen verplaatsen. |
+| `budgero assign 450 --category Boodschappen` | Het toegewezen bedrag van een categorie voor de maand instellen. |
+| `budgero move 50 --from Uitjes --to Boodschappen` | Geld tussen categorieën verplaatsen. `rta` staat voor Te verdelen. |
+| `budgero status` | Status van de verbinding en de synchronisatie. |
+
+Voeg `--json` toe aan een opdracht voor uitvoer voor scripts. Net als de app laten `assign` en `move` je niet meer toewijzen dan Te verdelen en geen latere maand overschrijden.
+
 ## Gebruiken met een AI-assistent (MCP)
 
-Voeg na het koppelen de Budgero-MCP-server toe aan je assistent. De meeste assistenten gebruiken een configuratie zoals deze:
+`budgero mcp` is een standaard MCP-server en werkt dus met elke MCP-client, bijvoorbeeld Claude Desktop, Claude Code, OpenAI Codex, Cursor, VS Code, Gemini CLI, Windsurf of Zed. Voeg hem na het koppelen toe aan je assistent. De meeste assistenten gebruiken een configuratie zoals deze:
 
 ```json
 {
   "mcpServers": {
     "budgero": {
       "command": "npx",
-      "args": ["budgero", "mcp"]
+      "args": ["-y", "budgero", "mcp"]
     }
   }
 }
 ```
 
-De assistent kan dan je budget lezen en, met een sleutel met Lezen en schrijven, transacties toevoegen of geld voor je verplaatsen.
+De assistent krijgt deze tools:
+
+- **get_budget_month** en **get_ready_to_assign**: het budget van een maand en Te verdelen.
+- **list_accounts**, **list_categories** en **list_transactions**: rekeningen, categorieën en transacties.
+- **add_transaction**, **update_transaction** en **delete_transaction**: transacties toevoegen en wijzigen. Verwijderen vraagt **Verwijderen toestaan**.
+- **add_transfer**, **assign_to_category** en **move_money**: overboekingen tussen rekeningen, geld toewijzen en geld tussen categorieën verplaatsen.
+
+Met een sleutel met Alleen lezen krijgt de assistent alleen de tools die lezen. Voor een assistent die via HTTP verbindt, voer je `budgero mcp --http` uit. Hij luistert alleen op je eigen computer en toont een token voor de assistent.
 
 ## Een sleutel intrekken
 
