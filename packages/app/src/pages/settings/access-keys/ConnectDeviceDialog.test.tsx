@@ -79,7 +79,7 @@ describe('ConnectDeviceDialog', () => {
     expect(codeEl.textContent).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
     // jsdom is not my.budgero.app: the command names this server, like a self-host would need
     expect(
-      screen.getByText(`npx budgero connect --server ${window.location.origin}/api/v1`)
+      screen.getByText(`npx budgero@latest connect --server ${window.location.origin}/api/v1`)
     ).toBeTruthy();
     expect(screen.getByText(/The code expires in (9:5\d|10:00)\./)).toBeTruthy();
 

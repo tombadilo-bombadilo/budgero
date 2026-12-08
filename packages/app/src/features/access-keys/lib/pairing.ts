@@ -144,7 +144,7 @@ export const CLOUD_API_URL = 'https://my.budgero.app/api/v1';
  * so any server other than Budgero Cloud is named with `--server` (the same apiUrl the bundle carries).
  */
 export function connectCommand(apiUrl: string): string {
-  const base = 'npx budgero connect';
+  const base = 'npx budgero@latest connect';
   return apiUrl.replace(/\/+$/, '') === CLOUD_API_URL ? base : `${base} --server ${apiUrl}`;
 }
 

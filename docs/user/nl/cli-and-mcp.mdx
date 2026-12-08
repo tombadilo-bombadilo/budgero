@@ -7,7 +7,7 @@ badge: "Nieuw"
 order: 30
 takeaways:
   - "Kies in Instellingen → Toegangssleutels de optie Apparaat koppelen, geef een naam en de rechten op en je krijgt een eenmalige code die 10 minuten geldig is."
-  - "Voer op het apparaat npx budgero connect uit en typ de code. Het apparaat krijgt een eigen toegangssleutel en de sleutel van de werkruimte, versleuteld met de code."
+  - "Voer op het apparaat npx budgero@latest connect uit en typ de code. Het apparaat krijgt een eigen toegangssleutel en de sleutel van de werkruimte, versleuteld met de code."
   - "Sleutels met Alleen lezen kunnen niets wijzigen. Sleutels met Lezen en schrijven kunnen toevoegen en bewerken; voor verwijderen is ook de optie Verwijderen toestaan nodig. Trek een sleutel in om het apparaat meteen los te koppelen."
   - "Eén koppeling dekt alle budgetten van de werkruimte: budgero budgets toont ze, --budget kiest er een voor een opdracht, en budgero use wijzigt het standaardbudget."
 ---
@@ -25,7 +25,7 @@ Elk gekoppeld apparaat krijgt een eigen **toegangssleutel** voor één werkruimt
 5. Budgero toont een code zoals `K7QM-2XRP-9DWA`. Voer op het apparaat uit:
 
    ```bash
-   npx budgero connect
+   npx budgero@latest connect
    ```
 
 6. Typ de code wanneer de opdracht erom vraagt. De opdracht laat zien met welke werkruimte hij is gekoppeld en welk budget het standaardbudget is.
@@ -37,7 +37,7 @@ Je hebt Node.js op het apparaat nodig om `npx` uit te voeren. Meldt PowerShell o
 **Budgero zelf gehost?** Zonder extra opties maakt de opdracht verbinding met Budgero Cloud. Voeg `--server` toe met het adres van je server, bijvoorbeeld:
 
 ```bash
-npx budgero connect --server https://budget.example.com
+npx budgero@latest connect --server https://budget.example.com
 ```
 
 Het venster **Apparaat koppelen** toont de volledige opdracht voor je server.
@@ -54,14 +54,15 @@ Begin met **Alleen lezen** als je alleen rapporten of antwoorden op vragen wilt.
 
 ## Opdrachten
 
-Voer na het koppelen `budgero` (of `npx budgero`) uit met een opdracht:
+Voer na het koppelen `budgero` (of `npx budgero@latest`) uit met een opdracht:
 
 | Opdracht | Wat hij doet |
 |---|---|
 | `budgero budget` | Deze maand: Te verdelen, en toegewezen, activiteit en beschikbaar per categorie. Voeg `--month 2026-11` toe voor een andere maand. |
 | `budgero accounts` | Rekeningen en hun saldo. |
 | `budgero categories` | Categorieën en hun groepen. |
-| `budgero tx list` | Transacties, nieuwste eerst. Filter met `--month`, `--account` of `--category`. |
+| `budgero tx list` | Transacties, nieuwste eerst. Filter met `--month`, `--account` of `--category`. Zoek met `-q` (begunstigde, memo, gesplitste regels, referentie van de bank) en filter op bedrag (`--amount`, `--min`, `--max`, `--inflow`, `--outflow`) of status (`--status uncleared`, `cleared` of `reconciled`). |
+| `budgero tx duplicates` | Mogelijke dubbele invoer: transacties op dezelfde rekening met hetzelfde bedrag, hoogstens 3 dagen uit elkaar (wijzig dat met `--days`). Het wijzigt niets. |
 | `budgero tx add 12.50 "Lidl" --account Betaalrekening --category Boodschappen` | Een transactie toevoegen. Voeg `--inflow` toe voor inkomsten. |
 | `budgero tx edit` / `budgero tx delete` | Een transactie wijzigen of verwijderen. Verwijderen vraagt **Verwijderen toestaan**. |
 | `budgero transfer 300 --from Betaalrekening --to Spaarrekening` | Geld tussen rekeningen verplaatsen. |
@@ -104,7 +105,7 @@ Rekeningen en categorieën worden op naam gezocht in het gekozen budget. Draait 
   "mcpServers": {
     "budgero": {
       "command": "npx",
-      "args": ["-y", "budgero", "mcp"]
+      "args": ["-y", "budgero@latest", "mcp"]
     }
   }
 }
@@ -114,7 +115,8 @@ De assistent krijgt deze tools:
 
 - **list_budgets**: de budgetten van de werkruimte. Alle andere tools hebben een optioneel argument **budget** (een naam of id). Zonder dat argument gebruiken ze het standaardbudget. Noem je een budget, dan vindt de assistent het met list_budgets.
 - **get_budget_month** en **get_ready_to_assign**: het budget van een maand en Te verdelen, met de modus van Te verdelen en een korte uitleg.
-- **list_accounts**, **list_categories** en **list_transactions**: rekeningen, categorieën en transacties. **list_transactions** geeft ook het aantal transacties dat past, zodat de assistent weet wanneer er meer zijn.
+- **list_accounts**, **list_categories** en **list_transactions**: rekeningen, categorieën en transacties. **list_transactions** geeft ook het aantal transacties dat past, zodat de assistent weet wanneer er meer zijn. Het kan ook zoeken (begunstigde, memo, gesplitste regels en de referentie van de bank bij geïmporteerde transacties) en filteren op bedrag en status (niet bevestigd, bevestigd of afgestemd), zodat de assistent bij het afstemmen één regel van de bank kan vinden.
+- **find_duplicates**: mogelijke dubbele invoer, dus transacties op dezelfde rekening met hetzelfde bedrag die een paar dagen uit elkaar liggen. Het toont ze alleen en wijzigt niets.
 - **add_transaction**, **update_transaction** en **delete_transaction**: transacties toevoegen en wijzigen. Verwijderen vraagt **Verwijderen toestaan**.
 - **add_transfer**, **assign_to_category** en **move_money**: overboekingen tussen rekeningen, geld toewijzen en geld tussen categorieën verplaatsen.
 
@@ -123,16 +125,16 @@ Met een sleutel met Alleen lezen krijgt de assistent alleen de tools die lezen. 
 ### Claude Desktop
 
 1. Installeer Node.js 22 of nieuwer op dezelfde computer. Installeer op Windows Node.js voor Windows zelf (een Linux-omgeving in WSL telt niet).
-2. Verbind die computer: `npx budgero connect`.
+2. Verbind die computer: `npx budgero@latest connect`.
 3. Open in Claude Desktop **Settings → Developer → Edit Config** en voeg de configuratie hierboven toe aan `claude_desktop_config.json`.
 4. Sluit Claude Desktop helemaal af en open het opnieuw. De Budgero-tools verschijnen in het toolsmenu.
 
 ### Assistenten op de opdrachtregel
 
 ```bash
-claude mcp add budgero -- npx -y budgero mcp   # Claude Code
-codex mcp add budgero -- npx -y budgero mcp    # OpenAI Codex
-gemini mcp add budgero npx -y budgero mcp      # Gemini CLI
+claude mcp add budgero -- npx -y budgero@latest mcp   # Claude Code
+codex mcp add budgero -- npx -y budgero@latest mcp    # OpenAI Codex
+gemini mcp add budgero npx -y budgero@latest mcp      # Gemini CLI
 ```
 
 ### Waarom het op je computer draait
@@ -143,7 +145,7 @@ Daarom kunnen assistenten die alleen met servers op internet verbinden, zoals Ch
 
 ### Updates
 
-`npx -y budgero` start altijd de nieuwste versie. Start na een update je assistent opnieuw, zodat die de nieuwe versie start.
+`npx -y budgero@latest` controleert bij elke start of er een nieuwe versie is. Zonder `@latest` kan npx een oudere kopie blijven gebruiken die het eerder heeft opgeslagen. Start na een update je assistent opnieuw, zodat die de nieuwe versie start.
 
 ## Een sleutel intrekken
 

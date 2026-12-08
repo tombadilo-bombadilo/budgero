@@ -22,10 +22,11 @@ On Windows PowerShell, use `npx.cmd` if PowerShell says that running scripts is 
 2. Run:
 
    ```sh
-   npx budgero connect
+   npx budgero@latest connect
    ```
 
-   and type the code. Self-hosted? Add your server: `npx budgero connect --server https://budget.example.com`.
+   and type the code. Self-hosted? Add your server: `npx budgero@latest connect --server https://budget.example.com`.
+   `@latest` makes npx check for a new version; plain `npx budgero` can keep reusing an older cached copy.
 
 That is all. Everything is stored in `~/.config/budgero` (Windows: `%APPDATA%\budgero`, or
 `$BUDGERO_HOME`), readable only by you. To use several spaces, give each a profile:
@@ -57,6 +58,10 @@ budgero budget --month 2026-11
 budgero accounts                    # balances (--all includes closed accounts)
 budgero categories                  # categories and ids
 budgero tx list --month 2026-12 --category Groceries
+budgero tx list -q "INV-7781"       # search payee, memo, split lines, bank references
+budgero tx list --amount 42.10 --status uncleared --account Checking
+budgero tx list --min 100 --max 500 --outflow --month 2026-11
+budgero tx duplicates               # possible double entries (same account and amount, 3 days)
 budgero tx add 12.50 "Lidl" --account Checking --category Groceries
 budgero tx add 2400 "Employer" --account Checking --category Income --inflow
 budgero tx edit 8631 --amount 13.20 --memo "with bottle deposit"
@@ -79,6 +84,14 @@ budgero status                      # connection, default budget and sync state
   `tx list --since` must not be after `--until`; `--payee` matches any part of the payee, any case
   (a transfer matches `Transfer: <account>`). A page that does not show every match ends with
   `Showing 1–50 of 120. Next: --offset 50`.
+- **Search and filters** (`tx list`): `-q`/`--query` searches the payee, memo, split lines (memo, payee,
+  category), the transfer label, category, account, label and import references (the bank's transaction
+  id, OFX `FITID`, CAMT reference, the Push API `message_id`, and the payee and memo as the bank sent them);
+  several words must all match. `--amount` (exact), `--min`, `--max` compare the size of the amount in each
+  transaction's own account currency; `--inflow` / `--outflow` pick the sign. `--status` is `uncleared`,
+  `cleared` (cleared, not reconciled) or `reconciled`.
+- `tx duplicates` lists groups of possible double entries: same account, same amount, dates within
+  `--days` (default 3, at most 14). The two sides of one transfer never count. It changes nothing.
 - **`--json`** prints machine-readable output (amounts as decimal numbers) for scripts.
 - `assign` and `move` refuse to over-assign Ready to Assign or overspend a later month, like the app.
   Pass `--allow-over-assign` / `--allow-overspend` to do it anyway. They only take the categories the
@@ -110,7 +123,8 @@ stdio. Tools:
 | `get_ready_to_assign` | Ready to Assign for a month, the mode (`cumulative` or `monthly`), a one-line `explanation` and the lines that add up to it |
 | `list_accounts` | accounts with balance (today), cleared balance and balance including future-dated transactions |
 | `list_categories` | categories with ids and groups |
-| `list_transactions` | transactions, newest first, filter by month, dates, account, category, payee (any part); returns `total`, `hasMore`, `limit`, `offset` |
+| `list_transactions` | transactions, newest first, filter by month, dates, account, category, payee (any part), text search `query` (memo, split lines, bank reference, …), `amount` / `minAmount` / `maxAmount`, `direction` and `status` (uncleared, cleared, reconciled); returns `total`, `hasMore`, `limit`, `offset` |
+| `find_duplicates` | groups of possible double entries: same account and amount, dates within `days` (default 3); read-only |
 | `add_transaction` | record spending or income (Income is for income and refunds of it) |
 | `update_transaction` | change fields of a transaction |
 | `delete_transaction` | delete a transaction (only if the key allows deletes); one side of a transfer deletes both, `deleted` lists the ids |
@@ -124,7 +138,7 @@ default budget (`budgero use`, or `budgero mcp --budget <name>` for this server 
 to call `list_budgets` when you name a budget. Tool errors say what to change in the tool's own terms
 (for example `set allowOverAssign: true to do it anyway`).
 
-Connect once in a terminal first (`npx budgero connect`), then add the server to your client.
+Connect once in a terminal first (`npx budgero@latest connect`), then add the server to your client.
 Use `--profile <name>` in the args for another profile.
 
 **Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`~/.cursor/mcp.json`),
@@ -133,7 +147,7 @@ Use `--profile <name>` in the args for another profile.
 ```json
 {
   "mcpServers": {
-    "budgero": { "command": "npx", "args": ["-y", "budgero", "mcp"] }
+    "budgero": { "command": "npx", "args": ["-y", "budgero@latest", "mcp"] }
   }
 }
 ```
@@ -141,7 +155,7 @@ Use `--profile <name>` in the args for another profile.
 **Claude Code**:
 
 ```sh
-claude mcp add budgero -- npx -y budgero mcp
+claude mcp add budgero -- npx -y budgero@latest mcp
 ```
 
 **OpenAI Codex CLI** (`~/.codex/config.toml`):
@@ -149,7 +163,7 @@ claude mcp add budgero -- npx -y budgero mcp
 ```toml
 [mcp_servers.budgero]
 command = "npx"
-args = ["-y", "budgero", "mcp"]
+args = ["-y", "budgero@latest", "mcp"]
 ```
 
 **VS Code** (`.vscode/mcp.json` or the user `mcp.json`):
@@ -157,7 +171,7 @@ args = ["-y", "budgero", "mcp"]
 ```json
 {
   "servers": {
-    "budgero": { "type": "stdio", "command": "npx", "args": ["-y", "budgero", "mcp"] }
+    "budgero": { "type": "stdio", "command": "npx", "args": ["-y", "budgero@latest", "mcp"] }
   }
 }
 ```
@@ -167,7 +181,7 @@ args = ["-y", "budgero", "mcp"]
 ```json
 {
   "context_servers": {
-    "budgero": { "command": { "path": "npx", "args": ["-y", "budgero", "mcp"] } }
+    "budgero": { "command": { "path": "npx", "args": ["-y", "budgero@latest", "mcp"] } }
   }
 }
 ```
