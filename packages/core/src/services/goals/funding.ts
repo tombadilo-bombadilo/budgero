@@ -7,8 +7,6 @@ export interface GoalFundingSettings {
   ShowCategoryPriorities: boolean;
 }
 
-export const DEFAULT_FUNDING_PRIORITY = 3;
-
 export interface FundingPriorityUpdate {
   categoryId: number;
   priority: number;

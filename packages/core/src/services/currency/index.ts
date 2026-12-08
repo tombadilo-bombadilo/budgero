@@ -1295,36 +1295,6 @@ export class CurrencyService {
     }
   }
 
-  /**
-   * Recalculate all conversions for a budget
-   * This is called after currency changes to update all transactions
-   */
-  async recalculateAllConversions(budgetId: number): Promise<void> {
-    debugLog(`Recalculating all conversions for budget ${budgetId}`, { level: 'info' });
-
-    const displayCurrency = this.getBudgetDisplayCurrency(budgetId);
-    if (!displayCurrency) return;
-
-    const accounts = allRows<{ id: number; currency: string }>(
-      this.db,
-      'SELECT ID as id, Currency as currency FROM accounts WHERE BudgetID = ?',
-      budgetId
-    );
-
-    for (const account of accounts) {
-      if (account.currency !== displayCurrency) {
-        await this.recalculateAccountTransactions(
-          account.id,
-          account.currency,
-          displayCurrency,
-          budgetId
-        );
-      }
-    }
-
-    debugLog(`Completed recalculating conversions for budget ${budgetId}`, { level: 'info' });
-  }
-
   private async recalculateAccountTransactions(
     accountId: number,
     accountCurrency: string,

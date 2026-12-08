@@ -87,40 +87,6 @@ export class MutationHistoryService {
   }
 
   /**
-   * Get mutation history for a budget
-   *
-   * @param budgetId - Budget to get history for
-   * @param options - Pagination and filter options
-   * @returns Parsed mutation history entries
-   */
-  getHistory(
-    budgetId: number,
-    options: MutationHistoryListOptions = {}
-  ): ParsedMutationHistoryEntry[] {
-    const { limit = 100, offset = 0, includeUndone = true } = options;
-
-    const entries = this.queries.getByBudget(budgetId, limit, offset, includeUndone);
-    return entries.map((entry) => this.parseEntry(entry));
-  }
-
-  /**
-   * Get mutation history for multiple budgets (e.g., all budgets in a workspace)
-   *
-   * @param budgetIds - Array of budget IDs to get history for
-   * @param options - Pagination and filter options
-   * @returns Parsed mutation history entries
-   */
-  getHistoryForBudgets(
-    budgetIds: number[],
-    options: MutationHistoryListOptions = {}
-  ): ParsedMutationHistoryEntry[] {
-    const { limit = 100, offset = 0, includeUndone = true } = options;
-
-    const entries = this.queries.getByBudgets(budgetIds, limit, offset, includeUndone);
-    return entries.map((entry) => this.parseEntry(entry));
-  }
-
-  /**
    * Get a single mutation by its mutation ID
    *
    * @param mutationId - The mutation ID to look up
@@ -176,28 +142,6 @@ export class MutationHistoryService {
    */
   count(budgetId: number): number {
     return this.queries.countByBudget(budgetId);
-  }
-
-  /**
-   * Get the count of mutation history entries for multiple budgets
-   *
-   * @param budgetIds - Array of budget IDs to count entries for
-   * @returns Number of entries
-   */
-  countForBudgets(budgetIds: number[]): number {
-    return this.queries.countByBudgets(budgetIds);
-  }
-
-  /**
-   * Get all mutation history (no budget filter)
-   *
-   * @param options - Pagination and filter options
-   * @returns Parsed mutation history entries
-   */
-  getAllHistory(options: MutationHistoryListOptions = {}): ParsedMutationHistoryEntry[] {
-    const { limit = 100, offset = 0, includeUndone = true } = options;
-    const entries = this.queries.getAll(limit, offset, includeUndone);
-    return entries.map((entry) => this.parseEntry(entry));
   }
 
   /**

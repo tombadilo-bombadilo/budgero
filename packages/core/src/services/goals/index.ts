@@ -17,7 +17,6 @@ import {
 } from './types.js';
 import { GoalQueries } from './queries.js';
 import {
-  describeGoalTimeframeChange,
   effectiveFromForStartDate,
   goalEffectiveFrom,
   goalEffectiveTo,
@@ -26,7 +25,6 @@ import {
   resolveGoalsForMonth,
   validateGoalTimeframeChange,
   type GoalTimeframeChange,
-  type GoalTimeframeNotice,
 } from './timeframes.js';
 import { allRows, atomically } from '../../database/sql.js';
 import {
@@ -438,15 +436,6 @@ export class GoalService {
         this.queries.setTimeframeBounds(bounds.id, bounds.from, bounds.to);
       }
     });
-  }
-
-  /** Notices for a change to the category's chain (see describeGoalTimeframeChange). */
-  describeTimeframeChange(
-    categoryId: number,
-    change: GoalTimeframeChange,
-    options: { editing?: Goal | null; viewedMonth?: string } = {}
-  ): GoalTimeframeNotice<Goal>[] {
-    return describeGoalTimeframeChange(this.queries.getTimeframes(categoryId), change, options);
   }
 
   /**

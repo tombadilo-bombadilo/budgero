@@ -13,14 +13,6 @@ export class UserMetaService {
     return this.queries.getMeta();
   }
 
-  setLastUserBackup(timestamp: string): void {
-    this.queries.setLastBackup(timestamp);
-  }
-
-  setBackupReminderDays(days: number): void {
-    this.queries.setReminderDays(days);
-  }
-
   getAllowOverAssignment(): boolean {
     return this.queries.getAllowOverAssignment();
   }

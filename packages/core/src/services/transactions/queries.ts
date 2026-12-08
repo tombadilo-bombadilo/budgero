@@ -1542,19 +1542,6 @@ export class TransactionQueries {
   }
 
   /**
-   * Delete transactions by transfer ID (used to remove old split mirrors)
-   */
-  deleteTransactionsByTransferID(transferId: string): void {
-    run(
-      this.db,
-      `
-      DELETE FROM transactions WHERE TransferID = ? AND TransferID != ''
-    `,
-      transferId
-    );
-  }
-
-  /**
    * GetTransactionsByCategoryAndMonth - Gets transactions for a specific category and month from on-budget accounts only
    * SQL: Complex JOIN with categories and date filtering
    */
