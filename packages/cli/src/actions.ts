@@ -15,7 +15,12 @@ export interface ActionResult {
   /** delete: every transaction the delete removed (both sides of a transfer). */
   deleted?: number[];
   mutationIds: string[];
+  /** Something the caller should tell the user about this write (e.g. spending in Income). */
+  warning?: string;
 }
+
+const INCOME_SPENDING_WARNING =
+  'This is money out in the Income category: it lowers income and Ready to Assign. That is right for a refund or reversal of income; for normal spending use a spending category.';
 
 function resultOf(w: WriteResult): ActionResult {
   const first = w.answer.results?.[0];
@@ -89,7 +94,10 @@ export async function addTransaction(
     ...(category ? { categoryId: category.id } : {}),
     ...(i.cleared !== undefined ? { cleared: i.cleared } : {}),
   };
-  return resultOf(await client.write('POST', '/v1/transactions', body));
+  const r = resultOf(await client.write('POST', '/v1/transactions', body));
+  return category?.group === 'Income' && dir === 'outflow'
+    ? { ...r, warning: INCOME_SPENDING_WARNING }
+    : r;
 }
 
 export interface UpdateTransactionInput {

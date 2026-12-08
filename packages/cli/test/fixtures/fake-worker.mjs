@@ -276,7 +276,12 @@ const server = createServer((req, res) => {
         message: 'assignment exceeds Ready to Assign',
       });
     if (req.method === 'DELETE' && url.pathname === '/v1/transactions/11')
-      return send(res, 200, { mutationIds: ['hdl_1'], ops: [], results: [null], deleted: [11, 12] });
+      return send(res, 200, {
+        mutationIds: ['hdl_1'],
+        ops: [],
+        results: [null],
+        deleted: [11, 12],
+      });
     return send(res, 200, {
       mutationIds: ['hdl_1'],
       ops: [],

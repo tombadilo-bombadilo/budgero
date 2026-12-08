@@ -194,7 +194,8 @@ export function buildMcpServer(ctx: McpContext): McpServer {
     {
       title: 'Budget month',
       description:
-        'The budget for one month: Ready to Assign (with mode and explanation, see get_ready_to_assign), and per category group and category the amount assigned, the activity (spending is negative) and what is available.',
+        'The budget for one month: Ready to Assign (with mode and explanation, see get_ready_to_assign), and per category group and category the amount assigned, the activity (spending is negative) and what is available. ' +
+        'A negative available means the category is overspent: in "cumulative" mode it stays in the category and carries into later months until money is moved in; in "monthly" mode cash overspending resets the category to zero next month and is taken from that month\'s Ready to Assign instead.',
       inputSchema: { budget, month: month.optional() },
       annotations: { readOnlyHint: true },
     },
@@ -215,7 +216,7 @@ export function buildMcpServer(ctx: McpContext): McpServer {
       description:
         'Money that has no job yet (income minus what is assigned to categories), with the lines that add up to it. Negative means more was assigned than there is. ' +
         'mode is the budget setting the app uses: "cumulative" (the default) adds up all income and assignments up to today, so the figure is the same for every month and month does not change it; ' +
-        '"monthly" counts income and assignments through the given month and subtracts last month\'s overspending, so each month has its own figure. explanation says this in one line.',
+        '"monthly" (YNAB-style) counts income and assignments through the given month, subtracts last month\'s cash overspending, and holds back money already assigned in later months (never below zero), so each month has its own figure. explanation says this in one line.',
       inputSchema: { budget, month: month.optional() },
       annotations: { readOnlyHint: true },
     },

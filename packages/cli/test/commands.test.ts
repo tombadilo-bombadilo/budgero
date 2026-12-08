@@ -382,7 +382,9 @@ describe('QA findings in the CLI', () => {
   it('3: budget prints which Ready to Assign mode is on', async () => {
     const io = memIo();
     expect(await run(['budget', '--month', '2026-12'], io)).toBe(0);
-    expect(io.stdout.join('\n')).toMatch(/Monthly mode: Ready to Assign for 2026-12/);
+    expect(io.stdout.join('\n')).toMatch(
+      /Monthly mode \(YNAB-style\): Ready to Assign for 2026-12/
+    );
   });
 
   it('b: account balances are as of today, as the app shows them', async () => {

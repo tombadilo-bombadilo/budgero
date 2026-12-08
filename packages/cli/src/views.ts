@@ -175,8 +175,8 @@ export type RtaMode = 'cumulative' | 'monthly';
 /** The budget's Ready to Assign setting, in one line (the app's help popover, ReadyToAssignHelpPopover.tsx). */
 export function rtaExplanation(mode: RtaMode, month: string): string {
   return mode === 'monthly'
-    ? `Monthly mode: Ready to Assign for ${month} counts income and assignments through ${month} and subtracts last month's overspending, so each month has its own figure.`
-    : 'Cumulative mode (the default): income and assignments add up across all time up to today, so Ready to Assign is the same in every month and the month does not change it.';
+    ? `Monthly mode (YNAB-style): Ready to Assign for ${month} counts income and assignments through ${month}, subtracts last month's cash overspending, and holds back money already assigned in later months (never below zero), so each month has its own figure.`
+    : 'Cumulative mode (the default): income and assignments add up across all time up to today, so Ready to Assign is the same in every month and the month does not change it. Overspending stays in its category as a negative available and carries into later months until money is moved in.';
 }
 
 export interface RtaView {

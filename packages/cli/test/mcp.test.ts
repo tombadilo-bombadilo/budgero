@@ -306,7 +306,11 @@ describe('MCP result shapes', () => {
       2: { ID: 2, Name: 'Cash', Currency: 'EUR' },
     };
     const lookup = { account: async (r: number) => accounts[r] };
-    const r = await addTransfer(fake as never, lookup as never, { from: 1, to: 2, amount: { whole: '5', frac: '' } });
+    const r = await addTransfer(fake as never, lookup as never, {
+      from: 1,
+      to: 2,
+      amount: { whole: '5', frac: '' },
+    });
     expect(r.transfer).toEqual({ sourceId: 11, destinationId: 12 });
   });
 

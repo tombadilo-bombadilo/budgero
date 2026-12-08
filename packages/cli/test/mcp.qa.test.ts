@@ -342,3 +342,39 @@ describe('MCP QA findings', () => {
     expect(wallet).toMatchObject({ currency: 'BTC', balance: 1.5 });
   });
 });
+
+describe('spending in Income', () => {
+  it('adds a warning to the write result', async () => {
+    const { addTransaction } = await import('../src/actions.js');
+    const { parseDecimal } = await import('../src/money.js');
+    const client = {
+      write: async () => ({
+        httpStatus: 200,
+        answer: { mutationIds: ['hdl_1'], results: [{ id: 24 }] },
+      }),
+    };
+    const lookup = {
+      account: async () => ({ ID: 1, Name: 'Cash', Currency: 'USD' }),
+      category: async () => ({ id: 9, name: 'Inflow', groupId: 1, group: 'Income' }),
+    };
+    const out = await addTransaction(
+      client as never,
+      lookup as never,
+      {
+        account: 'Cash',
+        amount: parseDecimal('1'),
+        category: 'Income',
+      } as never
+    );
+    expect(out.warning).toMatch(/Income category/);
+    const normal = await addTransaction(
+      client as never,
+      {
+        ...lookup,
+        category: async () => ({ id: 3, name: 'Food', groupId: 2, group: 'Everyday' }),
+      } as never,
+      { account: 'Cash', amount: parseDecimal('1'), category: 'Food' } as never
+    );
+    expect(normal.warning).toBeUndefined();
+  });
+});

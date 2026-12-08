@@ -120,6 +120,7 @@ function printWrite(ctx: Ctx, r: actions.ActionResult, what: string): void {
       ? ` (id ${r.id})`
       : '';
   ctx.io.out(`${what}${ids}.`);
+  if (r.warning) ctx.io.err(`Note: ${r.warning}`);
   if (r.state === 'pending')
     ctx.io.err(
       'Saved on this device; the server has not confirmed it yet. It syncs the next time budgero runs.'

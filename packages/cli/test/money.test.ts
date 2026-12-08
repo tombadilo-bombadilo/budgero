@@ -57,8 +57,12 @@ describe('amounts in a currency (finding 1)', () => {
   it('fiat: at most 2 decimals (none for JPY), stored in milliunits', () => {
     expect(toUnits(parseDecimal('12.34'), 'USD')).toBe(12340);
     expect(toUnits(parseDecimal(1.5), 'EUR')).toBe(1500);
-    expect(() => toUnits(parseDecimal('1.005'), 'USD')).toThrow('USD amounts have at most 2 decimals');
-    expect(() => toUnits(parseDecimal(0.005), 'usd')).toThrow('USD amounts have at most 2 decimals');
+    expect(() => toUnits(parseDecimal('1.005'), 'USD')).toThrow(
+      'USD amounts have at most 2 decimals'
+    );
+    expect(() => toUnits(parseDecimal(0.005), 'usd')).toThrow(
+      'USD amounts have at most 2 decimals'
+    );
     expect(toUnits(parseDecimal('1500'), 'JPY')).toBe(1_500_000);
     expect(() => toUnits(parseDecimal('1.5'), 'JPY')).toThrow('JPY amounts are whole numbers');
     expect(toUnits(parseDecimal('1.50'), 'USD')).toBe(1500); // trailing zeros are not decimals
