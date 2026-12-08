@@ -1954,8 +1954,8 @@ msgid "<0/>All Accounts"
 msgstr "<0/>Todas las cuentas"
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "<0/>All on-budget accounts"
-msgstr "<0/>Todas las cuentas en el presupuesto"
+#~ msgid "<0/>All on-budget accounts"
+#~ msgstr "<0/>Todas las cuentas en el presupuesto"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
 msgid "<0/>All Transactions"
@@ -3493,7 +3493,6 @@ msgstr "Cuenta: {shown}"
 
 #: src/app/layout/desktop-shell/constants.ts
 #: src/app/layout/desktop-shell/SidebarNav.tsx
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/form/AccountSelect.tsx
@@ -3946,8 +3945,8 @@ msgid "Adjust the date range or filters to explore other results."
 msgstr "Ajusta el rango de fechas o los filtros para explorar otros resultados."
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "Adjust the filters or date range to explore other periods."
-msgstr "Ajusta los filtros o el rango de fechas para explorar otros periodos."
+#~ msgid "Adjust the filters or date range to explore other periods."
+#~ msgstr "Ajusta los filtros o el rango de fechas para explorar otros periodos."
 
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Adjust the scenario"
@@ -4135,8 +4134,8 @@ msgid "All of these differences are more than a year old."
 msgstr "Todas estas diferencias tienen más de un año."
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "All on-budget accounts"
-msgstr "Todas las cuentas en el presupuesto"
+#~ msgid "All on-budget accounts"
+#~ msgstr "Todas las cuentas en el presupuesto"
 
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
 msgid "All payees"
@@ -8058,7 +8057,6 @@ msgstr "Ciclo: de {start} a {end} (frecuencia: {frequency})"
 msgid "Cycling"
 msgstr "Cíclico"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/analytics/ui/SpendingOverviewContent.tsx
 #: src/features/budget-planning/ui/spending-drawer-mobile/SpendingChart.tsx
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
@@ -9902,7 +9900,6 @@ msgid "Expand sidebar"
 msgstr "Expandir barra lateral"
 
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/transactions/ui/form/TransactionTypeSelector.tsx
 msgid "Expense"
@@ -11846,7 +11843,6 @@ msgid "Includes occurrences already posted or skipped."
 msgstr "Incluye las operaciones ya registradas u omitidas."
 
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/budget-management/model/icon-options.ts
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 #: src/features/budgeting/ui/ReadyToAssignHelpPopover.tsx
@@ -11922,8 +11918,8 @@ msgid "Income to spending flow"
 msgstr "Flujo de ingresos a gastos"
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "Income vs expense trend"
-msgstr "Tendencia de ingresos frente a gastos"
+#~ msgid "Income vs expense trend"
+#~ msgstr "Tendencia de ingresos frente a gastos"
 
 #: src/pages/analytics/prebuilt-question.ts
 #: src/pages/reports/question-examples.ts
@@ -12907,7 +12903,6 @@ msgstr "Cargando información de la cuenta..."
 msgid "Loading accounts from {provider}…"
 msgstr "Cargando cuentas de {provider}…"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/transactions/ui/form/AccountSelect.tsx
 msgid "Loading accounts..."
 msgstr "Cargando cuentas..."
@@ -13620,7 +13615,6 @@ msgstr "Desde el inicio del mes"
 msgid "monthly"
 msgstr "mensualmente"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
 #: src/pages/admin/RevenueSection.tsx
@@ -14048,7 +14042,6 @@ msgstr "Necesita dos agrupaciones que no sean fechas, como Grupo de categorías 
 msgid "Needs two metrics and one grouping."
 msgstr "Necesita dos métricas y una agrupación."
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/pages/analytics/reports/InOutReport.tsx
 #: src/widgets/dashboard/CashflowTrendCard.tsx
@@ -14100,7 +14093,6 @@ msgstr "el saldo se mantiene positivo durante 50 años"
 msgid "Net total: <0>{0}{1}</0> / {2}{3}"
 msgstr "Total neto: <0>{0}{1}</0> / {2}{3}"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/pages/analytics/reports/WealthReport.tsx
 msgid "Net worth"
 msgstr "Patrimonio neto"
@@ -14384,7 +14376,6 @@ msgstr "Sin actividad de cuenta en este periodo."
 msgid "No accounts found"
 msgstr "No se encontraron cuentas"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
 #: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "No accounts found."
@@ -14733,8 +14724,8 @@ msgid "No inactive users for this period."
 msgstr "No hay usuarios inactivos en este periodo."
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "No income or expense activity for the selected range."
-msgstr "Sin actividad de ingresos o gastos para el rango seleccionado."
+#~ msgid "No income or expense activity for the selected range."
+#~ msgstr "Sin actividad de ingresos o gastos para el rango seleccionado."
 
 #: src/pages/analytics/reports/InOutReport.tsx
 msgid "No income or spending in this period."
@@ -14834,8 +14825,8 @@ msgid "No money came in or went out in this period."
 msgstr "En este período no entró ni salió dinero."
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "No on-budget accounts"
-msgstr "No hay cuentas en el presupuesto"
+#~ msgid "No on-budget accounts"
+#~ msgstr "No hay cuentas en el presupuesto"
 
 #: src/features/budget-planning/ui/category-row/CCPaymentCoverPopover.tsx
 msgid "No on-budget checking/savings accounts available to pay from."
@@ -17279,7 +17270,6 @@ msgstr "Trimestre del año"
 msgid "quarterly"
 msgstr "trimestralmente"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "Quarterly"
@@ -19149,8 +19139,8 @@ msgid "Search accounts"
 msgstr "Buscar cuentas"
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "Search accounts..."
-msgstr "Buscar cuentas..."
+#~ msgid "Search accounts..."
+#~ msgstr "Buscar cuentas..."
 
 #: src/app/layout/desktop-shell/AccountsList.tsx
 #: src/features/rules/ui/rule-editor/RuleAccountSelect.tsx
@@ -20793,8 +20783,8 @@ msgid "Splits must total {0}."
 msgstr "Las divisiones deben totalizar {0}."
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "Spot how cash flows in and out across the selected period grouping."
-msgstr "Observa cómo entra y sale el dinero según la agrupación de periodos seleccionada."
+#~ msgid "Spot how cash flows in and out across the selected period grouping."
+#~ msgstr "Observa cómo entra y sale el dinero según la agrupación de periodos seleccionada."
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "Spreadsheet-style table with collapsible groups and goal column."
@@ -24312,7 +24302,6 @@ msgstr "Semana del {0} (hasta ahora)"
 msgid "Week of {day}"
 msgstr "Semana del {day}"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
