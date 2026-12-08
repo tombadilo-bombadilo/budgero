@@ -21,11 +21,24 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.25.1',
+    date: 'December 8, 2026',
+    summary: 'The budgero command line tool and MCP server now work on Windows.',
+    isLatest: true,
+    items: [
+      {
+        type: 'fixed',
+        title: 'Command line tool on Windows',
+        description:
+          'On Windows, npx budgero stopped right after start with "cannot write … EPERM". It now runs on Windows like on macOS and Linux. In PowerShell, type npx.cmd if PowerShell says that running scripts is disabled.',
+      },
+    ],
+  },
+  {
     version: 'v1.25.0',
     date: 'December 8, 2026',
     summary:
       'Use your budget from the terminal and from AI assistants with the new budgero command line tool and MCP server, plus Ready to Assign that matches YNAB month for month.',
-    isLatest: true,
     items: [
       {
         type: 'new',

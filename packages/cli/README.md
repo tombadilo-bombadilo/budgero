@@ -11,7 +11,8 @@ app would send too. (What an AI assistant reads through the MCP tools goes to th
 that assistant, like anything else you share in a chat; use a read-only key if it should not change
 anything.)
 
-Needs Node.js 22 or later. Works with Budgero Cloud and self-hosted Budgero.
+Needs Node.js 22 or later. Works with Budgero Cloud and self-hosted Budgero, on Linux, macOS and Windows.
+On Windows PowerShell, use `npx.cmd` if PowerShell says that running scripts is disabled.
 
 ## Connect
 
