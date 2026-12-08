@@ -378,3 +378,24 @@ describe('spending in Income', () => {
     expect(normal.warning).toBeUndefined();
   });
 });
+
+describe('monthly breakdown with money assigned in later months', () => {
+  it('shows the held-back amount and the lines add up to Ready to Assign', async () => {
+    const { rtaView } = await import('../src/views.js');
+    const v = rtaView(
+      {
+        month: '2026-08',
+        readyToAssign: {
+          mode: 'monthly',
+          income: 1_000_000,
+          assignments: 200_000,
+          futureAssignments: 100_000,
+          readyToAssign: 700_000,
+        },
+      } as never,
+      'USD'
+    );
+    expect(v.breakdown).toContainEqual({ label: 'Assigned in future months', amount: -100 });
+    expect(v.breakdown.reduce((n, l) => n + l.amount, 0)).toBe(v.readyToAssign);
+  });
+});

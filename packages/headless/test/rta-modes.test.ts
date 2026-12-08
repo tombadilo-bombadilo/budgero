@@ -99,11 +99,13 @@ describe('Ready to Assign modes', () => {
     s.budgets.updateRtaMode(budgetId, 'monthly');
     const [aug, sep] = await Promise.all(['2026-08', '2026-09'].map(month));
     expect(aug.readyToAssign.mode).toBe('monthly');
-    // August: income 1000 − assigned 200
+    // August: income 1000 − assigned 200, then the 100 assigned in September is held back (YNAB's
+    // "Assigned in Future"; audits/ynab-future-assignment-parity-2026-12-08.md)
     expect(aug.readyToAssign).toMatchObject({
       income: 1_000_000,
       assignments: 200_000,
-      readyToAssign: 800_000,
+      futureAssignments: 100_000,
+      readyToAssign: 700_000,
     });
     // September: income 1300 − assigned 300 − August's 50 overspent
     expect(sep.readyToAssign).toMatchObject({
@@ -112,7 +114,7 @@ describe('Ready to Assign modes', () => {
       priorCashOverspend: 50_000,
       readyToAssign: 950_000,
     });
-    expect(sep.readyToAssign.futureAssignments).toBe(0); // reserved by core in both modes
+    expect(sep.readyToAssign.futureAssignments).toBe(0); // nothing assigned after September
     // the category starts September fresh: the overspending reset instead of carrying forward
     const avail = (m: typeof aug) =>
       m.categories.find((r) => r.CategoryID === groceries)!.Available;

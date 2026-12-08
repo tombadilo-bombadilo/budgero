@@ -205,6 +205,8 @@ export function rtaView(m: RawMonth, currency?: string | null): RtaView {
     ['Inflow from debt accounts', num('debtInflows'), false],
     ['Currency rate changes', num('revaluations'), false],
     ["Last month's overspending", -num('priorCashOverspend'), false],
+    // monthly mode: money already assigned in later months, held back here (never below zero), as YNAB shows it
+    ['Assigned in future months', -num('futureAssignments'), false],
   ];
   return {
     mode,
