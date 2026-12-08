@@ -13,13 +13,13 @@
 {{range .Release.Groups}}
 <p class="section-label">{{.Label}}</p>
 {{range .Items}}
-<p class="body" style="margin: 0 0 4px 0;"><strong>{{.Title}}</strong></p>
+<p class="item-title">{{.Title}}</p>
 <p class="body" style="margin: 0 0 16px 0;">{{.Description}}</p>
 {{end}}
 {{end}}
 
 <div class="btn-wrap">
-  <a href="{{.Release.ChangelogURL}}" target="_blank" rel="noopener" style="display:inline-block;padding:14px 24px;background-color:#111c34;color:#f8fafc;text-decoration:none;font-weight:600;border:1px solid #111c34;">See the full changelog</a>
+  <a href="{{.Release.ChangelogURL}}" target="_blank" rel="noopener" style="display:inline-block;padding:14px 24px;background-color:#111c34;color:#f8f6f0;text-decoration:none;font-weight:600;border:1px solid #111c34;">See the full changelog</a>
 </div>
 
 {{if .Release.Acknowledgements}}
