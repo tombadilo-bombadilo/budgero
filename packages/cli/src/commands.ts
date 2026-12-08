@@ -6,6 +6,14 @@ import { budgetClient, findBudget, listBudgets, setDefaultBudget } from './budge
 import { confirm, table, promptHidden, type Io } from './io.js';
 import { httpToken, DEFAULT_HTTP_PORT, runStdio, startHttp } from './mcp/run.js';
 import { TOOL_NAMES } from './mcp/tools.js';
+import {
+  checkDays,
+  checkQuery,
+  checkStatus,
+  DUPLICATE_DAYS_MAX,
+  findDuplicates,
+  listTransactions,
+} from './search.js';
 import { formatDecimal, parseDecimal, showDecimal } from './money.js';
 import {
   apiBaseFrom,
@@ -37,7 +45,7 @@ import {
   requireWrite,
   thisMonth,
   type RawMonth,
-  type RawTx,
+  type TransactionView,
 } from './views.js';
 
 declare const __VERSION__: string | undefined;
@@ -399,6 +407,44 @@ export async function cmdUse(ctx: Ctx, argv: string[]): Promise<void> {
 
 // ---- tx -------------------------------------------------------------------------------------------
 
+/** --month M or --since/--until. */
+function dateRange(values: Record<string, unknown>): { since?: string; until?: string } {
+  const month = str(values.month);
+  if (month) assertMonth(month);
+  const since = month ? `${month}-01` : str(values.since);
+  const until = month ? lastDay(month) : str(values.until);
+  assertRange(since, until);
+  return { since, until };
+}
+
+function paging(values: Record<string, unknown>, def: number): { limit: number; offset: number } {
+  const limit = Number(str(values.limit) ?? def);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 1000)
+    throw new UsageError('--limit must be 1-1000');
+  const offset = Number(str(values.offset) ?? 0);
+  if (!Number.isInteger(offset) || offset < 0) throw new UsageError('--offset must be 0 or more');
+  return { limit, offset };
+}
+
+const filterAmount = (text: string | undefined) =>
+  text === undefined ? undefined : parseDecimal(text, { allowZero: true });
+
+const txTable = (rows: TransactionView[]) =>
+  table(rows, [
+    { title: 'ID', value: (t) => String(t.id), align: 'right' },
+    { title: 'Date', value: (t) => t.date },
+    { title: 'Account', value: (t) => t.account ?? '', max: 18 },
+    {
+      title: 'Payee',
+      value: (t) => (t.transferAccount ? `→ ${t.transferAccount}` : (t.payee ?? '')),
+      max: 24,
+    },
+    { title: 'Category', value: (t) => t.category ?? '', max: 22 },
+    { title: 'Amount', value: (t) => formatDecimal(t.amount), align: 'right' },
+    { title: 'C', value: (t) => (t.reconciled ? 'R' : t.cleared ? 'c' : '') },
+    { title: 'Memo', value: (t) => t.memo, max: 30 },
+  ]);
+
 async function txList(ctx: Ctx, argv: string[]): Promise<void> {
   const { values } = parse(argv, {
     month: { type: 'string', short: 'm' },
@@ -407,60 +453,98 @@ async function txList(ctx: Ctx, argv: string[]): Promise<void> {
     account: { type: 'string', short: 'a' },
     category: { type: 'string', short: 'c' },
     payee: { type: 'string' },
+    query: { type: 'string', short: 'q' },
+    amount: { type: 'string' },
+    min: { type: 'string' },
+    max: { type: 'string' },
+    inflow: { type: 'boolean' },
+    outflow: { type: 'boolean' },
+    status: { type: 'string' },
     limit: { type: 'string', short: 'n' },
     offset: { type: 'string' },
   });
-  const month = str(values.month);
-  if (month) assertMonth(month);
-  const limit = Number(str(values.limit) ?? 50);
-  if (!Number.isInteger(limit) || limit < 1 || limit > 1000)
-    throw new UsageError('--limit must be 1-1000');
-  const offset = Number(str(values.offset) ?? 0);
-  if (!Number.isInteger(offset) || offset < 0) throw new UsageError('--offset must be 0 or more');
-  const since = month ? `${month}-01` : str(values.since);
-  const until = month ? lastDay(month) : str(values.until);
-  assertRange(since, until);
-  const { rows, page } = await inBudget(ctx, async (s) => {
-    const lookup = new Lookup(s.client);
-    const account = str(values.account);
-    const category = str(values.category);
-    const { data, page: p } = await s.client.getPage<RawTx[]>('/v1/transactions', {
-      since,
-      until,
-      account: account === undefined ? undefined : (await lookup.account(account)).ID,
-      category: category === undefined ? undefined : (await lookup.category(category)).id,
+  const range = dateRange(values);
+  const { limit, offset } = paging(values, 50);
+  if (values.inflow && values.outflow)
+    throw new UsageError('--inflow and --outflow exclude each other');
+  const filters = {
+    query: checkQuery(str(values.query)),
+    amount: filterAmount(str(values.amount)),
+    min: filterAmount(str(values.min)),
+    max: filterAmount(str(values.max)),
+    direction: values.inflow
+      ? ('inflow' as const)
+      : values.outflow
+        ? ('outflow' as const)
+        : undefined,
+    status: checkStatus(str(values.status)),
+  };
+  const r = await inBudget(ctx, (s) =>
+    listTransactions(s.client, new Lookup(s.client), {
+      ...range,
+      ...filters,
+      account: str(values.account),
+      category: str(values.category),
       payee: str(values.payee),
       limit,
       offset,
-    });
-    return { rows: await lookup.txViews(data), page: p };
-  });
+    })
+  );
+  const { transactions: rows, total } = r;
   if (ctx.json) return ctx.io.out(JSON.stringify(rows));
-  const total = page?.total ?? rows.length;
   if (rows.length === 0)
     return ctx.io.out(
       total > 0 ? `No transactions past ${offset} (there are ${total}).` : 'No transactions.'
     );
-  ctx.io.out(
-    table(rows, [
-      { title: 'ID', value: (t) => String(t.id), align: 'right' },
-      { title: 'Date', value: (t) => t.date },
-      { title: 'Account', value: (t) => t.account ?? '', max: 18 },
-      {
-        title: 'Payee',
-        value: (t) => (t.transferAccount ? `→ ${t.transferAccount}` : (t.payee ?? '')),
-        max: 24,
-      },
-      { title: 'Category', value: (t) => t.category ?? '', max: 22 },
-      { title: 'Amount', value: (t) => formatDecimal(t.amount), align: 'right' },
-      { title: 'C', value: (t) => (t.reconciled ? 'R' : t.cleared ? 'c' : '') },
-      { title: 'Memo', value: (t) => t.memo, max: 30 },
-    ])
-  );
+  ctx.io.out(txTable(rows));
   if (offset > 0 || total > rows.length)
     ctx.io.out(
-      `Showing ${offset + 1}–${offset + rows.length} of ${total}.${page?.hasMore ? ` Next: --offset ${offset + rows.length}` : ''}`
+      `Showing ${offset + 1}–${offset + rows.length} of ${total}.${r.hasMore ? ` Next: --offset ${offset + rows.length}` : ''}`
     );
+}
+
+async function txDuplicates(ctx: Ctx, argv: string[]): Promise<void> {
+  const { values } = parse(argv, {
+    month: { type: 'string', short: 'm' },
+    since: { type: 'string' },
+    until: { type: 'string' },
+    account: { type: 'string', short: 'a' },
+    days: { type: 'string' },
+    limit: { type: 'string', short: 'n' },
+    offset: { type: 'string' },
+  });
+  const range = dateRange(values);
+  const { limit, offset } = paging(values, 50);
+  const daysText = str(values.days);
+  if (daysText !== undefined && !/^\d+$/.test(daysText))
+    throw new UsageError(`--days must be a whole number from 0 to ${DUPLICATE_DAYS_MAX}`);
+  const days = checkDays(daysText === undefined ? undefined : Number(daysText));
+  const r = await inBudget(ctx, (s) =>
+    findDuplicates(s.client, new Lookup(s.client), {
+      ...range,
+      account: str(values.account),
+      days,
+      limit,
+      offset,
+    })
+  );
+  if (ctx.json) return ctx.io.out(JSON.stringify(r.groups));
+  if (r.groups.length === 0)
+    return ctx.io.out(
+      r.total > 0
+        ? `No groups past ${offset} (there are ${r.total}).`
+        : `No possible duplicates (same account and amount within ${days} days).`
+    );
+  r.groups.forEach((g, i) => {
+    if (i) ctx.io.out('');
+    ctx.io.out(
+      `${g.account ?? g.accountId}: ${formatDecimal(g.amount)} × ${g.transactions.length}`
+    );
+    ctx.io.out(txTable(g.transactions));
+  });
+  ctx.io.out(
+    `\n${r.total} group${r.total === 1 ? '' : 's'} of possible duplicates (same account and amount within ${days} days).${r.hasMore ? ` Next: --offset ${offset + r.groups.length}` : ''} Nothing was changed.`
+  );
 }
 
 const TX_FIELDS: Opts = {
@@ -575,10 +659,13 @@ export async function cmdTx(ctx: Ctx, argv: string[]): Promise<void> {
     case 'delete':
     case 'rm':
       return txDelete(ctx, rest);
+    case 'duplicates':
+    case 'dupes':
+      return txDuplicates(ctx, rest);
     case undefined:
       return txList(ctx, []);
     default:
-      throw new UsageError(`unknown tx command "${sub}" (list, add, edit, delete)`);
+      throw new UsageError(`unknown tx command "${sub}" (list, duplicates, add, edit, delete)`);
   }
 }
 
@@ -798,7 +885,12 @@ export async function cmdMcp(ctx: Ctx, argv: string[]): Promise<void> {
 
 /** What `budgero mcp` prints when started by hand: how an AI app should start it instead. */
 export function mcpSetupHelp(profile: string): string {
-  const args = ['-y', 'budgero', 'mcp', ...(profile === 'default' ? [] : ['--profile', profile])];
+  const args = [
+    '-y',
+    'budgero@latest',
+    'mcp',
+    ...(profile === 'default' ? [] : ['--profile', profile]),
+  ];
   const cmd = `npx ${args.join(' ')}`;
   return [
     'budgero mcp is an MCP server: your AI app starts it and talks to it over stdin/stdout.',
