@@ -9,6 +9,7 @@ import type {
   YNABRegisterRow,
 } from './types.js';
 import { inspectYNABCreditPaymentMappings } from './ynab-credit-payment-mapping.js';
+import { ynabPlanCategories } from './ynab-plan-categories.js';
 
 export interface NormalizedYNABApiImport {
   registerRows: YNABRegisterRow[];
@@ -95,7 +96,8 @@ export function normalizeYNABApiSnapshot(snapshot: YNABApiPlanSnapshot): Normali
     normalizeYNABMilliunitPrecision(value, plan.currency_format?.decimal_digits ?? 3);
   const accountsById = new Map(plan.accounts.map((account) => [account.id, account]));
   const groupsById = new Map(plan.category_groups.map((group) => [group.id, group]));
-  const categoriesById = new Map(plan.categories.map((category) => [category.id, category]));
+  const planCategories = ynabPlanCategories(plan);
+  const categoriesById = new Map(planCategories.map((category) => [category.id, category]));
   const payeesById = new Map(plan.payees.map((payee) => [payee.id, payee]));
   const childrenByTransactionId = new Map<string, YNABApiSubtransaction[]>();
   const splitTransferIds = new Map<string, string>();
@@ -288,7 +290,7 @@ export function normalizeYNABApiSnapshot(snapshot: YNABApiPlanSnapshot): Normali
 
   // Categories without a month row (often hidden or recently created) still
   // belong in the imported hierarchy and may be referenced by old history.
-  for (const category of plan.categories) {
+  for (const category of planCategories) {
     if (category.deleted || representedCategoryIds.has(category.id)) continue;
     budgetRows.push({
       Month: plan.first_month || plan.last_month,
@@ -382,6 +384,13 @@ export function normalizeYNABApiSnapshot(snapshot: YNABApiPlanSnapshot): Normali
     recordDebtPaymentCategory(child.category_id, child.transfer_account_id);
   }
 
+  // The plan export's months[].to_be_budgeted leaves out money assigned in
+  // later months; the months endpoint (what YNAB shows) takes it out.
+  const shownReadyToAssign = new Map<string, number>();
+  for (const summary of snapshot.monthSummaries ?? []) {
+    if (!summary.deleted) shownReadyToAssign.set(summary.month.slice(0, 7), summary.to_be_budgeted);
+  }
+
   return {
     registerRows,
     budgetRows,
@@ -421,10 +430,14 @@ export function normalizeYNABApiSnapshot(snapshot: YNABApiPlanSnapshot): Normali
     categoryMonthSpecs,
     readyToAssignSpecs: plan.months
       .filter((month) => !month.deleted)
-      .map((month) => ({
-        month: month.month.slice(0, 7),
-        expectedReadyToAssign: normalizeAmount(month.to_be_budgeted),
-      })),
+      .map((month) => {
+        const shown = shownReadyToAssign.get(month.month.slice(0, 7));
+        return {
+          month: month.month.slice(0, 7),
+          expectedLeftover: normalizeAmount(month.to_be_budgeted),
+          ...(shown === undefined ? {} : { expectedReadyToAssign: normalizeAmount(shown) }),
+        };
+      }),
     source: {
       transactions: sourceTransactions,
       subtransactions: sourceSubtransactions,

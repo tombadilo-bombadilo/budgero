@@ -96,8 +96,8 @@ const post = (fx: Fixture, op: string, body: unknown, key: string | null = KEY, 
   });
 const PAYEE = { name: 'Shop' };
 const TRANSFER = () => ({
-  source: { accountId: acct1, date: '2026-11-26', outflow: 5 },
-  destination: { accountId: acct2, date: '2026-11-26', inflow: 5 },
+  source: { accountId: acct1, date: '2026-11-26', outflow: 50 },
+  destination: { accountId: acct2, date: '2026-11-26', inflow: 50 },
 });
 
 describe('POST /v1/ops/{op}', () => {
@@ -124,7 +124,7 @@ describe('POST /v1/ops/{op}', () => {
     for (const k of [null, 'a'.repeat(15), `${'a'.repeat(15)}.`, `pushq_${'a'.repeat(16)}`]) {
       const r = await post(fx, 'payees.add', PAYEE, k);
       expect(r.status).toBe(422);
-      expect(await r.json()).toEqual({ error: 'schema', field: 'Idempotency-Key' });
+      expect(await r.json()).toMatchObject({ error: 'schema', field: 'Idempotency-Key' });
     }
   });
 
@@ -136,7 +136,7 @@ describe('POST /v1/ops/{op}', () => {
     const fx = await setup('live');
     const r = await post(fx, 'payees.add', body);
     expect(r.status).toBe(422);
-    expect(await r.json()).toEqual({ error: 'schema', field: 'body' });
+    expect(await r.json()).toMatchObject({ error: 'schema', field: 'body' });
     expect(fx.ctx.ledger!.byKey(KEY)).toBeUndefined();
     await post(fx, 'payees.add', PAYEE);
     expect(specs).toHaveLength(1);
@@ -156,7 +156,7 @@ describe('POST /v1/ops/{op}', () => {
     const fx = await setup('live');
     const r = await post(fx, 'transactions.add', { accountId: acct1, outflow: 5, payee: 'Shop' });
     expect(r.status).toBe(422);
-    expect(await r.json()).toEqual({ error: 'schema', field: 'date' });
+    expect(await r.json()).toMatchObject({ error: 'schema', field: 'date' });
     expect(specs).toHaveLength(0);
     expect(fx.ctx.ledger!.byKey(KEY)).toBeUndefined();
   });

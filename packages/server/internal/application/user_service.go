@@ -236,12 +236,12 @@ func (s *UserService) GetPreferences(ctx context.Context, id string) (*domain.Us
 }
 
 // UpdatePreferences applies a partial update to a user's preferences.
-func (s *UserService) UpdatePreferences(ctx context.Context, id string, patch domain.UserPreferencesPatch) (*domain.UserPreferences, error) {
+func (s *UserService) UpdatePreferences(ctx context.Context, id string, patch *domain.UserPreferencesPatch) (*domain.UserPreferences, error) {
 	current, err := s.GetPreferences(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	if patch.IsEmpty() {
+	if patch == nil || patch.IsEmpty() {
 		return current, nil
 	}
 
@@ -273,6 +273,9 @@ func (s *UserService) UpdatePreferences(ctx context.Context, id string, patch do
 	}
 	if patch.MasterPasswordStorageDays != nil {
 		next.MasterPasswordStorageDays = *patch.MasterPasswordStorageDays
+	}
+	if patch.ProductUpdateEmails != nil {
+		next.ProductUpdateEmails = *patch.ProductUpdateEmails
 	}
 
 	if err := validateUserPreferences(&next); err != nil {

@@ -19,9 +19,11 @@ import {
   STATUS_COLORS,
   STATUS_TEXT,
   PLAN_INTERVAL_LABELS,
+  CANCEL_NOTE_MAX_LENGTH,
   type CancelReasonValue,
 } from '@pages/settings/subscription/subscription.constants';
 import { trackSubscriptionCanceled } from '@shared/lib/analytics/analytics';
+import { capFreeText } from '@shared/lib/analytics/events';
 import {
   getEffectiveSubscriptionStatus,
   hasActiveBetaAccess,
@@ -203,13 +205,18 @@ export function useSubscriptionViewModel() {
 
   const handleCancelSubscription = useCallback(async () => {
     if (!cancelReason || cancelMutation.isPending) return;
-    await cancelMutation.mutateAsync();
-    // The reason option only: free-text notes never go to analytics.
-    trackSubscriptionCanceled(cancelReason);
+    const note = capFreeText(cancelReasonNotes, CANCEL_NOTE_MAX_LENGTH);
+    // The server stores reason and note (user_feedback) after the cancel succeeds.
+    await cancelMutation.mutateAsync({
+      reason: cancelReason,
+      note,
+      app_version: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : undefined,
+    });
+    trackSubscriptionCanceled(cancelReason, note);
     setShowCancelDialog(false);
     setCancelReason(null);
     setCancelReasonNotes('');
-  }, [cancelReason, cancelMutation]);
+  }, [cancelReason, cancelReasonNotes, cancelMutation]);
 
   const handleResumeSubscription = useCallback(async () => {
     await resumeMutation.mutateAsync();

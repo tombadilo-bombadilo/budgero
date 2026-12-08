@@ -17,11 +17,47 @@ export function readsOpen(ctx: ApiCtx): boolean {
   );
 }
 
-const bad = (field: string): Result => json(400, { error: 'schema', field });
+const bad = (field: string, message = `invalid argument: ${field}`): Result =>
+  json(422, { error: 'schema', field, message });
+/** A real calendar day as YYYY-MM-DD (2026-02-31 is not one). */
+const isDay = (v: string) => {
+  if (!ISO_DATE.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+};
+
+/** A list page: `data` plus `page` in the envelope. */
+class Paged {
+  constructor(
+    readonly data: unknown[],
+    readonly page: { total: number; limit: number; offset: number; hasMore: boolean }
+  ) {}
+}
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const ID = /^[1-9]\d{0,15}$/;
 const MAX_LIMIT = 1000;
+export const BUDGET_NOT_FOUND = json(404, { error: 'budget_not_found' });
+
+/** The budgets of the configured space (one connection covers all of them). */
+export function spaceBudgets(s: Services, ctx: ApiCtx) {
+  return s.budgets.getAllBudgets(ctx.config!.spaceId);
+}
+
+/**
+ * The budget a request is for: `?budgetId=` when given (it must be a budget of the space, else 404
+ * budget_not_found), else config.budgetId (the default budget). Without an open DB only the default is known.
+ */
+export function budgetFor(ctx: ApiCtx, q: URLSearchParams): number | Result {
+  const raw = q.get('budgetId');
+  const fallback = ctx.config!.budgetId;
+  if (raw === null) return fallback;
+  if (!ID.test(raw)) return BUDGET_NOT_FOUND;
+  const id = Number(raw);
+  const s = readServices(ctx);
+  if (!s) return id === fallback ? id : NOT_READY;
+  return spaceBudgets(s, ctx).some((b) => b.ID === id) ? id : BUDGET_NOT_FOUND;
+}
 
 type Reader = (
   s: Services,
@@ -31,8 +67,8 @@ type Reader = (
   ctx: ApiCtx
 ) => Result | unknown;
 
-/** Wraps a read: services present, budget-scoped, `{data, stale}` envelope. */
-function read(path: RegExp, fn: Reader): Route {
+/** Wraps a read: services present, budget-scoped (`?budgetId=` or the default), `{data, stale}` envelope. */
+function read(path: RegExp, fn: Reader, scoped = true): Route {
   return {
     method: 'GET',
     path,
@@ -40,9 +76,13 @@ function read(path: RegExp, fn: Reader): Route {
     handle: (ctx, params, q) => {
       const s = readServices(ctx);
       if (!s || !ctx.config) return NOT_READY;
-      const out = fn(s, ctx.config.budgetId, params, q, ctx);
+      const budgetId = scoped ? budgetFor(ctx, q) : ctx.config.budgetId;
+      if (typeof budgetId !== 'number') return budgetId;
+      const out = fn(s, budgetId, params, q, ctx);
       if (out && typeof out === 'object' && 'status' in out && 'body' in out) return out as Result;
-      return json(200, { data: out, stale: ctx.sm.state !== 'live' });
+      const stale = ctx.sm.state !== 'live';
+      if (out instanceof Paged) return json(200, { data: out.data, stale, page: out.page });
+      return json(200, { data: out, stale });
     },
   };
 }
@@ -58,8 +98,12 @@ function listTransactions(s: Services, budgetId: number, q: URLSearchParams): Re
     if (Number.isNaN(v)) return bad(k);
   const since = q.get('since');
   const until = q.get('until');
-  if (since !== null && !ISO_DATE.test(since)) return bad('since');
-  if (until !== null && !ISO_DATE.test(until)) return bad('until');
+  if (since !== null && !isDay(since))
+    return bad('since', `invalid date "${since}": use a real day as YYYY-MM-DD`);
+  if (until !== null && !isDay(until))
+    return bad('until', `invalid date "${until}": use a real day as YYYY-MM-DD`);
+  if (since !== null && until !== null && since > until)
+    return bad('until', `until (${until}) is before since (${since})`);
   const cleared = q.get('cleared');
   if (cleared !== null && cleared !== 'true' && cleared !== 'false') return bad('cleared');
   const limitRaw = q.get('limit');
@@ -67,7 +111,12 @@ function listTransactions(s: Services, budgetId: number, q: URLSearchParams): Re
   const limit = Math.min(limitRaw === null ? 100 : Number(limitRaw), MAX_LIMIT);
   const offsetRaw = q.get('offset') ?? '0';
   if (!/^\d{1,15}$/.test(offsetRaw)) return bad('offset');
-  const payee = q.get('payee');
+  // case-insensitive part of the payee, or of what a transfer row without one shows: "Transfer: <account>"
+  const payee = q.get('payee')?.trim().toLowerCase() || null;
+  const shownPayee = (t: { Payee?: string | null; TransferAccountName?: string | null }) =>
+    [t.Payee ?? '', t.TransferAccountName ? `Transfer: ${t.TransferAccountName}` : '']
+      .join('\n')
+      .toLowerCase();
   // shortcut: filters in memory over the budget's rows; move to SQL if budgets grow past ~100k rows
   const rows = s.transactions
     .getAllTransactionsDetailed(budgetId)
@@ -76,13 +125,16 @@ function listTransactions(s: Services, budgetId: number, q: URLSearchParams): Re
         !t.IsProjected &&
         (account === undefined || t.AccountID === account) &&
         (category === undefined || t.CategoryID === category) &&
-        (payee === null || t.Payee === payee) &&
+        (payee === null || shownPayee(t).includes(payee)) &&
         (since === null || t.Date >= since) &&
         (until === null || t.Date <= until) &&
         (cleared === null || Boolean(t.Cleared || t.Reconciled) === (cleared === 'true'))
     );
   const offset = Number(offsetRaw);
-  return rows.slice(offset, offset + limit).map((t) => withSplits(s, t));
+  return new Paged(
+    rows.slice(offset, offset + limit).map((t) => withSplits(s, t)),
+    { total: rows.length, limit, offset, hasMore: offset + limit < rows.length }
+  );
 }
 
 /** A split row reads as Category "Split": its lines (category, amounts, memo) come along under `splits`. */
@@ -104,6 +156,17 @@ function withSplits<T extends { ID: number; Category?: string | null }>(
 }
 
 export const readRoutes: Route[] = [
+  read(
+    /^\/v1\/budgets$/,
+    (s, _b, _p, _q, ctx) =>
+      spaceBudgets(s, ctx).map((b) => ({
+        id: b.ID,
+        name: b.Name,
+        ...(b.DisplayCurrency ? { currency: b.DisplayCurrency } : {}),
+        isDefault: b.ID === ctx.config!.budgetId,
+      })),
+    false
+  ),
   read(/^\/v1\/accounts$/, (s, b) => s.accounts.listAccounts(b)),
   read(/^\/v1\/category-groups$/, (s, b) => s.categories.getAllCategoryGroups(b)),
   read(/^\/v1\/categories$/, (s, b) => s.categories.getAllCategories(b)),
@@ -125,9 +188,13 @@ export const readRoutes: Route[] = [
     };
   }),
   read(/^\/v1\/recurring$/, (s, b) => s.recurring.listRecurringTransactions(b)),
-  read(/^\/v1\/ops$/, (_s, _b, _p, _q, ctx) => ({
-    ...OP_POLICY,
-    closedPrefixes: CLOSED_PREFIXES,
-    allowDestructive: ctx.config!.allowDestructive,
-  })),
+  read(
+    /^\/v1\/ops$/,
+    (_s, _b, _p, _q, ctx) => ({
+      ...OP_POLICY,
+      closedPrefixes: CLOSED_PREFIXES,
+      allowDestructive: ctx.config!.allowDestructive,
+    }),
+    false
+  ),
 ];

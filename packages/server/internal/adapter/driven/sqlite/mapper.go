@@ -85,6 +85,7 @@ func ToUserPreferences(p *sqlc.UserPreference) *domain.UserPreferences {
 		MobileBudgetLayout:        p.MobileBudgetLayout,
 		MasterPasswordStorageMode: p.MasterPasswordStorageMode,
 		MasterPasswordStorageDays: int(p.MasterPasswordStorageDays),
+		ProductUpdateEmails:       p.ProductUpdateEmails,
 	}
 }
 

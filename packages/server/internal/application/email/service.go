@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"html/template"
 	"strings"
+	"sync"
 	"time"
 
 	"budgero-server/internal/config"
@@ -38,6 +39,9 @@ const (
 	// (see QuarterKey), so the same template can be re-sent each quarter.
 	TemplateQuarterlyFeedback = "quarterly_feedback"
 	TemplateDay2Feedback      = "day2_feedback"
+	// TemplateRelease is the "new version" announcement. The sent_emails key
+	// is version-stamped (see ReleaseKey); users can opt out of it.
+	TemplateRelease = "release"
 )
 
 //go:embed templates/*.html
@@ -57,6 +61,14 @@ type Message struct {
 	// ReplyTo is optional; when empty the transport omits the header.
 	// Welcome sets it to hello@; marketing emails leave it blank.
 	ReplyTo string
+	// Headers are extra MIME headers (List-Unsubscribe on opt-out emails).
+	Headers map[string]string
+}
+
+// IDSender is a Sender that also reports the provider's message id. The
+// Resend transport implements it; test fakes don't have to.
+type IDSender interface {
+	SendWithID(ctx context.Context, msg Message) (string, error)
 }
 
 // Service orchestrates rendering templates, de-duping sends via the store,
@@ -66,6 +78,10 @@ type Service struct {
 	store  *Store
 	sender Sender
 	tpls   map[string]*template.Template
+
+	// release tracks the one release broadcast that may run at a time.
+	releaseMu  sync.Mutex
+	releaseRun *ReleaseRun
 }
 
 // NewService wires the Resend client, store, and parsed templates. Returns
@@ -120,6 +136,7 @@ func AllTemplates() []string {
 		TemplateTrialEndingDay35,
 		TemplateQuarterlyFeedback,
 		TemplateDay2Feedback,
+		TemplateRelease,
 	}
 }
 
@@ -136,6 +153,9 @@ type renderData struct {
 	// Answers are the one-tap reason links (day-2, trial-ending); empty for
 	// templates without reasons.
 	Answers []AnswerLink
+	// Release and UnsubscribeURL are set for the release email only.
+	Release        *releaseView
+	UnsubscribeURL string
 }
 
 // AnswerLink is one rendered reason link.
@@ -152,6 +172,14 @@ func (s *Service) Render(templateName, to, firstName string) (Message, error) {
 
 // render is Render with the answer token used in the reason links.
 func (s *Service) render(templateName, to, firstName, answerToken string) (Message, error) {
+	if templateName == TemplateRelease {
+		// Previews show the latest version with a placeholder unsubscribe link.
+		entry, err := ResolveRelease("")
+		if err != nil {
+			return Message{}, err
+		}
+		return s.RenderRelease(&entry, to, firstName, "", "preview")
+	}
 	data := s.buildData(templateName, firstName)
 	for _, r := range ReasonsFor(templateName) {
 		data.Answers = append(data.Answers, AnswerLink{
@@ -297,6 +325,7 @@ func parseTemplates() (map[string]*template.Template, error) {
 		TemplateTrialEndingDay35:  "templates/trial_ending_day35.html",
 		TemplateQuarterlyFeedback: "templates/quarterly_feedback.html",
 		TemplateDay2Feedback:      "templates/day2_feedback.html",
+		TemplateRelease:           "templates/release.html",
 	}
 
 	out := make(map[string]*template.Template, len(templates))
@@ -335,20 +364,26 @@ func newResendSender(cfg *config.Config) (*resendSender, error) {
 }
 
 func (r *resendSender) Send(ctx context.Context, msg Message) error {
+	_, err := r.SendWithID(ctx, msg)
+	return err
+}
+
+func (r *resendSender) SendWithID(ctx context.Context, msg Message) (string, error) {
 	params := &resend.SendEmailRequest{
 		From:    r.from,
 		To:      []string{msg.To},
 		Subject: msg.Subject,
 		Html:    msg.HTMLBody,
+		Headers: msg.Headers,
 	}
 	if msg.ReplyTo != "" {
 		params.ReplyTo = msg.ReplyTo
 	}
 	resp, err := r.client.Emails.SendWithContext(ctx, params)
 	if err != nil {
-		return err
+		return "", err
 	}
 	log.Info().Str("resend_id", resp.Id).
 		Str("subject", msg.Subject).Msg("email: sent")
-	return nil
+	return resp.Id, nil
 }

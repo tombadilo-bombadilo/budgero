@@ -72,6 +72,8 @@ type Handlers struct {
 	blobLocks            spaceBlobLocks
 	telemetry            external.SyncTelemetry
 	ops                  *middleware.OpsWindow
+	accessKeyAuth        *middleware.AccessKeyAuth
+	pairingLimiter       *middleware.IPLimiter
 	providerSync         providerSyncState
 	startedAt            time.Time
 }
@@ -132,6 +134,8 @@ func NewHandlers(services *application.Services, syncHub *synchub.Hub, opts Opti
 		latestVersion:        opts.LatestVersion,
 		email:                opts.Email,
 		startedAt:            time.Now(),
+		accessKeyAuth:        middleware.NewAccessKeyAuth(services.AccessKey, !opts.SelfHost),
+		pairingLimiter:       middleware.NewIPLimiter(middleware.PairingFetchesPerMinute),
 	}
 }
 

@@ -10,6 +10,9 @@ export const CANCEL_REASON_OPTIONS = [
 
 export type CancelReasonValue = (typeof CANCEL_REASON_OPTIONS)[number]['value'];
 
+/** The cancel note sent to the server is capped at this many characters. */
+export const CANCEL_NOTE_MAX_LENGTH = 2000;
+
 export const STATUS_COLORS: Record<string, string> = {
   founding_member: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
   beta_access: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300',

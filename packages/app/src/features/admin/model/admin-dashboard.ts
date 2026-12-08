@@ -51,6 +51,46 @@ export interface FeedbackBroadcastResult {
   dryRun: boolean;
 }
 
+/** Progress of a release email broadcast (runs in the background). */
+export interface ReleaseBroadcastRun {
+  version: string;
+  running: boolean;
+  eligible: number;
+  sent: number;
+  skipped: number;
+  failed: number;
+  dryRun: boolean;
+  startedAt: string;
+  finishedAt?: string;
+  error?: string;
+}
+
+export interface ReleaseBroadcastStatus {
+  version: string;
+  /** Every version in the server's embedded changelog, newest first. */
+  versions: string[];
+  /** Default subject for this version. */
+  subject: string;
+  eligible: number;
+  alreadySent: number;
+  optedOut: number;
+  dryRun: boolean;
+  run?: ReleaseBroadcastRun;
+}
+
+export interface ReleaseBroadcastPreview {
+  version: string;
+  subject: string;
+  html: string;
+}
+
+export interface ReleaseBroadcastTestResult {
+  to: string;
+  subject: string;
+  messageId: string;
+  dryRun: boolean;
+}
+
 export type AnalyticsGranularity = 'daily' | 'weekly' | 'monthly';
 
 export interface TimeSeriesPoint {

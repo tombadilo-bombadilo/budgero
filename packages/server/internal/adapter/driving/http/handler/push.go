@@ -248,6 +248,19 @@ func (h *Handlers) AckPushQueueItem(c echo.Context) error {
 	}
 
 	ctx := c.Request().Context()
+	if key := middleware.AccessKeyFromContext(c); key != nil {
+		// A key may only ack items queued for its own space.
+		item, err := h.services.Push.GetQueueItem(ctx, queueID)
+		if errors.Is(err, domain.ErrPushQueueItemNotFound) {
+			return echo.NewHTTPError(http.StatusNotFound, "queue item not found")
+		}
+		if err != nil {
+			return internalErr("failed to load queue item", err)
+		}
+		if item.UserID != userID || item.SpaceID != key.SpaceID {
+			return echo.NewHTTPError(http.StatusForbidden, "access key is limited to its own space")
+		}
+	}
 	if err := h.services.Push.AckItem(ctx, userID, queueID, req.Status); err != nil {
 		log.Error().Err(err).Str("queue_id", queueID).Msg("Failed to ack push queue item")
 		return echo.NewHTTPError(http.StatusInternalServerError, "failed to acknowledge item")

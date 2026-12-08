@@ -222,5 +222,6 @@ func (r *UserRepository) UpsertPreferences(ctx context.Context, prefs *domain.Us
 		MobileBudgetLayout:        prefs.MobileBudgetLayout,
 		MasterPasswordStorageMode: prefs.MasterPasswordStorageMode,
 		MasterPasswordStorageDays: int64(prefs.MasterPasswordStorageDays),
+		ProductUpdateEmails:       prefs.ProductUpdateEmails,
 	})
 }

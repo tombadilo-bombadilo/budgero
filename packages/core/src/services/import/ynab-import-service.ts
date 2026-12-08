@@ -1106,8 +1106,19 @@ export class YNABImportService {
       const breakdown =
         breakdownMap.get(spec.month) ??
         this.monthlyBudgetService.getReadyToAssignBreakdown(budgetId, spec.month);
-      const computedReadyToAssign = Number(breakdown.readyToAssign);
-      if (computedReadyToAssign !== spec.expectedReadyToAssign) {
+      // YNAB's plan export reports each month before money assigned in later
+      // months is taken out; the months endpoint (when fetched) reports it as
+      // YNAB shows it. Check both against the matching Budgero figure.
+      const computedShown = Number(breakdown.readyToAssign);
+      const computedLeftover = computedShown + Number(breakdown.futureAssignments);
+      const shownDiffers =
+        spec.expectedReadyToAssign !== undefined && computedShown !== spec.expectedReadyToAssign;
+      const leftoverDiffers = computedLeftover !== spec.expectedLeftover;
+      if (shownDiffers || leftoverDiffers) {
+        const expectedReadyToAssign = shownDiffers
+          ? spec.expectedReadyToAssign!
+          : spec.expectedLeftover;
+        const computedReadyToAssign = shownDiffers ? computedShown : computedLeftover;
         const affectedCategories: YNABReadyToAssignCategoryCause[] = [];
         const causesKeySet = new Set<string>();
 
@@ -1163,9 +1174,9 @@ export class YNABImportService {
 
         mismatches.push({
           month: spec.month,
-          expectedReadyToAssign: spec.expectedReadyToAssign,
+          expectedReadyToAssign,
           computedReadyToAssign,
-          difference: computedReadyToAssign - spec.expectedReadyToAssign,
+          difference: computedReadyToAssign - expectedReadyToAssign,
           breakdown: {
             income: Number(breakdown.income),
             assignments: Number(breakdown.assignments),
@@ -1174,6 +1185,7 @@ export class YNABImportService {
             debtInflows: Number(breakdown.debtInflows ?? 0),
             revaluations: Number(breakdown.revaluations),
             priorCashOverspend: Number(breakdown.priorCashOverspend),
+            futureAssignments: Number(breakdown.futureAssignments),
             priorCashOverspendDetails: breakdown.priorCashOverspendDetails?.map((o) => ({
               categoryId: o.categoryId,
               categoryName: o.categoryName,

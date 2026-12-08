@@ -27,7 +27,13 @@ const (
 	NackStorage = "storage_error"
 	// NackInternal: any other server failure. Re-send after a short delay.
 	NackInternal = "internal"
+	// NackForbidden: the connection may not write (a read-only access key).
+	// Re-sending will fail again.
+	NackForbidden = "forbidden"
 )
+
+// msgIncrementKeyVersion asks the server to bump the space's encryption key version.
+const msgIncrementKeyVersion = "increment_encryption_key_version"
 
 const (
 	// Time allowed to write a message to the peer
@@ -54,6 +60,11 @@ type Client struct {
 	// client_session query parameter), "" when absent. Set before the client
 	// is registered and never changed, so it needs no lock.
 	clientSession string
+	// accessKeyID is the access key this connection authenticated with, ""
+	// for a normal login. readOnly is set for a read-only key: mutation
+	// frames are refused. Both are set before registration and never change.
+	accessKeyID string
+	readOnly    bool
 
 	// sendClosed marks the Send channel as closed. Guarded by hub.mu: it is
 	// only set (and the channel only closed) via Hub.removeAndCloseClient
@@ -83,6 +94,17 @@ func (c *Client) WithClientSession(id string) *Client {
 	c.clientSession = id
 	return c
 }
+
+// WithAccessKey records the access key this connection uses and whether it
+// is read-only. Call it before registering the client.
+func (c *Client) WithAccessKey(id string, readOnly bool) *Client {
+	c.accessKeyID = id
+	c.readOnly = readOnly
+	return c
+}
+
+// AccessKeyID returns the connection's access key id, or "".
+func (c *Client) AccessKeyID() string { return c.accessKeyID }
 
 // ClientSession returns the client's per-page-load session id, or "".
 func (c *Client) ClientSession() string { return c.clientSession }
@@ -151,6 +173,12 @@ func (c *Client) ReadPump() {
 				msgType, hasType := msg["type"].(string)
 
 				switch {
+				case hasType && msgType == "mutation" && c.readOnly:
+					// A read-only access key never appends to the log.
+					c.hub.telemetry.MutationReceived()
+					c.hub.telemetry.MutationProcessed(external.MutationRejectedInvalid)
+					id, _ := msg["id"].(string)
+					c.nack(id, NackForbidden)
 				case hasType && msgType == "mutation":
 					// Handle incoming mutation
 					c.hub.telemetry.MutationReceived()
@@ -199,11 +227,23 @@ func (c *Client) ReadPump() {
 
 						c.handleCatchUpRequest(since)
 					}
+				case hasType && c.readOnly &&
+					(msgType == "master_password_changed" || msgType == msgIncrementKeyVersion):
+					// Read-only keys may not change space state or signal other devices.
+					if msgType == msgIncrementKeyVersion {
+						response := map[string]interface{}{
+							"type":     "encryption_key_version_ack",
+							"space_id": c.spaceID,
+							"success":  false,
+							"error":    NackForbidden,
+						}
+						c.hub.TrySend(c, &Message{Type: "encryption_key_version_ack", SpaceID: c.spaceID, Raw: response})
+					}
 				case hasType && msgType == "master_password_changed":
 					// User-scoped fan-out: the sender changed their master
 					// password; notify the same user's other devices only.
 					c.hub.NotifyUserPasswordChanged(c.userID, c)
-				case hasType && msgType == "increment_encryption_key_version":
+				case hasType && msgType == msgIncrementKeyVersion:
 					// Handle encryption key version increment request
 					log.Info().
 						Str("user_id", c.userID).

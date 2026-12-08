@@ -50,7 +50,13 @@ describe('loadConfig', () => {
     await setup();
     const r = await loadConfig(dir, uid);
     if (r === 'not_configured') throw new Error('unexpected');
-    expect(r.config).toEqual({ ...GOOD, readOnly: true, allowDestructive: false, port: 8787 });
+    expect(r.config).toEqual({
+      ...GOOD,
+      auth: 'password',
+      readOnly: true,
+      allowDestructive: false,
+      port: 8787,
+    });
     expect(r.secrets.spaceKey).toHaveLength(32);
     expect(r.secrets.tokens.map((t) => t.name)).toEqual(['alice', 'bob']);
   });
@@ -108,6 +114,23 @@ describe('loadConfig', () => {
     await setup();
     expect(await reason(loadConfig(dir, uid + 1))).toBe('config:password');
   });
+  describe('on win32 (no POSIX modes or uids)', () => {
+    const real = Object.getOwnPropertyDescriptor(process, 'platform')!;
+    beforeEach(() => Object.defineProperty(process, 'platform', { ...real, value: 'win32' }));
+    afterEach(() => Object.defineProperty(process, 'platform', real));
+    it('skips the mode and owner checks', async () => {
+      await setup();
+      await chmod(join(dir, 'password'), 0o644);
+      const r = await loadConfig(dir, undefined);
+      expect(r).not.toBe('not_configured');
+    });
+    it('still refuses a secret that is not a regular file', async () => {
+      await setup();
+      await rm(join(dir, 'password'));
+      await mkdir(join(dir, 'password'));
+      expect(await reason(loadConfig(dir, undefined))).toBe('config:password');
+    });
+  });
   it('password trailing newline stripped', async () => {
     await setup();
     await secret('password', 'pw\n');
@@ -141,6 +164,62 @@ describe('loadConfig', () => {
     await setup();
     await secret('tokens', `${TOK_A}\nalice:read:${'d'.repeat(20)}`);
     expect(await reason(loadConfig(dir, uid))).toBe('config:tokens');
+  });
+});
+
+describe('loadConfig, auth: accessKey', () => {
+  const KEYCFG = { url: 'https://b.example', auth: 'accessKey', spaceId: 's1', budgetId: 3 };
+  const ACCESS = `bgk_${Buffer.alloc(32, 9).toString('base64url')}`;
+  async function keySetup(cfg: unknown = KEYCFG, key = `${ACCESS}\n`) {
+    await writeFile(join(dir, 'config.json'), JSON.stringify(cfg));
+    await secret('access.key', key);
+    await secret('space.key', KEY);
+    await secret('tokens', `${TOK_A}\n`);
+  }
+
+  it('loads access.key (newline stripped), no user, no password file', async () => {
+    await keySetup();
+    const r = await loadConfig(dir, uid);
+    if (r === 'not_configured') throw new Error('unexpected');
+    expect(r.config).toMatchObject({ auth: 'accessKey', port: 8787 });
+    expect(r.config.user).toBeUndefined();
+    expect(r.secrets.accessKey).toBe(ACCESS);
+    expect(r.secrets.password).toBeUndefined();
+  });
+  it('a user next to auth: accessKey => config:user', async () => {
+    await keySetup({ ...KEYCFG, user: 'u' });
+    expect(await reason(loadConfig(dir, uid))).toBe('config:user');
+  });
+  it('auth "token" => config:auth', async () => {
+    await keySetup({ ...KEYCFG, auth: 'token' });
+    expect(await reason(loadConfig(dir, uid))).toBe('config:auth');
+  });
+  it('access.key missing, mode 0644, other owner, or not bgk_ => config:access.key', async () => {
+    await writeFile(join(dir, 'config.json'), JSON.stringify(KEYCFG));
+    await secret('space.key', KEY);
+    await secret('tokens', `${TOK_A}\n`);
+    expect(await reason(loadConfig(dir, uid))).toBe('config:access.key');
+    await secret('access.key', ACCESS, 0o644);
+    expect(await reason(loadConfig(dir, uid))).toBe('config:access.key');
+    await secret('access.key', ACCESS);
+    expect(await reason(loadConfig(dir, uid + 1))).toBe('config:access.key');
+    await secret('access.key', 'pw');
+    expect(await reason(loadConfig(dir, uid))).toBe('config:access.key');
+    await secret('access.key', ACCESS.slice(0, 20));
+    expect(await reason(loadConfig(dir, uid))).toBe('config:access.key');
+  });
+  it('password mode still needs a user', async () => {
+    await setup({ url: 'https://b.example', auth: 'password', spaceId: 's1', budgetId: 3 });
+    expect(await reason(loadConfig(dir, uid))).toBe('config:user');
+  });
+  it('port 0 is accepted (free port), -1 and 65536 are not', async () => {
+    await keySetup({ ...KEYCFG, port: 0 });
+    const r = await loadConfig(dir, uid);
+    expect(r !== 'not_configured' && r.config.port).toBe(0);
+    for (const port of [-1, 65536]) {
+      await keySetup({ ...KEYCFG, port });
+      expect(await reason(loadConfig(dir, uid))).toBe('config:port');
+    }
   });
 });
 

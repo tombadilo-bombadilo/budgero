@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// Startup halts version_mismatch unless this equals the server's build_version, which the
-// server reads from the same monorepo package.json (appmeta.detectBuildVersion): not git describe.
+// Shown next to the server's build_version in /v1/status (a difference is logged, never a halt); the
+// server reads its own from the same monorepo package.json (appmeta.detectBuildVersion): not git describe.
 const { version } = JSON.parse(
   readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
 );

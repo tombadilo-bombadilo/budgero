@@ -1,0 +1,6202 @@
+{
+  "source": "YNAB API captures, plan used only for parity tests, 2026-12-08 (current month 2026-12). See ynab-future-assignments.md.",
+  "currency_format": {
+    "iso_code": "RSD",
+    "example_format": "123,456.78",
+    "decimal_digits": 2,
+    "decimal_separator": ".",
+    "symbol_first": true,
+    "group_separator": ",",
+    "currency_symbol": "RSD",
+    "display_symbol": true
+  },
+  "category_groups": [
+    {
+      "id": "grp-0-internal",
+      "name": "Internal Master Category",
+      "hidden": false,
+      "deleted": false,
+      "internal": true
+    },
+    {
+      "id": "grp-1-fun",
+      "name": "Going Out",
+      "hidden": false,
+      "deleted": false,
+      "internal": true
+    },
+    {
+      "id": "grp-2-housing",
+      "name": "Housing",
+      "hidden": false,
+      "deleted": false,
+      "internal": true
+    },
+    {
+      "id": "grp-3-ccp",
+      "name": "Credit Card Payments",
+      "hidden": false,
+      "deleted": false,
+      "internal": true
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-00-rta",
+      "category_group_id": "grp-0-internal",
+      "name": "Inflow: Ready to Assign",
+      "hidden": false,
+      "deleted": false,
+      "internal": true,
+      "note": null,
+      "budgeted": 0,
+      "activity": 0,
+      "balance": 0
+    },
+    {
+      "id": "cat-01-uncategorized",
+      "category_group_id": "grp-0-internal",
+      "name": "Uncategorized",
+      "hidden": false,
+      "deleted": false,
+      "internal": true,
+      "note": null,
+      "budgeted": 0,
+      "activity": 0,
+      "balance": 0
+    },
+    {
+      "id": "cat-10-celebrations",
+      "category_group_id": "grp-1-fun",
+      "name": "Celebrations",
+      "hidden": false,
+      "deleted": false,
+      "internal": false,
+      "note": null,
+      "budgeted": 0,
+      "activity": 0,
+      "balance": 0
+    },
+    {
+      "id": "cat-11-therapy",
+      "category_group_id": "grp-1-fun",
+      "name": "Therapy",
+      "hidden": false,
+      "deleted": false,
+      "internal": false,
+      "note": null,
+      "budgeted": 0,
+      "activity": 0,
+      "balance": 0
+    },
+    {
+      "id": "cat-20-rent",
+      "category_group_id": "grp-2-housing",
+      "name": "Rent",
+      "hidden": false,
+      "deleted": false,
+      "internal": false,
+      "note": null,
+      "budgeted": 0,
+      "activity": 0,
+      "balance": 0
+    },
+    {
+      "id": "cat-30-card",
+      "category_group_id": "grp-3-ccp",
+      "name": "Card",
+      "hidden": false,
+      "deleted": false,
+      "internal": false,
+      "note": null,
+      "budgeted": 0,
+      "activity": 0,
+      "balance": 0
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc-1-checking",
+      "name": "Checking",
+      "type": "checking",
+      "on_budget": true,
+      "closed": false,
+      "deleted": false,
+      "balance": 0,
+      "transfer_payee_id": "payee-transfer-acc-1-checking",
+      "note": null
+    },
+    {
+      "id": "acc-2-card",
+      "name": "Card",
+      "type": "creditCard",
+      "on_budget": true,
+      "closed": false,
+      "deleted": false,
+      "balance": 0,
+      "transfer_payee_id": "payee-transfer-acc-2-card",
+      "note": null
+    }
+  ],
+  "payees": [
+    {
+      "id": "payee-employer",
+      "name": "Employer",
+      "transfer_account_id": null,
+      "deleted": false
+    },
+    {
+      "id": "payee-transfer-acc-1-checking",
+      "name": "Transfer : Checking",
+      "transfer_account_id": "acc-1-checking",
+      "deleted": false
+    },
+    {
+      "id": "payee-transfer-acc-2-card",
+      "name": "Transfer : Card",
+      "transfer_account_id": "acc-2-card",
+      "deleted": false
+    }
+  ],
+  "cases": [
+    {
+      "name": "s01-base",
+      "description": "Baseline: nothing assigned after September (history before September collapsed into a 5,000.00 opening inflow).",
+      "account_balances": {
+        "acc-1-checking": 316376000,
+        "acc-2-card": 0
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 5000000,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 108792000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 212584000,
+          "shown_to_be_budgeted": 212584000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 316376000,
+          "shown_to_be_budgeted": 316376000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": 316376000,
+          "shown_to_be_budgeted": 316376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": 316376000,
+          "shown_to_be_budgeted": 316376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": 316376000,
+          "shown_to_be_budgeted": 316376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s02-a-within",
+      "description": "(a) 50,000.00 assigned in January 2027, less than every earlier month has left over.",
+      "account_balances": {
+        "acc-1-checking": 316376000,
+        "acc-2-card": 0
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 0,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 58792000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 212584000,
+          "shown_to_be_budgeted": 162584000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 316376000,
+          "shown_to_be_budgeted": 266376000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": 266376000,
+          "shown_to_be_budgeted": 266376000,
+          "income": 0,
+          "budgeted": 50000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 50000000,
+              "activity": 0,
+              "balance": 50000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": 266376000,
+          "shown_to_be_budgeted": 266376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 50000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": 266376000,
+          "shown_to_be_budgeted": 266376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 50000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s03-b-over",
+      "description": "(b) 400,000.00 assigned in January 2027, more than December has left over.",
+      "account_balances": {
+        "acc-1-checking": 316376000,
+        "acc-2-card": 0
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 0,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 0,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 212584000,
+          "shown_to_be_budgeted": 0,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 316376000,
+          "shown_to_be_budgeted": 0,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": -83624000,
+          "shown_to_be_budgeted": -83624000,
+          "income": 0,
+          "budgeted": 400000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 400000000,
+              "activity": 0,
+              "balance": 400000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": -83624000,
+          "shown_to_be_budgeted": -83624000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 400000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": -83624000,
+          "shown_to_be_budgeted": -83624000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 400000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s04-f-current-income",
+      "description": "(f) 250,000.00 assigned in January 2027: more than Sep-Nov left over, less than December (which has the December inflow).",
+      "account_balances": {
+        "acc-1-checking": 316376000,
+        "acc-2-card": 0
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 0,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 0,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 212584000,
+          "shown_to_be_budgeted": 0,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 316376000,
+          "shown_to_be_budgeted": 66376000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": 66376000,
+          "shown_to_be_budgeted": 66376000,
+          "income": 0,
+          "budgeted": 250000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 250000000,
+              "activity": 0,
+              "balance": 250000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": 66376000,
+          "shown_to_be_budgeted": 66376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 250000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": 66376000,
+          "shown_to_be_budgeted": 66376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 250000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s05-c-two-months",
+      "description": "(c) 50,000.00 in January and 70,000.00 in February 2027.",
+      "account_balances": {
+        "acc-1-checking": 316376000,
+        "acc-2-card": 0
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 0,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 0,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 212584000,
+          "shown_to_be_budgeted": 92584000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 316376000,
+          "shown_to_be_budgeted": 196376000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": 266376000,
+          "shown_to_be_budgeted": 196376000,
+          "income": 0,
+          "budgeted": 50000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 50000000,
+              "activity": 0,
+              "balance": 50000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": 196376000,
+          "shown_to_be_budgeted": 196376000,
+          "income": 0,
+          "budgeted": 70000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 70000000,
+              "activity": 0,
+              "balance": 120000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": 196376000,
+          "shown_to_be_budgeted": 196376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 120000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s06-d-past-current",
+      "description": "(d) 40,000.00 in November and 30,000.00 in December 2026 (past and current month): earlier months drop too.",
+      "account_balances": {
+        "acc-1-checking": 316376000,
+        "acc-2-card": 0
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 0,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 38792000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 172584000,
+          "shown_to_be_budgeted": 142584000,
+          "income": 103792000,
+          "budgeted": 40000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 40000000,
+              "activity": 0,
+              "balance": 40000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 246376000,
+          "shown_to_be_budgeted": 246376000,
+          "income": 103792000,
+          "budgeted": 30000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 30000000,
+              "activity": 0,
+              "balance": 70000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": 246376000,
+          "shown_to_be_budgeted": 246376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 70000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": 246376000,
+          "shown_to_be_budgeted": 246376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 70000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": 246376000,
+          "shown_to_be_budgeted": 246376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 70000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s07-d-plus-future",
+      "description": "(d) as before plus 20,000.00 in January 2027.",
+      "account_balances": {
+        "acc-1-checking": 316376000,
+        "acc-2-card": 0
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 0,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 18792000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 172584000,
+          "shown_to_be_budgeted": 122584000,
+          "income": 103792000,
+          "budgeted": 40000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 40000000,
+              "activity": 0,
+              "balance": 40000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 246376000,
+          "shown_to_be_budgeted": 226376000,
+          "income": 103792000,
+          "budgeted": 30000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 30000000,
+              "activity": 0,
+              "balance": 70000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": 226376000,
+          "shown_to_be_budgeted": 226376000,
+          "income": 0,
+          "budgeted": 20000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 20000000,
+              "activity": 0,
+              "balance": 90000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": 226376000,
+          "shown_to_be_budgeted": 226376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 90000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": 226376000,
+          "shown_to_be_budgeted": 226376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 90000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s08-h-negative-future",
+      "description": "Taking money back in a future month: January 2027 assigned -10,000.00 (net later assignments never raise a month).",
+      "account_balances": {
+        "acc-1-checking": 316376000,
+        "acc-2-card": 0
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 0,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 48792000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 172584000,
+          "shown_to_be_budgeted": 152584000,
+          "income": 103792000,
+          "budgeted": 40000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 40000000,
+              "activity": 0,
+              "balance": 40000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 246376000,
+          "shown_to_be_budgeted": 246376000,
+          "income": 103792000,
+          "budgeted": 30000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 30000000,
+              "activity": 0,
+              "balance": 70000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": 256376000,
+          "shown_to_be_budgeted": 256376000,
+          "income": 0,
+          "budgeted": -10000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": -10000000,
+              "activity": 0,
+              "balance": 60000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": 256376000,
+          "shown_to_be_budgeted": 256376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 60000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": 256376000,
+          "shown_to_be_budgeted": 256376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 60000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s09-e1-nov-overspend",
+      "description": "(e) cash overspending of 150,000.00 in November (Therapy), 100,000.00 assigned in January 2027.",
+      "account_balances": {
+        "acc-1-checking": 166376000,
+        "acc-2-card": 0
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-10",
+          "amount": -150000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": null,
+          "category_id": "cat-11-therapy",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-05",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 0,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 8792000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 212584000,
+          "shown_to_be_budgeted": 112584000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": -150000000,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": -150000000,
+              "balance": -150000000
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 166376000,
+          "shown_to_be_budgeted": 66376000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": 66376000,
+          "shown_to_be_budgeted": 66376000,
+          "income": 0,
+          "budgeted": 100000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 100000000,
+              "activity": 0,
+              "balance": 100000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": 66376000,
+          "shown_to_be_budgeted": 66376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 100000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": 66376000,
+          "shown_to_be_budgeted": 66376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 100000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s10-e2-dec-overspend",
+      "description": "(e) cash overspending of 300,000.00 in December (Therapy), 100,000.00 assigned in February 2027.",
+      "account_balances": {
+        "acc-1-checking": 16376000,
+        "acc-2-card": 0
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-05",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-05",
+          "amount": -300000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": null,
+          "category_id": "cat-11-therapy",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 0,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 8792000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 212584000,
+          "shown_to_be_budgeted": 112584000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 316376000,
+          "shown_to_be_budgeted": 216376000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": -300000000,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": -300000000,
+              "balance": -300000000
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": 16376000,
+          "shown_to_be_budgeted": 0,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": -83624000,
+          "shown_to_be_budgeted": -83624000,
+          "income": 0,
+          "budgeted": 100000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 100000000,
+              "activity": 0,
+              "balance": 100000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": -83624000,
+          "shown_to_be_budgeted": -83624000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 100000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s11-reset-e",
+      "description": "Overspending and future assignments removed again (same as baseline).",
+      "account_balances": {
+        "acc-1-checking": 316376000,
+        "acc-2-card": 0
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 5000000,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 108792000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 212584000,
+          "shown_to_be_budgeted": 212584000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 316376000,
+          "shown_to_be_budgeted": 316376000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": 316376000,
+          "shown_to_be_budgeted": 316376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": 316376000,
+          "shown_to_be_budgeted": 316376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": 316376000,
+          "shown_to_be_budgeted": 316376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s12-g0-card-purchase",
+      "description": "(g) Rent assigned 10,000.00 in December, card purchase of 20,000.00 in December (10,000.00 credit overspending).",
+      "account_balances": {
+        "acc-1-checking": 316376000,
+        "acc-2-card": -20000000
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-05",
+          "account_id": "acc-2-card",
+          "date": "2026-12-06",
+          "amount": -20000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": null,
+          "category_id": "cat-20-rent",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 0,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 98792000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 212584000,
+          "shown_to_be_budgeted": 202584000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 306376000,
+          "shown_to_be_budgeted": 306376000,
+          "income": 103792000,
+          "budgeted": 10000000,
+          "activity": -10000000,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 10000000,
+              "balance": 10000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 10000000,
+              "activity": -20000000,
+              "balance": -10000000
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": 306376000,
+          "shown_to_be_budgeted": 306376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 10000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": 306376000,
+          "shown_to_be_budgeted": 306376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 10000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": 306376000,
+          "shown_to_be_budgeted": 306376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 10000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s13-g1-next-month-cover",
+      "description": "(g) plus Rent assigned 20,000.00 in January 2027 (card purchase in December, assignment in the next month).",
+      "account_balances": {
+        "acc-1-checking": 316376000,
+        "acc-2-card": -20000000
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-05",
+          "account_id": "acc-2-card",
+          "date": "2026-12-06",
+          "amount": -20000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": null,
+          "category_id": "cat-20-rent",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 0,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 78792000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 212584000,
+          "shown_to_be_budgeted": 182584000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 306376000,
+          "shown_to_be_budgeted": 286376000,
+          "income": 103792000,
+          "budgeted": 10000000,
+          "activity": -10000000,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 10000000,
+              "balance": 10000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 10000000,
+              "activity": -20000000,
+              "balance": -10000000
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": 286376000,
+          "shown_to_be_budgeted": 286376000,
+          "income": 0,
+          "budgeted": 20000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 10000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 20000000,
+              "activity": 0,
+              "balance": 20000000
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": 286376000,
+          "shown_to_be_budgeted": 286376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 10000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 20000000
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": 286376000,
+          "shown_to_be_budgeted": 286376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 10000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 20000000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s14-g2-cc-payment-future",
+      "description": "(g) plus the Card payment category assigned 20,000.00 in January 2027.",
+      "account_balances": {
+        "acc-1-checking": 316376000,
+        "acc-2-card": -20000000
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-05",
+          "account_id": "acc-2-card",
+          "date": "2026-12-06",
+          "amount": -20000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": null,
+          "category_id": "cat-20-rent",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 0,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 58792000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 212584000,
+          "shown_to_be_budgeted": 162584000,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 306376000,
+          "shown_to_be_budgeted": 266376000,
+          "income": 103792000,
+          "budgeted": 10000000,
+          "activity": -10000000,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 10000000,
+              "balance": 10000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 10000000,
+              "activity": -20000000,
+              "balance": -10000000
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": 266376000,
+          "shown_to_be_budgeted": 266376000,
+          "income": 0,
+          "budgeted": 40000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 20000000,
+              "activity": 0,
+              "balance": 30000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 20000000,
+              "activity": 0,
+              "balance": 20000000
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": 266376000,
+          "shown_to_be_budgeted": 266376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 30000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 20000000
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": 266376000,
+          "shown_to_be_budgeted": 266376000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 30000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 20000000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s15-g3-card-plus-over",
+      "description": "(g) plus Celebrations assigned 400,000.00 in January 2027 (more than December has left over).",
+      "account_balances": {
+        "acc-1-checking": 316376000,
+        "acc-2-card": -20000000
+      },
+      "transactions": [
+        {
+          "id": "tx-01",
+          "account_id": "acc-1-checking",
+          "date": "2026-09-03",
+          "amount": 5000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-02",
+          "account_id": "acc-1-checking",
+          "date": "2026-10-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-03",
+          "account_id": "acc-1-checking",
+          "date": "2026-11-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-04",
+          "account_id": "acc-1-checking",
+          "date": "2026-12-03",
+          "amount": 103792000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": "payee-employer",
+          "category_id": "cat-00-rta",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        },
+        {
+          "id": "tx-05",
+          "account_id": "acc-2-card",
+          "date": "2026-12-06",
+          "amount": -20000000,
+          "memo": null,
+          "cleared": "cleared",
+          "approved": true,
+          "payee_id": null,
+          "category_id": "cat-20-rent",
+          "transfer_account_id": null,
+          "transfer_transaction_id": null,
+          "deleted": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-09-01",
+          "to_be_budgeted": 5000000,
+          "shown_to_be_budgeted": 0,
+          "income": 5000000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 5000000,
+              "balance": 5000000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-10-01",
+          "to_be_budgeted": 108792000,
+          "shown_to_be_budgeted": 0,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 108792000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-11-01",
+          "to_be_budgeted": 212584000,
+          "shown_to_be_budgeted": 0,
+          "income": 103792000,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 212584000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            }
+          ]
+        },
+        {
+          "month": "2026-12-01",
+          "to_be_budgeted": 306376000,
+          "shown_to_be_budgeted": 0,
+          "income": 103792000,
+          "budgeted": 10000000,
+          "activity": -10000000,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 103792000,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 10000000,
+              "balance": 10000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 10000000,
+              "activity": -20000000,
+              "balance": -10000000
+            }
+          ]
+        },
+        {
+          "month": "2027-01-01",
+          "to_be_budgeted": -133624000,
+          "shown_to_be_budgeted": -133624000,
+          "income": 0,
+          "budgeted": 440000000,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 400000000,
+              "activity": 0,
+              "balance": 400000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 20000000,
+              "activity": 0,
+              "balance": 30000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 20000000,
+              "activity": 0,
+              "balance": 20000000
+            }
+          ]
+        },
+        {
+          "month": "2027-02-01",
+          "to_be_budgeted": -133624000,
+          "shown_to_be_budgeted": -133624000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 400000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 30000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 20000000
+            }
+          ]
+        },
+        {
+          "month": "2027-03-01",
+          "to_be_budgeted": -133624000,
+          "shown_to_be_budgeted": -133624000,
+          "income": 0,
+          "budgeted": 0,
+          "activity": 0,
+          "deleted": false,
+          "categories": [
+            {
+              "id": "cat-10-celebrations",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 400000000
+            },
+            {
+              "id": "cat-11-therapy",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-00-rta",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 316376000
+            },
+            {
+              "id": "cat-01-uncategorized",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 0
+            },
+            {
+              "id": "cat-30-card",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 30000000
+            },
+            {
+              "id": "cat-20-rent",
+              "budgeted": 0,
+              "activity": 0,
+              "balance": 20000000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

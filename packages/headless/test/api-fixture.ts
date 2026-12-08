@@ -41,6 +41,7 @@ export const record = (key: string, ops: LedgerRecord['ops']): LedgerRecord => (
 });
 export const CONFIG: HeadlessConfig = {
   url: 'http://budgero.test',
+  auth: 'password',
   user: 'u',
   spaceId: 'space',
   budgetId: BUDGET,

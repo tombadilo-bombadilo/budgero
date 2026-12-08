@@ -129,19 +129,75 @@ describe('reads', () => {
     expect((await get('/v1/transactions?payee=Bulk&offset=1000')).body.data).toHaveLength(1);
   }, 30_000);
 
-  it('bad query values ⇒ 400 schema', async () => {
-    for (const q of [
-      'limit=0',
-      'limit=x',
-      'offset=-1',
-      'since=2026-1-1',
-      'cleared=maybe',
-      'account=abc',
+  it('bad query values ⇒ 422 schema with the field', async () => {
+    for (const [q, field] of [
+      ['limit=0', 'limit'],
+      ['limit=x', 'limit'],
+      ['offset=-1', 'offset'],
+      ['since=2026-1-1', 'since'],
+      ['since=2026-02-31', 'since'], // not a calendar day: once matched everything
+      ['until=2026-04-31', 'until'],
+      ['since=2026-11-20&until=2026-11-10', 'until'], // since after until: once an empty list
+      ['cleared=maybe', 'cleared'],
+      ['account=abc', 'account'],
     ]) {
       const { status, body } = await get(`/v1/transactions?${q}`);
-      expect(status, q).toBe(400);
-      expect(body.error).toBe('schema');
+      expect(status, q).toBe(422);
+      expect(body, q).toMatchObject({ error: 'schema', field });
+      expect(typeof body.message).toBe('string');
     }
+    expect((await get('/v1/transactions?since=2026-11-10&until=2026-11-10')).status).toBe(200);
+  });
+
+  it('payee matches a case-insensitive part of the payee, or "Transfer: <account>" of a transfer row', async () => {
+    const savings = (await s.accounts.createAccount('Savings', mine, 'savings', 'EUR', ZERO_MILLI))
+      .ID;
+    await s.transactions.addTransaction(
+      ZERO_MILLI,
+      asMilli(500),
+      acct,
+      0,
+      mine,
+      '2026-11-15',
+      '',
+      'tid-p',
+      ''
+    );
+    await s.transactions.addTransaction(
+      asMilli(500),
+      ZERO_MILLI,
+      savings,
+      0,
+      mine,
+      '2026-11-15',
+      '',
+      'tid-p',
+      ''
+    );
+    const payees = async (q: string) =>
+      (
+        (await get(`/v1/transactions?payee=${encodeURIComponent(q)}`)).body.data as {
+          Payee?: string;
+          TransferAccountName?: string;
+        }[]
+      ).map((t) => t.Payee || `Transfer: ${t.TransferAccountName}`);
+    expect(await payees('sho')).toEqual(['Shop', 'Shop', 'Shop', 'Shop']);
+    expect(await payees('transfer: savings')).toEqual(['Transfer: Savings']);
+    expect((await payees('Transfer')).sort()).toEqual(['Transfer: Checking', 'Transfer: Savings']);
+  });
+
+  it('a transaction list carries page {total, limit, offset, hasMore}', async () => {
+    const r = (await get(`/v1/transactions?payee=Shop&limit=2&offset=1`)).body;
+    expect(r.page).toEqual({ total: 4, limit: 2, offset: 1, hasMore: true });
+    expect((await get(`/v1/transactions?payee=Shop&limit=2&offset=2`)).body.page.hasMore).toBe(
+      false
+    );
+    expect((await get('/v1/transactions?payee=Nobody')).body.page).toEqual({
+      total: 0,
+      limit: 100,
+      offset: 0,
+      hasMore: false,
+    });
   });
 
   it('a split row carries its lines (category, amounts, memo); plain rows have no splits', async () => {
@@ -217,7 +273,7 @@ describe('reads', () => {
     expect(row.Activity).toBe(-10000);
     for (const k of ['Assigned', 'Activity', 'Available'])
       expect(Number.isInteger(row[k])).toBe(true);
-    expect((await get('/v1/months/2026-13')).status).toBe(400);
+    expect((await get('/v1/months/2026-13')).status).toBe(422);
   });
 
   it('/v1/recurring answers', async () => {
@@ -229,6 +285,7 @@ describe('status', () => {
   it('/v1/status has exactly this field set', async () => {
     const { body } = await get('/v1/status', ADMIN);
     expect(Object.keys(body).sort()).toEqual([
+      'bundledVersion',
       'cursor',
       'last_exit',
       'last_nack',
@@ -239,11 +296,13 @@ describe('status', () => {
       'reason',
       'restores_inproc_24h',
       'rules_in_budget',
+      'serverVersion',
       'stale',
       'state',
       'versions',
     ]);
     expect(body.versions).toEqual({ server: null, bundled: 'dev' });
+    expect(body).toMatchObject({ serverVersion: null, bundledVersion: 'dev' });
     expect(body.cursor).toBe(42);
     expect(body.rules_in_budget).toBe(0);
   });

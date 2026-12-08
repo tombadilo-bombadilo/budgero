@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { json, type Result } from '../src/api/result.js';
 import type { WriteRequest } from '../src/writes/engine.js';
 import { drainPushQueue, type PushItem } from '../src/writes/push-drain.js';
+import { log } from '../src/logging.js';
+
+vi.mock('../src/logging.js', () => ({ log: vi.fn() }));
 
 const ADD = {
   op: 'transactions.add',
@@ -34,7 +37,7 @@ function setup(
       reqs.push(r);
       return json(answers.shift() ?? 200, {});
     }),
-    budgetId: 4,
+    budgetIds: () => [4, 5], // both budgets of the space
   };
   return { deps, acks, reqs };
 }
@@ -66,6 +69,15 @@ describe('drainPushQueue', () => {
     expect(acks).toEqual([['q1', 'processed']]);
   });
 
+  it('drains an item for any budget of the space, not only the default one', async () => {
+    const { deps, acks, reqs } = setup([{ id: 's2', encrypted_payload: 'second' }], {
+      second: { ...ADD, args: { ...ADD.args, budgetId: 5 } },
+    });
+    expect(await drainPushQueue(deps)).toEqual({ processed: 1, failed: 0, left: 0 });
+    expect(reqs[0]!.ops[0]!.args.budgetId).toBe(5);
+    expect(acks).toEqual([['s2', 'processed']]);
+  });
+
   it('leaves for the web app what it cannot judge: undecryptable, other budget, op the Push API does not send', async () => {
     const { deps, acks, reqs } = setup(
       [
@@ -83,15 +95,29 @@ describe('drainPushQueue', () => {
     expect(acks).toEqual([]);
   });
 
-  it('acks failed on a refusal (422) or an admin drop (409), keeps a 202 pending, stops at a closed gate (503)', async () => {
+  it('acks failed only on an admin drop (409); leaves a refusal (422) and a 202 pending, stops at a closed gate (503)', async () => {
     const items = ['r', 'd', 'p', 'g', 'z'].map((id) => ({ id, encrypted_payload: 'p' }));
     const { deps, acks, reqs } = setup(items, { p: ADD }, [422, 409, 202, 503]);
-    expect(await drainPushQueue(deps)).toEqual({ processed: 0, failed: 2, left: 2 });
+    expect(await drainPushQueue(deps)).toEqual({ processed: 0, failed: 1, left: 3 });
     expect(reqs.map((r) => r.key)).toEqual(['pushq_r', 'pushq_d', 'pushq_p', 'pushq_g']);
-    expect(acks).toEqual([
-      ['r', 'failed'],
-      ['d', 'failed'],
-    ]);
+    expect(acks).toEqual([['d', 'failed']]);
+  });
+
+  it('a refused item (422) stays pending, retried every pass, logged once per item id', async () => {
+    vi.mocked(log).mockClear();
+    const refused = new Set<string>();
+    const items = ['r1', 'r2'].map((id) => ({ id, encrypted_payload: 'p' }));
+    const { deps, acks, reqs } = setup(items, { p: ADD }, [422, 422, 422, 422, 200, 422]);
+    const pass = () => drainPushQueue({ ...deps, refused });
+    expect(await pass()).toEqual({ processed: 0, failed: 0, left: 2 });
+    expect(await pass()).toEqual({ processed: 0, failed: 0, left: 2 });
+    expect(await pass()).toEqual({ processed: 1, failed: 0, left: 1 }); // r1 went through later
+    expect(reqs).toHaveLength(6);
+    expect(acks).toEqual([['r1', 'processed']]);
+    const refusedLogs = vi
+      .mocked(log)
+      .mock.calls.filter((c) => (c[2] as { why?: string } | undefined)?.why === 'refused');
+    expect(refusedLogs.map((c) => (c[2] as { item: string }).item)).toEqual(['r1', 'r2']);
   });
 
   it('acks without executing an item the local DB already applied (web app drained it, its ack was lost)', async () => {

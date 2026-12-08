@@ -29,6 +29,17 @@ function budgetOf(s: Services, kind: RefKind, id: number, budgetId: number): num
   }
 }
 
+const NOUN: Record<RefKind, string> = {
+  tx: 'transaction',
+  account: 'account',
+  category: 'category',
+  group: 'category group',
+  label: 'label',
+  recurring: 'recurring transaction',
+  rule: 'rule',
+  budget: 'budget',
+};
+
 type Line = { transferAccountId?: number | null; inflow?: number; outflow?: number };
 interface Template {
   accountId: number;
@@ -121,8 +132,13 @@ export function assertOwnership(
   budgetId: number
 ): void {
   walkShape(shapeOf(op, args), args, '', budgetId, (path, kind, id) => {
-    if (budgetOf(services, kind, id, budgetId) !== budgetId)
-      throw new SchemaError(path, `${path} is not in budget ${budgetId}`);
+    const owner = budgetOf(services, kind, id, budgetId);
+    if (owner === undefined) throw new SchemaError(path, `no ${NOUN[kind]} ${id}`);
+    if (owner !== budgetId)
+      throw new SchemaError(
+        path,
+        `${NOUN[kind]} ${id} is in another budget, not budget ${budgetId}`
+      );
   });
   assertRecurringTemplate(op, args, services);
   if (op === 'transactions.addTransfer') assertTransferLegs(args, services);
@@ -130,13 +146,26 @@ export function assertOwnership(
   // the app edits those through the closed transfer ops, so the headless refuses it (decided 01/12/2026).
   if (op === 'transactions.updateColumn' && args.columnName === 'AccountID') {
     const row = services.transactions.getTransactionByID(args.id as number);
-    if (row.TransferID) throw new SchemaError('newValue', 'a transfer leg cannot change account');
+    if (row.TransferID) {
+      const other = services.transactions
+        .getTransactionsByTransferID(row.TransferID)
+        .find((l) => l.ID !== row.ID);
+      throw new SchemaError(
+        'newValue',
+        other && other.AccountID === args.newValue
+          ? `transaction ${row.ID} is one side of a transfer and that account is the other side: a transfer needs two different accounts. Delete the transfer instead (both sides go)`
+          : `transaction ${row.ID} is one side of a transfer and cannot move to another account on its own. Delete the transfer and add a new one between the right accounts`
+      );
+    }
     // the registry's prepare (rejectMoveIntoTransferTarget) would throw after earlier PATCH ops landed
     if (
       args.newValue !== row.AccountID &&
       services.splits.getSplits(row.ID).some((l) => l.TransferAccountID === args.newValue)
     ) {
-      throw new SchemaError('newValue', 'a split line transfers to that account');
+      throw new SchemaError(
+        'newValue',
+        `a split line of transaction ${row.ID} transfers to that account: a transaction cannot transfer to its own account`
+      );
     }
   }
   if (op === 'transactions.deleteByRef') {

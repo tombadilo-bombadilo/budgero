@@ -1,0 +1,38 @@
+{{define "edition"}}Version {{.Release.Number}}{{end}}
+
+{{define "content"}}
+<div style="text-align: left;">
+<p class="eyebrow">What's new · {{.Release.Date}}</p>
+
+<h1 class="hed">Budgero {{.Release.Number}}</h1>
+
+<p class="body">Hi{{if .FirstName}} {{.FirstName}}{{end}},</p>
+
+<p class="dek">{{.Release.Summary}}</p>
+
+{{range .Release.Groups}}
+<p class="section-label">{{.Label}}</p>
+{{range .Items}}
+<p class="item-title">{{.Title}}</p>
+<p class="body" style="margin: 0 0 16px 0;">{{.Description}}</p>
+{{end}}
+{{end}}
+
+<div class="btn-wrap">
+  <a href="{{.Release.ChangelogURL}}" target="_blank" rel="noopener" style="display:inline-block;padding:14px 24px;background-color:#111c34;color:#f8f6f0;text-decoration:none;font-weight:600;border:1px solid #111c34;">See the full changelog</a>
+</div>
+
+{{if .Release.Acknowledgements}}
+<p class="body muted" style="margin-top: 22px;">
+  Thanks to {{range .Release.Acknowledgements}}{{.Sep}}<a href="{{.URL}}" target="_blank" rel="noopener">@{{.GithubUsername}}</a> ({{.Contribution}}){{end}} for contributing to this release.
+</p>
+{{end}}
+</div>
+{{end}}
+
+{{define "footer"}}
+You're getting this because you have a Budgero account. We email when a new
+version comes out. <a href="{{.UnsubscribeURL}}">Unsubscribe</a> in one click,
+or turn these emails off in Settings → Security &amp; Privacy. Questions:
+<a href="mailto:hello@budgero.app">hello@budgero.app</a>.
+{{end}}

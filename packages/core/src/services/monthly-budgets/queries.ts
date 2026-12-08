@@ -9,6 +9,7 @@ import {
   ReadyToAssignBreakdown,
 } from './types.js';
 import type { RtaMode } from '../budgets/types.js';
+import { futureAssignmentDeduction } from './future-assignments.js';
 
 import { createLogger } from '../../logger.js';
 
@@ -657,9 +658,8 @@ export class MonthlyBudgetQueries {
    * Counts income and assignments only up to and including `month`, subtracts
    * prior-month cash overspending (each overspent category's negative cash
    * balance is pulled from Ready to Assign the month after it happens, rather
-   * than carried inside the category). A historical month's API value is not
-   * retroactively reduced by assignments made in later months; those affect
-   * Ready to Assign when their own month is reached.
+   * than carried inside the category), then deducts money already assigned in
+   * later months, capped at what is left over (see futureAssignmentDeduction).
    * Credit-card overspending is left to the CC Payment system and never
    * deducted here.
    */
@@ -729,6 +729,13 @@ export class MonthlyBudgetQueries {
     );
     const monthlyAssignments = new Map<string, number>();
     for (const r of assignmentRows) monthlyAssignments.set(r.Month, r.total);
+    // Every assignment in any month, for the "assigned in later months" part.
+    const allAssignments =
+      getRow<{ total: number }>(
+        this.db,
+        `SELECT IFNULL(SUM(Amount), 0) AS total FROM assignments WHERE BudgetID = ?1`,
+        budgetId
+      )?.total ?? 0;
 
     // 3. Grouped monthly off-budget transfers
     const offBudgetRows = allRows<{ Month: string; total: number }>(
@@ -870,11 +877,13 @@ export class MonthlyBudgetQueries {
       const priorCashOverspend = overspendsForMonth.reduce((sum, o) => sum + o.amount, 0);
 
       const leftover = inc - ass - off + inB + debt + rev - priorCashOverspend;
-      const readyToAssign = leftover;
+      const futureAssignments = futureAssignmentDeduction(leftover, allAssignments - ass);
+      const readyToAssign = leftover - futureAssignments;
 
       debugLog(`Ready to Assign (batch, through ${month}):`);
       debugLog(`  Income: ${inc.toLocaleString()}`);
       debugLog(`  Assignments: ${ass.toLocaleString()}`);
+      debugLog(`  Future assignments: ${futureAssignments.toLocaleString()}`);
       debugLog(`  Off-budget transfers: ${off.toLocaleString()}`);
       debugLog(`  On-budget transfers: ${inB.toLocaleString()}`);
       debugLog(`  Prior cash overspend: ${priorCashOverspend.toLocaleString()}`);
@@ -885,7 +894,7 @@ export class MonthlyBudgetQueries {
         month,
         income: asMilli(inc),
         assignments: asMilli(ass),
-        futureAssignments: asMilli(0),
+        futureAssignments: asMilli(futureAssignments),
         offBudgetTransfers: asMilli(off),
         inBudgetTransfers: asMilli(inB),
         debtInflows: asMilli(debt),

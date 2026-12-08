@@ -75,6 +75,19 @@ func (r *PushRepository) MarkTokenUsed(ctx context.Context, userID string) error
 	return r.queries.MarkPushTokenUsed(ctx, userID)
 }
 
+// GetQueueItem returns one push queue item.
+func (r *PushRepository) GetQueueItem(ctx context.Context, itemID string) (*domain.PushQueueItem, error) {
+	row, err := r.queries.GetPushQueueItem(ctx, itemID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, domain.ErrPushQueueItemNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	item := ToPushQueueItem(&row)
+	return &item, nil
+}
+
 // CreateQueueItem adds a new item to the push notification queue.
 func (r *PushRepository) CreateQueueItem(ctx context.Context, item *domain.PushQueueItem) error {
 	return r.queries.CreatePushQueueItem(ctx, sqlc.CreatePushQueueItemParams{

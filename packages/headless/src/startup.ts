@@ -11,6 +11,7 @@ import { ConfigError } from './errors.js';
 import type { HaltReason } from './exit-codes.js';
 import { clearExitInfo, readExitInfo, writeExitInfo, type ExitInfo } from './exit-info.js';
 import { Mutex } from './locks.js';
+import { clearApiPort } from './api-port.js';
 import { acquireWorkerLock, realLockMe, type LockMe } from './single-instance.js';
 import { log } from './logging.js';
 import { StateMachine, type ExitCode } from './state.js';
@@ -47,6 +48,7 @@ export interface ApiServer {
 export interface StartupInfo {
   /** The previous run's exit-info, read before it is cleared. */
   lastExit?: ExitInfo;
+  /** The server's build_version; it may differ from ours (logged once, never a halt). */
   serverVersion?: string;
   bundledVersion: string;
   /** Set once the activation report was accepted: reads open in bootstrapping (stale). */
@@ -130,6 +132,7 @@ const REFRESH_LEAD_MS = 5 * 60_000;
 const MAX_TIMER_MS = 2 ** 31 - 1; // setTimeout fires at once above this (720 h TTL is larger)
 const POLL_MS = 250;
 const PUSH_DRAIN_MS = 60_000;
+const LEDGER_PRUNE_MS = 24 * 3_600_000;
 
 interface Args {
   dir: string;
@@ -193,6 +196,7 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
   let refreshing: Promise<void> | undefined;
   let settleTimer: NodeJS.Timeout | undefined;
   let drainTimer: NodeJS.Timeout | undefined;
+  let pruneTimer: NodeJS.Timeout | undefined;
   const sleeps = new Set<NodeJS.Timeout>();
 
   const uptime = () => Math.round((deps.now() - startedAt) / 1000);
@@ -257,11 +261,15 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
     refreshTimer.unref?.();
   };
 
-  /** Re-login; a 401 (or any non-transport failure) ⇒ halt auth_failed; transport ⇒ retry in 30 s. */
+  /**
+   * Re-login; a 401 (or any non-transport failure) ⇒ halt auth_failed; transport ⇒ retry in 30 s.
+   * An access key has nothing to refresh: the 401 that asked for it means the key is revoked or unknown.
+   */
   const refreshToken = (): Promise<void> =>
     (refreshing ??= (async () => {
+      if (config!.auth === 'accessKey') return void halt('auth_failed');
       try {
-        const r = await http.login(config!.user, password!);
+        const r = await http.login(config!.user!, password!);
         token = r.token;
         scheduleRefresh(r.expiresAt);
       } catch (e) {
@@ -278,6 +286,7 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
 
   let config: HeadlessConfig | undefined;
   let password: string | undefined;
+  let accessKey: string | undefined;
   let http!: StartupHttp;
   const blobVersion = () => built?.coordinator.getSyncDiagnostics()?.blobVersion ?? 0;
 
@@ -352,6 +361,8 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
   // Push API queue: what the web app does at startup, every minute while live. Read-only never writes.
   let drainRunning = false;
   let drainWrites: WriteEngine | undefined;
+  const drainRefused = new Set<string>(); // 422 items already logged: they stay pending, logged once
+  let drainLeft = 0;
   function startPushDrain(): void {
     if (config!.readOnly || drainTimer || !http.pushQueue || !http.ackPushItem || !drainWrites)
       return;
@@ -373,9 +384,13 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
           applied: (id) => c.isMutationApplied?.(id) ?? false,
           recorded: (key) => writes.hasRecord(key),
           execute: (req) => writes.execute(req),
-          budgetId: config!.budgetId,
+          budgetIds: () => built?.budgetIds() ?? [],
+          refused: drainRefused,
         });
-        if (o.processed || o.failed || o.left) log('info', 'push drain pass', { ...o });
+        // items left pending come back every minute: log a pass only when something changed
+        if (o.processed || o.failed || o.left !== drainLeft)
+          log('info', 'push drain pass', { ...o });
+        drainLeft = o.left;
       } catch (e) {
         log('warn', 'push drain pass failed, retried next minute', { err: e });
       } finally {
@@ -398,7 +413,8 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
       // after the lock: it proves the dir writable (else config:dir) and that no other worker owns exit-info
       info.lastExit = readExitInfo(dir);
       clearExitInfo(dir);
-      loaded = await loadConfig(dir, process.getuid!());
+      await clearApiPort(dir); // a stale api-port would point a supervisor at the last run's port
+      loaded = await loadConfig(dir, process.getuid?.());
     } catch (e) {
       if (e instanceof ConfigError) return exitNow(1, e.reason);
       throw e;
@@ -431,6 +447,7 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
     }
     config = loaded.config;
     password = loaded.secrets.password;
+    accessKey = loaded.secrets.accessKey;
     const { spaceId } = config;
     sm.set('bootstrapping');
     // 2. tokens: loaded with the config, handed to the API below
@@ -499,11 +516,20 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
       // drain rule: ops in the outbox now dequeue during the startup drain, with no verdict
       ledger.markDrained(box.currentIds());
       await ledger.save();
+      await ledger.prune(new Date()); // terminal records older than 30 days
       if (box.currentIds().size === 0) await quarantine.dropTainted();
     } catch (e) {
       if (e instanceof ConfigError) return exitNow(1, e.reason);
       throw e;
     }
+    pruneTimer = setInterval(
+      () =>
+        void ledger
+          .prune(new Date())
+          .catch((e) => log('warn', 'ledger prune failed, retried in 24 h', { err: e })),
+      LEDGER_PRUNE_MS
+    );
+    pruneTimer.unref?.();
     pending = box.currentIds();
     if (pending.size > 0) {
       sm.startupDrain = true;
@@ -551,8 +577,9 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
       chains,
       startedAt,
     });
-    // 7. version check
-    let version: { build_version: string } | undefined;
+    // 7. version check: proves the url answers as Budgero. A different build is fine (the sync protocol and the
+    // data format are checked on their own: a newer format is the WebSocket's 426 and the nack format_too_new)
+    let version: { build_version?: unknown } | undefined;
     try {
       version = await withRetry('version check', () => http.versionLatest());
     } catch (e) {
@@ -562,19 +589,25 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
       ));
     }
     if (!version) return;
-    info.serverVersion = version.build_version;
-    if (args.bench && BUNDLED_VERSION === 'dev') {
-      log('warn', 'bench with an unversioned bundle: server version not checked', {
-        server: version.build_version,
-      });
-    } else if (version.build_version === 'unknown' || version.build_version !== BUNDLED_VERSION) {
-      log('error', 'version mismatch', { server: version.build_version, bundled: BUNDLED_VERSION });
+    if (typeof version.build_version !== 'string' || version.build_version === '') {
+      log('error', 'version check: the answer has no build_version');
       return void (await halt('version_mismatch'));
     }
-    // 8. login
+    info.serverVersion = version.build_version;
+    if (version.build_version !== BUNDLED_VERSION) {
+      log('info', 'server version differs', {
+        server: version.build_version,
+        bundled: BUNDLED_VERSION,
+      });
+    }
+    // 8. login (an access key is the bearer as it is: no login, no refresh)
+    if (accessKey !== undefined) {
+      token = accessKey;
+      return activate();
+    }
     let session: { token: string; expiresAt: number } | undefined;
     try {
-      session = await withRetry('login', () => http.login(config!.user, password!));
+      session = await withRetry('login', () => http.login(config!.user!, password!));
     } catch (e) {
       log('error', 'login failed', { err: e });
       return void (await halt(
@@ -584,7 +617,12 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
     if (!session || aborted()) return;
     token = session.token;
     scheduleRefresh(session.expiresAt);
-    // 9. activate (the activation verdict runs inside onSpaceActivated)
+    return activate();
+  }
+
+  // 9. activate (the activation verdict runs inside onSpaceActivated)
+  async function activate(): Promise<void> {
+    if (!built || !config || aborted()) return;
     await built.activate();
     if (!aborted()) {
       const budgets = built.budgetIds();
@@ -626,6 +664,7 @@ export function runStartup(argv: string[], deps: MainDeps): Startup {
     clearTimeout(refreshTimer);
     clearInterval(settleTimer);
     clearInterval(drainTimer);
+    clearInterval(pruneTimer);
     for (const t of sleeps) clearTimeout(t);
     await api?.close();
   }

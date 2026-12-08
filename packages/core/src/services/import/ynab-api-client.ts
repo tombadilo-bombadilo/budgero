@@ -1,5 +1,6 @@
 import type {
   YNABApiMoneyMovement,
+  YNABApiMonthSummary,
   YNABApiPlan,
   YNABApiPlanSnapshot,
   YNABApiPlanSummary,
@@ -70,17 +71,30 @@ export class YNABApiClient {
     // These are separate YNAB endpoints. Retry if the plan changes between
     // reads so normalization never combines two different source revisions.
     for (let attempt = 0; attempt < 3; attempt++) {
-      const [data, movementData] = await Promise.all([
+      const [data, movementData, monthData] = await Promise.all([
         this.get<{ plan: YNABApiPlan; server_knowledge: number }>(`/plans/${encodedPlanId}`),
         this.get<{ money_movements: YNABApiMoneyMovement[]; server_knowledge: number }>(
           `/plans/${encodedPlanId}/money_movements`
         ),
+        // Ready to Assign as YNAB shows it: the plan export leaves out money
+        // assigned in later months, this endpoint takes it out.
+        this.get<{ months: YNABApiMonthSummary[]; server_knowledge: number }>(
+          `/plans/${encodedPlanId}/months`
+        ),
       ]);
-      if (data.server_knowledge === movementData.server_knowledge) {
+      if (
+        data.server_knowledge === movementData.server_knowledge &&
+        data.server_knowledge === monthData.server_knowledge
+      ) {
         return {
           plan: data.plan,
           serverKnowledge: data.server_knowledge,
           moneyMovements: movementData.money_movements,
+          monthSummaries: monthData.months.map((month) => ({
+            month: month.month,
+            deleted: month.deleted,
+            to_be_budgeted: month.to_be_budgeted,
+          })),
         };
       }
     }

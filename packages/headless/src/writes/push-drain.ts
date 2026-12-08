@@ -44,7 +44,10 @@ export interface PushDrainDeps {
   /** The write ledger has a record for this key: this headless executed the item, the ledger knows its fate. */
   recorded(key: string): boolean;
   execute(req: WriteRequest): Promise<Result>;
-  budgetId: number;
+  /** The budgets of the space: an item for any of them is drained (one connection covers every budget). */
+  budgetIds(): number[];
+  /** Item ids whose 422 was already logged (kept across passes by the caller): each is logged once. */
+  refused?: Set<string>;
 }
 
 export interface DrainOutcome {
@@ -55,8 +58,9 @@ export interface DrainOutcome {
 
 /**
  * One pass over the pending items. An item the headless cannot judge (undecryptable, newer format, an op or a
- * budget it does not serve) stays pending for the web app: only an item the engine executed (200) or refused in
- * prepare (422, as the web app's mutation_error) or dropped by the admin (409) is acked. A closed gate (503) ends the pass.
+ * budget not of this space) stays pending for the web app, and so does one the engine refused in prepare (422):
+ * the web app, with rules and a fresher view, may still apply it, and a `failed` ack would drop it for good.
+ * Only an item the engine executed (200) or the admin dropped (409) is acked. A closed gate (503) ends the pass.
  */
 export async function drainPushQueue(d: PushDrainDeps): Promise<DrainOutcome> {
   const out: DrainOutcome = { processed: 0, failed: 0, left: 0 };
@@ -88,10 +92,10 @@ export async function drainPushQueue(d: PushDrainDeps): Promise<DrainOutcome> {
       }
     }
     if (Array.isArray(args.splits)) args = asPushedArgs(args);
-    // updateByRef / deleteByRef / deleteTransfer carry no budgetId (they address a pushed row): the space's budget
+    // updateByRef / deleteByRef / deleteTransfer carry no budgetId (they address a pushed row)
     if (
       !PUSH_OPS.has(op) ||
-      (args.budgetId !== undefined && Number(args.budgetId) !== d.budgetId)
+      (args.budgetId !== undefined && !d.budgetIds().includes(Number(args.budgetId)))
     ) {
       log('warn', 'push drain: item left for the web app', { item: item.id, why: 'scope', op });
       out.left++;
@@ -119,11 +123,23 @@ export async function drainPushQueue(d: PushDrainDeps): Promise<DrainOutcome> {
     if (r.status === 200) {
       await d.ack(item.id, 'processed');
       out.processed++;
-    } else if (r.status === 422 || r.status === 409) {
-      await d.ack(item.id, 'failed');
+    } else if (r.status === 409) {
+      await d.ack(item.id, 'failed'); // dropped by the admin
       out.failed++;
-    } // refused, or dropped by the admin
-    else out.left++; // 202: not dequeued yet, the next pass answers it from the ledger
+    } else {
+      // 422: refused, left for the web app (retried every pass, logged once). 202: not dequeued yet, the next
+      // pass answers it from the ledger
+      if (r.status === 422 && !d.refused?.has(item.id)) {
+        d.refused?.add(item.id);
+        log('warn', 'push drain: item left for the web app', {
+          item: item.id,
+          why: 'refused',
+          op,
+          field: (r.body as { field?: unknown } | undefined)?.field,
+        });
+      }
+      out.left++;
+    }
   }
   return out;
 }

@@ -21,10 +21,72 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.25.0',
+    date: 'December 8, 2026',
+    summary:
+      'Use your budget from the terminal and from AI assistants with the new budgero command line tool and MCP server, plus Ready to Assign that matches YNAB month for month.',
+    isLatest: true,
+    items: [
+      {
+        type: 'new',
+        title: 'Command line tool and MCP server',
+        description:
+          'Run npx budgero to read and change your budget from a terminal, or connect an AI assistant that supports MCP (Claude Desktop, Claude Code, Codex, Cursor, VS Code, Gemini CLI and others). It runs on your own computer, so your budget stays end-to-end encrypted. See the CLI and MCP guide.',
+      },
+      {
+        type: 'new',
+        title: 'Access keys',
+        description:
+          'Settings → Access keys connects a device with a one-time code. Choose read only or read and write, allow deletes only if you want to, and revoke a key to disconnect the device at once. One connection covers every budget in the workspace.',
+      },
+      {
+        type: 'fixed',
+        title: 'Monthly Ready to Assign matches YNAB',
+        description:
+          'In Monthly mode, money assigned to a later month is now held back from earlier months, never below zero, exactly as YNAB does. If you assigned ahead, earlier months may show a lower Ready to Assign than before. Your data did not change.',
+      },
+      {
+        type: 'fixed',
+        title: 'YNAB import checks',
+        description:
+          'Importing from YNAB now checks every month against the Ready to Assign YNAB shows, and budgets whose categories YNAB lists only per month import cleanly instead of showing differences in every month.',
+      },
+      {
+        type: 'fixed',
+        title: 'Amount keypad on phones',
+        description:
+          'On a phone, Add Transaction no longer opens the amount keypad on its own and blocks the other fields.',
+      },
+      {
+        type: 'improved',
+        title: 'Self-hosted headless client can write',
+        description:
+          'The headless client for self-hosted Budgero can now add and change transactions and assignments over its local REST API, and applies Push API items without a browser open.',
+      },
+      {
+        type: 'improved',
+        title: 'Your reason for cancelling is kept',
+        description:
+          'If you cancel your subscription, the reason and the note you write are now saved, so we can learn from them.',
+      },
+    ],
+    acknowledgements: [
+      {
+        githubUsername: 'f-liva',
+        pullRequest: 187,
+        contribution: 'Headless client writes and Push API drain, offline queue durability',
+      },
+      {
+        githubUsername: 'bockwursthans',
+        pullRequest: 183,
+        contribution: 'Amount keypad fix on phones',
+      },
+    ],
+  },
+  {
     version: 'v1.24.3',
     date: 'December 5, 2026',
     summary: 'Budgero opens your budget faster, and switching workspaces no longer pauses.',
-    isLatest: true,
     items: [
       {
         type: 'improved',

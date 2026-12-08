@@ -11,10 +11,13 @@ export interface WriteAnswer {
     result?: unknown;
     requery?: true;
     entry?: unknown;
+    reason?: string;
   }[];
   reordered?: true;
   partial?: true;
   error?: string;
+  /** `failed`: why core refused the op, when it said (its ValidationError/NotFoundError message). */
+  reason?: string;
 }
 
 export type Decision =
@@ -40,6 +43,7 @@ export function answerBody(rec: LedgerRecord, extra: Partial<WriteAnswer> = {}):
         r.requery = true;
       } else if (o.result !== undefined) r.result = o.result;
     }
+    if (o.state === 'failed' && o.reason) r.reason = o.reason;
     return r;
   });
   return {
@@ -68,7 +72,14 @@ export function decide(rec: LedgerRecord | undefined, hash: string): Decision {
   if (has('nacked'))
     return { kind: 'answer', status: 202, body: answerBody(rec, { status: 'blocked' }) };
   if (rec.ops.length === 0 || rec.ops[0].state === 'failed')
-    return { kind: 'answer', status: 422, body: answerBody(rec, { error: 'failed' }) };
+    return {
+      kind: 'answer',
+      status: 422,
+      body: answerBody(rec, {
+        error: 'failed',
+        ...(rec.ops[0]?.reason ? { reason: rec.ops[0].reason } : {}),
+      }),
+    };
   const acked = (s: string) => s === 'acked';
   if (rec.ops.every((o) => acked(o.state))) {
     return {
