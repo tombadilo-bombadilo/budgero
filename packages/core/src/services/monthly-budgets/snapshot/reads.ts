@@ -11,6 +11,7 @@ import { asMilli } from '../../../money/index.js';
 import type { MonthlyBudgetQueries } from '../queries.js';
 import type { GetMonthlyBudgetRow, ReadyToAssignBreakdown } from '../types.js';
 import type { RtaMode } from '../../budgets/types.js';
+import { futureAssignmentDeduction } from '../future-assignments.js';
 import {
   GROUP_CC_PAYMENTS,
   GROUP_INCOME,
@@ -479,14 +480,19 @@ export class SnapshotMonthlyBudgetQueries implements MonthlyBudgetSource {
       const priorCashOverspend = overspendsForMonth.reduce((sum, o) => sum + o.amount, 0);
       const offAll = off + split.off;
       const inAll = inB + split.inb;
-      const readyToAssign = inc - ass - offAll + inAll + debt + rev - priorCashOverspend;
+      const leftover = inc - ass - offAll + inAll + debt + rev - priorCashOverspend;
+      const assignedAfter = this.snap.memo(`mAssignedAfter:${index}`, () =>
+        sumAssignedOver(this.data, index + 1, Infinity)
+      );
+      const futureAssignments = futureAssignmentDeduction(leftover, assignedAfter);
+      const readyToAssign = leftover - futureAssignments;
 
       result.set(month, {
         mode: 'monthly',
         month,
         income: asMilli(inc),
         assignments: asMilli(ass),
-        futureAssignments: asMilli(0),
+        futureAssignments: asMilli(futureAssignments),
         offBudgetTransfers: asMilli(offAll),
         inBudgetTransfers: asMilli(inAll),
         debtInflows: asMilli(debt),

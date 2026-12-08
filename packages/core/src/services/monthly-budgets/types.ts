@@ -26,7 +26,13 @@ export interface ReadyToAssignBreakdown {
   income: MilliUnits;
   /** Assigned through `month` (monthly) or across all time (cumulative). */
   assignments: MilliUnits;
-  /** Reserved for breakdown compatibility; monthly historical RTA reports zero. */
+  /**
+   * Monthly mode: money assigned in months after `month` that is taken out of
+   * this month's Ready to Assign. Capped at what the month has left over and
+   * never negative (see futureAssignmentDeduction), so `readyToAssign +
+   * futureAssignments` is the amount the next month starts from. Always 0 in
+   * cumulative mode.
+   */
   futureAssignments: MilliUnits;
   offBudgetTransfers: MilliUnits;
   inBudgetTransfers: MilliUnits;

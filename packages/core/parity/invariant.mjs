@@ -31,6 +31,8 @@
 //                 refunds -> sum over rows of (assigned + activity <= M from SQL - the sum of
 //                 Assigned + Activity over months <= M) - the resets (sum of max(0, -Avail(m))
 //                 over months < M); RTA also deducts prior cash overspend, added back here.
+//   futureAssignments  monthly: money assigned in months after M that RTA(M) already
+//               deducts (capped at the leftover), added back here.
 //
 // A non-zero residual (B - RTA - Available - adjustments) is a violation.
 
@@ -202,6 +204,7 @@ export function checkZeroBasedIdentity(side, budgetId, months, reads) {
       assign: rta.assignments - rowAssigned,
       model,
       priorCashOverspend: reads.mode === 'monthly' ? rta.priorCashOverspend : 0,
+      futureAssignments: reads.mode === 'monthly' ? (rta.futureAssignments ?? 0) : 0,
     };
     const explained = Object.values(terms).reduce((s, v) => s + v, 0);
     const residual = B - rta.readyToAssign - available - explained;

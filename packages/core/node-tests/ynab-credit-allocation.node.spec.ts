@@ -103,10 +103,14 @@ async function verifySnapshot(name: string, snapshot: YNABApiPlanSnapshot): Prom
           expect(actual.fundingBreakdown!.reduce((sum, part) => sum + part.amount, 0)).toBe(funded);
         }
       }
+      // The plan export's to_be_budgeted is Ready to Assign before money assigned
+      // in later months is taken out (YNAB's months endpoint and web app take it
+      // out; see ynab-future-assignments.node.spec.ts).
+      const rta = monthly.getReadyToAssignBreakdown(result.budgetId, month.month.slice(0, 7));
       expect
         .soft(
-          monthly.getReadyToAssign(result.budgetId, month.month.slice(0, 7)),
-          `${month.month} RTA`
+          rta.readyToAssign + rta.futureAssignments,
+          `${month.month} RTA before later assignments`
         )
         .toBe(month.to_be_budgeted);
     }

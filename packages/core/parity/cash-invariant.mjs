@@ -619,7 +619,9 @@ export function checkCashConservation(side, budgetId, months, reads, opts = {}) 
     if (!monthSet.has(m)) continue;
     const budget = reads.budget[m];
     const rta = reads.rta[m];
-    let E = rta.readyToAssign;
+    // Monthly RTA(M) already deducts money assigned in later months (capped at
+    // the leftover); that money is still unassigned through M, so add it back.
+    let E = rta.readyToAssign + (monthly ? (rta.futureAssignments ?? 0) : 0);
     for (const r of budget) if (r.CategoryID !== -1) E += r.Available;
     const terms = Object.fromEntries([...runTerms].filter(([, v]) => v !== 0));
     const ref = refByMonth.get(m);
