@@ -3,6 +3,15 @@ import { servicesFor } from '../platform/services.js';
 import type { ApiCtx } from '../startup.js';
 import { CLOSED_PREFIXES, OP_POLICY } from './op-policy.js';
 import { json, NOT_FOUND, NOT_READY, type Result, type Route } from './result.js';
+import {
+  bad,
+  duplicateGroups,
+  DUPLICATE_DAYS_DEFAULT,
+  DUPLICATE_DAYS_MAX,
+  nativeNet,
+  parseRange,
+  parseTxFilter,
+} from './transaction-filters.js';
 
 /** Services over the coordinator's live DB (shared with the op registry); undefined until a DB is open. */
 export function readServices(ctx: ApiCtx): Services | undefined {
@@ -17,15 +26,6 @@ export function readsOpen(ctx: ApiCtx): boolean {
   );
 }
 
-const bad = (field: string, message = `invalid argument: ${field}`): Result =>
-  json(422, { error: 'schema', field, message });
-/** A real calendar day as YYYY-MM-DD (2026-02-31 is not one). */
-const isDay = (v: string) => {
-  if (!ISO_DATE.test(v)) return false;
-  const d = new Date(`${v}T00:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
-};
-
 /** A list page: `data` plus `page` in the envelope. */
 class Paged {
   constructor(
@@ -33,7 +33,6 @@ class Paged {
     readonly page: { total: number; limit: number; offset: number; hasMore: boolean }
   ) {}
 }
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const ID = /^[1-9]\d{0,15}$/;
 const MAX_LIMIT = 1000;
@@ -88,52 +87,64 @@ function read(path: RegExp, fn: Reader, scoped = true): Route {
 }
 
 function listTransactions(s: Services, budgetId: number, q: URLSearchParams): Result | unknown {
-  const num = (k: string) => (q.has(k) ? (ID.test(q.get(k)!) ? Number(q.get(k)) : NaN) : undefined);
-  const account = num('account');
-  const category = num('category');
-  for (const [k, v] of [
-    ['account', account],
-    ['category', category],
-  ] as const)
-    if (Number.isNaN(v)) return bad(k);
-  const since = q.get('since');
-  const until = q.get('until');
-  if (since !== null && !isDay(since))
-    return bad('since', `invalid date "${since}": use a real day as YYYY-MM-DD`);
-  if (until !== null && !isDay(until))
-    return bad('until', `invalid date "${until}": use a real day as YYYY-MM-DD`);
-  if (since !== null && until !== null && since > until)
-    return bad('until', `until (${until}) is before since (${since})`);
-  const cleared = q.get('cleared');
-  if (cleared !== null && cleared !== 'true' && cleared !== 'false') return bad('cleared');
+  const filter = parseTxFilter(s, budgetId, q);
+  if ('status' in filter) return filter;
+  const paging = parsePaging(q, 100);
+  if ('status' in paging) return paging;
+  const { limit, offset } = paging;
+  // shortcut: filters in memory over the budget's rows; move to SQL if budgets grow past ~100k rows
+  const rows = s.transactions.getAllTransactionsDetailed(budgetId).filter(filter.matches);
+  return new Paged(
+    rows.slice(offset, offset + limit).map((t) => withSplits(s, t)),
+    { total: rows.length, limit, offset, hasMore: offset + limit < rows.length }
+  );
+}
+
+/** limit (default `def`, clamped to 1000, ≥ 1) and offset (≥ 0). */
+function parsePaging(q: URLSearchParams, def: number): { limit: number; offset: number } | Result {
   const limitRaw = q.get('limit');
   if (limitRaw !== null && !ID.test(limitRaw)) return bad('limit');
-  const limit = Math.min(limitRaw === null ? 100 : Number(limitRaw), MAX_LIMIT);
+  const limit = Math.min(limitRaw === null ? def : Number(limitRaw), MAX_LIMIT);
   const offsetRaw = q.get('offset') ?? '0';
   if (!/^\d{1,15}$/.test(offsetRaw)) return bad('offset');
-  // case-insensitive part of the payee, or of what a transfer row without one shows: "Transfer: <account>"
-  const payee = q.get('payee')?.trim().toLowerCase() || null;
-  const shownPayee = (t: { Payee?: string | null; TransferAccountName?: string | null }) =>
-    [t.Payee ?? '', t.TransferAccountName ? `Transfer: ${t.TransferAccountName}` : '']
-      .join('\n')
-      .toLowerCase();
-  // shortcut: filters in memory over the budget's rows; move to SQL if budgets grow past ~100k rows
+  return { limit, offset: Number(offsetRaw) };
+}
+
+/**
+ * Groups of candidate duplicates (duplicateGroups): `days` (0-14, default 3), optional `account`, `since`,
+ * `until`; paged by group. Read-only: nothing is marked or merged.
+ */
+function listDuplicates(s: Services, budgetId: number, q: URLSearchParams): Result | unknown {
+  const daysRaw = q.get('days');
+  if (daysRaw !== null && (!/^\d{1,2}$/.test(daysRaw) || Number(daysRaw) > DUPLICATE_DAYS_MAX))
+    return bad('days', `days must be 0-${DUPLICATE_DAYS_MAX}`);
+  const days = daysRaw === null ? DUPLICATE_DAYS_DEFAULT : Number(daysRaw);
+  const accountRaw = q.get('account');
+  if (accountRaw !== null && !ID.test(accountRaw)) return bad('account');
+  const account = accountRaw === null ? undefined : Number(accountRaw);
+  const range = parseRange(q);
+  if ('status' in range) return range;
+  const { since, until } = range;
+  const paging = parsePaging(q, 100);
+  if ('status' in paging) return paging;
+  const { limit, offset } = paging;
   const rows = s.transactions
     .getAllTransactionsDetailed(budgetId)
     .filter(
       (t) =>
-        !t.IsProjected &&
         (account === undefined || t.AccountID === account) &&
-        (category === undefined || t.CategoryID === category) &&
-        (payee === null || shownPayee(t).includes(payee)) &&
         (since === null || t.Date >= since) &&
-        (until === null || t.Date <= until) &&
-        (cleared === null || Boolean(t.Cleared || t.Reconciled) === (cleared === 'true'))
+        (until === null || t.Date <= until)
     );
-  const offset = Number(offsetRaw);
+  const groups = duplicateGroups(rows, days);
   return new Paged(
-    rows.slice(offset, offset + limit).map((t) => withSplits(s, t)),
-    { total: rows.length, limit, offset, hasMore: offset + limit < rows.length }
+    groups.slice(offset, offset + limit).map((g) => ({
+      accountId: g[0]!.AccountID ?? null,
+      account: g[0]!.Account ?? null,
+      amount: nativeNet(g[0]!),
+      transactions: g.map((t) => withSplits(s, t)),
+    })),
+    { total: groups.length, limit, offset, hasMore: offset + limit < groups.length }
   );
 }
 
@@ -172,6 +183,7 @@ export const readRoutes: Route[] = [
   read(/^\/v1\/categories$/, (s, b) => s.categories.getAllCategories(b)),
   read(/^\/v1\/payees$/, (s, b) => s.payees.getPayeesWithUsage(b)),
   read(/^\/v1\/transactions$/, (s, b, _p, q) => listTransactions(s, b, q)),
+  read(/^\/v1\/transactions\/duplicates$/, (s, b, _p, q) => listDuplicates(s, b, q)),
   read(/^\/v1\/transactions\/([^/]+)$/, (s, b, [id]) => {
     if (!ID.test(id!)) return NOT_FOUND;
     const t = s.transactions

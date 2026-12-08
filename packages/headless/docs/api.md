@@ -59,33 +59,73 @@ query parameter `budgetId`: missing ⇒ `config.budgetId`; anything that is not 
 `GET /v1/budgets` ⇒ `{"data": [{"id": 1, "name": "Home", "currency": "EUR", "isDefault": true}, ...]}`
 (`currency` is the budget's display currency, left out when empty).
 
-| Route                       | `data`                                                                                                                             |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /v1/budgets`           | the space's budgets (above)                                                                                                        |
-| `GET /v1/accounts`          | `accounts.listAccounts(budgetId)`                                                                                                  |
-| `GET /v1/category-groups`   | `categories.getAllCategoryGroups(budgetId)`                                                                                        |
-| `GET /v1/categories`        | `categories.getAllCategories(budgetId)`                                                                                            |
-| `GET /v1/payees`            | `payees.getPayeesWithUsage(budgetId)`                                                                                              |
-| `GET /v1/transactions`      | `transactions.getAllTransactionsDetailed(budgetId)` rows, projected rows excluded, filtered                                        |
-| `GET /v1/transactions/{id}` | one such row; `404` if not in the budget                                                                                           |
-| `GET /v1/months/{YYYY-MM}`  | `{month, categories: getMonthlyBudget(month), readyToAssign: getReadyToAssignBreakdown(month)}` (process TZ); `422` on a bad month |
-| `GET /v1/recurring`         | `recurring.listRecurringTransactions(budgetId)` (active templates)                                                                 |
-| `GET /v1/ops`               | `{allowed, destructive, closed, closedPrefixes, allowDestructive}` (see [op tiers](#op-tiers))                                     |
+| Route                             | `data`                                                                                                                             |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/budgets`                 | the space's budgets (above)                                                                                                        |
+| `GET /v1/accounts`                | `accounts.listAccounts(budgetId)`                                                                                                  |
+| `GET /v1/category-groups`         | `categories.getAllCategoryGroups(budgetId)`                                                                                        |
+| `GET /v1/categories`              | `categories.getAllCategories(budgetId)`                                                                                            |
+| `GET /v1/payees`                  | `payees.getPayeesWithUsage(budgetId)`                                                                                              |
+| `GET /v1/transactions`            | `transactions.getAllTransactionsDetailed(budgetId)` rows, projected rows excluded, filtered                                        |
+| `GET /v1/transactions/duplicates` | groups of candidate duplicates (below)                                                                                             |
+| `GET /v1/transactions/{id}`       | one such row; `404` if not in the budget                                                                                           |
+| `GET /v1/months/{YYYY-MM}`        | `{month, categories: getMonthlyBudget(month), readyToAssign: getReadyToAssignBreakdown(month)}` (process TZ); `422` on a bad month |
+| `GET /v1/recurring`               | `recurring.listRecurringTransactions(budgetId)` (active templates)                                                                 |
+| `GET /v1/ops`                     | `{allowed, destructive, closed, closedPrefixes, allowDestructive}` (see [op tiers](#op-tiers))                                     |
 
 A split row (`Category: "Split"`) carries its lines under `splits`:
 `[{categoryId, category, transferAccountId, outflow, inflow, memo, payee}]`.
 
-`/v1/transactions` query: `account`, `category` (ids), `payee` (a case-insensitive part of the payee; a transfer
-row also matches what clients show for it, `Transfer: <other account>`), `since`/`until` (real calendar days as
-`YYYY-MM-DD`, inclusive, `since` ≤ `until`), `cleared` (`true|false`; reconciled counts as cleared), `limit`
-(default 100, clamped to 1000, ≥ 1), `offset` (≥ 0). The envelope also carries
-`page: {total, limit, offset, hasMore}` (`total` = rows matching the filters). A malformed value ⇒
-`422 {"error":"schema","field":...,"message":...}` (all read routes).
+`/v1/transactions` query (all optional, combined with AND):
+
+- `account`, `category` (ids).
+- `payee`: a case-insensitive part of the payee; a transfer row also matches what clients show for it,
+  `Transfer: <other account>`.
+- `query`: case-insensitive search, trimmed, at most 200 characters (else `422 field query`); blank = no
+  filter. Several words (split on spaces) must all match, each anywhere in the row. Searched per row: payee,
+  memo, the transfer label `Transfer: <other account>`, category (`Split` for a split row), account name,
+  label, each split line's payee, memo, category and `Transfer: <account>`, and the row's import references:
+  the bank's or file's own transaction id (SimpleFIN / Enable Banking transaction id, OFX `FITID`, CAMT
+  entry reference), the Push API `message_id`, and the payee and memo as the bank, file or integration sent
+  them (before rules or later edits). Opaque keys (file hashes, import run keys) are not searched. Use it to
+  look up a bank reference or an invoice number in a memo.
+- `amount`, `minAmount`, `maxAmount`: the **size** of the row's own amount, `|inflow − outflow|` in its
+  account's currency (`InflowNative`/`OutflowNative`, what the register shows), never the budget-currency
+  value. `amount` is exact; `minAmount`/`maxAmount` are inclusive bounds (`minAmount` ≤ `maxAmount`, else
+  `422 field maxAmount`). Split lines are not compared, only the row. With `amountFormat=units` (the default)
+  they are whole numbers in the account's storage units, as everywhere in this API: milliunits for fiat
+  (12.50 EUR = `12500`), 1e8 per unit for crypto (0.0015 BTC = `150000`). With `amountFormat=decimal` they are
+  decimal numbers (`12.5`, `0.0015`, at most 8 decimals, no sign) read in **each row's own currency**: one
+  filter then works across accounts with different currencies and scales (`amount=12.5` matches 12.50 EUR,
+  12.50 USD and 12.5 BTC). A fiat row is stored in milliunits, so a decimal finer than that (`0.0125`) never
+  matches it exactly.
+- `direction`: `inflow` (amount > 0) or `outflow` (amount < 0); a zero row matches neither.
+- `status`: `uncleared` (neither cleared nor reconciled), `cleared` (cleared, not reconciled) or `reconciled`.
+- `cleared` (`true|false`, older): `true` = cleared or reconciled, `false` = uncleared. Both `cleared` and
+  `status` may be sent when they agree (`cleared=true&status=reconciled` = reconciled); when they contradict
+  (`status=uncleared&cleared=true`, `status=cleared|reconciled&cleared=false`) ⇒ `422 field status`.
+- `since`/`until`: real calendar days as `YYYY-MM-DD`, inclusive, `since` ≤ `until`.
+- `limit` (default 100, clamped to 1000, ≥ 1), `offset` (≥ 0).
+
+The envelope also carries `page: {total, limit, offset, hasMore}` (`total` = rows matching the filters). A
+malformed value ⇒ `422 {"error":"schema","field":...,"message":...}` (all read routes).
+
+`GET /v1/transactions/duplicates` lists groups of **candidate duplicates** (read-only; nothing is marked or
+merged): rows of the same account with the same signed amount (the account's own, not zero) whose dates are
+each within `days` of the next one in the group. Projected rows and split mirror rows (the rows a split's
+transfer lines create, `TransferID` `split_transfer_…`) are left out, and two rows that share a `TransferID`
+(the legs of one transfer) never pair up; the legs of one transfer sit in different accounts with opposite
+signs anyway. Query: `days` (0-14, default 3), `account`, `since`/`until` (rows outside are ignored), `limit`
+/ `offset` (per group, as above). `data` = `[{accountId, account, amount, transactions: [rows]}]`, newest
+group first, rows oldest first, `amount` signed in storage units; `page.total` = the number of groups.
 
 `readyToAssign.mode` is the budget's Ready to Assign setting. `cumulative` (the default): income and assignments
 add up over all time up to today, so every month answers the same breakdown (`month` is today's date).
 `monthly`: income and assignments through the asked month, minus last month's overspending
-(`priorCashOverspend`); categories start each month fresh. `futureAssignments` is reserved and always `0`.
+(`priorCashOverspend`); categories start each month fresh. `futureAssignments` (monthly mode) is money assigned in
+months after the asked one, taken out of this month's Ready to Assign: capped at what the month has left over
+and never negative, so `readyToAssign + futureAssignments` is what the next month starts from. In `cumulative`
+mode it is `0`.
 
 ## Status
 
