@@ -34,16 +34,45 @@ export class FileChain {
       } finally {
         await fh.close();
       }
-      await rename(tmp, this.path);
+      await renameWithRetry(tmp, this.path);
     } catch (e) {
       await rm(tmp, { force: true });
       throw e;
     }
-    const dh = await open(dirname(this.path), 'r');
+    await syncDir(dirname(this.path));
+  }
+}
+
+const isWindows = (): boolean => process.platform === 'win32';
+
+/**
+ * fsync the directory so the rename is durable. Windows cannot open a directory as a file
+ * (EPERM/EISDIR); there NTFS journals the rename itself, so the step is skipped.
+ */
+export async function syncDir(dir: string): Promise<void> {
+  if (isWindows()) return;
+  const dh = await open(dir, 'r');
+  try {
+    await dh.sync();
+  } finally {
+    await dh.close();
+  }
+}
+
+/**
+ * On Windows a rename over a file that another process (an indexer or antivirus, or our own
+ * reader) has open fails with EPERM/EBUSY/EACCES for a moment: retry briefly. Elsewhere rename is atomic.
+ */
+export async function renameWithRetry(from: string, to: string): Promise<void> {
+  for (let attempt = 0; ; attempt++) {
     try {
-      await dh.sync();
-    } finally {
-      await dh.close();
+      await rename(from, to);
+      return;
+    } catch (e) {
+      const { code } = e as NodeJS.ErrnoException;
+      const transient = code === 'EPERM' || code === 'EBUSY' || code === 'EACCES';
+      if (!isWindows() || !transient || attempt >= 9) throw e;
+      await new Promise((r) => setTimeout(r, 20 * (attempt + 1)));
     }
   }
 }

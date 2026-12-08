@@ -33,6 +33,15 @@ export const realLockMe = (): LockMe => ({
   // A recreated container can keep the same hostname with fresh pid numbering, so a live pid
   // proves nothing: it must be a process running the worker bundle.
   isAlive: (pid) => {
+    // Windows has no /proc: only "is that pid running" can be asked (pid reuse is rare on one machine)
+    if (process.platform === 'win32') {
+      try {
+        process.kill(pid, 0);
+        return true;
+      } catch (e) {
+        return (e as NodeJS.ErrnoException).code === 'EPERM'; // exists, owned by someone else
+      }
+    }
     try {
       return readFileSync(`/proc/${pid}/cmdline`, 'utf8')
         .split('\0')

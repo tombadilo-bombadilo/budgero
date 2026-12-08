@@ -1,5 +1,6 @@
-import { open, rename, rm } from 'node:fs/promises';
+import { open, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { renameWithRetry } from './platform/files.js';
 
 /** With `port: 0` the API binds a free port; a supervisor (the CLI) reads it from this file. */
 export const API_PORT_FILE = 'api-port';
@@ -15,7 +16,7 @@ export async function writeApiPort(dir: string, port: number): Promise<void> {
   } finally {
     await fh.close();
   }
-  await rename(tmp, path);
+  await renameWithRetry(tmp, path);
 }
 
 export async function clearApiPort(dir: string): Promise<void> {
