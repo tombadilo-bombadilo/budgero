@@ -357,13 +357,19 @@ describe('YNAB API import', () => {
     });
   });
 
-  it('reads the plan and Money Movements at the same YNAB revision', async () => {
+  it('reads the plan, Money Movements and month summaries at the same YNAB revision', async () => {
     const fixture = snapshotFixture();
+    const summaries = fixture.plan.months.map((month) => ({
+      ...month,
+      to_be_budgeted: month.to_be_budgeted - 1_000,
+    }));
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
       const url = String(input);
       const data = url.endsWith('/money_movements')
         ? { money_movements: fixture.moneyMovements, server_knowledge: 42 }
-        : { plan: fixture.plan, server_knowledge: 42 };
+        : url.endsWith('/months')
+          ? { months: summaries, server_knowledge: 42 }
+          : { plan: fixture.plan, server_knowledge: 42 };
       return new Response(JSON.stringify({ data }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -378,7 +384,11 @@ describe('YNAB API import', () => {
 
     expect(snapshot.serverKnowledge).toBe(42);
     expect(snapshot.moneyMovements).toEqual(fixture.moneyMovements);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    // Only the fields Ready to Assign verification needs are kept.
+    expect(snapshot.monthSummaries).toEqual(
+      summaries.map(({ month, deleted, to_be_budgeted }) => ({ month, deleted, to_be_budgeted }))
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it('invokes the default fetch with the browser global as its receiver', async () => {
@@ -600,6 +610,40 @@ describe('YNAB API import', () => {
     } finally {
       adapter.close();
     }
+  });
+
+  it('falls back to month categories when the plan lists no categories', async () => {
+    // Seen on real plans (Dec 2026): GET /plans/{id} returned categories: []
+    // while every month still listed its categories.
+    const expected = snapshotFixture();
+    const bare = snapshotFixture();
+    bare.plan.categories = [];
+    const withList = normalizeYNABApiSnapshot(expected);
+    const withoutList = normalizeYNABApiSnapshot(bare);
+    expect(withoutList.budgetRows).toEqual(withList.budgetRows);
+    expect(withoutList.registerRows).toEqual(withList.registerRows);
+    expect(withoutList.categoryMonthSpecs).toEqual(withList.categoryMonthSpecs);
+  });
+
+  it('checks shown Ready to Assign against the months endpoint and the export against the leftover', async () => {
+    const snapshot = snapshotFixture();
+    snapshot.monthSummaries = snapshot.plan.months.map((month) => ({
+      month: month.month,
+      deleted: false,
+      to_be_budgeted: month.to_be_budgeted - 1_000,
+    }));
+    const specs = normalizeYNABApiSnapshot(snapshot).readyToAssignSpecs;
+    expect(specs).toEqual(
+      snapshot.plan.months.map((month) => ({
+        month: month.month.slice(0, 7),
+        expectedLeftover: month.to_be_budgeted,
+        expectedReadyToAssign: month.to_be_budgeted - 1_000,
+      }))
+    );
+    // Without month summaries only the export value is known.
+    expect(normalizeYNABApiSnapshot(snapshotFixture()).readyToAssignSpecs[0]).not.toHaveProperty(
+      'expectedReadyToAssign'
+    );
   });
 
   it('imports accounts, assignments, transfer splits, and mixed-direction splits', async () => {
