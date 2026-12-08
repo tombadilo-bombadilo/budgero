@@ -273,16 +273,6 @@ func Load() (*Config, error) {
 	return cfg, nil
 }
 
-// MustLoad loads configuration and panics on error.
-// Use this in main() where recovery isn't possible.
-func MustLoad() *Config {
-	cfg, err := Load()
-	if err != nil {
-		panic(fmt.Sprintf("failed to load config: %v", err))
-	}
-	return cfg
-}
-
 // Validate performs additional validation beyond env parsing.
 func (c *Config) Validate() error {
 	// In SaaS mode, Clerk secret is required

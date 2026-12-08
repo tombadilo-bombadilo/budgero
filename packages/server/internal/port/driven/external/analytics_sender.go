@@ -1,3 +1,5 @@
+// Package external defines interfaces for external service integrations.
+// These are "driven" or "secondary" ports for external APIs.
 package external
 
 import (

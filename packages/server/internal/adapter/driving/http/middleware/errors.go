@@ -75,15 +75,6 @@ type causeWithStack struct {
 func (c *causeWithStack) Error() string { return c.err.Error() }
 func (c *causeWithStack) Unwrap() error { return c.err }
 
-// WithStack records where err was turned into an HTTP error. Use it with
-// SetInternal; InternalError does both.
-func WithStack(err error) error {
-	if err == nil {
-		return nil
-	}
-	return &causeWithStack{err: err, pcs: callers(3)}
-}
-
 // InternalError builds the HTTP error the client sees (status + fixed public
 // message) with cause attached as its internal error, so ErrorHandler logs
 // the cause and reports it with the caller's frames.
