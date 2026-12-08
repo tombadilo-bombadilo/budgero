@@ -13,7 +13,9 @@ Forgejo is not part of publishing. Its private historical branches remain intact
    `packages/server/internal/appmeta/version.txt` in sync.
 3. Add the approved entry to `docs/changelog/changelog-data.ts` with exactly one
    `isLatest` entry. GitHub notes use this same source. Future/coming-soon items
-   are excluded; contributor acknowledgements are included.
+   are excluded; contributor acknowledgements are included. Then run
+   `pnpm run changelog:json`: the server embeds that copy for the "new version"
+   email, and CI fails while it is stale.
 4. Run both `pnpm run security:deps` and `pnpm run security:go` after changing release
    metadata, before committing. Resolve actionable findings. Also run relevant tests.
 5. Commit, push the branch, open a PR, and wait for required
@@ -59,6 +61,33 @@ The budgero.app website is a separate repository. It reads `docs/changelog` and
 release PR is merged, bump that submodule in the website repository to the merged
 commit; the changelog page and docs update when the website deploys. Changelog and
 docs edits are always made here, never in the website repository.
+
+## New version email
+
+After the cloud app runs the new version (my.budgero.app), announce it by email.
+Open **Admin → New version email**. The version defaults to the latest changelog
+entry the running server embeds, so a version only appears once its server is
+deployed. Check the preview and the subject, use **Send test to me**, then
+**Send to N users**. The send runs on the server in the background and the card
+shows its progress; leaving the page does not stop it.
+
+Recipients are all users with a real address who are not blocked and have
+"Emails about new versions" on (Settings → Security & Privacy; on by default).
+Each user gets a version at most once (`sent_emails` key `release_vX.Y.Z`), so
+sending again after a failure only reaches the users who were missed. With
+`EMAIL_DRY_RUN=true` nothing is sent and nothing is recorded. The email carries a
+one-click unsubscribe link and RFC 8058 `List-Unsubscribe` headers.
+
+The same actions over the admin API (`$TOKEN` is an admin session token):
+
+```sh
+API=https://my.budgero.app/api/v1/admin/broadcast/release
+curl -H "Authorization: Bearer $TOKEN" "$API?version=vX.Y.Z"            # counts, progress
+curl -H "Authorization: Bearer $TOKEN" -d '{"version":"vX.Y.Z"}' \
+  -H 'Content-Type: application/json' "$API/test"                       # test to yourself
+curl -H "Authorization: Bearer $TOKEN" -d '{"version":"vX.Y.Z"}' \
+  -H 'Content-Type: application/json' "$API"                             # send to everyone
+```
 
 ## Verify without publishing
 

@@ -63,7 +63,7 @@ type UserService interface {
 	GetPreferences(ctx context.Context, id string) (*domain.UserPreferences, error)
 
 	// UpdatePreferences applies a partial user preference update.
-	UpdatePreferences(ctx context.Context, id string, patch domain.UserPreferencesPatch) (*domain.UserPreferences, error)
+	UpdatePreferences(ctx context.Context, id string, patch *domain.UserPreferencesPatch) (*domain.UserPreferences, error)
 
 	// EnsurePrimarySpace returns the user's primary space id, assigning their
 	// oldest owned space when none is set ("" if they own no space).

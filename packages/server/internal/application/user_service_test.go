@@ -307,7 +307,7 @@ func TestUserService_UpdatePreferences(t *testing.T) {
 
 	svc := application.NewUserService(userRepo, spaceRepo, &config.Config{})
 
-	prefs, err := svc.UpdatePreferences(ctx, "user1", domain.UserPreferencesPatch{
+	prefs, err := svc.UpdatePreferences(ctx, "user1", &domain.UserPreferencesPatch{
 		ThemeMode:           strPtr("dark"),
 		ThemePreset:         strPtr("obsidian"),
 		HomePage:            strPtr("planning"),
@@ -329,7 +329,7 @@ func TestUserService_UpdatePreferences(t *testing.T) {
 		t.Errorf("CompactMobileLayout = false, want true")
 	}
 
-	_, err = svc.UpdatePreferences(ctx, "user1", domain.UserPreferencesPatch{
+	_, err = svc.UpdatePreferences(ctx, "user1", &domain.UserPreferencesPatch{
 		ThemeMode: strPtr("broken"),
 	})
 	if !errors.Is(err, domain.ErrInvalidUserPreferences) {

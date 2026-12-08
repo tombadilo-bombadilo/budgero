@@ -11,12 +11,13 @@ const VERSION_MANIFESTS = new Set([
   'packages/server/package.json',
 ]);
 const VERSION_LINE = /^\s*"version":\s*"[^"]*",?\s*$/;
-// Release-only files: the server's version string and the assistant's
-// knowledge base, generated from the docs (kept in sync by changes.test.mjs,
-// which runs on every event).
+// Release-only files: the server's version string, the assistant's
+// knowledge base generated from the docs, and the server's copy of the
+// changelog (both kept in sync by changes.test.mjs, which runs on every event).
 const NO_CHECK_FILES = new Set([
   'packages/server/internal/appmeta/version.txt',
   'packages/app/src/features/ai/lib/knowledge/knowledge-base.generated.ts',
+  'packages/server/internal/changelog/changelog.json',
 ]);
 
 const CHANGES_JOB_FILES = new Set([

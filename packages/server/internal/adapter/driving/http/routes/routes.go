@@ -48,6 +48,10 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 		// the path is the credential; GET never writes).
 		api.GET("/email/answer/:token", h.GetEmailAnswer)
 		api.POST("/email/answer/:token", h.PostEmailAnswer)
+		// One-click unsubscribe from product update emails (RFC 8058: mail
+		// apps POST to it from the List-Unsubscribe header; GET never writes).
+		api.GET("/email/unsubscribe/:token", h.GetEmailUnsubscribe)
+		api.POST("/email/unsubscribe/:token", h.PostEmailUnsubscribe)
 	} else {
 		log.Info().Msg("Self-host mode: skipping LemonSqueezy webhook route")
 	}
@@ -280,6 +284,11 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	if !opts.SelfHost {
 		admin.GET("/broadcast/feedback", h.GetFeedbackBroadcastStatus)
 		admin.POST("/broadcast/feedback", h.SendFeedbackBroadcast)
+		// New version announcement (content from the embedded changelog).
+		admin.GET("/broadcast/release", h.GetReleaseBroadcastStatus)
+		admin.GET("/broadcast/release/preview", h.GetReleaseBroadcastPreview)
+		admin.POST("/broadcast/release/test", h.SendReleaseBroadcastTest)
+		admin.POST("/broadcast/release", h.SendReleaseBroadcast)
 	}
 
 	// Database explorer

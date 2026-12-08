@@ -93,6 +93,7 @@ type UpdateUserPreferencesRequest struct {
 	MobileBudgetLayout        *string `json:"mobile_budget_layout,omitempty"`
 	MasterPasswordStorageMode *string `json:"master_password_storage_mode,omitempty"`
 	MasterPasswordStorageDays *int    `json:"master_password_storage_days,omitempty"`
+	ProductUpdateEmails       *bool   `json:"product_update_emails,omitempty"`
 }
 
 // GetProfile handles getting current user profile
@@ -442,7 +443,7 @@ func (h *Handlers) UpdateUserPreferences(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 	}
 
-	prefs, err := h.services.User.UpdatePreferences(c.Request().Context(), userID, domain.UserPreferencesPatch{
+	prefs, err := h.services.User.UpdatePreferences(c.Request().Context(), userID, &domain.UserPreferencesPatch{
 		ThemeMode:                 req.ThemeMode,
 		ThemePreset:               req.ThemePreset,
 		ClassicFont:               req.ClassicFont,
@@ -452,6 +453,7 @@ func (h *Handlers) UpdateUserPreferences(c echo.Context) error {
 		MobileBudgetLayout:        req.MobileBudgetLayout,
 		MasterPasswordStorageMode: req.MasterPasswordStorageMode,
 		MasterPasswordStorageDays: req.MasterPasswordStorageDays,
+		ProductUpdateEmails:       req.ProductUpdateEmails,
 	})
 	if err != nil {
 		if errors.Is(err, domain.ErrUserNotFound) {

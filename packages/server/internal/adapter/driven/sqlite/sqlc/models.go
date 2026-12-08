@@ -132,6 +132,12 @@ type EmailAnswer struct {
 	AnsweredAt sql.NullTime   `json:"answered_at"`
 }
 
+type EmailUnsubscribeToken struct {
+	Token     string    `json:"token"`
+	UserID    string    `json:"user_id"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
 type ExchangeRate struct {
 	BaseCurrency   string    `json:"base_currency"`
 	TargetCurrency string    `json:"target_currency"`
@@ -317,4 +323,5 @@ type UserPreference struct {
 	UpdatedAt                 time.Time `json:"updated_at"`
 	MasterPasswordStorageMode string    `json:"master_password_storage_mode"`
 	MasterPasswordStorageDays int64     `json:"master_password_storage_days"`
+	ProductUpdateEmails       bool      `json:"product_update_emails"`
 }

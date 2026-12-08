@@ -51,6 +51,9 @@ type UserPreferences struct {
 	MobileBudgetLayout        string `json:"mobile_budget_layout"`
 	MasterPasswordStorageMode string `json:"master_password_storage_mode"`
 	MasterPasswordStorageDays int    `json:"master_password_storage_days"`
+	// ProductUpdateEmails opts the user in to "new version" announcement
+	// emails. The only email a user can turn off; default on.
+	ProductUpdateEmails bool `json:"product_update_emails"`
 }
 
 // UserPreferencesPatch contains partial updates for user preferences.
@@ -64,6 +67,7 @@ type UserPreferencesPatch struct {
 	MobileBudgetLayout        *string `json:"mobile_budget_layout,omitempty"`
 	MasterPasswordStorageMode *string `json:"master_password_storage_mode,omitempty"`
 	MasterPasswordStorageDays *int    `json:"master_password_storage_days,omitempty"`
+	ProductUpdateEmails       *bool   `json:"product_update_emails,omitempty"`
 }
 
 // DefaultUserPreferences returns default UI preferences for a user.
@@ -79,11 +83,12 @@ func DefaultUserPreferences(userID string) *UserPreferences {
 		MobileBudgetLayout:        "cards",
 		MasterPasswordStorageMode: "memory",
 		MasterPasswordStorageDays: 7,
+		ProductUpdateEmails:       true,
 	}
 }
 
 // IsEmpty returns true when no preference fields were provided.
-func (p UserPreferencesPatch) IsEmpty() bool {
+func (p *UserPreferencesPatch) IsEmpty() bool {
 	return p.ThemeMode == nil &&
 		p.ThemePreset == nil &&
 		p.ClassicFont == nil &&
@@ -92,7 +97,8 @@ func (p UserPreferencesPatch) IsEmpty() bool {
 		p.CompactMobileLayout == nil &&
 		p.MobileBudgetLayout == nil &&
 		p.MasterPasswordStorageMode == nil &&
-		p.MasterPasswordStorageDays == nil
+		p.MasterPasswordStorageDays == nil &&
+		p.ProductUpdateEmails == nil
 }
 
 // HasActiveBeta returns true if the user has beta access that hasn't expired.
