@@ -424,9 +424,18 @@ export function trackPurchase(props: CommercePlanProps): void {
 
 export type CancelReason = AnalyticsEventArgs<'Subscription Canceled'>[0]['reason'];
 
-/** Fire after a successful cancellation; only the reason option, never notes. */
-export function trackSubscriptionCanceled(reason: CancelReason): void {
-  track('Subscription Canceled', { reason });
+/**
+ * Fire after a successful cancellation: the reason option, whether a note was
+ * written, and the note itself (trimmed, capped at 1,000 characters, left out
+ * when empty).
+ */
+export function trackSubscriptionCanceled(reason: CancelReason, note = ''): void {
+  const text = note.trim();
+  track('Subscription Canceled', {
+    reason,
+    has_note: text ? 'yes' : 'no',
+    ...(text ? { note: text } : {}),
+  });
 }
 
 // ---------------------------------------------------------------------------

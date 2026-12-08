@@ -43,7 +43,8 @@ func (s *FeedbackService) Submit(ctx context.Context, userID string, in *driving
 	if in == nil {
 		return nil, ErrFeedbackCategoryInvalid
 	}
-	if !in.Category.IsValid() {
+	// Only the form's categories: cancellation rows are server-written.
+	if !in.Category.IsUserSubmittable() {
 		return nil, ErrFeedbackCategoryInvalid
 	}
 	body := strings.TrimSpace(in.Body)
@@ -72,6 +73,30 @@ func (s *FeedbackService) Submit(ctx context.Context, userID string, in *driving
 		AppVersion:  in.AppVersion,
 		UserAgent:   in.UserAgent,
 		CreatedAt:   time.Now().UTC(),
+	}
+	if err := s.repo.Create(ctx, fb); err != nil {
+		return nil, err
+	}
+	return fb, nil
+}
+
+// RecordCancellation persists a cancellation reason and note as a feedback
+// row. The reason is normalized to a known option (or a safe option-like
+// value), the note is trimmed and capped at domain.MaxCancelNoteLen.
+func (s *FeedbackService) RecordCancellation(ctx context.Context, userID string, in *driving.CancellationFeedback) (*domain.Feedback, error) {
+	if in == nil {
+		in = &driving.CancellationFeedback{}
+	}
+	reason := domain.NormalizeCancelReason(in.Reason)
+	note := domain.NormalizeCancelNote(in.Note)
+	fb := &domain.Feedback{
+		ID:         uuid.NewString(),
+		UserID:     userID,
+		Category:   domain.FeedbackCategoryCancellation,
+		Body:       domain.CancellationFeedbackBody(reason, note),
+		AppVersion: in.AppVersion,
+		UserAgent:  in.UserAgent,
+		CreatedAt:  time.Now().UTC(),
 	}
 	if err := s.repo.Create(ctx, fb); err != nil {
 		return nil, err

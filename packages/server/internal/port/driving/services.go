@@ -309,13 +309,27 @@ type ActivityService interface {
 	RecordHeartbeat(ctx context.Context, userID string) error
 }
 
-// FeedbackService accepts in-app feedback submissions (bug / idea / praise).
+// FeedbackService accepts in-app feedback submissions (bug / idea / praise)
+// and stores subscription cancellation reasons (category "cancellation").
 // SaaS-only — gated off at the route layer in self-host builds.
 type FeedbackService interface {
 	// Submit validates the category + body and persists a new feedback row
 	// for the authenticated user. ScreenPath / AppVersion / UserAgent are
 	// auto-attached and may be empty.
 	Submit(ctx context.Context, userID string, input *FeedbackSubmission) (*domain.Feedback, error)
+	// RecordCancellation stores why a user cancelled their subscription as a
+	// feedback row with category "cancellation". Called by the server after
+	// a successful cancel; never reachable through Submit.
+	RecordCancellation(ctx context.Context, userID string, input *CancellationFeedback) (*domain.Feedback, error)
+}
+
+// CancellationFeedback is the input of FeedbackService.RecordCancellation.
+// Reason and Note are normalized by the service.
+type CancellationFeedback struct {
+	Reason     string
+	Note       string
+	AppVersion string
+	UserAgent  string
 }
 
 // FeedbackSubmission is the validated input passed to FeedbackService.Submit.

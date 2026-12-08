@@ -301,6 +301,14 @@ export const authApi = {
 
 export type PaymentProvider = 'lemonsqueezy' | 'creem';
 
+/** Why the user cancelled, from the cancel dialog. */
+export interface CancelSubscriptionBody {
+  reason: string;
+  /** Trimmed, at most 2,000 characters; empty when none was written. */
+  note: string;
+  app_version?: string;
+}
+
 export const subscriptionApi = {
   getStatus: () =>
     apiClient.get<{
@@ -337,7 +345,9 @@ export const subscriptionApi = {
       ...(provider ? { provider } : {}),
     }),
   getCustomerPortal: () => apiClient.get<{ url: string }>('/subscription/portal'),
-  cancelSubscription: () => apiClient.post<{ message: string }>('/subscription/cancel'),
+  /** The body is optional: the server stores reason and note after a successful cancel. */
+  cancelSubscription: (body?: CancelSubscriptionBody) =>
+    apiClient.post<{ message: string }>('/subscription/cancel', body),
   resumeSubscription: () => apiClient.post<{ message: string }>('/subscription/resume'),
   updatePlan: (variantId: string) =>
     apiClient.post<{ message: string }>('/subscription/update', { variant_id: variantId }),

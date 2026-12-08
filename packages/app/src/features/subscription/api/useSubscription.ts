@@ -1,6 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { subscriptionApi, type PaymentProvider } from '@shared/api/api-client';
+import {
+  subscriptionApi,
+  type CancelSubscriptionBody,
+  type PaymentProvider,
+} from '@shared/api/api-client';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { openCreemCheckout } from '@features/subscription/lib/creem';
@@ -36,7 +40,7 @@ export function useCancelSubscription() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: subscriptionApi.cancelSubscription,
+    mutationFn: (body?: CancelSubscriptionBody) => subscriptionApi.cancelSubscription(body),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['profile'] });
       void queryClient.invalidateQueries({ queryKey: ['subscription'] });
