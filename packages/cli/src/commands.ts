@@ -519,6 +519,7 @@ async function txDuplicates(ctx: Ctx, argv: string[]): Promise<void> {
   if (daysText !== undefined && !/^\d+$/.test(daysText))
     throw new UsageError(`--days must be a whole number from 0 to ${DUPLICATE_DAYS_MAX}`);
   const days = checkDays(daysText === undefined ? undefined : Number(daysText));
+  const within = `same account and amount within ${days} day${days === 1 ? '' : 's'}`;
   const r = await inBudget(ctx, (s) =>
     findDuplicates(s.client, new Lookup(s.client), {
       ...range,
@@ -533,7 +534,7 @@ async function txDuplicates(ctx: Ctx, argv: string[]): Promise<void> {
     return ctx.io.out(
       r.total > 0
         ? `No groups past ${offset} (there are ${r.total}).`
-        : `No possible duplicates (same account and amount within ${days} days).`
+        : `No possible duplicates (${within}).`
     );
   r.groups.forEach((g, i) => {
     if (i) ctx.io.out('');
@@ -543,7 +544,7 @@ async function txDuplicates(ctx: Ctx, argv: string[]): Promise<void> {
     ctx.io.out(txTable(g.transactions));
   });
   ctx.io.out(
-    `\n${r.total} group${r.total === 1 ? '' : 's'} of possible duplicates (same account and amount within ${days} days).${r.hasMore ? ` Next: --offset ${offset + r.groups.length}` : ''} Nothing was changed.`
+    `\n${r.total} group${r.total === 1 ? '' : 's'} of possible duplicates (${within}).${r.hasMore ? ` Next: --offset ${offset + r.groups.length}` : ''} Nothing was changed.`
   );
 }
 
