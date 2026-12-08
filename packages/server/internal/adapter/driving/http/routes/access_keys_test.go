@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -75,7 +76,7 @@ func newKeyEnv(t *testing.T, selfHost bool) *keyEnv {
 	return env
 }
 
-func (env *keyEnv) newKey(rights string) (string, string) {
+func (env *keyEnv) newKey(rights string) (raw, keyID string) {
 	env.t.Helper()
 	raw, key, err := env.services.AccessKey.Create(context.Background(), env.userID, env.keySpace, "cli "+rights, rights, false)
 	if err != nil {
@@ -357,13 +358,17 @@ func TestPairingFetchRateLimited(t *testing.T) {
 
 // --- WebSocket ---
 
-func (env *keyEnv) dial(srv *httptest.Server, query string) (*websocket.Conn, *http.Response, error) {
+// dial opens the sync socket; status is the upgrade answer's HTTP status (0 when there was none).
+func (env *keyEnv) dial(srv *httptest.Server, query string) (conn *websocket.Conn, status int, err error) {
 	url := "ws" + strings.TrimPrefix(srv.URL, "http") + "/api/v1/ws/sync?" + query
 	conn, resp, err := websocket.DefaultDialer.Dial(url, http.Header{"Origin": {"http://localhost:5173"}})
-	if resp != nil && resp.Body != nil {
-		_ = resp.Body.Close()
+	if resp != nil {
+		status = resp.StatusCode
+		if resp.Body != nil {
+			_ = resp.Body.Close()
+		}
 	}
-	return conn, resp, err
+	return conn, status, err
 }
 
 // readUntil reads frames until one has the wanted type.
@@ -391,11 +396,11 @@ func TestAccessKeyWebSocketReadOnly(t *testing.T) {
 			write, _ := env.newKey("write")
 
 			// Unknown key, other space.
-			if _, resp, err := env.dial(srv, "token=bgk_"+strings.Repeat("z", 43)); err == nil || resp == nil || resp.StatusCode != http.StatusUnauthorized {
-				t.Fatalf("unknown key dial = %v, %v", resp, err)
+			if _, status, err := env.dial(srv, "token=bgk_"+strings.Repeat("z", 43)); err == nil || status != http.StatusUnauthorized {
+				t.Fatalf("unknown key dial = %d, %v", status, err)
 			}
-			if _, resp, err := env.dial(srv, "token="+read+"&space_id="+env.primary); err == nil || resp == nil || resp.StatusCode != http.StatusForbidden {
-				t.Fatalf("other space dial = %v, %v", resp, err)
+			if _, status, err := env.dial(srv, "token="+read+"&space_id="+env.primary); err == nil || status != http.StatusForbidden {
+				t.Fatalf("other space dial = %d, %v", status, err)
 			}
 
 			conn, _, err := env.dial(srv, "token="+read)
@@ -408,16 +413,16 @@ func TestAccessKeyWebSocketReadOnly(t *testing.T) {
 				t.Logf("initial state frame: %v", state)
 			}
 			mutation := `{"type":"mutation","id":"m-read","baseVersion":0,"encryptedPayload":"x","timestamp":"2026-01-01T00:00:00Z"}`
-			if err := conn.WriteMessage(websocket.TextMessage, []byte(mutation)); err != nil {
-				t.Fatal(err)
+			if werr := conn.WriteMessage(websocket.TextMessage, []byte(mutation)); werr != nil {
+				t.Fatal(werr)
 			}
 			nack := readUntil(t, conn, "mutation_nack")
 			if nack["code"] != "forbidden" || nack["id"] != "m-read" {
 				t.Fatalf("nack = %v", nack)
 			}
 			// Catch-up still works for a read key.
-			if err := conn.WriteMessage(websocket.TextMessage, []byte(`{"type":"catch_up_request","sinceVersion":0}`)); err != nil {
-				t.Fatal(err)
+			if werr := conn.WriteMessage(websocket.TextMessage, []byte(`{"type":"catch_up_request","sinceVersion":0}`)); werr != nil {
+				t.Fatal(werr)
 			}
 			readUntil(t, conn, "catch_up_response")
 
@@ -487,15 +492,11 @@ func TestAccessKeyRevokeClosesWebSocket(t *testing.T) {
 	}
 	readUntil(t, otherConn, "catch_up_response")
 
-	if _, resp, err := env.dial(srv, "token="+write); err == nil || resp == nil || resp.StatusCode != http.StatusUnauthorized {
-		t.Fatalf("revoked key redial = %v, %v", resp, err)
+	if _, status, err := env.dial(srv, "token="+write); err == nil || status != http.StatusUnauthorized {
+		t.Fatalf("revoked key redial = %d, %v", status, err)
 	}
 }
 
 func asCloseError(err error, target **websocket.CloseError) bool {
-	ce, ok := err.(*websocket.CloseError)
-	if ok {
-		*target = ce
-	}
-	return ok
+	return errors.As(err, target)
 }

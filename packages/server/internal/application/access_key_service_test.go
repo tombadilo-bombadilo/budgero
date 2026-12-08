@@ -26,7 +26,11 @@ func newAccessKeyFixture(t *testing.T) *accessKeyFixture {
 	t.Helper()
 	db, queries, services, _ := testkit.NewTestServices(t, true)
 	f := &accessKeyFixture{db: db, now: time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)}
-	f.svc = services.AccessKey.(*application.AccessKeyService)
+	svc, ok := services.AccessKey.(*application.AccessKeyService)
+	if !ok {
+		t.Fatal("AccessKey service is not *application.AccessKeyService")
+	}
+	f.svc = svc
 	f.svc.SetClock(func() time.Time { return f.now })
 	f.userID = testkit.SeedUser(t, queries, "keys@example.com")
 	f.spaceID = testkit.SeedSpace(t, db, queries, f.userID, "Household")
@@ -50,8 +54,8 @@ func TestAccessKeyCreateListRevoke(t *testing.T) {
 		t.Fatalf("record = %+v", key)
 	}
 	var stored string
-	if err := f.db.QueryRow(`SELECT key_hash FROM access_keys WHERE id = ?`, key.ID).Scan(&stored); err != nil {
-		t.Fatal(err)
+	if e2 := f.db.QueryRow(`SELECT key_hash FROM access_keys WHERE id = ?`, key.ID).Scan(&stored); e2 != nil {
+		t.Fatal(e2)
 	}
 	if stored != application.HashAccessKey(raw) || strings.Contains(stored, raw[4:]) {
 		t.Fatalf("stored hash %q is not the SHA-256 of the key", stored)
@@ -216,12 +220,12 @@ func TestAccessKeyPairingSingleUseAndExpiry(t *testing.T) {
 	if !expiresAt.Equal(f.now.Add(10 * time.Minute)) {
 		t.Fatalf("expiresAt = %v", expiresAt)
 	}
-	if _, err := f.svc.CreatePairing(ctx, f.userID, lookupA, "c2VjcmV0", key.ID); !errors.Is(err, domain.ErrPairingExists) {
-		t.Fatalf("duplicate lookupId = %v, want exists", err)
+	if _, e2 := f.svc.CreatePairing(ctx, f.userID, lookupA, "c2VjcmV0", key.ID); !errors.Is(e2, domain.ErrPairingExists) {
+		t.Fatalf("duplicate lookupId = %v, want exists", e2)
 	}
 	var stored string
-	if err := f.db.QueryRow(`SELECT lookup_hash FROM access_key_pairings`).Scan(&stored); err != nil {
-		t.Fatal(err)
+	if e2 := f.db.QueryRow(`SELECT lookup_hash FROM access_key_pairings`).Scan(&stored); e2 != nil {
+		t.Fatal(e2)
 	}
 	if stored == lookupA || stored != application.HashAccessKey(lookupA) {
 		t.Fatalf("lookup id stored as %q, want its SHA-256", stored)
@@ -231,8 +235,8 @@ func TestAccessKeyPairingSingleUseAndExpiry(t *testing.T) {
 	if err != nil || got != "c2VjcmV0" {
 		t.Fatalf("first fetch = %q, %v", got, err)
 	}
-	if _, err := f.svc.ConsumePairing(ctx, lookupA); !errors.Is(err, domain.ErrPairingNotFound) {
-		t.Fatalf("second fetch = %v, want not found", err)
+	if _, e2 := f.svc.ConsumePairing(ctx, lookupA); !errors.Is(e2, domain.ErrPairingNotFound) {
+		t.Fatalf("second fetch = %v, want not found", e2)
 	}
 	var left string
 	_ = f.db.QueryRow(`SELECT ciphertext FROM access_key_pairings`).Scan(&left)
@@ -241,12 +245,12 @@ func TestAccessKeyPairingSingleUseAndExpiry(t *testing.T) {
 	}
 
 	// Expiry: 404 after 10 minutes, and the sweep deletes the row.
-	if _, err := f.svc.CreatePairing(ctx, f.userID, lookupB, "c2VjcmV0", key.ID); err != nil {
-		t.Fatal(err)
+	if _, e2 := f.svc.CreatePairing(ctx, f.userID, lookupB, "c2VjcmV0", key.ID); e2 != nil {
+		t.Fatal(e2)
 	}
 	f.now = f.now.Add(10*time.Minute + time.Second)
-	if _, err := f.svc.ConsumePairing(ctx, lookupB); !errors.Is(err, domain.ErrPairingNotFound) {
-		t.Fatalf("expired fetch = %v, want not found", err)
+	if _, e2 := f.svc.ConsumePairing(ctx, lookupB); !errors.Is(e2, domain.ErrPairingNotFound) {
+		t.Fatalf("expired fetch = %v, want not found", e2)
 	}
 	n, err := f.svc.SweepPairings(ctx)
 	if err != nil || n != 2 {
@@ -306,19 +310,19 @@ func TestAccessKeySeveralPairingsPerKeyAndRevokeRightAfterCreate(t *testing.T) {
 		t.Fatal(err)
 	}
 	first, second := strings.Repeat("1", 64), strings.Repeat("2", 64)
-	if _, err := f.svc.CreatePairing(ctx, f.userID, first, "AAAA", key.ID); err != nil {
-		t.Fatal(err)
+	if _, e2 := f.svc.CreatePairing(ctx, f.userID, first, "AAAA", key.ID); e2 != nil {
+		t.Fatal(e2)
 	}
 	f.now = f.now.Add(11 * time.Minute) // the first code expired
-	if _, err := f.svc.CreatePairing(ctx, f.userID, second, "BBBB", key.ID); err != nil {
-		t.Fatalf("second pairing for the same key: %v", err)
+	if _, e2 := f.svc.CreatePairing(ctx, f.userID, second, "BBBB", key.ID); e2 != nil {
+		t.Fatalf("second pairing for the same key: %v", e2)
 	}
 	third := strings.Repeat("3", 64)
-	if _, err := f.svc.CreatePairing(ctx, f.userID, third, "CCCC", key.ID); err != nil {
-		t.Fatalf("third (concurrent) pairing for the same key: %v", err)
+	if _, e2 := f.svc.CreatePairing(ctx, f.userID, third, "CCCC", key.ID); e2 != nil {
+		t.Fatalf("third (concurrent) pairing for the same key: %v", e2)
 	}
-	if got, err := f.svc.ConsumePairing(ctx, second); err != nil || got != "BBBB" {
-		t.Fatalf("second pairing fetch = %q, %v", got, err)
+	if got, e2 := f.svc.ConsumePairing(ctx, second); e2 != nil || got != "BBBB" {
+		t.Fatalf("second pairing fetch = %q, %v", got, e2)
 	}
 
 	_, fresh, err := f.svc.Create(ctx, f.userID, f.spaceID, "new", "read", false)

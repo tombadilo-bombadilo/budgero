@@ -10,7 +10,7 @@ import (
 
 func TestClientIP(t *testing.T) {
 	e := echo.New()
-	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req := httptest.NewRequest(http.MethodGet, "/", http.NoBody)
 	req.RemoteAddr = "172.68.1.1:443"
 	req.Header.Set("CF-Connecting-IP", "203.0.113.7")
 	c := e.NewContext(req, httptest.NewRecorder())

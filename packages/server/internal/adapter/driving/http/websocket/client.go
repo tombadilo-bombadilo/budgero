@@ -32,6 +32,9 @@ const (
 	NackForbidden = "forbidden"
 )
 
+// msgIncrementKeyVersion asks the server to bump the space's encryption key version.
+const msgIncrementKeyVersion = "increment_encryption_key_version"
+
 const (
 	// Time allowed to write a message to the peer
 	writeWait = 10 * time.Second
@@ -225,9 +228,9 @@ func (c *Client) ReadPump() {
 						c.handleCatchUpRequest(since)
 					}
 				case hasType && c.readOnly &&
-					(msgType == "master_password_changed" || msgType == "increment_encryption_key_version"):
+					(msgType == "master_password_changed" || msgType == msgIncrementKeyVersion):
 					// Read-only keys may not change space state or signal other devices.
-					if msgType == "increment_encryption_key_version" {
+					if msgType == msgIncrementKeyVersion {
 						response := map[string]interface{}{
 							"type":     "encryption_key_version_ack",
 							"space_id": c.spaceID,
@@ -240,7 +243,7 @@ func (c *Client) ReadPump() {
 					// User-scoped fan-out: the sender changed their master
 					// password; notify the same user's other devices only.
 					c.hub.NotifyUserPasswordChanged(c.userID, c)
-				case hasType && msgType == "increment_encryption_key_version":
+				case hasType && msgType == msgIncrementKeyVersion:
 					// Handle encryption key version increment request
 					log.Info().
 						Str("user_id", c.userID).
