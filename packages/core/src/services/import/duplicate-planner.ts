@@ -171,6 +171,49 @@ export class ImportDuplicateService {
     ).map((row) => JSON.parse(row.IdentityJSON) as ImportIdentity);
   }
 
+  /**
+   * Per transaction of the budget, the reference texts its import identities carry, for search: the source's
+   * own transaction id (OFX FITID, CAMT entry reference, SimpleFIN / Enable Banking transaction id), the Push
+   * API message_id, and the payee and memo as the bank, file or integration sent them (before rules or edits).
+   * Opaque keys (file hashes, run keys) are left out.
+   */
+  searchReferences(budgetId: number): Map<number, string[]> {
+    const rows = allRows<{
+      TransactionID: number;
+      OperationID: string;
+      SourceKey: string | null;
+      IdentityJSON: string;
+    }>(
+      this.db,
+      `SELECT p.TransactionID, p.OperationID, p.SourceKey, p.IdentityJSON
+         FROM import_provenance p JOIN transactions t ON t.ID = p.TransactionID
+        WHERE t.BudgetID = ?`,
+      budgetId
+    );
+    const out = new Map<number, string[]>();
+    for (const row of rows) {
+      const refs = out.get(row.TransactionID) ?? [];
+      if (row.OperationID.startsWith('push:')) refs.push(row.OperationID.slice('push:'.length));
+      if (row.SourceKey?.startsWith('[')) {
+        try {
+          const key = JSON.parse(row.SourceKey) as unknown;
+          if (Array.isArray(key) && typeof key[2] === 'string') refs.push(key[2]);
+        } catch {
+          // not a structured source key
+        }
+      }
+      try {
+        const identity = JSON.parse(row.IdentityJSON) as Partial<ImportIdentity>;
+        if (typeof identity.payee === 'string' && identity.payee) refs.push(identity.payee);
+        if (typeof identity.memo === 'string' && identity.memo) refs.push(identity.memo);
+      } catch {
+        // unreadable identity: its keys above still count
+      }
+      if (refs.length) out.set(row.TransactionID, refs);
+    }
+    return out;
+  }
+
   findOperation(operationId: string): number | undefined {
     return getRow<{ TransactionID: number }>(
       this.db,

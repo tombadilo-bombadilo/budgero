@@ -18,6 +18,14 @@ Read
   accounts [--all]                       accounts and balances (--all: with closed ones)
   categories                             categories and their ids
   tx list [--month M | --since D --until D] [--account A] [--category C] [--payee P] [--limit N]
+          [-q TEXT] [--amount X | --min X --max X] [--inflow|--outflow] [--status S]
+                                         -q searches payee, memo, split lines, transfer, category,
+                                         account and bank references (all words must match);
+                                         amounts are sizes in the account's currency;
+                                         --status uncleared, cleared (not reconciled) or reconciled
+  tx duplicates [--days N] [--account A] [--month M | --since D --until D]
+                                         possible double entries: same account and amount,
+                                         dates within N days (default 3, max 14); changes nothing
 
 Write (needs a read+write key)
   tx add <amount> [payee] --account A [--category C] [--date D] [--memo M] [--inflow] [--cleared]
@@ -40,7 +48,8 @@ Options (any command)
   -v, --verbose        show worker restarts
   -h, --help
 
-Amounts are plain decimals in the account's or budget's currency: 12, 12.5, 12.50 (at most 3 decimals).
+Amounts are plain decimals in the account's or budget's currency: 12, 12.5, 12.50, with at most the
+decimals the currency has (2 for most, 0 for JPY, 8 for crypto).
 Accounts and categories take a name, a unique start of a name, an id, or "Group/Category".
 Config lives in $BUDGERO_HOME or ~/.config/budgero (Windows: %APPDATA%\\budgero).`;
 

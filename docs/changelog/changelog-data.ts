@@ -21,10 +21,35 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.25.2',
+    date: 'December 8, 2026',
+    summary: 'Search transactions and find duplicates from the command line and from AI assistants.',
+    isLatest: true,
+    items: [
+      {
+        type: 'improved',
+        title: 'Search and filters for transactions',
+        description:
+          'The budgero command line tool and MCP server can search transactions by text (payee, memo, split lines and the bank reference of imported or synced transactions), filter by amount and by status (uncleared, cleared, reconciled).',
+      },
+      {
+        type: 'new',
+        title: 'Find possible duplicates',
+        description:
+          'budgero tx duplicates, and the find_duplicates tool for AI assistants, list transactions in the same account with the same amount a few days apart. Transfers are never counted as duplicates.',
+      },
+      {
+        type: 'improved',
+        title: 'Always the newest version',
+        description:
+          'The guide and the Connect a device dialog now use npx budgero@latest, so your terminal and AI assistants pick up new versions.',
+      },
+    ],
+  },
+  {
     version: 'v1.25.1',
     date: 'December 8, 2026',
     summary: 'The budgero command line tool and MCP server now work on Windows.',
-    isLatest: true,
     items: [
       {
         type: 'fixed',

@@ -7,7 +7,7 @@ badge: "Neu"
 order: 30
 takeaways:
   - "Wähle unter Einstellungen → Zugriffsschlüssel die Option Gerät verbinden, gib einen Namen und die Rechte an und du erhältst einen Einmalcode, der 10 Minuten gilt."
-  - "Führe auf dem Gerät npx budgero connect aus und gib den Code ein. Das Gerät erhält einen eigenen Zugriffsschlüssel und den Schlüssel des Arbeitsbereichs, verschlüsselt mit dem Code."
+  - "Führe auf dem Gerät npx budgero@latest connect aus und gib den Code ein. Das Gerät erhält einen eigenen Zugriffsschlüssel und den Schlüssel des Arbeitsbereichs, verschlüsselt mit dem Code."
   - "Schlüssel mit Nur lesen können nichts ändern. Schlüssel mit Lesen und schreiben können hinzufügen und bearbeiten; zum Löschen braucht es zusätzlich Löschen erlauben. Widerrufe einen Schlüssel, um das Gerät sofort zu trennen."
   - "Eine Verbindung deckt alle Budgets des Arbeitsbereichs ab: budgero budgets listet sie auf, --budget wählt eines für einen Befehl, und budgero use ändert das Standardbudget."
 ---
@@ -25,7 +25,7 @@ Jedes verbundene Gerät erhält einen eigenen **Zugriffsschlüssel** für einen 
 5. Budgero zeigt einen Code wie `K7QM-2XRP-9DWA`. Führe auf dem Gerät aus:
 
    ```bash
-   npx budgero connect
+   npx budgero@latest connect
    ```
 
 6. Gib den Code ein, wenn der Befehl danach fragt. Der Befehl zeigt dir, mit welchem Arbeitsbereich er verbunden ist und welches Budget das Standardbudget ist.
@@ -37,7 +37,7 @@ Auf dem Gerät brauchst du Node.js, um `npx` auszuführen. Wenn PowerShell unter
 **Budgero selbst gehostet?** Ohne weitere Optionen verbindet sich der Befehl mit Budgero Cloud. Gib mit `--server` die Adresse deines Servers an, zum Beispiel:
 
 ```bash
-npx budgero connect --server https://budget.example.com
+npx budgero@latest connect --server https://budget.example.com
 ```
 
 Der Dialog **Gerät verbinden** zeigt den vollständigen Befehl für deinen Server.
@@ -54,14 +54,15 @@ Beginne mit **Nur lesen**, wenn du nur Berichte oder Antworten auf Fragen möcht
 
 ## Befehle
 
-Führe nach dem Verbinden `budgero` (oder `npx budgero`) mit einem Befehl aus:
+Führe nach dem Verbinden `budgero` (oder `npx budgero@latest`) mit einem Befehl aus:
 
 | Befehl | Was er macht |
 |---|---|
 | `budgero budget` | Dieser Monat: Zu budgetieren sowie zugewiesen, Aktivität und verfügbar je Kategorie. Mit `--month 2026-11` für einen anderen Monat. |
 | `budgero accounts` | Konten und ihre Salden. |
 | `budgero categories` | Kategorien und ihre Gruppen. |
-| `budgero tx list` | Transaktionen, neueste zuerst. Filtern mit `--month`, `--account` oder `--category`. |
+| `budgero tx list` | Transaktionen, neueste zuerst. Filtern mit `--month`, `--account` oder `--category`. Suchen mit `-q` (Empfänger, Memo, Aufteilungszeilen, Referenz der Bank) und filtern nach Betrag (`--amount`, `--min`, `--max`, `--inflow`, `--outflow`) oder Status (`--status uncleared`, `cleared` oder `reconciled`). |
+| `budgero tx duplicates` | Mögliche doppelte Einträge: Transaktionen im selben Konto mit demselben Betrag, höchstens 3 Tage auseinander (ändern mit `--days`). Es ändert nichts. |
 | `budgero tx add 12.50 "Lidl" --account Girokonto --category Lebensmittel` | Eine Transaktion hinzufügen. Mit `--inflow` für Einnahmen. |
 | `budgero tx edit` / `budgero tx delete` | Eine Transaktion ändern oder löschen. Löschen braucht **Löschen erlauben**. |
 | `budgero transfer 300 --from Girokonto --to Sparkonto` | Geld zwischen Konten verschieben. |
@@ -104,7 +105,7 @@ Konten und Kategorien werden im gewählten Budget nach Namen gesucht. Wenn `budg
   "mcpServers": {
     "budgero": {
       "command": "npx",
-      "args": ["-y", "budgero", "mcp"]
+      "args": ["-y", "budgero@latest", "mcp"]
     }
   }
 }
@@ -114,7 +115,8 @@ Der Assistent erhält diese Werkzeuge:
 
 - **list_budgets**: die Budgets des Arbeitsbereichs. Alle anderen Werkzeuge haben ein optionales Argument **budget** (ein Name oder eine ID). Ohne dieses Argument verwenden sie das Standardbudget. Wenn du ein Budget nennst, findet der Assistent es mit list_budgets.
 - **get_budget_month** und **get_ready_to_assign**: das Budget eines Monats und Zu budgetieren, mit dem Modus von Zu budgetieren und einer kurzen Erklärung.
-- **list_accounts**, **list_categories** und **list_transactions**: Konten, Kategorien und Transaktionen. **list_transactions** nennt auch die Anzahl der passenden Transaktionen, damit der Assistent weiß, wann es mehr gibt.
+- **list_accounts**, **list_categories** und **list_transactions**: Konten, Kategorien und Transaktionen. **list_transactions** nennt auch die Anzahl der passenden Transaktionen, damit der Assistent weiß, wann es mehr gibt. Es kann auch suchen (Empfänger, Memo, Aufteilungszeilen und die Referenz der Bank bei importierten Transaktionen) und nach Betrag und Status filtern (nicht gebucht, gebucht oder abgeglichen), damit der Assistent beim Abgleichen eine bestimmte Buchung der Bank findet.
+- **find_duplicates**: mögliche doppelte Einträge, also Transaktionen im selben Konto mit demselben Betrag, die wenige Tage auseinander liegen. Es zeigt sie nur und ändert nichts.
 - **add_transaction**, **update_transaction** und **delete_transaction**: Transaktionen hinzufügen und ändern. Löschen braucht **Löschen erlauben**.
 - **add_transfer**, **assign_to_category** und **move_money**: Überweisungen zwischen Konten, Geld zuweisen und Geld zwischen Kategorien verschieben.
 
@@ -123,16 +125,16 @@ Mit einem Schlüssel mit Nur lesen erhält der Assistent nur die Werkzeuge zum L
 ### Claude Desktop
 
 1. Installiere Node.js 22 oder neuer auf demselben Computer. Unter Windows installierst du Node.js für Windows selbst (eine Linux-Umgebung in WSL zählt nicht).
-2. Verbinde diesen Computer: `npx budgero connect`.
+2. Verbinde diesen Computer: `npx budgero@latest connect`.
 3. Öffne in Claude Desktop **Settings → Developer → Edit Config** und füge die Konfiguration von oben in `claude_desktop_config.json` ein.
 4. Beende Claude Desktop vollständig und öffne es erneut. Die Budgero-Werkzeuge erscheinen im Werkzeugmenü.
 
 ### Assistenten in der Kommandozeile
 
 ```bash
-claude mcp add budgero -- npx -y budgero mcp   # Claude Code
-codex mcp add budgero -- npx -y budgero mcp    # OpenAI Codex
-gemini mcp add budgero npx -y budgero mcp      # Gemini CLI
+claude mcp add budgero -- npx -y budgero@latest mcp   # Claude Code
+codex mcp add budgero -- npx -y budgero@latest mcp    # OpenAI Codex
+gemini mcp add budgero npx -y budgero@latest mcp      # Gemini CLI
 ```
 
 ### Warum es auf deinem Computer läuft
@@ -143,7 +145,7 @@ Deshalb können Assistenten, die sich nur mit Servern im Internet verbinden, etw
 
 ### Updates
 
-`npx -y budgero` startet immer die neueste Version. Starte nach einem Update deinen Assistenten neu, damit er die neue Version startet.
+`npx -y budgero@latest` prüft bei jedem Start, ob es eine neue Version gibt. Ohne `@latest` kann npx eine ältere, früher gespeicherte Kopie weiter verwenden. Starte nach einem Update deinen Assistenten neu, damit er die neue Version startet.
 
 ## Einen Schlüssel widerrufen
 

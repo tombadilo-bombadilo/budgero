@@ -120,6 +120,7 @@ describe('MCP server', () => {
       'add_transaction',
       'add_transfer',
       'assign_to_category',
+      'find_duplicates',
       'get_budget_month',
       'get_ready_to_assign',
       'list_accounts',
@@ -133,6 +134,7 @@ describe('MCP server', () => {
       'delete_transaction'
     );
     expect(await names({ rights: 'read' })).toEqual([
+      'find_duplicates',
       'get_budget_month',
       'get_ready_to_assign',
       'list_accounts',
@@ -287,7 +289,9 @@ describe('budgero mcp started by hand', () => {
     expect(io.stdout).toEqual([]);
     const text = io.stderr.join('\n');
     expect(text).toContain('"command": "npx"');
-    expect(text).toContain('claude mcp add budgero -- npx -y budgero mcp');
+    expect(text).toContain('claude mcp add budgero -- npx -y budgero@latest mcp');
+    expect(text).toContain('"budgero@latest"');
+    expect(text).not.toMatch(/"budgero",|-y budgero mcp/);
     expect(text).toContain('codex mcp add budgero');
   });
 });

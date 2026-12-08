@@ -9,17 +9,23 @@ import { parseDecimal } from '../money.js';
 import { CliError } from '../paths.js';
 import type { ProfileMeta } from '../profile.js';
 import {
+  DUPLICATE_DAYS_DEFAULT,
+  DUPLICATE_DAYS_MAX,
+  findDuplicates,
+  listTransactions,
+  QUERY_MAX,
+  STATUSES,
+} from '../search.js';
+import {
   accountView,
   assertDate,
   assertMonth,
-  assertRange,
   lastDay,
   Lookup,
   monthView,
   rtaView,
   thisMonth,
   type RawMonth,
-  type RawTx,
 } from '../views.js';
 
 export interface McpContext {
@@ -141,6 +147,7 @@ export const TOOL_NAMES = {
     'list_accounts',
     'list_categories',
     'list_transactions',
+    'find_duplicates',
   ],
   write: [
     'add_transaction',
@@ -166,7 +173,8 @@ export function buildMcpServer(ctx: McpContext): McpServer {
         `Amounts are decimal numbers in the currency of the account (transactions) or of the budget (categories, Ready to Assign), with at most the decimals the currency has. ` +
         `Every dollar of income goes to Ready to Assign; assign_to_category and move_money give it a job. ` +
         `Ready to Assign has two modes, a budget setting: cumulative (the default; the same figure in every month) or monthly (per month); get_ready_to_assign says which one is on. ` +
-        `Use list_accounts and list_categories to find ids; tools also accept exact names. ${
+        `Use list_accounts and list_categories to find ids; tools also accept exact names. ` +
+        `To find transactions (reconciling, a bank reference, a memo), use list_transactions with query, amount or minAmount/maxAmount, and status instead of reading whole months; find_duplicates lists possible double entries. ${
           canWrite
             ? `Writes are allowed${canDelete ? ', deletes too' : '; deletes are not'}.`
             : 'This connection is read-only: no write tools.'
@@ -257,20 +265,34 @@ export function buildMcpServer(ctx: McpContext): McpServer {
     (a) => run(ctx, a.budget, async ({ lookup }) => lookup.listCategories())
   );
 
+  const filterAmount = (what: string) =>
+    amount.describe(
+      `${what} A decimal in the account's currency, no sign (direction picks the sign). Compared with the amount in each transaction's own account currency, so without an account it works across currencies.`
+    );
+  const monthArg = month.optional().describe('Only this month (YYYY-MM). Overrides since/until.');
+  const sinceArg = date.optional().describe('From this date, inclusive (YYYY-MM-DD).');
+  const untilArg = date
+    .optional()
+    .describe('Up to this date, inclusive (YYYY-MM-DD, not before since).');
+  const range = (a: { month?: string; since?: string; until?: string }) =>
+    a.month
+      ? { since: `${assertMonth(a.month)}-01`, until: lastDay(a.month) }
+      : { since: a.since, until: a.until };
+
   server.registerTool(
     'list_transactions',
     {
       title: 'Transactions',
       description:
-        'Transactions, newest first. amount is signed in the account currency: negative = money out, positive = money in. Filter by month or date range, account, category or payee. ' +
+        'Transactions, newest first. amount is signed in the account currency: negative = money out, positive = money in; cleared and reconciled give its status. ' +
+        'Filter by month or date range, account, category, payee, a text search (query), amount and status; filters combine (all must match). ' +
+        'To reconcile or find a bank line: search its reference or memo text with query, or its amount with amount (exact) or minAmount/maxAmount, and status "uncleared" for what is not cleared yet. ' +
         'Returns total (how many match), hasMore, limit and offset with the rows: page with offset while hasMore is true.',
       inputSchema: {
         budget,
-        month: month.optional().describe('Only this month (YYYY-MM). Overrides since/until.'),
-        since: date.optional().describe('From this date, inclusive (YYYY-MM-DD).'),
-        until: date
-          .optional()
-          .describe('Up to this date, inclusive (YYYY-MM-DD, not before since).'),
+        month: monthArg,
+        since: sinceArg,
+        until: untilArg,
         account: ref('Account', 'list_accounts').optional(),
         category: categoryRef.optional(),
         payee: z
@@ -278,6 +300,27 @@ export function buildMcpServer(ctx: McpContext): McpServer {
           .optional()
           .describe(
             'Payee name or a part of it, any case. A transfer row matches "Transfer: <other account>" too.'
+          ),
+        query: z
+          .string()
+          .max(QUERY_MAX)
+          .optional()
+          .describe(
+            `Text search, any case, at most ${QUERY_MAX} characters. Searches payee, memo, split lines (memo, payee, category), the transfer label "Transfer: <account>", category, account name, label, and import references: the bank's transaction id (bank sync, OFX FITID, CAMT reference), the Push API message_id and the payee and memo exactly as the bank sent them. ` +
+              'Several words must all match (each anywhere in the transaction). Use it to look up a bank reference, an invoice number or a word in a memo.'
+          ),
+        amount: filterAmount('Only transactions of exactly this size.').optional(),
+        minAmount: filterAmount('Only transactions of at least this size.').optional(),
+        maxAmount: filterAmount('Only transactions of at most this size.').optional(),
+        direction: z
+          .enum(['outflow', 'inflow'])
+          .optional()
+          .describe('"outflow" = only money out; "inflow" = only money in. Default: both.'),
+        status: z
+          .enum(STATUSES)
+          .optional()
+          .describe(
+            '"uncleared" = not yet seen on the bank statement; "cleared" = cleared but not reconciled; "reconciled" = locked by a reconciliation. Default: all.'
           ),
         limit: z
           .number()
@@ -296,34 +339,77 @@ export function buildMcpServer(ctx: McpContext): McpServer {
       annotations: { readOnlyHint: true },
     },
     (a) =>
-      run(ctx, a.budget, async ({ lookup, client, budget: which }) => {
-        let { since, until } = a;
-        if (a.month) {
-          assertMonth(a.month);
-          since = `${a.month}-01`;
-          until = lastDay(a.month);
-        }
-        assertRange(since, until);
-        const limit = a.limit ?? 100;
-        const offset = a.offset ?? 0;
-        const { data, page } = await client.getPage<RawTx[]>('/v1/transactions', {
-          since,
-          until,
-          account: a.account === undefined ? undefined : (await lookup.account(a.account)).ID,
-          category: a.category === undefined ? undefined : (await lookup.category(a.category)).id,
+      run(ctx, a.budget, async ({ lookup, client, budget: which }) => ({
+        budget: which,
+        ...(await listTransactions(client, lookup, {
+          ...range(a),
+          account: a.account,
+          category: a.category,
           payee: a.payee,
-          limit,
-          offset,
-        });
-        return {
-          budget: which,
-          total: page?.total ?? data.length,
-          limit: page?.limit ?? limit,
-          offset: page?.offset ?? offset,
-          hasMore: page?.hasMore ?? false,
-          transactions: await lookup.txViews(data),
-        };
-      })
+          query: a.query,
+          amount: a.amount === undefined ? undefined : dec(a.amount, true),
+          min: a.minAmount === undefined ? undefined : dec(a.minAmount, true),
+          max: a.maxAmount === undefined ? undefined : dec(a.maxAmount, true),
+          direction: a.direction,
+          status: a.status,
+          limit: a.limit ?? 100,
+          offset: a.offset ?? 0,
+        })),
+      }))
+  );
+
+  server.registerTool(
+    'find_duplicates',
+    {
+      title: 'Find duplicate transactions',
+      description:
+        'Groups of transactions that may be the same payment entered twice: same account, same signed amount, dates within days of each other (default 3). ' +
+        'The two sides of one transfer are never a pair. Read-only: it changes nothing; review the groups with the user before deleting anything (delete_transaction). ' +
+        'Returns total (number of groups), hasMore, limit and offset with the groups, newest first; rows in a group oldest first.',
+      inputSchema: {
+        budget,
+        account: ref('Account', 'list_accounts')
+          .optional()
+          .describe('Only this account. Default: all.'),
+        month: monthArg,
+        since: sinceArg,
+        until: untilArg,
+        days: z
+          .number()
+          .int()
+          .min(0)
+          .max(DUPLICATE_DAYS_MAX)
+          .optional()
+          .describe(
+            `How many days apart two dates may be (0 = same day only, at most ${DUPLICATE_DAYS_MAX}). Default ${DUPLICATE_DAYS_DEFAULT}.`
+          ),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(1000)
+          .optional()
+          .describe('At most this many groups. Default 100.'),
+        offset: z
+          .number()
+          .int()
+          .min(0)
+          .optional()
+          .describe('Skip this many groups (paging). Default 0.'),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    (a) =>
+      run(ctx, a.budget, async ({ lookup, client, budget: which }) => ({
+        budget: which,
+        ...(await findDuplicates(client, lookup, {
+          ...range(a),
+          account: a.account,
+          days: a.days,
+          limit: a.limit ?? 100,
+          offset: a.offset ?? 0,
+        })),
+      }))
   );
 
   if (canWrite) {
