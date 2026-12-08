@@ -6,7 +6,6 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 
 	"budgero-server/internal/adapter/driving/http/handler"
@@ -28,33 +27,7 @@ const (
 	protocolHeader   = "X-Budgero-Protocol"
 )
 
-// doUpload performs an authenticated database upload with the given headers.
-func doUpload(
-	t *testing.T,
-	h *handler.Handlers,
-	e *echo.Echo,
-	userID, spaceID, body string,
-	headers map[string]string,
-) (*httptest.ResponseRecorder, error) {
-	t.Helper()
-
-	req := httptest.NewRequest(
-		http.MethodPost,
-		"/api/v1/database/upload?space_id="+spaceID,
-		strings.NewReader(body),
-	)
-	req.Header.Set("Content-Type", "application/octet-stream")
-	for k, v := range headers {
-		req.Header.Set(k, v)
-	}
-	rec := httptest.NewRecorder()
-	c := e.NewContext(req, rec)
-	setUserContext(c, userID)
-
-	return rec, h.UploadDatabase(c)
-}
-
-// doDownload performs an authenticated database download with the given headers.
+// doDownload performs an authenticated database blob download with the given headers.
 func doDownload(
 	t *testing.T,
 	h *handler.Handlers,
@@ -66,7 +39,7 @@ func doDownload(
 
 	req := httptest.NewRequest(
 		http.MethodGet,
-		"/api/v1/database/download?space_id="+spaceID+query,
+		"/api/v1/database/blob?space_id="+spaceID+query,
 		http.NoBody,
 	)
 	for k, v := range headers {
@@ -76,7 +49,7 @@ func doDownload(
 	c := e.NewContext(req, rec)
 	setUserContext(c, userID)
 
-	return rec, h.DownloadDatabase(c)
+	return rec, h.GetDatabaseBlob(c)
 }
 
 // storedBlobFormat reads data_format_version straight from the database.
@@ -124,7 +97,7 @@ func requireUpgradeRequired(t *testing.T, err error) {
 	}
 }
 
-func TestUploadDatabase_DeclaredFormatRaisesStoredVersion(t *testing.T) {
+func TestPostDatabaseBlob_DeclaredFormatRaisesStoredVersion(t *testing.T) {
 	h, e, tc := setupTestHandler(t)
 	userID := testkit.SeedUser(t, tc.Queries, "format-raise@example.com")
 	spaceID := testkit.SeedSpace(t, tc.DB, tc.Queries, userID, "Format Raise Space")
@@ -133,14 +106,14 @@ func TestUploadDatabase_DeclaredFormatRaisesStoredVersion(t *testing.T) {
 		t.Fatalf("fresh blob format = %d, want 1", got)
 	}
 
-	rec, err := doUpload(t, h, e, userID, spaceID, "encrypted-v2-data", map[string]string{
+	rec, err := postBlob(t, h, e, userID, spaceID, "encrypted-v2-data", map[string]string{
 		dataFormatHeader: "2",
 	})
 	if err != nil {
-		t.Fatalf("UploadDatabase() error = %v", err)
+		t.Fatalf("PostDatabaseBlob() error = %v", err)
 	}
 	if rec.Code != http.StatusOK {
-		t.Fatalf("UploadDatabase() status = %d, want %d", rec.Code, http.StatusOK)
+		t.Fatalf("PostDatabaseBlob() status = %d, want %d", rec.Code, http.StatusOK)
 	}
 
 	if got := storedBlobFormat(t, tc.DB, spaceID); got != 2 {
@@ -152,34 +125,34 @@ func TestUploadDatabase_DeclaredFormatRaisesStoredVersion(t *testing.T) {
 		protocolHeader: "2",
 	})
 	if err != nil {
-		t.Fatalf("DownloadDatabase() error = %v", err)
+		t.Fatalf("GetDatabaseBlob() error = %v", err)
 	}
 	if rec.Code != http.StatusOK {
-		t.Fatalf("DownloadDatabase() status = %d, want %d", rec.Code, http.StatusOK)
+		t.Fatalf("GetDatabaseBlob() status = %d, want %d", rec.Code, http.StatusOK)
 	}
 	if got := rec.Header().Get(dataFormatHeader); got != "2" {
 		t.Fatalf("download %s header = %q, want %q", dataFormatHeader, got, "2")
 	}
 }
 
-func TestUploadDatabase_LegacyUploadRejectedAfterFormatRaised(t *testing.T) {
+func TestPostDatabaseBlob_LegacyUploadRejectedAfterFormatRaised(t *testing.T) {
 	h, e, tc := setupTestHandler(t)
 	userID := testkit.SeedUser(t, tc.Queries, "format-legacy-upload@example.com")
 	spaceID := testkit.SeedSpace(t, tc.DB, tc.Queries, userID, "Legacy Upload Space")
 
-	rec, err := doUpload(t, h, e, userID, spaceID, "encrypted-v2-data", map[string]string{
+	rec, err := postBlob(t, h, e, userID, spaceID, "encrypted-v2-data", map[string]string{
 		dataFormatHeader: "2",
 	})
 	if err != nil {
-		t.Fatalf("v2 UploadDatabase() error = %v", err)
+		t.Fatalf("v2 PostDatabaseBlob() error = %v", err)
 	}
 	if rec.Code != http.StatusOK {
-		t.Fatalf("v2 UploadDatabase() status = %d, want %d", rec.Code, http.StatusOK)
+		t.Fatalf("v2 PostDatabaseBlob() status = %d, want %d", rec.Code, http.StatusOK)
 	}
 
 	// A legacy client (no format header, implied format 1) must not overwrite
 	// the newer-format blob.
-	_, err = doUpload(t, h, e, userID, spaceID, "legacy-data", nil)
+	_, err = postBlob(t, h, e, userID, spaceID, "legacy-data", nil)
 	requireUpgradeRequired(t, err)
 
 	if got := storedBlobFormat(t, tc.DB, spaceID); got != 2 {
@@ -188,30 +161,30 @@ func TestUploadDatabase_LegacyUploadRejectedAfterFormatRaised(t *testing.T) {
 
 	// A client that declares the current format may still upload; the stored
 	// format is not raised past what was declared.
-	rec, err = doUpload(t, h, e, userID, spaceID, "encrypted-v2-data-again", map[string]string{
+	rec, err = postBlob(t, h, e, userID, spaceID, "encrypted-v2-data-again", map[string]string{
 		dataFormatHeader: "2",
 	})
 	if err != nil {
-		t.Fatalf("same-format UploadDatabase() error = %v", err)
+		t.Fatalf("same-format PostDatabaseBlob() error = %v", err)
 	}
 	if rec.Code != http.StatusOK {
-		t.Fatalf("same-format UploadDatabase() status = %d, want %d", rec.Code, http.StatusOK)
+		t.Fatalf("same-format PostDatabaseBlob() status = %d, want %d", rec.Code, http.StatusOK)
 	}
 	if got := storedBlobFormat(t, tc.DB, spaceID); got != 2 {
 		t.Fatalf("blob format after same-format upload = %d, want 2", got)
 	}
 }
 
-func TestDownloadDatabase_RequiresProtocolForNewerFormat(t *testing.T) {
+func TestGetDatabaseBlob_RequiresProtocolForNewerFormat(t *testing.T) {
 	h, e, tc := setupTestHandler(t)
 	userID := testkit.SeedUser(t, tc.Queries, "format-download@example.com")
 	spaceID := testkit.SeedSpace(t, tc.DB, tc.Queries, userID, "Download Gate Space")
 
 	// Put a v2 blob on the server through the real upload path.
-	if _, err := doUpload(t, h, e, userID, spaceID, "encrypted-v2-data", map[string]string{
+	if _, err := postBlob(t, h, e, userID, spaceID, "encrypted-v2-data", map[string]string{
 		dataFormatHeader: "2",
 	}); err != nil {
-		t.Fatalf("v2 UploadDatabase() error = %v", err)
+		t.Fatalf("v2 PostDatabaseBlob() error = %v", err)
 	}
 
 	// Legacy client: no protocol declared → 426.
@@ -229,10 +202,10 @@ func TestDownloadDatabase_RequiresProtocolForNewerFormat(t *testing.T) {
 		protocolHeader: "2",
 	})
 	if err != nil {
-		t.Fatalf("DownloadDatabase() with protocol header error = %v", err)
+		t.Fatalf("GetDatabaseBlob() with protocol header error = %v", err)
 	}
 	if rec.Code != http.StatusOK {
-		t.Fatalf("DownloadDatabase() status = %d, want %d", rec.Code, http.StatusOK)
+		t.Fatalf("GetDatabaseBlob() status = %d, want %d", rec.Code, http.StatusOK)
 	}
 	if got := rec.Header().Get(dataFormatHeader); got != "2" {
 		t.Fatalf("download %s header = %q, want %q", dataFormatHeader, got, "2")
@@ -241,14 +214,14 @@ func TestDownloadDatabase_RequiresProtocolForNewerFormat(t *testing.T) {
 	// Declaring the protocol via the ?protocol= query param also passes the gate.
 	rec, err = doDownload(t, h, e, userID, spaceID, "&protocol=2", nil)
 	if err != nil {
-		t.Fatalf("DownloadDatabase() with protocol query param error = %v", err)
+		t.Fatalf("GetDatabaseBlob() with protocol query param error = %v", err)
 	}
 	if rec.Code != http.StatusOK {
-		t.Fatalf("DownloadDatabase() with query param status = %d, want %d", rec.Code, http.StatusOK)
+		t.Fatalf("GetDatabaseBlob() with query param status = %d, want %d", rec.Code, http.StatusOK)
 	}
 }
 
-func TestDownloadDatabase_MalformedProtocolTreatedAsLegacy(t *testing.T) {
+func TestGetDatabaseBlob_MalformedProtocolTreatedAsLegacy(t *testing.T) {
 	h, e, tc := setupTestHandler(t)
 	userID := testkit.SeedUser(t, tc.Queries, "format-malformed@example.com")
 	spaceID := testkit.SeedSpace(t, tc.DB, tc.Queries, userID, "Malformed Protocol Space")
@@ -259,7 +232,7 @@ func TestDownloadDatabase_MalformedProtocolTreatedAsLegacy(t *testing.T) {
 			protocolHeader: raw,
 		})
 		if err == nil {
-			t.Fatalf("DownloadDatabase() with protocol %q expected 426, got nil error", raw)
+			t.Fatalf("GetDatabaseBlob() with protocol %q expected 426, got nil error", raw)
 		}
 		requireUpgradeRequired(t, err)
 	}
@@ -271,12 +244,12 @@ func TestSync_LegacyClientsUnaffectedOnFormatOneSpace(t *testing.T) {
 	spaceID := testkit.SeedSpace(t, tc.DB, tc.Queries, userID, "Legacy OK Space")
 
 	// Legacy upload: no format header at all.
-	rec, err := doUpload(t, h, e, userID, spaceID, "legacy-encrypted-data", nil)
+	rec, err := postBlob(t, h, e, userID, spaceID, "legacy-encrypted-data", nil)
 	if err != nil {
-		t.Fatalf("legacy UploadDatabase() error = %v", err)
+		t.Fatalf("legacy PostDatabaseBlob() error = %v", err)
 	}
 	if rec.Code != http.StatusOK {
-		t.Fatalf("legacy UploadDatabase() status = %d, want %d", rec.Code, http.StatusOK)
+		t.Fatalf("legacy PostDatabaseBlob() status = %d, want %d", rec.Code, http.StatusOK)
 	}
 	if got := storedBlobFormat(t, tc.DB, spaceID); got != 1 {
 		t.Fatalf("blob format after legacy upload = %d, want 1", got)
@@ -285,10 +258,10 @@ func TestSync_LegacyClientsUnaffectedOnFormatOneSpace(t *testing.T) {
 	// Legacy download: no protocol declared, still served.
 	rec, err = doDownload(t, h, e, userID, spaceID, "", nil)
 	if err != nil {
-		t.Fatalf("legacy DownloadDatabase() error = %v", err)
+		t.Fatalf("legacy GetDatabaseBlob() error = %v", err)
 	}
 	if rec.Code != http.StatusOK {
-		t.Fatalf("legacy DownloadDatabase() status = %d, want %d", rec.Code, http.StatusOK)
+		t.Fatalf("legacy GetDatabaseBlob() status = %d, want %d", rec.Code, http.StatusOK)
 	}
 	if got := rec.Header().Get(dataFormatHeader); got != "1" {
 		t.Fatalf("download %s header = %q, want %q", dataFormatHeader, got, "1")

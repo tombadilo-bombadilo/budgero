@@ -92,7 +92,6 @@ func newHistoryFixture(t *testing.T, opts historyOptions) *historyFixture {
 	f.e.POST("/api/v1/database/blob", h.PostDatabaseBlob, auth)
 	f.e.GET("/api/v1/database/blob", h.GetDatabaseBlob, auth)
 	f.e.GET("/api/v1/database/state", h.GetDatabaseState, auth)
-	f.e.POST("/api/v1/database/upload", h.UploadDatabase, auth)
 	f.e.GET(historyRoute, h.GetSnapshotHistory, auth)
 	f.e.GET(historyRoute+"/:id", h.GetSnapshotHistoryEntry, auth)
 	f.e.POST(historyRoute+"/:id/restore", h.RestoreSnapshotHistoryEntry, auth)
@@ -275,28 +274,6 @@ func TestSnapshotHistory_FirstUploadKeepsNothingSecondKeepsReplaced(t *testing.T
 	}
 	if n := len(f.tracker.exceptions()); n != 0 {
 		t.Fatalf("normal uploads reported %d exceptions", n)
-	}
-}
-
-func TestSnapshotHistory_LegacyUploadRouteRecordsHistory(t *testing.T) {
-	f := newHistoryFixture(t, historyOptions{keep: 10, days: 7})
-	legacy := func(body string, mv int64) {
-		rec := f.do(http.MethodPost, "/api/v1/database/upload?space_id="+f.spaceID, f.ownerID, []byte(body),
-			map[string]string{"X-Mutation-Version": strconv.FormatInt(mv, 10)})
-		if rec.Code != http.StatusOK {
-			t.Fatalf("legacy upload status = %d body %s", rec.Code, rec.Body.String())
-		}
-	}
-	legacy("legacy-one", 5)
-	legacy("legacy-two", 6)
-
-	l := f.list(f.ownerID)
-	if len(l.Entries) != 1 || l.Entries[0].SyncVersion != 1 || l.Entries[0].MutationVersion != 5 {
-		t.Fatalf("entries = %+v", l.Entries)
-	}
-	kept, err := os.ReadFile(filepath.Join(f.historyDir(), "1.db"))
-	if err != nil || string(kept) != "legacy-one" {
-		t.Fatalf("history file = %q, %v", kept, err)
 	}
 }
 
@@ -720,19 +697,6 @@ func TestSnapshotHistory_ShrinkWarningReportedOnce(t *testing.T) {
 		// Still accepted, and the large one is kept.
 		if f.currentBytes() != "tiny" || f.list(f.ownerID).Entries[0].SizeBytes != int64(len(big)) {
 			t.Fatal("shrunk upload not accepted or previous snapshot not kept")
-		}
-	})
-
-	t.Run("legacy route", func(t *testing.T) {
-		f := newHistoryFixture(t, historyOptions{keep: 10, days: 7})
-		f.upload(big, 0, 100, nil)
-		rec := f.do(http.MethodPost, "/api/v1/database/upload?space_id="+f.spaceID, f.ownerID, []byte("tiny"),
-			map[string]string{"X-Mutation-Version": "101"})
-		if rec.Code != http.StatusOK {
-			t.Fatalf("legacy upload status = %d", rec.Code)
-		}
-		if got := f.exceptionCodes(); fmt.Sprint(got) != "[snapshot_shrink]" {
-			t.Fatalf("exceptions = %v", got)
 		}
 	})
 

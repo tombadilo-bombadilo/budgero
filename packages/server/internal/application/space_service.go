@@ -350,21 +350,6 @@ func (s *SpaceService) GetSyncState(ctx context.Context, userID, spaceID string)
 	}, nil
 }
 
-// GetDatabaseHash returns the current database hash for a space.
-func (s *SpaceService) GetDatabaseHash(ctx context.Context, userID, spaceID string) (string, error) {
-	resolvedID, err := s.ResolveSpaceID(ctx, userID, spaceID)
-	if err != nil {
-		return "", err
-	}
-
-	blob, err := s.spaceRepo.GetBlob(ctx, resolvedID)
-	if err != nil {
-		return "", err
-	}
-
-	return blob.CurrentHash, nil
-}
-
 // UpdateSyncState updates the sync state with a new hash and size, returning the new version.
 func (s *SpaceService) UpdateSyncState(ctx context.Context, userID, spaceID, hash string, sizeBytes, mutationVersion int64) (int64, error) {
 	resolvedID, err := s.ResolveSpaceID(ctx, userID, spaceID)
