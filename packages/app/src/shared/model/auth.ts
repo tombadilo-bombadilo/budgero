@@ -26,6 +26,8 @@ export interface UserPreferences {
   mobile_budget_layout: BudgetLayoutPreference;
   master_password_storage_mode: MasterPasswordStorageMode;
   master_password_storage_days: number;
+  /** "New version" announcement emails (SaaS); the only email users can turn off. */
+  product_update_emails?: boolean;
 }
 
 export interface User {

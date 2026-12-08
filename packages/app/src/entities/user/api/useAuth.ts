@@ -7,7 +7,7 @@ import { MasterPasswordManager } from '@shared/lib/crypto';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
 import { getRuntime } from '@shared/runtime/global';
 import { getConnectivityService } from '@shared/runtime/connectivity-service';
-import type { OnboardingStatus, User } from '@shared/model/auth';
+import type { OnboardingStatus, User, UserPreferences } from '@shared/model/auth';
 import { useSelfHostAuth } from '@shared/model/useSelfHostAuth';
 import { wipeLocalBudgetCopies } from '@shared/lib/local-copies';
 
@@ -298,6 +298,25 @@ export function useLogout() {
 }
 
 // Set analytics disabled hook
+/**
+ * Turns "new version" announcement emails on or off (SaaS). The server keeps
+ * it in the user preferences; the unsubscribe link in the email sets it too.
+ */
+export function useSetProductUpdateEmails() {
+  const queryClient = useQueryClient();
+  const apiClient = useApiClient();
+
+  return useMutation<UserPreferences, Error, { enabled: boolean }>({
+    mutationFn: ({ enabled }) =>
+      apiClient.put<UserPreferences>('/profile/preferences', { product_update_emails: enabled }),
+    onSuccess: (preferences) => {
+      queryClient.setQueryData<User | undefined>(['profile'], (prev) =>
+        prev ? { ...prev, preferences } : prev
+      );
+    },
+  });
+}
+
 export type SetAnalyticsDisabledInput = {
   disabled: boolean;
 };

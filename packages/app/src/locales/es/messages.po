@@ -64,6 +64,7 @@ msgid " | Context: {0}k tokens"
 msgstr " | Contexto: {0}k tokens"
 
 #: src/pages/admin/AdminDashboard.tsx
+#: src/pages/admin/ReleaseEmailSection.tsx
 msgid " | DRY RUN"
 msgstr " | SIMULACIÓN"
 
@@ -619,6 +620,14 @@ msgstr "{0}• {1} regla"
 #: src/pages/admin/AdminDashboard.tsx
 msgid "{0} | Eligible {1} | Already sent {2}{3}"
 msgstr "{0}| Elegibles {1}| Ya enviados {2}{3}"
+
+#. placeholder {0}: status.version
+#. placeholder {1}: status.eligible
+#. placeholder {2}: status.alreadySent
+#. placeholder {3}: status.optedOut
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "{0} | Recipients {1} | Already sent {2} | Opted out {3}"
+msgstr "{0} | Destinatarios {1} | Ya enviados {2} | Dados de baja {3}"
 
 #. placeholder {0}: destinationIds.length
 #. placeholder {0}: session.accounts.length
@@ -3255,6 +3264,10 @@ msgstr "Una regla comprueba una transacción con condiciones sobre nota, benefic
 msgid "A settlement can have at most {SETTLEMENT_MAX_PARTICIPANTS} participants."
 msgstr "Una liquidación puede tener como máximo {SETTLEMENT_MAX_PARTICIPANTS} participantes."
 
+#: src/pages/settings/components/EmailSettingsCard.tsx
+msgid "A short email with what changed when a new version of Budgero comes out. Emails about your account and subscription always arrive."
+msgstr "Un correo breve con los cambios cuando sale una nueva versión de Budgero. Los correos sobre tu cuenta y tu suscripción siempre llegan."
+
 #: ../ops/src/op-code-registry/domains/transactions.ts
 msgid "A split line can have a category or a transfer account, not both."
 msgstr "Una línea dividida puede tener una categoría o una cuenta de transferencia, no ambas."
@@ -4088,6 +4101,7 @@ msgid "All category groups"
 msgstr "Todos los grupos de categorías"
 
 #: src/pages/admin/AdminDashboard.tsx
+#: src/pages/admin/ReleaseEmailSection.tsx
 #: src/widgets/dashboard/UncategorizedTransactionsCard.tsx
 msgid "All caught up"
 msgstr "Todo al día"
@@ -6286,6 +6300,18 @@ msgstr "Revisa los logs del servidor. Reenviar es seguro: los usuarios que ya lo
 msgid "Check that the server is reachable and you have admin access."
 msgstr "Comprueba que el servidor sea accesible y que tengas acceso de administrador."
 
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Check the server logs."
+msgstr "Revisa los registros del servidor."
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Check the server logs. Sending again is safe: users who got it are skipped."
+msgstr "Revisa los registros del servidor. Volver a enviar es seguro: se omite a quien ya lo recibió."
+
+#: src/pages/settings/components/EmailSettingsCard.tsx
+msgid "Check your connection and try again."
+msgstr "Comprueba tu conexión e inténtalo de nuevo."
+
 #: src/shared/pwa/ServiceWorkerUpdateProvider.tsx
 msgid "Checked • {timestamp}"
 msgstr "Comprobado • {timestamp}"
@@ -6508,6 +6534,10 @@ msgstr "Elige qué se permite hacer al asistente. Desactiva las herramientas que
 #: src/features/category-management/ui/CreateCategoryDialog.tsx
 msgid "Choose where to file “{0}”."
 msgstr "Elige dónde archivar «{0}»."
+
+#: src/pages/settings/components/EmailSettingsCard.tsx
+msgid "Choose which emails Budgero sends you."
+msgstr "Elige qué correos te envía Budgero."
 
 #: src/features/goal-management/ui/GoalSection.tsx
 msgid "Choose which months lose the goal. You can undo this."
@@ -7417,6 +7447,10 @@ msgstr "No se pudo guardar el mensaje"
 msgid "Could not save the query."
 msgstr "No se ha podido guardar la consulta."
 
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Could not start sending"
+msgstr "No se pudo iniciar el envío"
+
 #: src/pages/custom-dashboards/useDashboardEditor.ts
 msgid "Could not undo the changes"
 msgstr "No se pudieron deshacer los cambios"
@@ -7519,6 +7553,10 @@ msgstr "No se pudo restaurar esta versión"
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
 msgid "Couldn't save the settings"
 msgstr "No se pudieron guardar los ajustes"
+
+#: src/pages/settings/components/EmailSettingsCard.tsx
+msgid "Couldn't save your email setting"
+msgstr "No se pudo guardar tu ajuste de correo"
 
 #: src/features/bank-sync/ui/EnableBankingSetupCard.tsx
 msgid "Couldn't verify the app with Enable Banking"
@@ -8879,6 +8917,10 @@ msgstr "Simulación"
 msgid "Dry Run Complete"
 msgstr "Simulación completada"
 
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Dry run: the test email was not sent"
+msgstr "Simulación: el correo de prueba no se envió"
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Due date"
 msgstr "Fecha de vencimiento"
@@ -9219,9 +9261,25 @@ msgstr "Electricidad"
 msgid "Eligible income"
 msgstr "Ingresos computables"
 
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Email preview"
+msgstr "Vista previa del correo"
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Email the changelog of a version to every user who has emails about new versions on. Each user gets a version once."
+msgstr "Envía el registro de cambios de una versión a cada usuario que tenga activados los correos sobre nuevas versiones. Cada usuario recibe una versión una sola vez."
+
 #: src/pages/settings/subscription/SubscriptionPage.tsx
 msgid "Email:"
 msgstr "Correo:"
+
+#: src/pages/settings/components/EmailSettingsCard.tsx
+msgid "Emails"
+msgstr "Correos"
+
+#: src/pages/settings/components/EmailSettingsCard.tsx
+msgid "Emails about new versions"
+msgstr "Correos sobre nuevas versiones"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 #: src/pages/onboarding/onboarding-data.ts
@@ -12538,6 +12596,13 @@ msgstr "Última modificación"
 msgid "Last occurrence on or before"
 msgstr "Última repetición como máximo el"
 
+#. placeholder {0}: run.sent
+#. placeholder {1}: run.skipped
+#. placeholder {2}: run.failed
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Last run: {0} sent, {1} skipped, {2} failed"
+msgstr "Último envío: {0} enviados, {1} omitidos, {2} fallidos"
+
 #. placeholder {0}: feedbackResult.sent ?? 0
 #. placeholder {1}: feedbackResult.failed ?? 0
 #: src/pages/admin/AdminDashboard.tsx
@@ -12947,6 +13012,7 @@ msgstr "Cargando garantías..."
 #: src/features/analytics/ui/SpendingOverviewContent.tsx
 #: src/features/transactions/ui/cells/AccountSelectCell.tsx
 #: src/pages/admin/admin-users/UsersTable.tsx
+#: src/pages/admin/ReleaseEmailSection.tsx
 msgid "Loading..."
 msgstr "Cargando..."
 
@@ -14211,6 +14277,10 @@ msgstr "Suscripciones nuevas"
 #: src/pages/onboarding/steps/StartModeStep.tsx
 msgid "New to zero-based budgeting, or starting clean."
 msgstr "Nuevo en el presupuesto base cero, o empezando de cero."
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "New version email"
+msgstr "Correo de nueva versión"
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "Newest entry first, or by amount: outflows first, then inflows, largest first. Handy when clearing a busy day."
@@ -16946,6 +17016,11 @@ msgstr "Vista previa de importación<0/>"
 msgid "Preview of your data:"
 msgstr "Vista previa de tus datos:"
 
+#. placeholder {0}: preview.subject
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Preview. Subject: {0}"
+msgstr "Vista previa. Asunto: {0}"
+
 #: src/features/analytics/ui/SpendingOverviewContent.tsx
 #: src/features/import/ui/steps/PreviewStep.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
@@ -19578,11 +19653,39 @@ msgstr "Enviar comentarios"
 msgid "Send Feedback Email"
 msgstr "Enviar correo de comentarios"
 
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Send test to me"
+msgstr "Enviarme una prueba"
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Send the {version} email to {count} users? This cannot be undone."
+msgstr "¿Enviar el correo de {version} a {count} usuarios? No se puede deshacer."
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Send the {version} email to {count} users? This is a dry run: nothing is sent."
+msgstr "¿Enviar el correo de {version} a {count} usuarios? Es una simulación: no se envía nada."
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Send to {eligible} users"
+msgstr "Enviar a {eligible} usuarios"
+
 #: src/pages/settings/push-api/PushApiPage.tsx
 msgid "Send transactions to Budgero from external services using the Push API."
 msgstr "Envía transacciones a Budgero desde servicios externos usando la Push API."
 
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Sending started"
+msgstr "Envío iniciado"
+
+#. placeholder {0}: run.sent
+#. placeholder {1}: run.eligible
+#. placeholder {2}: run.failed
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Sending: {0} of {1} sent, {2} failed"
+msgstr "Enviando: {0} de {1} enviados, {2} fallidos"
+
 #: src/pages/admin/AdminDashboard.tsx
+#: src/pages/admin/ReleaseEmailSection.tsx
 msgid "Sending..."
 msgstr "Enviando..."
 
@@ -20988,6 +21091,10 @@ msgstr "Servicio de streaming"
 msgid "STRONG"
 msgstr "FUERTE"
 
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Subject"
+msgstr "Asunto"
+
 #: src/pages/settings/AboutPage.tsx
 msgid "Submit a bug report"
 msgstr "Enviar un informe de errores"
@@ -21427,6 +21534,15 @@ msgstr "Las condiciones solo se aplican cuando todos los participantes las han a
 #: src/pages/settings/ai/ConnectionTestPanel.tsx
 msgid "Test"
 msgstr "Probar"
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Test email failed"
+msgstr "Falló el correo de prueba"
+
+#. placeholder {0}: result.to
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Test email sent to {0}"
+msgstr "Correo de prueba enviado a {0}"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Text is missing its closing quote."
@@ -23900,6 +24016,7 @@ msgstr "Verificar datos de origen de YNAB"
 msgid "Verifying current password..."
 msgstr "Verificando contraseña actual..."
 
+#: src/pages/admin/ReleaseEmailSection.tsx
 #: src/pages/settings/AboutPage.tsx
 msgid "Version"
 msgstr "Versión"
@@ -24876,6 +24993,10 @@ msgstr "Aquí puedes seguir cada fase de importación y verificación."
 #: src/shared/hooks/usePWA.ts
 msgid "You can install Budgero anytime from your browser menu"
 msgstr "Puedes instalar Budgero en cualquier momento desde el menú de tu navegador"
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "You can leave this page. Progress shows here."
+msgstr "Puedes salir de esta página. El progreso se muestra aquí."
 
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
 #~ msgid "You can manage your subscription anytime from your account settings."

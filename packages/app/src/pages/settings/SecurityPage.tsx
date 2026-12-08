@@ -26,7 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FullScreenLoadingOverlay } from '@shared/ui/full-screen-loading-overlay';
 import { SettingsPageHeader } from '@pages/settings/SettingsPageHeader';
 
-import { PrivacySettingsCard } from './components';
+import { EmailSettingsCard, PrivacySettingsCard } from './components';
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
@@ -430,6 +430,9 @@ export default function SecurityPage() {
 
       {/* Privacy Settings */}
       <PrivacySettingsCard />
+
+      {/* Email preferences (SaaS only; the card hides itself on self-host) */}
+      <EmailSettingsCard />
 
       {/* Change Password Dialog */}
       <Dialog

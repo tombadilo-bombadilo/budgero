@@ -34,6 +34,7 @@ import StickinessAnalyticsSection from '@pages/admin/StickinessAnalyticsSection'
 import SelfHostInstallsSection from '@pages/admin/SelfHostInstallsSection';
 import SignupsSection from '@pages/admin/SignupsSection';
 import RevenueSection from '@pages/admin/RevenueSection';
+import ReleaseEmailSection from '@pages/admin/ReleaseEmailSection';
 import type {
   AdminStats,
   ClerkSyncResult,
@@ -356,6 +357,9 @@ export default function AdminDashboard() {
           </Button>
         </AdminCard>
       </div>
+
+      {/* New version email: changelog of a release to every opted-in user. */}
+      <ReleaseEmailSection />
     </AdminPage>
   );
 }
