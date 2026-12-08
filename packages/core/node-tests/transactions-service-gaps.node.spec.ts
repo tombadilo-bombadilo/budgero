@@ -497,3 +497,331 @@ describe('editTransactions batch edits', () => {
     expect(balances(s, savings.ID)).toEqual({ native: 100_000, converted: 100_000 });
   });
 });
+
+describe('split save with a new total and its exactAmount undo', () => {
+  it('scales the parent at its pinned rate, then puts the stored amounts back verbatim', async () => {
+    const { s, budgetId } = await setup('Split save');
+    const date = '2026-05-04';
+    await s.currency.saveRate('EUR', 'USD', 1.25, date, budgetId);
+    const eur = await s.accounts.createAccount('EUR', budgetId, 'checking', 'EUR', asMilli(0));
+    const group = s.categories.addCategoryGroup('Spend', budgetId);
+    const food = s.categories.addCategory(group, budgetId, 'Food');
+    const rent = s.categories.addCategory(group, budgetId, 'Rent');
+    const id = await s.transactions.addTransaction(
+      asMilli(0),
+      asMilli(100_000),
+      eur.ID,
+      food,
+      budgetId,
+      date,
+      'Shop',
+      '',
+      undefined,
+      null,
+      1.3
+    );
+    const before = amounts(s, id);
+    expect(before).toEqual({
+      inNative: 0,
+      outNative: 100_000,
+      inConv: 0,
+      outConv: 130_000,
+      rate: 1.3,
+      override: true,
+    });
+
+    const line = (category: number, native: number, converted: number, order: number) => ({
+      CategoryID: category,
+      Memo: '',
+      InflowNative: asMilli(0),
+      OutflowNative: asMilli(native),
+      InflowConverted: asMilli(0),
+      OutflowConverted: asMilli(converted),
+      OrderIndex: order,
+    });
+    await s.transactions.saveSplitTransaction(id, {
+      amount: { inflow: asMilli(0), outflow: asMilli(120_000), currency: 'native' },
+      splits: [line(food, 70_000, 91_000), line(rent, 50_000, 65_000, 1)].map((l, i) => ({
+        ...l,
+        OrderIndex: i,
+      })),
+    });
+    // characterization: looks wrong, see report. A new total from the split
+    // editor goes through the amount-edit path, which drops the row's manual
+    // 1.3 rate and re-values the parent at the 1.25 market rate; the lines'
+    // budget amounts (sent at 1.3) are re-valued at 1.25 too.
+    expect(amounts(s, id)).toEqual({
+      inNative: 0,
+      outNative: 120_000,
+      inConv: 0,
+      outConv: 150_000,
+      rate: 1.25,
+      override: false,
+    });
+    expect(
+      s.splits.getSplits(id).map((l) => [l.CategoryID, l.OutflowNative, l.OutflowConverted])
+    ).toEqual([
+      [food, 70_000, 87_500],
+      [rent, 50_000, 62_500],
+    ]);
+    expect(balances(s, eur.ID)).toEqual({ native: -120_000, converted: -150_000 });
+
+    await s.transactions.saveSplitTransaction(id, {
+      exactAmount: {
+        InflowNative: asMilli(0),
+        OutflowNative: asMilli(100_000),
+        InflowConverted: asMilli(0),
+        OutflowConverted: asMilli(130_000),
+        ExchangeRate: 1.3,
+        ExchangeRateOverride: true,
+      },
+      splits: [],
+    });
+    expect(amounts(s, id)).toEqual(before);
+    expect(s.splits.getSplits(id)).toEqual([]);
+    expect(balances(s, eur.ID)).toEqual({ native: -100_000, converted: -130_000 });
+    const row = s.transactions.getTransactionByID(id);
+    expect([row.RunningBalanceNative, row.RunningBalanceConverted]).toEqual([-100_000, -130_000]);
+  });
+
+  it('refuses to split a transfer leg', async () => {
+    const { s, budgetId, transfers } = await setup('Split transfer');
+    const a = await s.accounts.createAccount('A', budgetId, 'checking', 'USD', asMilli(0));
+    const b = await s.accounts.createAccount('B', budgetId, 'checking', 'USD', asMilli(0));
+    const out = await s.transactions.addTransaction(
+      asMilli(0),
+      asMilli(10_000),
+      a.ID,
+      transfers,
+      budgetId,
+      '2026-05-04',
+      'T',
+      'split-t'
+    );
+    await s.transactions.addTransaction(
+      asMilli(10_000),
+      asMilli(0),
+      b.ID,
+      transfers,
+      budgetId,
+      '2026-05-04',
+      'T',
+      'split-t'
+    );
+    await expect(
+      s.transactions.saveSplitTransaction(out, {
+        amount: { inflow: asMilli(0), outflow: asMilli(20_000), currency: 'native' },
+        splits: [],
+      })
+    ).rejects.toThrow('Transfer transactions cannot be split.');
+    expect(amounts(s, out)).toMatchObject({ outNative: 10_000, outConv: 10_000 });
+  });
+});
+
+describe('legacy rows with NULL native amounts', () => {
+  async function legacy() {
+    const env = await setup('Legacy');
+    const { adapter, s, budgetId } = env;
+    const date = '2026-06-01';
+    await s.currency.saveRate('EUR', 'USD', 1.25, date, budgetId);
+    await s.currency.saveRate('USD', 'EUR', 0.8, date, budgetId);
+    const usd = await s.accounts.createAccount('USD', budgetId, 'checking', 'USD', asMilli(0));
+    const usd2 = await s.accounts.createAccount('USD 2', budgetId, 'savings', 'USD', asMilli(0));
+    const eur = await s.accounts.createAccount('EUR', budgetId, 'checking', 'EUR', asMilli(0));
+    const nullNatives = (...ids: number[]) => {
+      for (const id of ids) {
+        adapter
+          .prepare('UPDATE transactions SET InflowNative = NULL, OutflowNative = NULL WHERE ID = ?')
+          .run(id);
+      }
+    };
+    return { ...env, date, usd, usd2, eur, nullNatives };
+  }
+
+  it('moving a foreign legacy row into a budget-currency account back-calculates its natives', async () => {
+    const { s, budgetId, date, usd, eur, nullNatives } = await legacy();
+    const group = s.categories.addCategoryGroup('Spend', budgetId);
+    const food = s.categories.addCategory(group, budgetId, 'Food');
+    const id = await s.transactions.addTransaction(
+      asMilli(0),
+      asMilli(40_000),
+      eur.ID,
+      food,
+      budgetId,
+      date,
+      'Legacy'
+    );
+    nullNatives(id);
+    expect(amounts(s, id)).toMatchObject({ outNative: null, outConv: 50_000 });
+
+    await s.transactions.moveTransactionToNewAccount(id, usd.ID);
+
+    expect(amounts(s, id)).toMatchObject({
+      inNative: 0,
+      outNative: 50_000,
+      inConv: 0,
+      outConv: 50_000,
+    });
+    expect(balances(s, usd.ID)).toEqual({ native: -50_000, converted: -50_000 });
+    // characterization: looks wrong, see report. The old account's balance is
+    // reduced by the converted amount (50.00) used as the native fallback, not
+    // by the 40.00 EUR the row really was, so EUR ends at +10.00 EUR.
+    expect(balances(s, eur.ID)).toEqual({ native: -40_000 + 50_000, converted: 0 });
+  });
+
+  it('a same-currency move into a budget-currency account keeps NULL natives and moves the balance', async () => {
+    const { s, budgetId, date, usd, usd2, nullNatives } = await legacy();
+    const income = s.categories.getCategoryByName('Income', budgetId)!.ID;
+    const id = await s.transactions.addTransaction(
+      asMilli(70_000),
+      asMilli(0),
+      usd.ID,
+      income,
+      budgetId,
+      date,
+      'Legacy income'
+    );
+    nullNatives(id);
+
+    await s.transactions.moveTransactionToNewAccount(id, usd2.ID);
+
+    // Only the account changes: the computed natives are not written.
+    expect(amounts(s, id)).toMatchObject({ inNative: null, outNative: null, inConv: 70_000 });
+    expect(balances(s, usd.ID)).toEqual({ native: 0, converted: 0 });
+    expect(balances(s, usd2.ID)).toEqual({ native: 70_000, converted: 70_000 });
+  });
+
+  it('deleting a legacy transfer leg removes both legs and restores both balances', async () => {
+    const { s, budgetId, date, usd, usd2, nullNatives, transfers } = await legacy();
+    const out = await s.transactions.addTransaction(
+      asMilli(0),
+      asMilli(30_000),
+      usd.ID,
+      transfers,
+      budgetId,
+      date,
+      'Legacy transfer',
+      'legacy-t'
+    );
+    const inn = await s.transactions.addTransaction(
+      asMilli(30_000),
+      asMilli(0),
+      usd2.ID,
+      transfers,
+      budgetId,
+      date,
+      'Legacy transfer',
+      'legacy-t'
+    );
+    nullNatives(out, inn);
+    expect(balances(s, usd.ID)).toEqual({ native: -30_000, converted: -30_000 });
+
+    s.transactions.deleteTransaction(inn);
+
+    expect(s.transactions.getTransactionsByAccount(usd.ID)).toEqual([]);
+    expect(s.transactions.getTransactionsByAccount(usd2.ID)).toEqual([]);
+    expect(balances(s, usd.ID)).toEqual({ native: 0, converted: 0 });
+    expect(balances(s, usd2.ID)).toEqual({ native: 0, converted: 0 });
+  });
+});
+
+describe('updatePushedTransaction validation', () => {
+  it('rejects bad input with a fixed message and leaves the row unchanged', async () => {
+    const { s, budgetId, transfers } = await setup('Pushed');
+    const other = await s.budgets.createBudget({
+      name: 'Other',
+      display_currency: 'USD',
+      badge_icon: 'dollar',
+      number_format: '123,456.78',
+      create_default_categories: true,
+    });
+    const foreignCategory = s.categories.getCategoryByName('Income', other)!.ID;
+    const foreignAccount = (
+      await s.accounts.createAccount('Elsewhere', other, 'checking', 'USD', asMilli(0))
+    ).ID;
+    const usd = await s.accounts.createAccount('USD', budgetId, 'checking', 'USD', asMilli(0));
+    const gbp = await s.accounts.createAccount('GBP', budgetId, 'checking', 'GBP', asMilli(0));
+    const b2 = await s.accounts.createAccount('B2', budgetId, 'checking', 'USD', asMilli(0));
+    const group = s.categories.addCategoryGroup('Spend', budgetId);
+    const food = s.categories.addCategory(group, budgetId, 'Food');
+    const id = await s.transactions.addTransaction(
+      asMilli(0),
+      asMilli(12_000),
+      usd.ID,
+      food,
+      budgetId,
+      '2026-07-01',
+      'Lunch'
+    );
+    const leg = await s.transactions.addTransaction(
+      asMilli(0),
+      asMilli(1_000),
+      usd.ID,
+      transfers,
+      budgetId,
+      '2026-07-01',
+      'T',
+      'pushed-t'
+    );
+    await s.transactions.addTransaction(
+      asMilli(1_000),
+      asMilli(0),
+      b2.ID,
+      transfers,
+      budgetId,
+      '2026-07-01',
+      'T',
+      'pushed-t'
+    );
+
+    const cases: [number, Record<string, unknown>, string][] = [
+      [
+        id,
+        {},
+        '"fields" must set at least one of: inflow, outflow, date, memo, payee, categoryId, accountId, cleared, time; unknown fields are not allowed.',
+      ],
+      [
+        id,
+        { amount: 1 },
+        '"fields" must set at least one of: inflow, outflow, date, memo, payee, categoryId, accountId, cleared, time; unknown fields are not allowed.',
+      ],
+      [id, { cleared: 'yes' }, 'cleared must be true or false.'],
+      [id, { time: '25:00' }, 'time must be "HH:MM" (24-hour) or null.'],
+      [
+        leg,
+        { memo: 'x' },
+        'Transfer transactions cannot be patched; split transactions only support memo, payee, cleared and time.',
+      ],
+      [id, { outflow: -1 }, 'outflow must be non-negative integer milliunits.'],
+      [id, { inflow: '5' }, 'inflow must be non-negative integer milliunits.'],
+      [id, { inflow: 5_000 }, 'Exactly one of inflow or outflow must be non-zero.'],
+      [id, { outflow: 0 }, 'Exactly one of inflow or outflow must be non-zero.'],
+      [id, { accountId: 0 }, 'accountId must be a positive integer.'],
+      [id, { categoryId: 1.5 }, 'categoryId must be a positive integer.'],
+      [id, { accountId: foreignAccount }, 'Account must belong to the transaction budget.'],
+      [id, { categoryId: foreignCategory }, 'Category must belong to the transaction budget.'],
+      [id, { date: '2026-02-30' }, 'date must be a valid YYYY-MM-DD date.'],
+      [id, { date: '2026-7-1' }, 'date must be a valid YYYY-MM-DD date.'],
+      [id, { memo: 5 }, 'memo must be a string.'],
+      [id, { payee: 5 }, 'payee must be a string or null.'],
+      // No GBP rate is stored and fetch fails.
+      [id, { accountId: gbp.ID }, 'No exchange rate available for this update.'],
+    ];
+    for (const [target, fields, message] of cases) {
+      await expect(
+        s.transactions.updatePushedTransaction(target, fields),
+        JSON.stringify(fields)
+      ).rejects.toThrow(message);
+    }
+    expect(amounts(s, id)).toMatchObject({ outNative: 12_000, outConv: 12_000 });
+    expect(s.transactions.getTransactionByID(id).AccountID).toBe(usd.ID);
+    expect(balances(s, usd.ID)).toEqual({ native: -13_000, converted: -13_000 });
+
+    // A valid patch returns the keys it applied.
+    expect(
+      await s.transactions.updatePushedTransaction(id, { outflow: 15_000, payee: '  Deli ' })
+    ).toEqual(['outflow', 'payee']);
+    expect(s.transactions.getTransactionByID(id).Payee).toBe('Deli');
+    expect(balances(s, usd.ID)).toEqual({ native: -16_000, converted: -16_000 });
+  });
+});
