@@ -7,7 +7,7 @@
  * "Today" is pinned with setClock at 06:00 UTC, which is the same calendar day
  * in every zone from UTC-10 to UTC+13, so the results do not depend on TZ.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DatabaseAdapter,
   NodeSqlJsAdapter,
@@ -428,5 +428,99 @@ describe('listNotificationCandidates', () => {
     expect(() => env.services.recurring.listNotificationCandidates('', env.budgetId)).toThrow(
       'Missing referenceDate'
     );
+  });
+});
+
+describe('foreign-currency recurring transfers', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new Error('network disabled in this spec')))
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  async function transferTo(currency: string) {
+    const env = await setup('2026-03-02');
+    const { services, budgetId, account } = env;
+    const destination = await services.accounts.createAccount(
+      `${currency} savings`,
+      budgetId,
+      'savings',
+      currency,
+      0
+    );
+    const template = await services.recurring.createRecurringTransaction({
+      budgetId,
+      accountId: account.ID,
+      toAccountId: destination.ID,
+      name: 'Move',
+      amount: 100_000,
+      direction: 'outflow',
+      schedule: { startDate: '2026-03-05', intervalUnit: 'month' },
+    });
+    const ready = () =>
+      services.recurring.markOccurrenceReady({
+        recurringTransactionId: template.id,
+        dueDate: '2026-03-05',
+        transferId: `move-${currency}`,
+      });
+    const leg = (id: number) => {
+      const t = services.transactions.getTransactionByID(id);
+      return {
+        account: t.AccountID,
+        date: t.Date,
+        transferId: t.TransferID,
+        inNative: t.InflowNative,
+        outNative: t.OutflowNative,
+        inConv: t.InflowConverted,
+        outConv: t.OutflowConverted,
+      };
+    };
+    return { ...env, destination, template, ready, leg };
+  }
+
+  it('posts both legs, converting the destination amount at the stored rate', async () => {
+    const { services, budgetId, account, destination, ready, leg } = await transferTo('EUR');
+    // The due date is after "today" (2026-03-02): future dates use the
+    // newest rate on or before today.
+    services.currency.saveRate('USD', 'EUR', 0.8, '2026-03-01', budgetId);
+    services.currency.saveRate('EUR', 'USD', 1.25, '2026-03-01', budgetId);
+
+    const result = await ready();
+    expect(result.transferId).toBe('move-EUR');
+    expect(result.occurrence.status).toBe('ready');
+    expect(leg(result.transactionId)).toEqual({
+      account: account.ID,
+      date: '2026-03-05',
+      transferId: 'move-EUR',
+      inNative: 0,
+      outNative: 100_000,
+      inConv: 0,
+      outConv: 100_000,
+    });
+    expect(leg(result.destinationTransactionId!)).toEqual({
+      account: destination.ID,
+      date: '2026-03-05',
+      transferId: 'move-EUR',
+      inNative: 80_000,
+      outNative: 0,
+      inConv: 100_000,
+      outConv: 0,
+    });
+  });
+
+  it('with no rate at all the destination gets the source amount 1:1', async () => {
+    const { destination, ready, leg } = await transferTo('GBP');
+    const result = await ready();
+    // characterization: looks wrong, see report. postTransferLegs falls back
+    // to `rate || 1`, so 100.00 USD arrives as 100.00 GBP when no USD->GBP
+    // rate is known (resolveRate itself promises never a silent 1:1).
+    expect(leg(result.destinationTransactionId!)).toMatchObject({
+      account: destination.ID,
+      inNative: 100_000,
+    });
   });
 });
