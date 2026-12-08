@@ -146,10 +146,6 @@ export async function updateTransaction(
   return resultOf(await client.write('PATCH', `/v1/transactions/${i.id}`, body));
 }
 
-/** The transaction `id` (its row as the worker reads it), or "no transaction <id>". */
-export const getTransaction = (client: ApiClient, id: number): Promise<RawTx> =>
-  orNotFound(`transaction ${id}`, client.get<RawTx>(`/v1/transactions/${id}`));
-
 export async function deleteTransaction(client: ApiClient, id: number): Promise<ActionResult> {
   return resultOf(await client.write('DELETE', `/v1/transactions/${id}`));
 }

@@ -73,11 +73,6 @@ export class IndexedDBStore {
     );
   }
 
-  /** Drop a cached handle after tests or an external database deletion. */
-  resetConnection(): void {
-    this.databasePromise = null;
-  }
-
   private async write(
     operation: (store: IDBObjectStore) => void,
     label: string,
