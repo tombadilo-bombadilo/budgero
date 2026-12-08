@@ -93,11 +93,6 @@ export interface ReleaseBroadcastTestResult {
 
 export type AnalyticsGranularity = 'daily' | 'weekly' | 'monthly';
 
-export interface TimeSeriesPoint {
-  period: string;
-  count: number;
-}
-
 export interface StickinessSeriesPoint {
   day: string;
   dau: number;

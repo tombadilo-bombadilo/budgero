@@ -300,10 +300,6 @@ export function isFriendlyAggregation(op: AggregationOp): boolean {
   return (FRIENDLY_AGGREGATIONS as readonly string[]).includes(op);
 }
 
-export function aggregationNeedsField(op: AggregationOp): boolean {
-  return (NUMERIC_AGGREGATIONS as readonly string[]).includes(op) || op === 'distinct';
-}
-
 // ---------------------------------------------------------------------------
 // Value validation
 // ---------------------------------------------------------------------------

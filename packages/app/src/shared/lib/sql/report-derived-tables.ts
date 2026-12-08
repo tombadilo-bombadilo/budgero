@@ -227,9 +227,6 @@ export function buildBudgetMonthRows(
   return rows;
 }
 
-/** Test seam: the per-month goal history as getCategoryFinancials would return it. */
-export const goalCycleHistory = cycleHistory;
-
 // ---------------------------------------------------------------------------
 // Scheduled transactions
 // ---------------------------------------------------------------------------

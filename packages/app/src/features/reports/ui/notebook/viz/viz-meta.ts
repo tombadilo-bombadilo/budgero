@@ -47,22 +47,6 @@ export const VIZ_ICONS: Record<ResolvedVisualization, LucideIcon> = {
   progress: Gauge,
 };
 
-/** Visualizations drawn with ECharts (PNG export). */
-export const CANVAS_VISUALIZATIONS = new Set<ResolvedVisualization>([
-  'line',
-  'bar',
-  'row',
-  'area',
-  'combo',
-  'pie',
-  'waterfall',
-  'calendar',
-  'sankey',
-  'scatter',
-  'treemap',
-  'radar',
-]);
-
 export interface DisplayOptions {
   showValues: boolean;
   goal: boolean;

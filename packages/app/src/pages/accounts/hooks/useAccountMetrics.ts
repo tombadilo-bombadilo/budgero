@@ -1,31 +1,7 @@
 import { useMemo } from 'react';
-import { isValid, parseISO } from 'date-fns';
 import type { DateRange } from 'react-day-picker';
 import type { GetTransactionsByAccountRow } from '@budgero/core/browser';
 import { extractDateKey, formatDateISO } from '@shared/lib/date-utils';
-
-/**
- * Normalizes various date inputs to a Date object or null.
- */
-export const normalizeToDate = (value: unknown): Date | null => {
-  if (!value) return null;
-  if (value instanceof Date) {
-    return isValid(value) ? value : null;
-  }
-  if (typeof value === 'number') {
-    const fromNumber = new Date(value);
-    return isValid(fromNumber) ? fromNumber : null;
-  }
-  if (typeof value === 'string') {
-    const trimmed = value.trim();
-    if (!trimmed) return null;
-    const isoParsed = parseISO(trimmed);
-    if (isValid(isoParsed)) return isoParsed;
-    const fallback = new Date(trimmed);
-    return isValid(fallback) ? fallback : null;
-  }
-  return null;
-};
 
 export interface AccountMetricsInput {
   selectedAccount: {

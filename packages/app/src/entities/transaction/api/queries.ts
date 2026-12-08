@@ -136,16 +136,6 @@ export function useAccountTransactionSummary(
   });
 }
 
-/** Future-dated rows are used by the small scheduled-transactions panel, not the main register. */
-export function useFutureAccountTransactions(accountId: number | null, afterDate: string) {
-  return useSpaceQuery<GetTransactionsByAccountRow[]>({
-    key: ['futureAccountTransactions', accountId ?? 0, afterDate],
-    enabled: Boolean(accountId),
-    queryFn: (services) =>
-      services.transactions.getTransactionsByAccountRange(accountId as number, afterDate),
-  });
-}
-
 /**
  * Fetch all transactions for a given account in a specific month.
  */

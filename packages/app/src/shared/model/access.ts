@@ -206,24 +206,3 @@ export function getAccessLevelDisplay(level: AccessLevel): string {
       return 'Unknown';
   }
 }
-
-export function getAccessLevelBadgeColor(level: AccessLevel): string {
-  switch (level) {
-    case AccessLevel.ADMIN:
-      return 'bg-purple-500';
-    case AccessLevel.FOUNDING_MEMBER:
-      return 'bg-gradient-to-r from-amber-500 to-orange-500';
-    case AccessLevel.SUBSCRIBER:
-      return 'bg-green-500';
-    case AccessLevel.TRIAL:
-      return 'bg-blue-500';
-    case AccessLevel.BETA:
-      return 'bg-indigo-500';
-    case AccessLevel.COLLABORATOR:
-      return 'bg-amber-500';
-    case AccessLevel.NONE:
-      return 'bg-gray-500';
-    default:
-      return 'bg-gray-400';
-  }
-}

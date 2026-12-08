@@ -48,12 +48,3 @@ export function useBudgetRevaluations(budgetId: number) {
     queryFn: (services) => services.currency.getBudgetRevaluations(budgetId),
   });
 }
-
-/** Total market-change delta included in Ready to Assign (on-budget accounts). */
-export function useBudgetRevaluationTotal(budgetId: number | undefined) {
-  return useSpaceQuery<number>({
-    key: ['revaluationSummary', 'budgetTotal', budgetId ?? 0],
-    enabled: Boolean(budgetId),
-    queryFn: (services) => services.currency.getBudgetRevaluationTotal(budgetId!),
-  });
-}
