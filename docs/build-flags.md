@@ -59,6 +59,12 @@ This reference tracks the feature flags and environment toggles that change how 
 - **Key usages**: `packages/server/internal/adapter/driving/http/middleware/selfhost_jwt.go` reads/generates the signing secret and TTL for locally issued tokens. When unset, the CLI now generates a random value and exports it to the process env.
 - **Purpose**: Required for self-host auth to exchange passwords for JWTs without Clerk.
 
+### `CSP_CONNECT_SRC` / `CSP_CONNECT_STRICT` / `CSP_CLERK_FRONTEND_API`
+- **Key usage**: `packages/server/internal/adapter/driving/http/middleware/security.go` (`BuildCSP`) builds the Content-Security-Policy per edition: self-host (`SELF_HOSTABLE`) allows no third-party script, frame or connect host beyond the features listed there; cloud adds Clerk, Cloudflare Turnstile, PostHog (`s.budgero.app`), Umami (`budgero.app`), Quackback and Creem. Tests in `security_test.go` pin the exact policy strings.
+- `CSP_CONNECT_SRC`: extra `connect-src` sources, space- or comma-separated (e.g. `http://192.168.1.50:11434` for an AI server on the LAN over plain http, which the default blocks; only loopback http is allowed by default).
+- `CSP_CONNECT_STRICT=true`: drops the open `https:` source (needed by default because the AI endpoint and SimpleFIN servers are user-configured and the server never sees them). The browser then reaches only Budgero's own hosts, the feature hosts in `security.go` and `CSP_CONNECT_SRC`.
+- `CSP_CLERK_FRONTEND_API` (cloud): the Clerk Frontend API host of the build's publishable key. Defaults to `clerk.budgero.app`; a build with a Clerk development key needs `<name>.clerk.accounts.dev`.
+
 ### `SELF_HOST_PUBLIC_IP`
 - **Key usage**: `packages/server/internal/adapter/driving/http/handler/bank_relay.go` (`IssueBankRelayTicket`) uses it instead of `c.RealIP()` when set.
 - **Purpose**: Bank-sync (Enable Banking) needs a real public IP for the `Psu-Ip-Address` header, or PSD2 ASPSPs reject the request. Behind reverse-proxy chains that never forward the true client IP (cloud-tunnel NAS appliances, some CDNs), `RealIP()` resolves to an internal hop and the frontend's `isPublicIp()` check (`packages/app/src/features/bank-sync/lib/enable-banking/tunnel.ts`) drops the header entirely. A self-hosted instance has one admin on one known IP, so they can set it explicitly as a fallback.
