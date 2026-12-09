@@ -1625,6 +1625,11 @@ export class TransactionQueries {
     return transactions;
   }
 
+  /**
+   * A category's rows (split lines expanded) between two dates, from
+   * on-budget accounts only, like getTransactionsByCategoryAndMonth: the rows
+   * behind a report cell, which counts on-budget activity only.
+   */
   getTransactionsByCategoryAndRange(
     budgetId: number,
     categoryId: number | null,
@@ -1668,6 +1673,7 @@ export class TransactionQueries {
         WHERE t.BudgetID = ?
           AND DATE(t.Date) >= DATE(?)
           AND DATE(t.Date) <= DATE(?)
+          AND a.OnBudget = TRUE
           ${accountFilterClause}
           AND ${splitCategoryCondition}
       ),
@@ -1696,6 +1702,7 @@ export class TransactionQueries {
         WHERE t.BudgetID = ?
           AND DATE(t.Date) >= DATE(?)
           AND DATE(t.Date) <= DATE(?)
+          AND a.OnBudget = TRUE
           ${accountFilterClause}
           AND ${baseCategoryCondition}
           AND NOT EXISTS (SELECT 1 FROM transaction_splits s WHERE s.TransactionID = t.ID)

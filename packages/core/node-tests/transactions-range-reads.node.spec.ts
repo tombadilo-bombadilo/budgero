@@ -285,7 +285,7 @@ describe('getTransactionsByAccountRange', () => {
 });
 
 describe('getTransactionsByCategoryAndRange', () => {
-  it('expands split lines and includes every account by default', async () => {
+  it('expands split lines and includes every on-budget account by default', async () => {
     const { s, b, food } = await fixture();
     const rows = s.transactions.getTransactionsByCategoryAndRange(
       b,
@@ -293,9 +293,8 @@ describe('getTransactionsByCategoryAndRange', () => {
       '2026-02-01',
       '2026-02-28'
     );
-    // characterization: looks wrong, see report. Unlike
-    // getTransactionsByCategoryAndMonth (on-budget accounts only), the range
-    // read also returns the off-budget Brokerage row (ID 5).
+    // On-budget accounts only, like getTransactionsByCategoryAndMonth: the
+    // off-budget Brokerage row (ID 5) is left out.
     expect(rows).toMatchInlineSnapshot(`
       [
         {
@@ -333,24 +332,6 @@ describe('getTransactionsByCategoryAndRange', () => {
           "OutflowConverted": 3000,
           "Payee": null,
           "RunningBalanceConverted": 2547000,
-        },
-        {
-          "Account": "Brokerage",
-          "AccountID": 4,
-          "Category": "Food",
-          "CategoryID": 14,
-          "Date": "2026-02-12",
-          "ExchangeRate": null,
-          "ExchangeRateOverride": 0,
-          "ID": 5,
-          "InflowConverted": 0,
-          "Label": null,
-          "LabelColor": null,
-          "LabelID": null,
-          "Memo": "Fee",
-          "OutflowConverted": 5000,
-          "Payee": null,
-          "RunningBalanceConverted": -5000,
         },
         {
           "Account": "Checking",
@@ -393,8 +374,16 @@ describe('getTransactionsByCategoryAndRange', () => {
   });
 
   it('narrows to the given accounts', async () => {
-    const { s, b, food, rent, eur, checking, ids } = await fixture();
+    const { s, b, food, rent, eur, checking, tracking, ids } = await fixture();
     const idsOf = (rows: { ID: number }[]) => rows.map((r) => r.ID);
+    // Naming an off-budget account does not bring its rows back.
+    expect(
+      idsOf(
+        s.transactions.getTransactionsByCategoryAndRange(b, food, '2026-02-01', '2026-02-28', [
+          tracking,
+        ])
+      )
+    ).toEqual([]);
     expect(
       idsOf(
         s.transactions.getTransactionsByCategoryAndRange(b, food, '2026-02-01', '2026-02-28', [eur])
