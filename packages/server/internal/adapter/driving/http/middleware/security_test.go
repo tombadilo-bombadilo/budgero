@@ -22,7 +22,7 @@ const (
 		"connect-src 'self' wss://my.budgero.app https://clerk.budgero.app https://*.protect.clerk.com:* https://s.budgero.app https://budgero.app https://feedback.budgero.app " +
 		"https: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; " +
 		"worker-src 'self' blob:; " +
-		"frame-src https://challenges.cloudflare.com https://*.protect.clerk.com https://feedback.budgero.app https://creem.io https://www.creem.io"
+		"frame-src https://challenges.cloudflare.com https://*.protect.clerk.com https://feedback.budgero.app"
 
 	wantSelfHostCSP = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; " +
 		"script-src 'self' 'wasm-unsafe-eval'; " +

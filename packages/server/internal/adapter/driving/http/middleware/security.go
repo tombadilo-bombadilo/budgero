@@ -21,7 +21,6 @@ var (
 	cspPostHogProxy        = "https://s.budgero.app"             // PostHog ingest (reverse proxy); loads no scripts
 	cspUmami               = "https://budgero.app"               // signup funnel events (budgero.app/stats), release-email preview logo
 	cspQuackback           = "https://feedback.budgero.app"      // feedback widget: SDK, its iframe and its ping
-	cspCreem               = []string{"https://creem.io", "https://www.creem.io"}
 
 	// Both editions: hosts of features that call third parties from the
 	// browser. Only listed explicitly with CSP_CONNECT_STRICT, which drops the
@@ -48,7 +47,7 @@ var (
 // CSPOptions decides the Content-Security-Policy for one deployment.
 type CSPOptions struct {
 	// SelfHost drops every cloud-only third party (Clerk, PostHog, Umami,
-	// Quackback, Creem).
+	// Quackback).
 	SelfHost bool
 	// ClerkFrontendAPI is the Clerk Frontend API host of the cloud build's
 	// publishable key (cloud only).
@@ -99,7 +98,6 @@ func BuildCSP(o CSPOptions, host string) string {
 		script = append(script, cspCloudflareTurnstile, cspClerkProtect, cspQuackback)
 		img = append(img, cspClerkImages, cspUmami)
 		frame = append(frame, cspCloudflareTurnstile, cspClerkProtect, cspQuackback)
-		frame = append(frame, cspCreem...)
 		connect = append(connect, clerk...)
 		connect = append(connect, cspClerkProtect+":*", cspPostHogProxy, cspUmami, cspQuackback)
 	}
