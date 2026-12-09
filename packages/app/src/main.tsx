@@ -14,6 +14,7 @@ import { initAnalytics } from '@shared/lib/analytics/analytics';
 import { installConsoleCapture, installErrorCapture } from '@shared/lib/analytics/error-capture';
 import { writePendingSpaceInvite } from '@features/budget-sharing/lib/pending-space-invite';
 import { relayBankCallbackFromPopup } from '@features/bank-sync/model/bank-auth-popup';
+import { loadQuackback } from '@features/feedback';
 
 // Capture workspace-invite secrets from the URL fragment before React mounts.
 // /join#code=… can land here unauthenticated, which means StartupController
@@ -77,6 +78,7 @@ function renderAppBody() {
     initAnalytics();
     installErrorCapture();
     installConsoleCapture();
+    loadQuackback();
   }
   return (
     <AppErrorBoundary name="root" variant="page">
