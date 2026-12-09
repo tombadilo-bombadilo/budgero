@@ -159,10 +159,9 @@ describe('legacy rule runs without a row journal', () => {
     const redone = await s.rules.redoRun(run.id);
     expect(redone.restoredTransactions).toBe(1);
     expect(redone.run).toMatchObject({ status: 'completed', transactionCount: 1 });
-    // characterization: looks wrong, see report. Without options.run the redo
-    // keeps the note the undo appended (the code comment says it puts the
-    // row back as the run left it).
-    expect(redone.run.notes).toBe('Run undone and transactions restored.');
+    // Without options.run the redo takes off the note the undo appended,
+    // putting the run row back as the run left it.
+    expect(redone.run.notes).toBe(run.notes);
     expect(view(id)).toEqual(applied);
     // Same as above, the other way round: Checking keeps a stale -10.00.
     expect([balance(checking), balance(savings)]).toEqual([-10_000, -10_000]);
@@ -253,6 +252,33 @@ describe('legacy rule runs without a row journal', () => {
     expect(undone.run.status).toBe('undone');
     expect(view(id)).toEqual(before);
     expect(balance(savings)).toBe(-10_000);
+  });
+
+  it('redo without options.run keeps the notes the run had before the undo', async () => {
+    const id = await rowChangedByLegacyRun();
+    const { rule } = legacyRun();
+    const run = s.rules.createRun({
+      ruleId: rule.id,
+      trigger: 'manual',
+      status: 'partial',
+      completedAt: COMPLETED_AT,
+      transactionCount: 1,
+      notes: 'Skipped 2 rows',
+    });
+    s.rules.logRunChange({
+      runId: run.id,
+      ruleId: rule.id,
+      transactionId: id,
+      actionType: 'memo',
+      field: 'memo',
+      oldValue: 'coffee',
+      newValue: 'coffee!',
+    });
+
+    const undone = await s.rules.undoRun(run.id);
+    expect(undone.run.notes).toBe('Skipped 2 rows\nRun undone and transactions restored.');
+    const redone = await s.rules.redoRun(run.id);
+    expect(redone.run.notes).toBe('Skipped 2 rows');
   });
 
   it('undo of a run with no logged changes only marks it undone', async () => {
