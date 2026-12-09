@@ -2783,7 +2783,6 @@ msgstr "<0><1/></0>Verfügbar"
 msgid "<0><1/></0>Categories"
 msgstr "<0><1/></0>Kategorien"
 
-#: src/features/transactions/ui/desktop-table/TransactionTableFooter.tsx
 #: src/features/transactions/ui/MobileTransactionList.tsx
 msgid "<0><1/></0>Previous"
 msgstr "<0><1/></0>Zurück"
@@ -14337,7 +14336,6 @@ msgstr "Als Nächstes:"
 msgid "Next<0/>"
 msgstr "Weiter<0/>"
 
-#: src/features/transactions/ui/desktop-table/TransactionTableFooter.tsx
 #: src/features/transactions/ui/MobileTransactionList.tsx
 msgid "Next<0><1/></0>"
 msgstr "Weiter<0><1/></0>"
@@ -16052,7 +16050,6 @@ msgstr "Seite {0} von {pages}"
 
 #. placeholder {0}: currentPage + 1
 #. placeholder {0}: page + 1
-#: src/features/transactions/ui/desktop-table/TransactionTableFooter.tsx
 #: src/features/transactions/ui/MobileTransactionList.tsx
 #: src/pages/settings/AuditLogPage.tsx
 msgid "Page {0} of {totalPages}"
