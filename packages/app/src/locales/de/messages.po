@@ -3434,8 +3434,7 @@ msgstr "Konto gelöscht"
 msgid "Account for {source}"
 msgstr "Konto für {source}"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Account Name"
 msgstr "Kontoname"
 
@@ -3466,8 +3465,7 @@ msgstr "Die Kontoeinstellungen benötigen eine aktive Verbindung zu Clerk. Bitte
 msgid "Account type"
 msgstr "Kontotyp"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Account Type"
 msgstr "Kontotyp"
 
@@ -9486,8 +9484,7 @@ msgstr "Gib einen gültigen Betrag ein"
 msgid "Enter a valid funding priority"
 msgstr "Gib eine gültige Finanzierungspriorität ein"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Enter account name"
 msgstr "Kontoname eingeben"
 
@@ -12768,8 +12765,7 @@ msgstr "Los geht's →"
 msgid "Liabilities"
 msgstr "Verbindlichkeiten"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Liability details"
 msgstr "Verbindlichkeitsdetails"
 
@@ -13447,8 +13443,7 @@ msgstr "Metriken"
 msgid "Microphone permission denied. Please allow microphone access."
 msgstr "Mikrofonzugriff verweigert. Bitte erlaube den Zugriff auf das Mikrofon."
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Min. Monthly Payment (calculated)"
 msgstr "Min. monatliche Zahlung (berechnet)"
 
@@ -15847,8 +15842,7 @@ msgstr "Herkunft"
 msgid "Original amount"
 msgstr "Ursprünglicher Betrag"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Original Debt"
 msgstr "Ursprüngliche Schulden"
 
@@ -16821,8 +16815,7 @@ msgstr "Bitte wähle eine gültige Datenbankdatei (.db oder .sqlite)"
 msgid "Please select an account"
 msgstr "Bitte wähle ein Konto"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Please select an account type first"
 msgstr "Bitte wähle zuerst einen Kontotyp"
 
@@ -19435,8 +19428,7 @@ msgstr "YNAB-Plan auswählen"
 msgid "Select account"
 msgstr "Konto auswählen"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Select account type"
 msgstr "Kontotyp auswählen"
 
@@ -19579,8 +19571,7 @@ msgstr "Wähle Zeilen aus, um mehrere gleichzeitig zu entfernen."
 msgid "Select target"
 msgstr "Ziel auswählen"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Select target date to calculate"
 msgstr "Zieldatum zur Berechnung auswählen"
 
@@ -20845,8 +20836,7 @@ msgstr "Beginne, dein Budget aufzubauen"
 msgid "Start date"
 msgstr "Startdatum"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Start Date"
@@ -21460,8 +21450,7 @@ msgstr "Zieldatum überschritten"
 msgid "Target met — category is fully funded"
 msgstr "Ziel erreicht – Kategorie vollständig finanziert"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Target Payoff Date (optional)"
 msgstr "Geplantes Tilgungsdatum (optional)"
 
