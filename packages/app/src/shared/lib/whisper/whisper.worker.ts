@@ -24,6 +24,15 @@ const MODEL_IDS: Record<WhisperModelSize, string> = {
   small: 'Xenova/whisper-small',
 };
 
+// Model files (weights, tokenizer, configs) still come from huggingface.co,
+// pinned to a commit so a change to the model repo can't change what runs
+// here. Bump deliberately.
+const MODEL_REVISIONS: Record<WhisperModelSize, string> = {
+  tiny: '5332fcc35e32a33b86612b9a57a89be7906102b1',
+  base: '64da57285918e20ea79ea5c88eed7197933abaa8',
+  small: '2d67713f236afa48a18992566e7647f6ca848e13',
+};
+
 let whisperPipeline: AutomaticSpeechRecognitionPipeline | null = null;
 let currentModel: WhisperModelSize | null = null;
 let isLoading = false;
@@ -76,6 +85,7 @@ const createAsrPipeline = pipeline as unknown as (
   task: 'automatic-speech-recognition',
   model: string,
   options?: {
+    revision?: string;
     progress_callback?: (progressData: PipelineProgressData) => void;
   }
 ) => Promise<AutomaticSpeechRecognitionPipeline>;
@@ -116,6 +126,7 @@ async function initializeModel(modelSize: WhisperModelSize) {
     });
 
     whisperPipeline = await createAsrPipeline('automatic-speech-recognition', modelId, {
+      revision: MODEL_REVISIONS[modelSize],
       progress_callback: (progressData: PipelineProgressData) => {
         if (progressData.status === 'progress' && progressData.total && progressData.loaded) {
           const percent = Math.round((progressData.loaded / progressData.total) * 100);
