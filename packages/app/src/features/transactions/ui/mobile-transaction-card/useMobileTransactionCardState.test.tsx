@@ -8,12 +8,13 @@ import { useReconciledEditConfirmStore } from '../reconciled-edit/reconciled-edi
 const state = vi.hoisted(() => ({
   splits: [] as Record<string, unknown>[],
   upsert: vi.fn(),
+  clear: vi.fn(),
 }));
 
 vi.mock('@entities/transaction/api/useTransactions', () => ({
   useTransactionSplits: () => ({ data: state.splits, isLoading: false }),
   useUpsertSplits: () => ({ mutateAsync: state.upsert, isPending: false }),
-  useClearSplits: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useClearSplits: () => ({ mutateAsync: state.clear, isPending: false }),
   useUpdateTransactionColumn: () => ({ mutateAsync: core.updateColumn, isPending: false }),
 }));
 vi.mock('@entities/account/api/useAccounts', () => ({
@@ -249,5 +250,107 @@ describe('mobile split editor transfer lines', () => {
     expect(state.upsert).not.toHaveBeenCalled();
     expect(result.current.editSplits).not.toBeNull();
     core.noRate = false;
+  });
+});
+
+describe('mobile split editor save', () => {
+  const plain = (fields: Record<string, unknown>) => ({
+    ID: 1,
+    CategoryID: 4,
+    TransferAccountID: null,
+    Memo: 'm',
+    Payee: 'p',
+    InflowConverted: 0,
+    OutflowConverted: 10_000,
+    ...fields,
+  });
+
+  beforeEach(() => {
+    state.upsert.mockReset().mockResolvedValue(undefined);
+    state.clear.mockReset().mockResolvedValue(undefined);
+    core.updateColumn.mockReset().mockResolvedValue(undefined);
+    useReconciledEditConfirmStore.setState({ pending: null });
+    useUiStore.setState({ selectedBudget: { ID: 1, DisplayCurrency: 'USD' } as never });
+  });
+
+  it('sends every line field and keeps the total when it is unchanged', async () => {
+    state.splits = [
+      plain({ OutflowConverted: 6_000 }),
+      plain({ ID: 2, CategoryID: 7, Memo: '', Payee: '', OutflowConverted: 4_000 }),
+    ];
+    const { result } = setup();
+    act(() => result.current.initEditSplitsFromExisting());
+    expect(result.current.splitSaveDisabled).toBe(false);
+    expect(result.current.remainingAmount).toBe(0);
+    await act(() => result.current.saveSplits());
+    expect(core.updateColumn).not.toHaveBeenCalled();
+    expect(state.upsert.mock.calls[0][0]).toEqual({
+      transactionId: 10,
+      amountCurrency: 'converted',
+      splits: [
+        {
+          category_id: 4,
+          transfer_account_id: null,
+          memo: 'm',
+          payee: 'p',
+          inflow: 0,
+          outflow: 6_000,
+          order_index: 0,
+          received_amount: null,
+        },
+        {
+          category_id: 7,
+          transfer_account_id: null,
+          memo: '',
+          payee: '',
+          inflow: 0,
+          outflow: 4_000,
+          order_index: 1,
+          received_amount: null,
+        },
+      ],
+    });
+    expect(result.current.editSplits).toBeNull();
+  });
+
+  it('writes a changed total to the parent before the lines', async () => {
+    state.splits = [plain({})];
+    const { result } = setup();
+    act(() => result.current.initEditSplitsFromExisting());
+    act(() => result.current.setSplitTarget(12_000));
+    expect(result.current.splitSaveDisabled).toBe(true);
+    expect(result.current.remainingAmount).toBe(-2_000);
+    act(() => result.current.updateSplitLine(0, { outflow: 12_000 }));
+    expect(result.current.splitSaveDisabled).toBe(false);
+    await act(() => result.current.saveSplits());
+    expect(core.updateColumn.mock.calls.map((call) => call[0])).toEqual([
+      { transactionId: 10, column: 'InflowConverted', value: 0, accountId: 1 },
+      { transactionId: 10, column: 'OutflowConverted', value: 12_000, accountId: 1 },
+    ]);
+    expect(state.upsert.mock.calls[0][0].splits[0]).toMatchObject({ outflow: 12_000 });
+  });
+
+  it('keeps Save off for unbalanced or two-sided lines, and an empty new split', () => {
+    state.splits = [plain({})];
+    const { result } = setup();
+    act(() => result.current.initEditSplitsFromExisting());
+    act(() => result.current.updateSplitLine(0, { inflow: 5, outflow: 10_000 }));
+    expect(result.current.splitSaveDisabled).toBe(true);
+    act(() => result.current.updateSplitLine(0, { inflow: 0, outflow: 9_000 }));
+    expect(result.current.splitSaveDisabled).toBe(true);
+    expect(result.current.remainingAmount).toBe(-1_000);
+    act(() => result.current.startEditSplits());
+    expect(result.current.isClearingSplits).toBe(true);
+    expect(result.current.splitSaveDisabled).toBe(false);
+  });
+
+  it('removing every line clears the splits', async () => {
+    state.splits = [plain({})];
+    const { result } = setup();
+    act(() => result.current.initEditSplitsFromExisting());
+    act(() => result.current.removeSplitLine(0));
+    await act(() => result.current.saveSplits());
+    expect(state.clear).toHaveBeenCalledWith({ transactionId: 10 });
+    expect(state.upsert).not.toHaveBeenCalled();
   });
 });
