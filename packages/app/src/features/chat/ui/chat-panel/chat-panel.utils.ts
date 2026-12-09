@@ -137,3 +137,10 @@ export function scrollToBottom(scrollEl: HTMLElement | null): void {
     scrollEl.scrollTop = scrollEl.scrollHeight;
   }
 }
+
+/**
+ * Model output never loads images: a prompt-injected reply (e.g. text from an
+ * imported memo) could put budget data into an image URL and leak it the
+ * moment it renders. The CSP's img-src blocks remote hosts too.
+ */
+export const MARKDOWN_DISALLOWED_ELEMENTS = ['img'];
