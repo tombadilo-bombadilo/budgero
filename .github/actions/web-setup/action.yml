@@ -1,6 +1,11 @@
 name: Web setup
 description: Node, pnpm, dependencies and the core and runtime builds every web check needs.
 
+inputs:
+  build-packages:
+    description: Build core and runtime (set 'false' for jobs that only read sources).
+    default: 'true'
+
 runs:
   using: composite
   steps:
@@ -22,9 +27,11 @@ runs:
     # core and runtime dist must exist before type-check, lint and tests: the
     # app resolves @budgero/core against ../core/dist
     - name: Build core
+      if: inputs.build-packages == 'true'
       shell: bash
       run: pnpm run build:core
 
     - name: Build runtime
+      if: inputs.build-packages == 'true'
       shell: bash
       run: pnpm run build:runtime

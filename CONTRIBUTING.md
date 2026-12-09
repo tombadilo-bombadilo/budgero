@@ -41,6 +41,10 @@ configuration, lockfiles, the CI workflow and its change selection, and unknown
 paths run the full suite. Repository-only prose, metadata,
 and other workflows (release, runner checks) skip build steps.
 
+App tests run in two shards; a follow-up job merges their coverage and fails when it
+drops below the thresholds in `packages/app/vitest.config.ts`
+(`pnpm run test:app:coverage` checks the same locally).
+
 The required `web` and `server` checks still report on every PR; a failed
 change-selection job blocks merging. Fork workflow runs may need maintainer
 approval before checks appear.

@@ -136,8 +136,51 @@ jobs:
       - name: Web setup
         uses: ./.github/actions/web-setup
 
+      # Each shard records its coverage in a blob; web-coverage-app merges
+      # them and checks the thresholds in packages/app/vitest.config.ts. One
+      # shard alone covers less, so the thresholds are off here.
       - name: Test app
-        run: pnpm --dir packages/app run test --shard=${{ matrix.shard }}/2
+        run: >-
+          pnpm --dir packages/app run test --shard=${{ matrix.shard }}/2
+          --reporter=default --reporter=github-actions --reporter=blob
+          --coverage --coverage.reporter=text-summary
+          --coverage.thresholds.statements=0 --coverage.thresholds.branches=0
+          --coverage.thresholds.functions=0 --coverage.thresholds.lines=0
+
+      - name: Upload coverage blob
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: app-coverage-blob-${{ matrix.shard }}
+          path: packages/app/.vitest-reports/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+  web-coverage-app:
+    needs: [changes, web-test-app]
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # Merging reads vitest's config and the app sources only: no package builds.
+      - name: Web setup
+        uses: ./.github/actions/web-setup
+        with:
+          build-packages: 'false'
+
+      - name: Download coverage blobs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: app-coverage-blob-*
+          path: packages/app/.vitest-reports
+          merge-multiple: true
+
+      - name: Check app coverage thresholds
+        run: pnpm --dir packages/app exec vitest run --merge-reports --reporter=dot --silent --coverage --coverage.reporter=text-summary
   web-test-packages:
     needs: changes
     if: needs.changes.outputs.app == 'true'
@@ -226,7 +269,16 @@ jobs:
           working-directory: packages/server
 
   web:
-    needs: [changes, web-quick, web-lint-app, web-test-app, web-test-packages, web-build]
+    needs:
+      [
+        changes,
+        web-quick,
+        web-lint-app,
+        web-test-app,
+        web-coverage-app,
+        web-test-packages,
+        web-build,
+      ]
     if: always() && github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -236,7 +288,7 @@ jobs:
           CHANGES_RESULT: ${{ needs.changes.result }}
           # One result for the web jobs: success only if every one succeeded,
           # skipped only if every one was skipped, failure otherwise.
-          CHECKS_RESULT: ${{ (needs.web-quick.result == 'success' && needs.web-lint-app.result == 'success' && needs.web-test-app.result == 'success' && needs.web-test-packages.result == 'success' && needs.web-build.result == 'success') && 'success' || (needs.web-quick.result == 'skipped' && needs.web-lint-app.result == 'skipped' && needs.web-test-app.result == 'skipped' && needs.web-test-packages.result == 'skipped' && needs.web-build.result == 'skipped') && 'skipped' || 'failure' }}
+          CHECKS_RESULT: ${{ (needs.web-quick.result == 'success' && needs.web-lint-app.result == 'success' && needs.web-test-app.result == 'success' && needs.web-coverage-app.result == 'success' && needs.web-test-packages.result == 'success' && needs.web-build.result == 'success') && 'success' || (needs.web-quick.result == 'skipped' && needs.web-lint-app.result == 'skipped' && needs.web-test-app.result == 'skipped' && needs.web-coverage-app.result == 'skipped' && needs.web-test-packages.result == 'skipped' && needs.web-build.result == 'skipped') && 'skipped' || 'failure' }}
           SELECTED: ${{ needs.changes.outputs.app == 'true' }}
         run: |
           test "$CHANGES_RESULT" = success
