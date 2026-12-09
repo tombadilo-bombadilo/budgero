@@ -383,6 +383,36 @@ describe('buildCategoryPivot', () => {
     expect(pivot.hasActivity).toBe(true);
   });
 
+  it('leaves a split transfer line without a category out of Uncategorized', () => {
+    const txns = [
+      txn({ date: '2026-05-02', categoryId: 2, outflow: 120_000 }),
+      // The split's transfer line (synthetic TransferID, no category) and its
+      // mirror in another on-budget account (Transfers category).
+      txn({
+        date: '2026-05-02',
+        categoryId: null,
+        category: '',
+        groupName: '',
+        outflow: 20_000,
+        isTransfer: true,
+      }),
+      txn({
+        date: '2026-05-02',
+        accountId: 1,
+        categoryId: 4,
+        category: 'Internal',
+        groupName: 'Transfers',
+        inflow: 20_000,
+        isTransfer: true,
+      }),
+    ];
+    const pivot = buildCategoryPivot(txns, months, categories, groups, ON_BUDGET, []);
+    // No "Other categories" group: nothing is uncategorized.
+    expect(pivot.groups.map((group) => group.name)).toEqual(['Income', 'Everyday']);
+    expect(pivot.columnTotals).toEqual([-120_000, 0]);
+    expect(buildMonthlyFlow(txns, months, ON_BUDGET)[0].spending).toBe(120_000);
+  });
+
   it('lists zero rows, respects the category selection, and hides Transfers', () => {
     const pivot = buildCategoryPivot([], months, categories, groups, ON_BUDGET, [2]);
     expect(pivot.groups).toHaveLength(1);

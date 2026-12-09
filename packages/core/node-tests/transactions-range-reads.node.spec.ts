@@ -404,39 +404,14 @@ describe('getTransactionsByCategoryAndRange', () => {
     ).toEqual([ids.rentPaid, ids.split]);
   });
 
-  it('a null category returns rows without a category', async () => {
+  it('a null category does not list split transfer lines', async () => {
     const { s, b } = await fixture();
-    const rows = s.transactions.getTransactionsByCategoryAndRange(
-      b,
-      null,
-      '2026-01-01',
-      '2026-03-31'
-    );
-    // characterization: looks wrong, see report. The only row is the split's
-    // transfer line to Savings (an on-budget transfer), listed as
-    // "Uncategorized" activity; whole transfers carry the Transfers category.
+    // Rows always carry a category (an unset one is the Uncategorized
+    // category); only split lines can have none, and such a line transfers
+    // to another account. The split's line to Savings (ID 3) is a transfer,
+    // not "Uncategorized" activity.
     expect(
-      rows.map((r) => [
-        r.ID,
-        r.Date,
-        r.Account,
-        r.Category,
-        r.CategoryID,
-        r.InflowConverted,
-        r.OutflowConverted,
-      ])
-    ).toMatchInlineSnapshot(`
-      [
-        [
-          3,
-          "2026-02-10",
-          "Checking",
-          "Uncategorized",
-          null,
-          0,
-          20000,
-        ],
-      ]
-    `);
+      s.transactions.getTransactionsByCategoryAndRange(b, null, '2026-01-01', '2026-03-31')
+    ).toEqual([]);
   });
 });

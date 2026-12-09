@@ -1642,8 +1642,12 @@ export class TransactionQueries {
       ? ` AND a.ID IN (${accountIds.map(() => '?').join(', ')})`
       : '';
 
+    // A split line without a category that transfers to another account is a
+    // transfer (its mirror carries the Transfers category), not uncategorized.
     const splitCategoryCondition =
-      categoryId === null ? 's.CategoryID IS NULL' : 's.CategoryID = ?';
+      categoryId === null
+        ? 's.CategoryID IS NULL AND s.TransferAccountID IS NULL'
+        : 's.CategoryID = ?';
     const baseCategoryCondition = categoryId === null ? 't.CategoryID IS NULL' : 't.CategoryID = ?';
 
     const query = `
