@@ -72,14 +72,6 @@ export function UploadStep({
             <Trans>
               Need a template?{' '}
               <a
-                href={`${TEMPLATE_BASE}budgero-import-template.xlsx`}
-                download
-                className="font-medium text-primary underline underline-offset-2"
-              >
-                Spreadsheet template (.xlsx)
-              </a>{' '}
-              ·{' '}
-              <a
                 href={`${TEMPLATE_BASE}budgero-import-template.csv`}
                 download
                 className="font-medium text-primary underline underline-offset-2"
