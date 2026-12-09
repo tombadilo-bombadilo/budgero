@@ -5540,8 +5540,7 @@ msgid "Budget Context"
 msgstr "Budget Context"
 
 #: src/app/startup/screens.tsx
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Budget created"
 msgstr "Budget created"
 
@@ -9201,8 +9200,7 @@ msgstr "Edit Layout"
 msgid "Edit memo"
 msgstr "Edit memo"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Edit or delete your budget"
 msgstr "Edit or delete your budget"
 
@@ -13141,8 +13139,7 @@ msgstr "Manage automations<0/>"
 msgid "Manage budget"
 msgstr "Manage budget"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Manage Budget"
 msgstr "Manage Budget"
 
@@ -19827,8 +19824,7 @@ msgstr "Set payee of selected rows"
 msgid "Set to zero"
 msgstr "Set to zero"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Set up a new budget to track your finances"
 msgstr "Set up a new budget to track your finances"
 
@@ -21262,14 +21258,12 @@ msgstr "Switch to the <0>Budgero Classic</0> theme to choose a custom font."
 
 #. placeholder {0}: budget.Name
 #. placeholder {0}: createdBudget.Name
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 #: src/features/budget-management/ui/WorkspaceBudgetList.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
 msgid "Switched to \"{0}\"."
 msgstr "Switched to \"{0}\"."
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Switched to your new budget."
 msgstr "Switched to your new budget."
 
@@ -23625,8 +23619,7 @@ msgstr "Update available"
 msgid "Update billing address and tax information"
 msgstr "Update billing address and tax information"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Update Budget"
 msgstr "Update Budget"
 

@@ -5538,8 +5538,7 @@ msgid "Budget Context"
 msgstr "Contexto del presupuesto"
 
 #: src/app/startup/screens.tsx
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Budget created"
 msgstr "Presupuesto creado"
 
@@ -9199,8 +9198,7 @@ msgstr "Editar diseño"
 msgid "Edit memo"
 msgstr "Editar nota"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Edit or delete your budget"
 msgstr "Edita o elimina tu presupuesto"
 
@@ -13139,8 +13137,7 @@ msgstr "Gestionar automatizaciones<0/>"
 msgid "Manage budget"
 msgstr "Gestionar presupuesto"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Manage Budget"
 msgstr "Gestionar presupuesto"
 
@@ -19825,8 +19822,7 @@ msgstr "Asignar beneficiario a las filas seleccionadas"
 msgid "Set to zero"
 msgstr "Poner a cero"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Set up a new budget to track your finances"
 msgstr "Crea un nuevo presupuesto para llevar el control de tus finanzas"
 
@@ -21260,14 +21256,12 @@ msgstr "Cambia al tema <0>Budgero Classic</0> para elegir una fuente personaliza
 
 #. placeholder {0}: budget.Name
 #. placeholder {0}: createdBudget.Name
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 #: src/features/budget-management/ui/WorkspaceBudgetList.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
 msgid "Switched to \"{0}\"."
 msgstr "Cambiado a \"{0}\"."
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Switched to your new budget."
 msgstr "Cambiado a tu nuevo presupuesto."
 
@@ -23623,8 +23617,7 @@ msgstr "Actualización disponible"
 msgid "Update billing address and tax information"
 msgstr "Actualiza la dirección de facturación y la información fiscal"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Update Budget"
 msgstr "Actualizar presupuesto"
 
