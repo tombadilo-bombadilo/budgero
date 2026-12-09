@@ -190,6 +190,10 @@ msgstr "(Inkomen − uitgaven) ÷ inkomen, maand voor maand"
 msgid "(Offline)"
 msgstr "(Offline)"
 
+#: src/app/layout/desktop-shell/SidebarFooterContent.tsx
+msgid "(opens in a new tab)"
+msgstr "(opent in een nieuw tabblad)"
+
 #: src/features/import/ui/steps/configure/MappingTab.tsx
 msgid "(Optional)"
 msgstr "(Optioneel)"
@@ -5449,6 +5453,10 @@ msgstr "Budgero wordt voortdurend bijgewerkt. Als je problemen ervaart, deel de 
 #: src/app/startup/StartupController.tsx
 msgid "Budgero is fully synchronized."
 msgstr "Budgero is volledig gesynchroniseerd."
+
+#: src/pages/settings/AboutPage.tsx
+msgid "Budgero is open source. A star on GitHub helps other people find it."
+msgstr "Budgero is open source. Een ster op GitHub helpt anderen het te vinden."
 
 #: src/app/startup/screens.tsx
 #: src/app/startup/StartupLayout.tsx
@@ -15708,6 +15716,10 @@ msgstr "Open mijn budget →"
 msgid "Open schema sidebar"
 msgstr "Schema-zijbalk openen"
 
+#: src/pages/settings/AboutPage.tsx
+msgid "Open Source"
+msgstr "Open source"
+
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Open the calendar"
 msgstr "De kalender openen"
@@ -19644,6 +19656,10 @@ msgstr "Zelf hosten"
 msgid "Self-host Control Center"
 msgstr "Zelf hosten-controlecentrum"
 
+#: src/pages/settings/AboutPage.tsx
+msgid "Self-Host is free forever. If Budgero is useful to you, you can sponsor its development on GitHub."
+msgstr "Self-Host is voor altijd gratis. Als Budgero nuttig voor je is, kun je de ontwikkeling sponsoren op GitHub."
+
 #: src/pages/settings/push-api/PushApiPage.tsx
 msgid "Send a JSON object with an encrypted payload:"
 msgstr "Stuur een JSON-object met een versleutelde payload:"
@@ -20796,6 +20812,11 @@ msgstr "De deelbedragen moeten samen het transactietotaal vormen."
 msgid "Splits must total {0}."
 msgstr "De deelbedragen moeten samen {0} zijn."
 
+#: src/app/layout/desktop-shell/SidebarFooterContent.tsx
+#: src/pages/settings/AboutPage.tsx
+msgid "Sponsor Budgero"
+msgstr "Budgero sponsoren"
+
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 msgid "Spot how cash flows in and out across the selected period grouping."
 msgstr "Zie hoe geld in en uit stroomt binnen de geselecteerde periodegroepering."
@@ -20840,6 +20861,7 @@ msgid "Stacked bars: each month's total, split by category"
 msgstr "Gestapelde staven: het totaal van elke maand, verdeeld per categorie"
 
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
+#: src/pages/settings/AboutPage.tsx
 msgid "Star Budgero on GitHub"
 msgstr "Geef Budgero een ster op GitHub"
 
@@ -21237,6 +21259,10 @@ msgstr "Supermarkt"
 #: src/pages/settings/AboutPage.tsx
 msgid "Support"
 msgstr "Ondersteuning"
+
+#: src/pages/settings/AboutPage.tsx
+msgid "Support Development"
+msgstr "Steun de ontwikkeling"
 
 #: src/features/import/ui/steps/UploadStep.tsx
 msgid "Supported formats: CSV, TSV, TXT, PDF (table data), OFX, QFX, QIF, CAMT.053 (XML)"
