@@ -9472,8 +9472,7 @@ msgstr "Gib einen Zinssatz von 0 % oder mehr ein."
 msgid "Enter a transaction count from 1 to {0}"
 msgstr "Gib eine Transaktionsanzahl von 1 bis {0} ein"
 
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
+#: src/features/recurring/lib/recurring-submit.ts
 msgid "Enter a valid amount"
 msgstr "Gib einen gültigen Betrag ein"
 
@@ -16605,8 +16604,7 @@ msgstr "Den Zeitraum wählen"
 msgid "Pick the entry and move on"
 msgstr "Eintrag übernehmen und weiter"
 
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
+#: src/features/recurring/lib/recurring-submit.ts
 msgid "Pick two different accounts for a transfer"
 msgstr "Wähle zwei verschiedene Konten für eine Umbuchung"
 
@@ -17699,9 +17697,8 @@ msgstr "Wiederholungsplan"
 msgid "Recurring transaction"
 msgstr "Wiederkehrende Transaktion"
 
+#: src/features/recurring/lib/recurring-submit.ts
 #: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
 msgid "Recurring transaction created"
 msgstr "Wiederkehrende Transaktion erstellt"
 
@@ -19383,8 +19380,7 @@ msgid "Select a budget to manage custom dashboards."
 msgstr "Wähle ein Budget, um benutzerdefinierte Dashboards zu verwalten."
 
 #: src/features/account-management/ui/ArchiveAccountDialog.tsx
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
+#: src/features/recurring/lib/recurring-submit.ts
 msgid "Select a category"
 msgstr "Kategorie auswählen"
 
@@ -19450,8 +19446,7 @@ msgstr "Alle Transaktionen auf dieser Seite auswählen"
 msgid "Select All Valid"
 msgstr "Alle gültigen auswählen"
 
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
+#: src/features/recurring/lib/recurring-submit.ts
 msgid "Select an account"
 msgstr "Konto auswählen"
 
@@ -24214,9 +24209,8 @@ msgstr "Wir werden diesen Arbeitsbereich beim nächsten Mal zuerst öffnen."
 msgid "We will remind you again next time."
 msgstr "Wir werden dich beim nächsten Mal wieder erinnern."
 
+#: src/features/recurring/lib/recurring-submit.ts
 #: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
 msgid "We will remind you when it is almost due."
 msgstr "Wir erinnern dich, wenn es fast fällig ist."
 
