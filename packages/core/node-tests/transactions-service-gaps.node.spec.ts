@@ -541,10 +541,7 @@ describe('split save with a new total and its exactAmount undo', () => {
     });
     await s.transactions.saveSplitTransaction(id, {
       amount: { inflow: asMilli(0), outflow: asMilli(120_000), currency: 'native' },
-      splits: [line(food, 70_000, 91_000), line(rent, 50_000, 65_000, 1)].map((l, i) => ({
-        ...l,
-        OrderIndex: i,
-      })),
+      splits: [line(food, 70_000, 91_000, 0), line(rent, 50_000, 65_000, 1)],
     });
     // characterization: looks wrong, see report. A new total from the split
     // editor goes through the amount-edit path, which drops the row's manual

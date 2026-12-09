@@ -8,13 +8,8 @@
  * in every zone from UTC-10 to UTC+13, so the results do not depend on TZ.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  DatabaseAdapter,
-  NodeSqlJsAdapter,
-  RecurringSchedule,
-  ServiceManager,
-  setClock,
-} from '../src';
+import { DatabaseAdapter, NodeSqlJsAdapter, ServiceManager, asMilli, setClock } from '../src';
+import type { RecurringSchedule } from '../src/services/recurring/types';
 
 /** 06:00 UTC on the given day (same local date from UTC-10 to UTC+13). */
 const at = (iso: string) => Date.parse(`${iso}T06:00:00Z`);
@@ -39,7 +34,7 @@ async function setup(today: string) {
     budgetId,
     'checking',
     'USD',
-    0,
+    asMilli(0),
     {},
     true
   );
@@ -60,7 +55,7 @@ function create(
     accountId: env.account.ID,
     categoryId: env.categoryId,
     name: extra.name ?? 'Bill',
-    amount: 25_000,
+    amount: asMilli(25_000),
     direction: 'outflow',
     schedule,
     notifyDaysBefore: extra.notifyDaysBefore,
@@ -450,14 +445,14 @@ describe('foreign-currency recurring transfers', () => {
       budgetId,
       'savings',
       currency,
-      0
+      asMilli(0)
     );
     const template = await services.recurring.createRecurringTransaction({
       budgetId,
       accountId: account.ID,
       toAccountId: destination.ID,
       name: 'Move',
-      amount: 100_000,
+      amount: asMilli(100_000),
       direction: 'outflow',
       schedule: { startDate: '2026-03-05', intervalUnit: 'month' },
     });
