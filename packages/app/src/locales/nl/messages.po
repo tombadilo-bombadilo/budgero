@@ -5904,8 +5904,8 @@ msgid "Card debt and money available for payment can differ. Use your YNAB plan 
 msgstr "De kaartschuld en het beschikbare geld voor betalingen kunnen verschillen. Controleer elke koppeling in je YNAB-plan. Kun je de koppeling niet vinden, geef de kaarten dan verschillende namen in YNAB en verbind opnieuw."
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Card layout"
-msgstr "Kaartindeling"
+#~ msgid "Card layout"
+#~ msgstr "Kaartindeling"
 
 #: src/features/budget-planning/ui/category-row/CCPaymentCoverPopover.tsx
 msgid "Card payment recorded"
@@ -8602,8 +8602,8 @@ msgid "Demo budget"
 msgstr "Demobudget"
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Denser card layout with column summaries for faster scanning."
-msgstr "Dichtere kaartindeling met kolomsamenvattingen voor sneller scannen."
+#~ msgid "Denser card layout with column summaries for faster scanning."
+#~ msgstr "Dichtere kaartindeling met kolomsamenvattingen voor sneller scannen."
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Department store"
@@ -18570,8 +18570,8 @@ msgid "rgba(148, 163, 184, {alpha})"
 msgstr "rgba(148, 163, 184, {alpha})"
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Rich cards with goal details and drag-and-drop ordering."
-msgstr "Uitgebreide kaarten met doeldetails en drag-and-drop-volgorde."
+#~ msgid "Rich cards with goal details and drag-and-drop ordering."
+#~ msgstr "Uitgebreide kaarten met doeldetails en drag-and-drop-volgorde."
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Right after an import, undo (Ctrl+Z or ⌘Z, or the undo arrow on a phone) reverts all of it. Later, Undo in Import History removes the imported transactions and any empty accounts or categories the import created."
@@ -20787,8 +20787,8 @@ msgstr "De deelbedragen moeten samen {0} zijn."
 #~ msgstr "Zie hoe geld in en uit stroomt binnen de geselecteerde periodegroepering."
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Spreadsheet-style table with collapsible groups and goal column."
-msgstr "Tabel in spreadsheetstijl met inklapbare groepen en Doelkolom."
+#~ msgid "Spreadsheet-style table with collapsible groups and goal column."
+#~ msgstr "Tabel in spreadsheetstijl met inklapbare groepen en Doelkolom."
 
 #: src/pages/explorer-page/SqlQuestionView.tsx
 msgid "SQL (advanced) · read-only queries"
@@ -21383,8 +21383,8 @@ msgid "Table"
 msgstr "Tabel"
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Table view"
-msgstr "Tabelweergave"
+#~ msgid "Table view"
+#~ msgstr "Tabelweergave"
 
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Take 10%"
