@@ -10,7 +10,6 @@ import {
   useUpdateTransactionColumn,
 } from '@entities/transaction/api/useTransactions';
 import { getRuntime } from '@shared/runtime/global';
-import { useUiStore } from '@shared/store/useUiStore';
 import { toastError } from '@shared/lib/errors';
 import { t } from '@lingui/core/macro';
 import {
@@ -19,31 +18,20 @@ import {
   receivedFromMirror,
 } from '../desktop-table/table-utils';
 import { confirmSplitSave } from '../reconciled-edit/reconciled-edit-confirm';
+import { followEnteredReceived } from '../../lib/split-transfer';
 import {
-  followEnteredReceived,
-  missingReceivedMessage,
-  needsReceivedAmount,
-  splitLineCategoryMode,
-  type SplitLineCategoryMode,
-  type SplitTransferAccount,
-} from '../../lib/split-transfer';
+  isOneSidedSplitLine,
+  prepareSplitLines,
+  splitLinesNet,
+  splitLineTransfers,
+  splitParentTotalChange,
+  type EditedSplitLine,
+} from '../../lib/split-edit';
 import { useSplitParentAccount } from '../split-transfer/useSplitParentAccount';
-import { useAutoReceivedAmounts } from '../split-transfer/useAutoReceivedAmounts';
+import { useAutoReceivedSplitAmounts } from '../split-transfer/useAutoReceivedAmounts';
 
-export interface SplitLine {
+export interface SplitLine extends EditedSplitLine {
   id?: number;
-  category_id: number | null;
-  transfer_account_id?: number | null;
-  memo: string;
-  payee: string;
-  inflow: number;
-  outflow: number;
-  /** Cross-currency transfer lines: what the other account received (its currency). */
-  received_amount?: number | null;
-  /** The received amount follows the line amount (estimated) until one is typed. */
-  received_auto?: boolean;
-  /** The line amount a loaded received amount belongs to. */
-  received_base?: number | null;
 }
 
 interface UseMobileTransactionCardStateProps {
@@ -82,23 +70,12 @@ export function useMobileTransactionCardState({
   const clearSplits = useClearSplits();
   const updateTransactionColumn = useUpdateTransactionColumn();
   const { accounts, ownAccount } = useSplitParentAccount(budgetId, transaction);
-  const budgetCurrency = useUiStore((state) => state.selectedBudget?.DisplayCurrency);
-  const accountById = (id: number | null | undefined) =>
-    id ? accounts.find((account) => account.ID === Number(id)) : undefined;
-  /** The account a cross-currency transfer line sends to (it asks what was received). */
-  const splitReceivedTarget = (line: SplitLine): SplitTransferAccount | undefined => {
-    const target = accountById(line.transfer_account_id);
-    return target && needsReceivedAmount(ownAccount?.Currency, target) ? target : undefined;
-  };
-  const splitCategoryMode = (line: SplitLine): SplitLineCategoryMode =>
-    splitLineCategoryMode(ownAccount, accountById(line.transfer_account_id));
-  const lineAmount = (line: SplitLine) => Number(line.inflow) || Number(line.outflow) || 0;
-  // Only an amount the user typed (or entered before) is sent and pinned; an
-  // estimate leaves the mirror to the usual conversion.
-  const receivedOf = (line: SplitLine) =>
-    splitReceivedTarget(line) && line.received_auto === false
-      ? (line.received_amount ?? null)
-      : null;
+  const {
+    receivedTarget: splitReceivedTarget,
+    categoryMode: splitCategoryMode,
+    receivedOf,
+    missingReceived,
+  } = splitLineTransfers(accounts, ownAccount);
 
   // Transfers move money between your own accounts and cannot be split.
   const isTransfer = !!transaction.TransferID && transaction.TransferID.trim() !== '';
@@ -125,21 +102,12 @@ export function useMobileTransactionCardState({
   const splitTarget = editTotal ?? parentSplitTarget;
   const splitTargetNet = (parentIsInflow ? 1 : -1) * splitTarget;
 
-  const draftSplitNet =
-    editSplits?.reduce(
-      (sum, line) => sum + (Number(line.inflow) || 0) - (Number(line.outflow) || 0),
-      0
-    ) ?? 0;
+  const draftSplitNet = editSplits ? splitLinesNet(editSplits) : 0;
 
   const isClearingSplits = Boolean(editSplits && editSplits.length === 0 && hasExistingSplits);
 
   // Why Save waits: a cross-currency transfer line has no amount for the other side.
-  const missingLine = editSplits?.find(
-    (line) => splitReceivedTarget(line) && !(Number(line.received_amount) > 0)
-  );
-  const splitSaveHint = missingLine
-    ? missingReceivedMessage(splitReceivedTarget(missingLine)!, Number(missingLine.inflow) > 0)
-    : null;
+  const splitSaveHint = missingReceived(editSplits);
 
   const splitSaveDisabled =
     !editSplits ||
@@ -149,37 +117,17 @@ export function useMobileTransactionCardState({
     (!isClearingSplits &&
       (editSplits.length === 0 ||
         splitTarget <= 0 ||
-        editSplits.some(
-          (line) =>
-            !(
-              (Number(line.inflow) > 0 && Number(line.outflow) === 0) ||
-              (Number(line.outflow) > 0 && Number(line.inflow) === 0)
-            )
-        ) ||
+        !editSplits.every(isOneSidedSplitLine) ||
         // A transfer line to another currency needs what the other account received.
         Boolean(splitSaveHint) ||
         splitTargetNet !== draftSplitNet));
 
-  useAutoReceivedAmounts({
+  useAutoReceivedSplitAmounts({
     lines: editSplits,
-    access: {
-      target: (line) => line.transfer_account_id,
-      amount: lineAmount,
-      received: (line) => line.received_amount,
-      auto: (line) => line.received_auto !== false,
-      base: (line) => line.received_base,
-    },
-    onEstimates: (estimates) =>
-      setEditSplits((prev) =>
-        prev
-          ? prev.map((line, i) =>
-              estimates.has(i) ? { ...line, received_amount: estimates.get(i) } : line
-            )
-          : prev
-      ),
+    setLines: setEditSplits,
     accounts,
-    parentCurrency: ownAccount?.Currency,
-    amountCurrency: amountCurrency === 'native' ? ownAccount?.Currency : budgetCurrency,
+    ownAccount,
+    amountCurrency,
     date: String(transaction.Date ?? '').slice(0, 10),
     budgetId,
   });
@@ -256,37 +204,14 @@ export function useMobileTransactionCardState({
       return;
     }
 
-    const prepared = editSplits.map((l, idx) => ({
-      // A transfer between on-budget accounts never keeps a category.
-      category_id: splitCategoryMode(l) === 'transfer-locked' ? null : (l.category_id ?? null),
-      transfer_account_id: l.transfer_account_id ?? null,
-      memo: l.memo ?? '',
-      payee: l.payee ?? '',
-      inflow: Number(l.inflow) || 0,
-      outflow: Number(l.outflow) || 0,
-      order_index: idx,
-      received_amount: receivedOf(l),
-    }));
+    const prepared = prepareSplitLines(editSplits, {
+      categoryMode: splitCategoryMode,
+      receivedOf,
+    });
 
     // Check if parent transaction amount needs updating (e.g., when viewing from filtered spending overview)
     // The parent transaction's inflow/outflow must match the split total for backend validation.
-    // Both sides are exact integer milliunits.
-    const currentParentInflow =
-      amountCurrency === 'native'
-        ? (transaction.InflowNative ?? transaction.InflowConverted ?? 0)
-        : transaction.InflowConverted || 0;
-    const currentParentOutflow =
-      amountCurrency === 'native'
-        ? (transaction.OutflowNative ?? transaction.OutflowConverted ?? 0)
-        : transaction.OutflowConverted || 0;
-
-    const total =
-      currentParentInflow - currentParentOutflow !== splitTargetNet
-        ? {
-            inflow: splitTargetNet >= 0 ? splitTargetNet : 0,
-            outflow: splitTargetNet >= 0 ? 0 : Math.abs(splitTargetNet),
-          }
-        : undefined;
+    const total = splitParentTotalChange(transaction, amountCurrency, splitTargetNet);
     // A reconciled parent or transfer mirror asks first; cancelling keeps the
     // editor open. A missing rate for an entered amount stops here, before
     // anything is written.
@@ -341,11 +266,7 @@ export function useMobileTransactionCardState({
 
   const remainingAmount = useMemo(() => {
     if (editSplits) {
-      const net = editSplits.reduce(
-        (sum, line) => sum + (Number(line.inflow) || 0) - (Number(line.outflow) || 0),
-        0
-      );
-      return splitTargetNet - net;
+      return splitTargetNet - splitLinesNet(editSplits);
     }
     const total = splits.reduce((s, l) => {
       const flows = extractSplitFlows(l, amountCurrency);
