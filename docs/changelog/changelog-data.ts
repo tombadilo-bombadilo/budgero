@@ -21,10 +21,23 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.25.3',
+    date: 'December 9, 2026',
+    summary: 'Fixes card payments that banks refused when subscribing.',
+    isLatest: true,
+    items: [
+      {
+        type: 'fixed',
+        title: 'Subscribing with a card',
+        description:
+          'Some banks refused the payment or the 3-D Secure confirmation when you subscribed. The checkout now opens as a full page, which banks accept, and brings you back to Budgero after payment.',
+      },
+    ],
+  },
+  {
     version: 'v1.25.2',
     date: 'December 8, 2026',
     summary: 'Search transactions and find duplicates from the command line and from AI assistants.',
-    isLatest: true,
     items: [
       {
         type: 'improved',
