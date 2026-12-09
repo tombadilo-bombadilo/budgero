@@ -4,11 +4,10 @@ import type { PointerEvent, MouseEvent } from 'react';
 import { cn } from '@shared/lib/utils';
 import { activityTextClass } from '@shared/lib/amount-color';
 import { Progress } from '@shared/ui/progress';
-import { GoalSection } from '@features/goal-management';
 import type { BudgetRow } from '@features/budget-planning/lib/budget-transforms';
-import { useMaskedLocalizer } from '@shared/lib/privacy/useMaskedLocalizer';
 import type { MilliUnits } from '@shared/lib/currency/milli';
 import { ActivityButton } from './ActivityButton';
+import { CategoryGoalSection } from './CategoryGoalSection';
 import { CategoryRowHeader } from './CategoryRowHeader';
 import {
   CategoryAmountsSectionRegular,
@@ -93,8 +92,6 @@ export function CategoryRowCardLayout({
   handlePointerCancel,
   handleClick,
 }: CategoryRowCardLayoutProps) {
-  const maskedLocalizer = useMaskedLocalizer(globalLocalizer);
-
   const goal = item.goal ?? null;
   const isCompactLayout = mobileLayout === 'compact';
   const isTableLayout = mobileLayout === 'table';
@@ -265,18 +262,11 @@ export function CategoryRowCardLayout({
               />
             </div>
           )}
-          <GoalSection
-            categoryId={item.categoryId}
-            categoryName={item.name}
-            budgetId={selectedBudgetId}
-            finances={{
-              available: item.available,
-              assigned: item.assigned,
-              activity: item.activity,
-            }}
+          <CategoryGoalSection
+            item={item}
+            globalLocalizer={globalLocalizer}
+            selectedBudgetId={selectedBudgetId}
             currentMonth={currentMonth}
-            formatter={maskedLocalizer}
-            compact
           />
         </div>
       )}
