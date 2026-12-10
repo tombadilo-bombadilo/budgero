@@ -5912,8 +5912,8 @@ msgid "Card debt and money available for payment can differ. Use your YNAB plan 
 msgstr "La dette de la carte et l'argent disponible pour la payer peuvent différer. Confirmez chaque association à l'aide de votre plan YNAB. Si vous ne pouvez pas l'identifier, donnez des noms distincts aux cartes dans YNAB et reconnectez-vous."
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Card layout"
-msgstr "Disposition en cartes"
+#~ msgid "Card layout"
+#~ msgstr "Disposition en cartes"
 
 #: src/features/budget-planning/ui/category-row/CCPaymentCoverPopover.tsx
 msgid "Card payment recorded"
@@ -8610,8 +8610,8 @@ msgid "Demo budget"
 msgstr "Budget de démonstration"
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Denser card layout with column summaries for faster scanning."
-msgstr "Disposition de cartes plus dense avec résumés de colonnes pour une lecture plus rapide."
+#~ msgid "Denser card layout with column summaries for faster scanning."
+#~ msgstr "Disposition de cartes plus dense avec résumés de colonnes pour une lecture plus rapide."
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Department store"
@@ -18574,8 +18574,8 @@ msgid "rgba(148, 163, 184, {alpha})"
 msgstr "rgba(148, 163, 184, {alpha})"
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Rich cards with goal details and drag-and-drop ordering."
-msgstr "Cartes riches avec détails des objectifs et réorganisation par glisser-déposer."
+#~ msgid "Rich cards with goal details and drag-and-drop ordering."
+#~ msgstr "Cartes riches avec détails des objectifs et réorganisation par glisser-déposer."
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Right after an import, undo (Ctrl+Z or ⌘Z, or the undo arrow on a phone) reverts all of it. Later, Undo in Import History removes the imported transactions and any empty accounts or categories the import created."
@@ -20795,8 +20795,8 @@ msgstr "Sponsoriser Budgero"
 #~ msgstr "Repérez les flux d'argent entrants et sortants sur le regroupement de périodes sélectionné."
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Spreadsheet-style table with collapsible groups and goal column."
-msgstr "Tableau de type tableur avec groupes repliables et colonne d'objectif."
+#~ msgid "Spreadsheet-style table with collapsible groups and goal column."
+#~ msgstr "Tableau de type tableur avec groupes repliables et colonne d'objectif."
 
 #: src/pages/explorer-page/SqlQuestionView.tsx
 msgid "SQL (advanced) · read-only queries"
@@ -21393,8 +21393,8 @@ msgid "Table"
 msgstr "Tableau"
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Table view"
-msgstr "Vue tableau"
+#~ msgid "Table view"
+#~ msgstr "Vue tableau"
 
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Take 10%"

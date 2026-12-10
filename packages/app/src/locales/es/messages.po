@@ -5912,8 +5912,8 @@ msgid "Card debt and money available for payment can differ. Use your YNAB plan 
 msgstr "La deuda de la tarjeta y el dinero disponible para pagarla pueden diferir. Usa tu plan de YNAB para confirmar cada vínculo. Si no lo identificas, asigna nombres distintos a las tarjetas en YNAB y vuelve a conectarte."
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Card layout"
-msgstr "Diseño de tarjetas"
+#~ msgid "Card layout"
+#~ msgstr "Diseño de tarjetas"
 
 #: src/features/budget-planning/ui/category-row/CCPaymentCoverPopover.tsx
 msgid "Card payment recorded"
@@ -8610,8 +8610,8 @@ msgid "Demo budget"
 msgstr "Presupuesto de demostración"
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Denser card layout with column summaries for faster scanning."
-msgstr "Diseño de tarjetas más denso con resúmenes de columnas para una revisión más rápida."
+#~ msgid "Denser card layout with column summaries for faster scanning."
+#~ msgstr "Diseño de tarjetas más denso con resúmenes de columnas para una revisión más rápida."
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Department store"
@@ -18574,8 +18574,8 @@ msgid "rgba(148, 163, 184, {alpha})"
 msgstr "rgba(148, 163, 184, {alpha})"
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Rich cards with goal details and drag-and-drop ordering."
-msgstr "Tarjetas enriquecidas con detalles del objetivo y ordenación por arrastrar y soltar."
+#~ msgid "Rich cards with goal details and drag-and-drop ordering."
+#~ msgstr "Tarjetas enriquecidas con detalles del objetivo y ordenación por arrastrar y soltar."
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Right after an import, undo (Ctrl+Z or ⌘Z, or the undo arrow on a phone) reverts all of it. Later, Undo in Import History removes the imported transactions and any empty accounts or categories the import created."
@@ -20795,8 +20795,8 @@ msgstr "Patrocinar Budgero"
 #~ msgstr "Observa cómo entra y sale el dinero según la agrupación de periodos seleccionada."
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Spreadsheet-style table with collapsible groups and goal column."
-msgstr "Tabla estilo hoja de cálculo con grupos plegables y columna de objetivo."
+#~ msgid "Spreadsheet-style table with collapsible groups and goal column."
+#~ msgstr "Tabla estilo hoja de cálculo con grupos plegables y columna de objetivo."
 
 #: src/pages/explorer-page/SqlQuestionView.tsx
 msgid "SQL (advanced) · read-only queries"
@@ -21393,8 +21393,8 @@ msgid "Table"
 msgstr "Tabla"
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Table view"
-msgstr "Vista de tabla"
+#~ msgid "Table view"
+#~ msgstr "Vista de tabla"
 
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Take 10%"
