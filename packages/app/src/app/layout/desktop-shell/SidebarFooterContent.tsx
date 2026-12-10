@@ -1,8 +1,10 @@
-import { useLingui } from '@lingui/react/macro';
+import { useLingui, Trans } from '@lingui/react/macro';
 import React from 'react';
-import { LogOut } from 'lucide-react';
+import { Heart, LogOut } from 'lucide-react';
 import { SidebarMenu, SidebarMenuItem, SidebarSeparator } from '@shared/ui/sidebar';
 import { Button } from '@shared/ui/button';
+import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
+import { GITHUB_SPONSORS_URL } from '@shared/lib/project-links';
 
 interface SidebarFooterContentProps {
   logout: {
@@ -20,6 +22,19 @@ export const SidebarFooterContent = React.memo(function SidebarFooterContent({
     <>
       <SidebarSeparator />
       <SidebarMenu>
+        {IS_SELF_HOSTABLE_BUILD && (
+          <SidebarMenuItem className="flex justify-center">
+            <Button asChild variant="ghost" className="text-sm text-muted-foreground gap-2">
+              <a href={GITHUB_SPONSORS_URL} target="_blank" rel="noopener noreferrer">
+                <Heart className="h-4 w-4" aria-hidden="true" />
+                <Trans>Sponsor Budgero</Trans>
+                <span className="sr-only">
+                  <Trans>(opens in a new tab)</Trans>
+                </span>
+              </a>
+            </Button>
+          </SidebarMenuItem>
+        )}
         {/* Plain Button, not SidebarMenuButton: wrapping one in the other
             nests <button> inside <button>, which React (and HTML) forbids. */}
         <SidebarMenuItem className="flex justify-center">

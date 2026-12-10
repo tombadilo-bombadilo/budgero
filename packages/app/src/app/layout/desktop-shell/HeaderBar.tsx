@@ -17,7 +17,6 @@ import { ConnectivityStatus } from '@widgets/sync-status/ConnectivityStatus';
 import { openQuackback } from '@features/feedback';
 import { PageGuideButton } from '@features/page-guides';
 import { useShowFirstStepsMenuItems } from '@features/first-steps';
-import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
 import { getKeyboardShortcutLabels } from '@shared/lib/keyboard-shortcuts';
 
 import { useUiStore } from '@shared/store/useUiStore';
@@ -34,7 +33,6 @@ export const HeaderBar = React.memo(function HeaderBar({ breadcrumbs }: HeaderBa
 
   const privacyMaskNumbers = useUiStore((state) => state.privacyMaskNumbers);
   const togglePrivacyMaskNumbers = useUiStore((state) => state.togglePrivacyMaskNumbers);
-  const feedbackEnabled = !IS_SELF_HOSTABLE_BUILD;
   const shortcuts = getKeyboardShortcutLabels();
   // On the Budget page while the first steps are hidden: "Show first steps".
   const guideMenuItems = useShowFirstStepsMenuItems();
@@ -103,21 +101,19 @@ export const HeaderBar = React.memo(function HeaderBar({ breadcrumbs }: HeaderBa
               <Trans>Privacy</Trans>
             </span>
           </Button>
-          {feedbackEnabled && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-2 text-muted-foreground"
-              onClick={openQuackback}
-              title={t`Send feedback`}
-              aria-label={t`Send feedback`}
-            >
-              <FeedbackIcon className="h-4 w-4" />
-              <span className="hidden lg:inline">
-                <Trans>Feedback</Trans>
-              </span>
-            </Button>
-          )}
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-2 text-muted-foreground"
+            onClick={openQuackback}
+            title={t`Send feedback`}
+            aria-label={t`Send feedback`}
+          >
+            <FeedbackIcon className="h-4 w-4" />
+            <span className="hidden lg:inline">
+              <Trans>Feedback</Trans>
+            </span>
+          </Button>
           <Button
             variant="outline"
             size="sm"

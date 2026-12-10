@@ -192,6 +192,10 @@ msgstr "(Income − spending) ÷ income, month by month"
 msgid "(Offline)"
 msgstr "(Offline)"
 
+#: src/app/layout/desktop-shell/SidebarFooterContent.tsx
+msgid "(opens in a new tab)"
+msgstr "(opens in a new tab)"
+
 #: src/features/import/ui/steps/configure/MappingTab.tsx
 msgid "(Optional)"
 msgstr "(Optional)"
@@ -5447,6 +5451,10 @@ msgstr "Budgero is continually updated. If you experience issues, share the vers
 #: src/app/startup/StartupController.tsx
 msgid "Budgero is fully synchronized."
 msgstr "Budgero is fully synchronized."
+
+#: src/pages/settings/AboutPage.tsx
+msgid "Budgero is open source. A star on GitHub helps other people find it."
+msgstr "Budgero is open source. A star on GitHub helps other people find it."
 
 #: src/app/startup/screens.tsx
 #: src/app/startup/StartupLayout.tsx
@@ -15690,6 +15698,10 @@ msgstr "Open my budget →"
 msgid "Open schema sidebar"
 msgstr "Open schema sidebar"
 
+#: src/pages/settings/AboutPage.tsx
+msgid "Open Source"
+msgstr "Open Source"
+
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Open the calendar"
 msgstr "Open the calendar"
@@ -19616,6 +19628,10 @@ msgstr "Self-host"
 msgid "Self-host Control Center"
 msgstr "Self-host Control Center"
 
+#: src/pages/settings/AboutPage.tsx
+msgid "Self-Host is free forever. If Budgero is useful to you, you can sponsor its development on GitHub."
+msgstr "Self-Host is free forever. If Budgero is useful to you, you can sponsor its development on GitHub."
+
 #: src/pages/settings/push-api/PushApiPage.tsx
 msgid "Send a JSON object with an encrypted payload:"
 msgstr "Send a JSON object with an encrypted payload:"
@@ -20767,6 +20783,11 @@ msgstr "Splits must add up to the transaction total."
 msgid "Splits must total {0}."
 msgstr "Splits must total {0}."
 
+#: src/app/layout/desktop-shell/SidebarFooterContent.tsx
+#: src/pages/settings/AboutPage.tsx
+msgid "Sponsor Budgero"
+msgstr "Sponsor Budgero"
+
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #~ msgid "Spot how cash flows in and out across the selected period grouping."
 #~ msgstr "Spot how cash flows in and out across the selected period grouping."
@@ -20811,6 +20832,7 @@ msgid "Stacked bars: each month's total, split by category"
 msgstr "Stacked bars: each month's total, split by category"
 
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
+#: src/pages/settings/AboutPage.tsx
 msgid "Star Budgero on GitHub"
 msgstr "Star Budgero on GitHub"
 
@@ -21207,6 +21229,10 @@ msgstr "Supermarket"
 #: src/pages/settings/AboutPage.tsx
 msgid "Support"
 msgstr "Support"
+
+#: src/pages/settings/AboutPage.tsx
+msgid "Support Development"
+msgstr "Support Development"
 
 #: src/features/import/ui/steps/UploadStep.tsx
 msgid "Supported formats: CSV, TSV, TXT, PDF (table data), OFX, QFX, QIF, CAMT.053 (XML)"
