@@ -250,7 +250,9 @@ jobs:
           set -euo pipefail
           tag="v$(node -p 'require("./package.json").version')"
           for name in budgero cloud; do
-            digest="$(docker buildx imagetools inspect "docker.io/budgero/$name:$tag" --format '{{.Manifest.Digest}}')"
+            # Read the "Digest:" line of the default output: some buildx
+            # versions ignore --format here and print the full report.
+            digest="$(docker buildx imagetools inspect "docker.io/budgero/$name:$tag" | awk '$1 == "Digest:" { print $2; exit }')"
             if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
               echo "Unexpected digest for budgero/$name:$tag: $digest" >&2
               exit 1

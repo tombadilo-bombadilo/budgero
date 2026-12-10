@@ -21,7 +21,7 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
-    version: 'v1.26.0',
+    version: 'v1.26.1',
     date: 'December 10, 2026',
     summary:
       'PDF imports work again, the browser runs only Budgero\'s own code, and self-hosted servers load nothing from other sites.',
