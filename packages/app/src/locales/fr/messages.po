@@ -285,6 +285,11 @@ msgstr "{0, plural, one {{1}/jour restant · # jour} other {{2}/jour restant · 
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# compte} other {# comptes}}"
 
+#. placeholder {0}: candidates.length
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "{0, plural, one {# available} other {# available}}"
+msgstr "{0, plural, one {# disponible} other {# disponibles}}"
+
 #. placeholder {0}: result.reviews
 #: src/features/bank-sync/ui/BankAutoSync.tsx
 #~ msgid "{0, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
@@ -653,8 +658,8 @@ msgstr "{0} actif aujourd'hui / {1} actif sur les 30 derniers jours"
 
 #. placeholder {0}: pending.counterpartName
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "{0} already has a transaction that looks like the other side."
-msgstr "{0} contient déjà une transaction qui ressemble à l’autre côté."
+#~ msgid "{0} already has a transaction that looks like the other side."
+#~ msgstr "{0} contient déjà une transaction qui ressemble à l’autre côté."
 
 #. placeholder {0}: account.Name
 #: src/features/account-management/ui/ArchiveAccountDialog.tsx
@@ -3123,8 +3128,8 @@ msgstr "90 jours"
 #. placeholder {0}: ownAccount.Currency
 #. placeholder {1}: counterpart.Currency
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "A {0} to {1} rate is required to convert this transaction."
-msgstr "Un taux de change de {0} vers {1} est nécessaire pour convertir cette transaction."
+#~ msgid "A {0} to {1} rate is required to convert this transaction."
+#~ msgstr "Un taux de change de {0} vers {1} est nécessaire pour convertir cette transaction."
 
 #. placeholder {0}: fromAccount.Currency
 #: src/features/transactions/ui/add-transaction/useAddTransactionForm.ts
@@ -3689,8 +3694,8 @@ msgid "Add a metric in Summarize first."
 msgstr "Ajoutez d’abord une métrique dans Résumer."
 
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Add a new transaction"
-msgstr "Ajouter une nouvelle transaction"
+#~ msgid "Add a new transaction"
+#~ msgstr "Ajouter une nouvelle transaction"
 
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "Add a new user to this deployment. Share the password securely."
@@ -3921,10 +3926,24 @@ msgstr "Ajout en cours…"
 msgid "Adding…"
 msgstr "Ajout…"
 
+#. placeholder {0}: formatNativeAmount(counterpartAmount, targetAccount.Currency)
+#. placeholder {1}: targetAccount.Currency
+#. placeholder {2}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Adds a new matching transaction of {0} {1} to {2} using the exchange rate."
+msgstr "Ajoute une nouvelle transaction correspondante de {0} {1} à {2} selon le taux de change."
+
+#. placeholder {0}: formatNativeAmount(counterpartAmount, targetAccount.Currency)
+#. placeholder {1}: targetAccount.Currency
+#. placeholder {2}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Adds a new matching transaction of {0} {1} to {2}."
+msgstr "Ajoute une nouvelle transaction correspondante de {0} {1} à {2}."
+
 #. placeholder {0}: pending.counterpartName
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Adds another one to {0} and leaves the existing one as it is."
-msgstr "En ajoute une autre à {0} et laisse l’existante inchangée."
+#~ msgid "Adds another one to {0} and leaves the existing one as it is."
+#~ msgstr "En ajoute une autre à {0} et laisse l’existante inchangée."
 
 #: src/features/debt/ui/PayoffSimulator.tsx
 #: src/pages/accounts/components/AccountDateRangeControls.tsx
@@ -5303,6 +5322,14 @@ msgstr "Les deux comptes utilisent la même devise : ce virement n'a donc pas de
 msgid "Both need a personal account in the settlement terms to record the payment."
 msgstr "Les deux ont besoin d'un compte personnel dans les règles de répartition pour enregistrer le paiement."
 
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Both transactions must be in different accounts with opposite directions and matching amounts."
+msgstr "Les deux transactions doivent appartenir à des comptes différents, être de sens opposés et avoir le même montant."
+
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Both transactions must be in different accounts with opposite directions."
+msgstr "Les deux transactions doivent appartenir à des comptes différents et être de sens opposés."
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Brazilian Real"
 msgstr "Réal brésilien"
@@ -5754,6 +5781,10 @@ msgstr "Par type"
 msgid "Cadence"
 msgstr "Cadence"
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Calculating matching leg…"
+msgstr "Calcul de la contrepartie…"
+
 #: src/pages/settings/DataManagementPage.tsx
 msgid "Calculating…"
 msgstr "Calcul en cours…"
@@ -5810,10 +5841,10 @@ msgstr "Dollar canadien"
 #: src/features/settings/directory-manager/DirectoryTable.tsx
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
 #: src/features/subscription/ui/ExportDataCard.tsx
-#: src/features/transactions/api/useTransferConversion.tsx
 #: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
 #: src/features/transactions/ui/add-transaction/TransactionFormActions.tsx
 #: src/features/transactions/ui/cells/ExchangeRateCell.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
 #: src/features/transactions/ui/desktop-table/InlineTransactionRow.tsx
 #: src/features/transactions/ui/desktop-table/SplitDetailsDialog.tsx
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
@@ -5971,6 +6002,12 @@ msgstr "Rattrapage"
 #: src/widgets/command-palette/CommandPalette.tsx
 msgid "Categories"
 msgstr "Catégories"
+
+#. placeholder {0}: source.categoryName
+#. placeholder {1}: selectedCandidate?.Category
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Categories ({0} and {1}) will be replaced with Transfers so neither side counts as spending."
+msgstr "Les catégories ({0} et {1}) seront remplacées par Virements afin qu'aucun côté ne compte comme dépense."
 
 #: src/features/ai/ui/AICategorizeDialog.tsx
 msgid "Categories Applied!"
@@ -7205,8 +7242,8 @@ msgid "Convert existing amounts"
 msgstr "Convertir les montants existants"
 
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Convert to a transfer?"
-msgstr "Convertir en virement ?"
+#~ msgid "Convert to a transfer?"
+#~ msgstr "Convertir en virement ?"
 
 #: src/features/payees/ui/PayeeCombobox.tsx
 msgid "Convert to regular transaction"
@@ -7217,6 +7254,8 @@ msgid "Convert to SQL"
 msgstr "Convertir en SQL"
 
 #: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
 msgid "Convert to transfer"
 msgstr "Convertir en virement"
 
@@ -7228,19 +7267,23 @@ msgstr "Convertir le virement en transaction"
 msgid "Converted back to a regular transaction"
 msgstr "Reconverti en transaction normale"
 
-#. placeholder {0}: prepared.counterpartName
+#. placeholder {0}: choice.targetAccount.Name
 #: src/features/transactions/api/useTransferConversion.tsx
 msgid "Converted to a transfer with {0}"
 msgstr "Converti en virement avec {0}"
 
 #. placeholder {0}: prepared.counterpartName
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Converted to a transfer with the existing transaction in {0}"
-msgstr "Converti en virement avec la transaction existante dans {0}"
+#~ msgid "Converted to a transfer with the existing transaction in {0}"
+#~ msgstr "Converti en virement avec la transaction existante dans {0}"
 
 #: src/pages/explorer-page/SqlQuestionView.tsx
 msgid "Converted to SQL. Saving replaces the notebook version."
 msgstr "Converti en SQL. L’enregistrement remplace la version notebook."
+
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Converting…"
+msgstr "Conversion…"
 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Copied path"
@@ -7518,6 +7561,10 @@ msgstr "Impossible de finaliser la connexion de la banque"
 msgid "Couldn't link this account"
 msgstr "Impossible de lier ce compte"
 
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Couldn't link transactions"
+msgstr "Impossible de lier les transactions"
+
 #: src/features/bank-sync/ui/BankConnectionPanel.tsx
 msgid "Couldn't load accounts from {provider}"
 msgstr "Impossible de charger les comptes depuis {provider}"
@@ -7681,6 +7728,10 @@ msgstr "Créez un nouveau groupe de catégories pour organiser vos catégories d
 #: src/features/category-management/ui/AddCategoryDialog.tsx
 msgid "Create a new category in this group"
 msgstr "Créer une nouvelle catégorie dans ce groupe"
+
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Create a new transaction"
+msgstr "Créer une nouvelle transaction"
 
 #: src/features/budget-management/ui/create-budget-form/YnabPatHelpPopover.tsx
 msgid "Create a YNAB personal access token"
@@ -9832,10 +9883,15 @@ msgstr "Taux de change"
 msgid "Exchange rate not available"
 msgstr "Taux de change non disponible"
 
-#: src/features/transactions/api/useTransferConversion.tsx
 #: src/features/transactions/ui/add-transaction/useAddTransactionForm.ts
 msgid "Exchange rate unavailable"
 msgstr "Taux de change indisponible"
+
+#. placeholder {0}: source.ownAccount.Currency
+#. placeholder {1}: targetAccount.Currency
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Exchange rate unavailable between {0} and {1}. Link an existing transaction instead, or add a manual rate."
+msgstr "Taux de change indisponible entre {0} et {1}. Liez plutôt une transaction existante ou ajoutez un taux manuel."
 
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Exchange rates are fetched daily and cached inside your budget file."
@@ -11585,6 +11641,13 @@ msgstr "Si vous vous abonnez, vous pouvez immédiatement retrouver l'accès à v
 msgid "If you're accessing Budgero over HTTPS, Ollama needs to allow your origin. Start Ollama with <0>OLLAMA_ORIGINS=* ollama serve</0> or set the <1>OLLAMA_ORIGINS</1> environment variable in your Ollama service config."
 msgstr "Si vous accédez à Budgero via HTTPS, Ollama doit autoriser votre origine. Démarrez Ollama avec <0>OLLAMA_ORIGINS=* ollama serve</0> ou définissez la variable d'environnement <1>OLLAMA_ORIGINS</1> dans la configuration de votre service Ollama."
 
+#. placeholder {0}: impliedRate.sourceCurrency
+#. placeholder {1}: formatExchangeRate(impliedRate.rate)
+#. placeholder {2}: impliedRate.destinationCurrency
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Implied rate: 1 {0} = {1} {2}"
+msgstr "Taux implicite : 1 {0} = {1} {2}"
+
 #: src/features/budget-management/ui/create-budget-form/YnabImportTab.tsx
 msgid "Import"
 msgstr "Importer"
@@ -11977,6 +12040,11 @@ msgstr "Entrée"
 #: src/features/budgeting/ui/ReadyToAssignHelpPopover.tsx
 msgid "Inflow from debt accounts"
 msgstr "Entrées depuis des comptes de dette"
+
+#. placeholder {0}: source.ownAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Inflow to {0}"
+msgstr "Entrée vers {0}"
 
 #: src/pages/analytics/reports/InOutReport.tsx
 msgid "Inflow vs Outflow"
@@ -12832,6 +12900,10 @@ msgstr "Lier"
 msgid "Link {0}"
 msgstr "Lier {0}"
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Link an existing transaction"
+msgstr "Lier une transaction existante"
+
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
 msgid "Link and import"
 msgstr "Lier et importer"
@@ -12841,14 +12913,29 @@ msgstr "Lier et importer"
 msgid "Link its accounts to start importing."
 msgstr "Liez ses comptes pour commencer l'import."
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Link this transaction with an existing one in another account, or create a new matching leg."
+msgstr "Liez cette transaction à une transaction existante d'un autre compte, ou créez une nouvelle contrepartie."
+
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "Link to Transaction"
 msgstr "Lien vers la transaction"
+
+#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
+msgid "Link transfer"
+msgstr "Lier le virement"
 
 #. placeholder {0}: remote.name
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
 msgid "Linked {0}"
 msgstr "{0} lié"
+
+#. placeholder {0}: choice.targetAccount.Name
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Linked transfer with the existing transaction in {0}"
+msgstr "Virement lié à la transaction existante dans {0}"
 
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
 msgid "Linking…"
@@ -14662,6 +14749,16 @@ msgstr "Aucune version précédente pour l’instant. Une copie est conservée �
 msgid "No eligible income was found for part of this period, so the shared expenses there are split equally."
 msgstr "Aucun revenu pris en compte n'a été trouvé pour une partie de cette période ; les dépenses communes y sont donc réparties à parts égales."
 
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No eligible inflows found in {0}."
+msgstr "Aucune entrée éligible trouvée dans {0}."
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No eligible outflows found in {0}."
+msgstr "Aucune sortie éligible trouvée dans {0}."
+
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "No end date"
 msgstr "Sans date de fin"
@@ -14808,6 +14905,11 @@ msgstr "Aucun bénéficiaire correspondant. Utilisez « Créer » ci-dessous."
 #: src/pages/explorer-page/components/SchemaSidebar.tsx
 msgid "No matching schema items."
 msgstr "Aucun élément de schéma correspondant."
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No matching transactions found in {0}."
+msgstr "Aucune transaction correspondante trouvée dans {0}."
 
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 msgid "No members yet."
@@ -15068,6 +15170,20 @@ msgstr "Aucun objectif sous-financé"
 #: src/pages/settings/AuditLogPage.tsx
 msgid "No Undo"
 msgstr "Pas d'annulation"
+
+#. placeholder {0}: formatNativeAmount(source.flow.amount, targetAccount.Currency)
+#. placeholder {1}: targetAccount.Currency
+#. placeholder {2}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No unlinked inflows of {0} {1} found in {2}."
+msgstr "Aucune entrée non liée de {0} {1} trouvée dans {2}."
+
+#. placeholder {0}: formatNativeAmount(source.flow.amount, targetAccount.Currency)
+#. placeholder {1}: targetAccount.Currency
+#. placeholder {2}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No unlinked outflows of {0} {1} found in {2}."
+msgstr "Aucune sortie non liée de {0} {1} trouvée dans {2}."
 
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "No upcoming dates"
@@ -15392,6 +15508,7 @@ msgstr "sur {goalText}"
 
 #: src/features/account-management/ui/AccountOrderCard.tsx
 #: src/features/payees/ui/PayeeCombobox.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
 msgid "Off budget"
 msgstr "Hors budget"
 
@@ -15917,7 +16034,7 @@ msgstr "Autres espaces de travail disponibles"
 msgid "Other income"
 msgstr "Autres revenus"
 
-#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
 msgid "Other side of the transfer"
 msgstr "Autre côté du virement"
 
@@ -15956,6 +16073,11 @@ msgstr "sur {0} budgétisé"
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Outflow"
 msgstr "Sortie"
+
+#. placeholder {0}: source.ownAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Outflow from {0}"
+msgstr "Sortie depuis {0}"
 
 #: src/shared/lib/search-query-parser.ts
 msgid "Outflows"
@@ -16140,6 +16262,16 @@ msgstr "Le montant payé à ce jour doit être modifié via les transactions (en
 #: src/pages/admin/RevenueSection.tsx
 msgid "Paid within 30 days"
 msgstr "Payé sous 30 jours"
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Pair with an existing inflow in {0} instead of creating a duplicate."
+msgstr "Associer à une entrée existante dans {0} au lieu de créer un doublon."
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Pair with an existing outflow in {0} instead of creating a duplicate."
+msgstr "Associer à une sortie existante dans {0} au lieu de créer un doublon."
 
 #: src/shared/lib/theme/presets.ts
 msgid "Paper"
@@ -19138,6 +19270,11 @@ msgstr "Rechercher"
 msgid "Search ({0})"
 msgstr "Rechercher ({0})"
 
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Search {0} by payee, memo, or date…"
+msgstr "Rechercher dans {0} par bénéficiaire, mémo ou date…"
+
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 msgid "Search {label}"
 msgstr "Rechercher dans {label}"
@@ -19267,6 +19404,11 @@ msgstr "Rechercher dans la liste complète — Budgero prend en charge {0} devis
 #: src/features/transactions/ui/TransactionsToolbar.tsx
 msgid "Search transactions"
 msgstr "Rechercher des transactions"
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Search transactions in {0}"
+msgstr "Rechercher des transactions dans {0}"
 
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "Search transactions..."
@@ -19584,6 +19726,10 @@ msgstr "Sélectionnez des lignes pour en supprimer plusieurs à la fois."
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetCategoryRow.tsx
 msgid "Select target"
 msgstr "Sélectionner la cible"
+
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Select target account"
+msgstr "Sélectionner le compte cible"
 
 #: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Select target date to calculate"
@@ -21191,6 +21337,10 @@ msgstr "Budget YNAB « {budgetName} » importé avec succès !"
 msgid "Suggest values while typing in the transaction form."
 msgstr "Suggérer des valeurs lors de la saisie dans le formulaire de transaction."
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Suggested"
+msgstr "Suggéré"
+
 #. placeholder {0}: formatMilli(formatter, roundMilli(suggestedMin))
 #: src/features/debt/ui/PayoffPlanSheet.tsx
 msgid "Suggested minimum: <0>{0}</0>"
@@ -21840,6 +21990,11 @@ msgstr "La clé est stockée chiffrée dans ce budget et n'est envoyée nulle pa
 msgid "The key will auto-hide after 60 seconds"
 msgstr "La clé se masquera automatiquement après 60 secondes"
 
+#. placeholder {0}: selectedCandidate?.Category
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "The linked transaction's category ({0}) will be replaced with Transfers, so it no longer counts as spending."
+msgstr "La catégorie de la transaction liée ({0}) sera remplacée par Virements afin qu'elle ne compte plus comme dépense."
+
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "The list only shows the date range at the top, the last 180 days to start with. Future dated transactions, and an account’s upcoming recurring ones, appear once the range reaches their date: pick Next 30 days or Next 3 months to see them."
 msgstr "La liste n’affiche que la période indiquée en haut, au départ les 180 derniers jours. Les transactions datées dans le futur, et les récurrentes à venir d’un compte, apparaissent quand la période atteint leur date : choisissez 30 prochains jours ou 3 prochains mois pour les voir."
@@ -21927,6 +22082,10 @@ msgstr "Le reste est regroupé dans « Autres »."
 #: src/features/import/ui/steps/configure/MappingTab.tsx
 msgid "The selected date column has no year (e.g. \"Oct 25\"). All transactions will be imported using this year. Change it if the statement covers a different year."
 msgstr "La colonne de date sélectionnée n'a pas d'année (par ex. « 25 oct. »). Toutes les transactions seront importées en utilisant cette année. Modifiez-la si le relevé couvre une année différente."
+
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "The selected transaction can no longer be linked as a transfer."
+msgstr "La transaction sélectionnée ne peut plus être liée en tant que virement."
 
 #: src/features/transactions/ui/TransactionsBatchToolbar.tsx
 msgid "The selected transactions no longer exist. Nothing was changed."
@@ -22392,17 +22551,22 @@ msgstr "Ce rappel ne peut pas être ignoré — téléchargez une sauvegarde mai
 msgid "This removes the history entry only. Your transactions remain untouched."
 msgstr "Cela supprime uniquement l'entrée d'historique. Vos transactions restent inchangées."
 
-#. placeholder {0}: pending.categoryName
-#. placeholder {1}: pending.counterpartName
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "This replaces the category ({0}) with Transfers, so the amount no longer counts as spending. {1} already has a transaction that looks like the other side."
-msgstr "Cela remplace la catégorie ({0}) par Virements ; le montant ne compte donc plus comme une dépense. {1} contient déjà une transaction qui ressemble à l’autre côté."
+#. placeholder {0}: source.categoryName
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "This replaces the category ({0}) with Transfers, so the amount no longer counts as spending."
+msgstr "Cela remplace la catégorie ({0}) par Virements, afin que le montant ne compte plus comme dépense."
 
 #. placeholder {0}: pending.categoryName
 #. placeholder {1}: pending.counterpartName
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "This replaces the category ({0}) with Transfers, so the amount no longer counts as spending. A matching transaction is added to {1}."
-msgstr "Cela remplace la catégorie ({0}) par Virements ; le montant ne compte donc plus comme une dépense. Une transaction correspondante est ajoutée à {1}."
+#~ msgid "This replaces the category ({0}) with Transfers, so the amount no longer counts as spending. {1} already has a transaction that looks like the other side."
+#~ msgstr "Cela remplace la catégorie ({0}) par Virements ; le montant ne compte donc plus comme une dépense. {1} contient déjà une transaction qui ressemble à l’autre côté."
+
+#. placeholder {0}: pending.categoryName
+#. placeholder {1}: pending.counterpartName
+#: src/features/transactions/api/useTransferConversion.tsx
+#~ msgid "This replaces the category ({0}) with Transfers, so the amount no longer counts as spending. A matching transaction is added to {1}."
+#~ msgstr "Cela remplace la catégorie ({0}) par Virements ; le montant ne compte donc plus comme une dépense. Une transaction correspondante est ajoutée à {1}."
 
 #: src/features/sync-diagnostics/ui/SyncActions.tsx
 msgid "This replaces the data on this device with the server copy, then applies the changes made after it. {pendingCount} changes from this device haven't been confirmed yet; they are kept and applied again on top."
@@ -22619,6 +22783,7 @@ msgstr "Titre sur le tableau de bord (facultatif)"
 #: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "To"
 msgstr "À"
+
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "To account"
@@ -22958,6 +23123,11 @@ msgstr "Transactions importées :"
 msgid "Transactions Imported!"
 msgstr "Transactions importées !"
 
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Transactions in {0}"
+msgstr "Transactions dans {0}"
+
 #: src/features/import/ui/csv-pdf-dialog/useImportDialogState.ts
 msgid "Transactions or destinations changed. Please review the updated matches."
 msgstr "Les transactions ou les destinations ont changé. Vérifiez les correspondances mises à jour."
@@ -23013,6 +23183,10 @@ msgstr "Virement créé avec succès."
 msgid "Transfer from {name}"
 msgstr "Virement depuis {name}"
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Transfer from account"
+msgstr "Virer depuis le compte"
+
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "Transfer rate"
 msgstr "Taux du virement"
@@ -23031,6 +23205,10 @@ msgstr "Virement vers {0}"
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Transfer to {name}"
 msgstr "Virement vers {name}"
+
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Transfer to account"
+msgstr "Virer vers le compte"
 
 #. placeholder {0}: account.Name
 #. placeholder {0}: accountById(String(line.transferAccountId))?.Name ?? ''
@@ -23864,8 +24042,8 @@ msgid "Use the cleared balance as the actual balance"
 msgstr "Utiliser le solde pointé comme solde réel"
 
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Use the existing transaction"
-msgstr "Utiliser la transaction existante"
+#~ msgid "Use the existing transaction"
+#~ msgstr "Utiliser la transaction existante"
 
 #: src/pages/auth/AuthPage.tsx
 msgid "Use your phone, tablet, or computer"

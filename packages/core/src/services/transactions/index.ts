@@ -19,6 +19,8 @@ import {
   AccountBalanceHistoryTransaction,
   SimilarTransaction,
   SimilarTransactionQuery,
+  TransferLinkCandidate,
+  TransferLinkCandidateQuery,
   GetTransactionsByAccountAndMonthRow,
   GetAllTransactions,
   GetTransactionsByCategoryAndMonthRow,
@@ -879,6 +881,10 @@ export class TransactionService {
 
   findSimilarTransactions(query: SimilarTransactionQuery): SimilarTransaction[] {
     return this.queries.findSimilarTransactions(query);
+  }
+
+  findTransferLinkCandidates(query: TransferLinkCandidateQuery): TransferLinkCandidate[] {
+    return this.queries.findTransferLinkCandidates(query);
   }
 
   getTransactionsByAccountRange(

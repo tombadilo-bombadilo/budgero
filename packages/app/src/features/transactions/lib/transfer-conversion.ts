@@ -4,8 +4,11 @@ import {
   isAccountOnBudget,
   resolveTransferPayees,
   type Account,
+  type GetTransactionsByAccountRow,
+  type TransferLinkCandidate,
 } from '@budgero/core/browser';
 import {
+  calculateTransferRateOverrides,
   formatTransferMemo,
   resolveTransferCategories,
 } from '@features/transactions/ui/add-transaction/add-transaction.utils';
@@ -120,7 +123,7 @@ const linkBlocker = (links: TransactionLinkFlags | null | undefined): Conversion
 export function getConversionBlocker(params: {
   transaction: ConvertibleTransaction;
   category?: string | null;
-  counterpart: Pick<Account, 'ID' | 'Archived'>;
+  counterpart?: Pick<Account, 'ID' | 'Archived'> | null;
   links?: TransactionLinkFlags | null;
 }): ConversionBlocker | null {
   const { transaction, category, counterpart, links } = params;
@@ -128,8 +131,10 @@ export function getConversionBlocker(params: {
   if (transaction.Reconciled) return 'reconciled';
   if (category === 'Split') return 'split';
   if (!getTransactionFlow(transaction)) return 'no-amount';
-  if (counterpart.ID === transaction.AccountID) return 'same-account';
-  if (counterpart.Archived) return 'archived-account';
+  if (counterpart) {
+    if (counterpart.ID === transaction.AccountID) return 'same-account';
+    if (counterpart.Archived) return 'archived-account';
+  }
   return linkBlocker(links);
 }
 
@@ -235,6 +240,159 @@ export function canPairWith(params: {
   );
 }
 
+export interface RankedTransferLinkCandidate extends TransferLinkCandidate {
+  /** Within the duplicate date window and amount tolerance. */
+  isSuggested: boolean;
+  /** Whole days between the candidate date and the source transaction date. */
+  dayDistance: number;
+}
+
+const MS_PER_DAY = 86_400_000;
+
+function dayDistanceBetween(a: string, b: string): number {
+  const parseUtc = (iso: string) => {
+    const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+    return Date.UTC(y, (m || 1) - 1, d || 1);
+  };
+  const diff = Math.abs(parseUtc(a) - parseUtc(b));
+  return Number.isFinite(diff) ? Math.round(diff / MS_PER_DAY) : Number.MAX_SAFE_INTEGER;
+}
+
+/**
+ * Marks candidates that look like the automatic counterpart match (within the
+ * duplicate date window and, across currencies, within tolerance) and sorts
+ * suggested matches ahead of farther-away candidates.
+ */
+export function rankTransferLinkCandidates(params: {
+  candidates: TransferLinkCandidate[];
+  referenceDate: string;
+  sameCurrency: boolean;
+  expectedAmount: number | null;
+  settings: { toleranceBps: number; dayWindow: number };
+}): RankedTransferLinkCandidate[] {
+  const { candidates, referenceDate, sameCurrency, expectedAmount, settings } = params;
+  const tolerance =
+    !sameCurrency && expectedAmount && expectedAmount > 0
+      ? Math.max(
+          10,
+          Math.round(
+            (expectedAmount *
+              Math.max(settings.toleranceBps, CROSS_CURRENCY_PAIR_MIN_TOLERANCE_BPS)) /
+              10_000
+          )
+        )
+      : 0;
+
+  return candidates
+    .map((candidate) => {
+      const dayDistance = dayDistanceBetween(candidate.Date, referenceDate);
+      const withinWindow = dayDistance <= settings.dayWindow;
+      const amountMatches = sameCurrency
+        ? expectedAmount !== null && candidate.AmountNative === expectedAmount
+        : expectedAmount !== null &&
+          expectedAmount > 0 &&
+          Math.abs(candidate.AmountNative - expectedAmount) <= tolerance;
+      return {
+        ...candidate,
+        dayDistance,
+        isSuggested: withinWindow && amountMatches,
+      };
+    })
+    .sort((a, b) => {
+      if (a.isSuggested !== b.isSuggested) return a.isSuggested ? -1 : 1;
+      if (a.dayDistance !== b.dayDistance) return a.dayDistance - b.dayDistance;
+      if (expectedAmount !== null && expectedAmount > 0) {
+        const deltaA = Math.abs(a.AmountNative - expectedAmount);
+        const deltaB = Math.abs(b.AmountNative - expectedAmount);
+        if (deltaA !== deltaB) return deltaA - deltaB;
+      }
+      if (a.Date !== b.Date) return b.Date.localeCompare(a.Date);
+      return b.ID - a.ID;
+    });
+}
+
+export type TransferToolbarAction =
+  | { kind: 'single'; transactionId: number }
+  | { kind: 'pair'; primaryId: number; secondaryId: number };
+
+const rowFlow = (
+  row: Pick<
+    GetTransactionsByAccountRow,
+    'InflowNative' | 'InflowConverted' | 'OutflowNative' | 'OutflowConverted'
+  >
+) => {
+  const outflow = flowOf(row.OutflowNative, row.OutflowConverted);
+  const inflow = flowOf(row.InflowNative, row.InflowConverted);
+  if (outflow > 0 === inflow > 0) return null;
+  return outflow > 0 ? { isOutflow: true, amount: outflow } : { isOutflow: false, amount: inflow };
+};
+
+const isPlainRowForTransfer = (
+  row: Pick<
+    GetTransactionsByAccountRow,
+    'ID' | 'IsProjected' | 'TransferID' | 'Reconciled' | 'Category'
+  >
+) =>
+  row.ID > 0 &&
+  !row.IsProjected &&
+  !row.TransferID?.trim() &&
+  !row.Reconciled &&
+  row.Category !== 'Split';
+
+/**
+ * Decides whether the current table selection supports converting a single row
+ * to a transfer or linking two selected rows directly into one transfer.
+ */
+export function getTransferToolbarAction(params: {
+  selectedTransactions: GetTransactionsByAccountRow[];
+  accounts: Account[];
+  fallbackAccountId?: number | null;
+}): TransferToolbarAction | null {
+  const { selectedTransactions, accounts, fallbackAccountId } = params;
+  const activeAccounts = accounts.filter((a) => !a.Archived);
+  if (activeAccounts.length < 2) return null;
+
+  const accountById = new Map(activeAccounts.map((a) => [a.ID, a]));
+
+  if (selectedTransactions.length === 1) {
+    const [row] = selectedTransactions;
+    if (!isPlainRowForTransfer(row) || !rowFlow(row)) return null;
+    const ownId = row.AccountID ?? fallbackAccountId ?? null;
+    if (ownId !== null && !activeAccounts.some((a) => a.ID !== ownId)) return null;
+    return { kind: 'single', transactionId: row.ID };
+  }
+
+  if (selectedTransactions.length === 2) {
+    const [first, second] = selectedTransactions;
+    if (!isPlainRowForTransfer(first) || !isPlainRowForTransfer(second)) return null;
+    const firstFlow = rowFlow(first);
+    const secondFlow = rowFlow(second);
+    if (!firstFlow || !secondFlow || firstFlow.isOutflow === secondFlow.isOutflow) return null;
+
+    const firstAccountId = first.AccountID ?? fallbackAccountId ?? null;
+    const secondAccountId = second.AccountID ?? fallbackAccountId ?? null;
+    if (firstAccountId === null || secondAccountId === null || firstAccountId === secondAccountId) {
+      return null;
+    }
+    const firstAccount = accountById.get(firstAccountId);
+    const secondAccount = accountById.get(secondAccountId);
+    if (!firstAccount || !secondAccount) return null;
+
+    if (
+      firstAccount.Currency === secondAccount.Currency &&
+      firstFlow.amount !== secondFlow.amount
+    ) {
+      return null;
+    }
+
+    return firstFlow.isOutflow
+      ? { kind: 'pair', primaryId: first.ID, secondaryId: second.ID }
+      : { kind: 'pair', primaryId: second.ID, secondaryId: first.ID };
+  }
+
+  return null;
+}
+
 /**
  * `transactions.addTransfer` payload for converting `transaction` into a transfer with
  * `counterpart`. The converted row's leg keeps its ID, cleared state, exchange-rate
@@ -253,10 +411,23 @@ export function buildConvertToTransferArgs(params: {
   counterpart: Account;
   categories: NamedCategory[];
   transferId: string;
-  /** Mirrored amount in the counterpart's currency (see computeCounterpartAmount). */
-  counterpartAmount: number;
+  /** Mirrored amount in the counterpart's currency (required when creating a new leg). */
+  counterpartAmount?: number | null;
   importIdentities?: unknown[];
-  pairWith?: { transaction: ConvertibleTransaction; importIdentities?: unknown[] };
+  pairWith?: {
+    transaction: ConvertibleTransaction;
+    /** The paired row's category name, kept if it is the on-budget side of an off-budget transfer. */
+    category?: string | null;
+    importIdentities?: unknown[];
+  };
+  /**
+   * Budget currency. With `pairWith` across currencies, one leg's budget rate is pinned
+   * (as the add form does for an entered received amount) so both legs carry the same
+   * value in the budget currency.
+   */
+  budgetCurrency?: string;
+  /** Source-currency to budget-currency rate, needed when neither leg is in the budget currency. */
+  sourceToBudgetRate?: number | null;
 }): AddTransferArgs {
   const { transaction, ownAccount, counterpart, categories, transferId, pairWith } = params;
   const flow = getTransactionFlow(transaction);
@@ -272,6 +443,9 @@ export function buildConvertToTransferArgs(params: {
     );
   }
   const counterpartAmount = pairFlow ? pairFlow.amount : params.counterpartAmount;
+  if (!counterpartAmount || counterpartAmount <= 0) {
+    throw new Error('A positive counterpart amount is required to create a new transfer leg.');
+  }
 
   const source = flow.isOutflow ? ownAccount : counterpart;
   const destination = flow.isOutflow ? counterpart : ownAccount;
@@ -279,23 +453,49 @@ export function buildConvertToTransferArgs(params: {
   const destinationAmount = flow.isOutflow ? counterpartAmount : flow.amount;
 
   const { sourcePayee, destinationPayee } = resolveTransferPayees(source, destination);
+  const selectedCategory =
+    !isAccountOnBudget(ownAccount) && isAccountOnBudget(counterpart)
+      ? (pairWith?.category ?? params.category)
+      : params.category;
   const { sourceCategory, destinationCategory } = resolveTransferCategories({
     sourceOnBudget: isAccountOnBudget(source),
     destinationOnBudget: isAccountOnBudget(destination),
-    selectedCategory: params.category,
+    selectedCategory,
   });
   const categoryId = (name: string) => categories.find((c) => c.Name === name)?.ID ?? 0;
 
-  const memo = formatTransferMemo({
-    fromAccountName: source.Name,
-    toAccountName: destination.Name,
-    memo: transaction.Memo || pair?.Memo || '',
-    amount: sourceAmount,
-    convertedAmount: destinationAmount,
-    fromCurrency: source.Currency,
-    toCurrency: destination.Currency,
-    needsConversion: source.Currency !== destination.Currency,
-  });
+  // Each stored row keeps its own memo (a linked bank row keeps its description); a new
+  // leg takes the converted row's memo.
+  const memoFor = (row: ConvertibleTransaction | undefined) =>
+    formatTransferMemo({
+      fromAccountName: source.Name,
+      toAccountName: destination.Name,
+      memo: (row ? row.Memo : '') || transaction.Memo || pair?.Memo || '',
+      amount: sourceAmount,
+      convertedAmount: destinationAmount,
+      fromCurrency: source.Currency,
+      toCurrency: destination.Currency,
+      needsConversion: source.Currency !== destination.Currency,
+    });
+
+  // Linking two existing rows across currencies: their native amounts imply a rate that
+  // usually differs from the market rate, so pin one leg's budget rate (unless a row
+  // already has its own override) and the transfer stays neutral in the budget currency.
+  const pinned =
+    pair &&
+    params.budgetCurrency &&
+    source.Currency !== destination.Currency &&
+    !transaction.ExchangeRateOverride &&
+    !pair.ExchangeRateOverride
+      ? calculateTransferRateOverrides({
+          sourceAmount,
+          receivedAmount: destinationAmount,
+          sourceCurrency: source.Currency,
+          destinationCurrency: destination.Currency,
+          budgetCurrency: params.budgetCurrency,
+          sourceToBudgetRate: params.sourceToBudgetRate,
+        })
+      : null;
 
   const leg = (
     side: 'source' | 'destination',
@@ -314,9 +514,12 @@ export function buildConvertToTransferArgs(params: {
       categoryId: categoryId(category),
       labelId: (row ?? transaction).LabelID ?? null,
       date: (row ?? transaction).Date,
-      memo,
+      memo: memoFor(row),
       payee: payee ?? '',
-      exchangeRateOverride: row?.ExchangeRateOverride ? (row.ExchangeRate ?? null) : null,
+      exchangeRateOverride: row?.ExchangeRateOverride
+        ? (row.ExchangeRate ?? null)
+        : ((side === 'source' ? pinned?.sourceRateOverride : pinned?.destinationRateOverride) ??
+          null),
       cleared: row ? Boolean(row.Cleared) : false,
       ...(row
         ? {
