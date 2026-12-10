@@ -103,3 +103,6 @@ ynab_pat.txt
 # Python localization tooling
 __pycache__/
 *.pyc
+
+# vitest blob reports (sharded coverage)
+.vitest-reports/

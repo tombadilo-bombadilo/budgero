@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { assertReleaseTag } from './release-common.mjs';
 
@@ -45,7 +45,13 @@ for (const name of names) {
     throw new Error(`Checksum mismatch: ${name}`);
   }
 }
-names.push('checksums.txt');
+// The checksums, their Sigstore signature bundle and the dependency SBOM are
+// required: a release page never goes out without them.
+const extras = ['checksums.txt', 'checksums.txt.sigstore.json', 'budgero_sbom.spdx.json'];
+for (const name of extras) {
+  if (!existsSync(`dist/${name}`)) throw new Error(`Missing release asset: dist/${name}`);
+}
+names.push(...extras);
 const body = readFileSync(process.env.RELEASE_NOTES_FILE, 'utf8');
 const prerelease = tag.includes('-');
 let release = await api(`${base}/releases/tags/${tag}`);

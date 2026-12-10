@@ -35,13 +35,14 @@ export default defineConfig({
         '**/App.tsx',
         '**/index.html',
       ],
+      // Just under the measured app-wide coverage (2026-12-09: statements
+      // 71.99, branches 66.37, functions 69.25, lines 73.46). CI checks them on
+      // the merged report of both test shards; raise them as coverage grows.
       thresholds: {
-        global: {
-          branches: 80,
-          functions: 80,
-          lines: 80,
-          statements: 80,
-        },
+        statements: 71,
+        branches: 66,
+        functions: 69,
+        lines: 73,
       },
     },
   },

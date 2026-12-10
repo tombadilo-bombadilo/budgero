@@ -1,0 +1,15 @@
+version: 2
+updates:
+  # Keeps the commit-SHA pins in the workflows and the composite action current.
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/web-setup
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+    commit-message:
+      prefix: chore(ci)

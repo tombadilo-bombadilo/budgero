@@ -1,17 +1,7 @@
 [[IgnoredVulns]]
-id = "GHSA-rj75-hqrm-r3gf"
-ignoreUntil = 2026-12-09T00:00:00Z
-reason = "postcss-selector-parser 6.x is only used by @tailwindcss/typography at build time on our own CSS; the fix is only in 7.x, which the plugin does not support"
-
-[[IgnoredVulns]]
 id = "GHSA-mrhx-c7xc-m3w5"
 ignoreUntil = 2026-12-23T00:00:00Z
 reason = "zod 3.x is only pulled in by build and lint tooling (eslint-plugin-react-hooks / react-compiler) validating our own files, never untrusted input; the fix is only in 4.6.6, which those tools do not support. The app itself uses zod ^4.6.6."
-
-[[IgnoredVulns]]
-id = "GHSA-gcqx-w48m-w2h4"
-ignoreUntil = 2026-12-10T00:00:00Z
-reason = "deepmerge 4.3.1 is only pulled in at build time (vite-plugin-pwa -> workbox-build -> @rollup/plugin-node-resolve) to merge our own build config, never untrusted input; no fixed version yet"
 
 [[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
