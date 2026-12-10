@@ -1,5 +1,6 @@
 import { Trans } from '@lingui/react/macro';
-import { Wallet, RefreshCcw, CheckCircle2 } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Wallet, RefreshCcw, CheckCircle2, type LucideIcon } from 'lucide-react';
 import { cn } from '@shared/lib/utils';
 import { availableAmountClass, activityTextClass } from '@shared/lib/amount-color';
 import type { BudgetRow } from '@features/budget-planning/lib/budget-transforms';
@@ -29,6 +30,26 @@ export interface CategoryAmountsSectionProps {
   setIsEditingAllocated: (editing: boolean) => void;
 }
 
+interface RegularAmountColumnProps {
+  icon: LucideIcon;
+  label: ReactNode;
+  children: ReactNode;
+}
+
+function RegularAmountColumn({ icon: Icon, label, children }: RegularAmountColumnProps) {
+  return (
+    <div className="flex flex-1 items-center justify-between gap-2 sm:min-w-[120px] sm:flex-col sm:items-center sm:gap-1 sm:border-l sm:border-border/60 sm:pl-2 sm:text-center first:sm:border-l-0 first:sm:pl-0">
+      <div className="flex items-center gap-1 text-muted-foreground sm:justify-center">
+        <Icon className="h-4 w-4" />
+        <span className="uppercase tracking-wide text-[0.5625rem] lg:text-[0.625rem] sm:text-center">
+          {label}
+        </span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 export function CategoryAmountsSectionRegular({
   item,
   globalLocalizer,
@@ -51,14 +72,7 @@ export function CategoryAmountsSectionRegular({
 }: CategoryAmountsSectionProps) {
   return (
     <div className="mt-0 flex flex-col gap-2 border-t border-border/60 pt-2 text-[0.6875rem] text-muted-foreground sm:flex-row sm:items-start sm:gap-2">
-      {/* Allocated */}
-      <div className="flex flex-1 items-center justify-between gap-2 sm:min-w-[120px] sm:flex-col sm:items-center sm:gap-1 sm:border-l sm:border-border/60 sm:pl-2 sm:text-center first:sm:border-l-0 first:sm:pl-0">
-        <div className="flex items-center gap-1 text-muted-foreground sm:justify-center">
-          <Wallet className="h-4 w-4" />
-          <span className="uppercase tracking-wide text-[0.5625rem] lg:text-[0.625rem] sm:text-center">
-            <Trans>Assigned</Trans>
-          </span>
-        </div>
+      <RegularAmountColumn icon={Wallet} label={<Trans>Assigned</Trans>}>
         <div className="flex-1 text-right sm:flex-none sm:w-full sm:text-center">
           <AllocatedCell
             item={item}
@@ -79,16 +93,9 @@ export function CategoryAmountsSectionRegular({
             )}
           />
         </div>
-      </div>
+      </RegularAmountColumn>
 
-      {/* Activity */}
-      <div className="flex flex-1 items-center justify-between gap-2 sm:min-w-[120px] sm:flex-col sm:items-center sm:gap-1 sm:border-l sm:border-border/60 sm:pl-2 sm:text-center first:sm:border-l-0 first:sm:pl-0">
-        <div className="flex items-center gap-1 text-muted-foreground sm:justify-center">
-          <RefreshCcw className="h-4 w-4" />
-          <span className="uppercase tracking-wide text-[0.5625rem] lg:text-[0.625rem] sm:text-center">
-            <Trans>Activity</Trans>
-          </span>
-        </div>
+      <RegularAmountColumn icon={RefreshCcw} label={<Trans>Activity</Trans>}>
         <div className="flex items-center justify-end gap-1 text-xs font-semibold text-foreground sm:justify-center sm:text-center lg:text-sm">
           <ActivityButton
             item={item}
@@ -101,16 +108,9 @@ export function CategoryAmountsSectionRegular({
             )}
           />
         </div>
-      </div>
+      </RegularAmountColumn>
 
-      {/* Available */}
-      <div className="flex flex-1 items-center justify-between gap-2 sm:min-w-[120px] sm:flex-col sm:items-center sm:gap-1 sm:border-l sm:border-border/60 sm:pl-2 sm:text-center first:sm:border-l-0 first:sm:pl-0">
-        <div className="flex items-center gap-1 text-muted-foreground sm:justify-center">
-          <CheckCircle2 className="h-4 w-4" />
-          <span className="uppercase tracking-wide text-[0.5625rem] lg:text-[0.625rem] sm:text-center">
-            <Trans>Available</Trans>
-          </span>
-        </div>
+      <RegularAmountColumn icon={CheckCircle2} label={<Trans>Available</Trans>}>
         <AvailableCell
           item={item}
           globalLocalizer={globalLocalizer}
@@ -128,7 +128,7 @@ export function CategoryAmountsSectionRegular({
           className="flex items-center justify-end gap-1 text-xs font-semibold text-foreground text-right sm:justify-center sm:text-center lg:text-sm"
           fallbackClassName={cn('tabular-nums', availableAmountClass(item.available))}
         />
-      </div>
+      </RegularAmountColumn>
     </div>
   );
 }

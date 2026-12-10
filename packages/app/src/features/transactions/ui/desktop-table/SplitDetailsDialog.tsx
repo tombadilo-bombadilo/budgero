@@ -25,7 +25,6 @@ import { cn } from '@shared/lib/utils';
 import { asMilli, formatMilli } from '@shared/lib/currency/milli';
 import { withEditPrecision } from '@shared/lib/number-format';
 import { getRuntime } from '@shared/runtime/global';
-import { useUiStore } from '@shared/store/useUiStore';
 import { toastError } from '@shared/lib/errors';
 import {
   type SplitLike,
@@ -38,14 +37,16 @@ import {
 import { SplitMemoText } from './SplitMemoText';
 import { splitLinePayeeLabel } from '../../lib/transfer-category';
 import { confirmSplitSave } from '../reconciled-edit/reconciled-edit-confirm';
+import { followEnteredReceived } from '../../lib/split-transfer';
 import {
-  followEnteredReceived,
-  missingReceivedMessage,
-  needsReceivedAmount,
-  splitLineCategoryMode,
-} from '../../lib/split-transfer';
+  isOneSidedSplitLine,
+  prepareSplitLines,
+  splitLinesNet,
+  splitLineTransfers,
+  splitParentTotalChange,
+} from '../../lib/split-edit';
 import { useSplitParentAccount } from '../split-transfer/useSplitParentAccount';
-import { useAutoReceivedAmounts } from '../split-transfer/useAutoReceivedAmounts';
+import { useAutoReceivedSplitAmounts } from '../split-transfer/useAutoReceivedAmounts';
 import {
   SplitReceivedAmount,
   SplitTransferCategoryLocked,
@@ -83,27 +84,9 @@ export function SplitDetailsDialog({
   const saveSplits = useSaveSplits();
   const clearSplits = useClearSplits();
   const { accounts, ownAccount } = useSplitParentAccount(budgetId, transaction ?? {});
-  const budgetCurrency = useUiStore((state) => state.selectedBudget?.DisplayCurrency);
-  const accountById = (id: number | null | undefined) =>
-    id ? accounts.find((account) => account.ID === Number(id)) : undefined;
-  /** The account a cross-currency transfer line sends to (it asks what was received). */
-  const receivedTarget = (line: EditableSplit) => {
-    const target = accountById(line.transfer_account_id);
-    return target && needsReceivedAmount(ownAccount?.Currency, target) ? target : undefined;
-  };
-  const categoryMode = (line: unknown) =>
-    splitLineCategoryMode(ownAccount, accountById((line as EditableSplit)?.transfer_account_id));
-  const lineAmount = (line: EditableSplit) => Number(line.inflow) || Number(line.outflow) || 0;
-  // Only an amount the user typed (or entered before) is sent and pinned; an
-  // estimate leaves the mirror to the usual conversion.
-  const receivedOf = (line: EditableSplit) =>
-    receivedTarget(line) && line.received_auto === false ? (line.received_amount ?? null) : null;
-  const missingReceived = (lines: EditableSplit[] | null) => {
-    const line = lines?.find(
-      (candidate) => receivedTarget(candidate) && !(Number(candidate.received_amount) > 0)
-    );
-    return line ? missingReceivedMessage(receivedTarget(line)!, Number(line.inflow) > 0) : null;
-  };
+  const transfers = splitLineTransfers(accounts, ownAccount);
+  const { receivedTarget, receivedOf, missingReceived } = transfers;
+  const categoryMode = (line: unknown) => transfers.categoryMode(line as EditableSplit);
 
   const createLineId = useCallback(
     () =>
@@ -173,26 +156,12 @@ export function SplitDetailsDialog({
 
   const displayedSplits = editSplits ?? splits;
 
-  useAutoReceivedAmounts({
+  useAutoReceivedSplitAmounts({
     lines: editSplits,
-    access: {
-      target: (line) => line.transfer_account_id,
-      amount: lineAmount,
-      received: (line) => line.received_amount,
-      auto: (line) => line.received_auto !== false,
-      base: (line) => line.received_base,
-    },
-    onEstimates: (estimates) =>
-      setEditSplits((prev) =>
-        prev
-          ? prev.map((line, i) =>
-              estimates.has(i) ? { ...line, received_amount: estimates.get(i) } : line
-            )
-          : prev
-      ),
+    setLines: setEditSplits,
     accounts,
-    parentCurrency: ownAccount?.Currency,
-    amountCurrency: amountCurrency === 'native' ? ownAccount?.Currency : budgetCurrency,
+    ownAccount,
+    amountCurrency,
     date: transaction ? String(transaction.Date).slice(0, 10) : '',
     budgetId,
   });
@@ -202,11 +171,7 @@ export function SplitDetailsDialog({
   // All amounts here are exact integer milliunits.
   const targetTotal = editTotal ?? parentTotal;
   const targetNet = (isIncome ? 1 : -1) * targetTotal;
-  const draftNet =
-    editSplits?.reduce(
-      (sum, line) => sum + (Number(line.inflow) || 0) - (Number(line.outflow) || 0),
-      0
-    ) ?? 0;
+  const draftNet = editSplits ? splitLinesNet(editSplits) : 0;
   const remaining = editSplits ? targetNet - draftNet : 0;
   const hasExistingSplits = splits.length > 0;
   const isClearing = Boolean(editSplits && editSplits.length === 0 && hasExistingSplits);
@@ -216,11 +181,7 @@ export function SplitDetailsDialog({
     !clearSplits.isPending &&
     ((editSplits.length > 0 &&
       targetTotal > 0 &&
-      editSplits.every(
-        (line) =>
-          (Number(line.inflow) > 0 && Number(line.outflow) === 0) ||
-          (Number(line.outflow) > 0 && Number(line.inflow) === 0)
-      ) &&
+      editSplits.every(isOneSidedSplitLine) &&
       // A transfer line to another currency needs what the other account received.
       !missingReceived(editSplits) &&
       remaining === 0) ||
@@ -284,33 +245,9 @@ export function SplitDetailsDialog({
     }
 
     // A changed total is saved with the lines in one op, so the parent and its
-    // lines can never disagree. Both sides are exact integer milliunits.
-    const currentParentInflow =
-      amountCurrency === 'native'
-        ? (transaction.InflowNative ?? transaction.InflowConverted ?? 0)
-        : transaction.InflowConverted || 0;
-    const currentParentOutflow =
-      amountCurrency === 'native'
-        ? (transaction.OutflowNative ?? transaction.OutflowConverted ?? 0)
-        : transaction.OutflowConverted || 0;
-    const total =
-      targetNet !== currentParentInflow - currentParentOutflow
-        ? {
-            inflow: targetNet >= 0 ? targetNet : 0,
-            outflow: targetNet >= 0 ? 0 : Math.abs(targetNet),
-          }
-        : undefined;
-    const prepared = editSplits.map((line, idx) => ({
-      // A transfer between on-budget accounts never keeps a category.
-      category_id: categoryMode(line) === 'transfer-locked' ? null : (line.category_id ?? null),
-      transfer_account_id: line.transfer_account_id ?? null,
-      memo: line.memo ?? '',
-      payee: line.payee ?? '',
-      inflow: Number(line.inflow) || 0,
-      outflow: Number(line.outflow) || 0,
-      order_index: idx,
-      received_amount: receivedOf(line),
-    }));
+    // lines can never disagree.
+    const total = splitParentTotalChange(transaction, amountCurrency, targetNet);
+    const prepared = prepareSplitLines(editSplits, { categoryMode, receivedOf });
     // A reconciled parent or transfer mirror asks first; cancelling keeps the
     // editor open. A missing rate for an entered amount stops here, before
     // anything is written.

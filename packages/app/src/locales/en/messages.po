@@ -2785,7 +2785,6 @@ msgstr "<0><1/></0>Available"
 msgid "<0><1/></0>Categories"
 msgstr "<0><1/></0>Categories"
 
-#: src/features/transactions/ui/desktop-table/TransactionTableFooter.tsx
 #: src/features/transactions/ui/MobileTransactionList.tsx
 msgid "<0><1/></0>Previous"
 msgstr "<0><1/></0>Previous"
@@ -3436,8 +3435,7 @@ msgstr "Account deleted"
 msgid "Account for {source}"
 msgstr "Account for {source}"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Account Name"
 msgstr "Account Name"
 
@@ -3468,8 +3466,7 @@ msgstr "Account settings need a live connection to Clerk. Please reconnect to th
 msgid "Account type"
 msgstr "Account type"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Account Type"
 msgstr "Account Type"
 
@@ -5543,8 +5540,7 @@ msgid "Budget Context"
 msgstr "Budget Context"
 
 #: src/app/startup/screens.tsx
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Budget created"
 msgstr "Budget created"
 
@@ -9204,8 +9200,7 @@ msgstr "Edit Layout"
 msgid "Edit memo"
 msgstr "Edit memo"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Edit or delete your budget"
 msgstr "Edit or delete your budget"
 
@@ -9479,8 +9474,7 @@ msgstr "Enter a rate of 0% or more."
 msgid "Enter a transaction count from 1 to {0}"
 msgstr "Enter a transaction count from 1 to {0}"
 
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
+#: src/features/recurring/lib/recurring-submit.ts
 msgid "Enter a valid amount"
 msgstr "Enter a valid amount"
 
@@ -9488,8 +9482,7 @@ msgstr "Enter a valid amount"
 msgid "Enter a valid funding priority"
 msgstr "Enter a valid funding priority"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Enter account name"
 msgstr "Enter account name"
 
@@ -12770,8 +12763,7 @@ msgstr "Let’s begin →"
 msgid "Liabilities"
 msgstr "Liabilities"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Liability details"
 msgstr "Liability details"
 
@@ -13146,8 +13138,7 @@ msgstr "Manage automations<0/>"
 msgid "Manage budget"
 msgstr "Manage budget"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Manage Budget"
 msgstr "Manage Budget"
 
@@ -13449,8 +13440,7 @@ msgstr "Metrics"
 msgid "Microphone permission denied. Please allow microphone access."
 msgstr "Microphone permission denied. Please allow microphone access."
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Min. Monthly Payment (calculated)"
 msgstr "Min. Monthly Payment (calculated)"
 
@@ -14344,7 +14334,6 @@ msgstr "Next:"
 msgid "Next<0/>"
 msgstr "Next<0/>"
 
-#: src/features/transactions/ui/desktop-table/TransactionTableFooter.tsx
 #: src/features/transactions/ui/MobileTransactionList.tsx
 msgid "Next<0><1/></0>"
 msgstr "Next<0><1/></0>"
@@ -15849,8 +15838,7 @@ msgstr "Origin"
 msgid "Original amount"
 msgstr "Original amount"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Original Debt"
 msgstr "Original Debt"
 
@@ -16060,7 +16048,6 @@ msgstr "Page {0} of {pages}"
 
 #. placeholder {0}: currentPage + 1
 #. placeholder {0}: page + 1
-#: src/features/transactions/ui/desktop-table/TransactionTableFooter.tsx
 #: src/features/transactions/ui/MobileTransactionList.tsx
 #: src/pages/settings/AuditLogPage.tsx
 msgid "Page {0} of {totalPages}"
@@ -16619,8 +16606,7 @@ msgstr "Pick the dates"
 msgid "Pick the entry and move on"
 msgstr "Pick the entry and move on"
 
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
+#: src/features/recurring/lib/recurring-submit.ts
 msgid "Pick two different accounts for a transfer"
 msgstr "Pick two different accounts for a transfer"
 
@@ -16823,8 +16809,7 @@ msgstr "Please select a valid database file (.db or .sqlite)"
 msgid "Please select an account"
 msgstr "Please select an account"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Please select an account type first"
 msgstr "Please select an account type first"
 
@@ -17714,9 +17699,8 @@ msgstr "Recurring schedule"
 msgid "Recurring transaction"
 msgstr "Recurring transaction"
 
+#: src/features/recurring/lib/recurring-submit.ts
 #: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
 msgid "Recurring transaction created"
 msgstr "Recurring transaction created"
 
@@ -19398,8 +19382,7 @@ msgid "Select a budget to manage custom dashboards."
 msgstr "Select a budget to manage custom dashboards."
 
 #: src/features/account-management/ui/ArchiveAccountDialog.tsx
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
+#: src/features/recurring/lib/recurring-submit.ts
 msgid "Select a category"
 msgstr "Select a category"
 
@@ -19437,8 +19420,7 @@ msgstr "Select a YNAB plan"
 msgid "Select account"
 msgstr "Select account"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Select account type"
 msgstr "Select account type"
 
@@ -19466,8 +19448,7 @@ msgstr "Select all transactions on this page"
 msgid "Select All Valid"
 msgstr "Select All Valid"
 
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
+#: src/features/recurring/lib/recurring-submit.ts
 msgid "Select an account"
 msgstr "Select an account"
 
@@ -19581,8 +19562,7 @@ msgstr "Select rows to remove several at once."
 msgid "Select target"
 msgstr "Select target"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Select target date to calculate"
 msgstr "Select target date to calculate"
 
@@ -19839,8 +19819,7 @@ msgstr "Set payee of selected rows"
 msgid "Set to zero"
 msgstr "Set to zero"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Set up a new budget to track your finances"
 msgstr "Set up a new budget to track your finances"
 
@@ -20847,8 +20826,7 @@ msgstr "Start Building Your Budget"
 msgid "Start date"
 msgstr "Start date"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Start Date"
@@ -21275,14 +21253,12 @@ msgstr "Switch to the <0>Budgero Classic</0> theme to choose a custom font."
 
 #. placeholder {0}: budget.Name
 #. placeholder {0}: createdBudget.Name
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 #: src/features/budget-management/ui/WorkspaceBudgetList.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
 msgid "Switched to \"{0}\"."
 msgstr "Switched to \"{0}\"."
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Switched to your new budget."
 msgstr "Switched to your new budget."
 
@@ -21462,8 +21438,7 @@ msgstr "Target date has passed"
 msgid "Target met — category is fully funded"
 msgstr "Target met — category is fully funded"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Target Payoff Date (optional)"
 msgstr "Target Payoff Date (optional)"
 
@@ -23639,8 +23614,7 @@ msgstr "Update available"
 msgid "Update billing address and tax information"
 msgstr "Update billing address and tax information"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Update Budget"
 msgstr "Update Budget"
 
@@ -24237,9 +24211,8 @@ msgstr "We will open this workspace first next time."
 msgid "We will remind you again next time."
 msgstr "We will remind you again next time."
 
+#: src/features/recurring/lib/recurring-submit.ts
 #: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
 msgid "We will remind you when it is almost due."
 msgstr "We will remind you when it is almost due."
 

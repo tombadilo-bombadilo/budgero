@@ -16,6 +16,11 @@ import { useRuntime } from '@shared/runtime/runtime-provider';
 import { getTodayISO } from '@shared/lib/date-utils';
 import { asMilli } from '@shared/lib/currency/milli';
 import { getErrorMessage } from '@shared/lib/errors';
+import {
+  recurringTemplateFields,
+  toastRecurringCreated,
+  validateRecurringSubmit,
+} from '@features/recurring/lib/recurring-submit';
 
 type RecurringEditorInitialValues = RecurringTransactionEditorProps['initialValues'];
 
@@ -153,42 +158,11 @@ export function useRecurringEditorFromTransaction({
 
   const handleSubmit = async (values: RecurringTransactionEditorSubmit) => {
     if (!budgetId) return;
-    if (!values.accountId) {
-      toast.error(t`Select an account`);
-      return;
-    }
-    if (values.toAccountId != null) {
-      if (values.toAccountId === values.accountId) {
-        toast.error(t`Pick two different accounts for a transfer`);
-        return;
-      }
-    } else if (!values.categoryId && !values.splits?.length) {
-      toast.error(t`Select a category`);
-      return;
-    }
-    if (!values.amount || Number.isNaN(values.amount)) {
-      toast.error(t`Enter a valid amount`);
-      return;
-    }
+    if (!validateRecurringSubmit(values)) return;
 
     try {
-      await createRecurring.mutateAsync({
-        budgetId,
-        accountId: values.accountId,
-        toAccountId: values.toAccountId,
-        categoryId: values.categoryId,
-        splits: values.splits,
-        name: values.name,
-        memo: values.memo,
-        amount: values.amount,
-        direction: values.direction,
-        schedule: values.schedule,
-        notifyDaysBefore: values.notifyDaysBefore,
-        active: values.active,
-      });
-      toast.success(t`Recurring transaction created`, {
-        description: t`We will remind you when it is almost due.`,
-      });
+      await createRecurring.mutateAsync({ budgetId, ...recurringTemplateFields(values) });
+      toastRecurringCreated();
       setOpen(false);
     } catch (error) {
       const message = getErrorMessage(error, t`Something went wrong.`);

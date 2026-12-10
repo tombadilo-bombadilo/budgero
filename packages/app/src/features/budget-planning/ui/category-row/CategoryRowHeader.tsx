@@ -48,6 +48,95 @@ function DeleteCategoryMenuButton({
   );
 }
 
+function CategoryNameLabel({
+  item,
+  budgetId,
+  selectHandle = false,
+}: Pick<DesktopCompactHeaderProps, 'item' | 'budgetId'> & { selectHandle?: boolean }) {
+  const statusParams: StatusColorParams = {
+    available: item.available,
+    goalStatus: item.goalStatus,
+  };
+  const statusColor = getStatusColor(statusParams);
+  const statusDotClasses = getStatusDotClasses(statusColor);
+
+  return (
+    <div className="flex min-w-0 items-center gap-2" data-select-handle={selectHandle || undefined}>
+      <span className={cn('inline-flex h-2 w-2 rounded-full', statusDotClasses)} />
+      <span
+        className="block min-w-0 max-w-[11rem] truncate text-current sm:max-w-[12rem] md:max-w-[25rem] lg:max-w-[25rem]"
+        title={item.name}
+      >
+        {item.name}
+      </span>
+      <FundingPriorityBadge budgetId={budgetId} priority={item.fundingPriority} />
+    </div>
+  );
+}
+
+function CategoryActionsMenu({
+  item,
+  budgetId,
+  onEditCategory,
+  onDeleteCategory,
+  onHideCategory,
+  triggerClassName,
+}: DesktopCompactHeaderProps & { triggerClassName: string }) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className={triggerClassName}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <MoreVertical className="h-3.5 w-3.5" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-64" align="end">
+        <div className="mb-2 border-b pb-3">
+          <FundingPriorityEditor
+            budgetId={budgetId}
+            categoryIds={[item.categoryId]}
+            priority={item.fundingPriority ?? 3}
+          />
+        </div>
+        <div className="space-y-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="w-full justify-start text-xs"
+            onClick={() => onEditCategory(item)}
+          >
+            <Trans>
+              <Edit3 className="mr-2 h-3 w-3" />
+              Edit
+            </Trans>
+          </Button>
+          {onHideCategory && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full justify-start text-xs"
+              onClick={(e) => {
+                e.stopPropagation();
+                onHideCategory(item);
+              }}
+            >
+              <Trans>
+                <EyeOff className="mr-2 h-3 w-3" />
+                Hide
+              </Trans>
+            </Button>
+          )}
+          <DeleteCategoryMenuButton item={item} onDeleteCategory={onDeleteCategory} />
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 export interface CategoryRowHeaderProps {
   item: BudgetRow;
   budgetId: number;
@@ -69,13 +158,6 @@ export function CategoryRowHeader({
   isExpanded = false,
   onToggleExpand,
 }: CategoryRowHeaderProps) {
-  const statusParams: StatusColorParams = {
-    available: item.available,
-    goalStatus: item.goalStatus,
-  };
-  const statusColor = getStatusColor(statusParams);
-  const statusDotClasses = getStatusDotClasses(statusColor);
-
   return (
     <div
       className="flex min-w-0 items-center gap-2 text-xs font-semibold text-foreground md:text-[0.8125rem] lg:text-sm"
@@ -96,67 +178,15 @@ export function CategoryRowHeader({
           )}
         </button>
       )}
-      <div className="flex min-w-0 items-center gap-2">
-        <span className={cn('inline-flex h-2 w-2 rounded-full', statusDotClasses)} />
-        <span
-          className="block min-w-0 max-w-[11rem] truncate text-current sm:max-w-[12rem] md:max-w-[25rem] lg:max-w-[25rem]"
-          title={item.name}
-        >
-          {item.name}
-        </span>
-        <FundingPriorityBadge budgetId={budgetId} priority={item.fundingPriority} />
-      </div>
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="ml-auto h-7 w-7 text-muted-foreground hover:bg-muted/40 dark:hover:bg-white/10"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <MoreVertical className="h-3.5 w-3.5" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-64" align="end">
-          <div className="mb-2 border-b pb-3">
-            <FundingPriorityEditor
-              budgetId={budgetId}
-              categoryIds={[item.categoryId]}
-              priority={item.fundingPriority ?? 3}
-            />
-          </div>
-          <div className="space-y-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full justify-start text-xs"
-              onClick={() => onEditCategory(item)}
-            >
-              <Trans>
-                <Edit3 className="mr-2 h-3 w-3" />
-                Edit
-              </Trans>
-            </Button>
-            {onHideCategory && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full justify-start text-xs"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onHideCategory(item);
-                }}
-              >
-                <Trans>
-                  <EyeOff className="mr-2 h-3 w-3" />
-                  Hide
-                </Trans>
-              </Button>
-            )}
-            <DeleteCategoryMenuButton item={item} onDeleteCategory={onDeleteCategory} />
-          </div>
-        </PopoverContent>
-      </Popover>
+      <CategoryNameLabel item={item} budgetId={budgetId} />
+      <CategoryActionsMenu
+        item={item}
+        budgetId={budgetId}
+        onEditCategory={onEditCategory}
+        onDeleteCategory={onDeleteCategory}
+        onHideCategory={onHideCategory}
+        triggerClassName="ml-auto h-7 w-7 text-muted-foreground hover:bg-muted/40 dark:hover:bg-white/10"
+      />
     </div>
   );
 }
@@ -176,76 +206,17 @@ export function DesktopCompactHeader({
   onDeleteCategory,
   onHideCategory,
 }: DesktopCompactHeaderProps) {
-  const statusParams: StatusColorParams = {
-    available: item.available,
-    goalStatus: item.goalStatus,
-  };
-  const statusColor = getStatusColor(statusParams);
-  const statusDotClasses = getStatusDotClasses(statusColor);
-
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <div className="flex min-w-0 items-center gap-2" data-select-handle>
-        <span className={cn('inline-flex h-2 w-2 rounded-full', statusDotClasses)} />
-        <span
-          className="block min-w-0 max-w-[11rem] truncate text-current sm:max-w-[12rem] md:max-w-[25rem] lg:max-w-[25rem]"
-          title={item.name}
-        >
-          {item.name}
-        </span>
-        <FundingPriorityBadge budgetId={budgetId} priority={item.fundingPriority} />
-      </div>
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="ml-1 h-7 w-7 text-muted-foreground hover:bg-muted/40 dark:hover:bg-white/10"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <MoreVertical className="h-3.5 w-3.5" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-64" align="end">
-          <div className="mb-2 border-b pb-3">
-            <FundingPriorityEditor
-              budgetId={budgetId}
-              categoryIds={[item.categoryId]}
-              priority={item.fundingPriority ?? 3}
-            />
-          </div>
-          <div className="space-y-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full justify-start text-xs"
-              onClick={() => onEditCategory(item)}
-            >
-              <Trans>
-                <Edit3 className="mr-2 h-3 w-3" />
-                Edit
-              </Trans>
-            </Button>
-            {onHideCategory && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full justify-start text-xs"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onHideCategory(item);
-                }}
-              >
-                <Trans>
-                  <EyeOff className="mr-2 h-3 w-3" />
-                  Hide
-                </Trans>
-              </Button>
-            )}
-            <DeleteCategoryMenuButton item={item} onDeleteCategory={onDeleteCategory} />
-          </div>
-        </PopoverContent>
-      </Popover>
+      <CategoryNameLabel item={item} budgetId={budgetId} selectHandle />
+      <CategoryActionsMenu
+        item={item}
+        budgetId={budgetId}
+        onEditCategory={onEditCategory}
+        onDeleteCategory={onDeleteCategory}
+        onHideCategory={onHideCategory}
+        triggerClassName="ml-1 h-7 w-7 text-muted-foreground hover:bg-muted/40 dark:hover:bg-white/10"
+      />
     </div>
   );
 }

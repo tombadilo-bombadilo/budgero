@@ -1,5 +1,4 @@
 import { currencyDisplayFor, numberFormatLike } from '@shared/lib/number-format';
-import { AccountTypeLabel } from '@entities/account/ui/AccountTypeLabel';
 import { Trans, useLingui } from '@lingui/react/macro';
 import React, { useState } from 'react';
 import { toast } from 'sonner';
@@ -11,19 +10,15 @@ import {
   DialogDescription,
 } from '@shared/ui/dialog';
 import { Button } from '@shared/ui/button';
-import { Input } from '@shared/ui/input';
 import { CalculatorCell } from '@shared/ui/calculator-cell';
-import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
 import { Plus } from 'lucide-react';
-import { DatePickerButton } from '@shared/ui/DatePickerButton';
 import { parseISO, differenceInMonths } from 'date-fns';
 import { Field } from '@shared/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
 import { useUiStore } from '@shared/store/useUiStore';
 import { useNavigate } from 'react-router-dom';
 import { CurrencySelector } from '@features/currencies/ui/CurrencySelector';
 import { useAddAccount } from '@entities/account/api/useAccounts';
-import { getAccountTypesByBudgetType, isLiabilityType } from '@entities/account/model/accountTypes';
+import { isLiabilityType } from '@entities/account/model/accountTypes';
 import { usePlainNumberFormatter } from '@shared/hooks/useNumberFormatter';
 import { roundToFractionDigits } from '@shared/lib/currency/round-amount';
 import { fromDecimal, toDecimal, ZERO_MILLI, type MilliUnits } from '@shared/lib/currency/milli';
@@ -31,6 +26,16 @@ import { isCryptoCurrency } from '@budgero/core/browser';
 import { toastError } from '@shared/lib/errors';
 import { OnBudgetToggle } from './OnBudgetToggle';
 import { LiabilityNumberCell } from './LiabilityNumberCell';
+import {
+  AccountNameField,
+  AccountTypeField,
+  CalculatedMinPaymentField,
+  LiabilityDetails,
+  OriginalDebtField,
+  SelectTypeFirstButton,
+  StartDateField,
+  TargetDateField,
+} from './AccountFormFields';
 
 interface AddAccountDialogProps {
   renderTrigger?: (open: () => void) => React.ReactNode;
@@ -263,16 +268,7 @@ export function AddAccountDialog({
           >
             <div className="grid gap-3 sm:gap-4">
               {/* Account Name */}
-              <Field label={t`Account Name`} htmlFor="accountName" className="space-y-1">
-                <Input
-                  className="h-8 sm:h-9"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder={t`Enter account name`}
-                  required
-                  data-testid="account-name-input"
-                />
-              </Field>
+              <AccountNameField value={name} onChange={setName} inputTestId="account-name-input" />
               {/* On/Off Budget Toggle */}
               <OnBudgetToggle
                 onBudget={onBudget}
@@ -284,10 +280,10 @@ export function AddAccountDialog({
               />
 
               {/* Account Type */}
-              <Field
-                label={t`Account Type`}
-                htmlFor="accountType"
-                className="space-y-1"
+              <AccountTypeField
+                value={accType}
+                onBudget={onBudget}
+                triggerTestId="account-type-select"
                 hint={
                   <span className="hidden sm:block">
                     {onBudget
@@ -295,66 +291,41 @@ export function AddAccountDialog({
                       : t`Showing account types for net worth tracking`}
                   </span>
                 }
-              >
-                <Select
-                  value={accType}
-                  onValueChange={(val) => {
-                    setAccType(val);
-                    setIsLiability(isLiabilityType(val));
-                    if (val === 'Mortgage' && termYears === 0) {
-                      setTermYears(30);
-                    }
-                    // Crypto accounts hold coins, not the budget's fiat:
-                    // default the currency accordingly (and back again), and
-                    // default to tracking-only — market swings shouldn't move
-                    // Ready to Assign unless the user opts in via the toggle.
-                    if (val === 'Crypto' && !isCryptoCurrency(currency)) {
-                      setCurrency('BTC');
-                      setOnBudget(false);
-                    } else if (val !== 'Crypto' && isCryptoCurrency(currency)) {
-                      setCurrency(selectedBudget?.DisplayCurrency || 'USD');
-                    }
+                onValueChange={(val) => {
+                  setAccType(val);
+                  setIsLiability(isLiabilityType(val));
+                  if (val === 'Mortgage' && termYears === 0) {
+                    setTermYears(30);
+                  }
+                  // Crypto accounts hold coins, not the budget's fiat:
+                  // default the currency accordingly (and back again), and
+                  // default to tracking-only — market swings shouldn't move
+                  // Ready to Assign unless the user opts in via the toggle.
+                  if (val === 'Crypto' && !isCryptoCurrency(currency)) {
+                    setCurrency('BTC');
+                    setOnBudget(false);
+                  } else if (val !== 'Crypto' && isCryptoCurrency(currency)) {
+                    setCurrency(selectedBudget?.DisplayCurrency || 'USD');
+                  }
 
-                    // Note: We don't override the budget setting here since the dropdown is already filtered
-                  }}
-                >
-                  <SelectTrigger size="sm" className="w-full" data-testid="account-type-select">
-                    <SelectValue placeholder={t`Select account type`} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {getAccountTypesByBudgetType(onBudget ? 'on' : 'off').map((type) => (
-                      <SelectItem key={type} value={type}>
-                        <AccountTypeLabel type={type} />
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
+                  // Note: We don't override the budget setting here since the dropdown is already filtered
+                }}
+              />
 
               {/* Liability Details */}
               {isLiability && (
-                <div className="grid gap-2 sm:gap-3 p-2 sm:p-3 rounded-md border border-border/50 bg-muted/20">
-                  <div className="text-xs text-muted-foreground">
-                    <Trans>Liability details</Trans>
-                  </div>
+                <LiabilityDetails>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
-                    <Field
-                      label={t`Original Debt`}
-                      htmlFor="debtTotal"
-                      className="space-y-1"
+                    <OriginalDebtField
+                      value={debtTotal}
+                      onCommit={setDebtTotal}
+                      localizer={plainNumberFormatter}
                       help={
                         <p>
                           <Trans>Total amount borrowed at origination. Required.</Trans>
                         </p>
                       }
-                    >
-                      <LiabilityNumberCell
-                        value={debtTotal}
-                        onCommit={setDebtTotal}
-                        placeholder="e.g. 250000"
-                        localizer={plainNumberFormatter}
-                      />
-                    </Field>
+                    />
                     <Field
                       label={t`Interest % (APR)`}
                       htmlFor="interestRate"
@@ -397,26 +368,18 @@ export function AddAccountDialog({
                     <>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                         {/* Computed Minimum Monthly Payment (read-only) */}
-                        <Field label={t`Min. Monthly Payment (calculated)`} className="space-y-1">
-                          <Input
-                            className="h-8 sm:h-9"
-                            value={computedMinPayment !== null ? computedMinPayment.toFixed(2) : ''}
-                            placeholder={t`Select target date to calculate`}
-                            disabled
-                          />
-                        </Field>
-                        <Field
-                          label={t`Start Date`}
-                          htmlFor="startDate"
-                          className="space-y-1"
+                        <CalculatedMinPaymentField
+                          value={computedMinPayment !== null ? computedMinPayment.toFixed(2) : ''}
+                        />
+                        <StartDateField
+                          value={startDate}
+                          onChange={setStartDate}
                           help={
                             <p>
                               <Trans>Date the loan started or was disbursed.</Trans>
                             </p>
                           }
-                        >
-                          <DatePickerButton value={startDate} onChange={setStartDate} />
-                        </Field>
+                        />
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                         <Field
@@ -441,20 +404,17 @@ export function AddAccountDialog({
                     </>
                   )}
                   {accType !== 'Credit' && (
-                    <Field
-                      label={t`Target Payoff Date (optional)`}
-                      htmlFor="targetDate"
-                      className="space-y-1"
+                    <TargetDateField
+                      value={targetDate}
+                      onChange={setTargetDate}
                       help={
                         <p>
                           <Trans>Your desired payoff date, used for planning.</Trans>
                         </p>
                       }
-                    >
-                      <DatePickerButton value={targetDate} onChange={setTargetDate} />
-                    </Field>
+                    />
                   )}
-                </div>
+                </LiabilityDetails>
               )}
               {/* Currency handling */}
               <div>
@@ -498,18 +458,9 @@ export function AddAccountDialog({
               </Field>
               <div className="w-full justify-center">
                 {!accType ? (
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button size="sm" type="button" className="opacity-50 cursor-not-allowed">
-                        <Trans>Add Account</Trans>
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-3" side="top">
-                      <p className="text-sm">
-                        <Trans>Please select an account type first</Trans>
-                      </p>
-                    </PopoverContent>
-                  </Popover>
+                  <SelectTypeFirstButton size="sm" className="opacity-50 cursor-not-allowed">
+                    <Trans>Add Account</Trans>
+                  </SelectTypeFirstButton>
                 ) : (
                   <Button
                     size="sm"
