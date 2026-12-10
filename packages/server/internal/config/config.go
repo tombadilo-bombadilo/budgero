@@ -5,6 +5,7 @@ package config
 import (
 	"crypto/rand"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/caarlos0/env/v11"
@@ -89,6 +90,40 @@ type ServerConfig struct {
 	// hostname, for residential connections with a rotating IP), so they
 	// can set it explicitly instead.
 	SelfHostPublicIP string `env:"SELF_HOST_PUBLIC_IP"`
+
+	// CSPConnectSrc adds sources to the CSP connect-src (space- or
+	// comma-separated, e.g. "http://192.168.1.50:11434" for an AI server on
+	// the LAN over plain http).
+	CSPConnectSrc string `env:"CSP_CONNECT_SRC"`
+	// CSPConnectStrict drops the open "https:" and loopback sources from
+	// connect-src: the browser then reaches only Budgero's own hosts and
+	// CSPConnectSrc. Off by default because user-configured AI endpoints and
+	// SimpleFIN servers can be any https host.
+	CSPConnectStrict bool `env:"CSP_CONNECT_STRICT" envDefault:"false"`
+	// CSPClerkFrontendAPI is the Clerk Frontend API host the cloud build's
+	// publishable key points at (cloud only; dev instances use
+	// <name>.clerk.accounts.dev).
+	CSPClerkFrontendAPI string `env:"CSP_CLERK_FRONTEND_API" envDefault:"clerk.budgero.app"`
+}
+
+var cspSourcePattern = regexp.MustCompile(`^(https?|wss?)://(\*\.)?[A-Za-z0-9.-]+(:([0-9]{1,5}|\*))?(/[A-Za-z0-9._~/%-]*)?$`)
+var cspHostOnlyPattern = regexp.MustCompile(`^[A-Za-z0-9.-]+$`)
+
+// CSPConnectSrcList returns CSPConnectSrc split into sources.
+func (s *ServerConfig) CSPConnectSrcList() []string {
+	return strings.Fields(strings.ReplaceAll(s.CSPConnectSrc, ",", " "))
+}
+
+func (s *ServerConfig) validateCSP() error {
+	for _, src := range s.CSPConnectSrcList() {
+		if !cspSourcePattern.MatchString(src) {
+			return fmt.Errorf("CSP_CONNECT_SRC: %q is not a scheme://host[:port] source", src)
+		}
+	}
+	if s.CSPClerkFrontendAPI != "" && !cspHostOnlyPattern.MatchString(s.CSPClerkFrontendAPI) {
+		return fmt.Errorf("CSP_CLERK_FRONTEND_API: %q is not a host name", s.CSPClerkFrontendAPI)
+	}
+	return nil
 }
 
 // AuthConfig contains authentication and authorization settings.
@@ -278,6 +313,9 @@ func (c *Config) Validate() error {
 	// In SaaS mode, Clerk secret is required
 	if !c.Auth.SelfHostable && c.Auth.ClerkSecretKey == "" {
 		return fmt.Errorf("CLERK_SECRET_KEY is required in SaaS mode")
+	}
+	if err := c.Server.validateCSP(); err != nil {
+		return err
 	}
 
 	return nil

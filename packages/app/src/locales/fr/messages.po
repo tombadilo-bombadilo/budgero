@@ -5501,6 +5501,10 @@ msgstr "Budgero rétablira chaque transaction modifiée par cette exécution à 
 msgid "Budgero-side amounts that may explain these differences. They are hints for comparing with YNAB, not an exact breakdown."
 msgstr "Montants côté Budgero qui pourraient expliquer ces écarts. Ce sont des indices pour comparer avec YNAB, pas une ventilation exacte."
 
+#: src/features/ai/lib/client.ts
+msgid "Budgero's security policy blocks {origin}. Plain http only works for a server on this device (localhost); use an https URL. On a self-hosted Budgero, the server admin can allow this address with CSP_CONNECT_SRC."
+msgstr "La politique de sécurité de Budgero bloque {origin}. Le http simple ne fonctionne que pour un serveur sur cet appareil (localhost) ; utilisez une URL https. Sur un Budgero auto-hébergé, l’administrateur du serveur peut autoriser cette adresse avec CSP_CONNECT_SRC."
+
 #: src/app/layout/desktop-shell/constants.ts
 #: src/app/startup/StartupStepper.tsx
 #: src/features/reports/ui/notebook/question-labels.ts

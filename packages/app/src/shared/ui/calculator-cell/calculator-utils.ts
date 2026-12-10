@@ -1,8 +1,9 @@
 import { withEditPrecision } from '@shared/lib/number-format';
+import { evaluateMathExpression } from './math-expression';
 
 /**
  * Safe expression evaluator for basic math operations.
- * Supports: +, -, *, /, parentheses
+ * Supports: +, -, *, /, ** and parentheses (see math-expression.ts)
  */
 export function evaluateExpression(expression: string): number | null {
   try {
@@ -26,11 +27,9 @@ export function evaluateExpression(expression: string): number | null {
       return null;
     }
 
-    // Use Function constructor for safe evaluation (safer than eval)
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- sandboxed calculator eval of sanitized numeric input
-    const result = new Function(`return ${sanitized}`)();
+    const result = evaluateMathExpression(sanitized);
 
-    if (typeof result === 'number' && isFinite(result)) {
+    if (result !== null && isFinite(result)) {
       return result;
     }
 

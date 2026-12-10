@@ -10,6 +10,7 @@ import duckdbWorkerEh from '@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js
 import { getRuntime } from '@shared/runtime/global';
 import { getTodayISO } from '@shared/lib/date-utils';
 import type { QueryResult } from './report-query-executor';
+import { DUCKDB_EXTENSIONS_PATH, VENDORED_DUCKDB_VERSION } from './duckdb-extensions';
 import {
   DEFAULT_MAX_ROWS,
   ReportingSnapshot,
@@ -66,6 +67,7 @@ async function ensureInitialized(): Promise<void> {
 
     duckDb = instance;
     duckDbConnection = await instance.connect();
+    await useVendoredExtensions(duckDbConnection);
 
     // DuckDB ≥ 0.10 dropped implicit VARCHAR↔DATE casting, which breaks
     // AI-generated and saved report SQL that compares the analytics views'
@@ -86,6 +88,22 @@ async function ensureInitialized(): Promise<void> {
   } finally {
     initializationPromise = null;
   }
+}
+
+async function useVendoredExtensions(conn: duckdb.AsyncDuckDBConnection): Promise<void> {
+  const version = (await conn.query('SELECT library_version FROM pragma_version()'))
+    .getChildAt(0)
+    ?.get(0) as string | undefined;
+  if (version !== VENDORED_DUCKDB_VERSION) {
+    // Reports keep working from DuckDB's own repository; fix the vendored copy.
+    console.error(
+      `[DuckDB] vendored extensions are for ${VENDORED_DUCKDB_VERSION}, DuckDB is ${version}`
+    );
+    return;
+  }
+  const repository = quoteJsonKey(new URL(DUCKDB_EXTENSIONS_PATH, window.location.href).href);
+  await conn.query(`SET custom_extension_repository = ${repository}`);
+  await conn.query(`SET autoinstall_extension_repository = ${repository}`);
 }
 
 function connection(): duckdb.AsyncDuckDBConnection {
