@@ -13968,8 +13968,12 @@ msgid "NEED A DIFFERENT CURRENCY?"
 msgstr "ANDERE VALUTA NODIG?"
 
 #: src/features/import/ui/steps/UploadStep.tsx
-msgid "Need a template? <0>Spreadsheet template (.xlsx)</0> · <1>CSV template</1>"
-msgstr "Sjabloon nodig? <0>Spreadsheetsjabloon (.xlsx)</0> · <1>CSV-sjabloon</1>"
+msgid "Need a template? <0>CSV template</0>"
+msgstr "Sjabloon nodig? <0>CSV-sjabloon</0>"
+
+#: src/features/import/ui/steps/UploadStep.tsx
+#~ msgid "Need a template? <0>Spreadsheet template (.xlsx)</0> · <1>CSV template</1>"
+#~ msgstr "Sjabloon nodig? <0>Spreadsheetsjabloon (.xlsx)</0> · <1>CSV-sjabloon</1>"
 
 #: src/pages/auth/AuthPage.tsx
 msgid "Need an account? <0>Sign up</0>"
