@@ -21,10 +21,72 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.26.0',
+    date: 'December 10, 2026',
+    summary:
+      'PDF imports work again, the browser runs only Budgero\'s own code, and self-hosted servers load nothing from other sites.',
+    isLatest: true,
+    items: [
+      {
+        type: 'fixed',
+        title: 'PDF imports',
+        description:
+          'Importing a PDF bank statement showed its rows but then imported none, unless you clicked the header row first. The rows now import right away.',
+      },
+      {
+        type: 'fixed',
+        title: 'Changing the total of a split',
+        description:
+          'After you changed the total of a split transaction, the split window still showed the old total and the next edit could not be saved. It now shows the new total.',
+      },
+      {
+        type: 'fixed',
+        title: 'Split transfers in reports',
+        description:
+          'A split line that moves money to another budget account no longer counts as uncategorized spending, and the transactions behind a report cell now add up to the cell.',
+      },
+      {
+        type: 'improved',
+        title: 'Stronger browser security',
+        description:
+          'Your budget is only ever decrypted in your browser, so Budgero now tells the browser to run only Budgero\'s own code: no inline scripts, no code from other sites, and AI chat replies no longer load images. Self-hosted servers load nothing from other sites at all.',
+      },
+      {
+        type: 'improved',
+        title: 'Local AI servers on another machine (self-host)',
+        description:
+          'The browser now only connects to https addresses and to localhost. If your AI server runs on another machine over plain http (for example http://192.168.1.50:11434), add it with CSP_CONNECT_SRC. Settings, AI tells you when an address is blocked. See the self-hosting guide.',
+      },
+      {
+        type: 'improved',
+        title: 'Budget table on computers',
+        description:
+          'On a computer the budget always uses the table view. Phones keep the choice between cards, compact cards and the table.',
+      },
+      {
+        type: 'new',
+        title: 'Feedback and sponsoring on self-host',
+        description:
+          'Self-hosted Budgero now shows the Feedback button in the header, and you can support Budgero through GitHub Sponsors from the sidebar or Settings, About.',
+      },
+      {
+        type: 'improved',
+        title: 'Import template',
+        description:
+          'The import screen offers the CSV template only. The spreadsheet template is gone because spreadsheet files cannot be imported.',
+      },
+      {
+        type: 'new',
+        title: 'Signed releases',
+        description:
+          'Release images and files are now signed and come with a list of every dependency they contain. The README explains how to check a download.',
+      },
+    ],
+  },
+  {
     version: 'v1.25.3',
     date: 'December 9, 2026',
     summary: 'Fixes card payments that banks refused when subscribing.',
-    isLatest: true,
     items: [
       {
         type: 'fixed',
