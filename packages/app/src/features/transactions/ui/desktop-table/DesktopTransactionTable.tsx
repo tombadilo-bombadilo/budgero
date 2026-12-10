@@ -256,6 +256,15 @@ export function DesktopTransactionTable({
     return () => cancelAnimationFrame(frame);
   }, [isInlineAddOpen, scrollToIndex]);
 
+  // The dialog shows the row as it is now, not as it was when the dialog
+  // opened: a save that changes the total would otherwise keep the old total
+  // on screen, and the next edit would demand the splits match it.
+  const splitDialogTransaction = useMemo(() => {
+    const opened = splitDialogState?.transaction;
+    if (!opened) return null;
+    return transactions.find((row) => row.ID === opened.ID) ?? opened;
+  }, [splitDialogState, transactions]);
+
   const handleSplitView = useCallback((transaction: GetTransactionsByAccountRow) => {
     setSplitDialogState({ transaction });
   }, []);
@@ -364,7 +373,7 @@ export function DesktopTransactionTable({
       </div>
 
       <SplitDetailsDialog
-        transaction={splitDialogState?.transaction ?? null}
+        transaction={splitDialogTransaction}
         startInEditMode={Boolean(splitDialogState?.startEditing)}
         onClose={() => setSplitDialogState(null)}
         currentFormatter={currentFormatter}

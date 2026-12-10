@@ -11,6 +11,7 @@ import {
   parseDelimitedText,
 } from '@budgero/core/browser';
 import { extractTablesFromPDF, mergeExtractedTables } from '@features/import/lib/pdf-parser';
+import { rowsFromHeader } from '@features/import/lib/pdf-header-rows';
 import {
   isSupportedImportFile,
   SUPPORTED_IMPORT_FORMATS_LABEL,
@@ -165,10 +166,14 @@ export async function parseImportFile(
     const suggestedHeaderIndex =
       typeof table.suggestedHeaderIndex === 'number' ? table.suggestedHeaderIndex : 0;
 
+    // Build the rows for the suggested header right away: the configure step
+    // shows that row as selected, so the user may never click it.
+    const picked = rowsFromHeader(table.allRows, suggestedHeaderIndex, (n) => t`Column ${n}`);
+
     return {
       data: {
-        headers: table.allRows[suggestedHeaderIndex]?.filter((h: string) => h && h.trim()) || [],
-        rows: [],
+        headers: picked?.headers ?? [],
+        rows: picked?.rows ?? [],
         source: { type: 'pdf', file, fileName: file.name },
       },
       pdfTable: { rawTableData: table as RawTableData, suggestedHeaderIndex },
