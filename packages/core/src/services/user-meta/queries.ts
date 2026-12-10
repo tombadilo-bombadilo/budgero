@@ -273,21 +273,6 @@ export class UserMetaQueries {
     );
   }
 
-  setLastBackup(timestamp: string): void {
-    this.ensureRow();
-    run(
-      this.db,
-      `UPDATE user_meta SET LastUserBackup = ?, BackupReminderDays = COALESCE(BackupReminderDays, 7) WHERE ID = 1`,
-      timestamp
-    );
-  }
-
-  setReminderDays(days: number): void {
-    this.ensureRow();
-    const normalized = Math.max(0, Math.floor(days));
-    run(this.db, `UPDATE user_meta SET BackupReminderDays = ? WHERE ID = 1`, normalized);
-  }
-
   /** Days of daily currency rates kept in the local cache (synced blob size). */
   getRateCacheRetentionDays(): number {
     this.ensureRow();

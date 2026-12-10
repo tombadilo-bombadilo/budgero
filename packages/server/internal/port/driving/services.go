@@ -111,9 +111,6 @@ type SpaceService interface {
 	// GetSyncState returns the sync state for a space.
 	GetSyncState(ctx context.Context, userID, spaceID string) (*domain.SyncState, error)
 
-	// GetDatabaseHash returns the current database hash for a space.
-	GetDatabaseHash(ctx context.Context, userID, spaceID string) (string, error)
-
 	// UpdateSyncState updates the sync state for a space.
 	UpdateSyncState(ctx context.Context, userID, spaceID, hash string, sizeBytes, mutationVersion int64) (int64, error)
 

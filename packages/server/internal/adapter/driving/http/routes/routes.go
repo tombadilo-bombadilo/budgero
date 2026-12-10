@@ -163,7 +163,6 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	workspaceWrite.PUT("/profile/backup-settings", h.UpdateBackupSettings)
 	workspaceWrite.POST("/profile/backup/record", h.RecordDatabaseBackup)
 	workspaceWrite.POST("/database/blob", h.PostDatabaseBlob, longTransfer) // Upload encrypted database blob
-	workspaceWrite.POST("/database/upload", h.UploadDatabase, longTransfer) // Legacy upload route
 	workspaceWrite.POST("/database/blob/history/:id/restore", h.RestoreSnapshotHistoryEntry)
 
 	// Protected routes (require JWT auth AND active subscription)
@@ -198,11 +197,9 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	// Bank sync relay tickets (a paid feature, like the rest of sync)
 	protected.POST("/bank-relay/ticket", h.IssueBankRelayTicket)
 
-	// Legacy routes for backward compatibility (can be removed later)
-	protected.GET("/database/hash", h.GetDatabaseHash)
+	// Sync state and change log (used by every client)
 	protected.GET("/database/state", h.GetDatabaseState)
 	protected.GET("/sync/mutations", h.GetMutationLog)
-	protected.GET("/database/download", h.DownloadDatabase, longTransfer)
 
 	// Offline entitlement issuing: allow any authenticated user; handler enforces eligibility
 	authOnly.POST("/offline/entitlement", h.IssueOfflineEntitlement)

@@ -26,12 +26,12 @@ it('keeps the stylesheet scale in step with the row-height scale', () => {
   }
 });
 
-it('applies the stored size before the app loads (index.html)', () => {
+it('applies the stored size before the app loads (public/boot/text-size.js)', () => {
   const html = readFileSync(resolve(appRoot, 'index.html'), 'utf8');
-  const script = html.match(/<script>\s*\/\/ Text size[\s\S]*?<\/script>/)?.[0];
-  expect(script).toBeDefined();
+  expect(html).toContain('<script src="/boot/text-size.js"></script>');
+  const script = readFileSync(resolve(appRoot, 'public/boot/text-size.js'), 'utf8');
   localStorage.setItem(TEXT_SIZE_STORAGE_KEY, 'large');
   document.documentElement.removeAttribute('data-text-size');
-  new Function(script!.replace(/<\/?script>/g, ''))();
+  new Function(script)();
   expect(document.documentElement.getAttribute('data-text-size')).toBe('large');
 });

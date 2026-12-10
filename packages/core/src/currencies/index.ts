@@ -31,9 +31,6 @@ export const FIAT_SCALE = 1000;
  * that matters here. */
 export const CRYPTO_SCALE = 100_000_000;
 
-/** Largest integer storage value JavaScript can represent exactly. */
-export const MAX_SAFE_STORAGE_AMOUNT = Number.MAX_SAFE_INTEGER;
-
 /** Whether a database/domain amount preserves the exact-integer money invariant. */
 export function isSafeStorageAmount(value: number): boolean {
   return Number.isSafeInteger(value);

@@ -2,7 +2,6 @@ export { DesktopTransactionTable } from './DesktopTransactionTable';
 export type { DesktopTransactionTableProps } from './DesktopTransactionTable';
 export { TransactionTableHeader } from './TransactionTableHeader';
 export { TransactionTableBody } from './TransactionTableBody';
-export { TransactionTableFooter } from './TransactionTableFooter';
 export { TransactionRow } from './TransactionRow';
 export { SplitDetailsDialog } from './SplitDetailsDialog';
 export { useColumnResize, type ColumnWidths } from './useColumnResize';

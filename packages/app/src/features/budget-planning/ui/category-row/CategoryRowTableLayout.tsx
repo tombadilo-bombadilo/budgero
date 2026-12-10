@@ -6,13 +6,12 @@ import type { PointerEvent, MouseEvent } from 'react';
 import { cn } from '@shared/lib/utils';
 import { buttonizeProps } from '@shared/lib/a11y';
 import { Button } from '@shared/ui/button';
-import { useMaskedLocalizer } from '@shared/lib/privacy/useMaskedLocalizer';
-import { GoalSection } from '@features/goal-management';
 import type { BudgetRow } from '@features/budget-planning/lib/budget-transforms';
 import type { MilliUnits } from '@shared/lib/currency/milli';
 import { AvailableCell } from './AvailableCell';
 import { AllocatedCell } from './AllocatedCell';
 import { ActivityButton } from './ActivityButton';
+import { CategoryGoalSection } from './CategoryGoalSection';
 import { getStatusColor, getStatusDotClasses, type StatusColorParams } from './category-row.utils';
 import {
   MOBILE_TABLE_ALLOCATED_CELL,
@@ -85,8 +84,6 @@ export function CategoryRowTableLayout({
   handlePointerCancel,
   handleClick,
 }: CategoryRowTableLayoutProps) {
-  const maskedLocalizer = useMaskedLocalizer(globalLocalizer);
-
   const statusParams: StatusColorParams = {
     available: item.available,
     goalStatus: item.goalStatus,
@@ -274,18 +271,11 @@ export function CategoryRowTableLayout({
           </div>
           {/* Goal section */}
           <div className="pt-1 border-t border-border/20">
-            <GoalSection
-              categoryId={item.categoryId}
-              categoryName={item.name}
-              budgetId={selectedBudgetId}
-              finances={{
-                available: item.available,
-                assigned: item.assigned,
-                activity: item.activity,
-              }}
+            <CategoryGoalSection
+              item={item}
+              globalLocalizer={globalLocalizer}
+              selectedBudgetId={selectedBudgetId}
               currentMonth={currentMonth}
-              formatter={maskedLocalizer}
-              compact
             />
           </div>
         </div>

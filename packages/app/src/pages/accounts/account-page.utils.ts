@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { formatDate as format } from '@shared/lib/date-format';
 import type { DateRange } from 'react-day-picker';
-import { isLiabilityAccountType, type Account, type Category } from '@budgero/core/browser';
+import { isLiabilityAccountType, type Account } from '@budgero/core/browser';
 
 // Account business calculations now live in core (services/accounts/account-calcs).
 export {
@@ -45,17 +45,6 @@ export function formatPeriodLabel(dateRange: DateRange | undefined): string {
     return format(dateRange.to, 'MMM d, yyyy');
   }
   return t`All transactions`;
-}
-
-/**
- * Creates a map of category IDs to names for quick lookup.
- */
-export function buildCategoriesMap(categories: Category[]): Map<number, string> {
-  const map = new Map<number, string>();
-  for (const cat of categories || []) {
-    map.set(cat.ID, cat.Name);
-  }
-  return map;
 }
 
 /**

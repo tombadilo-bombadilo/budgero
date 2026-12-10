@@ -280,7 +280,6 @@ func TestAccessKeyScopeAndRights(t *testing.T) {
 			// Write keys: push acks pass the key checks; snapshot uploads and
 			// account-level routes don't.
 			env.expect("POST", "/api/v1/database/blob", write, "", http.StatusForbidden)
-			env.expect("POST", "/api/v1/database/upload", write, "", http.StatusForbidden)
 			env.expect("DELETE", "/api/v1/push/queue", write, "", http.StatusForbidden)
 			env.expect("PUT", "/api/v1/profile", write, `{"name":"x"}`, http.StatusForbidden)
 			env.expect("POST", "/api/v1/budget-spaces", write, `{"display_name":"x"}`, http.StatusForbidden)

@@ -7,7 +7,11 @@ import type { ChatChartSpec } from '@features/ai/lib/tools';
 import type { ToolEvent } from '@features/ai/lib/chat-client';
 import { SqlChartVisualization } from '@features/reports/ui/notebook/SqlChartVisualization';
 import { ToolCallLog } from './ToolCallLog';
-import { MARKDOWN_PROSE_CLASSES, formatMessageTime } from './chat-panel/chat-panel.utils';
+import {
+  MARKDOWN_PROSE_CLASSES,
+  MARKDOWN_DISALLOWED_ELEMENTS,
+  formatMessageTime,
+} from './chat-panel/chat-panel.utils';
 
 interface ChatMessageProps {
   message: ChatMessageType;
@@ -83,7 +87,12 @@ export function ChatMessage({ message }: ChatMessageProps) {
               <p className="whitespace-pre-wrap">{message.Content}</p>
             ) : (
               <div className={MARKDOWN_PROSE_CLASSES}>
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.Content}</ReactMarkdown>
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  disallowedElements={MARKDOWN_DISALLOWED_ELEMENTS}
+                >
+                  {message.Content}
+                </ReactMarkdown>
               </div>
             )}
           </div>

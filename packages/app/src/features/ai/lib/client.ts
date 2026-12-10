@@ -3,6 +3,7 @@ import { createOpenAI } from '@ai-sdk/openai';
 import { z } from 'zod';
 import type { LLMProvider } from '@budgero/core/browser';
 import { getErrorMessage } from '@shared/lib/errors';
+import { wasBlockedByCsp } from '@shared/lib/csp-violations';
 import { buildCategorizationPrompt, buildExtractionPrompt } from '@features/ai/lib/prompts';
 
 export interface AIClientConfig {
@@ -201,12 +202,22 @@ export async function testConnection(config: AIClientConfig): Promise<Connection
     const errorData = await testResponse.text();
     throw new Error(errorData || `HTTP ${testResponse.status}`);
   } catch (error) {
+    // The CSP's violation event is queued after the failed fetch settles.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    if (wasBlockedByCsp(config.endpointURL)) {
+      return { success: false, error: cspBlockedMessage(config.endpointURL) };
+    }
     const message = getErrorMessage(error, t`Failed to connect. Check your API key and endpoint.`);
     return {
       success: false,
       error: message,
     };
   }
+}
+
+function cspBlockedMessage(endpointURL: string): string {
+  const { origin } = new URL(endpointURL);
+  return t`Budgero's security policy blocks ${origin}. Plain http only works for a server on this device (localhost); use an https URL. On a self-hosted Budgero, the server admin can allow this address with CSP_CONNECT_SRC.`;
 }
 
 function extractTextContent(data: unknown): string {

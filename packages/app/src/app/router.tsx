@@ -24,7 +24,6 @@ const AllTransactionsPage = lazyPage(() => import('@pages/accounts/AllTransactio
 const PrebuiltReportPage = lazyPage(() => import('@pages/analytics/PrebuiltReportPage'));
 const ReportsHomePage = lazyPage(() => import('@pages/reports/ReportsHomePage'));
 const QuestionPage = lazyPage(() => import('@pages/reports/question/QuestionPage'));
-const LegacyExplorerRedirect = lazyPage(() => import('@pages/reports/LegacyExplorerRedirect'));
 const CustomDashboardsPage = lazyPage(
   () => import('@pages/custom-dashboards/CustomDashboardsPage')
 );
@@ -183,7 +182,10 @@ function AppRouter() {
             <Route path="/reports/question" element={<Navigate to="/reports" replace />} />
             <Route path="/reports/question/new" element={<QuestionPage />} />
             <Route path="/reports/question/:reportId" element={<QuestionPage />} />
-            <Route path="/reports/explorer" element={<LegacyExplorerRedirect />} />
+            <Route
+              path="/reports/explorer"
+              element={<Navigate to="/reports/question/new" replace />}
+            />
             <Route path="/reports/dashboards" element={<CustomDashboardsPage />} />
             <Route path="/reports/dashboards/:dashboardId" element={<CustomDashboardsPage />} />
             <Route path="/reports/settlement" element={<SettlementPage />} />

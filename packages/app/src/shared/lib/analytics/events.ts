@@ -197,7 +197,6 @@ const IMPORT_CONTEXTS = ['onboarding', 'app'] as const;
 
 /** Onboarding YNAB step: how the user tried to bring their data. */
 export const YNAB_IMPORT_METHODS = ['api', 'zip'] as const;
-export type YnabImportMethod = (typeof YNAB_IMPORT_METHODS)[number];
 /** A method, or leaving the YNAB step for the fresh path without importing. */
 const YNAB_IMPORT_CHOICES = [...YNAB_IMPORT_METHODS, 'start_fresh'] as const;
 /** Why a YNAB token or export was rejected (pages/onboarding/steps/ynab-source-errors.ts). */
@@ -225,10 +224,8 @@ export type YnabHelpTopic = (typeof YNAB_HELP_TOPICS)[number];
  * reason, plus months it could not attribute), and the user's decision.
  */
 const YNAB_REVIEW_CHECKS = ['rta', 'category', 'both'] as const;
-export type YnabReviewChecks = (typeof YNAB_REVIEW_CHECKS)[number];
 /** Whether every differing month is more than 12 months old. */
 const YNAB_REVIEW_RECENCY = ['older_only', 'includes_recent'] as const;
-export type YnabReviewRecency = (typeof YNAB_REVIEW_RECENCY)[number];
 /** 'left': the screen closed (form unmounted) without a choice. */
 const YNAB_REVIEW_DECISIONS = ['keep', 'remove', 'left'] as const;
 export type YnabReviewDecision = (typeof YNAB_REVIEW_DECISIONS)[number];
@@ -323,7 +320,6 @@ export const REPORT_DATA_SOURCES = [
   'upcoming',
   'payees',
 ] as const;
-export type ReportDataSource = (typeof REPORT_DATA_SOURCES)[number];
 /** Resolved chart types (features/reports VISUALIZATIONS without 'auto'; a test keeps them equal). */
 export const REPORT_CHART_TYPES = [
   'number',
@@ -344,12 +340,10 @@ export const REPORT_CHART_TYPES = [
   'radar',
   'progress',
 ] as const;
-export type ReportChartType = (typeof REPORT_CHART_TYPES)[number];
 /** Resolved bar/area stacking ('none' for every other chart). */
 const REPORT_STACKINGS = ['none', 'stacked', 'percent'] as const;
 /** Where a new notebook question started. */
 export const QUESTION_STARTS = ['blank', 'example', 'prebuilt'] as const;
-export type QuestionStart = (typeof QUESTION_STARTS)[number];
 /** Prebuilt report keys (pages/analytics REPORT_ORDER; a test keeps them equal), 'none' otherwise. */
 export const PREBUILT_REPORT_IDS = [
   'wealth',
@@ -360,7 +354,6 @@ export const PREBUILT_REPORT_IDS = [
   'scenario',
   'ledger',
 ] as const;
-export type PrebuiltReportId = (typeof PREBUILT_REPORT_IDS)[number];
 const REPORT_KINDS = ['prebuilt', 'question', 'sql_question', 'dashboard'] as const;
 /** What a click on a chart value opened (drill.ts DrillAction; filter split into keep/drop). */
 export const DRILL_ACTIONS = [
@@ -378,7 +371,6 @@ export type DashboardFilterKind = (typeof DASHBOARD_FILTERS)[number];
 const REPORT_EXPORT_FORMATS = ['csv', 'png', 'csv_zip'] as const;
 /** question: the question page; card: a dashboard or home card; pivot: a pivot table's own CSV button. */
 const REPORT_EXPORT_SCOPES = ['question', 'card', 'dashboard', 'pivot'] as const;
-export type ReportExportScope = (typeof REPORT_EXPORT_SCOPES)[number];
 
 /** One committed edit of the home page (never a drag frame). */
 export const HOME_LAYOUT_ACTIONS = [

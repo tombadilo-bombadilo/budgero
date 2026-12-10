@@ -993,11 +993,6 @@ export class SplitService {
     });
   }
 
-  /** Whether any of these split parents has a pinned mirror (an entered received amount). */
-  hasPinnedMirrors(parentIds: readonly number[]): boolean {
-    return parentIds.some((id) => this.queries.getSplitMirrorTransactions(id).some(isPinnedMirror));
-  }
-
   /**
    * Bring existing mirror rows to `preparedMirrors` in place after a parent
    * change (same IDs, so history entries that reference them stay valid).

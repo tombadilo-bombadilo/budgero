@@ -142,8 +142,6 @@ export interface YNABReadyToAssignCategoryCause {
   details?: string;
 }
 
-export type YNABReadyToAssignCause = YNABReadyToAssignCategoryCause;
-
 export interface YNABReadyToAssignMismatch {
   month: string;
   expectedReadyToAssign: number;

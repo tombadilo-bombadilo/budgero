@@ -1,4 +1,3 @@
-import { AccountTypeLabel } from '@entities/account/ui/AccountTypeLabel';
 import { Trans, useLingui } from '@lingui/react/macro';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -10,9 +9,7 @@ import {
   DialogTrigger,
 } from '@shared/ui/dialog';
 import { Button } from '@shared/ui/button';
-import { Input } from '@shared/ui/input';
 import { Field } from '@shared/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
 
 import { Edit3 } from 'lucide-react';
 import type { Account, InterestRateEntry } from '@budgero/core/browser';
@@ -29,17 +26,24 @@ import { useAccountTransactionSummary } from '@entities/transaction/api/queries'
 import { CurrencySelector } from '@features/currencies/ui/CurrencySelector';
 import { roundMilli } from '@shared/lib/currency/round-amount';
 import { toDecimal } from '@shared/lib/currency/milli';
-import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
-import { DatePickerButton } from '@shared/ui/DatePickerButton';
 import { parseISO, differenceInMonths } from 'date-fns';
-import { getAccountTypesByBudgetType, isLiabilityType } from '@entities/account/model/accountTypes';
+import { isLiabilityType } from '@entities/account/model/accountTypes';
 import { useUiStore } from '@shared/store/useUiStore';
 import { usePlainNumberFormatter } from '@shared/hooks/useNumberFormatter';
 import { toastError } from '@shared/lib/errors';
 import { OnBudgetToggle } from './OnBudgetToggle';
 import { ArchiveAccountDialog } from './ArchiveAccountDialog';
-import { LiabilityNumberCell } from './LiabilityNumberCell';
 import { AccountCurrencyChangeDialog } from './AccountCurrencyChangeDialog';
+import {
+  AccountNameField,
+  AccountTypeField,
+  CalculatedMinPaymentField,
+  LiabilityDetails,
+  OriginalDebtField,
+  SelectTypeFirstButton,
+  StartDateField,
+  TargetDateField,
+} from './AccountFormFields';
 import { InitialRateCell, RateChangesEditor } from './InterestRateScheduleEditor';
 import {
   liabilityFormFromMetadata,
@@ -334,15 +338,7 @@ export function EditAccountDialog({ selectedAccount, budgetId }: EditAccountDial
           <form onSubmit={handleEdit} className="space-y-3 sm:space-y-4">
             <div className="grid gap-3 sm:gap-4">
               {/* Account Name */}
-              <Field label={t`Account Name`} htmlFor="accountName" className="space-y-1">
-                <Input
-                  className="h-8 sm:h-9"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder={t`Enter account name`}
-                  required
-                />
-              </Field>
+              <AccountNameField value={name} onChange={setName} />
 
               {/* On/Off Budget Toggle */}
               <OnBudgetToggle
@@ -354,54 +350,36 @@ export function EditAccountDialog({ selectedAccount, budgetId }: EditAccountDial
               />
 
               {/* Account Type */}
-              <Field label={t`Account Type`} htmlFor="accountType" className="space-y-1">
-                <Select
-                  value={accType}
-                  onValueChange={(val) => {
-                    setAccType(val);
-                    setIsLiability(isLiabilityType(val));
-                    // Crypto accounts hold coins, not the budget's fiat:
-                    // default the currency accordingly (and back again).
-                    if (val === 'Crypto' && !isCryptoCurrency(currency)) {
-                      setCurrency('BTC');
-                    } else if (val !== 'Crypto' && isCryptoCurrency(currency)) {
-                      setCurrency(
-                        selectedAccount?.Currency && !isCryptoCurrency(selectedAccount.Currency)
-                          ? selectedAccount.Currency
-                          : selectedBudget?.DisplayCurrency || 'USD'
-                      );
-                    }
+              <AccountTypeField
+                value={accType}
+                onBudget={onBudget}
+                onValueChange={(val) => {
+                  setAccType(val);
+                  setIsLiability(isLiabilityType(val));
+                  // Crypto accounts hold coins, not the budget's fiat:
+                  // default the currency accordingly (and back again).
+                  if (val === 'Crypto' && !isCryptoCurrency(currency)) {
+                    setCurrency('BTC');
+                  } else if (val !== 'Crypto' && isCryptoCurrency(currency)) {
+                    setCurrency(
+                      selectedAccount?.Currency && !isCryptoCurrency(selectedAccount.Currency)
+                        ? selectedAccount.Currency
+                        : selectedBudget?.DisplayCurrency || 'USD'
+                    );
+                  }
 
-                    // Note: We don't override the budget setting here since the dropdown is already filtered
-                  }}
-                >
-                  <SelectTrigger size="sm" className="w-full">
-                    <SelectValue placeholder={t`Select account type`} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {getAccountTypesByBudgetType(onBudget ? 'on' : 'off').map((type) => (
-                      <SelectItem key={type} value={type}>
-                        <AccountTypeLabel type={type} />
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
+                  // Note: We don't override the budget setting here since the dropdown is already filtered
+                }}
+              />
               {/* Liability Details */}
               {isLiability && (
-                <div className="grid gap-2 sm:gap-3 p-2 sm:p-3 rounded-md border border-border/50 bg-muted/20">
-                  <div className="text-xs text-muted-foreground">
-                    <Trans>Liability details</Trans>
-                  </div>
+                <LiabilityDetails>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
-                    <Field label={t`Original Debt`} htmlFor="debtTotal" className="space-y-1">
-                      <LiabilityNumberCell
-                        value={debtTotal}
-                        onCommit={setDebtTotal}
-                        placeholder="e.g. 250000"
-                        localizer={plainNumberFormatter}
-                      />
-                    </Field>
+                    <OriginalDebtField
+                      value={debtTotal}
+                      onCommit={setDebtTotal}
+                      localizer={plainNumberFormatter}
+                    />
                     <Field
                       label={rates.length > 1 ? t`Initial interest % (APR)` : t`Interest % (APR)`}
                       htmlFor="interestRate"
@@ -418,33 +396,20 @@ export function EditAccountDialog({ selectedAccount, budgetId }: EditAccountDial
                     </Field>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
-                    <Field label={t`Min. Monthly Payment (calculated)`} className="space-y-1">
-                      <Input
-                        className="h-8 sm:h-9"
-                        value={
-                          shownMinPayment !== undefined ? toDecimal(shownMinPayment).toFixed(2) : ''
-                        }
-                        placeholder={t`Select target date to calculate`}
-                        disabled
-                      />
-                    </Field>
-                    <Field label={t`Start Date`} htmlFor="startDate" className="space-y-1">
-                      <DatePickerButton value={startDate} onChange={setStartDate} />
-                    </Field>
+                    <CalculatedMinPaymentField
+                      value={
+                        shownMinPayment !== undefined ? toDecimal(shownMinPayment).toFixed(2) : ''
+                      }
+                    />
+                    <StartDateField value={startDate} onChange={setStartDate} />
                   </div>
-                  <Field
-                    label={t`Target Payoff Date (optional)`}
-                    htmlFor="targetDate"
-                    className="space-y-1"
-                  >
-                    <DatePickerButton value={targetDate} onChange={setTargetDate} />
-                  </Field>
+                  <TargetDateField value={targetDate} onChange={setTargetDate} />
                   <RateChangesEditor
                     rates={rates}
                     onChange={setRates}
                     localizer={plainNumberFormatter}
                   />
-                </div>
+                </LiabilityDetails>
               )}
 
               {/* Currency display */}
@@ -508,18 +473,9 @@ export function EditAccountDialog({ selectedAccount, budgetId }: EditAccountDial
                   <Trans>Cancel</Trans>
                 </Button>
                 {!accType ? (
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button className="h-8 sm:h-9 opacity-50 cursor-not-allowed" type="button">
-                        <Trans>Apply</Trans>
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-3" side="top">
-                      <p className="text-sm">
-                        <Trans>Please select an account type first</Trans>
-                      </p>
-                    </PopoverContent>
-                  </Popover>
+                  <SelectTypeFirstButton className="h-8 sm:h-9 opacity-50 cursor-not-allowed">
+                    <Trans>Apply</Trans>
+                  </SelectTypeFirstButton>
                 ) : (
                   <Button
                     className="h-8 sm:h-9"

@@ -56,10 +56,12 @@ export const TRANSFERS_GROUP_NAME = 'Transfers';
  * Users can deliberately categorize the on-budget leg of a transfer to an
  * off-budget account (for example, a mortgage principal payment). That leg is
  * real spending and must remain in reports; its off-budget mirror is excluded
- * separately by the account-scope check.
+ * separately by the account-scope check. A split's transfer line without a
+ * category (its mirror carries the Transfers category) is neutral too, not
+ * uncategorized spending.
  */
 function isNeutralTransfer(txn: AnalyticsTxn): boolean {
-  return txn.groupName === TRANSFERS_GROUP_NAME;
+  return txn.groupName === TRANSFERS_GROUP_NAME || (txn.isTransfer && txn.categoryId === null);
 }
 
 // ---------------------------------------------------------------------------

@@ -332,11 +332,6 @@ func (s *SubscriptionService) Client() *lemonsqueezy.Client {
 	return s.client
 }
 
-// Cache returns the product cache.
-func (s *SubscriptionService) Cache() *lemonsqueezy.ProductCache {
-	return s.cache
-}
-
 // GetRevenueStats fetches MRR and total revenue from LemonSqueezy customers.
 func (s *SubscriptionService) GetRevenueStats() (*RevenueStats, error) {
 	if !s.subscriptionsEnabled {
@@ -355,24 +350,6 @@ func (s *SubscriptionService) GetRevenueStats() (*RevenueStats, error) {
 	}
 
 	return stats, nil
-}
-
-// GetPortalURL returns the customer portal URL for a user.
-func (s *SubscriptionService) GetPortalURL(user *domain.User) string {
-	if !s.subscriptionsEnabled || s.client == nil || user.CustomerID == nil || *user.CustomerID == "" {
-		return ""
-	}
-	url, err := s.client.GetCustomerPortalURL(*user.CustomerID)
-	if err != nil {
-		log.Error().Err(err).Str("customer_id", *user.CustomerID).Msg("Failed to get portal URL")
-		return ""
-	}
-	return url
-}
-
-// CreateCheckout starts a checkout with the checkout provider.
-func (s *SubscriptionService) CreateCheckout(userID, userEmail, variantID string) (*external.Checkout, error) {
-	return s.CreateCheckoutWith(s.CheckoutProvider(), userID, userEmail, variantID)
 }
 
 // CreateCheckoutWith starts a checkout with the given provider.

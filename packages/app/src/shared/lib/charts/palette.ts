@@ -85,20 +85,3 @@ export function getPalette(dark: boolean) {
 }
 
 export type Palette = ReturnType<typeof getPalette>;
-
-/**
- * Assign slots to entity keys in their given (stable) order. Color follows
- * the entity, never its rank — callers must pass keys in a stable order
- * (e.g. sorted by id/name), not by current magnitude.
- */
-export function assignSeriesColors(
-  keys: string[],
-  series: readonly string[],
-  otherColor: string
-): Map<string, string> {
-  const out = new Map<string, string>();
-  keys.forEach((key, index) => {
-    out.set(key, index < series.length ? series[index] : otherColor);
-  });
-  return out;
-}

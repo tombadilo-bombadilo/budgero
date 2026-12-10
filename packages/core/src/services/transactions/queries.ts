@@ -1542,19 +1542,6 @@ export class TransactionQueries {
   }
 
   /**
-   * Delete transactions by transfer ID (used to remove old split mirrors)
-   */
-  deleteTransactionsByTransferID(transferId: string): void {
-    run(
-      this.db,
-      `
-      DELETE FROM transactions WHERE TransferID = ? AND TransferID != ''
-    `,
-      transferId
-    );
-  }
-
-  /**
    * GetTransactionsByCategoryAndMonth - Gets transactions for a specific category and month from on-budget accounts only
    * SQL: Complex JOIN with categories and date filtering
    */
@@ -1638,6 +1625,11 @@ export class TransactionQueries {
     return transactions;
   }
 
+  /**
+   * A category's rows (split lines expanded) between two dates, from
+   * on-budget accounts only, like getTransactionsByCategoryAndMonth: the rows
+   * behind a report cell, which counts on-budget activity only.
+   */
   getTransactionsByCategoryAndRange(
     budgetId: number,
     categoryId: number | null,
@@ -1650,8 +1642,12 @@ export class TransactionQueries {
       ? ` AND a.ID IN (${accountIds.map(() => '?').join(', ')})`
       : '';
 
+    // A split line without a category that transfers to another account is a
+    // transfer (its mirror carries the Transfers category), not uncategorized.
     const splitCategoryCondition =
-      categoryId === null ? 's.CategoryID IS NULL' : 's.CategoryID = ?';
+      categoryId === null
+        ? 's.CategoryID IS NULL AND s.TransferAccountID IS NULL'
+        : 's.CategoryID = ?';
     const baseCategoryCondition = categoryId === null ? 't.CategoryID IS NULL' : 't.CategoryID = ?';
 
     const query = `
@@ -1681,6 +1677,7 @@ export class TransactionQueries {
         WHERE t.BudgetID = ?
           AND DATE(t.Date) >= DATE(?)
           AND DATE(t.Date) <= DATE(?)
+          AND a.OnBudget = TRUE
           ${accountFilterClause}
           AND ${splitCategoryCondition}
       ),
@@ -1709,6 +1706,7 @@ export class TransactionQueries {
         WHERE t.BudgetID = ?
           AND DATE(t.Date) >= DATE(?)
           AND DATE(t.Date) <= DATE(?)
+          AND a.OnBudget = TRUE
           ${accountFilterClause}
           AND ${baseCategoryCondition}
           AND NOT EXISTS (SELECT 1 FROM transaction_splits s WHERE s.TransactionID = t.ID)

@@ -443,20 +443,4 @@ export class CategoryQueries {
     }
     stmt.finalize();
   }
-
-  /**
-   * UpdateCategoryPosition - Update position for a single category
-   */
-  updateCategoryPosition(id: number, position: number): void {
-    run(
-      this.db,
-      `
-      UPDATE categories
-      SET Position = ?2
-      WHERE ID = ?1
-    `,
-      id,
-      position
-    );
-  }
 }

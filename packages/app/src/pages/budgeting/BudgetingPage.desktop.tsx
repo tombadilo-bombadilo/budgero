@@ -55,7 +55,6 @@ export function BudgetingPageDesktop() {
   const currentMonth = useUiStore((state) => state.currentMonth);
   const setCurrentMonth = useUiStore((state) => state.setCurrentMonth);
   const selectedCategories = useUiStore((state) => state.selectedCategories);
-  const desktopBudgetLayout = useUiStore((state) => state.desktopBudgetLayout);
   const showHiddenCategories = useUiStore((state) => state.showHiddenCategories);
   const setShowHiddenCategories = useUiStore((state) => state.setShowHiddenCategories);
   // Hidden categories sit at the end of the list: bring them into view when shown.
@@ -326,13 +325,7 @@ export function BudgetingPageDesktop() {
                   goals={goalsData || []}
                   globalLocalizer={globalLocalizer}
                   budgetId={budgetId}
-                  layoutVariant={
-                    desktopBudgetLayout === 'cards'
-                      ? 'default'
-                      : desktopBudgetLayout === 'compact'
-                        ? 'desktop-compact'
-                        : 'desktop-table'
-                  }
+                  layoutVariant="desktop-table"
                   focusCategoryId={focusCategoryId}
                   onHideCategory={(item) => hideCategory(item.categoryId)}
                   showHiddenCategories={showHiddenCategories}
@@ -352,9 +345,7 @@ export function BudgetingPageDesktop() {
                       onToggleHiddenCategories={toggleHiddenCategories}
                       hasHiddenCategories={hasHiddenCategories}
                       showTargetColumn={showTargetColumn}
-                      onToggleTargetColumn={
-                        desktopBudgetLayout === 'table' ? toggleTargetColumn : undefined
-                      }
+                      onToggleTargetColumn={toggleTargetColumn}
                     />
                   )}
                 />

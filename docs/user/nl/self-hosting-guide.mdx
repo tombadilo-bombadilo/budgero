@@ -63,6 +63,8 @@ Budgero slaat alle zelf-gehoste gegevens op onder `/data`:
 - Metadata-database: `/data/budgero.db`
 - Versleutelde budget-blobs: `/data/budget_spaces/`
 
+Zelf hosten is gratis. Als Budgero nuttig voor je is, kun je [de ontwikkeling sponsoren op GitHub](https://github.com/sponsors/tombadilo-bombadilo) of [de repository een ster geven](https://github.com/tombadilo-bombadilo/budgero). Beide helpen.
+
 
 ## Docker Compose
 
@@ -204,9 +206,31 @@ Elke invoer moet exact overeenkomen met de origin van de browser: schema, host e
       <td><code>false</code></td>
       <td>Stel in op <code>true</code> om de updatecontrole uit te schakelen — zie <a href="#update-check">Updatecontrole</a></td>
     </tr>
+    <tr>
+      <td><code>CSP_CONNECT_SRC</code></td>
+      <td>—</td>
+      <td>Optioneel: extra adressen waarmee de browser mag verbinden, zoals een AI-server in je netwerk via gewoon http — zie <a href="#ai-servers-and-the-security-policy">AI-servers en het beveiligingsbeleid</a></td>
+    </tr>
+    <tr>
+      <td><code>CSP_CONNECT_STRICT</code></td>
+      <td><code>false</code></td>
+      <td>Stel in op <code>true</code> om in plaats van elk https-adres alleen Budgero's eigen hosts plus <code>CSP_CONNECT_SRC</code> toe te staan</td>
+    </tr>
   </tbody>
 </table>
 </div>
+
+### AI-servers en het beveiligingsbeleid
+
+Budgero stuurt een strikte Content-Security-Policy: de browser voert alleen Budgero's eigen scripts uit, en een zelfgehoste server laadt niets van derden. De AI-assistent moet wel de server kunnen bereiken die je instelt. Daarom mag de browser standaard met elk https-adres verbinden, en via gewoon http alleen met dit apparaat (<code>localhost</code>, <code>127.0.0.1</code>).
+
+Een AI-server elders in je netwerk via gewoon http (bijvoorbeeld <code>http://192.168.1.50:11434</code>) wordt geblokkeerd, en de verbindingstest in Instellingen → AI meldt dat. Bied hem aan via https, of sta hem toe op de Budgero-server en herstart:
+
+```bash
+CSP_CONNECT_SRC=http://192.168.1.50:11434
+```
+
+Wil je alleen toestaan wat je gebruikt, stel dan ook <code>CSP_CONNECT_STRICT=true</code> in: de browser bereikt dan alleen Budgero's eigen hosts (synchronisatie, YNAB-import, SimpleFIN Bridge, modellen voor spraakinvoer) en de adressen in <code>CSP_CONNECT_SRC</code>. Zet je AI-server daar dus ook in als hij https gebruikt.
 
 ### Updatecontrole
 

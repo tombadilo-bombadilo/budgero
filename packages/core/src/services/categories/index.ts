@@ -771,22 +771,4 @@ export class CategoryService {
     const updates = orderedCategoryIds.map((id, index) => ({ id, position: index }));
     this.queries.batchUpdateCategoryPositions(updates);
   }
-
-  /**
-   * BulkReorder - Handle a complete reorder operation from drag-and-drop
-   * Updates both group order and category order within each group
-   */
-  bulkReorder(
-    budgetId: number,
-    groupOrder: number[],
-    categoryOrderByGroup: Record<number, number[]>
-  ): void {
-    this.reorderCategoryGroups(budgetId, groupOrder);
-
-    for (const [groupId, categoryIds] of Object.entries(categoryOrderByGroup)) {
-      if (categoryIds.length > 0) {
-        this.reorderCategories(Number(groupId), categoryIds);
-      }
-    }
-  }
 }

@@ -549,6 +549,10 @@ func setPWAHeaders(c echo.Context, path string) {
 		// deployment can publish a new entrypoint without leaving clients on a
 		// stale PWA shell for the asset cache lifetime.
 		c.Response().Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
+	case strings.HasPrefix(path, "/boot/"):
+		// Unhashed boot scripts loaded by index.html (kept out of the HTML for
+		// the CSP); revalidate so a deployment's version is picked up.
+		c.Response().Header().Set("Cache-Control", "no-cache")
 	case strings.HasSuffix(path, ".webmanifest"):
 		c.Response().Header().Set("Cache-Control", "public, max-age=86400")
 	default:
@@ -562,7 +566,8 @@ func getContentType(path string) string {
 	switch {
 	case strings.HasSuffix(path, ".webmanifest"):
 		return "application/manifest+json"
-	case strings.HasSuffix(path, ".js"):
+	case strings.HasSuffix(path, ".js"), strings.HasSuffix(path, ".mjs"):
+		// Module workers (e.g. the pdf.js worker) refuse non-JS types under nosniff.
 		return "application/javascript"
 	case strings.HasSuffix(path, ".css"):
 		return "text/css"

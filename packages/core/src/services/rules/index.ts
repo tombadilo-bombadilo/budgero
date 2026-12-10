@@ -347,6 +347,12 @@ export const RULE_UNDO_ROW_LIMIT = 5000;
 
 const ID_CHUNK = 400;
 
+/** The notes undoRun appends to a run (redo takes them off again). */
+const UNDO_NOTES = [
+  'Run undone and transactions restored.',
+  'Marked as undone (no changes recorded).',
+] as const;
+
 function chunked<T>(items: T[]): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < items.length; i += ID_CHUNK) out.push(items.slice(i, i + ID_CHUNK));
@@ -910,7 +916,7 @@ export class RulesService {
       // The undo appended a note; put the row back as the run left it.
       run_updateRunExact(this.db, runId, {
         status: options.run?.status ?? 'completed',
-        notes: options.run?.notes ?? run.notes ?? null,
+        notes: options.run?.notes ?? this.withoutUndoNote(run.notes),
         transactionCount: options.run?.transactionCount ?? steps.length,
       });
     };
@@ -1425,6 +1431,15 @@ export class RulesService {
   private appendNote(existing: string | undefined, message: string): string {
     const prefix = existing?.trim() ? `${existing.trim()}\n` : '';
     return `${prefix}${message}`;
+  }
+
+  /** A run's notes without the note undoRun appended (appendNote), for redo. */
+  private withoutUndoNote(notes: string | undefined): string | null {
+    for (const message of UNDO_NOTES) {
+      if (notes === message) return null;
+      if (notes?.endsWith(`\n${message}`)) return notes.slice(0, -message.length - 1);
+    }
+    return notes ?? null;
   }
 
   listRuns(ruleId: number, limit = 20, offset = 0): TransactionRuleRun[] {

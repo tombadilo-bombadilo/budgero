@@ -9,7 +9,7 @@ import type { ToolEvent } from '@features/ai/lib/chat-client';
 import { ChatMessage } from '../ChatMessage';
 import { ToolConfirmation } from '../ToolConfirmation';
 import { ToolCallLog } from '../ToolCallLog';
-import { MARKDOWN_PROSE_CLASSES } from './chat-panel.utils';
+import { MARKDOWN_PROSE_CLASSES, MARKDOWN_DISALLOWED_ELEMENTS } from './chat-panel.utils';
 
 interface ChatMessageListProps {
   messages: ChatMessageType[];
@@ -70,7 +70,12 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
                 {streamingText && (
                   <div className="inline-block rounded-lg px-3 py-2 text-sm bg-muted">
                     <div className={MARKDOWN_PROSE_CLASSES}>
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{streamingText}</ReactMarkdown>
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm]}
+                        disallowedElements={MARKDOWN_DISALLOWED_ELEMENTS}
+                      >
+                        {streamingText}
+                      </ReactMarkdown>
                     </div>
                   </div>
                 )}

@@ -106,13 +106,6 @@ class WhisperService {
     return this.currentModel;
   }
 
-  /**
-   * Get any loading error
-   */
-  getError(): string | null {
-    return this.loadError;
-  }
-
   private createWorker(): Worker {
     if (this.worker) {
       return this.worker;
@@ -328,23 +321,6 @@ class WhisperService {
     }
 
     return result;
-  }
-
-  /**
-   * Terminate the worker and free resources
-   */
-  unload(): void {
-    if (this.worker) {
-      this.worker.terminate();
-      this.worker = null;
-    }
-    this.currentModel = null;
-    this.isReady_ = false;
-    this.loadError = null;
-    this.initResolve = null;
-    this.initReject = null;
-    this.transcribeResolve = null;
-    this.transcribeReject = null;
   }
 }
 
