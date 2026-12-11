@@ -194,7 +194,9 @@ export function useBudgetTableState({
     });
   }, [groupIds, sharedCollapsedGroups, globalCollapsed]);
 
-  const data = useMemo(() => {
+  // Rows the open budget view shows (before search, hidden and collapsed
+  // groups). Group totals add up these rows, so a view's totals match it.
+  const viewRows = useMemo(() => {
     let filtered = transformedRows;
 
     const matchesGoalFilter = (
@@ -231,6 +233,11 @@ export function useBudgetTableState({
       );
     }
 
+    return filtered;
+  }, [transformedRows, viewFilter, goals, currentMonth, currencyCode, cycleFinancials]);
+
+  const data = useMemo(() => {
+    const filtered = viewRows;
     const searchFiltered = searchTerm.trim()
       ? filtered.filter((row) => {
           if (row.isGroup) {
@@ -307,17 +314,7 @@ export function useBudgetTableState({
         if (row.parentId && collapsedGroups.has(row.parentId)) return false;
         return true;
       });
-  }, [
-    transformedRows,
-    collapsedGroups,
-    searchTerm,
-    viewFilter,
-    goals,
-    currentMonth,
-    currencyCode,
-    cycleFinancials,
-    showHiddenCategories,
-  ]);
+  }, [transformedRows, viewRows, collapsedGroups, searchTerm, showHiddenCategories]);
 
   // Handle category focus from external sources. This must run only ONCE per
   // focus request. Some focus sources (e.g. navigating in via location.state)
@@ -437,6 +434,7 @@ export function useBudgetTableState({
     setInternalSearchTerm,
 
     transformedRows,
+    viewRows,
     data,
 
     toggleGroup,

@@ -151,6 +151,7 @@ export function BudgetTable({
     highlightedCategoryId,
     setInternalSearchTerm,
     transformedRows,
+    viewRows,
     data,
     toggleGroup,
     toggleCategory,
@@ -197,6 +198,7 @@ export function BudgetTable({
     () => markBlocked(transformedRows),
     [transformedRows, markBlocked]
   );
+  const tableViewData = useMemo(() => markBlocked(viewRows), [viewRows, markBlocked]);
 
   // Ordering is persisted in the database (Position column). Clear any legacy
   // localStorage order data left over from the previous client-side approach.
@@ -593,6 +595,7 @@ export function BudgetTable({
         <DraggableBudgetTable
           data={tableData}
           unfilteredData={tableUnfilteredData}
+          totalsData={tableViewData}
           searchTerm={searchTerm}
           collapsedGroups={collapsedGroups}
           expandedCategories={expandedCategories}

@@ -83,5 +83,12 @@ describe('useBudgetTableState views', () => {
     );
     const bills = result.current.data.find((row) => row.name === 'Bills');
     expect(bills?.available).toBe(40_000);
+    // The table adds up its group totals from viewRows.
+    expect(result.current.viewRows.map((row) => row.name)).toEqual([
+      'Bills',
+      'Power',
+      'Savings',
+      'Car',
+    ]);
   });
 });
