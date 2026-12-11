@@ -262,8 +262,7 @@ export function BudgetToolbar({
           <SearchAndFilterControls
             searchTerm={controls.searchTerm}
             onSearchChange={controls.onSearchChange}
-            filterType={controls.filterType}
-            onFilterChange={controls.onFilterChange}
+            viewMenu={controls.viewMenu}
             collapsedGroups={controls.collapsedGroups}
             onToggleAllGroups={controls.onToggleAllGroups}
             hideSearch={hideSearch}
