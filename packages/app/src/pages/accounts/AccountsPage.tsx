@@ -18,7 +18,6 @@ import { DevSimulateRateMoveButton } from '@features/account-management/ui/DevSi
 import { Button } from '@shared/ui/button';
 import { useCallback, useMemo, useState } from 'react';
 import { cn } from '@shared/lib/utils';
-import { roundMilli } from '@shared/lib/currency/round-amount';
 import { PeriodTabs } from '@shared/ui/PeriodTabs';
 import { DateRange } from 'react-day-picker';
 import { differenceInMonths, differenceInDays } from 'date-fns';
@@ -177,49 +176,31 @@ export default function AccountsPage() {
         retirement: accounts.filter((a) => a.Type === 'Retirement'),
       };
 
-      const calculateGroupTrend = (groupAccounts: typeof accounts, isLiabilityGroup = false) => {
-        const currentTotal = groupAccounts.reduce(
-          (sum, acc) => sum + Math.abs(acc.BalanceConverted ?? acc.Balance ?? 0),
-          0
-        );
-        if (currentTotal === 0 || netWorthChartData.length < 2) return { change: 0, percentage: 0 };
-
-        const firstDataPoint = netWorthChartData[0];
-        const lastDataPoint = netWorthChartData[netWorthChartData.length - 1];
-        if (!firstDataPoint || !lastDataPoint) return { change: 0, percentage: 0 };
-
-        let startValue: number;
-        let endValue: number;
-
-        if (isLiabilityGroup) {
-          const groupProportion = currentTotal / (liabilitiesTotal || 1);
-          startValue = firstDataPoint.totalLiabilities * groupProportion;
-          endValue = lastDataPoint.totalLiabilities * groupProportion;
-        } else {
-          const groupProportion = currentTotal / (assetsTotal || 1);
-          startValue = firstDataPoint.totalAssets * groupProportion;
-          endValue = lastDataPoint.totalAssets * groupProportion;
+      // Group change from the group's own daily values (first vs last day of
+      // the chart), not a share of the total.
+      const calculateGroupTrend = (groupAccounts: typeof accounts) => {
+        if (groupAccounts.length === 0 || netWorthChartData.length < 2) {
+          return { change: 0, percentage: 0 };
         }
-
+        const types = new Set(groupAccounts.map((a) => a.Type || ''));
+        const groupValue = (point: (typeof netWorthChartData)[number]) =>
+          [...types].reduce((sum, type) => sum + (point.byType?.[type] ?? 0), 0);
+        const startValue = groupValue(netWorthChartData[0]);
+        const endValue = groupValue(netWorthChartData[netWorthChartData.length - 1]);
         const change = endValue - startValue;
         const percentage = startValue !== 0 ? (change / Math.abs(startValue)) * 100 : 0;
-
-        return {
-          // milli × proportion is float milli; round back to integer milliunits
-          change: roundMilli(change),
-          percentage: Math.round(percentage * 10) / 10,
-        };
+        return { change, percentage: Math.round(percentage * 10) / 10 };
       };
 
       const trends = {
-        cash: calculateGroupTrend(groups.cash, false),
-        credit: calculateGroupTrend(groups.credit, true),
-        loans: calculateGroupTrend(groups.loans, true),
-        realEstate: calculateGroupTrend(groups.realEstate, false),
-        otherAssets: calculateGroupTrend(groups.otherAssets, false),
-        investments: calculateGroupTrend(groups.investments, false),
-        crypto: calculateGroupTrend(groups.crypto, false),
-        retirement: calculateGroupTrend(groups.retirement, false),
+        cash: calculateGroupTrend(groups.cash),
+        credit: calculateGroupTrend(groups.credit),
+        loans: calculateGroupTrend(groups.loans),
+        realEstate: calculateGroupTrend(groups.realEstate),
+        otherAssets: calculateGroupTrend(groups.otherAssets),
+        investments: calculateGroupTrend(groups.investments),
+        crypto: calculateGroupTrend(groups.crypto),
+        retirement: calculateGroupTrend(groups.retirement),
       };
 
       return {

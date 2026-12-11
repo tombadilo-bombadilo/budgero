@@ -114,6 +114,8 @@ describe('SpendingReport', () => {
       categoryGroups: [],
       labels: [],
       payees: [],
+      revaluations: [],
+      budgetCurrency: 'USD',
     };
 
     render(<SpendingReport data={data} months={['2026-08']} />);
@@ -149,6 +151,8 @@ describe('SpendingReport', () => {
       categoryGroups: [],
       labels: [],
       payees: [],
+      revaluations: [],
+      budgetCurrency: 'USD',
     };
 
     render(<SpendingReport data={data} months={['2026-07', '2026-08']} />);

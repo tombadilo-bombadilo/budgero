@@ -1,3 +1,4 @@
+import { NO_MONTH_END_RATES } from '@entities/currency/lib/month-end-rates';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMemo, useState } from 'react';
 import type { EChartsCoreOption } from 'echarts/core';
@@ -116,10 +117,16 @@ export function ScenarioReport({ data, months, accountIds }: ScenarioReportProps
     const series = buildNetWorthSeries(
       scoped,
       data.allTxns.filter((txn) => scopedIds.has(txn.accountId)),
-      months
+      months,
+      // The last month is the running one: today's balances, no closing rates needed.
+      {
+        revaluations: data.revaluations,
+        rates: NO_MONTH_END_RATES,
+        currentMonth: getTodayISO().slice(0, 7),
+      }
     );
     return series.at(-1)?.netWorth ?? 0;
-  }, [data.accounts, data.allTxns, months, scopedIds]);
+  }, [data.accounts, data.allTxns, data.revaluations, months, scopedIds]);
 
   // Charted months = the chosen horizon; break detection runs far past it so
   // "when does this break" is answered honestly even off-chart.

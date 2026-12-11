@@ -269,6 +269,82 @@ describe('buildNetWorthSeries', () => {
   });
 });
 
+describe('buildNetWorthSeries valuation', () => {
+  it('undoes a later rate change, so no phantom debt shows before the money arrived', () => {
+    // A $25 transfer into a EUR account in Dec; EUR then fell, a rate update
+    // booked −$14.16, and the account is worth $10.84 today.
+    const accounts = [
+      account({ id: 1, currentBalance: 10_840, nativeBalance: 21_500, foreignCurrency: 'EUR' }),
+    ];
+    const txns = [txn({ accountId: 1, date: '2026-12-02', inflow: 25_000, nativeInflow: 21_500 })];
+    const points = buildNetWorthSeries(accounts, txns, ['2026-11', '2026-12'], {
+      revaluations: [{ accountId: 1, date: '2026-12-05', delta: -14_160 }],
+      rates: new Map(),
+      currentMonth: '2026-12',
+    });
+    expect(points.map((p) => [p.assets, p.debt])).toEqual([
+      [0, 0],
+      [10_840, 0],
+    ]);
+  });
+
+  it("values a crypto balance at each closed month's closing rate", () => {
+    // 0.5 BTC (stored in sats) bought in January; today it is booked at $48,000.
+    const accounts = [
+      account({
+        id: 1,
+        currentBalance: 48_000_000,
+        nativeBalance: 50_000_000,
+        foreignCurrency: 'BTC',
+      }),
+    ];
+    const txns = [
+      txn({ accountId: 1, date: '2026-01-10', inflow: 20_000_000, nativeInflow: 50_000_000 }),
+    ];
+    const rates = new Map([
+      [
+        'BTC',
+        new Map([
+          ['2026-01', 40_000],
+          ['2026-02', 60_000],
+        ]),
+      ],
+    ]);
+    const points = buildNetWorthSeries(
+      accounts,
+      txns,
+      ['2025-12', '2026-01', '2026-02', '2026-03'],
+      {
+        revaluations: [{ accountId: 1, date: '2026-02-01', delta: 28_000_000 }],
+        rates,
+        currentMonth: '2026-03',
+      }
+    );
+    // Dec: nothing yet. Jan/Feb: 0.5 BTC × closing rate. Mar (running): booked.
+    expect(points.map((p) => p.assets)).toEqual([0, 20_000_000, 30_000_000, 48_000_000]);
+  });
+
+  it('falls back to the booked value for months without a closing rate', () => {
+    const accounts = [
+      account({
+        id: 1,
+        currentBalance: 48_000_000,
+        nativeBalance: 50_000_000,
+        foreignCurrency: 'BTC',
+      }),
+    ];
+    const txns = [
+      txn({ accountId: 1, date: '2025-11-10', inflow: 20_000_000, nativeInflow: 50_000_000 }),
+    ];
+    const points = buildNetWorthSeries(accounts, txns, ['2025-12', '2026-01'], {
+      revaluations: [{ accountId: 1, date: '2026-01-05', delta: 28_000_000 }],
+      rates: new Map(),
+      currentMonth: '2026-01',
+    });
+    expect(points.map((p) => p.assets)).toEqual([20_000_000, 48_000_000]);
+  });
+});
+
 describe('buildNetWorthSeries with overdrafts', () => {
   it('counts an overdrawn checking account as debt, never as negative assets', () => {
     const accounts = [

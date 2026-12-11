@@ -4636,8 +4636,12 @@ msgid "Ask your own question"
 msgstr "Stell deine eigene Frage"
 
 #: src/pages/accounts/components/AssetLiabilityHistoryChart.tsx
-msgid "Asset & Liability History (24 months)"
-msgstr "Vermögens- & Schuldenhistorie (24 Monate)"
+msgid "Asset & Liability History"
+msgstr "Vermögens- & Schuldenhistorie"
+
+#: src/pages/accounts/components/AssetLiabilityHistoryChart.tsx
+#~ msgid "Asset & Liability History (24 months)"
+#~ msgstr "Vermögens- & Schuldenhistorie (24 Monate)"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/pages/accounts/AccountsPage.tsx
