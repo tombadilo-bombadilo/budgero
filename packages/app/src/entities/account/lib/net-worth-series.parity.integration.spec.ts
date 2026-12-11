@@ -142,6 +142,7 @@ describe('net worth and asset history from aggregates match the whole-ledger fol
     vi.setSystemTime(now);
     const accounts = services.accounts.listAccounts(budgetId);
     const ledger = services.transactions.getAllTransactions(budgetId);
+    const revaluations = services.currency.getBudgetRevaluations(budgetId);
     for (const periodMonths of [0.25, 0.5, 1, 3, 6, 12, 36]) {
       const rows = services.transactions.getBalanceHistoryRows(
         budgetId,
@@ -149,8 +150,13 @@ describe('net worth and asset history from aggregates match the whole-ledger fol
         'day'
       );
       expect(rows.length).toBeLessThan(ledger.length);
-      const before = buildNetWorthHistory(accounts, ledger, periodMonths);
-      const after = buildNetWorthHistory(accounts, balanceRowsToLedger(rows), periodMonths);
+      const before = buildNetWorthHistory(accounts, ledger, revaluations, periodMonths);
+      const after = buildNetWorthHistory(
+        accounts,
+        balanceRowsToLedger(rows),
+        revaluations,
+        periodMonths
+      );
       expect(after.length).toBeGreaterThan(0);
       expect(after).toEqual(before);
     }
@@ -193,9 +199,10 @@ describe('net worth and asset history from aggregates match the whole-ledger fol
       buildNetWorthHistory(
         accounts,
         balanceRowsToLedger(services.transactions.getBalanceHistoryRows(budgetId, fromDay, 'day')),
+        revaluations,
         1
       )
-    ).toEqual(buildNetWorthHistory(accounts, ledger, 1));
+    ).toEqual(buildNetWorthHistory(accounts, ledger, revaluations, 1));
     expect(
       buildMonthlyAssetHistory(
         accounts,

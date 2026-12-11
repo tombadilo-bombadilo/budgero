@@ -1,8 +1,7 @@
 import type { Account, BalanceHistoryRow } from '@budgero/core/browser';
 import {
-  eachDayOfInterval,
   eachMonthOfInterval,
-  isAfter,
+  startOfDay,
   isBefore,
   parseISO,
   startOfMonth,
@@ -10,12 +9,13 @@ import {
 } from 'date-fns';
 import { formatDate as format } from '@shared/lib/date-format';
 import { LIABILITY_ACCOUNT_TYPES } from '@entities/account/model/accountTypes';
-import {
-  computeDailyBalances,
-  groupTransactionsByAccount,
-  type HistoryTransaction,
-} from '@entities/account/lib/history';
+import { groupTransactionsByAccount, type HistoryTransaction } from '@entities/account/lib/history';
 import { valueAtMonthEnd, type MonthEndRates } from '@entities/currency/lib/month-end-rates';
+import {
+  valueDailyBalances,
+  type DailyValuation,
+  type ValuedLedgerRow,
+} from '@entities/account/lib/valued-balances';
 
 // The two account-page series (daily net worth, monthly asset/liability mix).
 // The math is unchanged from when the hooks folded every transaction of the
@@ -36,6 +36,8 @@ export interface NetWorthPoint {
   netWorth: number;
   totalAssets: number;
   totalLiabilities: number;
+  /** Value per account Type (liabilities as absolute values). */
+  byType?: Record<string, number>;
 }
 
 /** All amounts are integer milliunits (sums of stored transaction amounts). */
@@ -109,94 +111,59 @@ export function monthlyAssetWindowStart(months: number, now = new Date()): strin
 }
 
 /**
- * Daily net worth over the last `periodMonths` months: each account's balance
- * on each day (today: its stored balance), liabilities as absolute values.
+ * Daily net worth over the last `periodMonths` months, each account valued
+ * by `valueDailyBalances` (booked balance plus rate changes; foreign and
+ * crypto accounts at the day's rate where known). Liabilities are absolute.
  */
 export function buildNetWorthHistory(
   accounts: SeriesAccount[],
   allTransactions: HistoryLedgerRow[],
-  periodMonths: number
+  revaluations: RevaluationLedgerRow[],
+  periodMonths: number,
+  valuation?: DailyValuation
 ): NetWorthPoint[] {
   const endDate = new Date();
   const startDate = new Date();
   startDate.setMonth(startDate.getMonth() - periodMonths);
 
-  const transactionsByAccount = groupTransactionsByAccount(allTransactions);
+  const rows: ValuedLedgerRow[] = allTransactions.map((tx) => {
+    const net = (tx.InflowConverted || 0) - (tx.OutflowConverted || 0);
+    return { AccountId: tx.AccountId, Date: tx.Date, Net: net, NetNative: tx.NativeNet ?? net };
+  });
+  const { dates, byAccount } = valueDailyBalances(
+    accounts,
+    rows,
+    revaluations,
+    startOfDay(startDate),
+    startOfDay(endDate),
+    valuation
+  );
 
-  const accountHistories = new Map<number, { date: string; balance: number }[]>();
-
-  for (const account of accounts) {
-    const accountTransactions = transactionsByAccount.get(account.ID) || [];
-
-    const sortedTransactions = [...accountTransactions].sort(
-      (a, b) => new Date(a.Date).getTime() - new Date(b.Date).getTime()
-    );
-
-    const earliestTxDate =
-      sortedTransactions.length > 0 ? parseISO(sortedTransactions[0].Date) : endDate;
-
-    // Only calculate history from the start of our period OR the first transaction, whichever is later
-    const accountStartDate = isAfter(startDate, earliestTxDate) ? startDate : earliestTxDate;
-
-    // If the account has no transactions in our time period, skip it or use current balance only for today
-    if (isAfter(accountStartDate, endDate) || sortedTransactions.length === 0) {
-      // Account has no transactions in our period - only show current balance for today if it exists
-      if (account.BalanceNative !== null && account.BalanceNative !== undefined) {
-        accountHistories.set(account.ID, [
-          {
-            date: format(endDate, 'yyyy-MM-dd'),
-            balance: account.BalanceConverted ?? account.BalanceNative ?? 0,
-          },
-        ]);
-      }
-      continue;
-    }
-
-    accountHistories.set(
-      account.ID,
-      computeDailyBalances(sortedTransactions, accountStartDate, endDate)
-    );
-  }
-
-  const dates = eachDayOfInterval({ start: startDate, end: endDate });
-
-  const netWorthHistory: NetWorthPoint[] = dates.map((date) => {
-    const dateStr = format(date, 'yyyy-MM-dd');
+  const points: NetWorthPoint[] = dates.map((date, index) => {
     let totalAssets = 0;
     let totalLiabilities = 0;
-
+    const byType: Record<string, number> = {};
     for (const account of accounts) {
-      const accountHistory = accountHistories.get(account.ID);
-      const balancePoint = accountHistory?.find((point) => point.date === dateStr);
-
-      if (balancePoint) {
-        const currentAccountBalance = account.BalanceConverted ?? account.BalanceNative ?? 0;
-        const calculatedBalance = balancePoint.balance;
-
-        // If this is today's date, use the account's converted balance
-        // Otherwise use the calculated historical balance (which may need conversion applied)
-        const isToday = dateStr === format(new Date(), 'yyyy-MM-dd');
-        const balance = isToday ? currentAccountBalance : calculatedBalance;
-
-        const isLiability = LIABILITY_ACCOUNT_TYPES.has(account.Type || '');
-
-        if (isLiability) {
-          totalLiabilities += Math.abs(balance);
-        } else {
-          totalAssets += balance;
-        }
+      const balance = byAccount.get(account.ID)?.[index] ?? 0;
+      const type = account.Type || '';
+      if (LIABILITY_ACCOUNT_TYPES.has(type)) {
+        totalLiabilities += Math.abs(balance);
+        byType[type] = (byType[type] ?? 0) + Math.abs(balance);
+      } else {
+        totalAssets += balance;
+        byType[type] = (byType[type] ?? 0) + balance;
       }
     }
-
     return {
-      date: dateStr,
+      date,
       netWorth: totalAssets - totalLiabilities,
       totalAssets,
       totalLiabilities,
+      byType,
     };
   });
 
-  return netWorthHistory.filter((point) => point.totalAssets > 0 || point.totalLiabilities > 0);
+  return points.filter((point) => point.totalAssets > 0 || point.totalLiabilities > 0);
 }
 
 /** Closing-rate valuation of foreign-currency and crypto accounts. */

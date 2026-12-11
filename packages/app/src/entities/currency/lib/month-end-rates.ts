@@ -11,6 +11,8 @@
  */
 
 import { getCurrencyScale } from '@budgero/core/browser';
+import { addDays, differenceInCalendarDays, parseISO } from 'date-fns';
+import { formatDateISO } from '@shared/lib/date-utils';
 
 /** First day the public rate dataset serves; the server clamps earlier dates. */
 export const RATE_HISTORY_START = '2024-03-06';
@@ -98,4 +100,86 @@ export function valueAtMonthEnd(input: {
   return rate === null
     ? input.book
     : marketValue(input.native, rate, input.foreignCurrency, input.budgetCurrency);
+}
+
+// ---------------------------------------------------------------------------
+// Daily charts (Accounts net worth, sparklines, dashboard cash balance)
+
+/** currency → sorted sample dates and their rates (budget-currency units per unit). */
+export type DailyRates = ReadonlyMap<string, { dates: string[]; rates: number[] }>;
+
+export const NO_DAILY_RATES: DailyRates = new Map();
+
+/** A sampled rate is used for at most this many days after its date. */
+const MAX_RATE_AGE_DAYS = 35;
+
+export function toDailyRates(byDate: ReadonlyMap<string, ReadonlyMap<string, number>>): DailyRates {
+  const result = new Map<string, { dates: string[]; rates: number[] }>();
+  for (const [currency, rates] of byDate) {
+    const sorted = [...rates].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    result.set(currency, {
+      dates: sorted.map(([date]) => date),
+      rates: sorted.map(([, rate]) => rate),
+    });
+  }
+  return result;
+}
+
+function addDaysISO(date: string, days: number): string {
+  return formatDateISO(addDays(parseISO(date), days));
+}
+
+function daysBetween(from: string, to: string): number {
+  return differenceInCalendarDays(parseISO(to), parseISO(from));
+}
+
+/**
+ * The days a daily chart asks rates for, from `fromDate` up to yesterday:
+ * every day up to ~2 months, every 7 days up to ~13 months, else each month
+ * end. Keeps a 3-year chart at ~36 requests (cached per device after that).
+ */
+export function rateSampleDates(fromDate: string, today: string): string[] {
+  const start = fromDate < RATE_HISTORY_START ? RATE_HISTORY_START : fromDate;
+  const last = addDaysISO(today, -1);
+  if (!start || start > last) return [];
+  const span = daysBetween(start, last);
+  const dates = new Set<string>();
+  if (span <= 400) {
+    const step = span <= 62 ? 1 : 7;
+    for (let offset = 0; offset <= span; offset += step) dates.add(addDaysISO(start, offset));
+  } else {
+    dates.add(start);
+    let month = start.slice(0, 7);
+    while (monthEndDate(month) <= last) {
+      dates.add(monthEndDate(month));
+      const [y, m] = month.split('-').map(Number);
+      month = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+    }
+  }
+  dates.add(last);
+  return [...dates].filter((date) => date >= RATE_HISTORY_START).sort();
+}
+
+/** The latest sampled rate on or before `date`, if it is recent enough. */
+export function rateOnOrBefore(
+  rates: DailyRates,
+  currency: string | undefined,
+  date: string
+): number | null {
+  const series = currency ? rates.get(currency) : undefined;
+  if (!series || series.dates.length === 0) return null;
+  let lo = 0;
+  let hi = series.dates.length - 1;
+  let found = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (series.dates[mid] <= date) {
+      found = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  if (found < 0 || daysBetween(series.dates[found], date) > MAX_RATE_AGE_DAYS) return null;
+  return series.rates[found];
 }
