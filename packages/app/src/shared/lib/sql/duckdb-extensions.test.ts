@@ -4,12 +4,14 @@ import { dirname, resolve } from 'node:path';
 import {
   DUCKDB_EXTENSIONS_PATH,
   DUCKDB_WASM_PACKAGE_VERSION,
+  VENDORED_DUCKDB_EXTENSIONS,
   VENDORED_DUCKDB_VERSION,
 } from './duckdb-extensions';
 
 const appRoot = resolve(__dirname, '../../../..');
 
-it('vendors the json extension for both DuckDB builds', () => {
+// icu: CURRENT_DATE and today() need it; without it saved SQL widgets fail.
+it.each(VENDORED_DUCKDB_EXTENSIONS)('vendors the %s extension for both DuckDB builds', (name) => {
   for (const platform of ['wasm_eh', 'wasm_mvp']) {
     const file = resolve(
       appRoot,
@@ -17,7 +19,7 @@ it('vendors the json extension for both DuckDB builds', () => {
       DUCKDB_EXTENSIONS_PATH.slice(1),
       VENDORED_DUCKDB_VERSION,
       platform,
-      'json.duckdb_extension.wasm'
+      `${name}.duckdb_extension.wasm`
     );
     expect(existsSync(file)).toBe(true);
   }
