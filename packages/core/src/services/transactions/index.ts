@@ -19,6 +19,8 @@ import {
   AccountBalanceHistoryTransaction,
   SimilarTransaction,
   SimilarTransactionQuery,
+  TransferLinkCandidate,
+  TransferLinkCandidateQuery,
   GetTransactionsByAccountAndMonthRow,
   GetAllTransactions,
   GetTransactionsByCategoryAndMonthRow,
@@ -57,6 +59,7 @@ import {
   getTransferRateDetails as loadTransferRateDetails,
   type TransferRateDetails,
 } from './transfer-rate.js';
+import { balanceTransferPairs } from './transfer-balance.js';
 import { isAccountOnBudget } from './transfer-payee.js';
 import { clock } from '../../utils/clock.js';
 import { normalizeTimeOfDay, parseTimeOfDay } from '../../utils/time-of-day.js';
@@ -796,6 +799,9 @@ export class TransactionService {
       }
 
       for (const identity of importIdentities) imports.record(id, identity);
+
+      // The second leg completes the pair: both are worth the same in the budget currency.
+      if (transferId) balanceTransferPairs(this.db, { transferIds: [transferId] });
       debugLog('✅ Transaction added successfully with ID:', id);
       return id;
     };
@@ -879,6 +885,10 @@ export class TransactionService {
 
   findSimilarTransactions(query: SimilarTransactionQuery): SimilarTransaction[] {
     return this.queries.findSimilarTransactions(query);
+  }
+
+  findTransferLinkCandidates(query: TransferLinkCandidateQuery): TransferLinkCandidate[] {
+    return this.queries.findTransferLinkCandidates(query);
   }
 
   getTransactionsByAccountRange(
@@ -1090,12 +1100,23 @@ export class TransactionService {
    * transaction: a split parent's lines and mirror rows follow its amount,
    * date and account; a transfer's partner leg follows its amount.
    */
-  private async prepareRowFollowUps(after: Transaction): Promise<(() => void)[]> {
+  private async prepareRowFollowUps(
+    after: Transaction,
+    options: { balanceTransfer?: boolean } = {}
+  ): Promise<(() => void)[]> {
     const steps: (() => void)[] = [];
     const splitStep = await this.splits.prepareParentChange(after.ID, after);
     if (splitStep) steps.push(splitStep);
     const partnerStep = await this.preparePartnerSync(after);
     if (partnerStep) steps.push(partnerStep);
+    // After the partner followed: a transfer's two legs are worth the same in
+    // the budget currency (an exact restore puts both legs back by itself).
+    const transferId = after.TransferID;
+    if (transferId && options.balanceTransfer !== false) {
+      steps.push(() => {
+        balanceTransferPairs(this.db, { transferIds: [transferId] });
+      });
+    }
     return steps;
   }
 
@@ -1885,7 +1906,9 @@ export class TransactionService {
       ExchangeRate: amounts.ExchangeRate ?? null,
       ExchangeRateOverride: Boolean(amounts.ExchangeRateOverride),
     };
-    const followUps = await this.prepareRowFollowUps({ ...tx, ...values } as Transaction);
+    const followUps = await this.prepareRowFollowUps({ ...tx, ...values } as Transaction, {
+      balanceTransfer: false,
+    });
     this.db.transaction(() => {
       run(
         this.db,
@@ -1910,7 +1933,9 @@ export class TransactionService {
    * Prepare the partner-leg update for a transfer leg edit (two-leg transfers
    * only); `main` is the edited leg as it will be after the edit. The returned
    * step runs in the edit's own DB transaction, so both legs change together.
-   * - Same currency: the partner mirrors the amount (inflow <-> outflow).
+   * - Same currency: the partner mirrors the bank amount (inflow <-> outflow);
+   *   its budget value follows its own rate when the user set one, else the
+   *   edited leg's value.
    * - Different currencies, the sent (outflow) leg's amount edited in place:
    *   the received amount scales in proportion, so the transfer keeps the
    *   direct rate it had (120 -> 150 sent turns 80 received into 100). See
@@ -1989,54 +2014,43 @@ export class TransactionService {
       };
     }
 
-    // Same currency: mirror the amounts (inflow <-> outflow). Budget amounts
-    // mirror too; the partner's native amount follows its own rate.
-    const pInflowConverted = main.OutflowConverted ?? ZERO_MILLI;
-    const pOutflowConverted = main.InflowConverted ?? ZERO_MILLI;
-
-    let pInflowOriginal = pInflowConverted;
-    let pOutflowOriginal = pOutflowConverted;
-    if (partnerAcc.Currency !== budget.DisplayCurrency) {
-      if (partner.ExchangeRateOverride && partner.ExchangeRate) {
-        // The partner leg carries a manual rate override; honor it instead of the market rate
-        // so syncing the other leg doesn't silently overwrite the user's rate. ExchangeRate is
-        // account→budget, so original = converted / rate. (ExchangeRate/ExchangeRateOverride are
-        // left untouched by updateTransactionWithOriginal, keeping the leg self-consistent.)
-        pInflowOriginal = asMilli(
-          convertScaled(
-            pInflowConverted,
-            1 / partner.ExchangeRate,
-            budget.DisplayCurrency,
-            partnerAcc.Currency
-          )
-        );
-        pOutflowOriginal = asMilli(
-          convertScaled(
-            pOutflowConverted,
-            1 / partner.ExchangeRate,
-            budget.DisplayCurrency,
-            partnerAcc.Currency
-          )
-        );
-      } else {
-        pInflowOriginal = await this.currencyService.convertAmount(
-          pInflowConverted,
-          budget.DisplayCurrency,
+    // Same currency: the partner mirrors the bank amount (inflow <-> outflow),
+    // 50 EUR sent is 50 EUR received. Its budget value mirrors the edited
+    // leg's, unless the user set the partner's own rate; either way the pair
+    // is balanced afterwards (see transfer-balance.ts).
+    const pInflowOriginal = main.OutflowNative ?? main.OutflowConverted ?? ZERO_MILLI;
+    const pOutflowOriginal = main.InflowNative ?? main.InflowConverted ?? ZERO_MILLI;
+    let pInflowConverted = main.OutflowConverted ?? ZERO_MILLI;
+    let pOutflowConverted = main.InflowConverted ?? ZERO_MILLI;
+    const partnerForeign = partnerAcc.Currency !== budget.DisplayCurrency;
+    const partnerKeepsRate = Boolean(
+      partnerForeign && partner.ExchangeRateOverride && partner.ExchangeRate
+    );
+    if (partnerKeepsRate) {
+      pInflowConverted = asMilli(
+        convertScaled(
+          pInflowOriginal,
+          partner.ExchangeRate as number,
           partnerAcc.Currency,
-          partner.Date,
-          main.BudgetID
-        );
-        pOutflowOriginal = await this.currencyService.convertAmount(
-          pOutflowConverted,
-          budget.DisplayCurrency,
+          budget.DisplayCurrency
+        )
+      );
+      pOutflowConverted = asMilli(
+        convertScaled(
+          pOutflowOriginal,
+          partner.ExchangeRate as number,
           partnerAcc.Currency,
-          partner.Date,
-          main.BudgetID
-        );
-      }
+          budget.DisplayCurrency
+        )
+      );
     }
 
     return () => {
+      // A partner without its own rate is valued like the edited leg.
+      if (partnerForeign && !partnerKeepsRate) {
+        const rate = this.getTransactionByID(main.ID).ExchangeRate ?? null;
+        if (rate) this.queries.setExchangeRate(partner.ID, rate, false);
+      }
       this.queries.updateTransactionWithOriginal(
         partner.ID,
         pInflowOriginal,

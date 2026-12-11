@@ -155,6 +155,32 @@ export interface SimilarTransactionQuery {
   plainOnly?: boolean;
 }
 
+/** An eligible plain transaction in a target account that can be linked as a transfer's other leg. */
+export interface TransferLinkCandidate {
+  ID: number;
+  Date: string;
+  Payee: string;
+  Memo: string;
+  Category: string;
+  /** Positive native amount in the target account's currency scale. */
+  AmountNative: number;
+  Cleared: boolean;
+}
+
+export interface TransferLinkCandidateQuery {
+  accountId: number;
+  /** Required flow direction of the candidate leg ('inflow' or 'outflow'). */
+  direction: 'inflow' | 'outflow';
+  /** Reference date (yyyy-MM-dd) used to rank nearest-date candidates first. */
+  referenceDate: string;
+  /** Required exact positive native amount (for same-currency transfers). */
+  exactAmountNative?: number;
+  /** Optional case-insensitive filter matched against payee, memo, category, or date. */
+  search?: string;
+  /** Maximum rows to return. Defaults to 50. */
+  limit?: number;
+}
+
 /** Aggregate values needed by the account register without materializing every row. */
 export interface AccountTransactionSummary {
   TransactionCount: number;

@@ -262,9 +262,14 @@ export function TransactionsTable({
   const transferConversionActions = React.useMemo(
     () => ({
       requestConversion: transferConversion.requestConversion,
+      requestLinkPair: transferConversion.requestLinkPair,
       requestUnlink: transferConversion.requestUnlink,
     }),
-    [transferConversion.requestConversion, transferConversion.requestUnlink]
+    [
+      transferConversion.requestConversion,
+      transferConversion.requestLinkPair,
+      transferConversion.requestUnlink,
+    ]
   );
 
   // Currency display helper - use the correct formatter AND values

@@ -3,6 +3,7 @@ import { asMilli, type MilliUnits } from '../../money/index.js';
 import {
   assertValidExchangeRate,
   convertScaled,
+  roundToMinorUnit,
   getCurrencyScale,
 } from '../../currencies/index.js';
 import { CustomCurrencyRate } from './types.js';
@@ -14,6 +15,7 @@ import {
   getTransferIdsForCurrencyPair,
   getTransferRateDetails,
 } from '../transactions/transfer-rate.js';
+import { balanceTransferPairs } from '../transactions/transfer-balance.js';
 
 import { createLogger } from '../../logger.js';
 import { getRow, allRows, run } from '../../database/sql.js';
@@ -505,7 +507,23 @@ export class CurrencyService {
         (await this.getOrFetchRate(account.Currency, displayCurrency, today, budgetId));
       if (!rate) continue;
 
-      const target = convertScaled(account.BalanceNative, rate, account.Currency, displayCurrency);
+      // The rate lookup can wait on the network: read the balances again, so a
+      // change saved meanwhile is not trued up from stale numbers.
+      const current = getRow<{ BalanceNative: number; BalanceConverted: number | null }>(
+        this.db,
+        `SELECT BalanceNative, BalanceConverted FROM accounts WHERE ID = ?`,
+        account.ID
+      );
+      if (!current || current.BalanceConverted == null) continue;
+      account.BalanceNative = current.BalanceNative;
+      account.BalanceConverted = current.BalanceConverted;
+
+      // Whole cents (the display currency's minor unit), so the day's gain or
+      // loss and Ready to Assign move by the same shown amount.
+      const target = roundToMinorUnit(
+        convertScaled(account.BalanceNative, rate, account.Currency, displayCurrency),
+        displayCurrency
+      );
       const delta = target - account.BalanceConverted;
       if (Math.abs(delta) < CurrencyService.REVALUATION_EPSILON_MILLI) continue;
 
@@ -727,6 +745,8 @@ export class CurrencyService {
     }
     // Split lines follow their parent's re-converted amount.
     this.transactionQueries.resyncSplitLinesForAccounts([...affectedAccounts]);
+    // A re-valued transfer leg takes its partner along (same budget value).
+    balanceTransferPairs(this.db, { accountIds: [...affectedAccounts] });
 
     if (updated > 0) {
       debugLog(`Resynced ${updated} pending conversions to official rates`, { budgetId });
@@ -931,6 +951,8 @@ export class CurrencyService {
     }
     // Split lines follow their parent's re-converted amount.
     this.transactionQueries.resyncSplitLinesForAccounts([...affectedAccounts]);
+    // A re-valued transfer leg takes its partner along (same budget value).
+    balanceTransferPairs(this.db, { accountIds: [...affectedAccounts] });
 
     const transferCount = await this.recalculateTransfersForDateRange(
       fromCurrency,
@@ -1293,6 +1315,8 @@ export class CurrencyService {
         rateFor
       );
     }
+    // Transfers into or out of this account keep one budget value on both legs.
+    balanceTransferPairs(this.db, { accountIds: [accountId] });
   }
 
   private async recalculateAccountTransactions(

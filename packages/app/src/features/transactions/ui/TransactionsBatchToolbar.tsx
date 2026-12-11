@@ -14,6 +14,7 @@ import {
   RefreshCw,
   CircleCheck,
   Copy,
+  ArrowLeftRight,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -51,6 +52,8 @@ import { getLocalOrManualRate, saveManualRate } from '@entities/currency/lib/cur
 import { getTodayISO } from '@shared/lib/date-utils';
 import { toastError } from '@shared/lib/errors';
 import { splitExistingSelection } from '@features/transactions/lib/selection';
+import { useTransferConversionActions } from '@features/transactions/api/transfer-conversion-context';
+import { getTransferToolbarAction } from '@features/transactions/lib/transfer-conversion';
 
 interface TransactionsBatchToolbarProps {
   selectedRowIds: number[];
@@ -104,6 +107,18 @@ export function TransactionsBatchToolbar({
   const singleSelectedTransaction =
     selectedTransactions.length === 1 ? selectedTransactions[0] : null;
   const canCreateRecurring = Boolean(onCreateRecurring && singleSelectedTransaction);
+  const transferActions = useTransferConversionActions();
+  const transferAction = React.useMemo(
+    () =>
+      transferActions
+        ? getTransferToolbarAction({
+            selectedTransactions,
+            accounts: accountsData,
+            fallbackAccountId: selectedAccount?.ID,
+          })
+        : null,
+    [accountsData, selectedAccount?.ID, selectedTransactions, transferActions]
+  );
 
   const hasUncategorized = selectedTransactions.some((t) => !t.CategoryID || t.CategoryID === 0);
   const uncategorizedCount = selectedTransactions.filter(
@@ -276,6 +291,39 @@ export function TransactionsBatchToolbar({
         )}
       </div>
       <div className="flex items-center gap-2">
+        {transferActions && transferAction?.kind === 'pair' && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 px-2.5 text-xs"
+            onClick={() =>
+              void transferActions.requestLinkPair(
+                transferAction.primaryId,
+                transferAction.secondaryId,
+                { onSuccess: clearSelection }
+              )
+            }
+          >
+            <ArrowLeftRight className="h-3 w-3" />
+            <Trans>Link transfer</Trans>
+          </Button>
+        )}
+        {transferActions && transferAction?.kind === 'single' && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 px-2"
+            aria-label={t`Convert to transfer`}
+            title={t`Convert to transfer`}
+            onClick={() =>
+              void transferActions.requestConversion(transferAction.transactionId, undefined, {
+                onSuccess: clearSelection,
+              })
+            }
+          >
+            <ArrowLeftRight className="h-3 w-3" />
+          </Button>
+        )}
         {canCreateRecurring && singleSelectedTransaction && (
           <Button
             variant="outline"

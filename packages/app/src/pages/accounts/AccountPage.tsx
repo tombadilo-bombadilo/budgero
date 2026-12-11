@@ -52,9 +52,13 @@ import {
 import { AccountHeader } from './components/AccountHeader';
 import { FlowStat } from './components/FlowStat';
 import { ValueChangeStat } from './components/ValueChangeStat';
+import { ExchangeRateChangeRow } from './components/ExchangeRateChangeRow';
 import { AccountSummaryCards } from './components/AccountSummaryCards';
 import { AccountDateRangeControls } from './components/AccountDateRangeControls';
 import { AccountTransactionsSection } from './components/AccountTransactionsSection';
+
+/** Rates to read, not to compute with: six decimals at most. */
+const formatRateForDisplay = (rate: number) => formatExchangeRate(rate, 6);
 
 export default function AccountPage() {
   const { t } = useLingui();
@@ -456,7 +460,7 @@ export default function AccountPage() {
                     summary={revaluationSummary}
                     onBudget={Boolean(selectedAccount.OnBudget)}
                     formatBudgetMilliAmount={formatBudgetMilliAmount}
-                    formatRate={formatExchangeRate}
+                    formatRate={formatRateForDisplay}
                     accountCurrency={selectedAccount.Currency}
                     budgetCurrency={selectedBudget.DisplayCurrency}
                     size="sm"
@@ -548,7 +552,7 @@ export default function AccountPage() {
                   summary={revaluationSummary}
                   onBudget={Boolean(selectedAccount.OnBudget)}
                   formatBudgetMilliAmount={formatBudgetMilliAmount}
-                  formatRate={formatExchangeRate}
+                  formatRate={formatRateForDisplay}
                   accountCurrency={selectedAccount.Currency}
                   budgetCurrency={selectedBudget.DisplayCurrency}
                   size="md"
@@ -576,6 +580,21 @@ export default function AccountPage() {
             </Alert>
           </div>
         )}
+
+        {selectedAccount &&
+          selectedBudget &&
+          selectedAccount.Currency !== selectedBudget.DisplayCurrency && (
+            <div className="px-3 pb-3 sm:px-6">
+              <ExchangeRateChangeRow
+                accountId={selectedAccount.ID}
+                summary={revaluationSummary}
+                onBudget={Boolean(selectedAccount.OnBudget)}
+                formatBudgetMilliAmount={formatBudgetMilliAmount}
+                accountCurrency={selectedAccount.Currency}
+                budgetCurrency={selectedBudget.DisplayCurrency}
+              />
+            </div>
+          )}
 
         {/* Transactions Section */}
         <div className="flex-1 sm:px-6 space-y-6">

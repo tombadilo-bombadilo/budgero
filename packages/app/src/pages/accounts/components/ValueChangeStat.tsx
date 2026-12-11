@@ -147,7 +147,7 @@ export function ValueChangeStat({
         ) : (
           <p className="text-xs text-muted-foreground">
             <Trans>
-              Value changes are journaled once per day — history builds up as rates move.
+              Budgero records one value change per day, so the history grows as rates move.
             </Trans>
           </p>
         )}
@@ -188,8 +188,8 @@ export function ValueChangeStat({
 
         <p className="text-[0.6875rem] text-muted-foreground border-t border-border pt-2">
           {onBudget
-            ? t`This account is on-budget: these changes are included in Ready to Assign.`
-            : t`Tracking-only account: these changes affect net worth but not Ready to Assign.`}
+            ? t`This account is in your budget, so these changes count in Ready to Assign.`
+            : t`This is a tracking-only account, so these changes affect your net worth, not Ready to Assign.`}
         </p>
       </PopoverContent>
     </Popover>

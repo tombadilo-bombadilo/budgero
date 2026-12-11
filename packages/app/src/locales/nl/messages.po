@@ -285,6 +285,11 @@ msgstr "{0, plural, one {{1}/dag over · # dag} other {{2}/dag over · # dagen}}
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# rekening} other {# rekeningen}}"
 
+#. placeholder {0}: candidates.length
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "{0, plural, one {# available} other {# available}}"
+msgstr "{0, plural, one {# beschikbaar} other {# beschikbaar}}"
+
 #. placeholder {0}: result.reviews
 #: src/features/bank-sync/ui/BankAutoSync.tsx
 #~ msgid "{0, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
@@ -653,8 +658,8 @@ msgstr "{0} vandaag actief / {1} actief in de afgelopen 30 dagen"
 
 #. placeholder {0}: pending.counterpartName
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "{0} already has a transaction that looks like the other side."
-msgstr "{0} heeft al een transactie die op de andere kant lijkt."
+#~ msgid "{0} already has a transaction that looks like the other side."
+#~ msgstr "{0} heeft al een transactie die op de andere kant lijkt."
 
 #. placeholder {0}: account.Name
 #: src/features/account-management/ui/ArchiveAccountDialog.tsx
@@ -3127,13 +3132,17 @@ msgstr "90 dagen"
 #. placeholder {0}: ownAccount.Currency
 #. placeholder {1}: counterpart.Currency
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "A {0} to {1} rate is required to convert this transaction."
-msgstr "Er is een wisselkoers van {0} naar {1} nodig om deze transactie om te zetten."
+#~ msgid "A {0} to {1} rate is required to convert this transaction."
+#~ msgstr "Er is een wisselkoers van {0} naar {1} nodig om deze transactie om te zetten."
 
 #. placeholder {0}: fromAccount.Currency
 #: src/features/transactions/ui/add-transaction/useAddTransactionForm.ts
 msgid "A {0} to {budgetCurrency} rate is required to save the received amount."
 msgstr "Een wisselkoers van {0} naar {budgetCurrency} is nodig om het ontvangen bedrag op te slaan."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+#~ msgid "A bank or an exchange office uses its own rate and often adds a fee. So the amount that arrives is usually worth a little less than the amount that left. Sometimes it is worth more."
+#~ msgstr "Een bank of wisselkantoor gebruikt een eigen koers en rekent vaak kosten. Daardoor is het bedrag dat aankomt meestal iets minder waard dan het bedrag dat is vertrokken. Soms is het meer waard."
 
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 msgid "A bank returned no accounts. In the <0>control panel</0>, link those accounts to your app, then reconnect the bank."
@@ -3709,8 +3718,8 @@ msgid "Add a metric in Summarize first."
 msgstr "Voeg eerst een metriek toe bij Samenvatten."
 
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Add a new transaction"
-msgstr "Nieuwe transactie toevoegen"
+#~ msgid "Add a new transaction"
+#~ msgstr "Nieuwe transactie toevoegen"
 
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "Add a new user to this deployment. Share the password securely."
@@ -3941,10 +3950,24 @@ msgstr "Toevoegen..."
 msgid "Adding…"
 msgstr "Toevoegen…"
 
+#. placeholder {0}: formatNativeAmount(counterpartAmount, targetAccount.Currency)
+#. placeholder {1}: targetAccount.Currency
+#. placeholder {2}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Adds a new matching transaction of {0} {1} to {2} using the exchange rate."
+msgstr "Voegt een nieuwe bijpassende transactie van {0} {1} toe aan {2} op basis van de wisselkoers."
+
+#. placeholder {0}: formatNativeAmount(counterpartAmount, targetAccount.Currency)
+#. placeholder {1}: targetAccount.Currency
+#. placeholder {2}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Adds a new matching transaction of {0} {1} to {2}."
+msgstr "Voegt een nieuwe bijpassende transactie van {0} {1} toe aan {2}."
+
 #. placeholder {0}: pending.counterpartName
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Adds another one to {0} and leaves the existing one as it is."
-msgstr "Voegt er nog een toe aan {0} en laat de bestaande zoals hij is."
+#~ msgid "Adds another one to {0} and leaves the existing one as it is."
+#~ msgstr "Voegt er nog een toe aan {0} en laat de bestaande zoals hij is."
 
 #: src/features/debt/ui/PayoffSimulator.tsx
 #: src/pages/accounts/components/AccountDateRangeControls.tsx
@@ -4175,6 +4198,7 @@ msgstr "Alle rapporten"
 msgid "all time"
 msgstr "altijd"
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/pages/accounts/components/ValueChangeStat.tsx
 #: src/pages/analytics/analytics-state.ts
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
@@ -5166,6 +5190,10 @@ msgstr "Banktransactie-ID is al geïmporteerd"
 msgid "Banks"
 msgstr "Banken"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Banks and exchange services set their own rates and often charge a fee. Because of that, what arrives is usually worth a little less, or sometimes more."
+msgstr "Banken en wisselkantoren bepalen hun eigen koers en rekenen vaak kosten. Daardoor is wat aankomt meestal iets minder waard, of soms juist meer."
+
 #: src/features/transactions/ui/form/DuplicateTransactionHint.tsx
 msgid "Banks often list a pending charge and the settled one on different dates. This flags transactions in the same account with a similar amount (within {tolerance}) up to {days} days apart."
 msgstr "Banken tonen een voorlopige en de definitieve afschrijving vaak op verschillende datums. Gemarkeerd worden transacties in dezelfde rekening met een vergelijkbaar bedrag (binnen {tolerance}) tot {days} dagen uit elkaar."
@@ -5333,9 +5361,29 @@ msgstr "Boekhandel"
 msgid "Both accounts use the same currency, so this transfer has no conversion rate."
 msgstr "Beide rekeningen gebruiken dezelfde valuta, dus deze overboeking heeft geen wisselkoers."
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+#~ msgid "Both amounts are saved exactly as your bank shows them."
+#~ msgstr "Beide bedragen worden precies zo opgeslagen als je bank ze toont."
+
 #: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "Both need a personal account in the settlement terms to record the payment."
 msgstr "Beiden hebben een persoonlijke rekening in de verrekenregels nodig om de betaling vast te leggen."
+
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Both sides are regular transactions now"
+msgstr "Beide kanten zijn nu gewone transacties"
+
+#: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
+msgid "Both sides of a transfer count as the same value in your budget, so one of these rates follows from the two amounts."
+msgstr "Beide kanten van een overboeking tellen in je budget voor dezelfde waarde. Een van deze koersen volgt dus uit de twee bedragen."
+
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Both transactions must be in different accounts with opposite directions and matching amounts."
+msgstr "Beide transacties moeten op verschillende rekeningen staan, een tegengestelde richting hebben en hetzelfde bedrag hebben."
+
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Both transactions must be in different accounts with opposite directions."
+msgstr "Beide transacties moeten op verschillende rekeningen staan en een tegengestelde richting hebben."
 
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Brazilian Real"
@@ -5501,6 +5549,14 @@ msgstr "Budgero Beheer"
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 msgid "Budgero never sees this secret — but whatever channel you share through will. For the strongest privacy, hand it over in person or via an end-to-end encrypted app (Signal, iMessage, WhatsApp). We can’t show this code again, so capture it now."
 msgstr "Budgero ziet dit geheim nooit — maar het kanaal waar je het doorheen deelt wel. Voor de sterkste privacy, geef het persoonlijk of via een end-to-end-versleutelde app door (Signal, iMessage, WhatsApp). We kunnen deze code niet opnieuw tonen, dus sla hem nu op."
+
+#: src/pages/accounts/components/ValueChangeStat.tsx
+msgid "Budgero records one value change per day, so the history grows as rates move."
+msgstr "Budgero legt één waardewijziging per dag vast, dus de geschiedenis groeit naarmate de koersen veranderen."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Budgero saves both amounts exactly as your bank shows them."
+msgstr "Budgero slaat beide bedragen precies zo op als je bank ze toont."
 
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 msgid "Budgero stops syncing this bank and revokes its access at Enable Banking. Links stay, so reconnecting the bank later picks up where it left off. Imported transactions stay."
@@ -5792,6 +5848,10 @@ msgstr "Op type"
 msgid "Cadence"
 msgstr "Frequentie"
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Calculating matching leg…"
+msgstr "Tegenboeking berekenen…"
+
 #: src/pages/settings/DataManagementPage.tsx
 msgid "Calculating…"
 msgstr "Berekenen…"
@@ -5849,10 +5909,10 @@ msgstr "Canadese dollar"
 #: src/features/settings/directory-manager/DirectoryTable.tsx
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
 #: src/features/subscription/ui/ExportDataCard.tsx
-#: src/features/transactions/api/useTransferConversion.tsx
 #: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
 #: src/features/transactions/ui/add-transaction/TransactionFormActions.tsx
 #: src/features/transactions/ui/cells/ExchangeRateCell.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
 #: src/features/transactions/ui/desktop-table/InlineTransactionRow.tsx
 #: src/features/transactions/ui/desktop-table/SplitDetailsDialog.tsx
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
@@ -6011,6 +6071,12 @@ msgstr "Inhalen"
 #: src/widgets/command-palette/CommandPalette.tsx
 msgid "Categories"
 msgstr "Categorieën"
+
+#. placeholder {0}: source.categoryName
+#. placeholder {1}: selectedCandidate?.Category
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Categories ({0} and {1}) will be replaced with Transfers so neither side counts as spending."
+msgstr "De categorieën ({0} en {1}) worden vervangen door Overboekingen zodat geen van beide kanten meetelt als uitgave."
 
 #: src/features/ai/ui/AICategorizeDialog.tsx
 msgid "Categories Applied!"
@@ -7249,8 +7315,8 @@ msgid "Convert existing amounts"
 msgstr "Bestaande bedragen omrekenen"
 
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Convert to a transfer?"
-msgstr "Omzetten naar een overboeking?"
+#~ msgid "Convert to a transfer?"
+#~ msgstr "Omzetten naar een overboeking?"
 
 #: src/features/payees/ui/PayeeCombobox.tsx
 msgid "Convert to regular transaction"
@@ -7261,6 +7327,8 @@ msgid "Convert to SQL"
 msgstr "Omzetten naar SQL"
 
 #: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
 msgid "Convert to transfer"
 msgstr "Omzetten naar overboeking"
 
@@ -7269,22 +7337,26 @@ msgid "Convert transfer to transaction"
 msgstr "Overboeking omzetten naar transactie"
 
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Converted back to a regular transaction"
-msgstr "Teruggezet naar een gewone transactie"
+#~ msgid "Converted back to a regular transaction"
+#~ msgstr "Teruggezet naar een gewone transactie"
 
-#. placeholder {0}: prepared.counterpartName
+#. placeholder {0}: choice.targetAccount.Name
 #: src/features/transactions/api/useTransferConversion.tsx
 msgid "Converted to a transfer with {0}"
 msgstr "Omgezet naar een overboeking met {0}"
 
 #. placeholder {0}: prepared.counterpartName
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Converted to a transfer with the existing transaction in {0}"
-msgstr "Omgezet naar een overboeking met de bestaande transactie in {0}"
+#~ msgid "Converted to a transfer with the existing transaction in {0}"
+#~ msgstr "Omgezet naar een overboeking met de bestaande transactie in {0}"
 
 #: src/pages/explorer-page/SqlQuestionView.tsx
 msgid "Converted to SQL. Saving replaces the notebook version."
 msgstr "Omgezet naar SQL. Opslaan vervangt de notebookversie."
+
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Converting…"
+msgstr "Omzetten…"
 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Copied path"
@@ -7562,6 +7634,10 @@ msgstr "Het koppelen van de bank kon niet worden afgerond"
 msgid "Couldn't link this account"
 msgstr "Kon deze rekening niet koppelen"
 
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Couldn't link transactions"
+msgstr "Kan transacties niet koppelen"
+
 #: src/features/bank-sync/ui/BankConnectionPanel.tsx
 msgid "Couldn't load accounts from {provider}"
 msgstr "Rekeningen konden niet worden geladen van {provider}"
@@ -7725,6 +7801,10 @@ msgstr "Maak een nieuwe categoriegroep aan om je budgetcategorieën te ordenen"
 #: src/features/category-management/ui/AddCategoryDialog.tsx
 msgid "Create a new category in this group"
 msgstr "Maak een nieuwe categorie aan in deze groep"
+
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Create a new transaction"
+msgstr "Nieuwe transactie aanmaken"
 
 #: src/features/budget-management/ui/create-budget-form/YnabPatHelpPopover.tsx
 msgid "Create a YNAB personal access token"
@@ -9899,18 +9979,47 @@ msgstr "Doel overschreden! Deze maand {saved} gespaard"
 msgid "Excellent for structured outputs"
 msgstr "Uitstekend voor gestructureerde uitvoer"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Exchange gain"
+msgstr "Koerswinst"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Exchange gain: {difference}"
+msgstr "Koerswinst: {difference}"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Exchange gains and losses"
+msgstr "Koerswinst en koersverlies"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Exchange loss"
+msgstr "Koersverlies"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Exchange loss: {difference}"
+msgstr "Koersverlies: {difference}"
+
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Exchange Rate"
 msgstr "Wisselkoers"
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Exchange rate change"
+msgstr "Valutakoerswijziging"
 
 #: src/features/transactions/ui/form/CurrencyConversionNotice.tsx
 msgid "Exchange rate not available"
 msgstr "Wisselkoers niet beschikbaar"
 
-#: src/features/transactions/api/useTransferConversion.tsx
 #: src/features/transactions/ui/add-transaction/useAddTransactionForm.ts
 msgid "Exchange rate unavailable"
 msgstr "Wisselkoers niet beschikbaar"
+
+#. placeholder {0}: source.ownAccount.Currency
+#. placeholder {1}: targetAccount.Currency
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Exchange rate unavailable between {0} and {1}. Link an existing transaction instead, or add a manual rate."
+msgstr "Geen wisselkoers beschikbaar tussen {0} en {1}. Koppel in plaats daarvan een bestaande transactie of voeg een handmatige koers toe."
 
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Exchange rates are fetched daily and cached inside your budget file."
@@ -10752,6 +10861,10 @@ msgstr "Voor creditcards benadert dit een vast betalingsschema. De werkelijke mi
 msgid "For receipt/image scanning"
 msgstr "Voor het scannen van bonnetjes/afbeeldingen"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "For the transfer itself, both sides have the same value in your budget. A transfer never creates or removes money on its own."
+msgstr "Voor de overboeking zelf hebben beide kanten dezelfde waarde in je budget. Een overboeking maakt of verwijdert uit zichzelf nooit geld."
+
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "For this month"
 msgstr "Voor deze maand"
@@ -11532,6 +11645,10 @@ msgstr "Hoe worden gedeelde uitgaven verdeeld?"
 msgid "How are you starting?"
 msgstr "Hoe begin je?"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "How Budgero counts it"
+msgstr "Zo rekent Budgero"
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "How did you hear about us?"
 msgstr "Hoe heb je over ons gehoord?"
@@ -11607,6 +11724,7 @@ msgstr "Hoe moet de assistent omgaan met acties zoals het toevoegen van transact
 msgid "How this device's data compares to the server, and what is still syncing."
 msgstr "Hoe de gegevens op dit apparaat zich verhouden tot de server, en wat nog wordt gesynchroniseerd."
 
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
 #: src/features/page-guides/ui/PageGuideButton.tsx
 msgid "How this works"
 msgstr "Zo werkt het"
@@ -11671,6 +11789,13 @@ msgstr "Als je een abonnement neemt, kun je direct weer toegang krijgen tot je e
 #: src/pages/settings/ai/ConnectionTestPanel.tsx
 msgid "If you're accessing Budgero over HTTPS, Ollama needs to allow your origin. Start Ollama with <0>OLLAMA_ORIGINS=* ollama serve</0> or set the <1>OLLAMA_ORIGINS</1> environment variable in your Ollama service config."
 msgstr "Als je Budgero via HTTPS gebruikt, moet Ollama je origin toestaan. Start Ollama met <0>OLLAMA_ORIGINS=* ollama serve</0> of stel de omgevingsvariabele <1>OLLAMA_ORIGINS</1> in je Ollama-serviceconfiguratie in."
+
+#. placeholder {0}: impliedRate.sourceCurrency
+#. placeholder {1}: formatLocalRate(i18n, impliedRate.rate)
+#. placeholder {2}: impliedRate.destinationCurrency
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Implied rate: 1 {0} = {1} {2}"
+msgstr "Afgeleide koers: 1 {0} = {1} {2}"
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportTab.tsx
 msgid "Import"
@@ -11891,6 +12016,14 @@ msgstr "Bezig / onderbroken"
 msgid "In ranges of"
 msgstr "In bereiken van"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "In Ready to Assign: the \"Currency rate changes\" line. Only accounts that are in your budget count there."
+msgstr "In «Te verdelen»: de regel «Valutakoerswijzigingen». Daar tellen alleen rekeningen mee die in je budget zitten."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "In the account: the \"Exchange rate change\" row above its transactions."
+msgstr "In de rekening: de regel «Valutakoerswijziging» boven de transacties."
+
 #: src/pages/settings/subscription/PlanSelection.tsx
 msgid "In the billing portal, you can:"
 msgstr "In het facturatieportaal kun je:"
@@ -12065,6 +12198,11 @@ msgstr "Inkomsten"
 msgid "Inflow from debt accounts"
 msgstr "Instroom van schuldrekeningen"
 
+#. placeholder {0}: source.ownAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Inflow to {0}"
+msgstr "Inkomsten op {0}"
+
 #: src/pages/analytics/reports/InOutReport.tsx
 msgid "Inflow vs Outflow"
 msgstr "Inkomsten vs Uitgaven"
@@ -12105,6 +12243,10 @@ msgstr "Binnen {drilldownTitle}"
 #: src/pages/analytics/reports/FlowReport.tsx
 msgid "Inside {drilldownTitle} · {0}"
 msgstr "Binnen {drilldownTitle} · {0}"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+#~ msgid "Inside the transfer, both sides count as the same value in your budget. A transfer never creates or removes money by itself."
+#~ msgstr "Binnen de overboeking tellen beide kanten in je budget voor dezelfde waarde. Een overboeking maakt of verwijdert uit zichzelf nooit geld."
 
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "Inspect or edit the direct rate between the two accounts. Budget rates are shown separately below."
@@ -12746,6 +12888,10 @@ msgstr "Vorig jaar"
 msgid "Later"
 msgstr "Later"
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Latest changes in this account"
+msgstr "Laatste wijzigingen in deze rekening"
+
 #: src/features/sync-diagnostics/ui/MutationLogCard.tsx
 msgid "Latest changes stored on the server, decrypted on this device. Click a change to see its details."
 msgstr "De nieuwste wijzigingen op de server, ontsleuteld op dit apparaat. Klik op een wijziging om de details te zien."
@@ -12919,6 +13065,10 @@ msgstr "Koppelen"
 msgid "Link {0}"
 msgstr "{0} koppelen"
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Link an existing transaction"
+msgstr "Bestaande transactie koppelen"
+
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
 msgid "Link and import"
 msgstr "Koppelen en importeren"
@@ -12928,14 +13078,29 @@ msgstr "Koppelen en importeren"
 msgid "Link its accounts to start importing."
 msgstr "Koppel de rekeningen om te beginnen met importeren."
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Link this transaction with an existing one in another account, or create a new matching leg."
+msgstr "Koppel deze transactie aan een bestaande transactie op een andere rekening, of maak een nieuwe tegenboeking aan."
+
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "Link to Transaction"
 msgstr "Koppelen aan transactie"
+
+#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
+msgid "Link transfer"
+msgstr "Overboeking koppelen"
 
 #. placeholder {0}: remote.name
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
 msgid "Linked {0}"
 msgstr "{0} gekoppeld"
+
+#. placeholder {0}: choice.targetAccount.Name
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Linked transfer with the existing transaction in {0}"
+msgstr "Overboeking gekoppeld aan de bestaande transactie in {0}"
 
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
 msgid "Linking…"
@@ -14779,6 +14944,16 @@ msgstr "Nog geen eerdere versies. Elke keer dat deze werkruimte synchroniseert, 
 msgid "No eligible income was found for part of this period, so the shared expenses there are split equally."
 msgstr "Voor een deel van deze periode is geen meetellend inkomen gevonden, dus worden de gedeelde uitgaven daar gelijk verdeeld."
 
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No eligible inflows found in {0}."
+msgstr "Geen geschikte inkomsten gevonden in {0}."
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No eligible outflows found in {0}."
+msgstr "Geen geschikte uitgaven gevonden in {0}."
+
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "No end date"
 msgstr "Geen einddatum"
@@ -14929,6 +15104,11 @@ msgstr "Geen overeenkomende begunstigden. Gebruik \"Aanmaken\" hieronder."
 #: src/pages/explorer-page/components/SchemaSidebar.tsx
 msgid "No matching schema items."
 msgstr "Geen overeenkomende schema-items."
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No matching transactions found in {0}."
+msgstr "Geen overeenkomende transacties gevonden in {0}."
 
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 msgid "No members yet."
@@ -15190,6 +15370,20 @@ msgstr "Geen ondergefinancierde doelen"
 msgid "No Undo"
 msgstr "Niet ongedaan te maken"
 
+#. placeholder {0}: formatNativeAmount(source.flow.amount, targetAccount.Currency)
+#. placeholder {1}: targetAccount.Currency
+#. placeholder {2}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No unlinked inflows of {0} {1} found in {2}."
+msgstr "Geen ongekoppelde inkomsten van {0} {1} gevonden in {2}."
+
+#. placeholder {0}: formatNativeAmount(source.flow.amount, targetAccount.Currency)
+#. placeholder {1}: targetAccount.Currency
+#. placeholder {2}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No unlinked outflows of {0} {1} found in {2}."
+msgstr "Geen ongekoppelde uitgaven van {0} {1} gevonden in {2}."
+
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "No upcoming dates"
 msgstr "Geen aankomende data"
@@ -15268,6 +15462,10 @@ msgstr "Geen datum. Probeer een dag zoals 24, of +1 voor morgen."
 #: src/features/transactions/ui/form/DuplicateTransactionHint.tsx
 msgid "Not a duplicate"
 msgstr "Geen duplicaat"
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Not a transaction. Your {accountCurrency} balance did not change."
+msgstr "Geen transactie. Je saldo in {accountCurrency} is niet veranderd."
 
 #: src/features/sync-diagnostics/ui/MutationLogCard.tsx
 msgid "Not applied"
@@ -15409,6 +15607,10 @@ msgstr "Niets gepland. Terugkerende afschrijvingen en transacties met een datum 
 msgid "Nothing was assigned in this period yet."
 msgstr "In deze periode is nog niets toegewezen."
 
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Nothing was deleted. The other side stays in {otherAccount}."
+msgstr "Er is niets verwijderd. De andere kant blijft in {otherAccount}."
+
 #: src/pages/analytics/report-answers.ts
 msgid "Nothing was spent in this period."
 msgstr "In deze periode is niets uitgegeven."
@@ -15517,6 +15719,7 @@ msgstr "van {goalText}"
 
 #: src/features/account-management/ui/AccountOrderCard.tsx
 #: src/features/payees/ui/PayeeCombobox.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
 msgid "Off budget"
 msgstr "Buiten budget"
 
@@ -16047,7 +16250,7 @@ msgstr "Andere beschikbare werkruimtes"
 msgid "Other income"
 msgstr "Overige inkomsten"
 
-#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
 msgid "Other side of the transfer"
 msgstr "Andere kant van de overboeking"
 
@@ -16086,6 +16289,11 @@ msgstr "van de {0}begroot"
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Outflow"
 msgstr "Uitgaven"
+
+#. placeholder {0}: source.ownAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Outflow from {0}"
+msgstr "Uitgaven vanaf {0}"
 
 #: src/shared/lib/search-query-parser.ts
 msgid "Outflows"
@@ -16274,6 +16482,16 @@ msgstr "Betaald tot nu toe pas je aan via transacties (inkomsten). Hier kun je m
 #: src/pages/admin/RevenueSection.tsx
 msgid "Paid within 30 days"
 msgstr "Binnen 30 dagen betaald"
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Pair with an existing inflow in {0} instead of creating a duplicate."
+msgstr "Koppel aan bestaande inkomsten in {0} in plaats van een duplicaat aan te maken."
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Pair with an existing outflow in {0} instead of creating a duplicate."
+msgstr "Koppel aan bestaande uitgaven in {0} in plaats van een duplicaat aan te maken."
 
 #: src/shared/lib/theme/presets.ts
 msgid "Paper"
@@ -17595,7 +17813,7 @@ msgstr "Koerssimulatie mislukt: {0}"
 msgid "Rate updated"
 msgstr "Koers bijgewerkt"
 
-#. placeholder {0}: formatExchangeRate(exchangeRate)
+#. placeholder {0}: formatLocalRate(i18n, exchangeRate)
 #: src/features/transactions/ui/form/CurrencyConversionNotice.tsx
 msgid "Rate: 1 {fromCurrency} = {0} {toCurrency}"
 msgstr "Koers: 1 {fromCurrency} = {0} {toCurrency}"
@@ -17621,6 +17839,7 @@ msgstr "Opnieuw downloaden van server?"
 msgid "Read and write"
 msgstr "Lezen en schrijven"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
 #: src/features/page-guides/ui/PageGuideDialog.tsx
 msgid "Read more in the docs"
 msgstr "Meer in de documentatie"
@@ -17653,9 +17872,25 @@ msgstr "Te verdelen"
 msgid "Ready to Assign"
 msgstr "Te verdelen"
 
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign counts this gain under \"Currency rate changes\"."
+msgstr "«Te verdelen» telt deze winst mee onder «Valutakoerswijzigingen»."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign counts this loss under \"Currency rate changes\"."
+msgstr "«Te verdelen» telt dit verlies mee onder «Valutakoerswijzigingen»."
+
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Ready to Assign differences"
 msgstr "Verschillen in Te verdelen"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign goes down by this amount."
+msgstr "«Te verdelen» daalt met dit bedrag."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign goes up by this amount."
+msgstr "«Te verdelen» stijgt met dit bedrag."
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Ready to Assign is money you have that has no job yet. Assign it to categories until Ready to Assign shows 0, and only budget money you already have."
@@ -18729,6 +18964,14 @@ msgstr "rgba(148, 163, 184, {alpha})"
 msgid "Right after an import, undo (Ctrl+Z or ⌘Z, or the undo arrow on a phone) reverts all of it. Later, Undo in Import History removes the imported transactions and any empty accounts or categories the import created."
 msgstr "Direct na een import draait ongedaan maken (Ctrl+Z of ⌘Z, of de pijl voor ongedaan maken op een telefoon) alles terug. Later verwijdert ‘Ongedaan maken’ in de importgeschiedenis de geïmporteerde transacties en lege rekeningen of categorieën die de import heeft gemaakt."
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+#~ msgid "Right after that, the account is valued at today's market rate. The difference is your exchange gain or loss."
+#~ msgstr "Direct daarna wordt de rekening gewaardeerd tegen de marktkoers van vandaag. Het verschil is je koerswinst of koersverlies."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Right after, Budgero updates what the account is worth at today's market rate. The difference is your exchange gain or loss."
+msgstr "Direct daarna werkt Budgero de waarde van de rekening bij tegen de marktkoers van vandaag. Het verschil is je koerswinst of koersverlies."
+
 #: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
 msgid "Rights"
 msgstr "Rechten"
@@ -19302,6 +19545,11 @@ msgstr "Zoeken"
 msgid "Search ({0})"
 msgstr "Zoeken ({0})"
 
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Search {0} by payee, memo, or date…"
+msgstr "Zoek in {0} op begunstigde, memo of datum…"
+
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 msgid "Search {label}"
 msgstr "Zoeken in {label}"
@@ -19431,6 +19679,11 @@ msgstr "Zoek in de volledige lijst — Budgero ondersteunt {0} valuta."
 #: src/features/transactions/ui/TransactionsToolbar.tsx
 msgid "Search transactions"
 msgstr "Transacties zoeken"
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Search transactions in {0}"
+msgstr "Zoek transacties in {0}"
 
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "Search transactions..."
@@ -19748,6 +20001,10 @@ msgstr "Selecteer rijen om er meerdere tegelijk te verwijderen."
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetCategoryRow.tsx
 msgid "Select target"
 msgstr "Selecteer doel"
+
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Select target account"
+msgstr "Selecteer doelrekening"
 
 #: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Select target date to calculate"
@@ -21357,6 +21614,10 @@ msgstr "YNAB-budget \"{budgetName}\" succesvol geïmporteerd!"
 msgid "Suggest values while typing in the transaction form."
 msgstr "Stel waarden voor tijdens het typen in het transactieformulier."
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Suggested"
+msgstr "Voorgesteld"
+
 #. placeholder {0}: formatMilli(formatter, roundMilli(suggestedMin))
 #: src/features/debt/ui/PayoffPlanSheet.tsx
 msgid "Suggested minimum: <0>{0}</0>"
@@ -22006,6 +22267,11 @@ msgstr "De sleutel wordt versleuteld in dit budget opgeslagen en nergens anders 
 msgid "The key will auto-hide after 60 seconds"
 msgstr "De sleutel wordt na 60 seconden automatisch verborgen"
 
+#. placeholder {0}: selectedCandidate?.Category
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "The linked transaction's category ({0}) will be replaced with Transfers, so it no longer counts as spending."
+msgstr "De categorie van de gekoppelde transactie ({0}) wordt vervangen door Overboekingen, zodat deze niet langer meetelt als uitgave."
+
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "The list only shows the date range at the top, the last 180 days to start with. Future dated transactions, and an account’s upcoming recurring ones, appear once the range reaches their date: pick Next 30 days or Next 3 months to see them."
 msgstr "De lijst toont alleen de periode bovenaan, eerst de laatste 180 dagen. Transacties met een datum in de toekomst, en de aankomende terugkerende van een rekening, verschijnen zodra de periode hun datum bereikt: kies Komende 30 dagen of Komende 3 maanden om ze te zien."
@@ -22090,9 +22356,21 @@ msgstr "De herinnering kan opnieuw verschijnen totdat dit werkt."
 msgid "The rest are added up as “Other”."
 msgstr "De rest wordt opgeteld als ‘Overig’."
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+#~ msgid "The same number also holds the daily movement of exchange rates on money you keep in another currency. There is one number per account per day."
+#~ msgstr "Hetzelfde getal bevat ook de dagelijkse beweging van de wisselkoersen op geld dat je in een andere valuta aanhoudt. Er is één getal per rekening per dag."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "The same number also includes daily rate changes on money you keep in another currency. Each account has one number per day."
+msgstr "Datzelfde getal omvat ook de dagelijkse koerswijzigingen op geld dat je in een andere valuta hebt staan. Elke rekening heeft één getal per dag."
+
 #: src/features/import/ui/steps/configure/MappingTab.tsx
 msgid "The selected date column has no year (e.g. \"Oct 25\"). All transactions will be imported using this year. Change it if the statement covers a different year."
 msgstr "De geselecteerde datumkolom bevat geen jaar (bijv. \"25 okt\"). Alle transacties worden geïmporteerd met dit jaar. Pas dit aan als het afschrift een ander jaar betreft."
+
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "The selected transaction can no longer be linked as a transfer."
+msgstr "De geselecteerde transactie kan niet langer als overboeking worden gekoppeld."
 
 #: src/features/transactions/ui/TransactionsBatchToolbar.tsx
 msgid "The selected transactions no longer exist. Nothing was changed."
@@ -22266,9 +22544,15 @@ msgstr "Deze rekening bevat overboekingen. Alleen de bedragen op deze rekening w
 msgid "This account has {transactionCount} transaction(s). Please move or delete all transactions first."
 msgstr "Deze rekening heeft {transactionCount} transactie(s). Verplaats of verwijder eerst alle transacties."
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/pages/accounts/components/ValueChangeStat.tsx
-msgid "This account is on-budget: these changes are included in Ready to Assign."
-msgstr "Deze rekening is in budget: deze wijzigingen zijn inbegrepen in Te verdelen."
+msgid "This account is in your budget, so these changes count in Ready to Assign."
+msgstr "Deze rekening zit in je budget, dus deze wijzigingen tellen mee in Te verdelen."
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+#: src/pages/accounts/components/ValueChangeStat.tsx
+#~ msgid "This account is on-budget: these changes are included in Ready to Assign."
+#~ msgstr "Deze rekening is in budget: deze wijzigingen zijn inbegrepen in Te verdelen."
 
 #: src/features/account-management/ui/OnBudgetToggle.tsx
 msgid "This account will affect your budget calculations"
@@ -22411,6 +22695,11 @@ msgstr "Deze uitnodiging is verlopen. Vraag de persoon die je heeft uitgenodigd 
 #: src/pages/onboarding/invite-code.ts
 msgid "This invite isn’t ready yet. Ask the person who invited you to create it again."
 msgstr "Deze uitnodiging is nog niet klaar. Vraag de persoon die je heeft uitgenodigd om hem opnieuw te maken."
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+#: src/pages/accounts/components/ValueChangeStat.tsx
+msgid "This is a tracking-only account, so these changes affect your net worth, not Ready to Assign."
+msgstr "Deze rekening valt buiten je budget, dus deze wijzigingen beïnvloeden je nettovermogen, niet Te verdelen."
 
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "This is over 1,000× different from the current rate. Check the decimal point before confirming."
@@ -22558,17 +22847,22 @@ msgstr "Deze herinnering kan niet worden overgeslagen—download nu een back-up 
 msgid "This removes the history entry only. Your transactions remain untouched."
 msgstr "Dit verwijdert alleen de geschiedenisvermelding. Jouw transacties blijven ongewijzigd."
 
-#. placeholder {0}: pending.categoryName
-#. placeholder {1}: pending.counterpartName
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "This replaces the category ({0}) with Transfers, so the amount no longer counts as spending. {1} already has a transaction that looks like the other side."
-msgstr "Hierdoor wordt de categorie ({0}) vervangen door Overboekingen, waardoor het bedrag niet meer als uitgave telt. {1} heeft al een transactie die op de andere kant lijkt."
+#. placeholder {0}: source.categoryName
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "This replaces the category ({0}) with Transfers, so the amount no longer counts as spending."
+msgstr "Hiermee wordt de categorie ({0}) vervangen door Overboekingen, zodat het bedrag niet langer meetelt als uitgave."
 
 #. placeholder {0}: pending.categoryName
 #. placeholder {1}: pending.counterpartName
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "This replaces the category ({0}) with Transfers, so the amount no longer counts as spending. A matching transaction is added to {1}."
-msgstr "Hierdoor wordt de categorie ({0}) vervangen door Overboekingen, waardoor het bedrag niet meer als uitgave telt. Er wordt een bijbehorende transactie toegevoegd aan {1}."
+#~ msgid "This replaces the category ({0}) with Transfers, so the amount no longer counts as spending. {1} already has a transaction that looks like the other side."
+#~ msgstr "Hierdoor wordt de categorie ({0}) vervangen door Overboekingen, waardoor het bedrag niet meer als uitgave telt. {1} heeft al een transactie die op de andere kant lijkt."
+
+#. placeholder {0}: pending.categoryName
+#. placeholder {1}: pending.counterpartName
+#: src/features/transactions/api/useTransferConversion.tsx
+#~ msgid "This replaces the category ({0}) with Transfers, so the amount no longer counts as spending. A matching transaction is added to {1}."
+#~ msgstr "Hierdoor wordt de categorie ({0}) vervangen door Overboekingen, waardoor het bedrag niet meer als uitgave telt. Er wordt een bijbehorende transactie toegevoegd aan {1}."
 
 #: src/features/sync-diagnostics/ui/SyncActions.tsx
 msgid "This replaces the data on this device with the server copy, then applies the changes made after it. {pendingCount} changes from this device haven't been confirmed yet; they are kept and applied again on top."
@@ -22811,6 +23105,7 @@ msgid "To stay on pace"
 msgstr "Om op schema te blijven"
 
 #: src/features/transactions/ui/form/DatePickerQuick.tsx
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/shared/lib/search-query-parser.ts
 msgid "Today"
 msgstr "Vandaag"
@@ -23044,9 +23339,10 @@ msgstr "Speelgoedwinkel"
 msgid "Tracking accounts"
 msgstr "Tracking-rekeningen"
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/pages/accounts/components/ValueChangeStat.tsx
-msgid "Tracking-only account: these changes affect net worth but not Ready to Assign."
-msgstr "Rekening buiten budget: deze wijzigingen beïnvloeden je nettovermogen, maar niet «Te verdelen»."
+#~ msgid "Tracking-only account: these changes affect net worth but not Ready to Assign."
+#~ msgstr "Rekening buiten budget: deze wijzigingen beïnvloeden je nettovermogen, maar niet «Te verdelen»."
 
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Tracks the actual balance — spending reduces progress"
@@ -23124,6 +23420,11 @@ msgstr "Geïmporteerde transacties:"
 msgid "Transactions Imported!"
 msgstr "Transacties geïmporteerd!"
 
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Transactions in {0}"
+msgstr "Transacties in {0}"
+
 #: src/features/import/ui/csv-pdf-dialog/useImportDialogState.ts
 msgid "Transactions or destinations changed. Please review the updated matches."
 msgstr "Transacties of bestemmingen zijn gewijzigd. Controleer de bijgewerkte overeenkomsten."
@@ -23179,6 +23480,10 @@ msgstr "Overboeking succesvol aangemaakt."
 msgid "Transfer from {name}"
 msgstr "Overboeking van {name}"
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Transfer from account"
+msgstr "Overboeken van rekening"
+
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "Transfer rate"
 msgstr "Overboekingskoers"
@@ -23197,6 +23502,10 @@ msgstr "Overboeking naar {0}"
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Transfer to {name}"
 msgstr "Overboeking naar {name}"
+
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Transfer to account"
+msgstr "Overboeken naar rekening"
 
 #. placeholder {0}: account.Name
 #. placeholder {0}: accountById(String(line.transferAccountId))?.Name ?? ''
@@ -24034,8 +24343,8 @@ msgid "Use the cleared balance as the actual balance"
 msgstr "Het bevestigde saldo als werkelijk saldo gebruiken"
 
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Use the existing transaction"
-msgstr "Bestaande transactie gebruiken"
+#~ msgid "Use the existing transaction"
+#~ msgstr "Bestaande transactie gebruiken"
 
 #: src/pages/auth/AuthPage.tsx
 msgid "Use your phone, tablet, or computer"
@@ -24150,8 +24459,8 @@ msgid "Value change details"
 msgstr "Details van waardeverandering"
 
 #: src/pages/accounts/components/ValueChangeStat.tsx
-msgid "Value changes are journaled once per day — history builds up as rates move."
-msgstr "Waardeveranderingen worden één keer per dag geregistreerd — de geschiedenis bouwt zich op naarmate koersen veranderen."
+#~ msgid "Value changes are journaled once per day — history builds up as rates move."
+#~ msgstr "Waardeveranderingen worden één keer per dag geregistreerd — de geschiedenis bouwt zich op naarmate koersen veranderen."
 
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
 msgid "Value date (when the money moved)"
@@ -24518,6 +24827,10 @@ msgstr "Welkom bij Budgero."
 msgid "What a rule does"
 msgstr "Wat een regel doet"
 
+#: src/features/budgeting/ui/ReadyToAssignHelpPopover.tsx
+msgid "What are currency rate changes?"
+msgstr "Wat zijn valutakoerswijzigingen?"
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "What debt accounts owe, as a positive amount."
 msgstr "Wat schuldrekeningen verschuldigd zijn, als positief bedrag."
@@ -24598,6 +24911,10 @@ msgstr "Wanneer ingeschakeld, toont deze categorie geen budgettempolijnen in uit
 msgid "When enabled, you can assign more money to categories than you have available in Ready to Assign. This will result in a negative Ready to Assign amount."
 msgstr "Wanneer ingeschakeld, kun je meer geld aan categorieën toewijzen dan je beschikbaar hebt in Te verdelen. Dit resulteert in een negatief bedrag voor Te verdelen."
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+#~ msgid "When money moves between two currencies, what arrives is rarely worth exactly what left."
+#~ msgstr "Als geld van de ene valuta naar de andere gaat, is wat aankomt zelden precies evenveel waard als wat is vertrokken."
+
 #: src/pages/admin/components/RegistrationSettings.tsx
 msgid "When off, sign-up links open sign-in. Existing users can still sign in, and admins can create accounts."
 msgstr "Wanneer dit uitstaat, openen registratielinks de aanmeldpagina. Bestaande gebruikers kunnen zich nog aanmelden en beheerders kunnen accounts aanmaken."
@@ -24613,6 +24930,10 @@ msgstr "Bij het bekijken van transacties van alle rekeningen worden bedragen alt
 #: src/features/rules/ui/PayeeCategoryMemoryCard.tsx
 msgid "When you add a transaction for a payee you've used before, the category pre-fills with whatever you chose last time, marked with an amber ring. An autofill rule always wins over this, and it never touches imports or a category you've already picked."
 msgstr "Wanneer je een transactie toevoegt voor een begunstige die je eerder hebt gebruikt, wordt de categorie vooraf ingevuld met wat je de laatste keer hebt gekozen, gemarkeerd met een amberkleurige ring. Een autofill-regel heeft altijd voorrang hierop, en het raakt nooit imports of een categorie die je al hebt gekozen."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "When you move money between currencies, what arrives is rarely worth the same as what you sent."
+msgstr "Als je geld tussen valuta's overboekt, is wat aankomt zelden evenveel waard als wat je hebt verstuurd."
 
 #: src/pages/onboarding/steps/WhereHeardStep.tsx
 msgid "Where did you hear about Budgero? (optional)"
@@ -24663,6 +24984,10 @@ msgstr "Waar deze schuld vandaan komt"
 msgid "Where Total and Average go"
 msgstr "Plaats van Totaal en Gemiddeld"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Where you see it"
+msgstr "Waar je het ziet"
+
 #: src/pages/settings/components/PrivacySettingsCard.tsx
 msgid "Whether it worked, with our own error code. Crash reports contain the error type and code location, never the message."
 msgstr "Of het lukte, met onze eigen foutcode. Crashrapporten bevatten het fouttype en de plek in de code, nooit de melding."
@@ -24698,6 +25023,14 @@ msgstr "Waarom heb ik een hoofdwachtwoord nodig?"
 #: src/features/transactions/ui/form/DuplicateTransactionHint.tsx
 msgid "Why is this flagged?"
 msgstr "Waarom wordt dit gemarkeerd?"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Why it happens"
+msgstr "Waarom dit gebeurt"
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Why?"
+msgstr "Waarom?"
 
 #: src/pages/custom-dashboards/components/BuiltinWidget.tsx
 msgid "Wider: {name}"
@@ -24836,6 +25169,10 @@ msgstr "Werkruimtes & Delen"
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Workspaces hold budgets"
 msgstr "Werkruimtes bevatten budgetten"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Worth today"
+msgstr "Waarde vandaag"
 
 #: src/features/transactions/ui/TransactionColumnsMenu.tsx
 msgid "Wrap long memos"
@@ -25250,6 +25587,26 @@ msgstr "Je hebt nu toegang tot de gedeelde budgetruimte."
 #: src/features/first-steps/ui/GoalWalkthroughHost.tsx
 msgid "You pick one in the goal form, and can change it later."
 msgstr "De soort kies je in het doelformulier, en je kunt die later wijzigen."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "You receive"
+msgstr "Je ontvangt"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "You send"
+msgstr "Je verstuurt"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "You send {sent}, worth {sentValue} today. You receive {received}, worth {receivedValue} today."
+msgstr "Je verstuurt {sent}, vandaag {sentValue} waard. Je ontvangt {received}, vandaag {receivedValue} waard."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "You send {sent}, worth {sentValue} today. You receive {received}."
+msgstr "Je verstuurt {sent}, vandaag {sentValue} waard. Je ontvangt {received}."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "You send {sent}. You receive {received}, worth {receivedValue} today."
+msgstr "Je verstuurt {sent}. Je ontvangt {received}, vandaag {receivedValue} waard."
 
 #. placeholder {0}: formatPercent(Math.abs(rate * 100))
 #: src/pages/analytics/insights.ts

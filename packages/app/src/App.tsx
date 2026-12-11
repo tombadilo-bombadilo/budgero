@@ -406,7 +406,7 @@ function AppContentSelfHost() {
   }, []);
   useRecurringNotifications();
 
-  return <AppContentBase />;
+  return <AppContentBase topSlot={<RateResync />} />;
 }
 
 export default App;
