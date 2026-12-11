@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { compressAndEncryptDatabase, encodeSpaceKey } from '@budgero/runtime';
@@ -16,6 +16,10 @@ import { rebuild as realRebuild } from '../src/rebuild.js';
 import { configureCrashPoints } from '../src/crash-points.js';
 import { servicesFor } from '../src/platform/services.js';
 import { readExitInfo } from '../src/exit-info.js';
+import { Ledger } from '../src/platform/ledger.js';
+import { OutboxStorage } from '../src/platform/queue-storage.js';
+import { SendWindow, type NackStatus } from '../src/writes/send-window.js';
+import { entry, record } from './api-fixture.js';
 
 class FakeWebSocket {
   static instances: FakeWebSocket[] = [];
@@ -97,13 +101,18 @@ interface Script {
   state?: { version: number; mutation_version?: number };
   spaceId?: string;
   listSpaces?: () => Promise<unknown[]>;
+  writes?: { window: SendWindow; ledger: Ledger; status: NackStatus };
 }
 
 async function setup(script: Script = {}) {
   const sm = new StateMachine();
   sm.set('bootstrapping');
   const quarantine = new Quarantine(dir);
-  settle.push(() => quarantine.settled());
+  const outbox = new OutboxStorage(dir, { onEnqueued() {}, onDequeued() {}, onClear() {} });
+  settle.push(
+    () => quarantine.settled(),
+    () => outbox.chain.settled()
+  );
   const data = script.blob ? await encryptedBlob() : undefined;
   const http: CoordinatorHttp = {
     getDatabaseState: vi.fn(async () => script.state ?? null),
@@ -138,6 +147,8 @@ async function setup(script: Script = {}) {
     applyPhaseLock: new Mutex(),
     http,
     getToken: async () => 'tok',
+    outbox,
+    writes: script.writes,
     quarantine,
     chains: [],
     startedAt: Date.now(),
@@ -147,16 +158,11 @@ async function setup(script: Script = {}) {
 }
 
 describe('coordinator deps (static)', () => {
-  it('uploadBlob rejects, no offline-queue deps, recentDownloadWindowMs === MAX_SAFE_INTEGER', async () => {
+  it('durable outbox as queueStorage, allowUpload() === false, uploadBlob rejects, recentDownloadWindowMs === MAX_SAFE_INTEGER', async () => {
     const { deps } = await setup();
-    for (const k of [
-      'queueStorage',
-      'allowUpload',
-      'onMutationAck',
-      'onMutationNacked',
-      'receiveIdle',
-    ])
-      expect(deps, k).not.toHaveProperty(k);
+    expect(deps.queueStorage).toBeInstanceOf(OutboxStorage);
+    expect(deps.allowUpload!()).toBe(false);
+    expect(deps.onMutationNacked).toBeTypeOf('function');
     await expect(deps.uploadBlob(SPACE, new Uint8Array(), 1, 1)).rejects.toThrow();
     expect(deps.reconnectionPolicy?.recentDownloadWindowMs).toBe(Number.MAX_SAFE_INTEGER);
     expect(await deps.hasLocalDatabase!('x')).toBe(false);
@@ -455,6 +461,37 @@ describe('activation through a real RuntimeCoordinator', () => {
     expect(services.payees.getPayeeNames(budgetId)).toContain('Esselunga');
   });
 
+  it('executeMutation: one op ⇒ onPrepared fired, applied, exactly one entry in outbox.json', async () => {
+    const t = await setup({
+      blob: true,
+      bound: { present: true, value: 12 },
+      state: { version: 1, mutation_version: 20 },
+    });
+    await t.activate();
+    const services = servicesFor(t.coordinator.getDatabase()!);
+    const budgetId = await services.budgets.createBudget({
+      name: 'B',
+      display_currency: 'EUR',
+      badge_icon: 'x',
+      number_format: 'en-US',
+      create_default_categories: false,
+    });
+    const onPrepared = vi.fn();
+    await t.executeMutation(
+      { op: 'payees.add', payload: { budgetId, name: 'Esselunga' }, idempotencyKey: 'hdl_one' },
+      onPrepared
+    );
+    expect(onPrepared).toHaveBeenCalledTimes(1);
+    expect(services.payees.getPayeeNames(budgetId)).toContain('Esselunga');
+    await vi.waitFor(async () => {
+      const outbox = JSON.parse(await readFile(join(dir, 'outbox.json'), 'utf8')) as {
+        id: string;
+        op: string;
+      }[];
+      expect(outbox.map((e) => [e.id, e.op])).toEqual([['hdl_one', 'payees.add']]);
+    });
+  });
+
   it('a catch-up mutation is recorded in mutation_history under its MutationID (as the app)', async () => {
     const t = await setup({
       blob: true,
@@ -598,4 +635,76 @@ describe('read-only client', () => {
     expect(frames().filter((f) => f.type === 'mutation')).toEqual([]);
     expect(frames().some((f) => f.type === 'catch_up_request')).toBe(true);
   }, 15_000);
+});
+
+describe('nacks', () => {
+  async function nackSetup() {
+    const outbox = new OutboxStorage(dir, { onEnqueued() {}, onDequeued() {}, onClear() {} });
+    await outbox.save(SPACE, [entry('a'), entry('b')]);
+    const ledger = new Ledger(dir, (id) => outbox.currentIds().has(id));
+    await ledger.upsert(
+      record('k1', [
+        { opId: 'a', state: 'queued' },
+        { opId: 'b', state: 'queued' },
+      ])
+    );
+    settle.push(() => ledger.chain.settled());
+    const window = new SendWindow({ queueOrder: () => outbox.queueOrder(), readOnly: false });
+    const status: NackStatus = { last: null, divergent: false };
+    const t = await setup({ writes: { window, ledger, status } });
+    t.sm.set('live');
+    const halt = vi.spyOn(t.coordinator, 'halt');
+    const opState = (id: string) => ledger.byOpId(id)?.ops.find((o) => o.opId === id)?.state;
+    const haltsLog = () => readFile(join(dir, 'halts.log'), 'utf8').catch(() => '');
+    return { ...t, window, status, halt, opState, haltsLog, ledger, outbox };
+  }
+
+  it('nack storage_error ⇒ last_nack, state unchanged', async () => {
+    const t = await nackSetup();
+    t.deps.onMutationNacked!('a', 'storage_error');
+    expect(t.status.last).toMatchObject({ id: 'a', code: 'storage_error' });
+    expect(t.status.divergent).toBe(false);
+    expect(t.sm.state).toBe('live');
+    expect(t.opState('a')).toBe('queued');
+    expect(t.halt).not.toHaveBeenCalled();
+  });
+
+  it('nack invalid ⇒ outbox_blocked, ledger nacked, coordinator halted, no halts.log line', async () => {
+    const t = await nackSetup();
+    t.deps.onMutationNacked!('a', 'invalid');
+    expect(t.sm.state).toBe('outbox_blocked');
+    expect(t.sm.reason).toBe('nack_blocked');
+    expect(t.sm.haltReason).toBeUndefined();
+    expect(t.halt).toHaveBeenCalledWith('nack_blocked');
+    expect(t.opState('a')).toBe('nacked');
+    expect(t.status).toMatchObject({ divergent: true, last: { id: 'a', code: 'invalid' } });
+    await t.ledger.chain.settled();
+    expect(await t.haltsLog()).toBe('');
+  });
+
+  it('empty-id invalid with one outstanding frame ⇒ blocks that id', async () => {
+    const t = await nackSetup();
+    expect(t.window.onFrameOut({ type: 'mutation', id: 'a' } as never)).toBe('send');
+    t.deps.onMutationNacked!('', 'invalid');
+    expect(t.sm.state).toBe('outbox_blocked');
+    expect(t.opState('a')).toBe('nacked');
+    expect(t.status.last).toMatchObject({ id: 'a', code: 'invalid' });
+  });
+
+  it('empty-id invalid with none outstanding ⇒ last_nack only', async () => {
+    const t = await nackSetup();
+    t.deps.onMutationNacked!('', 'invalid');
+    expect(t.sm.state).toBe('live');
+    expect(t.status).toMatchObject({ divergent: false, last: { id: '', code: 'invalid' } });
+    expect(t.halt).not.toHaveBeenCalled();
+  });
+
+  it('format_too_new ⇒ halt version_mismatch, entry kept', async () => {
+    const t = await nackSetup();
+    t.deps.onMutationNacked!('a', 'format_too_new');
+    expect(t.sm.haltReason).toBe('version_mismatch');
+    expect(t.opState('a')).toBe('queued');
+    expect(t.outbox.currentIds().has('a')).toBe(true);
+    await vi.waitFor(async () => expect(await t.haltsLog()).toContain('version_mismatch'));
+  });
 });

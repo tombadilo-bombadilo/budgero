@@ -12,8 +12,9 @@ INSERT INTO user_preferences (
     compact_mobile_layout,
     mobile_budget_layout,
     master_password_storage_mode,
-    master_password_storage_days
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    master_password_storage_days,
+    product_update_emails
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(user_id) DO UPDATE SET
     theme_mode = excluded.theme_mode,
     theme_preset = excluded.theme_preset,
@@ -24,4 +25,5 @@ ON CONFLICT(user_id) DO UPDATE SET
     mobile_budget_layout = excluded.mobile_budget_layout,
     master_password_storage_mode = excluded.master_password_storage_mode,
     master_password_storage_days = excluded.master_password_storage_days,
+    product_update_emails = excluded.product_update_emails,
     updated_at = datetime('now');

@@ -1,6 +1,8 @@
 import * as React from 'react';
-import { convertScaled } from '@budgero/core/browser';
+import { convertScaled, type Account } from '@budgero/core/browser';
 import { getExchangeRate } from '@entities/currency/lib/currency-utils';
+import { useUiStore } from '@shared/store/useUiStore';
+import type { EditedSplitLine } from '@features/transactions/lib/split-edit';
 import {
   needsReceivedAmount,
   type SplitTransferAccount,
@@ -125,4 +127,53 @@ export function useAutoReceivedAmounts<L>({
       )
     );
   }, [estimatesKey, onEstimates]);
+}
+
+const EDITED_SPLIT_LINE_ACCESS: ReceivedLineAccess<EditedSplitLine> = {
+  target: (line) => line.transfer_account_id,
+  amount: (line) => Number(line.inflow) || Number(line.outflow) || 0,
+  received: (line) => line.received_amount,
+  auto: (line) => line.received_auto !== false,
+  base: (line) => line.received_base,
+};
+
+/**
+ * useAutoReceivedAmounts for the editors of an existing transaction's splits
+ * (split dialog, mobile card): writes the estimates into their lines.
+ */
+export function useAutoReceivedSplitAmounts<L extends EditedSplitLine>({
+  lines,
+  setLines,
+  accounts,
+  ownAccount,
+  amountCurrency,
+  date,
+  budgetId,
+}: {
+  lines: L[] | null;
+  setLines: React.Dispatch<React.SetStateAction<L[] | null>>;
+  accounts: readonly Account[];
+  ownAccount: Account | undefined;
+  amountCurrency: 'converted' | 'native';
+  date: string;
+  budgetId: number;
+}): void {
+  const budgetCurrency = useUiStore((state) => state.selectedBudget?.DisplayCurrency);
+  useAutoReceivedAmounts<L>({
+    lines,
+    access: EDITED_SPLIT_LINE_ACCESS,
+    onEstimates: (estimates) =>
+      setLines((prev) =>
+        prev
+          ? prev.map((line, i) =>
+              estimates.has(i) ? { ...line, received_amount: estimates.get(i) } : line
+            )
+          : prev
+      ),
+    accounts,
+    parentCurrency: ownAccount?.Currency,
+    amountCurrency: amountCurrency === 'native' ? ownAccount?.Currency : budgetCurrency,
+    date,
+    budgetId,
+  });
 }

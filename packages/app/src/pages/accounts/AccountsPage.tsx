@@ -9,13 +9,7 @@ import {
 } from '@entities/account/api/useMonthlyAssetHistory';
 import { Card, CardContent, CardHeader } from '@shared/ui/card';
 import { Skeleton } from '@shared/ui/skeleton';
-import {
-  AlertCircle,
-  Archive as ArchiveIcon,
-  MoreHorizontal,
-  Plus,
-  Search,
-} from 'lucide-react';
+import { AlertCircle, Archive as ArchiveIcon, MoreHorizontal, Plus, Search } from 'lucide-react';
 import { Input } from '@shared/ui/input';
 import { AddAccountDialog } from '@features/account-management/ui/AddAccountDialog';
 import { DevSeedAccountsButton } from '@features/account-management/ui/DevSeedAccountsButton';
@@ -30,7 +24,6 @@ import {
 } from '@shared/ui/dropdown-menu';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@shared/lib/utils';
-import { roundMilli } from '@shared/lib/currency/round-amount';
 import { PeriodTabs } from '@shared/ui/PeriodTabs';
 import { DateRange } from 'react-day-picker';
 import { differenceInMonths, differenceInDays } from 'date-fns';
@@ -38,7 +31,10 @@ import { useUncategorizedTransactions } from '@entities/transaction/api/useUncat
 import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
 import { isLiabilityType } from '@entities/account/model/accountTypes';
 import { useIsMobile } from '@shared/hooks/useIsMobile';
-import { isTightMobileLayout, OPAQUE_CARD_SURFACE } from '@features/budget-planning/ui/mobile-table-columns';
+import {
+  isTightMobileLayout,
+  OPAQUE_CARD_SURFACE,
+} from '@features/budget-planning/ui/mobile-table-columns';
 import {
   AccountGroupSection,
   AssetLiabilityHistoryChart,
@@ -219,49 +215,31 @@ export default function AccountsPage() {
         retirement: accounts.filter((a) => a.Type === 'Retirement'),
       };
 
-      const calculateGroupTrend = (groupAccounts: typeof accounts, isLiabilityGroup = false) => {
-        const currentTotal = groupAccounts.reduce(
-          (sum, acc) => sum + Math.abs(acc.BalanceConverted ?? acc.Balance ?? 0),
-          0
-        );
-        if (currentTotal === 0 || netWorthChartData.length < 2) return { change: 0, percentage: 0 };
-
-        const firstDataPoint = netWorthChartData[0];
-        const lastDataPoint = netWorthChartData[netWorthChartData.length - 1];
-        if (!firstDataPoint || !lastDataPoint) return { change: 0, percentage: 0 };
-
-        let startValue: number;
-        let endValue: number;
-
-        if (isLiabilityGroup) {
-          const groupProportion = currentTotal / (liabilitiesTotal || 1);
-          startValue = firstDataPoint.totalLiabilities * groupProportion;
-          endValue = lastDataPoint.totalLiabilities * groupProportion;
-        } else {
-          const groupProportion = currentTotal / (assetsTotal || 1);
-          startValue = firstDataPoint.totalAssets * groupProportion;
-          endValue = lastDataPoint.totalAssets * groupProportion;
+      // Group change from the group's own daily values (first vs last day of
+      // the chart), not a share of the total.
+      const calculateGroupTrend = (groupAccounts: typeof accounts) => {
+        if (groupAccounts.length === 0 || netWorthChartData.length < 2) {
+          return { change: 0, percentage: 0 };
         }
-
+        const types = new Set(groupAccounts.map((a) => a.Type || ''));
+        const groupValue = (point: (typeof netWorthChartData)[number]) =>
+          [...types].reduce((sum, type) => sum + (point.byType?.[type] ?? 0), 0);
+        const startValue = groupValue(netWorthChartData[0]);
+        const endValue = groupValue(netWorthChartData[netWorthChartData.length - 1]);
         const change = endValue - startValue;
         const percentage = startValue !== 0 ? (change / Math.abs(startValue)) * 100 : 0;
-
-        return {
-          // milli × proportion is float milli; round back to integer milliunits
-          change: roundMilli(change),
-          percentage: Math.round(percentage * 10) / 10,
-        };
+        return { change, percentage: Math.round(percentage * 10) / 10 };
       };
 
       const trends = {
-        cash: calculateGroupTrend(groups.cash, false),
-        credit: calculateGroupTrend(groups.credit, true),
-        loans: calculateGroupTrend(groups.loans, true),
-        realEstate: calculateGroupTrend(groups.realEstate, false),
-        otherAssets: calculateGroupTrend(groups.otherAssets, false),
-        investments: calculateGroupTrend(groups.investments, false),
-        crypto: calculateGroupTrend(groups.crypto, false),
-        retirement: calculateGroupTrend(groups.retirement, false),
+        cash: calculateGroupTrend(groups.cash),
+        credit: calculateGroupTrend(groups.credit),
+        loans: calculateGroupTrend(groups.loans),
+        realEstate: calculateGroupTrend(groups.realEstate),
+        otherAssets: calculateGroupTrend(groups.otherAssets),
+        investments: calculateGroupTrend(groups.investments),
+        crypto: calculateGroupTrend(groups.crypto),
+        retirement: calculateGroupTrend(groups.retirement),
       };
 
       return {
@@ -468,7 +446,9 @@ export default function AccountsPage() {
               >
                 <ArchiveIcon className="h-4 w-4" />
                 {showArchived ? t`Hide Archived` : t`Show Archived`}
-                <span className="text-xs text-muted-foreground">({archivedAccountsData.length})</span>
+                <span className="text-xs text-muted-foreground">
+                  ({archivedAccountsData.length})
+                </span>
               </Button>
             )}
             {import.meta.env.DEV && <DevSeedAccountsButton />}
@@ -480,9 +460,7 @@ export default function AccountsPage() {
       )}
 
       <div
-        className={cn(
-          isTightLayout ? 'grid grid-cols-1' : 'grid grid-cols-1 gap-6 xl:grid-cols-3'
-        )}
+        className={cn(isTightLayout ? 'grid grid-cols-1' : 'grid grid-cols-1 gap-6 xl:grid-cols-3')}
       >
         <div className={cn(isTightLayout ? 'space-y-0' : 'space-y-6 xl:col-span-2')}>
           {!isTightLayout && (

@@ -39,6 +39,9 @@ packages/core/sql.js/
 packages/core/workers/
 packages/core/test-results.png
 
+# i18n sweep output (rewritten by pnpm run i18n:sweep)
+i18n/sweep-report.json
+
 # Legacy build artifacts (from old structure)
 cmd/web/dist/
 cmd/web/migrations/
@@ -100,3 +103,6 @@ ynab_pat.txt
 # Python localization tooling
 __pycache__/
 *.pyc
+
+# vitest blob reports (sharded coverage)
+.vitest-reports/

@@ -54,6 +54,8 @@ import {
 interface DraggableBudgetTableProps {
   data: BudgetRow[];
   unfilteredData?: BudgetRow[];
+  /** Rows the group totals add up (the open budget view; default: all rows). */
+  totalsData?: BudgetRow[];
   searchTerm: string;
   collapsedGroups: Set<string>;
   expandedCategories: Set<string>;
@@ -95,6 +97,7 @@ interface DraggableBudgetTableProps {
 export function DraggableBudgetTable({
   data,
   unfilteredData,
+  totalsData,
   searchTerm,
   collapsedGroups,
   expandedCategories,
@@ -271,7 +274,7 @@ export function DraggableBudgetTable({
 
   const groupTotals = useMemo(() => {
     const totals = new Map<string, BudgetGroupTotals>();
-    const dataForTotals = unfilteredData || data;
+    const dataForTotals = totalsData || unfilteredData || data;
     dataForTotals.forEach((row) => {
       if (!row.isGroup && row.parentId) {
         const current = totals.get(row.parentId) || { assigned: 0, activity: 0, available: 0 };
@@ -288,7 +291,7 @@ export function DraggableBudgetTable({
       }
     });
     return totals;
-  }, [data, unfilteredData]);
+  }, [data, unfilteredData, totalsData]);
 
   // Same width for a column in every row and the header (mobile table only).
   const columnRows = unfilteredData || data;

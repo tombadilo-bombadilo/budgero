@@ -1,0 +1,160 @@
+---
+title: "CLI en MCP"
+summary: "Koppel de Budgero-opdrachtregeltool of een AI-assistent (MCP) met een eenmalige code aan je budget, kies wat hij mag doen en trek de toegang op elk moment in."
+section: integrations
+topicId: cli-and-mcp
+badge: "Nieuw"
+order: 30
+takeaways:
+  - "Kies in Instellingen → Toegangssleutels de optie Apparaat koppelen, geef een naam en de rechten op en je krijgt een eenmalige code die 10 minuten geldig is."
+  - "Voer op het apparaat npx budgero@latest connect uit en typ de code. Het apparaat krijgt een eigen toegangssleutel en de sleutel van de werkruimte, versleuteld met de code."
+  - "Sleutels met Alleen lezen kunnen niets wijzigen. Sleutels met Lezen en schrijven kunnen toevoegen en bewerken; voor verwijderen is ook de optie Verwijderen toestaan nodig. Trek een sleutel in om het apparaat meteen los te koppelen."
+  - "Eén koppeling dekt alle budgetten van de werkruimte: budgero budgets toont ze, --budget kiest er een voor een opdracht, en budgero use wijzigt het standaardbudget."
+---
+
+Met de Budgero-opdrachtregeltool (`budgero` op npm) lees en wijzig je je budget vanuit een terminal. De tool bevat ook een MCP-server, zodat AI-assistenten die het Model Context Protocol (MCP) ondersteunen, zoals Claude Desktop, Claude Code, Cursor of VS Code, met je budget kunnen werken.
+
+Elk gekoppeld apparaat krijgt een eigen **toegangssleutel** voor één werkruimte. Jij kiest wat de sleutel mag doen, en je kunt hem op elk moment intrekken.
+
+## Een apparaat koppelen
+
+1. Open in Budgero het budget dat je standaardbudget moet worden en ga naar **Instellingen → Toegangssleutels**.
+2. Kies **Apparaat koppelen**.
+3. Typ een naam voor het apparaat, bijvoorbeeld "Laptop".
+4. Kies de rechten (zie hieronder) en kies dan **Code maken**.
+5. Budgero toont een code zoals `K7QM-2XRP-9DWA`. Voer op het apparaat uit:
+
+   ```bash
+   npx budgero@latest connect
+   ```
+
+6. Typ de code wanneer de opdracht erom vraagt. De opdracht laat zien met welke werkruimte hij is gekoppeld en welk budget het standaardbudget is.
+
+De code werkt **één keer** en verloopt na **10 minuten**. Is hij verlopen, kies dan in hetzelfde venster **Nieuwe code maken**.
+
+Je hebt Node.js op het apparaat nodig om `npx` uit te voeren. Meldt PowerShell op Windows dat het uitvoeren van scripts is uitgeschakeld, typ dan `npx.cmd` in plaats van `npx`.
+
+**Budgero zelf gehost?** Zonder extra opties maakt de opdracht verbinding met Budgero Cloud. Voeg `--server` toe met het adres van je server, bijvoorbeeld:
+
+```bash
+npx budgero@latest connect --server https://budget.example.com
+```
+
+Het venster **Apparaat koppelen** toont de volledige opdracht voor je server.
+
+## Rechten
+
+| Optie | Wat het apparaat kan |
+|---|---|
+| **Alleen lezen** | Rekeningen, categorieën, transacties en het budget bekijken. Het kan niets wijzigen. |
+| **Lezen en schrijven** | Ook transacties toevoegen en bewerken, geld toewijzen en geld tussen categorieën verplaatsen. |
+| **Verwijderen toestaan** | Ook transacties verwijderen. Alleen beschikbaar met Lezen en schrijven. |
+
+Begin met **Alleen lezen** als je alleen rapporten of antwoorden op vragen wilt. Wil je de rechten van een apparaat wijzigen, trek dan de sleutel in en koppel het opnieuw met een nieuwe code.
+
+## Opdrachten
+
+Voer na het koppelen `budgero` (of `npx budgero@latest`) uit met een opdracht:
+
+| Opdracht | Wat hij doet |
+|---|---|
+| `budgero budget` | Deze maand: Te verdelen, en toegewezen, activiteit en beschikbaar per categorie. Voeg `--month 2026-11` toe voor een andere maand. |
+| `budgero accounts` | Rekeningen en hun saldo. |
+| `budgero categories` | Categorieën en hun groepen. |
+| `budgero tx list` | Transacties, nieuwste eerst. Filter met `--month`, `--account` of `--category`. Zoek met `-q` (begunstigde, memo, gesplitste regels, referentie van de bank) en filter op bedrag (`--amount`, `--min`, `--max`, `--inflow`, `--outflow`) of status (`--status uncleared`, `cleared` of `reconciled`). |
+| `budgero tx duplicates` | Mogelijke dubbele invoer: transacties op dezelfde rekening met hetzelfde bedrag, hoogstens 3 dagen uit elkaar (wijzig dat met `--days`). Het wijzigt niets. |
+| `budgero tx add 12.50 "Lidl" --account Betaalrekening --category Boodschappen` | Een transactie toevoegen. Voeg `--inflow` toe voor inkomsten. |
+| `budgero tx edit` / `budgero tx delete` | Een transactie wijzigen of verwijderen. Verwijderen vraagt **Verwijderen toestaan**. |
+| `budgero transfer 300 --from Betaalrekening --to Spaarrekening` | Geld tussen rekeningen verplaatsen. |
+| `budgero assign 450 --category Boodschappen` | Het toegewezen bedrag van een categorie voor de maand instellen. |
+| `budgero move 50 --from Uitjes --to Boodschappen` | Geld tussen categorieën verplaatsen. `rta` staat voor Te verdelen. |
+| `budgero status` | Verbinding, standaardbudget en status van de synchronisatie. |
+
+Voeg `--json` toe aan een opdracht voor uitvoer voor scripts. Net als de app laten `assign` en `move` je niet meer toewijzen dan Te verdelen en geen latere maand overschrijden.
+
+## Dezelfde regels als de app
+
+Het opdrachtregelprogramma en de tools voor assistenten volgen de regels van de app. Ze weigeren een wijziging die de app niet toestaat, en de melding zegt waarom:
+
+- **Bedragen** hebben maximaal zoveel decimalen als de valuta: 2 voor de meeste valuta (USD, EUR), geen voor JPY en tot 8 voor crypto. Zo wordt 1.005 USD geweigerd.
+- **Toewijzen en verplaatsen** werken alleen met de categorieën die de budgetpagina toont. Inkomen, Overboekingen en Niet-gecategoriseerd zijn geen budgetcategorieën. Als er eerder geld aan een van deze is toegewezen, kun je dat bedrag terugzetten naar 0.
+- **De categorie Overboekingen** is alleen voor overboekingen. Gebruik `budgero transfer` (of **add_transfer**) om geld tussen rekeningen te verplaatsen. De categorie Inkomen is voor inkomen en voor terugbetalingen van inkomen.
+- **Eén kant van een overboeking** tussen twee budgetrekeningen heeft geen categorie en kan niet naar een andere rekening. Verwijder de overboeking en voeg een nieuwe toe. Als je één kant van een overboeking verwijdert, wordt de andere kant ook verwijderd, en het resultaat noemt ze allebei.
+- **Datums** moeten echte dagen zijn (2026-02-31 wordt geweigerd), en een begindatum mag niet na een einddatum liggen.
+
+`budgero budget` en **get_ready_to_assign** tonen ook welke modus voor [Te verdelen](/docs/ready-to-assign) het budget gebruikt. In de modus **Cumulatief** (standaard) is Te verdelen in elke maand hetzelfde. In de modus **Maandelijks** heeft elke maand een eigen bedrag. Rekeningsaldi zijn het saldo van vandaag, net als in de app: transacties met een datum in de toekomst tellen niet mee.
+
+## Alle budgetten van de werkruimte
+
+Eén koppeling dekt **alle budgetten van de werkruimte**. Het budget dat open was toen je de code maakte, is het **standaardbudget**. Opdrachten gebruiken het, tenzij je een ander kiest:
+
+| Opdracht | Wat het doet |
+|---|---|
+| `budgero budgets` | De budgetten van de werkruimte. Het standaardbudget is gemarkeerd. |
+| `budgero accounts --budget Vakantie` | Voeg `--budget` met een naam of id toe aan een opdracht om een ander budget te gebruiken. |
+| `budgero use Vakantie` | Een ander budget het standaardbudget maken. |
+
+Rekeningen en categorieën worden op naam gezocht in het gekozen budget. Draait `budgero mcp` terwijl je het standaardbudget wijzigt, start het dan opnieuw.
+
+## Gebruiken met een AI-assistent (MCP)
+
+`budgero mcp` is een standaard MCP-server en werkt dus met elke MCP-client, bijvoorbeeld Claude Desktop, Claude Code, OpenAI Codex, Cursor, VS Code, Gemini CLI, Windsurf of Zed. Voeg hem na het koppelen toe aan je assistent. De meeste assistenten gebruiken een configuratie zoals deze:
+
+```json
+{
+  "mcpServers": {
+    "budgero": {
+      "command": "npx",
+      "args": ["-y", "budgero@latest", "mcp"]
+    }
+  }
+}
+```
+
+De assistent krijgt deze tools:
+
+- **list_budgets**: de budgetten van de werkruimte. Alle andere tools hebben een optioneel argument **budget** (een naam of id). Zonder dat argument gebruiken ze het standaardbudget. Noem je een budget, dan vindt de assistent het met list_budgets.
+- **get_budget_month** en **get_ready_to_assign**: het budget van een maand en Te verdelen, met de modus van Te verdelen en een korte uitleg.
+- **list_accounts**, **list_categories** en **list_transactions**: rekeningen, categorieën en transacties. **list_transactions** geeft ook het aantal transacties dat past, zodat de assistent weet wanneer er meer zijn. Het kan ook zoeken (begunstigde, memo, gesplitste regels en de referentie van de bank bij geïmporteerde transacties) en filteren op bedrag en status (niet bevestigd, bevestigd of afgestemd), zodat de assistent bij het afstemmen één regel van de bank kan vinden.
+- **find_duplicates**: mogelijke dubbele invoer, dus transacties op dezelfde rekening met hetzelfde bedrag die een paar dagen uit elkaar liggen. Het toont ze alleen en wijzigt niets.
+- **add_transaction**, **update_transaction** en **delete_transaction**: transacties toevoegen en wijzigen. Verwijderen vraagt **Verwijderen toestaan**.
+- **add_transfer**, **assign_to_category** en **move_money**: overboekingen tussen rekeningen, geld toewijzen en geld tussen categorieën verplaatsen.
+
+Met een sleutel met Alleen lezen krijgt de assistent alleen de tools die lezen. Voor een assistent die via HTTP verbindt, voer je `budgero mcp --http` uit. Hij luistert alleen op je eigen computer en toont een token voor de assistent.
+
+### Claude Desktop
+
+1. Installeer Node.js 22 of nieuwer op dezelfde computer. Installeer op Windows Node.js voor Windows zelf (een Linux-omgeving in WSL telt niet).
+2. Verbind die computer: `npx budgero@latest connect`.
+3. Open in Claude Desktop **Settings → Developer → Edit Config** en voeg de configuratie hierboven toe aan `claude_desktop_config.json`.
+4. Sluit Claude Desktop helemaal af en open het opnieuw. De Budgero-tools verschijnen in het toolsmenu.
+
+### Assistenten op de opdrachtregel
+
+```bash
+claude mcp add budgero -- npx -y budgero@latest mcp   # Claude Code
+codex mcp add budgero -- npx -y budgero@latest mcp    # OpenAI Codex
+gemini mcp add budgero npx -y budgero@latest mcp      # Gemini CLI
+```
+
+### Waarom het op je computer draait
+
+De servers van Budgero bewaren alleen versleutelde gegevens en hebben nooit de sleutel van je werkruimte, dus ze kunnen je budget niet lezen. Je budget is alleen leesbaar op een apparaat dat de sleutel heeft. `budgero mcp` ontsleutelt het op je computer en je assistent praat daar mee.
+
+Daarom kunnen assistenten die alleen met servers op internet verbinden, zoals ChatGPT op het web en in de ChatGPT-app, Budgero niet gebruiken. OpenAI Codex start MCP-servers op je computer en werkt wel.
+
+### Updates
+
+`npx -y budgero@latest` controleert bij elke start of er een nieuwe versie is. Zonder `@latest` kan npx een oudere kopie blijven gebruiken die het eerder heeft opgeslagen. Start na een update je assistent opnieuw, zodat die de nieuwe versie start.
+
+## Een sleutel intrekken
+
+Ga naar **Instellingen → Toegangssleutels** en kies het verwijderpictogram naast het apparaat. De sleutel werkt meteen niet meer en open verbindingen van dat apparaat worden gesloten. Wil je het apparaat opnieuw koppelen, maak dan een nieuwe code.
+
+## Privacy en beveiliging
+
+- Je budget blijft end-to-end versleuteld. De app versleutelt de koppelgegevens (de toegangssleutel en de sleutel van de werkruimte) in je browser met een sleutel die uit de code wordt afgeleid. De code zelf gaat nooit naar de Budgero-server, dus de server kan ze niet lezen.
+- Het apparaat bewaart zijn toegangssleutel en de sleutel van de werkruimte in zijn eigen Budgero-configuratiemap. Behandel die map als een wachtwoord.
+- Een toegangssleutel bereikt alleen de werkruimte waarvoor hij is gemaakt. Hij kan geen andere sleutels maken of intrekken.
+- Verlies je een apparaat, trek dan de sleutel in.
+- Wat een AI-assistent via deze tools leest (bijvoorbeeld transacties en bedragen) gaat naar het bedrijf dat de assistent draait, net als alles wat je in een chat deelt. Gebruik een sleutel met alleen leesrechten als de assistent niets mag wijzigen.

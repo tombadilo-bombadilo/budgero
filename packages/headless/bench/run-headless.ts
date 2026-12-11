@@ -10,8 +10,8 @@ import { BENCH_ORIGIN } from './docker-server.js';
 
 const PKG = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const BUNDLE = join(PKG, 'dist/headless.mjs');
-/** The exits a container restart policy relaunches on its own (rebuild, retry bootstrap). */
-const RELAUNCH = new Set([77, 78]);
+/** The exits a container restart policy relaunches on its own (drain, apply throw, rebuild, retry bootstrap). */
+const RELAUNCH = new Set([75, 76, 77, 78]);
 
 export type StatusBody = {
   state: string;
@@ -97,7 +97,7 @@ const readLines = async <T>(path: string): Promise<T[]> => {
 
 /**
  * Writes config + 0600 secrets into `dir` and runs the worker as `restart: unless-stopped` would for the
- * planned exits: 77 and 78 relaunch at once, every other exit stays down until relaunch().
+ * planned exits: 75 to 78 relaunch at once, every other exit stays down until relaunch().
  */
 export async function runHeadless(opts: RunHeadlessOpts): Promise<HeadlessHandle> {
   // built once by the vitest globalSetup (test/bench.global-setup.ts) when HEADLESS_BENCH is set
@@ -106,7 +106,7 @@ export async function runHeadless(opts: RunHeadlessOpts): Promise<HeadlessHandle
   const { dir } = opts;
   await mkdir(dir, { recursive: true, mode: 0o700 });
   const port = opts.port ?? opts.config.port ?? (await freePort());
-  const config: HeadlessConfig = { ...opts.config, port };
+  const config = { ...opts.config, port }; // keys left out take loadConfig defaults
   await writeFile(join(dir, 'config.json'), JSON.stringify(config, null, 2));
   for (const [name, content] of [
     ['password', opts.secrets.password],

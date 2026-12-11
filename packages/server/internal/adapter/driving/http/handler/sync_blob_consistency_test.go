@@ -194,20 +194,20 @@ func TestPostDatabaseBlob_ConcurrentSameBaseVersion_OneWinsAndFileMatches(t *tes
 	}
 }
 
-func TestUploadDatabase_RejectsEmptyBodyAndPublishesAtomically(t *testing.T) {
+func TestPostDatabaseBlob_RejectsEmptyBodyAndPublishesAtomically(t *testing.T) {
 	h, e, tc := setupTestHandler(t)
-	userID := testkit.SeedUser(t, tc.Queries, "legacy-upload@example.com")
-	spaceID := testkit.SeedSpace(t, tc.DB, tc.Queries, userID, "Legacy Upload Space")
+	userID := testkit.SeedUser(t, tc.Queries, "empty-upload@example.com")
+	spaceID := testkit.SeedSpace(t, tc.DB, tc.Queries, userID, "Empty Upload Space")
 
-	_, err := doUpload(t, h, e, userID, spaceID, "", nil)
+	_, err := postBlob(t, h, e, userID, spaceID, "", nil)
 	var httpErr *echo.HTTPError
 	if !errors.As(err, &httpErr) || httpErr.Code != http.StatusBadRequest {
-		t.Fatalf("empty legacy upload error = %v, want 400", err)
+		t.Fatalf("empty upload error = %v, want 400", err)
 	}
 
-	rec, err := doUpload(t, h, e, userID, spaceID, "legacy-bytes", nil)
+	rec, err := postBlob(t, h, e, userID, spaceID, "snapshot-bytes", nil)
 	if err != nil || rec.Code != http.StatusOK {
-		t.Fatalf("legacy upload failed: err=%v status=%d", err, rec.Code)
+		t.Fatalf("upload failed: err=%v status=%d", err, rec.Code)
 	}
 
 	blob, err := tc.Queries.GetSpaceBlob(context.Background(), spaceID)
@@ -218,8 +218,8 @@ func TestUploadDatabase_RejectsEmptyBodyAndPublishesAtomically(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read blob: %v", err)
 	}
-	if string(content) != "legacy-bytes" || sha256Hex(content) != blob.CurrentHash {
-		t.Fatalf("legacy upload stored %q (hash match %v)", content, sha256Hex(content) == blob.CurrentHash)
+	if string(content) != "snapshot-bytes" || sha256Hex(content) != blob.CurrentHash {
+		t.Fatalf("upload stored %q (hash match %v)", content, sha256Hex(content) == blob.CurrentHash)
 	}
 	if left := leftoverUploadTemps(t, blob.BlobPath); len(left) > 0 {
 		t.Fatalf("staged upload files left behind: %v", left)

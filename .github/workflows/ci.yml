@@ -32,14 +32,14 @@ jobs:
       tree: ${{ steps.paths.outputs.tree }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false
 
       # 22.6+ runs the TypeScript changelog the release tooling imports.
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -55,112 +55,183 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/ci/changes.mjs
 
-  web-checks:
+  # The web checks run as separate jobs at the same time: a run takes as long
+  # as its slowest job, not the sum of all of them.
+  web-quick:
     needs: changes
     if: needs.changes.outputs.app == 'true'
     runs-on: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.DELL_RUNNER_ENABLED == 'true' && '["self-hosted","linux","x64","budgero-build"]' || '["ubuntu-latest"]') }}
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          run_install: false
+      - name: Web setup
+        uses: ./.github/actions/web-setup
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      # The cheapest checks run first, so a missing translation or a type
+      # error reports in about a minute.
+      - name: Check translation catalogs
+        run: pnpm run i18n:check
+
+      - name: Audit untranslated strings
+        run: pnpm run i18n:sweep
+
+      - name: Test release tooling
+        run: node --experimental-strip-types --test scripts/release.test.mjs
+
+      - name: Type-check
+        run: pnpm run type-check:all
+
+      - name: Lint core
+        run: pnpm run lint:core
+
+      - name: Lint runtime
+        run: pnpm run lint:runtime
+
+      - name: Lint ops
+        run: pnpm run lint:ops
+
+      - name: Lint headless
+        run: pnpm run lint:headless
+
+      - name: Lint cli
+        run: pnpm run lint:cli
+  web-lint-app:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.DELL_RUNNER_ENABLED == 'true' && '["self-hosted","linux","x64","budgero-build"]' || '["ubuntu-latest"]') }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          node-version: 22
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+          persist-credentials: false
+
+      - name: Web setup
+        uses: ./.github/actions/web-setup
+
+      # Type-aware app lint outgrows Node's default ~2 GB heap on the Dell runner.
+      - name: Lint app
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: pnpm run lint:app
+  web-test-app:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.DELL_RUNNER_ENABLED == 'true' && '["self-hosted","linux","x64","budgero-build"]' || '["ubuntu-latest"]') }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Web setup
+        uses: ./.github/actions/web-setup
+
+      # Each shard records its coverage in a blob; web-coverage-app merges
+      # them and checks the thresholds in packages/app/vitest.config.ts. One
+      # shard alone covers less, so the thresholds are off here.
+      - name: Test app
+        run: >-
+          pnpm --dir packages/app run test --shard=${{ matrix.shard }}/2
+          --reporter=default --reporter=github-actions --reporter=blob
+          --coverage --coverage.reporter=text-summary
+          --coverage.thresholds.statements=0 --coverage.thresholds.branches=0
+          --coverage.thresholds.functions=0 --coverage.thresholds.lines=0
+
+      - name: Upload coverage blob
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: app-coverage-blob-${{ matrix.shard }}
+          path: packages/app/.vitest-reports/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+  web-coverage-app:
+    needs: [changes, web-test-app]
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # Merging reads vitest's config and the app sources only: no package builds.
+      - name: Web setup
+        uses: ./.github/actions/web-setup
+        with:
+          build-packages: 'false'
+
+      - name: Download coverage blobs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: app-coverage-blob-*
+          path: packages/app/.vitest-reports
+          merge-multiple: true
+
+      - name: Check app coverage thresholds
+        run: pnpm --dir packages/app exec vitest run --merge-reports --reporter=dot --silent --coverage --coverage.reporter=text-summary
+  web-test-packages:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.DELL_RUNNER_ENABLED == 'true' && '["self-hosted","linux","x64","budgero-build"]' || '["ubuntu-latest"]') }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Web setup
+        uses: ./.github/actions/web-setup
+
+      - name: Test core
+        run: pnpm run test:core
+
+      - name: Test runtime
+        run: pnpm --dir packages/runtime run test
+
+      - name: Test ops
+        run: pnpm run test:ops
+
+      - name: Test headless
+        run: pnpm run test:headless
+
+      - name: Test cli
+        run: pnpm run test:cli
+  web-build:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.DELL_RUNNER_ENABLED == 'true' && '["self-hosted","linux","x64","budgero-build"]' || '["ubuntu-latest"]') }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Web setup
+        uses: ./.github/actions/web-setup
 
       - name: Setup Go
-        if: needs.changes.outputs.app == 'true'
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           cache: ${{ runner.environment == 'github-hosted' }}
           go-version-file: packages/server/go.mod
           cache-dependency-path: packages/server/go.sum
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # core and runtime dist must exist before type-check: app resolves
-      # @budgero/core against ../core/dist
-      - name: Build core
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run build:core
-
-      - name: Build runtime
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run build:runtime
-
-      - name: Test release tooling
-        if: needs.changes.outputs.app == 'true'
-        run: node --experimental-strip-types --test scripts/release.test.mjs
-
-      - name: Type-check
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run type-check:all
-
-      - name: Lint core
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run lint:core
-
-      - name: Lint runtime
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run lint:runtime
-
-      - name: Lint ops
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run lint:ops
-
-      - name: Lint headless
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run lint:headless
-
-      # Type-aware app lint outgrows Node's default ~2 GB heap on the Dell runner.
-      - name: Lint app
-        if: needs.changes.outputs.app == 'true'
-        env:
-          NODE_OPTIONS: --max-old-space-size=4096
-        run: pnpm run lint:app
-
-      - name: Check translation catalogs
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run i18n:check
-
-      - name: Audit untranslated strings
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run i18n:sweep
-
-      - name: Test core
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run test:core
-
-      - name: Test runtime
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm --dir packages/runtime run test
-
-      - name: Test ops
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run test:ops
-
-      - name: Test headless
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run test:headless
-
-      - name: Test app
-        if: needs.changes.outputs.app == 'true'
-        run: pnpm run test:app
-
       - name: Build app + server binary
-        if: needs.changes.outputs.app == 'true'
         run: pnpm run build:app
-
   server-checks:
     needs: changes
     if: needs.changes.outputs.server == 'true'
@@ -171,12 +242,12 @@ jobs:
         working-directory: packages/server
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           cache: ${{ runner.environment == 'github-hosted' }}
           go-version-file: packages/server/go.mod
@@ -189,7 +260,7 @@ jobs:
         run: go test ./...
 
       - name: Lint
-        uses: golangci/golangci-lint-action@v8
+        uses: golangci/golangci-lint-action@4afd733a84b1f43292c63897423277bb7f4313a9 # v8.0.0
         with:
           version: v2.7.2
           # goinstall compiles with the job's Go toolchain; release binaries
@@ -198,7 +269,16 @@ jobs:
           working-directory: packages/server
 
   web:
-    needs: [changes, web-checks]
+    needs:
+      [
+        changes,
+        web-quick,
+        web-lint-app,
+        web-test-app,
+        web-coverage-app,
+        web-test-packages,
+        web-build,
+      ]
     if: always() && github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -206,7 +286,9 @@ jobs:
       - name: Require successful affected checks
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
-          CHECKS_RESULT: ${{ needs.web-checks.result }}
+          # One result for the web jobs: success only if every one succeeded,
+          # skipped only if every one was skipped, failure otherwise.
+          CHECKS_RESULT: ${{ (needs.web-quick.result == 'success' && needs.web-lint-app.result == 'success' && needs.web-test-app.result == 'success' && needs.web-coverage-app.result == 'success' && needs.web-test-packages.result == 'success' && needs.web-build.result == 'success') && 'success' || (needs.web-quick.result == 'skipped' && needs.web-lint-app.result == 'skipped' && needs.web-test-app.result == 'skipped' && needs.web-coverage-app.result == 'skipped' && needs.web-test-packages.result == 'skipped' && needs.web-build.result == 'skipped') && 'skipped' || 'failure' }}
           SELECTED: ${{ needs.changes.outputs.app == 'true' }}
         run: |
           test "$CHANGES_RESULT" = success
@@ -246,9 +328,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Write marker
-        run: echo "${{ needs.changes.outputs.tree }}" > tree.txt
+        env:
+          TREE: ${{ needs.changes.outputs.tree }}
+        run: printf '%s\n' "$TREE" > tree.txt
       - name: Upload marker
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ci-passed-${{ needs.changes.outputs.tree }}
           path: tree.txt

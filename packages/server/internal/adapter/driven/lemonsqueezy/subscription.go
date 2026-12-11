@@ -12,6 +12,18 @@ import (
 
 // GetSubscription fetches subscription details from LemonSqueezy
 func (c *Client) GetSubscription(subscriptionID string) (*SubscriptionDetails, error) {
+	// The invoices only need the subscription ID: fetch them while the
+	// subscription and its variant load, instead of after both.
+	type invoicesResult struct {
+		invoices []Invoice
+		err      error
+	}
+	invoicesCh := make(chan invoicesResult, 1)
+	go func() {
+		invoices, err := c.GetSubscriptionInvoices(subscriptionID)
+		invoicesCh <- invoicesResult{invoices, err}
+	}()
+
 	req, err := http.NewRequest("GET", fmt.Sprintf("https://api.lemonsqueezy.com/v1/subscriptions/%s", subscriptionID), http.NoBody)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create request: %w", err)
@@ -97,7 +109,8 @@ func (c *Client) GetSubscription(subscriptionID string) (*SubscriptionDetails, e
 	}
 
 	// Enrich with latest and upcoming invoice information
-	if invoices, err := c.GetSubscriptionInvoices(subscriptionID); err == nil && len(invoices) > 0 {
+	if result := <-invoicesCh; result.err == nil && len(result.invoices) > 0 {
+		invoices := result.invoices
 		now := time.Now()
 		var latestPaid *Invoice
 		var upcoming *Invoice

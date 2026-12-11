@@ -61,7 +61,7 @@ const transferRow = {
 } as unknown as GetTransactionsByAccountRow;
 
 function setup(transaction: GetTransactionsByAccountRow, withActions = true) {
-  const actions = { requestConversion: vi.fn(), requestUnlink: vi.fn() };
+  const actions = { requestConversion: vi.fn(), requestLinkPair: vi.fn(), requestUnlink: vi.fn() };
   const cell = (
     <TransactionPayeeCell
       budgetId={1}

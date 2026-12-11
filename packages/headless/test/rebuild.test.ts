@@ -21,7 +21,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-function makeCtx(code: 77 | 78, calls: string[], over: Record<string, unknown> = {}) {
+function makeCtx(code: 75 | 76 | 77 | 78, calls: string[], over: Record<string, unknown> = {}) {
   const sm = new StateMachine();
   sm.scheduleExit(code, 'why');
   const applyPhaseLock = new Mutex();
@@ -43,6 +43,16 @@ function makeCtx(code: 77 | 78, calls: string[], over: Record<string, unknown> =
     ...over,
   };
 }
+
+const writeHooks = (calls: string[]) => ({
+  outboxSize: () => 2,
+  answerInFlight: async () => {
+    calls.push('answer');
+  },
+  waitLandedDequeues: async (ms: number) => {
+    calls.push(`dequeues:${ms}`);
+  },
+});
 
 describe('rebuild', () => {
   it('order is lock → halt → chains → exit-info → exit', async () => {
@@ -89,6 +99,75 @@ describe('rebuild', () => {
     await new Promise((r) => setTimeout(r, 10));
     expect(exit).not.toHaveBeenCalled();
     expect(readExitInfo(dir)).toBeFalsy();
+  });
+
+  it('with write hooks: lock → answer → halt → chains → exit-info (with outbox_size) → exit', async () => {
+    const calls: string[] = [];
+    const ctx = makeCtx(75, calls, writeHooks(calls));
+    exit.mockImplementation(((c: number) => {
+      calls.push(`exit-info:${readExitInfo(dir)?.outbox_size}`);
+      calls.push(`exit:${c}`);
+    }) as never);
+    void rebuild(ctx);
+    await vi.waitFor(() => expect(exit).toHaveBeenCalled());
+    expect(calls).toEqual(['answer', 'halt:why', 'chains', 'exit-info:2', 'exit:75']);
+  });
+
+  it('76 waits waitLandedDequeues before answerInFlight', async () => {
+    const calls: string[] = [];
+    void rebuild(makeCtx(76, calls, writeHooks(calls)));
+    await vi.waitFor(() => expect(exit).toHaveBeenCalledWith(76));
+    expect(calls).toEqual(['dequeues:30000', 'answer', 'halt:why', 'chains']);
+  });
+
+  it('a 75 scheduled during the 76 waits wins the exit code and reason', async () => {
+    const calls: string[] = [];
+    let release!: () => void;
+    const ctx = makeCtx(76, calls, {
+      ...writeHooks(calls),
+      waitLandedDequeues: () =>
+        new Promise<void>((r) => {
+          release = r;
+        }),
+    });
+    void rebuild(ctx);
+    await vi.waitFor(() => expect(release).toBeDefined());
+    expect(ctx.sm.scheduleExit(75, 'reordered')).toBe(true);
+    release();
+    await vi.waitFor(() => expect(exit).toHaveBeenCalledWith(75));
+    expect(readExitInfo(dir)?.reason).toBe('reordered');
+  });
+
+  it('a never-resolving waitLandedDequeues is bounded at 30 s', async () => {
+    vi.useFakeTimers();
+    try {
+      const calls: string[] = [];
+      void rebuild(
+        makeCtx(76, calls, {
+          ...writeHooks(calls),
+          waitLandedDequeues: () => new Promise<void>(() => {}),
+        })
+      );
+      await vi.advanceTimersByTimeAsync(29_999);
+      expect(calls).toEqual([]);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(exit).toHaveBeenCalledWith(76);
+      expect(calls).toEqual(['answer', 'halt:why', 'chains']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('outboxSize throwing ⇒ outbox_size -1, exit regardless', async () => {
+    void rebuild(
+      makeCtx(77, [], {
+        outboxSize: () => {
+          throw new Error('x');
+        },
+      })
+    );
+    await vi.waitFor(() => expect(exit).toHaveBeenCalledWith(77));
+    expect(readExitInfo(dir)?.outbox_size).toBe(-1);
   });
 
   it('exit-info content {code, reason, at, uptime_s}', async () => {

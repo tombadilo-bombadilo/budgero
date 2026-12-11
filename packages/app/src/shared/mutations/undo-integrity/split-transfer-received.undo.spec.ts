@@ -470,7 +470,7 @@ describe('split transfer lines carry the received amount', () => {
   });
 
   it('pushed split saves and adds never carry their own mirror amounts', async () => {
-    const { asPushedArgs } = await import('@shared/runtime/push-identity');
+    const { asPushedArgs } = await import('@budgero/ops');
     const raw = { InflowNative: 1, OutflowNative: 0, InflowConverted: 1, OutflowConverted: 0 };
     const pushed = asPushedArgs({
       transactionId: a.parent,
@@ -513,7 +513,7 @@ describe('split transfer lines carry the received amount', () => {
 describe('a cross-currency transfer: editing the sent amount', () => {
   beforeEach(() => resetUndoStore());
 
-  it('scales the received leg (format 7); undo puts both legs back exactly', async () => {
+  it('scales the received leg (format 9: one budget value on both legs); undo puts both legs back exactly', async () => {
     const { h, eur } = await setup(0.9);
     const transfer = 'tr_scale';
     const sentLeg = await h.services.transactions.addTransaction(
@@ -544,8 +544,8 @@ describe('a cross-currency transfer: editing the sent amount', () => {
       columnName: 'OutflowNative',
       newValue: 150_000,
     });
-    expect(mutationFormatVersion('transactions.updateColumn', sent)).toBe(7);
-    expect(row(receivedLeg)).toMatchObject({ InflowNative: 100_000 });
+    expect(mutationFormatVersion('transactions.updateColumn', sent)).toBe(9);
+    expect(row(receivedLeg)).toMatchObject({ InflowNative: 100_000, InflowConverted: 150_000 });
 
     await useUndoStore.getState().undo();
     expect([row(sentLeg), row(receivedLeg)]).toEqual(before);

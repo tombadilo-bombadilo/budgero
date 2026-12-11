@@ -1,8 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { subscriptionApi, type PaymentProvider } from '@shared/api/api-client';
+import {
+  subscriptionApi,
+  type CancelSubscriptionBody,
+  type PaymentProvider,
+} from '@shared/api/api-client';
 import { toast } from 'sonner';
-import { useNavigate } from 'react-router-dom';
 import { openCreemCheckout } from '@features/subscription/lib/creem';
 
 export function useSubscriptionPlans(provider?: PaymentProvider) {
@@ -36,7 +39,7 @@ export function useCancelSubscription() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: subscriptionApi.cancelSubscription,
+    mutationFn: (body?: CancelSubscriptionBody) => subscriptionApi.cancelSubscription(body),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['profile'] });
       void queryClient.invalidateQueries({ queryKey: ['subscription'] });
@@ -101,16 +104,11 @@ export function useUpdateSubscriptionPlan() {
   });
 }
 
-// Create checkout session mutation. Creem opens as an overlay on this page;
-// Lemon Squeezy opens its hosted checkout in a new tab.
+// Create checkout session mutation. Creem's checkout opens as a full page in
+// this tab and returns to /subscription/success after payment; Lemon Squeezy
+// opens its hosted checkout in a new tab.
 export function useCreateCheckout() {
   const { t } = useLingui();
-  const navigate = useNavigate();
-  // After payment the overlay closes and the app shows the thank-you page,
-  // which waits for the webhook to activate the subscription.
-  const completeCheckout = () => {
-    void navigate('/subscription/success');
-  };
 
   return useMutation({
     mutationFn: async ({
@@ -122,7 +120,7 @@ export function useCreateCheckout() {
     }) => {
       const data = await subscriptionApi.createCheckout(variantId, provider);
       if (data.provider === 'creem') {
-        await openCreemCheckout({ checkoutUrl: data.url, onComplete: completeCheckout });
+        openCreemCheckout(data.url);
       } else {
         window.open(data.url, '_blank');
       }

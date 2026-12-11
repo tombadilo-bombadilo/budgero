@@ -274,15 +274,15 @@ describe('Transfer partner sync', () => {
 
     // Editing the sent leg scales the received leg in proportion: the
     // transfer keeps its direct rate. 83.333 EUR * 150 / 100 = 124.9995,
-    // rounded half away from zero; valued at the destination date's rate.
+    // rounded half away from zero; worth exactly the USD that was sent.
     const rateBefore = services.transactions.getTransferRateDetails(transferId)!;
     await services.transactions.updateTransactionColumn(usdTx, 'OutflowConverted', 150_000);
     a = services.transactions.getTransactionByID(usdTx);
     b = services.transactions.getTransactionByID(eurTx);
     expect(a.OutflowConverted).toBe(150_000);
     expect(b.InflowNative).toBe(125_000);
-    expect(b.InflowConverted).toBe(125_000 * EURUSD_ON_DESTINATION_DATE);
-    expect(b.ExchangeRate).toBe(EURUSD_ON_DESTINATION_DATE);
+    expect(b.InflowConverted).toBe(150_000);
+    expect(b.ExchangeRate).toBeCloseTo(150 / 125, 10);
     expect(b.Memo).toBe('xfer in');
     expect(b.Payee).toBe('USD account');
     expect(b.LabelID).toBe(destinationLabelId);
@@ -300,7 +300,8 @@ describe('Transfer partner sync', () => {
     a = services.transactions.getTransactionByID(usdTx);
     b = services.transactions.getTransactionByID(eurTx);
     expect(b.InflowNative).toBe(200_000);
-    expect(b.InflowConverted).toBe(200_000 * EURUSD_ON_DESTINATION_DATE);
+    // Still worth the 150 USD that was sent: only the implied rate changed.
+    expect(b.InflowConverted).toBe(150_000);
     expect(a.OutflowConverted).toBe(150_000);
     expect(a.Memo).toBe('updated memo');
     expect(a.Payee).toBe('Updated payee');
@@ -370,14 +371,15 @@ describe('Cross-currency transfer: editing the sent amount', () => {
     const before = s.transactions.getTransferRateDetails(t.id)!;
     await s.transactions.updateTransactionColumn(t.sent, 'OutflowConverted', 150_000);
     const received = s.transactions.getTransactionByID(t.received);
-    expect(received).toMatchObject({ InflowNative: 100_000, InflowConverted: 120_000 });
+    // Worth the 150 USD that was sent, not the market value of 100 EUR (120 USD).
+    expect(received).toMatchObject({ InflowNative: 100_000, InflowConverted: 150_000 });
     const after = s.transactions.getTransferRateDetails(t.id)!;
     expect(after.rate).toBeCloseTo(before.rate, 10);
     expect(after.transferRateOverride).toBe(false);
     // The EUR account's balances follow.
     expect(s.accounts.getAccount(eur)).toMatchObject({
       BalanceNative: 100_000,
-      BalanceConverted: 120_000,
+      BalanceConverted: 150_000,
     });
     expect(received.RunningBalanceNative).toBe(100_000);
   });

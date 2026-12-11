@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"regexp"
 	"strings"
 
 	"budgero-server/internal/config"
@@ -8,51 +9,153 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-// SecurityHeaders returns a middleware that sets common security headers
-// across all responses (API and static). The policy is conservative but
-// compatible with a SPA using service workers and Clerk.
-func SecurityHeaders(cfg *config.Config) echo.MiddlewareFunc {
-	appURL := cfg.Server.AppURL
-	// Content Security Policy allowing the app shell and required runtime features
-	// - default-src 'self'
-	// - block all object embedding
-	// - disallow being framed
-	// - allow inline style (for CSS-in-JS/theming) but restrict fonts/images
-	// - allow connections to self, https endpoints, and wss (for WebSocket)
-	// - allow workers from self/blob for PWAs
-	csp := strings.Join([]string{
+// Hosts the browser talks to directly, by feature. Everything else the app
+// needs comes from our own origin ('self'): the API, the sync WebSocket, the
+// Enable Banking relay (a WebSocket to our server), exchange rates, the update
+// check, the pdf.js / DuckDB / SQLite / ONNX workers and WASM.
+var (
+	// Cloud only.
+	cspCloudflareTurnstile = "https://challenges.cloudflare.com" // Clerk bot protection
+	cspClerkProtect        = "https://*.protect.clerk.com"       // Clerk abuse and fraud protection
+	cspClerkImages         = "https://img.clerk.com"             // Clerk avatars and logos
+	cspPostHogProxy        = "https://s.budgero.app"             // PostHog ingest (reverse proxy); loads no scripts
+	cspUmami               = "https://budgero.app"               // signup funnel events (budgero.app/stats), release-email preview logo
+	cspQuackback           = "https://feedback.budgero.app"      // feedback widget: SDK, its iframe and its ping
+
+	// Both editions: hosts of features that call third parties from the
+	// browser. Only listed explicitly with CSP_CONNECT_STRICT, which drops the
+	// open https: source (see BuildCSP).
+	cspFeatureHosts = []string{
+		"https://api.ynab.com",              // YNAB import
+		"https://beta-bridge.simplefin.org", // SimpleFIN bank sync (claim + accounts)
+		"https://bridge.simplefin.org",      // SimpleFIN bank sync (production bridge)
+		"https://huggingface.co",            // voice input model files (Whisper weights, tokenizer, configs)
+		"https://*.hf.co",                   // ...and their download redirects (e.g. us.aws.cdn.hf.co)
+	}
+	cspBankLogos = "https://enablebanking.com" // Enable Banking bank logos
+
+	// Local LLM servers (Ollama, LM Studio, llama.cpp) on this machine. Plain
+	// http is only usable for loopback anyway: on an https page the browser
+	// blocks other http URLs as mixed content. (CSP has no syntax for IPv6
+	// literals, so [::1] cannot be listed.)
+	cspLoopback = []string{
+		"http://localhost:*", "http://127.0.0.1:*",
+		"ws://localhost:*", "ws://127.0.0.1:*",
+	}
+)
+
+// CSPOptions decides the Content-Security-Policy for one deployment.
+type CSPOptions struct {
+	// SelfHost drops every cloud-only third party (Clerk, PostHog, Umami,
+	// Quackback).
+	SelfHost bool
+	// ClerkFrontendAPI is the Clerk Frontend API host of the cloud build's
+	// publishable key (cloud only).
+	ClerkFrontendAPI string
+	// ConnectSrc adds sources to connect-src (e.g. an AI server on the LAN).
+	ConnectSrc []string
+	// ConnectStrict replaces the open "https:" + loopback sources with the
+	// hosts Budgero's own features need; ConnectSrc lists the rest.
+	ConnectStrict bool
+}
+
+// CSPOptionsFromConfig maps server config to CSP options.
+func CSPOptionsFromConfig(cfg *config.Config) CSPOptions {
+	return CSPOptions{
+		SelfHost:         cfg.Auth.SelfHostable,
+		ClerkFrontendAPI: cfg.Server.CSPClerkFrontendAPI,
+		ConnectSrc:       cfg.Server.CSPConnectSrcList(),
+		ConnectStrict:    cfg.Server.CSPConnectStrict,
+	}
+}
+
+// CSP sources cannot name IPv6 literals, so those hosts are never reflected.
+var cspHostPattern = regexp.MustCompile(`^[A-Za-z0-9.-]{1,253}(:\d{1,5})?$`)
+
+// BuildCSP returns the policy. host is the request's Host header: its ws/wss
+// origin is listed next to 'self' for browsers whose 'self' does not cover
+// WebSockets (Safari before 2022); an invalid host is ignored.
+func BuildCSP(o CSPOptions, host string) string {
+	var clerk []string
+	if !o.SelfHost && o.ClerkFrontendAPI != "" {
+		clerk = []string{"https://" + o.ClerkFrontendAPI}
+	}
+
+	self := []string{"'self'"}
+	if cspHostPattern.MatchString(host) {
+		self = append(self, "wss://"+host)
+		if hostIsLoopback(host) {
+			self = append(self, "ws://"+host)
+		}
+	}
+
+	script := []string{"'self'", "'wasm-unsafe-eval'"}
+	img := []string{"'self'", "data:", "blob:", cspBankLogos}
+	frame := []string{}
+	connect := append([]string{}, self...)
+	if !o.SelfHost {
+		script = append(script, clerk...)
+		script = append(script, cspCloudflareTurnstile, cspClerkProtect, cspQuackback)
+		img = append(img, cspClerkImages, cspUmami)
+		frame = append(frame, cspCloudflareTurnstile, cspClerkProtect, cspQuackback)
+		connect = append(connect, clerk...)
+		connect = append(connect, cspClerkProtect+":*", cspPostHogProxy, cspUmami, cspQuackback)
+	}
+	if o.ConnectStrict {
+		connect = append(connect, cspFeatureHosts...)
+	} else {
+		// User-configured endpoints (AI provider URL, SimpleFIN servers) can
+		// be any https host, and the server cannot know them: it never sees
+		// the user's settings. Plain http/ws only for loopback.
+		connect = append(connect, "https:")
+		connect = append(connect, cspLoopback...)
+	}
+	connect = append(connect, o.ConnectSrc...)
+	if len(frame) == 0 {
+		frame = []string{"'none'"}
+	}
+
+	return strings.Join([]string{
 		"default-src 'self'",
 		"base-uri 'self'",
 		"object-src 'none'",
 		"frame-ancestors 'none'",
-		"img-src 'self' data: blob: https:",
-		"font-src 'self' data:",
+		"form-action 'self'",
+		// No 'unsafe-inline' (index.html has no inline scripts) and no
+		// 'unsafe-eval'. 'wasm-unsafe-eval' compiles WebAssembly (SQLite,
+		// DuckDB, the ONNX runtime, libcurl), all served from our origin.
+		"script-src " + strings.Join(script, " "),
+		// Inline styles stay: index.html's preload style block, sonner's
+		// injected style element and Clerk's CSS-in-JS (Clerk requires it).
 		"style-src 'self' 'unsafe-inline'",
-		// Allow Clerk assets and loaders
-		// Also allow cdn.jsdelivr.net for HuggingFace transformers.js (Whisper WASM)
-		// Also allow s.budgero.app (PostHog reverse proxy) and eu-assets.i.posthog.com for PostHog
-		// scripts (posthog-js lazy-loads extensions such as exception capture from the assets host)
-		// Also allow feedback.budgero.app for the Quackback feedback widget SDK
-		"script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.com https://clerk.budgero.app https://accounts.budgero.app https://cdn.jsdelivr.net https://s.budgero.app https://eu-assets.i.posthog.com https://feedback.budgero.app",
-		// Allow API/WebSocket connections to our Clerk instance as well
-		// Also allow http: for local LLM endpoints (e.g., LM Studio, Ollama on local network)
-		"connect-src 'self' https: http: wss: ws: https://clerk.budgero.app https://accounts.budgero.app https://s.budgero.app https://eu.i.posthog.com https://eu-assets.i.posthog.com",
+		"font-src 'self' data:",
+		"img-src " + strings.Join(img, " "),
+		"media-src 'self' blob:",
+		"connect-src " + strings.Join(connect, " "),
+		// blob: for the OPFS writer worker the runtime creates from a string
+		// and for Clerk's workers.
 		"worker-src 'self' blob:",
-		"form-action 'self' https:",
-		// Allow Clerk-hosted iframes (verification, user widgets), the Quackback feedback widget
-		// and the Creem checkout overlay
-		"frame-src https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.com https://clerk.budgero.app https://accounts.budgero.app https://feedback.budgero.app https://creem.io https://www.creem.io",
+		"frame-src " + strings.Join(frame, " "),
 	}, "; ")
+}
+
+func hostIsLoopback(host string) bool {
+	h, _, _ := strings.Cut(host, ":")
+	return h == "localhost" || h == "127.0.0.1"
+}
+
+// SecurityHeaders returns a middleware that sets common security headers
+// across all responses (API and static), including worker scripts, which
+// carry their own policy.
+func SecurityHeaders(cfg *config.Config) echo.MiddlewareFunc {
+	appURL := cfg.Server.AppURL
+	opts := CSPOptionsFromConfig(cfg)
 
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
-			// Always set these headers (force overwrite any existing CSP)
 			h := c.Response().Header()
 
-			// Clear any existing CSP headers first
-			h.Del("Content-Security-Policy")
-
-			// Set the correct CSP
+			csp := BuildCSP(opts, c.Request().Host)
 			h.Set("Content-Security-Policy", csp)
 			h.Set("X-Content-Type-Options", "nosniff")
 			h.Set("X-Frame-Options", "DENY")

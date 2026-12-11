@@ -8,8 +8,8 @@ import { Trans, useLingui } from '@lingui/react/macro';
  */
 
 import { Info, Loader2 } from 'lucide-react';
-import { formatNativeAmount } from '@entities/currency/lib/currency-utils';
-import { formatExchangeRate } from '@entities/currency/lib/exchange-rate-format';
+import { formatLocalAmount, formatLocalRate } from '@entities/currency/lib/local-format';
+import { ExchangeDifferenceNote } from '@entities/currency/ui/ExchangeDifferenceNote';
 import { usePlainNumberFormatter } from '@shared/hooks/useNumberFormatter';
 import { asMilli } from '@shared/lib/currency/milli';
 import { Button } from '@shared/ui/button';
@@ -32,6 +32,8 @@ interface CurrencyConversionNoticeProps {
   localizer: Intl.NumberFormat;
   /** 'budget': a regular transaction converted to the budget currency. */
   mode?: 'transfer' | 'budget';
+  /** A transfer between two accounts in the budget: its exchange difference moves Ready to Assign. */
+  affectsReadyToAssign?: boolean;
 }
 
 export function CurrencyConversionNotice({
@@ -47,9 +49,10 @@ export function CurrencyConversionNotice({
   onEditingChange,
   localizer,
   mode = 'transfer',
+  affectsReadyToAssign = false,
 }: CurrencyConversionNoticeProps) {
   const isBudget = mode === 'budget';
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
 
   const numberFormatter = usePlainNumberFormatter(localizer);
   const suggestedAmount = convertedAmount ?? 0;
@@ -73,13 +76,13 @@ export function CurrencyConversionNotice({
           ) : convertedAmount !== null ? (
             <div className="mt-2 rounded bg-sky-100 dark:bg-sky-900/40 p-2">
               <p className="font-medium text-sky-900 dark:text-sky-100">
-                {formatNativeAmount(amount, fromCurrency)} {fromCurrency} →{' '}
-                {formatNativeAmount(convertedAmount, toCurrency)} {toCurrency}
+                {formatLocalAmount(i18n, amount, fromCurrency)} {fromCurrency} →{' '}
+                {formatLocalAmount(i18n, convertedAmount, toCurrency)} {toCurrency}
               </p>
               {exchangeRate != null && (
                 <p className="text-xs text-sky-700 dark:text-sky-300 mt-1">
                   <Trans>
-                    Rate: 1 {fromCurrency} = {formatExchangeRate(exchangeRate)} {toCurrency}
+                    Rate: 1 {fromCurrency} = {formatLocalRate(i18n, exchangeRate)} {toCurrency}
                   </Trans>
                 </p>
               )}
@@ -138,6 +141,15 @@ export function CurrencyConversionNotice({
                   ? t`Optional — edit this if the bank deposited a different amount.`
                   : t`The implied exchange rate will be saved with this transfer.`}
             </p>
+            {!isBudget && receivedAmount !== null && (
+              <ExchangeDifferenceNote
+                sentAmount={amount}
+                receivedAmount={receivedAmount}
+                sourceCurrency={fromCurrency}
+                destinationCurrency={toCurrency}
+                readyToAssign={affectsReadyToAssign ? 'changes' : undefined}
+              />
+            )}
           </div>
           {!canUseCurrencyApi && (
             <p className="mt-1 text-xs text-sky-600 dark:text-sky-300">

@@ -3,7 +3,6 @@ title: Ready to Assign
 summary: Ready to Assign is the heartbeat of Budgero's zero-based budgeting system. It shows exactly how much of your available cash still needs a job.
 section: getting-started
 topicId: ready-to-assign
-badge: New
 takeaways:
   - Choose between Cumulative and Monthly (YNAB-style) Ready to Assign per budget.
   - Understand the events that increase or decrease Ready to Assign automatically.
@@ -41,7 +40,11 @@ Choose Cumulative if you think of your budget as one continuous pool and don't m
 Ready to Assign is calculated **for the month you are viewing**, so each month stands on its own. This matches what people coming from YNAB expect.
 
 - Income counts only **up to and including the selected month** — money received in a future month isn't available to assign until you reach that month.
-- Money **assigned in future months** is already spoken for, so it is deducted from the month you are viewing (shown as "Assigned in future months" in the Ready to Assign breakdown). Like YNAB, this can only bring an earlier month down to zero — if you assign more ahead than you have, the shortfall shows as negative Ready to Assign in the month where you assigned it.
+- Money **assigned in later months** is already spoken for, so it is deducted from the month you are viewing (shown as "Assigned in future months" in the Ready to Assign breakdown). This counts every month after the one you are viewing, past months included: assigning in March also lowers January and February. Exactly as in YNAB:
+  - the deduction is capped at what the month has left over, so it can bring a month down to zero but never below;
+  - money taken back in a later month (a negative assignment) never raises an earlier month;
+  - the next month still starts from the amount **before** this deduction (YNAB's "left over from last month");
+  - if you assign more ahead than you have, the shortfall shows as negative Ready to Assign only in the month where you assigned it.
 - **Cash overspending** is pulled out of the **next** month's Ready to Assign, and the category resets to zero instead of carrying a red balance forever.
 - **Credit-card overspending** is treated as card debt, not lost cash, so it does **not** reduce Ready to Assign. Instead the card's Credit Card Payment category shows as underfunded; click it to see exactly which categories and months created the debt.
 
@@ -82,7 +85,7 @@ Choose Monthly if you're coming from YNAB, or you want each month to reconcile o
 
 ### My Ready to Assign does not match YNAB
 
-By default Budgero uses **Cumulative** mode, which differs from YNAB in two ways: it counts all income immediately regardless of the month you are viewing, and overspending stays inside the category instead of being deducted from Ready to Assign. If you want YNAB's behaviour, switch this budget to **Monthly** mode under Settings → Budget Settings — income then counts only through the month you are viewing, and last month's cash overspending is pulled from this month's Ready to Assign. See [Two ways to calculate Ready to Assign](#two-ways-to-calculate-ready-to-assign) above for the full comparison.
+By default Budgero uses **Cumulative** mode, which differs from YNAB in two ways: it counts all income immediately regardless of the month you are viewing, and overspending stays inside the category instead of being deducted from Ready to Assign. If you want YNAB's behaviour, switch this budget to **Monthly** mode under Settings → Budget Settings — income then counts only through the month you are viewing, and last month's cash overspending is pulled from this month's Ready to Assign. In Monthly mode, money you assigned in later months is also taken out of earlier months, as in YNAB. See [Two ways to calculate Ready to Assign](#two-ways-to-calculate-ready-to-assign) above for the full comparison.
 
 ### You want to park money for later
 

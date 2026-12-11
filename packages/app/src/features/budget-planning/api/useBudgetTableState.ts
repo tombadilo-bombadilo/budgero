@@ -9,7 +9,12 @@ import {
   type CategoryFinancials,
 } from '@budgero/core/browser';
 import { useCycleFinancialsForGoals } from '@entities/goal/api/useGoals';
-import { FilterType } from '@features/budget-planning/ui/SearchAndFilterControls';
+import {
+  isEverythingView,
+  matchesBudgetView,
+  builtinFilter,
+  type BudgetViewFilter,
+} from '@features/budget-views/lib/budget-views';
 import { HIDDEN_CATEGORIES_GROUP_NAME } from '@features/category-management/api/useHideCategory';
 
 interface UseBudgetTableStateProps {
@@ -27,7 +32,11 @@ interface UseBudgetTableStateProps {
   setFocusCategoryId?: (id: number | null) => void;
   budgetId?: number;
   showHiddenCategories?: boolean;
+  /** Which categories show (the open budget view); every category when omitted. */
+  viewFilter?: BudgetViewFilter;
 }
+
+const EVERY_CATEGORY = builtinFilter('all');
 
 export function useBudgetTableState({
   rawRows,
@@ -44,6 +53,7 @@ export function useBudgetTableState({
   setFocusCategoryId,
   budgetId,
   showHiddenCategories = false,
+  viewFilter = EVERY_CATEGORY,
 }: UseBudgetTableStateProps) {
   // The goals of this month (callers may pass every timeframe, e.g. the multi-month view).
   const goals = useMemo(
@@ -55,7 +65,6 @@ export function useBudgetTableState({
     new Set()
   );
   const [internalSearchTerm, setInternalSearchTerm] = useState('');
-  const [filterType, setFilterType] = useState<FilterType>('all');
   const [highlightedCategoryId, setHighlightedCategoryId] = useState<number | null>(null);
 
   const collapsedGroups = useMemo(() => {
@@ -185,7 +194,9 @@ export function useBudgetTableState({
     });
   }, [groupIds, sharedCollapsedGroups, globalCollapsed]);
 
-  const data = useMemo(() => {
+  // Rows the open budget view shows (before search, hidden and collapsed
+  // groups). Group totals add up these rows, so a view's totals match it.
+  const viewRows = useMemo(() => {
     let filtered = transformedRows;
 
     const matchesGoalFilter = (
@@ -211,39 +222,22 @@ export function useBudgetTableState({
       return roundMilli(progress.overfundedAmount) > 0;
     };
 
-    if (filterType !== 'all') {
-      filtered = transformedRows.filter((row) => {
-        if (row.isGroup) {
-          const hasMatchingChildren = transformedRows.some((child) => {
-            if (child.isGroup || child.parentId !== row.id) return false;
-
-            if (filterType === 'overspent') {
-              return child.available < 0;
-            }
-            if (filterType === 'underfunded') {
-              return matchesGoalFilter(child, 'underfunded');
-            }
-            if (filterType === 'overfunded') {
-              return matchesGoalFilter(child, 'overfunded');
-            }
-            return false;
-          });
-          return hasMatchingChildren;
-        }
-        if (filterType === 'overspent') {
-          return row.available < 0;
-        }
-        if (filterType === 'underfunded') {
-          return matchesGoalFilter(row, 'underfunded');
-        }
-        if (filterType === 'overfunded') {
-          return matchesGoalFilter(row, 'overfunded');
-        }
-
-        return true;
-      });
+    if (!isEverythingView(viewFilter)) {
+      const shows = (row: (typeof transformedRows)[number]) =>
+        matchesBudgetView(viewFilter, row, (kind) => matchesGoalFilter(row, kind));
+      const groupsWithMatches = new Set(
+        transformedRows.filter((row) => !row.isGroup && shows(row)).map((row) => row.parentId)
+      );
+      filtered = transformedRows.filter((row) =>
+        row.isGroup ? groupsWithMatches.has(row.id) : shows(row)
+      );
     }
 
+    return filtered;
+  }, [transformedRows, viewFilter, goals, currentMonth, currencyCode, cycleFinancials]);
+
+  const data = useMemo(() => {
+    const filtered = viewRows;
     const searchFiltered = searchTerm.trim()
       ? filtered.filter((row) => {
           if (row.isGroup) {
@@ -320,17 +314,7 @@ export function useBudgetTableState({
         if (row.parentId && collapsedGroups.has(row.parentId)) return false;
         return true;
       });
-  }, [
-    transformedRows,
-    collapsedGroups,
-    searchTerm,
-    filterType,
-    goals,
-    currentMonth,
-    currencyCode,
-    cycleFinancials,
-    showHiddenCategories,
-  ]);
+  }, [transformedRows, viewRows, collapsedGroups, searchTerm, showHiddenCategories]);
 
   // Handle category focus from external sources. This must run only ONCE per
   // focus request. Some focus sources (e.g. navigating in via location.state)
@@ -445,13 +429,12 @@ export function useBudgetTableState({
     collapsedGroups,
     expandedCategories,
     searchTerm,
-    filterType,
     highlightedCategoryId,
 
     setInternalSearchTerm,
-    setFilterType,
 
     transformedRows,
+    viewRows,
     data,
 
     toggleGroup,

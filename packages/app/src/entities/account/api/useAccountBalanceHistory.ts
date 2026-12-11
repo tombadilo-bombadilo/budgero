@@ -1,8 +1,11 @@
 import { useMemo } from 'react';
-import { computeDailyBalances } from '@entities/account/lib/history';
-import { useSpaceQuery } from '@shared/api/useSpaceQuery';
-import { formatDateISO } from '@shared/lib/date-utils';
-import type { AccountBalanceHistoryTransaction } from '@budgero/core/browser';
+import { startOfDay } from 'date-fns';
+import { useAccounts } from '@entities/account/api/useAccounts';
+import { useBalanceHistoryRows } from '@entities/account/api/useBalanceHistoryRows';
+import { useDailyValuation } from '@entities/account/api/useDailyValuation';
+import { netWorthWindowStart, periodStart } from '@entities/account/lib/net-worth-series';
+import { valueDailyBalances } from '@entities/account/lib/valued-balances';
+import { useUiStore } from '@shared/store/useUiStore';
 
 export interface AccountBalancePoint {
   date: string;
@@ -10,31 +13,44 @@ export interface AccountBalancePoint {
 }
 
 /**
- * Historical balance data for an account over a specified period, derived
- * from the account's transactions (running balance per day).
+ * Daily value of one account over the last `periodMonths` months, in the
+ * budget currency and valued like every other balance chart (see
+ * valueDailyBalances): a BTC or EUR account moves with its rate.
  *
- * The query returns only the requested window plus its opening balance; the
- * space-scoped cache is patched on plain adds and invalidated by other writes.
+ * Shares the budget-wide per-day aggregates with the net worth chart, so a
+ * page of sparklines runs one query.
  */
 export function useAccountBalanceHistory(accountId: number, periodMonths = 6) {
-  const range = useMemo(() => {
-    const end = new Date();
-    const start = new Date();
-    start.setMonth(start.getMonth() - periodMonths);
-    return { start, end, fromDate: formatDateISO(start), toDate: formatDateISO(end) };
-  }, [periodMonths]);
-  const { data: transactions, isLoading } = useSpaceQuery<AccountBalanceHistoryTransaction[]>({
-    key: ['accountBalanceHistory', accountId, range.fromDate, range.toDate],
-    enabled: Boolean(accountId),
-    queryFn: (services) =>
-      services.transactions.getAccountBalanceHistory(accountId, range.fromDate, range.toDate),
-  });
+  const budgetId = useUiStore((state) => state.selectedBudget?.ID ?? 0);
+  const { data: accounts, isLoading: accountsLoading } = useAccounts(budgetId);
+  const fromDate = netWorthWindowStart(periodMonths);
+  const { data: rows, isLoading: rowsLoading } = useBalanceHistoryRows(budgetId, fromDate, 'day');
+  const {
+    valuation,
+    revaluations,
+    isLoading: valuationLoading,
+  } = useDailyValuation(budgetId, accounts, fromDate);
 
   const data = useMemo<AccountBalancePoint[] | undefined>(() => {
-    if (!accountId || !transactions) return undefined;
+    const account = accounts?.find((candidate) => candidate.ID === accountId);
+    if (!accountId || !accounts || !rows || !revaluations) return undefined;
+    if (!account) return [];
+    const end = new Date();
+    const start = periodStart(periodMonths, end);
+    const { dates, byAccount, firstDate } = valueDailyBalances(
+      [account],
+      rows.filter((row) => row.AccountId === accountId),
+      revaluations.filter((row) => row.AccountID === accountId),
+      startOfDay(start),
+      startOfDay(end),
+      valuation
+    );
+    const values = byAccount.get(accountId) ?? [];
+    const first = firstDate.get(accountId) ?? '';
+    return dates
+      .map((date, index) => ({ date, balance: values[index] ?? 0 }))
+      .filter((point) => point.date >= first);
+  }, [accountId, accounts, rows, revaluations, periodMonths, valuation]);
 
-    return computeDailyBalances(transactions, range.start, range.end);
-  }, [accountId, range, transactions]);
-
-  return { data, isLoading };
+  return { data, isLoading: accountsLoading || rowsLoading || valuationLoading };
 }

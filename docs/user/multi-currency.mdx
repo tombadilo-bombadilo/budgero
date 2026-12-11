@@ -85,6 +85,25 @@ This is the tool for: card purchases abroad (banks add their own spread), transf
 
 **Split lines that transfer.** A split line whose payee is **Transfer: &lt;account&gt;** moves that part of the transaction into the other account. Between on-budget accounts its category is always Transfers. A line to an off-budget account can keep a category (for example a mortgage payment), or none, which takes the money out of Ready to Assign. When the other account uses another currency, the line asks how much was **received** there (or **sent from** there, for an inflow), prefilled at the day's rate: that amount lands in the other account exactly as entered and stays when you later change the transaction.
 
+## Exchange gains and losses
+
+Moving money between two currencies almost never comes out even. The bank applies its own rate, often with a fee folded in, so what arrives is usually worth a little less than what left. Budgero shows you that difference instead of hiding it.
+
+**Before you save.** When a transfer has two typed amounts (in the add form, in the **Transfer rate** dialog, or when you [link two existing transactions](/docs/accounts)), Budgero compares them at today's market rate and tells you the result: *You send 25.00 USD. You receive 10.00 EUR, worth 10.84 USD today. Exchange loss: 14.16 USD.* When both accounts are in your budget, it also says that Ready to Assign goes down (or up) by that amount.
+
+**How it is counted.**
+
+1. Both amounts are stored exactly as your statements show them.
+2. Inside the transfer, both sides count as the same value in your budget currency. A transfer never creates or removes money by itself, so Ready to Assign and the cash in your accounts always agree.
+3. Right after the save, the foreign-currency account is valued at today's market rate. The gap between what you paid and what the money is worth now is your exchange gain or loss.
+
+**Where it shows.**
+
+- In the foreign-currency account, as a read-only **Exchange rate change** row above the transactions. It is not a transaction: the balance in the account's own currency did not change. Click it for the latest changes and an explanation.
+- In the **Ready to Assign** breakdown, as **Currency rate changes**. Only on-budget accounts count there; a tracking account changes your net worth instead.
+
+Budgero keeps one such number per account per day. It holds the exchange gain or loss of that day's transfers together with the day's ordinary rate movement on the money you keep in that currency. Correct or delete the transfer and the number corrects itself right away.
+
 ## Manual rates: budgeting without a rate feed
 
 Manual rates are standing rates you enter yourself, used when fetched rates aren't available — [offline](/docs/offline), or on a [self-hosted](/docs/self-hosting-guide) instance you haven't connected to a rate API. Set them once for the pairs you use and multi-currency keeps working with no network at all; you can always true up individual transactions with overrides later.

@@ -22,6 +22,7 @@ import type {
   RawTableData,
 } from '@features/import/model/types';
 import { dateStringLacksYear } from '@budgero/core/browser';
+import { rowsFromHeader } from '@features/import/lib/pdf-header-rows';
 import { useRegisterDisplay } from '@shared/contexts/RegisterDisplayContext';
 
 interface SkipRowCheckboxProps {
@@ -115,40 +116,9 @@ export function MappingTab({
     // state tracks.
     const absoluteIndex = visibleIndex + skipRows;
 
-    const row = rawTableData.allRows[absoluteIndex];
-    if (!row) return;
-
-    // Build a header label for EVERY column the parser detected, not just the
-    // ones that have a non-empty title in the chosen header row. Bank PDFs
-    // sometimes have summary blocks at the top that introduce phantom columns,
-    // or use headers that span multiple physical lines so a column ends up
-    // unlabeled. Auto-naming unlabeled columns "Column N" lets the user pick
-    // them in the mapping dropdowns instead of silently losing the data.
-    const seenLabels = new Set<string>();
-    const headers: string[] = row.map((cell: string, i: number) => {
-      const trimmed = (cell || '').trim();
-      const base = trimmed.length > 0 ? trimmed : t`Column ${i + 1}`;
-      // Disambiguate accidental duplicate header labels by suffixing the
-      // column index, otherwise the row object below would collapse them.
-      let label = base;
-      let suffix = 2;
-      while (seenLabels.has(label)) {
-        label = `${base} (${suffix})`;
-        suffix++;
-      }
-      seenLabels.add(label);
-      return label;
-    });
-
-    const newRows = rawTableData.allRows.slice(absoluteIndex + 1).map((dataRow: string[]) => {
-      const rowObj: Record<string, string> = {};
-      headers.forEach((header, i) => {
-        rowObj[header] = dataRow[i] || '';
-      });
-      return rowObj;
-    });
-
-    onHeaderSelect(absoluteIndex, headers, newRows);
+    const picked = rowsFromHeader(rawTableData.allRows, absoluteIndex, (n) => t`Column ${n}`);
+    if (!picked) return;
+    onHeaderSelect(absoluteIndex, picked.headers, picked.rows);
   };
 
   const handleSkipRowsChange = (value: number) => {

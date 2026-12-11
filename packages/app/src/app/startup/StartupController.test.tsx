@@ -240,13 +240,14 @@ function TestHarness({ path, queryClient }: { path: string; queryClient: QueryCl
   );
 }
 
-function renderController(initialPath = '/dashboard') {
+function renderController(initialPath = '/dashboard', seed?: (queryClient: QueryClient) => void) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
       mutations: { retry: false },
     },
   });
+  seed?.(queryClient);
 
   return {
     queryClient,
@@ -477,6 +478,38 @@ describe('StartupController', () => {
     expect(await screen.findByTestId('app-route')).toBeInTheDocument();
     expect(screen.queryByTestId('workspace-required-screen')).not.toBeInTheDocument();
     expect(runtimeMock.init).not.toHaveBeenCalled();
+  });
+
+  it('hands the profile and space list it already loaded to the runtime', async () => {
+    runtimeState = 'Idle';
+    runtimeInitialized = false;
+    runtimeServicesReady = false;
+    const spaces = [{ space_id: 'space-a', invitation_status: 'accepted' }];
+
+    renderController('/dashboard', (queryClient) => {
+      queryClient.setQueryData(['profile'], { id: 'user-1', primary_space_id: 'space-a' });
+      queryClient.setQueryData(['budget-spaces'], spaces);
+    });
+
+    await waitFor(() => expect(runtimeMock.init).toHaveBeenCalled());
+    expect(runtimeMock.init).toHaveBeenCalledWith(
+      expect.objectContaining({
+        accountData: { profile: { primary_space_id: 'space-a' }, spaces },
+      })
+    );
+  });
+
+  it('lets the runtime load the account data itself when none is cached', async () => {
+    runtimeState = 'Idle';
+    runtimeInitialized = false;
+    runtimeServicesReady = false;
+
+    renderController('/dashboard');
+
+    await waitFor(() => expect(runtimeMock.init).toHaveBeenCalled());
+    expect(runtimeMock.init).toHaveBeenCalledWith(
+      expect.objectContaining({ accountData: undefined })
+    );
   });
 
   it('opens the workspace on a settings page loaded directly by someone with access', async () => {

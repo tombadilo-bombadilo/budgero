@@ -1,8 +1,26 @@
 import * as React from 'react';
 
+export interface TransferConversionCallOptions {
+  /** Called after the transfer conversion or link finishes successfully. */
+  onSuccess?: () => void;
+}
+
 export interface TransferConversionActions {
-  /** Turn a plain transaction into a transfer with `counterpartAccountId`. */
-  requestConversion: (transactionId: number, counterpartAccountId: number) => void | Promise<void>;
+  /**
+   * Open the unified transfer flow for `transactionId`. When `counterpartAccountId`
+   * is provided (e.g. from the payee picker), that account is pre-selected.
+   */
+  requestConversion: (
+    transactionId: number,
+    counterpartAccountId?: number,
+    options?: TransferConversionCallOptions
+  ) => void | Promise<void>;
+  /** Open the unified transfer flow to link two existing transactions directly. */
+  requestLinkPair: (
+    primaryTransactionId: number,
+    secondaryTransactionId: number,
+    options?: TransferConversionCallOptions
+  ) => void | Promise<void>;
   /** Turn a transfer row back into a plain transaction. */
   requestUnlink: (transactionId: number) => void | Promise<void>;
 }

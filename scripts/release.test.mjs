@@ -101,6 +101,8 @@ test('GitHub publication uploads all assets before publishing, and leaves failur
         })
         .join('\n')
     );
+    writeFileSync(join(dir, 'dist/checksums.txt.sigstore.json'), '{}');
+    writeFileSync(join(dir, 'dist/budgero_sbom.spdx.json'), '{}');
     writeFileSync(
       join(dir, 'mock.mjs'),
       `
@@ -121,8 +123,9 @@ test('GitHub publication uploads all assets before publishing, and leaves failur
     `
     );
     const script = fileURLToPath(new URL('./publish-github-release.mjs', import.meta.url));
-    for (const scenario of ['success', 'upload-failure', 'published']) {
+    for (const scenario of ['success', 'upload-failure', 'published', 'unsigned']) {
       writeFileSync(join(dir, 'calls.jsonl'), '');
+      if (scenario === 'unsigned') rmSync(join(dir, 'dist/checksums.txt.sigstore.json'));
       const execute = () =>
         execFileSync(process.execPath, ['--import', join(dir, 'mock.mjs'), script], {
           cwd: dir,
@@ -140,13 +143,14 @@ test('GitHub publication uploads all assets before publishing, and leaves failur
       const calls = readFileSync(join(dir, 'calls.jsonl'), 'utf8')
         .trim()
         .split('\n')
+        .filter(Boolean)
         .map(JSON.parse);
       const published = calls.filter((call) => call.body?.draft === false);
       assert.equal(published.length, scenario === 'success' ? 1 : 0);
       if (scenario === 'success') {
         assert.equal(
           calls.filter((call) => call.url.startsWith('https://uploads.github.com/')).length,
-          7
+          9
         );
         assert.equal(calls.at(-1).body.draft, false);
         assert.equal(
@@ -155,6 +159,8 @@ test('GitHub publication uploads all assets before publishing, and leaves failur
         );
       }
       if (scenario === 'published') assert.equal(calls.length, 1);
+      // A missing signature bundle stops the script before any GitHub call.
+      if (scenario === 'unsigned') assert.deepEqual(calls, []);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });

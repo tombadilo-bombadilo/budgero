@@ -7,6 +7,7 @@ import { useReconciledEditConfirmStore } from '../reconciled-edit/reconciled-edi
 const state = vi.hoisted(() => ({
   splits: [] as Record<string, unknown>[],
   save: vi.fn(),
+  clear: vi.fn(),
   unlocked: [] as number[],
   unlockCheck: vi.fn(),
 }));
@@ -51,7 +52,7 @@ const accounts = [
 vi.mock('@entities/transaction/api/useTransactions', () => ({
   useTransactionSplits: () => ({ data: state.splits, isLoading: false }),
   useSaveSplits: () => ({ mutateAsync: state.save, isPending: false }),
-  useClearSplits: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useClearSplits: () => ({ mutateAsync: state.clear, isPending: false }),
 }));
 vi.mock('@entities/account/api/useAccounts', () => ({
   useAccounts: () => ({ data: accounts, isLoading: false }),
@@ -330,5 +331,93 @@ describe('SplitDetailsDialog transfer lines', () => {
     );
     expect(description).not.toHaveClass('truncate');
     expect(description).toHaveTextContent(longMemo.trim());
+  });
+});
+
+describe('SplitDetailsDialog save', () => {
+  beforeEach(() => {
+    state.save.mockReset().mockResolvedValue(undefined);
+    state.clear.mockReset().mockResolvedValue(undefined);
+    state.unlocked = [];
+    useReconciledEditConfirmStore.setState({ pending: null });
+  });
+
+  function openWith(outflow: number) {
+    const onClose = vi.fn();
+    render(
+      <SplitDetailsDialog
+        transaction={transaction}
+        onClose={onClose}
+        currentFormatter={new Intl.NumberFormat('en-US')}
+        transactionCurrencyDisplay="budget"
+        getPrimaryInflow={(row) => row.InflowConverted}
+        getPrimaryOutflow={() => outflow}
+        budgetId={1}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit splits' }));
+    return onClose;
+  }
+
+  it('sends every line field, and no total while it matches the parent', async () => {
+    state.splits = [
+      line({ CategoryID: 4, Memo: 'm', Payee: 'p', OutflowConverted: 6_000 }),
+      line({ ID: 2, CategoryID: 7, OutflowConverted: 4_000 }),
+    ];
+    openWith(10_000);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(state.save).toHaveBeenCalled());
+    expect(state.save.mock.calls[0][0]).toEqual({
+      transactionId: 10,
+      amountCurrency: 'converted',
+      total: undefined,
+      splits: [
+        {
+          category_id: 4,
+          transfer_account_id: null,
+          memo: 'm',
+          payee: 'p',
+          inflow: 0,
+          outflow: 6_000,
+          order_index: 0,
+          received_amount: null,
+        },
+        {
+          category_id: 7,
+          transfer_account_id: null,
+          memo: '',
+          payee: '',
+          inflow: 0,
+          outflow: 4_000,
+          order_index: 1,
+          received_amount: null,
+        },
+      ],
+    });
+  });
+
+  it('sends the new total when the lines add up to a different parent amount', async () => {
+    state.splits = [line({ CategoryID: 4, OutflowConverted: 12_000 })];
+    openWith(12_000);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(state.save).toHaveBeenCalled());
+    expect(state.save.mock.calls[0][0].total).toEqual({ inflow: 0, outflow: 12_000 });
+  });
+
+  it('keeps Save off while the lines do not add up', () => {
+    state.splits = [line({ CategoryID: 4, OutflowConverted: 9_000 })];
+    openWith(10_000);
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+  });
+
+  it('removing every line clears the splits', async () => {
+    state.splits = [line({ CategoryID: 4 })];
+    const onClose = openWith(10_000);
+    // The line's delete button has only a trash icon.
+    fireEvent.click(document.querySelector('[class*="lucide-trash"]')!.closest('button')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove splits' }));
+    await waitFor(() => expect(state.clear).toHaveBeenCalledWith({ transactionId: 10 }));
+    expect(onClose).toHaveBeenCalled();
+    expect(state.save).not.toHaveBeenCalled();
   });
 });

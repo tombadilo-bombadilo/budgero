@@ -1,0 +1,160 @@
+---
+title: "CLI et MCP"
+summary: "Connectez l'outil en ligne de commande Budgero ou un assistant IA (MCP) à votre budget avec un code à usage unique, choisissez ce qu'il peut faire et révoquez-le à tout moment."
+section: integrations
+topicId: cli-and-mcp
+badge: "Nouveau"
+order: 30
+takeaways:
+  - "Dans Paramètres → Clés d'accès, sélectionnez Connecter un appareil, choisissez un nom et les droits, et vous obtenez un code à usage unique valable 10 minutes."
+  - "Sur l'appareil, exécutez npx budgero@latest connect et saisissez le code. L'appareil reçoit sa propre clé d'accès et la clé de l'espace de travail, chiffrées avec le code."
+  - "Les clés en Lecture seule ne peuvent rien modifier. Les clés en Lecture et écriture peuvent ajouter et modifier ; les suppressions demandent en plus l'option Autoriser les suppressions. Révoquez une clé pour déconnecter l'appareil immédiatement."
+  - "Une connexion couvre tous les budgets de l'espace de travail : budgero budgets les liste, --budget en choisit un pour une commande, et budgero use change le budget par défaut."
+---
+
+L'outil en ligne de commande Budgero (`budgero` sur npm) vous permet de lire et de modifier votre budget depuis un terminal. Il contient aussi un serveur MCP : les assistants IA compatibles avec le Model Context Protocol (MCP), comme Claude Desktop, Claude Code, Cursor ou VS Code, peuvent ainsi travailler avec votre budget.
+
+Chaque appareil connecté reçoit sa propre **clé d'accès** pour un espace de travail. Vous choisissez ce que la clé peut faire, et vous pouvez la révoquer à tout moment.
+
+## Connecter un appareil
+
+1. Dans Budgero, ouvrez le budget que vous voulez comme budget par défaut et allez dans **Paramètres → Clés d'accès**.
+2. Sélectionnez **Connecter un appareil**.
+3. Saisissez un nom pour l'appareil, par exemple « Ordinateur portable ».
+4. Choisissez les droits (voir ci-dessous), puis sélectionnez **Créer le code**.
+5. Budgero affiche un code comme `K7QM-2XRP-9DWA`. Sur l'appareil, exécutez :
+
+   ```bash
+   npx budgero@latest connect
+   ```
+
+6. Saisissez le code quand la commande le demande. La commande indique l'espace de travail auquel elle s'est connectée et le budget par défaut.
+
+Le code fonctionne **une seule fois** et expire après **10 minutes**. S'il expire, sélectionnez **Créer un nouveau code** dans la même fenêtre.
+
+Il faut Node.js sur l'appareil pour exécuter `npx`. Sous Windows, si PowerShell indique que l'exécution de scripts est désactivée, tapez `npx.cmd` au lieu de `npx`.
+
+**Budgero auto-hébergé ?** Sans autre option, la commande se connecte à Budgero Cloud. Ajoutez `--server` avec l'adresse de votre serveur, par exemple :
+
+```bash
+npx budgero@latest connect --server https://budget.example.com
+```
+
+La fenêtre **Connecter un appareil** affiche la commande complète pour votre serveur.
+
+## Droits
+
+| Option | Ce que l'appareil peut faire |
+|---|---|
+| **Lecture seule** | Voir les comptes, les catégories, les transactions et le budget. Il ne peut rien modifier. |
+| **Lecture et écriture** | Aussi ajouter et modifier des transactions, assigner de l'argent et déplacer de l'argent entre catégories. |
+| **Autoriser les suppressions** | Aussi supprimer des transactions. Disponible uniquement avec Lecture et écriture. |
+
+Commencez par **Lecture seule** si vous voulez seulement des rapports ou des réponses à vos questions. Pour changer les droits d'un appareil, révoquez sa clé et connectez-le de nouveau avec un nouveau code.
+
+## Commandes
+
+Une fois connecté, lancez `budgero` (ou `npx budgero@latest`) avec une commande :
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `budgero budget` | Ce mois-ci : À affecter, et assigné, activité et disponible pour chaque catégorie. Ajoutez `--month 2026-11` pour un autre mois. |
+| `budgero accounts` | Les comptes et leurs soldes. |
+| `budgero categories` | Les catégories et leurs groupes. |
+| `budgero tx list` | Les transactions, les plus récentes d'abord. Filtrez avec `--month`, `--account` ou `--category`. Cherchez avec `-q` (bénéficiaire, memo, lignes ventilées, référence de la banque) et filtrez par montant (`--amount`, `--min`, `--max`, `--inflow`, `--outflow`) ou par statut (`--status uncleared`, `cleared` ou `reconciled`). |
+| `budgero tx duplicates` | Les doublons possibles : des transactions du même compte avec le même montant, à 3 jours d'écart au plus (changez-le avec `--days`). Rien n'est modifié. |
+| `budgero tx add 12.50 "Lidl" --account Courant --category Courses` | Ajouter une transaction. Ajoutez `--inflow` pour un revenu. |
+| `budgero tx edit` / `budgero tx delete` | Modifier ou supprimer une transaction. La suppression demande **Autoriser les suppressions**. |
+| `budgero transfer 300 --from Courant --to Épargne` | Déplacer de l'argent entre comptes. |
+| `budgero assign 450 --category Courses` | Définir le montant assigné à une catégorie pour le mois. |
+| `budgero move 50 --from Loisirs --to Courses` | Déplacer de l'argent entre catégories. `rta` désigne À affecter. |
+| `budgero status` | La connexion, le budget par défaut et l'état de la synchronisation. |
+
+Ajoutez `--json` à n'importe quelle commande pour obtenir une sortie pour des scripts. Comme l'application, `assign` et `move` ne vous laissent pas assigner plus que À affecter ni dépasser le budget d'un mois suivant.
+
+## Les mêmes règles que l'application
+
+L'outil en ligne de commande et les outils pour assistants suivent les règles de l'application. Ils refusent une modification que l'application ne vous permet pas de faire, et le message dit pourquoi :
+
+- **Les montants** ont au plus autant de décimales que la devise : 2 pour la plupart des devises (USD, EUR), aucune pour JPY, jusqu'à 8 pour les cryptomonnaies. Par exemple, 1.005 USD est refusé.
+- **Affecter et déplacer** fonctionnent seulement avec les catégories que montre la page du budget. Revenu, Virements et Non catégorisé ne sont pas des catégories du budget. Si de l'argent a été affecté à l'une d'elles avant, vous pouvez remettre ce montant à 0.
+- **La catégorie Virements** est seulement pour les virements. Pour déplacer de l'argent entre comptes, utilisez `budgero transfer` (ou **add_transfer**). La catégorie Revenu est pour les revenus et pour les remboursements de revenus.
+- **Un côté d'un virement** entre deux comptes du budget n'a pas de catégorie et ne peut pas aller dans un autre compte. Supprimez le virement et ajoutez-en un nouveau. Si vous supprimez un côté d'un virement, l'autre côté est aussi supprimé, et le résultat donne les deux.
+- **Les dates** doivent être de vrais jours (2026-02-31 est refusé), et une date de début ne peut pas être après une date de fin.
+
+`budgero budget` et **get_ready_to_assign** montrent aussi quel mode de calcul d'[À affecter](/docs/ready-to-assign) le budget utilise. En mode **Cumulatif** (par défaut), À affecter est le même chaque mois. En mode **Mensuel**, chaque mois a son propre montant. Les soldes des comptes sont le solde d'aujourd'hui, comme dans l'application : les transactions avec une date future ne comptent pas.
+
+## Tous les budgets de l'espace de travail
+
+Une connexion couvre **tous les budgets de l'espace de travail**. Le budget ouvert quand vous avez créé le code est le **budget par défaut**. Les commandes l'utilisent, sauf si vous en choisissez un autre :
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `budgero budgets` | Les budgets de l'espace de travail. Le budget par défaut est indiqué. |
+| `budgero accounts --budget Vacances` | Ajoutez `--budget` avec un nom ou un id à n'importe quelle commande pour utiliser un autre budget. |
+| `budgero use Vacances` | Faire d'un autre budget le budget par défaut. |
+
+Les comptes et les catégories sont cherchés par nom dans le budget choisi. Si `budgero mcp` est lancé quand vous changez le budget par défaut, redémarrez-le.
+
+## Utiliser avec un assistant IA (MCP)
+
+`budgero mcp` est un serveur MCP standard : il fonctionne donc avec n'importe quel client MCP, par exemple Claude Desktop, Claude Code, OpenAI Codex, Cursor, VS Code, Gemini CLI, Windsurf ou Zed. Une fois connecté, ajoutez-le à votre assistant. La plupart des assistants utilisent une configuration comme celle-ci :
+
+```json
+{
+  "mcpServers": {
+    "budgero": {
+      "command": "npx",
+      "args": ["-y", "budgero@latest", "mcp"]
+    }
+  }
+}
+```
+
+L'assistant reçoit ces outils :
+
+- **list_budgets** : les budgets de l'espace de travail. Tous les autres outils ont un argument facultatif **budget** (un nom ou un id). Sans lui, ils utilisent le budget par défaut. Quand vous nommez un budget, l'assistant le trouve avec list_budgets.
+- **get_budget_month** et **get_ready_to_assign** : le budget d'un mois et le montant À affecter, avec le mode de calcul d'À affecter et une courte explication.
+- **list_accounts**, **list_categories** et **list_transactions** : les comptes, les catégories et les transactions. **list_transactions** donne aussi le nombre de transactions qui correspondent, pour que l'assistant sache quand il y en a d'autres. Il peut aussi chercher (bénéficiaire, memo, lignes ventilées et référence de la banque des transactions importées) et filtrer par montant et par statut (non pointée, pointée ou rapprochée), pour que l'assistant trouve une ligne du relevé quand vous faites un rapprochement.
+- **find_duplicates** : les doublons possibles, c'est-à-dire des transactions du même compte avec le même montant à quelques jours d'écart. Il les montre seulement et ne modifie rien.
+- **add_transaction**, **update_transaction** et **delete_transaction** : ajouter et modifier des transactions. La suppression demande **Autoriser les suppressions**.
+- **add_transfer**, **assign_to_category** et **move_money** : les virements entre comptes, l'assignation d'argent et le déplacement d'argent entre catégories.
+
+Avec une clé en Lecture seule, l'assistant reçoit seulement les outils de lecture. Pour un assistant qui se connecte en HTTP, lancez `budgero mcp --http`. Le serveur écoute uniquement sur votre propre ordinateur et affiche un jeton à donner à l'assistant.
+
+### Claude Desktop
+
+1. Installez Node.js 22 ou plus récent sur le même ordinateur. Sous Windows, installez Node.js pour Windows lui-même (un environnement Linux dans WSL ne compte pas).
+2. Connectez cet ordinateur : `npx budgero@latest connect`.
+3. Dans Claude Desktop, ouvrez **Settings → Developer → Edit Config** et ajoutez la configuration ci-dessus dans `claude_desktop_config.json`.
+4. Quittez complètement Claude Desktop puis rouvrez-le. Les outils Budgero apparaissent dans le menu des outils.
+
+### Assistants en ligne de commande
+
+```bash
+claude mcp add budgero -- npx -y budgero@latest mcp   # Claude Code
+codex mcp add budgero -- npx -y budgero@latest mcp    # OpenAI Codex
+gemini mcp add budgero npx -y budgero@latest mcp      # Gemini CLI
+```
+
+### Pourquoi il tourne sur votre ordinateur
+
+Les serveurs de Budgero ne stockent que des données chiffrées et n'ont jamais la clé de votre espace de travail : ils ne peuvent donc pas lire votre budget. Votre budget n'existe en clair que sur un appareil qui détient la clé. `budgero mcp` le déchiffre sur votre ordinateur, et votre assistant lui parle là.
+
+C'est aussi pourquoi les assistants qui se connectent uniquement à des serveurs sur Internet, comme ChatGPT sur le web et dans l'application ChatGPT, ne peuvent pas utiliser Budgero. OpenAI Codex lance les serveurs MCP sur votre ordinateur et fonctionne.
+
+### Mises à jour
+
+`npx -y budgero@latest` vérifie à chaque démarrage s'il existe une nouvelle version. Sans `@latest`, npx peut continuer à utiliser une ancienne copie enregistrée auparavant. Après une mise à jour, redémarrez votre assistant pour qu'il lance la nouvelle version.
+
+## Révoquer une clé
+
+Allez dans **Paramètres → Clés d'accès** et sélectionnez l'icône de suppression à côté de l'appareil. La clé cesse de fonctionner immédiatement et les connexions ouvertes de cet appareil sont fermées. Pour reconnecter l'appareil, créez un nouveau code.
+
+## Confidentialité et sécurité
+
+- Votre budget reste chiffré de bout en bout. L'application chiffre les informations de connexion (la clé d'accès et la clé de l'espace de travail) dans votre navigateur avec une clé dérivée du code. Le code lui-même n'est jamais envoyé au serveur Budgero, donc le serveur ne peut pas les lire.
+- L'appareil enregistre sa clé d'accès et la clé de l'espace de travail dans son propre dossier de configuration Budgero. Traitez ce dossier comme un mot de passe.
+- Une clé d'accès n'atteint que l'espace de travail pour lequel elle a été créée. Elle ne peut pas créer ni révoquer d'autres clés.
+- Si vous perdez un appareil, révoquez sa clé.
+- Ce qu'un assistant IA lit avec ces outils (par exemple les transactions et les montants) est envoyé à l'entreprise qui fait fonctionner l'assistant, comme tout ce que vous partagez dans une conversation. Utilisez une clé en lecture seule si l'assistant ne doit rien modifier.

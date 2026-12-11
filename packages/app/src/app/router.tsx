@@ -24,7 +24,6 @@ const AllTransactionsPage = lazyPage(() => import('@pages/accounts/AllTransactio
 const PrebuiltReportPage = lazyPage(() => import('@pages/analytics/PrebuiltReportPage'));
 const ReportsHomePage = lazyPage(() => import('@pages/reports/ReportsHomePage'));
 const QuestionPage = lazyPage(() => import('@pages/reports/question/QuestionPage'));
-const LegacyExplorerRedirect = lazyPage(() => import('@pages/reports/LegacyExplorerRedirect'));
 const CustomDashboardsPage = lazyPage(
   () => import('@pages/custom-dashboards/CustomDashboardsPage')
 );
@@ -47,6 +46,7 @@ const RecurringTransactionsPage = lazyPage(
 );
 const AboutPage = lazyPage(() => import('@pages/settings/AboutPage'));
 const PushApiPage = lazyPage(() => import('@pages/settings/push-api'));
+const AccessKeysPage = lazyPage(() => import('@pages/settings/access-keys'));
 const AuditLogPage = lazyPage(() => import('@pages/settings/AuditLogPage'));
 const AISettingsPage = lazyPage(() => import('@pages/settings/ai'));
 const BankSyncPage = lazyPage(() => import('@pages/settings/bank-sync'));
@@ -182,7 +182,10 @@ function AppRouter() {
             <Route path="/reports/question" element={<Navigate to="/reports" replace />} />
             <Route path="/reports/question/new" element={<QuestionPage />} />
             <Route path="/reports/question/:reportId" element={<QuestionPage />} />
-            <Route path="/reports/explorer" element={<LegacyExplorerRedirect />} />
+            <Route
+              path="/reports/explorer"
+              element={<Navigate to="/reports/question/new" replace />}
+            />
             <Route path="/reports/dashboards" element={<CustomDashboardsPage />} />
             <Route path="/reports/dashboards/:dashboardId" element={<CustomDashboardsPage />} />
             <Route path="/reports/settlement" element={<SettlementPage />} />
@@ -200,6 +203,7 @@ function AppRouter() {
             )}
             <Route path="/settings/workspaces" element={<WorkspaceSettingsPage />} />
             <Route path="/settings/api" element={<PushApiPage />} />
+            <Route path="/settings/access-keys" element={<AccessKeysPage />} />
             <Route path="/settings/security" element={<SecurityPage />} />
             <Route path="/imports" element={<ImportsPage />} />
             <Route path="/settings/data" element={<DataManagementPage />} />

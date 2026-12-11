@@ -3,12 +3,8 @@ import type {
   MonthlyBalanceRow,
   SpendingByDateAndCategoryGroupRow,
   SpendingByCategoryRow,
-  AnalyticsPeriodSummaryRow,
   IncomeExpenseByPeriodRow,
   SpendingTotalsByPeriodRow,
-  CategoryTotalsByPeriodRow,
-  SpendingByLabelRow,
-  SpendingByPayeeRow,
 } from '@budgero/core/browser';
 import { useWeekStartsOn } from '@shared/contexts/WeekStartsOnContext';
 import { useSpaceQuery } from '@shared/api/useSpaceQuery';
@@ -107,20 +103,6 @@ export function useOnBudgetBalanceByDates(startDate: string, endDate: string, bu
   });
 }
 
-export function useAnalyticsPeriodSummary(startDate: string, endDate: string, budgetId: number) {
-  return useSpaceQuery<AnalyticsPeriodSummaryRow>({
-    key: ['analyticsPeriodSummary', startDate, endDate, budgetId],
-    enabled: Boolean(startDate) && Boolean(endDate) && Boolean(budgetId),
-    queryFn: (services) =>
-      services.analytics.getPeriodSummary(
-        startDate,
-        endDate,
-        budgetId,
-        projectionOptions(services, budgetId, endDate)
-      ),
-  });
-}
-
 export function useIncomeExpenseByPeriod(
   startDate: string,
   endDate: string,
@@ -190,74 +172,6 @@ export function useSpendingTotalsByPeriod(
         grouping,
         normalizedCategoryIds,
         normalizedAccountIds,
-        projectionOptions(services, budgetId, endDate)
-      ),
-  });
-}
-
-export function useCategoryTotalsByPeriod(
-  startDate: string,
-  endDate: string,
-  budgetId: number,
-  grouping: 'day' | 'week' | 'month' | 'quarter',
-  categoryIds?: number[],
-  accountIds?: number[]
-) {
-  const weekStartsOn = useWeekStartsOn();
-  const normalizedCategoryIds = categoryIds?.length
-    ? Array.from(new Set(categoryIds)).sort((a, b) => a - b)
-    : undefined;
-  const normalizedAccountIds = accountIds?.length
-    ? Array.from(new Set(accountIds)).sort((a, b) => a - b)
-    : undefined;
-  return useSpaceQuery<CategoryTotalsByPeriodRow[]>({
-    key: [
-      'categoryTotalsByPeriod',
-      startDate,
-      endDate,
-      budgetId,
-      grouping,
-      weekStartsOn,
-      normalizedCategoryIds?.join('_') ?? 'all-categories',
-      normalizedAccountIds?.join('_') ?? 'all-accounts',
-    ],
-    enabled: Boolean(startDate) && Boolean(endDate) && Boolean(budgetId),
-    queryFn: (services) =>
-      services.analytics.getCategoryTotalsByPeriod(
-        startDate,
-        endDate,
-        budgetId,
-        grouping,
-        normalizedCategoryIds,
-        normalizedAccountIds,
-        projectionOptions(services, budgetId, endDate)
-      ),
-  });
-}
-
-export function useSpendingByLabels(startDate: string, endDate: string, budgetId: number) {
-  return useSpaceQuery<SpendingByLabelRow[]>({
-    key: ['spendingByLabels', startDate, endDate, budgetId],
-    enabled: Boolean(startDate) && Boolean(endDate) && Boolean(budgetId),
-    queryFn: (services) =>
-      services.analytics.getSpendingByLabels(
-        startDate,
-        endDate,
-        budgetId,
-        projectionOptions(services, budgetId, endDate)
-      ),
-  });
-}
-
-export function useSpendingByPayees(startDate: string, endDate: string, budgetId: number) {
-  return useSpaceQuery<SpendingByPayeeRow[]>({
-    key: ['spendingByPayees', startDate, endDate, budgetId],
-    enabled: Boolean(startDate) && Boolean(endDate) && Boolean(budgetId),
-    queryFn: (services) =>
-      services.analytics.getSpendingByPayees(
-        startDate,
-        endDate,
-        budgetId,
         projectionOptions(services, budgetId, endDate)
       ),
   });

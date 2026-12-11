@@ -2,13 +2,7 @@ import { Skeleton } from '@shared/ui/skeleton';
 
 type BudgetTableSkeletonProps = {
   layoutVariant?:
-    | 'default'
-    | 'desktop-compact'
-    | 'desktop-table'
-    | 'cards'
-    | 'compact'
-    | 'table'
-    | 'tight';
+    'default' | 'desktop-compact' | 'desktop-table' | 'cards' | 'compact' | 'table' | 'tight';
 };
 
 const CARD_ROWS = Array.from({ length: 2 });

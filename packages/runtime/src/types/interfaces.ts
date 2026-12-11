@@ -159,6 +159,8 @@ export interface SyncTransportDeps {
    * a mutation stays in the offline queue until this fires for its ID.
    */
   onMutationAck?(mutationId: string, version: number): void | Promise<void>;
+  /** The server refused a mutation; `code` is already normalised. Fire-and-forget. */
+  onMutationNacked?(mutationId: string, code: string): void;
   /** True once the owning coordinator halted: connect() is a no-op, so no context reconnects. */
   isHalted?(): boolean;
   /** Keys (`id` or `version:<n>`) to skip before decode; the cursor advances past them. */
@@ -275,6 +277,8 @@ export interface DatabaseSyncDeps {
    * complete budget with a partial one.
    */
   canUploadSnapshot?(): boolean;
+  /** Upload gate: false ⇒ no snapshot is captured or uploaded. */
+  allowUpload?(): boolean;
   /** True once the runtime was halted: uploads and restores become no-ops. */
   isHalted?(): boolean;
   /**
@@ -356,13 +360,17 @@ export interface MutationExecutionContext {
 /**
  * QueryClient-like interface (minimal surface of TanStack QueryClient).
  */
+interface QueryPredicateFilter {
+  predicate?: (query: { queryKey: readonly unknown[] }) => boolean;
+}
+
 export interface QueryClientLike {
   invalidateQueries(options?: {
     queryKey?: string[];
     predicate?: (q: { queryKey: unknown[] }) => boolean;
   }): Promise<void>;
-  cancelQueries?(): void;
-  removeQueries?(): void;
+  cancelQueries?(filters?: QueryPredicateFilter): void;
+  removeQueries?(filters?: QueryPredicateFilter): void;
   clear?(): void;
 }
 

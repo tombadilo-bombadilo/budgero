@@ -35,20 +35,8 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
 
-    <script>
-      // Text size (Settings → Appearance) before the first paint; see
-      // src/shared/lib/text-size/text-size.ts.
-      (function () {
-        try {
-          var size = window.localStorage.getItem('budgero:text-size');
-          if (size === 'large' || size === 'larger') {
-            document.documentElement.setAttribute('data-text-size', size);
-          }
-        } catch (e) {
-          // storage blocked: default size
-        }
-      })();
-    </script>
+    <!-- Text size (Settings → Appearance) before the first paint. -->
+    <script src="/boot/text-size.js"></script>
     <style>
       :root {
         color-scheme: dark light;
@@ -132,47 +120,7 @@
       <div class="preload-progress" role="presentation"></div>
     </div>
     <div id="root"></div>
-    <script>
-      (function () {
-        try {
-          var search = window.location.search || '';
-          if (!search) return;
-          var params = new URLSearchParams(search);
-          var intent = params.get('intent');
-          if (!intent) return;
-          window.localStorage.setItem('budgero_startup_intent', intent);
-          params.delete('intent');
-          var nextSearch = params.toString();
-          var nextUrl =
-            window.location.pathname + (nextSearch ? '?' + nextSearch : '') + window.location.hash;
-          if (
-            nextUrl !==
-            window.location.pathname + window.location.search + window.location.hash
-          ) {
-            window.history.replaceState(null, document.title, nextUrl);
-          }
-        } catch (e) {
-          // ignore
-        }
-      })();
-    </script>
+    <script src="/boot/startup-intent.js"></script>
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      (function (w, d) {
-        if (w.Quackback) return;
-        w.Quackback = function () {
-          (w.Quackback.q = w.Quackback.q || []).push(arguments);
-        };
-        var s = d.createElement('script');
-        s.async = true;
-        s.src = 'https://feedback.budgero.app/api/widget/sdk.js';
-        d.head.appendChild(s);
-      })(window, document);
-
-      // We open the widget from our own in-app feedback button (HeaderBar /
-      // MobileTopBar), so suppress Quackback's floating launcher — it has no
-      // room on mobile and overlaps the app chrome.
-      Quackback('init', { launcher: false });
-    </script>
   </body>
 </html>

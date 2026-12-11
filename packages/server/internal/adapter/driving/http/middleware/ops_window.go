@@ -106,8 +106,7 @@ func OpsStats(w *OpsWindow) echo.MiddlewareFunc {
 					o.UnauthorizedOther = 1
 				}
 			}
-			if c.Request().Method == http.MethodPost &&
-				(path == "/api/v1/database/blob" || path == "/api/v1/database/upload") {
+			if c.Request().Method == http.MethodPost && path == "/api/v1/database/blob" {
 				if status >= 200 && status < 300 {
 					o.SnapshotUploadsOK = 1
 				} else if status != http.StatusConflict {

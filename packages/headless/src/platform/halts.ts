@@ -4,7 +4,8 @@ import type { HaltReason } from '../exit-codes.js';
 import { log } from '../logging.js';
 import { appendLog } from './files.js';
 
-export type HaltLogReason = HaltReason | 'quarantine' | 'restore_inproc';
+/** Besides halts: counters the worker keeps across restarts (`apply_throw` = an exit 76). */
+export type HaltLogReason = HaltReason | 'quarantine' | 'restore_inproc' | 'apply_throw';
 
 export function recordHalt(dir: string, reason: HaltLogReason): Promise<void> {
   return appendLog(join(dir, 'halts.log'), { ts: new Date().toISOString(), reason });

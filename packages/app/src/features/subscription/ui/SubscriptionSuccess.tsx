@@ -7,15 +7,14 @@ import { Button } from '@shared/ui/button';
 import { CheckCircle, Github, Loader2, Mail, MessageSquare } from 'lucide-react';
 import { waitForActiveSubscription } from '@features/subscription/lib/wait-for-activation';
 import { openQuackback } from '@features/feedback';
+import { GITHUB_REPO_URL } from '@shared/lib/project-links';
 
 type Activation = 'pending' | 'active' | 'slow';
 
-const REPO_URL = 'https://github.com/tombadilo-bombadilo/budgero';
 const CONTACT_EMAIL = 'hello@budgero.app';
 
-// Thank-you page after a purchase: the Creem overlay navigates here when the
-// payment completes, and hosted checkouts (Lemon Squeezy, or Creem's own
-// redirect) return here. The webhook lands a moment after the payment, so the
+// Thank-you page after a purchase: the hosted checkouts (Creem, Lemon
+// Squeezy) return here when the payment completes. The webhook lands a moment after the payment, so the
 // page waits for the subscription to turn active before refreshing.
 export default function SubscriptionSuccess() {
   const queryClient = useQueryClient();
@@ -91,7 +90,7 @@ export default function SubscriptionSuccess() {
           <ul className="grid gap-2 text-sm">
             <li>
               <a
-                href={REPO_URL}
+                href={GITHUB_REPO_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 text-primary hover:underline"

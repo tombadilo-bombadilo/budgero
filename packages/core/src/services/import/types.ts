@@ -142,8 +142,6 @@ export interface YNABReadyToAssignCategoryCause {
   details?: string;
 }
 
-export type YNABReadyToAssignCause = YNABReadyToAssignCategoryCause;
-
 export interface YNABReadyToAssignMismatch {
   month: string;
   expectedReadyToAssign: number;
@@ -157,6 +155,8 @@ export interface YNABReadyToAssignMismatch {
     debtInflows?: number;
     revaluations: number;
     priorCashOverspend: number;
+    /** Money assigned in later months taken out of this month (monthly mode). */
+    futureAssignments?: number;
     priorCashOverspendDetails?: {
       categoryId: number;
       categoryName: string;
@@ -342,6 +342,18 @@ export interface YNABApiPlanSnapshot {
   plan: YNABApiPlan;
   serverKnowledge: number;
   moneyMovements?: YNABApiMoneyMovement[];
+  /**
+   * `GET /plans/{id}/months`. Unlike the plan export's `months[]`, its
+   * `to_be_budgeted` already deducts money assigned in later months, as
+   * YNAB's web app shows it.
+   */
+  monthSummaries?: YNABApiMonthSummary[];
+}
+
+export interface YNABApiMonthSummary {
+  month: string;
+  deleted: boolean;
+  to_be_budgeted: number;
 }
 
 export interface YNABApiMoneyMovement {
@@ -377,7 +389,18 @@ export interface YNABImportAccountSpec {
 
 export interface YNABImportReadyToAssignSpec {
   month: string;
-  expectedReadyToAssign: number;
+  /**
+   * YNAB's plan export `months[].to_be_budgeted`: Ready to Assign before money
+   * assigned in later months is taken out (the amount the next month starts
+   * from). Compared with Budgero's readyToAssign + futureAssignments.
+   */
+  expectedLeftover: number;
+  /**
+   * Ready to Assign as YNAB shows it (the months endpoint, `GET
+   * /plans/{id}/months`), with money assigned in later months taken out.
+   * Absent when the snapshot has no month summaries.
+   */
+  expectedReadyToAssign?: number;
 }
 
 export interface YNABImportCategoryMonthSpec {

@@ -14,6 +14,7 @@ import {
   RefreshCw,
   CircleCheck,
   Copy,
+  ArrowLeftRight,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -50,6 +51,9 @@ import { ManualRatePrompt } from '@features/currencies/ui/ManualRatePrompt';
 import { getLocalOrManualRate, saveManualRate } from '@entities/currency/lib/currency-utils';
 import { getTodayISO } from '@shared/lib/date-utils';
 import { toastError } from '@shared/lib/errors';
+import { splitExistingSelection } from '@features/transactions/lib/selection';
+import { useTransferConversionActions } from '@features/transactions/api/transfer-conversion-context';
+import { getTransferToolbarAction } from '@features/transactions/lib/transfer-conversion';
 
 interface TransactionsBatchToolbarProps {
   selectedRowIds: number[];
@@ -103,6 +107,18 @@ export function TransactionsBatchToolbar({
   const singleSelectedTransaction =
     selectedTransactions.length === 1 ? selectedTransactions[0] : null;
   const canCreateRecurring = Boolean(onCreateRecurring && singleSelectedTransaction);
+  const transferActions = useTransferConversionActions();
+  const transferAction = React.useMemo(
+    () =>
+      transferActions
+        ? getTransferToolbarAction({
+            selectedTransactions,
+            accounts: accountsData,
+            fallbackAccountId: selectedAccount?.ID,
+          })
+        : null,
+    [accountsData, selectedAccount?.ID, selectedTransactions, transferActions]
+  );
 
   const hasUncategorized = selectedTransactions.some((t) => !t.CategoryID || t.CategoryID === 0);
   const uncategorizedCount = selectedTransactions.filter(
@@ -196,11 +212,20 @@ export function TransactionsBatchToolbar({
         }
       }
 
+      // A selected transaction can be deleted meanwhile (sync from another
+      // device, another tab). Leave those out so the rest is still applied.
+      const { existing, missingCount } = splitExistingSelection(selectedRowIds, rows);
+      if (existing.length === 0) {
+        toast.info(t`The selected transactions no longer exist. Nothing was changed.`);
+        clearSelection();
+        return;
+      }
+
       // One op for the whole selection: one write, one sync op, one undo step.
       // selectedAccount is null on the All Transactions page; the edits only
       // need the transaction ids.
       await batchEditMutation.mutateAsync({
-        edits: selectedRowIds.map((id) => ({
+        edits: existing.map((id) => ({
           id,
           ...(newAccountIdInt != -1 ? { accountId: newAccountIdInt } : {}),
           ...(categoryId != -1 ? { categoryId } : {}),
@@ -209,12 +234,20 @@ export function TransactionsBatchToolbar({
         })),
       });
 
-      const count = selectedRowIds.length;
+      const count = existing.length;
       toast.success(
         plural(count, {
           one: `# transaction updated`,
           other: `# transactions updated`,
-        })
+        }),
+        missingCount > 0
+          ? {
+              description: plural(missingCount, {
+                one: `# selected transaction no longer exists and was skipped.`,
+                other: `# selected transactions no longer exist and were skipped.`,
+              }),
+            }
+          : undefined
       );
 
       clearSelection();
@@ -258,6 +291,39 @@ export function TransactionsBatchToolbar({
         )}
       </div>
       <div className="flex items-center gap-2">
+        {transferActions && transferAction?.kind === 'pair' && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 px-2.5 text-xs"
+            onClick={() =>
+              void transferActions.requestLinkPair(
+                transferAction.primaryId,
+                transferAction.secondaryId,
+                { onSuccess: clearSelection }
+              )
+            }
+          >
+            <ArrowLeftRight className="h-3 w-3" />
+            <Trans>Link transfer</Trans>
+          </Button>
+        )}
+        {transferActions && transferAction?.kind === 'single' && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 px-2"
+            aria-label={t`Convert to transfer`}
+            title={t`Convert to transfer`}
+            onClick={() =>
+              void transferActions.requestConversion(transferAction.transactionId, undefined, {
+                onSuccess: clearSelection,
+              })
+            }
+          >
+            <ArrowLeftRight className="h-3 w-3" />
+          </Button>
+        )}
         {canCreateRecurring && singleSelectedTransaction && (
           <Button
             variant="outline"

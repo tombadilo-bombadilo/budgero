@@ -13,6 +13,7 @@ import {
   planEvent,
   treeOf,
 } from './changes.mjs';
+import { CHANGELOG_JSON, changelogJson } from '../changelog-json.mjs';
 
 const none = { app: false, server: false };
 const all = { app: true, server: true };
@@ -21,6 +22,7 @@ for (const [name, paths, expected] of [
   ['user docs and changelog (checked by the changes job itself)', ['docs/user/push-api.mdx', 'docs/user/de/push-api.mdx', 'docs/changelog/changelog-data.ts'], none],
   ['app and shared libraries', ['packages/app/src/app.ts', 'packages/core/src/index.ts', 'packages/runtime/src/index.ts', 'packages/ops/src/index.ts', 'packages/eslint-config/index.js'], { ...none, app: true }],
   ['headless client', ['packages/headless/src/main.ts'], { ...none, app: true }],
+  ['cli and MCP', ['packages/cli/src/main.ts'], { ...none, app: true }],
   ['app catalogs', ['scripts/i18n/check-catalogs.mjs', 'packages/app/src/locales/de/messages.po'], { ...none, app: true }],
   ['Go server', ['packages/server/internal/application/push.go', 'packages/server/go.sum'], { ...none, server: true }],
   ['server build script consumed by app build', ['packages/server/package.json'], { ...none, app: true, server: true }],
@@ -33,7 +35,8 @@ for (const [name, paths, expected] of [
   ['classifier changes (tested by the changes job itself)', ['scripts/ci/changes.mjs', 'scripts/ci/changes.test.mjs'], none],
   ['govulncheck gate (tested by the changes job itself)', ['scripts/ci/govulncheck.mjs', 'scripts/ci/govulncheck.test.mjs'], none],
   ['govulncheck ignore list', ['packages/server/govulncheck-ignore.json', 'packages/server/osv-scanner.toml'], { ...none, server: true }],
-  ['release-only files', ['packages/server/internal/appmeta/version.txt', 'packages/app/src/features/ai/lib/knowledge/knowledge-base.generated.ts'], none],
+  ['release-only files', ['packages/server/internal/appmeta/version.txt', 'packages/app/src/features/ai/lib/knowledge/knowledge-base.generated.ts', 'packages/server/internal/changelog/changelog.json'], none],
+  ['changelog code next to its data still runs server checks', ['packages/server/internal/changelog/changelog.json', 'packages/server/internal/changelog/changelog.go'], { ...none, server: true }],
   ['manifests without line info still run checks', ['package.json'], all],
   ['app manifest without line info', ['packages/app/package.json'], { ...none, app: true }],
   ['shared lockfile', ['pnpm-lock.yaml'], all],
@@ -46,7 +49,7 @@ for (const [name, paths, expected] of [
 
 const version = ['  "version": "1.20.4",', '  "version": "1.20.5",'];
 for (const [name, paths, lines, expected] of [
-  ['release version bump', ['package.json', 'packages/app/package.json', 'packages/server/package.json', 'packages/server/internal/appmeta/version.txt', 'docs/changelog/changelog-data.ts'], version, none],
+  ['release version bump', ['package.json', 'packages/app/package.json', 'packages/server/package.json', 'packages/server/internal/appmeta/version.txt', 'docs/changelog/changelog-data.ts', 'packages/server/internal/changelog/changelog.json'], version, none],
   ['dependency next to a version bump', ['packages/app/package.json'], [...version, '    "react": "19.1.1",'], { ...none, app: true }],
   ['server manifest script change', ['packages/server/package.json'], ['    "build": "go build ./..."'], { ...none, app: true, server: true }],
 ]) {
@@ -58,6 +61,12 @@ test('version-only detection', () => {
   assert.equal(isVersionOnlyChange([]), false);
   assert.equal(isVersionOnlyChange(null), false);
   assert.equal(isVersionOnlyChange(['  "name": "x",']), false);
+});
+
+test('the server changelog copy matches docs/changelog', () => {
+  // The Go server embeds this file for the new-version email. Regenerate with
+  // node --experimental-strip-types scripts/changelog-json.mjs
+  assert.equal(readFileSync(CHANGELOG_JSON, 'utf8'), changelogJson());
 });
 
 test('the assistant knowledge base matches the docs it is generated from', () => {
@@ -172,7 +181,7 @@ test('record-pass runs after skipped checks jobs but only marks fully successful
   const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
   const job = workflow.split('\n  record-pass:\n')[1].split(/\n  [a-z-]+:\n/)[0];
   const condition = job.match(/^    if: (.*)$/m)[1];
-  // Without a status function a skipped server-checks/web-checks skips this job.
+  // Without a status function a skipped server-checks or web job skips this job.
   assert.match(condition, /!cancelled\(\)/);
   for (const need of ['changes', 'web', 'server']) {
     assert.ok(condition.includes(`needs.${need}.result == 'success'`), `record-pass must require ${need} success`);

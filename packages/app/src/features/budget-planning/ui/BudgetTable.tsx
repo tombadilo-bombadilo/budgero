@@ -18,7 +18,11 @@ import { useUiStore } from '@shared/store/useUiStore';
 import { useRuntime } from '@shared/runtime/runtime-provider';
 import { useBudgetTableState } from '@features/budget-planning/api/useBudgetTableState';
 import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
-import { SearchAndFilterControls, type FilterType } from './SearchAndFilterControls';
+import { useBudgetViews } from '@features/budget-views/api/useBudgetViews';
+import { BudgetViewMenu } from '@features/budget-views/ui/BudgetViewMenu';
+import type { BudgetViewGroupOption } from '@features/budget-views/ui/BudgetViewDialog';
+import { HIDDEN_CATEGORIES_GROUP_NAME } from '@features/category-management/api/useHideCategory';
+import { SearchAndFilterControls } from './SearchAndFilterControls';
 import { EmptyStateDisplay } from './EmptyStateDisplay';
 import { DraggableBudgetTable } from './DraggableBudgetTable';
 import type { BudgetRow } from '../lib/budget-transforms';
@@ -137,15 +141,17 @@ export function BudgetTable({
     selectedGroupId: null,
   });
 
+  // Saved and built-in views: only the main table (with its own toolbar) has them.
+  const budgetViews = useBudgetViews(budgetId, !hideAddCategoryGroup);
+
   const {
     collapsedGroups,
     expandedCategories,
     searchTerm,
-    filterType,
     highlightedCategoryId,
     setInternalSearchTerm,
-    setFilterType,
     transformedRows,
+    viewRows,
     data,
     toggleGroup,
     toggleCategory,
@@ -165,6 +171,7 @@ export function BudgetTable({
     setFocusCategoryId,
     budgetId,
     showHiddenCategories,
+    viewFilter: budgetViews.filter,
   });
 
   // Categories that can't be deleted (system Income, payment categories of
@@ -191,6 +198,7 @@ export function BudgetTable({
     () => markBlocked(transformedRows),
     [transformedRows, markBlocked]
   );
+  const tableViewData = useMemo(() => markBlocked(viewRows), [viewRows, markBlocked]);
 
   // Ordering is persisted in the database (Position column). Clear any legacy
   // localStorage order data left over from the previous client-side approach.
@@ -272,7 +280,13 @@ export function BudgetTable({
     if (disableSelection) return;
     setSelectedCategories([]);
     setLastSelectedCategoryId(null);
-  }, [budgetId, disableSelection, filterType, setLastSelectedCategoryId, setSelectedCategories]);
+  }, [
+    budgetId,
+    disableSelection,
+    budgetViews.activeKey,
+    setLastSelectedCategoryId,
+    setSelectedCategories,
+  ]);
 
   const handleSearchChange = useCallback(
     (value: string) => {
@@ -283,13 +297,28 @@ export function BudgetTable({
     [setInternalSearchTerm, setLastSelectedCategoryId, setSelectedCategories]
   );
 
-  const handleFilterChange = useCallback(
-    (value: FilterType) => {
-      setSelectedCategories([]);
-      setLastSelectedCategoryId(null);
-      setFilterType(value);
-    },
-    [setFilterType, setLastSelectedCategoryId, setSelectedCategories]
+  // Groups and categories a view can be built from (hidden ones only while shown).
+  const viewGroups = useMemo<BudgetViewGroupOption[]>(() => {
+    const groups: BudgetViewGroupOption[] = [];
+    const byKey = new Map<string, BudgetViewGroupOption>();
+    for (const row of transformedRows) {
+      if (row.isGroup) {
+        if (row.categoryGroupId === undefined) continue;
+        if (!showHiddenCategories && row.name === HIDDEN_CATEGORIES_GROUP_NAME) continue;
+        const group = { id: row.categoryGroupId, name: row.name, categories: [] };
+        byKey.set(row.id, group);
+        groups.push(group);
+      } else if (row.parentId) {
+        byKey.get(row.parentId)?.categories.push({ id: row.categoryId, name: row.name });
+      }
+    }
+    return groups;
+  }, [transformedRows, showHiddenCategories]);
+
+  const viewMenu = useMemo(
+    () =>
+      hideAddCategoryGroup ? null : <BudgetViewMenu views={budgetViews} groups={viewGroups} />,
+    [hideAddCategoryGroup, budgetViews, viewGroups]
   );
 
   const handleResetOrder = useCallback(() => {
@@ -413,16 +442,14 @@ export function BudgetTable({
     () => ({
       searchTerm,
       onSearchChange: handleSearchChange,
-      filterType,
-      onFilterChange: handleFilterChange,
+      viewMenu,
       collapsedGroups,
       onToggleAllGroups: toggleAllGroups,
       onResetOrder: hideAddCategoryGroup ? undefined : handleResetOrder,
     }),
     [
       collapsedGroups,
-      filterType,
-      handleFilterChange,
+      viewMenu,
       handleResetOrder,
       handleSearchChange,
       hideAddCategoryGroup,
@@ -537,8 +564,7 @@ export function BudgetTable({
           <SearchAndFilterControls
             searchTerm={searchTerm}
             onSearchChange={handleSearchChange}
-            filterType={filterType}
-            onFilterChange={handleFilterChange}
+            viewMenu={viewMenu}
             collapsedGroups={collapsedGroups}
             onToggleAllGroups={toggleAllGroups}
             hideSearch={hideSearch}
@@ -574,6 +600,7 @@ export function BudgetTable({
         <DraggableBudgetTable
           data={tableData}
           unfilteredData={tableUnfilteredData}
+          totalsData={tableViewData}
           searchTerm={searchTerm}
           collapsedGroups={collapsedGroups}
           expandedCategories={expandedCategories}

@@ -151,7 +151,7 @@ export function AssetLiabilityHistoryChart({
   return (
     <div className="space-y-4">
       <div className="text-sm font-medium text-muted-foreground">
-        <Trans>Asset & Liability History (24 months)</Trans>
+        <Trans>Asset & Liability History</Trans>
       </div>
 
       {monthlyAssetHistory.length === 0 ? (

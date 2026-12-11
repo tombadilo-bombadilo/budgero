@@ -11,11 +11,22 @@ export const DEFAULT_PORT = 8787;
 export const envConfigDir = (env: NodeJS.ProcessEnv): string =>
   env.HEADLESS_CONFIG_DIR || DEFAULT_CONFIG_DIR;
 
+/** `password`: log in as `user` with the `password` file. `accessKey`: the `access.key` file is the bearer. */
+export type AuthMode = 'password' | 'accessKey';
+
 export interface HeadlessConfig {
   url: string;
-  user: string;
+  /** Optional, default `password`. */
+  auth: AuthMode;
+  /** Required with `auth: password`, absent with `auth: accessKey`. */
+  user?: string;
   spaceId: string;
   budgetId: number;
+  /** No write routes and no mutation frame on the wire. Optional, default true. */
+  readOnly: boolean;
+  /** Opens the destructive op tier. Optional, default false. */
+  allowDestructive: boolean;
+  /** 0 = a free port on 127.0.0.1, written to `<dir>/api-port` once listening. */
   port: number;
 }
 export type Role = 'read' | 'write' | 'admin';
@@ -25,7 +36,10 @@ export interface Token {
   token: string;
 }
 export interface Secrets {
-  password: string;
+  /** `auth: password` only. */
+  password?: string;
+  /** `auth: accessKey` only: `bgk_…`. */
+  accessKey?: string;
   spaceKey: Uint8Array;
   tokens: Token[];
 }
@@ -44,11 +58,22 @@ export const validators: Record<keyof HeadlessConfig, (v: unknown) => boolean> =
       return false;
     }
   },
+  auth: (v) => v === 'password' || v === 'accessKey',
   user: nonEmpty,
   spaceId: nonEmpty,
   budgetId: (v) => Number.isSafeInteger(v) && (v as number) >= 1,
-  port: (v) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 65535,
+  readOnly: (v) => typeof v === 'boolean',
+  allowDestructive: (v) => typeof v === 'boolean',
+  port: (v) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 65535,
 };
+
+// read-only unless the operator opts in: a config written before writes existed keeps its behaviour
+const DEFAULTS = {
+  auth: 'password',
+  readOnly: true,
+  allowDestructive: false,
+  port: DEFAULT_PORT,
+} as const;
 
 function parseConfig(raw: unknown): HeadlessConfig {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw))
@@ -56,27 +81,38 @@ function parseConfig(raw: unknown): HeadlessConfig {
   const obj = raw as Record<string, unknown>;
   for (const k of Object.keys(obj))
     if (!Object.hasOwn(validators, k)) throw new ConfigError(`config:${k}`);
+  if (obj.auth !== undefined && !validators.auth(obj.auth)) throw new ConfigError('config:auth');
+  const keyAuth = obj.auth === 'accessKey';
   for (const k of Object.keys(validators) as (keyof HeadlessConfig)[]) {
-    if (k === 'port' && obj[k] === undefined) continue; // the only optional key
+    if (k === 'user' && keyAuth) {
+      if (obj.user !== undefined) throw new ConfigError('config:user'); // a key has no login
+      continue;
+    }
+    if (k in DEFAULTS && obj[k] === undefined) continue;
     if (!validators[k](obj[k])) throw new ConfigError(`config:${k}`);
   }
-  return {
-    ...(obj as unknown as HeadlessConfig),
-    port: (obj.port as number | undefined) ?? DEFAULT_PORT,
-  };
+  return { ...DEFAULTS, ...(obj as unknown as HeadlessConfig) };
 }
 
-/** Secret must be a regular file, mode exactly 0600, owned by `uid`. Returns its text. */
-async function readSecret(dir: string, name: string, uid: number): Promise<string> {
+/**
+ * Secret must be a regular file, mode exactly 0600, owned by `uid`. Returns its text. Windows has no POSIX
+ * modes or uids (lstat reports 0666/0 whatever the ACL says), so there only the regular-file check applies.
+ */
+async function readSecret(dir: string, name: string, uid: number | undefined): Promise<string> {
   const path = join(dir, name);
   try {
     const st = await lstat(path);
-    if (!st.isFile() || (st.mode & 0o777) !== 0o600 || st.uid !== uid) throw new Error('perm');
+    if (!st.isFile()) throw new Error('perm');
+    if (process.platform !== 'win32' && ((st.mode & 0o777) !== 0o600 || st.uid !== uid))
+      throw new Error('perm');
     return await readFile(path, 'utf8');
   } catch {
     throw new ConfigError(`config:${name}`);
   }
 }
+
+// `bgk_` + base64url of 32 bytes (43 chars); a shorter tail is a truncated copy
+const ACCESS_KEY = /^bgk_[A-Za-z0-9_-]{43,}$/;
 
 const TOKEN_LINE = /^([A-Za-z0-9_-]+):(read|write|admin):([A-Za-z0-9_-]{16,})$/;
 
@@ -101,12 +137,13 @@ export function parseSpaceKey(text: string): Uint8Array {
 }
 
 /**
- * Loads `config.json` plus the secret files `password`, `space.key`, `tokens` from `dir`.
- * Secrets must be regular files, mode 0600, owned by the uid the worker runs as, else `config:<file>`.
+ * Loads `config.json` plus the secret files `password` (or `access.key` with `auth: accessKey`), `space.key`,
+ * `tokens` from `dir`. Secrets must be regular files, mode 0600, owned by `uid` (the worker's own uid), else
+ * `config:<file>`. On Windows (no POSIX modes, `uid` undefined) only the regular-file check applies.
  */
 export async function loadConfig(
   dir: string,
-  uid: number
+  uid: number | undefined
 ): Promise<{ config: HeadlessConfig; secrets: Secrets } | 'not_configured'> {
   let raw: unknown;
   try {
@@ -116,10 +153,18 @@ export async function loadConfig(
   }
   if (raw === undefined) return 'not_configured';
   const config = parseConfig(raw);
-  const password = (await readSecret(dir, 'password', uid)).replace(/\r?\n$/, '');
-  if (password === '') throw new ConfigError('config:password');
+  let credential: Pick<Secrets, 'password' | 'accessKey'>;
+  if (config.auth === 'accessKey') {
+    const accessKey = (await readSecret(dir, 'access.key', uid)).trim();
+    if (!ACCESS_KEY.test(accessKey)) throw new ConfigError('config:access.key');
+    credential = { accessKey };
+  } else {
+    const password = (await readSecret(dir, 'password', uid)).replace(/\r?\n$/, '');
+    if (password === '') throw new ConfigError('config:password');
+    credential = { password };
+  }
   const spaceKey = parseSpaceKey(await readSecret(dir, 'space.key', uid));
   const tokens = parseTokens(await readSecret(dir, 'tokens', uid));
   log('debug', 'config loaded', { ...config, url: new URL(config.url).origin }); // origin only: never userinfo
-  return { config, secrets: { password, spaceKey, tokens } };
+  return { config, secrets: { ...credential, spaceKey, tokens } };
 }

@@ -25,7 +25,6 @@ import {
   useUiStore,
   type HomePageOption,
   type ClassicFontId,
-  type DesktopBudgetLayout,
   type MobileBudgetLayout,
 } from '@shared/store/useUiStore';
 import { Switch } from '@shared/ui/switch';
@@ -36,7 +35,6 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
 import { useThemePreset } from '@shared/contexts/ThemePresetContext';
 import { PLANNING_DESKTOP_BREAKPOINT } from '@features/budget-planning/lib/layout-breakpoint';
-import { BudgetTableSkeleton } from '@features/budget-planning/ui/BudgetTableSkeleton';
 import { cn } from '@shared/lib/utils';
 import { AccountOrderCard } from '@features/account-management/ui/AccountOrderCard';
 import { SettingsPageHeader } from '@pages/settings/SettingsPageHeader';
@@ -70,8 +68,6 @@ export default function AppearancePage() {
   const pinMinWidth = sidebarPinMinWidth(TEXT_SIZE_SCALE[textSize]);
   const canPinSidebar = !useIsMobile(pinMinWidth);
   const setSidebarPinned = useUiStore((state) => state.setSidebarPinned);
-  const desktopBudgetLayout = useUiStore((state) => state.desktopBudgetLayout);
-  const setDesktopBudgetLayout = useUiStore((state) => state.setDesktopBudgetLayout);
   const {
     compactBudgetRows,
     updateCompactBudgetRows,
@@ -656,49 +652,6 @@ export default function AppearancePage() {
               </SelectContent>
             </Select>
           </div>
-          <Separator />
-          <RadioGroup
-            value={desktopBudgetLayout}
-            onValueChange={(value) => setDesktopBudgetLayout(value as DesktopBudgetLayout)}
-            className="space-y-3"
-          >
-            {(
-              [
-                {
-                  value: 'cards',
-                  title: t`Card layout`,
-                  description: t`Rich cards with goal details and drag-and-drop ordering.`,
-                },
-                {
-                  value: 'compact',
-                  title: t`Compact cards`,
-                  description: t`Denser card layout with column summaries for faster scanning.`,
-                },
-                {
-                  value: 'table',
-                  title: t`Table view`,
-                  description: t`Spreadsheet-style table with collapsible groups and goal column.`,
-                },
-              ] satisfies { value: DesktopBudgetLayout; title: string; description: string }[]
-            ).map((option) => {
-              const id = `desktop-budget-layout-${option.value}`;
-              return (
-                <div
-                  key={option.value}
-                  className="flex items-start gap-3 rounded-lg border border-border/70 px-3 py-2"
-                >
-                  <RadioGroupItem value={option.value} id={id} className="mt-1" />
-                  <div className="flex-1 space-y-2">
-                    <div>
-                      <Label htmlFor={id}>{option.title}</Label>
-                      <p className="text-sm text-muted-foreground">{option.description}</p>
-                    </div>
-                    <BudgetTableSkeleton layoutVariant={option.value} />
-                  </div>
-                </div>
-              );
-            })}
-          </RadioGroup>
         </CardContent>
       </Card>
 

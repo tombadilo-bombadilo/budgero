@@ -294,10 +294,10 @@ describe('lighter ledger queries match the queries they replace', () => {
       const rows = services.transactions.getBalanceHistoryRows(budgetId, '2026-01-01', 'day');
       const chk = rows.filter((r) => r.AccountId === checking);
       expect(chk.sort((a, b) => a.Date.localeCompare(b.Date))).toEqual([
-        { AccountId: checking, Date: '2025-11-30', Net: 95_000 },
-        { AccountId: checking, Date: '2026-01-01', Net: -3_000 },
-        { AccountId: checking, Date: '2026-01-31', Net: -3_000 },
-        { AccountId: checking, Date: '2026-02-01', Net: 50_000 },
+        { AccountId: checking, Date: '2025-11-30', Net: 95_000, NetNative: 95_000 },
+        { AccountId: checking, Date: '2026-01-01', Net: -3_000, NetNative: -3_000 },
+        { AccountId: checking, Date: '2026-01-31', Net: -3_000, NetNative: -3_000 },
+        { AccountId: checking, Date: '2026-02-01', Net: 50_000, NetNative: 50_000 },
       ]);
       for (const account of [checking, card]) {
         expect(net(rows.filter((r) => r.AccountId === account))).toBe(ledgerNet(account));
@@ -328,7 +328,12 @@ describe('lighter ledger queries match the queries they replace', () => {
       const odd = await add(checking, '2026-01-05', 0, 400, groceries);
       exec(`UPDATE transactions SET Date = '2025-02-30' WHERE ID = ?`, odd);
       const rows = services.transactions.getBalanceHistoryRows(budgetId, '2026-01-01', 'month');
-      expect(rows).toContainEqual({ AccountId: checking, Date: '2025-02-30', Net: -400 });
+      expect(rows).toContainEqual({
+        AccountId: checking,
+        Date: '2025-02-30',
+        Net: -400,
+        NetNative: -400,
+      });
       expect(net(rows.filter((r) => r.AccountId === checking))).toBe(ledgerNet(checking));
     });
   });

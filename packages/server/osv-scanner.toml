@@ -1,12 +1,3 @@
 # Scanned by osv-scanner for packages/server/go.mod: it only reads the config next to the scanned file.
 # govulncheck (pnpm run security:go) reads govulncheck-ignore.json instead: keep shared entries in sync there.
 
-[[IgnoredVulns]]
-id = "GHSA-246p-cpwv-v3jq"
-ignoreUntil = 2026-12-10T00:00:00Z
-reason = "echo v4 has no fix (fixed in v5). Only affects echo.New() without Echo#IPExtractor; the server sets IPExtractor explicitly (cmd/shared/server.go), so the rate limiter does not trust a client-supplied X-Forwarded-For"
-
-[[IgnoredVulns]]
-id = "GHSA-99jh-6h7p-pp36"
-ignoreUntil = 2026-12-10T00:00:00Z
-reason = "echo v4 has no fix (fixed in v5). Only affects echo's proxy middleware, which the server does not use"

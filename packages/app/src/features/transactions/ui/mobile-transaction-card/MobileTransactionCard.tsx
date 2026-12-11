@@ -278,7 +278,12 @@ export const MobileTransactionCard = React.memo(function MobileTransactionCard({
             tight={tight}
           />
 
-          <div className={cn('flex flex-shrink-0 gap-0', tight ? 'items-start pt-0.5' : 'items-center')}>
+          <div
+            className={cn(
+              'flex flex-shrink-0 gap-0',
+              tight ? 'items-start pt-0.5' : 'items-center'
+            )}
+          >
             <TransactionCardAmounts
               transaction={transaction}
               currentFormatter={currentFormatter}

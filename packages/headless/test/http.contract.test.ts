@@ -10,6 +10,7 @@ const SOURCES: Record<keyof typeof HTTP_PATHS, string> = {
   databaseState: 'app/src/shared/api/api-client.ts',
   databaseBlob: 'app/src/shared/api/api-client.ts',
   versionLatest: 'app/src/shared/api/api-client.ts',
+  pushQueue: 'app/src/shared/api/api-client.ts',
   health: 'app/src/shared/api/health.ts',
   login: 'server/internal/adapter/driving/http/routes/routes.go',
 };

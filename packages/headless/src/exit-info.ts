@@ -9,6 +9,8 @@ export interface ExitInfo {
   /** ISO time of the exit. */
   at: string;
   uptime_s: number;
+  /** Outbox entries at the exit; -1 when the size could not be read. */
+  outbox_size?: number;
 }
 
 // Sync and never throws: the caller exits right after, and a failed write must not prevent that.

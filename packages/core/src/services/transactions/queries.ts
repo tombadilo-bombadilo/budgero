@@ -16,6 +16,8 @@ import {
   AccountUncategorizedCount,
   SimilarTransaction,
   SimilarTransactionQuery,
+  TransferLinkCandidate,
+  TransferLinkCandidateQuery,
   TransactionLinks,
   UndatedTransaction,
 } from './types.js';
@@ -521,6 +523,80 @@ export class TransactionQueries {
       amountNative,
       limit
     );
+  }
+
+  /**
+   * Plain, unreconciled, non-split, unlinked transactions in `accountId` flowing in
+   * `direction` that can be paired as the other leg of a transfer, ordered nearest
+   * to `referenceDate` first.
+   */
+  findTransferLinkCandidates({
+    accountId,
+    direction,
+    referenceDate,
+    exactAmountNative,
+    search,
+    limit = 50,
+  }: TransferLinkCandidateQuery): TransferLinkCandidate[] {
+    if (exactAmountNative !== undefined && exactAmountNative <= 0) return [];
+    const inflowExpr = 'COALESCE(t.InflowNative, t.InflowConverted, 0)';
+    const outflowExpr = 'COALESCE(t.OutflowNative, t.OutflowConverted, 0)';
+    const amountExpr = direction === 'inflow' ? inflowExpr : outflowExpr;
+    const directionFilter =
+      direction === 'inflow'
+        ? `${inflowExpr} > 0 AND ${outflowExpr} = 0`
+        : `${outflowExpr} > 0 AND ${inflowExpr} = 0`;
+
+    const where = [
+      't.AccountID = ?',
+      "(t.TransferID IS NULL OR t.TransferID = '')",
+      'COALESCE(t.Reconciled, 0) = 0',
+      directionFilter,
+      'NOT EXISTS (SELECT 1 FROM transaction_splits s2 WHERE s2.TransactionID = t.ID)',
+      'NOT EXISTS (SELECT 1 FROM warranties w WHERE w.TransactionID = t.ID)',
+      'NOT EXISTS (SELECT 1 FROM recurring_transaction_occurrences r WHERE r.TransactionID = t.ID)',
+      "NOT EXISTS (SELECT 1 FROM bank_reviews br WHERE br.CandidateTransactionID = t.ID AND br.Status = 'pending')",
+    ];
+    const params: (string | number)[] = [accountId];
+
+    if (exactAmountNative !== undefined) {
+      where.push(`${amountExpr} = ?`);
+      params.push(exactAmountNative);
+    }
+
+    const trimmedSearch = search?.trim();
+    if (trimmedSearch) {
+      const escaped = trimmedSearch.toLowerCase().replace(/[\\%_]/g, '\\$&');
+      const pattern = `%${escaped}%`;
+      where.push(
+        `(LOWER(COALESCE(t.Payee, '')) LIKE ? ESCAPE '\\' OR LOWER(COALESCE(t.Memo, '')) LIKE ? ESCAPE '\\' OR LOWER(COALESCE(c.Name, '')) LIKE ? ESCAPE '\\' OR LOWER(t.Date) LIKE ? ESCAPE '\\')`
+      );
+      params.push(pattern, pattern, pattern, pattern);
+    }
+
+    const rows = allRows<Omit<TransferLinkCandidate, 'Cleared'> & { Cleared: number | boolean }>(
+      this.db,
+      `
+      SELECT
+        t.ID,
+        t.Date,
+        COALESCE(t.Payee, '') AS Payee,
+        COALESCE(t.Memo, '') AS Memo,
+        COALESCE(c.Name, '') AS Category,
+        ${amountExpr} AS AmountNative,
+        COALESCE(t.Cleared, 0) AS Cleared
+      FROM transactions t
+      LEFT JOIN categories c ON c.ID = t.CategoryID
+      WHERE ${where.join(' AND ')}
+      ORDER BY ABS(julianday(substr(t.Date, 1, 10)) - julianday(?)), t.Date DESC, t.ID DESC
+      LIMIT ?
+    `,
+      ...params,
+      referenceDate.slice(0, 10),
+      limit
+    );
+
+    return rows.map((row) => ({ ...row, Cleared: Boolean(row.Cleared) }));
   }
 
   /** Fetch the selected account-register date range for correctness-sensitive search. */
@@ -1542,19 +1618,6 @@ export class TransactionQueries {
   }
 
   /**
-   * Delete transactions by transfer ID (used to remove old split mirrors)
-   */
-  deleteTransactionsByTransferID(transferId: string): void {
-    run(
-      this.db,
-      `
-      DELETE FROM transactions WHERE TransferID = ? AND TransferID != ''
-    `,
-      transferId
-    );
-  }
-
-  /**
    * GetTransactionsByCategoryAndMonth - Gets transactions for a specific category and month from on-budget accounts only
    * SQL: Complex JOIN with categories and date filtering
    */
@@ -1638,6 +1701,11 @@ export class TransactionQueries {
     return transactions;
   }
 
+  /**
+   * A category's rows (split lines expanded) between two dates, from
+   * on-budget accounts only, like getTransactionsByCategoryAndMonth: the rows
+   * behind a report cell, which counts on-budget activity only.
+   */
   getTransactionsByCategoryAndRange(
     budgetId: number,
     categoryId: number | null,
@@ -1650,8 +1718,12 @@ export class TransactionQueries {
       ? ` AND a.ID IN (${accountIds.map(() => '?').join(', ')})`
       : '';
 
+    // A split line without a category that transfers to another account is a
+    // transfer (its mirror carries the Transfers category), not uncategorized.
     const splitCategoryCondition =
-      categoryId === null ? 's.CategoryID IS NULL' : 's.CategoryID = ?';
+      categoryId === null
+        ? 's.CategoryID IS NULL AND s.TransferAccountID IS NULL'
+        : 's.CategoryID = ?';
     const baseCategoryCondition = categoryId === null ? 't.CategoryID IS NULL' : 't.CategoryID = ?';
 
     const query = `
@@ -1681,6 +1753,7 @@ export class TransactionQueries {
         WHERE t.BudgetID = ?
           AND DATE(t.Date) >= DATE(?)
           AND DATE(t.Date) <= DATE(?)
+          AND a.OnBudget = TRUE
           ${accountFilterClause}
           AND ${splitCategoryCondition}
       ),
@@ -1709,6 +1782,7 @@ export class TransactionQueries {
         WHERE t.BudgetID = ?
           AND DATE(t.Date) >= DATE(?)
           AND DATE(t.Date) <= DATE(?)
+          AND a.OnBudget = TRUE
           ${accountFilterClause}
           AND ${baseCategoryCondition}
           AND NOT EXISTS (SELECT 1 FROM transaction_splits s WHERE s.TransactionID = t.ID)
@@ -2472,7 +2546,13 @@ export class TransactionQueries {
       SELECT
         AccountID AS AccountId,
         MIN(Date) AS Date,
-        COALESCE(SUM(COALESCE(InflowConverted, 0) - COALESCE(OutflowConverted, 0)), 0) AS Net
+        COALESCE(SUM(COALESCE(InflowConverted, 0) - COALESCE(OutflowConverted, 0)), 0) AS Net,
+        COALESCE(
+          SUM(
+            COALESCE(InflowNative, InflowConverted, 0) - COALESCE(OutflowNative, OutflowConverted, 0)
+          ),
+          0
+        ) AS NetNative
       FROM transactions
       WHERE BudgetID = ?
       GROUP BY

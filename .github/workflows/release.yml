@@ -12,9 +12,9 @@ on:
         default: true
         required: true
 
+# Least privilege by default; each job asks for what it uses.
 permissions:
-  contents: write
-  checks: read
+  contents: read
 
 concurrency:
   group: release-publishing
@@ -25,9 +25,11 @@ jobs:
     if: github.repository == 'tombadilo-bombadilo/budgero' && ((github.event_name == 'workflow_dispatch' && inputs.dry_run && github.ref == 'refs/heads/master') || (vars.DELL_RELEASES_ENABLED == 'true' && startsWith(github.ref, 'refs/tags/v')))
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    permissions:
+      checks: read
     steps:
       - name: Wait for successful CI on the release commit
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             for (let attempt = 0; attempt < 180; attempt++) {
@@ -52,11 +54,17 @@ jobs:
     environment: production
     runs-on: [self-hosted, linux, x64, budgero-build]
     timeout-minutes: 120
+    permissions:
+      # Creates and publishes the GitHub Release.
+      contents: write
+      # Keyless Sigstore signing (cosign) and GitHub artifact attestations.
+      id-token: write
+      attestations: write
     env:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -97,22 +105,22 @@ jobs:
           done
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
         with:
           run_install: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
       - name: Authenticate to Google Cloud (JSON key)
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2.1.13
         with:
           credentials_json: '${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}'
 
       - name: Setup gcloud
-        uses: google-github-actions/setup-gcloud@v2
+        uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2.2.1
         with:
           project_id: ${{ secrets.GCP_PROJECT_ID }}
           install_components: gsutil
@@ -129,7 +137,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           cache: false
           go-version-file: packages/server/go.mod
@@ -156,6 +164,38 @@ jobs:
           chmod +x "$scanner_dir/osv-scanner"
           echo "$scanner_dir" >> "$GITHUB_PATH"
           "$scanner_dir/osv-scanner" --version
+
+      # Signing and SBOM tools, pinned by checksum like the scanner. They are
+      # installed and Sigstore is checked before anything is built, so a bad
+      # download or a missing OIDC grant fails before anything is published.
+      - name: Install cosign and syft
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools_dir="$RUNNER_TEMP/supply-chain-bin"
+          mkdir -p "$tools_dir"
+          curl --fail --location --retry 3 https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-linux-amd64 -o "$tools_dir/cosign"
+          printf '%s  %s\n' 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6 "$tools_dir/cosign" | sha256sum --check -
+          curl --fail --location --retry 3 https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_linux_amd64.tar.gz -o "$tools_dir/syft.tar.gz"
+          printf '%s  %s\n' ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b "$tools_dir/syft.tar.gz" | sha256sum --check -
+          tar -xzf "$tools_dir/syft.tar.gz" -C "$tools_dir" syft
+          rm "$tools_dir/syft.tar.gz"
+          chmod +x "$tools_dir/cosign" "$tools_dir/syft"
+          echo "$tools_dir" >> "$GITHUB_PATH"
+          "$tools_dir/cosign" version
+          "$tools_dir/syft" version
+
+      - name: Verify signing prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]]; then
+            echo "No GitHub OIDC token: the job needs id-token: write" >&2
+            exit 1
+          fi
+          for url in https://tuf-repo-cdn.sigstore.dev/timestamp.json https://fulcio.sigstore.dev/api/v2/configuration https://rekor.sigstore.dev/api/v1/log https://timestamp.sigstore.dev/api/v1/timestamp/certchain; do
+            curl --fail --silent --show-error --retry 3 --output /dev/null "$url"
+          done
 
       - name: Scan dependencies
         run: pnpm run security:deps
@@ -197,6 +237,117 @@ jobs:
           POSTHOG_CLI_TOKEN: ${{ secrets.POSTHOG_CLI_TOKEN }}
           POSTHOG_CLI_ENV_ID: ${{ secrets.POSTHOG_CLI_ENV_ID }}
 
+      # Everything below runs after both images are pushed and before the
+      # GitHub Release is published. Any failure stops the job there: Docker
+      # Hub and the bucket already hold the version (as with any later failure,
+      # see docs/releasing.md), but no release page goes out without its
+      # signatures, SBOM and provenance. Rerun the job to retry.
+      - name: Resolve pushed image digests
+        id: images
+        if: env.DRY_RUN != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$(node -p 'require("./package.json").version')"
+          for name in budgero cloud; do
+            # Read the "Digest:" line of the default output: some buildx
+            # versions ignore --format here and print the full report.
+            digest="$(docker buildx imagetools inspect "docker.io/budgero/$name:$tag" | awk '$1 == "Digest:" { print $2; exit }')"
+            if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              echo "Unexpected digest for budgero/$name:$tag: $digest" >&2
+              exit 1
+            fi
+            echo "budgero/$name:$tag = $digest"
+            echo "$name=$digest" >> "$GITHUB_OUTPUT"
+          done
+
+      # Keyless: the certificate names this workflow at this tag. The checks
+      # at the end run the commands the README gives users.
+      - name: Sign images and checksums
+        if: env.DRY_RUN != 'true'
+        shell: bash
+        env:
+          SELFHOST_IMAGE: docker.io/budgero/budgero@${{ steps.images.outputs.budgero }}
+          CLOUD_IMAGE: docker.io/budgero/cloud@${{ steps.images.outputs.cloud }}
+        run: |
+          set -euo pipefail
+          cosign sign --yes "$SELFHOST_IMAGE"
+          cosign sign --yes "$CLOUD_IMAGE"
+          cosign sign-blob --yes --bundle dist/checksums.txt.sigstore.json dist/checksums.txt
+          identity="https://github.com/$GITHUB_WORKFLOW_REF"
+          issuer=https://token.actions.githubusercontent.com
+          cosign verify --certificate-identity "$identity" --certificate-oidc-issuer "$issuer" "$SELFHOST_IMAGE" > /dev/null
+          cosign verify --certificate-identity "$identity" --certificate-oidc-issuer "$issuer" "$CLOUD_IMAGE" > /dev/null
+          cosign verify-blob --bundle dist/checksums.txt.sigstore.json --certificate-identity "$identity" --certificate-oidc-issuer "$issuer" dist/checksums.txt
+
+      # The release asset lists every locked npm and Go dependency, build tools
+      # included. The image SBOMs (linux/amd64) list what each image contains.
+      - name: Generate SBOMs
+        shell: bash
+        env:
+          SELFHOST_IMAGE: docker.io/budgero/budgero@${{ steps.images.outputs.budgero }}
+          CLOUD_IMAGE: docker.io/budgero/cloud@${{ steps.images.outputs.cloud }}
+        run: |
+          set -euo pipefail
+          version="v$(node -p 'require("./package.json").version')"
+          source_dir="$RUNNER_TEMP/sbom-source"
+          rm -rf "$source_dir"
+          mkdir -p "$source_dir/packages/server"
+          cp package.json pnpm-lock.yaml "$source_dir/"
+          cp packages/server/go.mod packages/server/go.sum "$source_dir/packages/server/"
+          syft scan "dir:$source_dir" --source-name budgero --source-version "$version" -o spdx-json=dist/budgero_sbom.spdx.json
+          if [[ "$DRY_RUN" != true ]]; then
+            syft scan "registry:$SELFHOST_IMAGE" --platform linux/amd64 -o "spdx-json=$RUNNER_TEMP/sbom-selfhost.spdx.json"
+            syft scan "registry:$CLOUD_IMAGE" --platform linux/amd64 -o "spdx-json=$RUNNER_TEMP/sbom-cloud.spdx.json"
+          fi
+
+      - name: Attest provenance of archives, binaries and checksums
+        if: env.DRY_RUN != 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.zip
+            dist/checksums.txt
+            dist/budgero_*/budgero*
+
+      - name: Attest provenance of the self-host image
+        if: env.DRY_RUN != 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: index.docker.io/budgero/budgero
+          subject-digest: ${{ steps.images.outputs.budgero }}
+          push-to-registry: false
+          create-storage-record: false
+
+      - name: Attest provenance of the Cloud image
+        if: env.DRY_RUN != 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: index.docker.io/budgero/cloud
+          subject-digest: ${{ steps.images.outputs.cloud }}
+          push-to-registry: false
+          create-storage-record: false
+
+      - name: Attest SBOM of the self-host image
+        if: env.DRY_RUN != 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: index.docker.io/budgero/budgero
+          subject-digest: ${{ steps.images.outputs.budgero }}
+          sbom-path: ${{ runner.temp }}/sbom-selfhost.spdx.json
+          push-to-registry: false
+          create-storage-record: false
+
+      - name: Attest SBOM of the Cloud image
+        if: env.DRY_RUN != 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: index.docker.io/budgero/cloud
+          subject-digest: ${{ steps.images.outputs.cloud }}
+          sbom-path: ${{ runner.temp }}/sbom-cloud.spdx.json
+          push-to-registry: false
+          create-storage-record: false
+
       - name: Publish GitHub release and downloads
         if: env.DRY_RUN != 'true'
         run: node scripts/publish-github-release.mjs
@@ -206,12 +357,13 @@ jobs:
 
       - name: Upload verification archives
         if: env.DRY_RUN == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-verification
           path: |
             dist/*.zip
             dist/checksums.txt
+            dist/budgero_sbom.spdx.json
             ${{ runner.temp }}/release-notes.md
           retention-days: 7
 

@@ -63,6 +63,8 @@ Budgero persists all self-host data under `/data`:
 - Metadata DB: `/data/budgero.db`
 - Encrypted budget blobs: `/data/budget_spaces/`
 
+Self-hosting is free. If Budgero is useful to you, you can [sponsor its development on GitHub](https://github.com/sponsors/tombadilo-bombadilo) or [star the repository](https://github.com/tombadilo-bombadilo/budgero). Both help.
+
 
 ## Docker Compose
 
@@ -126,7 +128,7 @@ budget.yourdomain.com {
 
 ### Headless client
 
-To read your budget from scripts or other services on the same host, you can run the headless client next to the server in the same compose file. It joins one space like a browser, keeps a decrypted copy and serves it over a local read-only REST API; the server still sees only ciphertext. See [Headless client for a self-hosted server](https://github.com/tombadilo-bombadilo/budgero/blob/master/docs/selfhost-headless.md).
+To read your budget from scripts or other services on the same host, you can run the headless client next to the server in the same compose file. It joins one space like a browser, keeps a decrypted copy and serves it over a local REST API, read-only unless you enable writes; the server still sees only ciphertext. See [Headless client for a self-hosted server](https://github.com/tombadilo-bombadilo/budgero/blob/master/docs/selfhost-headless.md).
 
 ## Native binary installation
 
@@ -208,9 +210,31 @@ Each entry must match the browser's origin exactly: scheme, host, and port (when
       <td><code>false</code></td>
       <td>Set <code>true</code> to disable the update check — see <a href="#update-check">Update check</a></td>
     </tr>
+    <tr>
+      <td><code>CSP_CONNECT_SRC</code></td>
+      <td>—</td>
+      <td>Optional: extra addresses the browser may connect to, such as an AI server on your network over plain http — see <a href="#ai-servers-and-the-security-policy">AI servers and the security policy</a></td>
+    </tr>
+    <tr>
+      <td><code>CSP_CONNECT_STRICT</code></td>
+      <td><code>false</code></td>
+      <td>Set <code>true</code> to allow only Budgero's own hosts plus <code>CSP_CONNECT_SRC</code>, instead of any https address</td>
+    </tr>
   </tbody>
 </table>
 </div>
+
+### AI servers and the security policy
+
+Budgero sends a strict Content-Security-Policy: the browser runs only Budgero's own scripts, and a self-hosted server loads nothing from third parties. The AI assistant still has to reach the server you configure, so by default the browser may connect to any https address, and over plain http only to this device (<code>localhost</code>, <code>127.0.0.1</code>).
+
+An AI server elsewhere on your network over plain http (for example <code>http://192.168.1.50:11434</code>) is blocked, and the connection test in Settings → AI says so. Serve it over https, or allow it on the Budgero server and restart:
+
+```bash
+CSP_CONNECT_SRC=http://192.168.1.50:11434
+```
+
+To allow nothing but what you use, also set <code>CSP_CONNECT_STRICT=true</code>: the browser then reaches only Budgero's own hosts (sync, YNAB import, SimpleFIN Bridge, voice-input models) and the addresses in <code>CSP_CONNECT_SRC</code>, so list your AI server there even if it uses https.
 
 ### Update check
 

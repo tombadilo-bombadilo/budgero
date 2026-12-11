@@ -31,6 +31,8 @@ export class ConnectivityMonitor {
 
   private offlineHandler?: () => void;
 
+  private visibilityHandler?: () => void;
+
   private deps: ConnectivityMonitorDeps;
 
   constructor(deps: ConnectivityMonitorDeps) {
@@ -66,13 +68,12 @@ export class ConnectivityMonitor {
     this.probe().catch(() => {
       /* probe error handled internally */
     });
-    this.timer = setInterval(
-      () =>
-        this.probe().catch(() => {
-          /* probe error handled internally */
-        }),
-      this.intervalMs
-    );
+    this.timer = setInterval(() => {
+      if (this.isIdleInBackground()) return;
+      this.probe().catch(() => {
+        /* probe error handled internally */
+      });
+    }, this.intervalMs);
 
     if (typeof window !== 'undefined') {
       this.onlineHandler = () =>
@@ -86,6 +87,15 @@ export class ConnectivityMonitor {
       window.addEventListener('online', this.onlineHandler);
       window.addEventListener('offline', this.offlineHandler);
     }
+    if (typeof document !== 'undefined') {
+      this.visibilityHandler = () => {
+        if (document.visibilityState !== 'visible') return;
+        this.probe().catch(() => {
+          /* probe error handled internally */
+        });
+      };
+      document.addEventListener('visibilitychange', this.visibilityHandler);
+    }
   }
 
   stop(): void {
@@ -97,6 +107,19 @@ export class ConnectivityMonitor {
       if (this.onlineHandler) window.removeEventListener('online', this.onlineHandler);
       if (this.offlineHandler) window.removeEventListener('offline', this.offlineHandler);
     }
+    if (typeof document !== 'undefined' && this.visibilityHandler) {
+      document.removeEventListener('visibilitychange', this.visibilityHandler);
+    }
+  }
+
+  /**
+   * A hidden tab with a live WebSocket: the socket closing reports an outage
+   * (it triggers a probe), so polling the API from the background only adds
+   * requests. Probing resumes when the tab is shown again.
+   */
+  private isIdleInBackground(): boolean {
+    if (typeof document === 'undefined' || document.visibilityState !== 'hidden') return false;
+    return this.deps.getWebSocketConnected?.() ?? !!this.wsProvider?.();
   }
 
   async probe(): Promise<void> {
@@ -117,7 +140,7 @@ export class ConnectivityMonitor {
     const apiPromise = this.deps.checkApiHealth();
 
     const [clerkToken, apiReachable] = await Promise.all([tokenPromise, apiPromise]);
-    const wsConnected = this.deps.getWebSocketConnected?.() ?? (!!this.wsProvider?.());
+    const wsConnected = this.deps.getWebSocketConnected?.() ?? !!this.wsProvider?.();
     this.update({ clerkToken, apiReachable, wsConnected, selfHostable });
   }
 

@@ -16,6 +16,37 @@ describe('StateMachine exit precedence', () => {
     expect(sm.scheduleExit(78, 'x')).toBe(false);
     expect(sm.scheduled).toEqual({ code: 77, reason: 'r' });
   });
+  it('77 then 75 ⇒ 75', () => {
+    const sm = new StateMachine();
+    expect(sm.scheduleExit(77, 'restore')).toBe(true);
+    expect(sm.scheduleExit(75, 'reordered')).toBe(true);
+    expect(sm.scheduled).toEqual({ code: 75, reason: 'reordered' });
+  });
+  it('75 then 77 ⇒ stays 75', () => {
+    const sm = new StateMachine();
+    sm.scheduleExit(75, 'a');
+    expect(sm.scheduleExit(77, 'b')).toBe(false);
+    expect(sm.scheduled).toEqual({ code: 75, reason: 'a' });
+  });
+  it('76 then 75 ⇒ 75 (replaces)', () => {
+    const sm = new StateMachine();
+    sm.scheduleExit(76, 'throw');
+    expect(sm.scheduleExit(75, 'drain')).toBe(true);
+    expect(sm.scheduled?.code).toBe(75);
+  });
+  it('75 then 76 ⇒ stays 75, returns false', () => {
+    const sm = new StateMachine();
+    sm.scheduleExit(75, 'drain');
+    expect(sm.scheduleExit(76, 'throw')).toBe(false);
+    expect(sm.scheduled?.code).toBe(75);
+  });
+  it('77 then 76 ⇒ 76; same code again ⇒ false', () => {
+    const sm = new StateMachine();
+    sm.scheduleExit(77, 'r');
+    expect(sm.scheduleExit(76, 't')).toBe(true);
+    expect(sm.scheduleExit(76, 't2')).toBe(false);
+    expect(sm.scheduled).toEqual({ code: 76, reason: 't' });
+  });
   it('78/1/143 only when nothing is scheduled', () => {
     const sm = new StateMachine();
     sm.scheduleExit(77, 'r');
@@ -24,6 +55,7 @@ describe('StateMachine exit precedence', () => {
     expect(sm2.scheduleExit(78, 'retry')).toBe(true);
     expect(sm2.scheduleExit(1, 'x')).toBe(false);
     expect(sm2.scheduleExit(77, 'x')).toBe(false);
+    expect(sm2.scheduleExit(75, 'x')).toBe(false);
   });
   it('halt() after scheduleExit(77) ⇒ halted, scheduled null', () => {
     const sm = new StateMachine();
@@ -96,13 +128,26 @@ describe('StateMachine episodes', () => {
     const sm = new StateMachine();
     sm.openEpisode('live');
     sm.openEpisode('bootstrapping');
-    expect(sm.episode).toEqual({ priorState: 'live', applyDirty: true });
+    expect(sm.episode).toEqual({ priorState: 'live', applyDirty: true, queuedAtRestore: 0 });
   });
-  it('closeEpisodeTo returns priorState', () => {
+  it('closeEpisodeTo returns priorState, or restoring when startupDrain', () => {
     const sm = new StateMachine();
-    sm.openEpisode('bootstrapping');
-    expect(sm.closeEpisodeTo()).toBe('bootstrapping');
+    sm.openEpisode('outbox_blocked');
+    expect(sm.closeEpisodeTo()).toBe('outbox_blocked');
     expect(sm.episode).toBeNull();
+    sm.startupDrain = true;
+    sm.openEpisode('live');
+    expect(sm.closeEpisodeTo()).toBe('restoring');
+  });
+  it('recordQueuedAtRestore keeps the max and opens an episode if none', () => {
+    const sm = new StateMachine();
+    sm.set('live');
+    sm.recordQueuedAtRestore(3);
+    expect(sm.episode).toEqual({ priorState: 'live', applyDirty: false, queuedAtRestore: 3 });
+    sm.recordQueuedAtRestore(1);
+    expect(sm.episode?.queuedAtRestore).toBe(3);
+    sm.recordQueuedAtRestore(5);
+    expect(sm.episode?.queuedAtRestore).toBe(5);
   });
   it('clearApplyDirty', () => {
     const sm = new StateMachine();

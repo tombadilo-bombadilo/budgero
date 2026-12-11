@@ -301,6 +301,14 @@ export const authApi = {
 
 export type PaymentProvider = 'lemonsqueezy' | 'creem';
 
+/** Why the user cancelled, from the cancel dialog. */
+export interface CancelSubscriptionBody {
+  reason: string;
+  /** Trimmed, at most 2,000 characters; empty when none was written. */
+  note: string;
+  app_version?: string;
+}
+
 export const subscriptionApi = {
   getStatus: () =>
     apiClient.get<{
@@ -337,7 +345,9 @@ export const subscriptionApi = {
       ...(provider ? { provider } : {}),
     }),
   getCustomerPortal: () => apiClient.get<{ url: string }>('/subscription/portal'),
-  cancelSubscription: () => apiClient.post<{ message: string }>('/subscription/cancel'),
+  /** The body is optional: the server stores reason and note after a successful cancel. */
+  cancelSubscription: (body?: CancelSubscriptionBody) =>
+    apiClient.post<{ message: string }>('/subscription/cancel', body),
   resumeSubscription: () => apiClient.post<{ message: string }>('/subscription/resume'),
   updatePlan: (variantId: string) =>
     apiClient.post<{ message: string }>('/subscription/update', { variant_id: variantId }),
@@ -769,4 +779,35 @@ export const pushApi = {
 
   // Get encryption info for setting up external clients
   getEncryptionInfo: () => apiClient.get<PushEncryptionInfo>('/push/info'),
+};
+
+export type AccessKeyRights = 'read' | 'write';
+
+export interface AccessKey {
+  id: string;
+  name: string;
+  spaceId: string;
+  rights: AccessKeyRights;
+  allowDestructive: boolean;
+  createdAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+}
+
+export interface CreateAccessKeyRequest {
+  spaceId: string;
+  name: string;
+  rights: AccessKeyRights;
+  allowDestructive: boolean;
+}
+
+// Access keys for the CLI / MCP (one user, one space). Management routes only
+// work with a normal login, never with an access key.
+export const accessKeysApi = {
+  list: () => apiClient.get<{ accessKeys: AccessKey[] }>('/access-keys'),
+  create: (request: CreateAccessKeyRequest) =>
+    apiClient.post<{ key: string; accessKey: AccessKey }>('/access-keys', request),
+  revoke: (id: string) => apiClient.delete<void>(`/access-keys/${encodeURIComponent(id)}`),
+  createPairing: (request: { lookupId: string; ciphertext: string; accessKeyId: string }) =>
+    apiClient.post<{ expiresAt: string }>('/access-keys/pairings', request),
 };

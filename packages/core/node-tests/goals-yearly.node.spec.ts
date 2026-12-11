@@ -120,9 +120,11 @@ const fillTemplate = (msg: string, values?: Record<string, number | string>): st
   msg.replace(/\{\{(\w+)\}\}/g, (_, k) => {
     const v = values?.[k];
     if (typeof v === 'number') return usd(v);
-    if (typeof v === 'string')
-      return /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v).toLocaleDateString() : v;
-    return `{{${k}}}`;
+    if (typeof v !== 'string') return `{{${k}}}`;
+    // A YYYY-MM-DD token is a local calendar day (the app parses it with
+    // date-fns parseISO); new Date(v) would read it as UTC midnight.
+    const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    return day ? new Date(+day[1], +day[2] - 1, +day[3]).toLocaleDateString() : v;
   });
 
 const render = (r: GoalProgress) => {

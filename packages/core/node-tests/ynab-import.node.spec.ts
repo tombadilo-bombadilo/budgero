@@ -488,18 +488,21 @@ describe('YNABImportService — credit cards', () => {
     const debtMeta = JSON.parse(byName['Debt Card'].Metadata || '{}');
     expect(typeof debtMeta.cc_payment_category_id).toBe('number');
 
-    // The Debt Card's $200 opening debt stays out of Ready to Assign. Each
-    // month reflects income and assignments reached through that month; later
-    // assignments do not rewrite historical RTA snapshots.
+    // The Debt Card's $200 opening debt stays out of Ready to Assign. YNAB
+    // shows 0 in every month: money assigned in later months is taken out of
+    // earlier months (capped at what each has left over). Before that
+    // deduction (YNAB's plan export values) the months hold 1050 / 520 / 500.
     services.budgets.updateRtaMode(budgetId, 'monthly');
-    const expectedRtaByMonth = {
+    const leftoverByMonth = {
       '2026-07': 1_050_000,
       '2026-08': 520_000,
       '2026-09': 500_000,
       '2026-10': 0,
     };
-    for (const [month, expected] of Object.entries(expectedRtaByMonth)) {
-      expect(services.monthlyBudgets.getReadyToAssign(budgetId, month)).toBe(expected);
+    for (const [month, leftover] of Object.entries(leftoverByMonth)) {
+      const rta = services.monthlyBudgets.getReadyToAssignBreakdown(budgetId, month);
+      expect(rta.readyToAssign).toBe(0);
+      expect(rta.readyToAssign + rta.futureAssignments).toBe(leftover);
     }
     expect(byName['Debt Card'].BalanceNative).toBe(-200_000);
   });

@@ -1,0 +1,160 @@
+---
+title: CLI and MCP
+summary: Connect the Budgero command line tool or an AI assistant (MCP) to your budget with a one-time code, choose what it may do, and revoke it at any time.
+section: integrations
+topicId: cli-and-mcp
+badge: New
+order: 30
+takeaways:
+  - In Settings → Access keys, select Connect a device, pick a name and the rights, and you get a one-time code that works for 10 minutes.
+  - On the device, run npx budgero@latest connect and type the code. The device gets its own access key and the workspace key, encrypted with the code.
+  - Read only keys cannot change anything. Read and write keys can add and edit; deletes need the extra Allow deletes option. Revoke a key to disconnect the device at once.
+  - "One connection covers every budget of the workspace: budgero budgets lists them, --budget picks one for a command, and budgero use changes the default budget."
+---
+
+The Budgero command line tool (`budgero` on npm) lets you read and change your budget from a terminal. It also includes an MCP server, so AI assistants that support the Model Context Protocol (MCP), such as Claude Desktop, Claude Code, Cursor or VS Code, can work with your budget.
+
+Each connected device gets its own **access key** for one workspace. You choose what the key may do, and you can revoke it at any time.
+
+## Connect a device
+
+1. In Budgero, open the budget you want as the default and go to **Settings → Access keys**.
+2. Select **Connect a device**.
+3. Type a name for the device, for example "Laptop".
+4. Choose the rights (see below), then select **Create code**.
+5. Budgero shows a code like `K7QM-2XRP-9DWA`. On the device, run:
+
+   ```bash
+   npx budgero@latest connect
+   ```
+
+6. Type the code when the command asks for it. The command tells you which workspace it connected to and which budget is the default.
+
+The code works **one time** and expires after **10 minutes**. If it expires, select **Make a new code** in the same dialog.
+
+You need Node.js on the device to run `npx`. On Windows PowerShell, type `npx.cmd` instead of `npx` if PowerShell says that running scripts is disabled.
+
+**Self-hosted Budgero?** Without more options, the command connects to Budgero Cloud. Add `--server` with the address of your server, for example:
+
+```bash
+npx budgero@latest connect --server https://budget.example.com
+```
+
+The **Connect a device** dialog shows the full command for the server you use.
+
+## Rights
+
+| Option | What the device can do |
+|---|---|
+| **Read only** | See accounts, categories, transactions and the budget. It cannot change anything. |
+| **Read and write** | Also add and edit transactions, assign money and move money between categories. |
+| **Allow deletes** | Also delete transactions. Only available with Read and write. |
+
+Start with **Read only** if you only want reports or questions answered. To change the rights of a device, revoke its key and connect it again with a new code.
+
+## Commands
+
+After you connect, run `budgero` (or `npx budgero@latest`) with a command:
+
+| Command | What it does |
+|---|---|
+| `budgero budget` | This month: Ready to Assign, and assigned, activity and available for each category. Add `--month 2026-11` for another month. |
+| `budgero accounts` | Accounts and their balances. |
+| `budgero categories` | Categories and their groups. |
+| `budgero tx list` | Transactions, newest first. Filter with `--month`, `--account` or `--category`. Search with `-q` (payee, memo, split lines, the bank's reference), and filter by amount (`--amount`, `--min`, `--max`, `--inflow`, `--outflow`) or status (`--status uncleared`, `cleared` or `reconciled`). |
+| `budgero tx duplicates` | Possible double entries: transactions in the same account with the same amount, at most 3 days apart (change it with `--days`). It changes nothing. |
+| `budgero tx add 12.50 "Lidl" --account Checking --category Groceries` | Add a transaction. Add `--inflow` for income. |
+| `budgero tx edit` / `budgero tx delete` | Change or delete a transaction. Delete needs **Allow deletes**. |
+| `budgero transfer 300 --from Checking --to Savings` | Move money between accounts. |
+| `budgero assign 450 --category Groceries` | Set the amount assigned to a category for the month. |
+| `budgero move 50 --from Fun --to Groceries` | Move money between categories. Use `rta` for Ready to Assign. |
+| `budgero status` | Connection, default budget and sync state. |
+
+Add `--json` to any command to get output for scripts. Like the app, `assign` and `move` do not let you assign more than Ready to Assign or overspend a later month.
+
+## The same rules as the app
+
+The command line tool and the assistant tools follow the rules of the app. They refuse a change that the app does not let you make, and the message says why:
+
+- **Amounts** have at most as many decimals as the currency: 2 for most currencies (USD, EUR), none for JPY, up to 8 for crypto. For example, 1.005 USD is refused.
+- **Assign and move** work only with the categories that the budget page shows. Income, Transfers and Uncategorized are not budget categories. If money was assigned to one of them before, you can set that amount back to 0.
+- **The Transfers category** is only for transfers. To move money between accounts, use `budgero transfer` (or **add_transfer**). The Income category is for income and for refunds of income.
+- **One side of a transfer** between two budget accounts has no category and cannot move to another account. Delete the transfer and add a new one. When you delete one side of a transfer, the other side is deleted too, and the result lists both.
+- **Dates** must be real days (2026-02-31 is refused), and a start date cannot be after an end date.
+
+`budgero budget` and **get_ready_to_assign** also show which [Ready to Assign](/docs/ready-to-assign) mode the budget uses. In **Cumulative** mode (the default), Ready to Assign is the same in every month. In **Monthly** mode, each month has its own figure. Account balances are the balance today, like in the app: transactions with a date in the future are not included.
+
+## All budgets of the workspace
+
+One connection covers **every budget of the workspace**. The budget that was open when you made the code is the **default budget**. Commands use it unless you choose another one:
+
+| Command | What it does |
+|---|---|
+| `budgero budgets` | The budgets of the workspace. The default budget is marked. |
+| `budgero accounts --budget Vacation` | Add `--budget` with a name or id to any command to use another budget. |
+| `budgero use Vacation` | Make another budget the default. |
+
+Accounts and categories are found by name inside the budget you choose. If `budgero mcp` is running when you change the default, restart it.
+
+## Use it with an AI assistant (MCP)
+
+`budgero mcp` is a standard MCP server, so it works with any MCP client, for example Claude Desktop, Claude Code, OpenAI Codex, Cursor, VS Code, Gemini CLI, Windsurf or Zed. After you connect, add it to your assistant. Most assistants use a configuration like this:
+
+```json
+{
+  "mcpServers": {
+    "budgero": {
+      "command": "npx",
+      "args": ["-y", "budgero@latest", "mcp"]
+    }
+  }
+}
+```
+
+The assistant gets these tools:
+
+- **list_budgets**: the budgets of the workspace. All other tools have an optional **budget** argument (a name or id). Without it, they use the default budget. When you name a budget, the assistant finds it with list_budgets.
+- **get_budget_month** and **get_ready_to_assign**: the budget for a month and Ready to Assign, with the Ready to Assign mode and a short explanation.
+- **list_accounts**, **list_categories** and **list_transactions**: accounts, categories and transactions. **list_transactions** also gives the number of matching transactions, so the assistant knows when there are more. It can also search (payee, memo, split lines and the bank's reference of imported transactions) and filter by amount and by status (uncleared, cleared or reconciled), so the assistant can find one bank line when you reconcile.
+- **find_duplicates**: possible double entries, that is transactions in the same account with the same amount a few days apart. It only shows them and changes nothing.
+- **add_transaction**, **update_transaction** and **delete_transaction**: add and change transactions. Delete needs **Allow deletes**.
+- **add_transfer**, **assign_to_category** and **move_money**: transfers between accounts, assigning money and moving money between categories.
+
+With a Read only key, the assistant gets only the tools that read. For an assistant that connects over HTTP, run `budgero mcp --http`. It listens only on your own computer and shows a token to give to the assistant.
+
+### Claude Desktop
+
+1. Install Node.js 22 or newer on the same computer. On Windows, install Node.js for Windows itself (a Linux setup inside WSL does not count).
+2. Connect on that computer: `npx budgero@latest connect`.
+3. In Claude Desktop, open **Settings → Developer → Edit Config** and add the configuration above to `claude_desktop_config.json`.
+4. Quit Claude Desktop completely and open it again. The Budgero tools appear in the tools menu.
+
+### Command line assistants
+
+```bash
+claude mcp add budgero -- npx -y budgero@latest mcp   # Claude Code
+codex mcp add budgero -- npx -y budgero@latest mcp    # OpenAI Codex
+gemini mcp add budgero npx -y budgero@latest mcp      # Gemini CLI
+```
+
+### Why it runs on your computer
+
+Budgero's servers store only encrypted data and never have your workspace key, so they cannot read your budget. Your budget exists as readable data only on a device that holds the key. `budgero mcp` decrypts it on your computer, and your assistant talks to it there.
+
+This is also why assistants that only connect to servers on the internet, such as ChatGPT on the web and in the ChatGPT app, cannot use Budgero. OpenAI Codex runs MCP servers on your computer and works.
+
+### Updates
+
+`npx -y budgero@latest` checks for a new version each time it starts. Without `@latest`, npx can keep using an older copy that it saved before. After an update, restart your assistant so it starts the new version.
+
+## Revoke a key
+
+Go to **Settings → Access keys** and select the delete icon next to the device. The key stops working at once, and open connections from that device are closed. To connect the device again, make a new code.
+
+## Privacy and security
+
+- Your budget stays end-to-end encrypted. The app encrypts the connection details (the access key and the workspace key) in your browser with a key made from the code. The code itself never goes to the Budgero server, so the server cannot read them.
+- The device stores its access key and the workspace key in its own Budgero configuration folder. Treat that folder like a password.
+- An access key can only reach the one workspace it was created for. It cannot create or revoke other keys.
+- If you lose a device, revoke its key.
+- What an AI assistant reads through these tools (for example transactions and amounts) goes to the company that runs the assistant, like anything else you share in a chat. Use a Read only key if the assistant should not change anything.

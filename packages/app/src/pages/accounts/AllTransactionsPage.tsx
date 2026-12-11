@@ -162,9 +162,9 @@ export default function AllTransactionsPage() {
           </div>
         </div>
       ) : (
-      <div className="flex-1 bg-muted/30 sm:bg-background">
-        {/* Mobile Header */}
-        <div className="sm:hidden px-3 pt-3 pb-1">
+        <div className="flex-1 bg-muted/30 sm:bg-background">
+          {/* Mobile Header */}
+          <div className="sm:hidden px-3 pt-3 pb-1">
             <div className="flex items-center gap-2 mb-2">
               <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                 <List className="w-3.5 h-3.5" />
@@ -210,60 +210,60 @@ export default function AllTransactionsPage() {
             </div>
           </div>
 
-        {/* Desktop Header */}
-        <div className="hidden sm:block px-6 pt-4 pb-2">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                <List className="w-4 h-4" />
+          {/* Desktop Header */}
+          <div className="hidden sm:block px-6 pt-4 pb-2">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                  <List className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <h1 className="text-lg font-bold text-foreground">
+                    <Trans>All Transactions</Trans>
+                  </h1>
+                  <p className="text-xs text-muted-foreground">
+                    <Trans>{transactionStats.recentCount} transactions across all accounts</Trans>
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <h1 className="text-lg font-bold text-foreground">
-                  <Trans>All Transactions</Trans>
-                </h1>
-                <p className="text-xs text-muted-foreground">
-                  <Trans>{transactionStats.recentCount} transactions across all accounts</Trans>
-                </p>
+              <div className="flex items-center gap-2">
+                <AccountDateRangeControls
+                  dateRange={dateRange}
+                  periodLabel={periodLabel}
+                  open={isDesktopDatePickerOpen}
+                  onOpenChange={setIsDesktopDatePickerOpen}
+                  onDateRangeChange={handleDateRangeChange}
+                  variant="desktop"
+                />
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <AccountDateRangeControls
-                dateRange={dateRange}
-                periodLabel={periodLabel}
-                open={isDesktopDatePickerOpen}
-                onOpenChange={setIsDesktopDatePickerOpen}
-                onDateRangeChange={handleDateRangeChange}
-                variant="desktop"
+
+            <div className="flex items-center gap-6 mb-4">
+              <FlowStat
+                icon={ArrowUpRight}
+                label={t`Inflow`}
+                value={formatAmount(transactionStats.totalInflow)}
+                color="success"
+                tooltip={t`Total inflow from ${transactionStats.recentCount} transactions`}
+              />
+
+              <FlowStat
+                icon={ArrowDownRight}
+                label={t`Outflow`}
+                value={formatAmount(transactionStats.totalOutflow)}
+                color="destructive"
+                tooltip={t`Total outflow from ${transactionStats.recentCount} transactions`}
               />
             </div>
           </div>
 
-          <div className="flex items-center gap-6 mb-4">
-            <FlowStat
-              icon={ArrowUpRight}
-              label={t`Inflow`}
-              value={formatAmount(transactionStats.totalInflow)}
-              color="success"
-              tooltip={t`Total inflow from ${transactionStats.recentCount} transactions`}
-            />
-
-            <FlowStat
-              icon={ArrowDownRight}
-              label={t`Outflow`}
-              value={formatAmount(transactionStats.totalOutflow)}
-              color="destructive"
-              tooltip={t`Total outflow from ${transactionStats.recentCount} transactions`}
-            />
+          {/* Transactions Section */}
+          <div className="flex-1 space-y-6 sm:px-6">
+            {/* Keep the table mounted while a transfer saves: it hosts the add dialog,
+              and Quick Add keeps that open. The global loading overlay covers the wait. */}
+            {transactionsTable}
           </div>
         </div>
-
-        {/* Transactions Section */}
-        <div className="flex-1 space-y-6 sm:px-6">
-          {/* Keep the table mounted while a transfer saves: it hosts the add dialog,
-              and Quick Add keeps that open. The global loading overlay covers the wait. */}
-          {transactionsTable}
-        </div>
-      </div>
       )}
       <RecurringTransactionEditor
         open={recurringEditor.open}

@@ -1,10 +1,13 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { MutationPayload } from '@budgero/runtime';
 import type { HeadlessConfig, Token } from '../src/config.js';
 import { Mutex } from '../src/locks.js';
 import { startApi } from '../src/api/server.js';
+import { Ledger, type LedgerRecord } from '../src/platform/ledger.js';
 import { Quarantine } from '../src/platform/quarantine.js';
+import { OutboxStorage } from '../src/platform/queue-storage.js';
 import { StateMachine, type HeadlessState } from '../src/state.js';
 import type { ApiCtx } from '../src/startup.js';
 
@@ -15,11 +18,35 @@ export const TOKENS: Token[] = [
 ];
 export const [READ, WRITE, ADMIN] = TOKENS.map((t) => t.token) as [string, string, string];
 export const BUDGET = 1;
+
+export const entry = (id: string): MutationPayload =>
+  ({
+    id,
+    baseVersion: 0,
+    op: 'transactions.add',
+    args: {},
+    timestamp: new Date(),
+    spaceId: 'space',
+  }) as MutationPayload;
+
+export const record = (key: string, ops: LedgerRecord['ops']): LedgerRecord => ({
+  key,
+  bodyHash: 'h',
+  nonce: 'n',
+  base: 0,
+  reordered: false,
+  partial: false,
+  generated: {},
+  ops,
+});
 export const CONFIG: HeadlessConfig = {
   url: 'http://budgero.test',
+  auth: 'password',
   user: 'u',
   spaceId: 'space',
   budgetId: BUDGET,
+  readOnly: true,
+  allowDestructive: false,
   port: 0,
 };
 
@@ -44,7 +71,7 @@ export async function apiFixture(
     state?: HeadlessState;
     db?: unknown;
     readsOpen?: boolean;
-    seed?: (ctx: Required<Pick<ApiCtx, 'quarantine'>>) => Promise<void>;
+    seed?: (ctx: Required<Pick<ApiCtx, 'ledger' | 'quarantine' | 'outbox'>>) => Promise<void>;
     over?: Partial<ApiCtx>;
   } = {}
 ): Promise<Fixture> {
@@ -71,9 +98,12 @@ export async function apiFixture(
     },
   };
   if (sm.state !== 'not_configured') {
+    const outbox = new OutboxStorage(dir, { onEnqueued() {}, onDequeued() {}, onClear() {} });
+    await outbox.load('space');
+    const ledger = new Ledger(dir, (id) => outbox.currentIds().has(id));
     const quarantine = new Quarantine(dir);
-    await opts.seed?.({ quarantine });
-    ctx = { ...ctx, tokens: TOKENS, config: CONFIG, quarantine };
+    await opts.seed?.({ ledger, quarantine, outbox });
+    ctx = { ...ctx, tokens: TOKENS, config: CONFIG, ledger, quarantine, outbox };
   }
   ctx = { ...ctx, ...opts.over };
   const server = await startApi(ctx);

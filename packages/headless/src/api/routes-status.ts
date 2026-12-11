@@ -1,8 +1,9 @@
 import { log } from '../logging.js';
 import { countHalts } from '../platform/halts.js';
-import { servicesFor } from '../platform/services.js';
+import type { OpState } from '../platform/ledger.js';
 import type { HeadlessState } from '../state.js';
 import type { ApiCtx } from '../startup.js';
+import { readServices } from './routes-read.js';
 import { json, NOT_FOUND, NOT_READY, type Route } from './result.js';
 
 const DAY_MS = 86_400_000;
@@ -25,8 +26,7 @@ export function trackLiveSince(ctx: ApiCtx): void {
 }
 
 function rulesInBudget(ctx: ApiCtx): number {
-  const db = ctx.coordinator()?.getDatabase?.();
-  const s = db ? servicesFor(db as object) : undefined;
+  const s = readServices(ctx);
   if (!s || !ctx.config) return 0;
   try {
     return s.rules
@@ -46,23 +46,33 @@ export async function statusBody(ctx: ApiCtx) {
     reason: sm.reason ?? null,
     stale: sm.state !== 'live',
     cursor: ctx.coordinator()?.getSyncDiagnostics()?.cursor ?? null,
+    outbox_size: ctx.outbox?.currentIds().size ?? 0,
+    outbox_divergent: ctx.nacks?.divergent ?? false,
+    last_nack: ctx.nacks?.last ?? null,
     live_since: liveSince.get(ctx) ?? null,
     last_exit: last ? { code: last.code, reason: last.reason, at: last.at } : null,
     rules_in_budget: rulesInBudget(ctx),
     restores_inproc_24h: await countHalts(dir, 'restore_inproc', DAY_MS),
     quarantined: (ctx.quarantine?.entries() ?? []).map(
-      ({ key, version, op, error, acked, covered }) => ({
+      ({ key, version, op, error, acked, covered, tainted }) => ({
         key,
         version: version ?? null,
         op: op ?? null,
         error,
         acked,
         covered,
+        tainted: tainted ?? false,
       })
     ),
     versions: { server: info.serverVersion ?? null, bundled: info.bundledVersion },
+    // the same pair under the names the CLI reads; a difference is fine (logged once at startup)
+    serverVersion: info.serverVersion ?? null,
+    bundledVersion: info.bundledVersion,
   };
 }
+
+// intent and queued both mean "not answered by the server yet"
+const PUBLIC_STATE: Partial<Record<OpState, string>> = { intent: 'pending', queued: 'pending' };
 
 export const statusRoutes: Route[] = [
   {
@@ -77,6 +87,22 @@ export const statusRoutes: Route[] = [
     path: /^\/v1\/status$/,
     kind: 'status',
     handle: async (ctx) => json(200, await statusBody(ctx)),
+  },
+  {
+    method: 'GET',
+    path: /^\/v1\/mutations\/([^/]+)$/,
+    kind: 'mutation',
+    handle: (ctx, [id]) => {
+      const rec = ctx.ledger?.byOpId(id!);
+      const op = rec?.ops.find((o) => o.opId === id);
+      if (!rec || !op) return NOT_FOUND;
+      return json(200, {
+        id,
+        state: PUBLIC_STATE[op.state] ?? op.state,
+        version: op.version ?? null,
+        reordered: rec.reordered,
+      });
+    },
   },
   {
     // bench only: the live DB bytes, for comparing against a peer's dump

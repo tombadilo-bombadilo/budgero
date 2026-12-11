@@ -3,7 +3,6 @@ title: "À affecter"
 summary: "À affecter est le cœur du système de budget base zéro de Budgero. Il indique exactement quelle part de votre argent disponible doit encore être affectée."
 section: getting-started
 topicId: ready-to-assign
-badge: "Nouveau"
 takeaways:
   - "Choisissez entre un mode cumulatif et mensuel (façon YNAB) pour À affecter, par budget."
   - "Comprenez les événements qui augmentent ou diminuent automatiquement À affecter."
@@ -41,7 +40,11 @@ Choisissez Cumulatif si vous considérez votre budget comme un seul réservoir c
 Le montant À affecter est calculé **pour le mois que vous consultez**, de sorte que chaque mois est indépendant. Cela correspond à ce que les utilisateurs venant de YNAB attendent.
 
 - Les revenus sont comptabilisés uniquement **jusqu'au mois sélectionné inclus** — l'argent reçu dans un mois futur n'est pas disponible pour être affecté avant d'atteindre ce mois.
-- L’argent **affecté aux mois futurs** est déjà réservé et est déduit du mois affiché (ligne « Affecté aux mois futurs » dans le détail À affecter). Comme dans YNAB, cela ne peut ramener un mois antérieur qu’à zéro. Si vous affectez trop à l’avance, le manque apparaît en négatif dans À affecter du mois concerné.
+- L’argent **affecté aux mois suivants** est déjà réservé et est déduit du mois affiché (ligne « Affecté aux mois futurs » dans le détail À affecter). Cela vaut pour chaque mois après celui affiché, mois passés compris : une affectation en mars réduit aussi janvier et février. Exactement comme dans YNAB :
+  - la déduction est plafonnée à ce qui reste au mois : elle peut ramener un mois à zéro, jamais en dessous ;
+  - l’argent repris dans un mois suivant (une affectation négative) n’augmente jamais un mois antérieur ;
+  - le mois suivant part du montant **avant** cette déduction (le « reste du mois précédent » de YNAB) ;
+  - si vous affectez plus à l’avance que vous n’avez, le manque apparaît en négatif dans À affecter uniquement dans le mois où vous l’avez affecté.
 - Le **dépassement de budget en espèces** est prélevé sur le montant À affecter du mois **suivant**, et la catégorie est réinitialisée à zéro au lieu de conserver un solde négatif indéfiniment.
 - Le **dépassement de budget par carte de crédit** est traité comme une dette de carte, et non comme une perte de liquidités, il ne réduit donc **pas** le montant À affecter. Au lieu de cela, la catégorie de Remboursement de carte de crédit de la carte apparaît comme sous-financée ; cliquez dessus pour voir exactement quelles catégories et quels mois ont créé la dette.
 
@@ -82,7 +85,7 @@ Choisissez Mensuel si vous venez de YNAB, ou si vous souhaitez que chaque mois p
 
 ### Mon montant À affecter ne correspond pas à YNAB
 
-Par défaut, Budgero utilise le mode **Cumulatif**, qui diffère de YNAB de deux manières : il compte tous les revenus immédiatement quel que soit le mois que vous consultez, et les dépassements restent dans la catégorie au lieu d'être déduits du montant À affecter. Si vous souhaitez le comportement de YNAB, passez ce budget en mode **Mensuel** sous Paramètres → Paramètres du budget — les revenus ne sont alors comptés que pour le mois que vous consultez, et les dépassements de trésorerie du mois dernier sont retirés du montant À affecter de ce mois-ci. Voir [Deux façons de calculer le montant À affecter](#two-ways-to-calculate-ready-to-assign) ci-dessus pour la comparaison complète.
+Par défaut, Budgero utilise le mode **Cumulatif**, qui diffère de YNAB de deux manières : il compte tous les revenus immédiatement quel que soit le mois que vous consultez, et les dépassements restent dans la catégorie au lieu d'être déduits du montant À affecter. Si vous souhaitez le comportement de YNAB, passez ce budget en mode **Mensuel** sous Paramètres → Paramètres du budget — les revenus ne sont alors comptés que pour le mois que vous consultez, et les dépassements de trésorerie du mois dernier sont retirés du montant À affecter de ce mois-ci. En mode Mensuel, l’argent affecté aux mois suivants est aussi déduit des mois antérieurs, comme dans YNAB. Voir [Deux façons de calculer le montant À affecter](#two-ways-to-calculate-ready-to-assign) ci-dessus pour la comparaison complète.
 
 ### Vous souhaitez mettre de l'argent de côté pour plus tard
 

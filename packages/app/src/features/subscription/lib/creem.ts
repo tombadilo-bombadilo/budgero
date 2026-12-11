@@ -1,43 +1,34 @@
-// Creem's overlay checkout (@creem_io/embed): the hosted checkout in a modal
-// iframe on top of the app. Loaded on demand, only when a Creem checkout opens.
+// Creem's hosted checkout, opened as a full page in this tab.
+//
+// It is NOT embedded in an iframe: inside one, banks refused payments that
+// the same card passed on the full page (3-D Secure failures and issuer
+// declines, 2026-12-09). After payment Creem returns to the checkout's
+// success URL, /subscription/success.
 
 import { i18n } from '@lingui/core';
-
-interface CreemOverlayOptions {
-  checkoutUrl: string;
-  /** Fired when payment completes, after the overlay has closed. */
-  onComplete?: () => void;
-}
 
 function currentTheme(): 'light' | 'dark' {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 
 /**
- * Opens a Creem checkout session as a modal overlay. On completion the
- * overlay closes and the user stays where they are: closing it also cancels
- * the embed's own redirect to the checkout's success URL (it navigates the
- * whole page there 3 s after payment otherwise).
+ * The checkout page URL with the app's theme and language. The language is
+ * the app's, not the browser's: someone who set Budgero to German pays in
+ * German even on an English browser.
  */
-export async function openCreemCheckout({
-  checkoutUrl,
-  onComplete,
-}: CreemOverlayOptions): Promise<void> {
-  const { CreemEmbedCheckout } = await import('@creem_io/embed');
-  let handle: { close: () => void } | null = null;
-  let completed = false;
-  handle = await CreemEmbedCheckout.create({
-    checkoutUrl,
-    theme: currentTheme(),
-    // The app's language, not the browser's: someone who set Budgero to
-    // German pays in German even on an English browser.
-    locale: i18n.locale || navigator.language || undefined,
-    onComplete: () => {
-      completed = true;
-      handle?.close();
-      onComplete?.();
-    },
-  });
-  // Completion before create() resolved (its ready fallback timed out).
-  if (completed) handle.close();
+export function creemCheckoutPageUrl(
+  checkoutUrl: string,
+  theme: 'light' | 'dark',
+  locale: string | undefined
+): string {
+  const url = new URL(checkoutUrl);
+  url.searchParams.set('theme', theme);
+  if (locale) url.searchParams.set('locale', locale);
+  return url.toString();
+}
+
+/** Leaves the app for Creem's checkout page. */
+export function openCreemCheckout(checkoutUrl: string): void {
+  const locale = i18n.locale || navigator.language || undefined;
+  window.location.assign(creemCheckoutPageUrl(checkoutUrl, currentTheme(), locale));
 }

@@ -48,6 +48,7 @@ import { useRedeemSpaceInvite } from '@features/budget-sharing/api/useBudgetSpac
 import { useUiStore } from '@shared/store/useUiStore';
 import { useOnboardingState } from '@features/onboarding/api/useOnboardingState';
 import { spaceApi } from '@shared/api/api-client';
+import { useRuntime } from '@shared/runtime/runtime-provider';
 import { BUDGET_SPACES_QUERY_KEY } from '@features/budget-sharing/lib/workspaces/queries';
 import { toast } from 'sonner';
 import { AccessLevel, type AccessStatus } from '@shared/model/access';
@@ -55,6 +56,7 @@ import type { User } from '@shared/model/auth';
 import type { BudgetSpaceSummary } from '@shared/model/budget-spaces';
 import { lazyPage } from '@/app/lazy-page';
 import type { MasterPasswordStartupSnapshot, WorkspaceStartupSnapshot } from './hooks';
+import { openCreatedWorkspace } from './open-created-workspace';
 import { StartupLayout } from './StartupLayout';
 
 // Only new users see onboarding, and only a workspace without a budget sees
@@ -420,6 +422,7 @@ export function WorkspaceRequiredScreen({
 
   const logout = useLogout();
   const queryClient = useQueryClient();
+  const runtime = useRuntime();
   const isSelfHost = IS_SELF_HOSTABLE_BUILD;
   const { allowWorkspaceCreation } = snapshot;
   const [inviteDialogOpen, setInviteDialogOpen] = React.useState(false);
@@ -438,7 +441,10 @@ export function WorkspaceRequiredScreen({
   const workspaceName = userEditedName ?? defaultWorkspaceName;
   const createWorkspace = useMutation({
     mutationFn: (displayName: string) => spaceApi.createSpace(displayName),
-    onSuccess: async () => {
+    onSuccess: async (space) => {
+      if (space?.space_id) {
+        await openCreatedWorkspace({ runtime, queryClient, spaceId: space.space_id });
+      }
       await queryClient.invalidateQueries({ queryKey: BUDGET_SPACES_QUERY_KEY });
       toast.success(t`Workspace created`);
     },

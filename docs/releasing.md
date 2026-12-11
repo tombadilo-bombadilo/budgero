@@ -13,7 +13,9 @@ Forgejo is not part of publishing. Its private historical branches remain intact
    `packages/server/internal/appmeta/version.txt` in sync.
 3. Add the approved entry to `docs/changelog/changelog-data.ts` with exactly one
    `isLatest` entry. GitHub notes use this same source. Future/coming-soon items
-   are excluded; contributor acknowledgements are included.
+   are excluded; contributor acknowledgements are included. Then run
+   `pnpm run changelog:json`: the server embeds that copy for the "new version"
+   email, and CI fails while it is stale.
 4. Run both `pnpm run security:deps` and `pnpm run security:go` after changing release
    metadata, before committing. Resolve actionable findings. Also run relevant tests.
 5. Commit, push the branch, open a PR, and wait for required
@@ -45,8 +47,15 @@ The single **release** workflow runs dependency and Go vulnerability scans, then
    installers and the self-host updater read to find the versioned folder.
 3. Publishes `budgero/budgero:vX.Y.Z` for amd64/arm64 and `budgero/cloud:vX.Y.Z` for
    amd64. Stable versions update Docker `latest`; prereleases do not.
-4. Creates a draft GitHub Release, uploads the six archives and `checksums.txt`, and
-   publishes it with the curated changelog after both image publishers succeeded.
+4. Signs both image digests and `checksums.txt` with keyless cosign (Sigstore, GitHub
+   OIDC), checks the signatures with the commands the README gives users, writes
+   SPDX SBOMs (locked dependencies as a release asset, each image's contents as an
+   attestation) and attests build provenance for the archives, the raw binaries,
+   `checksums.txt` and both images (GitHub artifact attestations). Any failure here
+   stops the job before the GitHub Release is published.
+5. Creates a draft GitHub Release, uploads the six archives, `checksums.txt`,
+   `checksums.txt.sigstore.json` and `budgero_sbom.spdx.json`, and publishes it with
+   the curated changelog after both image publishers and the signing succeeded.
    Prerelease tags produce prerelease pages and are not marked latest.
 
 No new release is created merely by merging code. Do not republish an older version
@@ -60,13 +69,40 @@ release PR is merged, bump that submodule in the website repository to the merge
 commit; the changelog page and docs update when the website deploys. Changelog and
 docs edits are always made here, never in the website repository.
 
+## New version email
+
+After the cloud app runs the new version (my.budgero.app), announce it by email.
+Open **Admin → New version email**. The version defaults to the latest changelog
+entry the running server embeds, so a version only appears once its server is
+deployed. Check the preview and the subject, use **Send test to me**, then
+**Send to N users**. The send runs on the server in the background and the card
+shows its progress; leaving the page does not stop it.
+
+Recipients are all users with a real address who are not blocked and have
+"Emails about new versions" on (Settings → Security & Privacy; on by default).
+Each user gets a version at most once (`sent_emails` key `release_vX.Y.Z`), so
+sending again after a failure only reaches the users who were missed. With
+`EMAIL_DRY_RUN=true` nothing is sent and nothing is recorded. The email carries a
+one-click unsubscribe link and RFC 8058 `List-Unsubscribe` headers.
+
+The same actions over the admin API (`$TOKEN` is an admin session token):
+
+```sh
+API=https://my.budgero.app/api/v1/admin/broadcast/release
+curl -H "Authorization: Bearer $TOKEN" "$API?version=vX.Y.Z"            # counts, progress
+curl -H "Authorization: Bearer $TOKEN" -d '{"version":"vX.Y.Z"}' \
+  -H 'Content-Type: application/json' "$API/test"                       # test to yourself
+curl -H "Authorization: Bearer $TOKEN" -d '{"version":"vX.Y.Z"}' \
+  -H 'Content-Type: application/json' "$API"                             # send to everyone
+```
+
 ## Verify without publishing
 
 In GitHub **Actions → release → Run workflow**, select `master` and leave
 **dry_run** checked. The `production` environment permits `master` for this check.
 It verifies required secrets, Google Cloud bucket listing and Docker login, runs
 both scanners, builds all archives and Docker images locally, and uploads a
-workflow artifact containing the archives, checksums and preview notes (7-day
+workflow artifact containing the archives, checksums, dependency SBOM and preview notes (7-day
 retention). It does not create/move tags, push images, write to the Google bucket,
 or create a GitHub Release. Snapshot binaries are verification builds, not releases.
 Read access and login checks do not prove that every remote write permission works;
@@ -87,6 +123,9 @@ The `production` environment needs these secrets:
 `false` to stop future publication jobs; this does not stop a job already running.
 Dry-run verification remains available. GitHub Release API access uses the job's
 short-lived `GITHUB_TOKEN` with `contents: write`; no personal token is needed.
+Signing and attestations use the job's GitHub OIDC token (`id-token: write`,
+`attestations: write`): no signing key or extra secret exists. The dry run installs
+cosign and syft and checks that Sigstore is reachable, but signs nothing.
 Local Docker and Google authentication files are removed when the job finishes.
 
 `DELL_RUNNER_ENABLED=true` routes `master` CI to the Dell. See

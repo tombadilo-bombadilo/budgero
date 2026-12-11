@@ -1,0 +1,52 @@
+{
+  "name": "budgero",
+  "version": "1.26.1",
+  "license": "AGPL-3.0-only",
+  "description": "Budgero from the terminal: a CLI and an MCP server for your budget",
+  "type": "module",
+  "bin": {
+    "budgero": "dist/budgero.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "homepage": "https://budgero.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tombadilo-bombadilo/budgero.git",
+    "directory": "packages/cli"
+  },
+  "keywords": [
+    "budget",
+    "budgeting",
+    "envelope-budgeting",
+    "cli",
+    "mcp",
+    "model-context-protocol"
+  ],
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "test": "vitest run",
+    "type-check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint --max-warnings 0 .",
+    "prepack": "node esbuild.mjs"
+  },
+  "dependencies": {
+    "sql.js": "^1.14.2"
+  },
+  "devDependencies": {
+    "@budgero/eslint-config": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@types/node": "^22.20.1",
+    "esbuild": "^0.25.12",
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0",
+    "typescript": "~5.6.3",
+    "vitest": "^4.1.12",
+    "zod": "^4.6.7"
+  }
+}

@@ -112,6 +112,45 @@ describe('ConnectivityMonitor', () => {
     expect(removeEventListenerSpy).toHaveBeenCalled();
   });
 
+  it('does not poll from a hidden tab while the socket is connected, and probes when shown again', async () => {
+    vi.useFakeTimers();
+    let visibility: DocumentVisibilityState = 'hidden';
+    vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
+    let wsConnected = true;
+    const checkApiHealth = vi.fn(async () => true);
+    const monitor = new ConnectivityMonitor({
+      getToken: async () => 't',
+      checkApiHealth,
+      getWebSocketConnected: () => wsConnected,
+    });
+
+    monitor.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(checkApiHealth).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(checkApiHealth).toHaveBeenCalledTimes(1);
+
+    // A dropped socket needs the poll again, hidden or not.
+    wsConnected = false;
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(checkApiHealth).toHaveBeenCalledTimes(2);
+
+    wsConnected = true;
+    visibility = 'visible';
+    document.dispatchEvent(new Event('visibilitychange'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(checkApiHealth).toHaveBeenCalledTimes(3);
+
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(checkApiHealth).toHaveBeenCalledTimes(4);
+
+    monitor.stop();
+    document.dispatchEvent(new Event('visibilitychange'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(checkApiHealth).toHaveBeenCalledTimes(4);
+  });
+
   it('is idempotent when started twice and tolerates listener update failures', async () => {
     vi.useFakeTimers();
     const monitor = new ConnectivityMonitor({

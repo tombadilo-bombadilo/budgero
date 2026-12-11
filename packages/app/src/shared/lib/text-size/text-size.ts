@@ -3,8 +3,8 @@
  * font size, so every rem-based size (Tailwind text, spacing, row heights)
  * grows with it; chart labels and the few sizes still in px don't.
  *
- * index.html applies the stored choice before the first paint (keep its
- * inline script in step with TEXT_SIZE_STORAGE_KEY and the values here); the
+ * public/boot/text-size.js applies the stored choice before the first paint (keep
+ * it in step with TEXT_SIZE_STORAGE_KEY and the values here); the
  * scale itself lives in index.css under html[data-text-size].
  */
 export type TextSize = 'default' | 'large' | 'larger';

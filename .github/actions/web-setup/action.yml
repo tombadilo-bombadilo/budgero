@@ -1,0 +1,37 @@
+name: Web setup
+description: Node, pnpm, dependencies and the core and runtime builds every web check needs.
+
+inputs:
+  build-packages:
+    description: Build core and runtime (set 'false' for jobs that only read sources).
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Setup pnpm
+      uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      with:
+        run_install: false
+
+    - name: Setup Node.js
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: 22
+        cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    # core and runtime dist must exist before type-check, lint and tests: the
+    # app resolves @budgero/core against ../core/dist
+    - name: Build core
+      if: inputs.build-packages == 'true'
+      shell: bash
+      run: pnpm run build:core
+
+    - name: Build runtime
+      if: inputs.build-packages == 'true'
+      shell: bash
+      run: pnpm run build:runtime

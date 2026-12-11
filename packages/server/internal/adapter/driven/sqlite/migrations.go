@@ -100,29 +100,3 @@ func ensureSchemaCompatibility(db *sql.DB) error {
 
 	return nil
 }
-
-// MigrateDown rolls back the last migration.
-func MigrateDown(db *sql.DB) error {
-	if err := goose.SetDialect("sqlite3"); err != nil {
-		return fmt.Errorf("failed to set goose dialect: %w", err)
-	}
-
-	if err := goose.Down(db, "migrations"); err != nil {
-		return fmt.Errorf("failed to rollback migration: %w", err)
-	}
-
-	return nil
-}
-
-// MigrateStatus prints the migration status.
-func MigrateStatus(db *sql.DB) error {
-	if err := goose.SetDialect("sqlite3"); err != nil {
-		return fmt.Errorf("failed to set goose dialect: %w", err)
-	}
-
-	if err := goose.Status(db, "migrations"); err != nil {
-		return fmt.Errorf("failed to get migration status: %w", err)
-	}
-
-	return nil
-}

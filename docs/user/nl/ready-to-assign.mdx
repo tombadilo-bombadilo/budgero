@@ -3,7 +3,6 @@ title: "Te verdelen"
 summary: "Te verdelen is het hart van het zero-based budgetteringssysteem van Budgero. Het laat precies zien hoeveel van je beschikbare geld nog een bestemming nodig heeft."
 section: getting-started
 topicId: ready-to-assign
-badge: "Nieuw"
 takeaways:
   - "Kies per budget tussen Cumulatief en Maandelijks (YNAB-stijl) Te verdelen."
   - "Begrijp de gebeurtenissen die Te verdelen automatisch verhogen of verlagen."
@@ -41,7 +40,11 @@ Kies Cumulatief als je je budget ziet als één doorlopende pot en het niet erg 
 Te verdelen wordt berekend **voor de maand die je bekijkt**, zodat elke maand op zichzelf staat. Dit komt overeen met wat mensen die van YNAB komen verwachten.
 
 - Inkomsten tellen alleen **tot en met de geselecteerde maand** — geld dat in een toekomstige maand binnenkomt is pas beschikbaar om toe te wijzen als je die maand bereikt.
-- Geld dat **aan toekomstige maanden is toegewezen** is al gereserveerd en wordt afgetrokken van de bekeken maand (als ‘Toegewezen in toekomstige maanden’ in de uitsplitsing Te verdelen). Net als bij YNAB kan dit een eerdere maand alleen tot nul verlagen. Wijs je vooruit meer toe dan je hebt, dan verschijnt het tekort als negatief Te verdelen in de maand waarin je het toewees.
+- Geld dat **aan latere maanden is toegewezen** is al gereserveerd en wordt afgetrokken van de bekeken maand (als ‘Toegewezen in toekomstige maanden’ in de uitsplitsing Te verdelen). Dit geldt voor elke maand na de bekeken maand, ook voor maanden in het verleden: toewijzen in maart verlaagt ook januari en februari. Precies zoals bij YNAB:
+  - de aftrek is begrensd op wat de maand over heeft: een maand kan tot nul dalen, nooit eronder;
+  - geld dat je in een latere maand terugneemt (een negatieve toewijzing) verhoogt nooit een eerdere maand;
+  - de volgende maand begint met het bedrag **vóór** deze aftrek (bij YNAB ‘over van vorige maand’);
+  - wijs je vooruit meer toe dan je hebt, dan verschijnt het tekort als negatief Te verdelen alleen in de maand waarin je het toewees.
 - **Contante overschrijdingen** worden in mindering gebracht op het Te verdelen van de **volgende** maand, en de categorie wordt teruggezet naar nul in plaats van voor altijd een rood saldo mee te dragen.
 - **Creditcard-overschrijdingen** worden behandeld als kaartschuld, niet als verloren geld, dus ze verminderen Te verdelen **niet**. In plaats daarvan wordt de Creditcardbetaling-categorie van de kaart weergegeven als onvoldoende gefinancierd; klik erop om precies te zien welke categorieën en maanden de schuld hebben veroorzaakt.
 
@@ -82,7 +85,7 @@ Kies Maandelijks als je van YNAB komt, of als je wilt dat elke maand op zichzelf
 
 ### Mijn Te verdelen komt niet overeen met YNAB
 
-Standaard gebruikt Budgero de **Cumulatieve** modus, die op twee manieren verschilt van YNAB: alle inkomsten worden direct meegeteld, ongeacht de maand die je bekijkt, en overschrijdingen blijven binnen de categorie in plaats van te worden afgetrokken van Te verdelen. Als je het gedrag van YNAB wilt, schakel je dit budget over naar de **Maandelijkse** modus onder Instellingen → Budgetinstellingen — inkomsten worden dan alleen meegeteld via de maand die je bekijkt, en de contante overschrijdingen van vorige maand worden afgetrokken van het Te verdelen van deze maand. Zie [Twee manieren om Te verdelen te berekenen](#two-ways-to-calculate-ready-to-assign) hierboven voor de volledige vergelijking.
+Standaard gebruikt Budgero de **Cumulatieve** modus, die op twee manieren verschilt van YNAB: alle inkomsten worden direct meegeteld, ongeacht de maand die je bekijkt, en overschrijdingen blijven binnen de categorie in plaats van te worden afgetrokken van Te verdelen. Als je het gedrag van YNAB wilt, schakel je dit budget over naar de **Maandelijkse** modus onder Instellingen → Budgetinstellingen — inkomsten worden dan alleen meegeteld via de maand die je bekijkt, en de contante overschrijdingen van vorige maand worden afgetrokken van het Te verdelen van deze maand. In de Maandelijkse modus wordt geld dat je aan latere maanden toewees ook afgetrokken van eerdere maanden, net als bij YNAB. Zie [Twee manieren om Te verdelen te berekenen](#two-ways-to-calculate-ready-to-assign) hierboven voor de volledige vergelijking.
 
 ### Je wilt geld parkeren voor later
 

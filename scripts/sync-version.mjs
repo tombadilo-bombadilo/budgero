@@ -17,6 +17,7 @@ async function syncVersion() {
   const targets = [
     resolve(__dirname, '../packages/app/package.json'),
     resolve(__dirname, '../packages/server/package.json'),
+    resolve(__dirname, '../packages/cli/package.json'),
   ];
 
   const embeddedVersionPath = resolve(

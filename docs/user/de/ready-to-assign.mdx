@@ -3,7 +3,6 @@ title: "Zu budgetieren"
 summary: "Zu budgetieren ist das Herzstück des Zero-Based-Budgeting-Systems von Budgero. Es zeigt genau, wie viel von deinem verfügbaren Bargeld noch eine Aufgabe braucht."
 section: getting-started
 topicId: ready-to-assign
-badge: "Neu"
 takeaways:
   - "Wähle pro Budget zwischen Kumulativ und Monatlich (YNAB-Stil) für Zu budgetieren."
   - "Verstehe, welche Ereignisse Zu budgetieren automatisch erhöhen oder verringern."
@@ -41,7 +40,11 @@ Wähle Kumulativ, wenn du dein Budget als einen durchgehenden Pool betrachtest u
 Zu budgetieren wird **für den Monat berechnet, den du gerade ansiehst**, sodass jeder Monat für sich steht. Das entspricht dem, was Personen erwarten, die von YNAB kommen.
 
 - Einkommen zählt nur **bis einschließlich des ausgewählten Monats** — Geld, das in einem zukünftigen Monat eingeht, steht erst zur Zuweisung zur Verfügung, wenn du diesen Monat erreichst.
-- Geld, das **zukünftigen Monaten zugewiesen** wurde, ist bereits verplant und wird vom angezeigten Monat abgezogen (als „In zukünftigen Monaten zugewiesen“ in der Aufschlüsselung von Zu budgetieren). Wie bei YNAB kann dies einen früheren Monat nur bis auf null senken. Weist du mehr voraus zu, als du hast, erscheint der Fehlbetrag als negatives Zu budgetieren in dem Monat, dem du es zugewiesen hast.
+- Geld, das **späteren Monaten zugewiesen** wurde, ist bereits verplant und wird vom angezeigten Monat abgezogen (als „In zukünftigen Monaten zugewiesen“ in der Aufschlüsselung von Zu budgetieren). Das gilt für jeden Monat nach dem angezeigten, auch für vergangene: Eine Zuweisung im März senkt auch Januar und Februar. Genau wie bei YNAB:
+  - Der Abzug ist auf das begrenzt, was dem Monat übrig bleibt. Er kann einen Monat bis auf null senken, aber nie darunter.
+  - Geld, das du in einem späteren Monat zurücknimmst (eine negative Zuweisung), erhöht keinen früheren Monat.
+  - Der nächste Monat startet mit dem Betrag **vor** diesem Abzug (bei YNAB „übrig aus dem Vormonat“).
+  - Weist du mehr voraus zu, als du hast, erscheint der Fehlbetrag als negatives Zu budgetieren nur in dem Monat, dem du es zugewiesen hast.
 - **Bar-Überziehung** wird vom Zu budgetieren des **nächsten** Monats abgezogen, und die Kategorie wird auf null zurückgesetzt, anstatt einen roten Saldo ewig mitzuschleppen.
 - **Kreditkarten-Überziehung** wird als Kartenschuld behandelt, nicht als verlorenes Bargeld, daher **verringert** sie **nicht** Zu budgetieren. Stattdessen wird die Kreditkartenzahlung-Kategorie der Karte als unterfinanziert angezeigt; klicke darauf, um genau zu sehen, welche Kategorien und Monate die Schulden verursacht haben.
 
@@ -82,7 +85,7 @@ Wähle Monatlich, wenn du von YNAB kommst oder möchtest, dass jeder Monat für 
 
 ### Mein „Zu budgetieren“ stimmt nicht mit YNAB überein
 
-Standardmäßig verwendet Budgero den Modus **Kumulativ**, der sich in zwei Punkten von YNAB unterscheid: Alle Einnahmen werden sofort gezählt, unabhängig vom angezeigten Monat, und Überziehungen bleiben in der Kategorie, anstatt von „Zu budgetieren“ abgezogen zu werden. Wenn du das Verhalten von YNAB möchtest, wechsle dieses Budget unter Einstellungen → Budget-Einstellungen in den Modus **Monatlich** – Einnahmen werden dann nur für den angezeigten Monat gezählt, und die Bargeld-Überziehung des letzten Monats wird vom „Zu budgetieren“ des aktuellen Monats abgezogen. Siehe [Zwei Wege, „Zu budgetieren“ zu berechnen](#two-ways-to-calculate-ready-to-assign) oben für den vollständigen Vergleich.
+Standardmäßig verwendet Budgero den Modus **Kumulativ**, der sich in zwei Punkten von YNAB unterscheid: Alle Einnahmen werden sofort gezählt, unabhängig vom angezeigten Monat, und Überziehungen bleiben in der Kategorie, anstatt von „Zu budgetieren“ abgezogen zu werden. Wenn du das Verhalten von YNAB möchtest, wechsle dieses Budget unter Einstellungen → Budget-Einstellungen in den Modus **Monatlich** – Einnahmen werden dann nur für den angezeigten Monat gezählt, und die Bargeld-Überziehung des letzten Monats wird vom „Zu budgetieren“ des aktuellen Monats abgezogen. Im Modus Monatlich wird außerdem Geld, das du späteren Monaten zugewiesen hast, wie bei YNAB von früheren Monaten abgezogen. Siehe [Zwei Wege, „Zu budgetieren“ zu berechnen](#two-ways-to-calculate-ready-to-assign) oben für den vollständigen Vergleich.
 
 ### Du möchtest Geld für später zurücklegen
 

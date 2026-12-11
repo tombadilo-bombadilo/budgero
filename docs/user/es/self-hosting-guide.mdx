@@ -63,6 +63,8 @@ Budgero guarda todos los datos de autoalojamiento en `/data`:
 - Base de datos de metadatos: `/data/budgero.db`
 - Blobs de presupuesto cifrados: `/data/budget_spaces/`
 
+El autoalojamiento es gratuito. Si Budgero te resulta útil, puedes [patrocinar su desarrollo en GitHub](https://github.com/sponsors/tombadilo-bombadilo) o [dar una estrella al repositorio](https://github.com/tombadilo-bombadilo/budgero). Ambas cosas ayudan.
+
 
 ## Docker Compose
 
@@ -204,9 +206,31 @@ Cada entrada debe coincidir exactamente con el origen del navegador: esquema, ho
       <td><code>false</code></td>
       <td>Establece <code>true</code> para desactivar la comprobación de actualizaciones — consulta <a href="#update-check">Comprobación de actualizaciones</a></td>
     </tr>
+    <tr>
+      <td><code>CSP_CONNECT_SRC</code></td>
+      <td>—</td>
+      <td>Opcional: direcciones adicionales a las que puede conectarse el navegador, como un servidor de IA en tu red por http simple — consulta <a href="#ai-servers-and-the-security-policy">Servidores de IA y la política de seguridad</a></td>
+    </tr>
+    <tr>
+      <td><code>CSP_CONNECT_STRICT</code></td>
+      <td><code>false</code></td>
+      <td>Establece <code>true</code> para permitir solo los hosts propios de Budgero más <code>CSP_CONNECT_SRC</code>, en lugar de cualquier dirección https</td>
+    </tr>
   </tbody>
 </table>
 </div>
+
+### Servidores de IA y la política de seguridad
+
+Budgero envía una Content-Security-Policy estricta: el navegador solo ejecuta los scripts propios de Budgero y un servidor autoalojado no carga nada de terceros. Aun así, el asistente de IA tiene que llegar al servidor que configures, así que por defecto el navegador puede conectarse a cualquier dirección https, y por http simple solo a este dispositivo (<code>localhost</code>, <code>127.0.0.1</code>).
+
+Un servidor de IA en otro equipo de tu red por http simple (por ejemplo <code>http://192.168.1.50:11434</code>) queda bloqueado, y la prueba de conexión en Ajustes → IA lo indica. Sírvelo por https o permítelo en el servidor de Budgero y reinícialo:
+
+```bash
+CSP_CONNECT_SRC=http://192.168.1.50:11434
+```
+
+Para permitir solo lo que usas, establece también <code>CSP_CONNECT_STRICT=true</code>: el navegador solo llegará a los hosts propios de Budgero (sincronización, importación de YNAB, SimpleFIN Bridge, modelos de entrada por voz) y a las direcciones de <code>CSP_CONNECT_SRC</code>, así que añade ahí tu servidor de IA aunque use https.
 
 ### Comprobación de actualizaciones
 

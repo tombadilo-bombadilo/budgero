@@ -138,13 +138,26 @@ func (h *Handlers) WebSocketHandler(c echo.Context) error {
 	log.Debug().Str("user_id_from_context", userID).Msg("Checking user ID from context")
 
 	// If not found, try to get token from query params (WebSocket doesn't support headers)
+	keyToken := ""
 	if userID == "" {
 		token := c.QueryParam("token")
 		log.Debug().
 			Bool("has_token", token != "").
 			Msg("Checking token from query params")
 
-		if token != "" {
+		if middleware.IsAccessKey(token) {
+			// Access key: unknown/revoked keys get 401 {"error":"invalid_access_key"}
+			// (written by Verify), repeated failures 429.
+			if _, err := h.accessKeyAuth.Verify(c, token); err != nil {
+				h.telemetry.WSConnectAttempt(external.WSOutcomeUnauthenticated)
+				if middleware.IsResponseWritten(err) {
+					return nil
+				}
+				return err
+			}
+			userID = middleware.GetUserIDFromContext(c)
+			keyToken = token
+		} else if token != "" {
 			claims, err := h.verifyWebsocketToken(c, token)
 			if err != nil {
 				log.Error().Err(err).Msg("Failed to verify WebSocket token from query params")
@@ -171,6 +184,16 @@ func (h *Handlers) WebSocketHandler(c echo.Context) error {
 		return err
 	}
 	spaceParam := c.QueryParam("space_id")
+	accessKey := middleware.AccessKeyFromContext(c)
+	if accessKey != nil {
+		// A key connects to its own space only.
+		if spaceParam == "" {
+			spaceParam = accessKey.SpaceID
+		} else if spaceParam != accessKey.SpaceID {
+			h.telemetry.WSConnectAttempt(external.WSOutcomeForbidden)
+			return echo.NewHTTPError(http.StatusForbidden, "access key is limited to its own space")
+		}
+	}
 	spaceID, err := h.ensureWorkspaceAccess(ctx, userID, spaceParam)
 	if err != nil {
 		logger.Error().Err(err).Str("user_id", userID).Str("space_param", spaceParam).Msg("Failed to authorize workspace for WebSocket connection")
@@ -223,6 +246,9 @@ func (h *Handlers) WebSocketHandler(c echo.Context) error {
 	// Create client and register with hub
 	client := synchub.NewClient(h.syncHub, ws, userID, spaceID).
 		WithClientSession(middleware.ClientSession(c))
+	if accessKey != nil {
+		client.WithAccessKey(accessKey.ID, !accessKey.CanWrite())
+	}
 	h.syncHub.Register <- client
 
 	// Start the write pump FIRST so it can send our initial data
@@ -264,6 +290,16 @@ func (h *Handlers) WebSocketHandler(c echo.Context) error {
 		h.telemetry.WSConnectAttempt(wsOutcomeForError(err, external.WSOutcomeBlocked))
 		h.syncHub.CloseClient(client, websocket.ClosePolicyViolation, synchub.CloseReasonBlocked)
 		return nil
+	}
+	// Same for a key revoked while this connection was being set up
+	// (revocation evicts the cached key, so this reads the stored state).
+	if keyToken != "" {
+		if _, err := h.services.AccessKey.Authenticate(ctx, keyToken); err != nil {
+			logger.Warn().Err(err).Str("user_id", userID).Msg("Closing WebSocket: access key revoked during connect")
+			h.telemetry.WSConnectAttempt(external.WSOutcomeUnauthenticated)
+			h.syncHub.CloseClient(client, websocket.ClosePolicyViolation, synchub.CloseReasonAccessKeyRevoked)
+			return nil
+		}
 	}
 	h.telemetry.WSConnectAttempt(external.WSOutcomeOK)
 

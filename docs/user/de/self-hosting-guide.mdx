@@ -63,6 +63,8 @@ Budgero speichert alle Self-Hosting-Daten unter `/data`:
 - Metadaten-DB: `/data/budgero.db`
 - Verschlüsselte Budget-Blobs: `/data/budget_spaces/`
 
+Self-Hosting ist kostenlos. Wenn Budgero dir hilft, kannst du [die Entwicklung auf GitHub sponsern](https://github.com/sponsors/tombadilo-bombadilo) oder [dem Repository einen Stern geben](https://github.com/tombadilo-bombadilo/budgero). Beides hilft.
+
 
 ## Docker Compose
 
@@ -204,9 +206,31 @@ Jeder Eintrag muss genau mit dem Ursprung des Browsers übereinstimmen: Schema, 
       <td><code>false</code></td>
       <td>Auf <code>true</code> setzen, um die Update-Prüfung zu deaktivieren — siehe <a href="#update-check">Update-Prüfung</a></td>
     </tr>
+    <tr>
+      <td><code>CSP_CONNECT_SRC</code></td>
+      <td>—</td>
+      <td>Optional: zusätzliche Adressen, mit denen sich der Browser verbinden darf, etwa ein KI-Server in deinem Netzwerk über einfaches http — siehe <a href="#ai-servers-and-the-security-policy">KI-Server und die Sicherheitsrichtlinie</a></td>
+    </tr>
+    <tr>
+      <td><code>CSP_CONNECT_STRICT</code></td>
+      <td><code>false</code></td>
+      <td>Auf <code>true</code> setzen, um statt jeder https-Adresse nur Budgeros eigene Hosts plus <code>CSP_CONNECT_SRC</code> zu erlauben</td>
+    </tr>
   </tbody>
 </table>
 </div>
+
+### KI-Server und die Sicherheitsrichtlinie
+
+Budgero sendet eine strenge Content-Security-Policy: Der Browser führt nur Budgeros eigene Skripte aus, und ein selbst gehosteter Server lädt nichts von Drittanbietern. Der KI-Assistent muss trotzdem den Server erreichen, den du einträgst. Deshalb darf sich der Browser standardmäßig mit jeder https-Adresse verbinden, über einfaches http aber nur mit diesem Gerät (<code>localhost</code>, <code>127.0.0.1</code>).
+
+Ein KI-Server an anderer Stelle in deinem Netzwerk über einfaches http (zum Beispiel <code>http://192.168.1.50:11434</code>) wird blockiert, und der Verbindungstest unter Einstellungen → KI weist darauf hin. Stelle ihn über https bereit oder erlaube ihn auf dem Budgero-Server und starte neu:
+
+```bash
+CSP_CONNECT_SRC=http://192.168.1.50:11434
+```
+
+Um nur das zu erlauben, was du nutzt, setze zusätzlich <code>CSP_CONNECT_STRICT=true</code>: Der Browser erreicht dann nur Budgeros eigene Hosts (Sync, YNAB-Import, SimpleFIN Bridge, Modelle für die Spracheingabe) und die Adressen in <code>CSP_CONNECT_SRC</code>. Trage deinen KI-Server dort also auch ein, wenn er https nutzt.
 
 ### Update-Prüfung
 

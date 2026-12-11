@@ -8,6 +8,7 @@ import {
   countBucket,
   durationBucket,
   EVENT_SCHEMA,
+  FREE_TEXT_PROPS,
   ONBOARDING_STEP_IDS,
   PREBUILT_REPORT_IDS,
   REPORT_CHART_TYPES,
@@ -95,10 +96,43 @@ describe('event registry', () => {
   });
 
   it('keeps cancel reasons to the fixed options', () => {
-    expect(sanitizeEvent('Subscription Canceled', { reason: 'other' })).toEqual({
+    expect(sanitizeEvent('Subscription Canceled', { reason: 'other', has_note: 'no' })).toEqual({
       reason: 'other',
+      has_note: 'no',
     });
-    expect(sanitizeEvent('Subscription Canceled', { reason: 'my bank is slow' })).toBeNull();
+    expect(
+      sanitizeEvent('Subscription Canceled', { reason: 'my bank is slow', has_note: 'no' })
+    ).toBeNull();
+    expect(sanitizeEvent('Subscription Canceled', { reason: 'other' })).toBeNull();
+  });
+
+  it('forwards the cancel note trimmed, capped at 1000 characters, and only when set', () => {
+    expect(
+      sanitizeEvent('Subscription Canceled', {
+        reason: 'other',
+        has_note: 'yes',
+        note: '  too slow  ',
+      })
+    ).toEqual({ reason: 'other', has_note: 'yes', note: 'too slow' });
+    const long = sanitizeEvent('Subscription Canceled', {
+      reason: 'other',
+      has_note: 'yes',
+      note: 'é'.repeat(1500),
+    });
+    expect(Array.from(long?.note ?? '')).toHaveLength(1000);
+    expect(
+      sanitizeEvent('Subscription Canceled', { reason: 'other', has_note: 'no', note: '   ' })
+    ).toEqual({ reason: 'other', has_note: 'no' });
+    expect(
+      sanitizeEvent('Subscription Canceled', { reason: 'other', has_note: 'no', note: 42 })
+    ).toEqual({ reason: 'other', has_note: 'no' });
+  });
+
+  it('allows free text only on the events listed in FREE_TEXT_PROPS', () => {
+    expect(sanitizeEvent('goal_created', { type: 'monthly', note: 'Holiday in Rome' })).toEqual({
+      type: 'monthly',
+    });
+    expect(Object.keys(FREE_TEXT_PROPS)).toEqual(['Subscription Canceled']);
   });
 
   it('only allows enum strings as values', () => {
@@ -282,6 +316,23 @@ describe('sending', () => {
       'workspace_switched',
       expect.objectContaining({ platform: 'web', app_version: expect.any(String) })
     );
+  });
+
+  it('sends the cancel reason, has_note and the note', async () => {
+    const a = await loadTrack();
+    a.setAnalyticsSubject({ kind: 'user', id: 'user_1', optedOut: false });
+    a.trackSubscriptionCanceled('other', '  My bank is too slow  ');
+    a.trackSubscriptionCanceled('too_expensive');
+    await settle();
+    expect(posthog.capture).toHaveBeenCalledWith(
+      'Subscription Canceled',
+      expect.objectContaining({ reason: 'other', has_note: 'yes', note: 'My bank is too slow' })
+    );
+    const second = posthog.capture.mock.calls.find(
+      ([name, props]) => name === 'Subscription Canceled' && props.reason === 'too_expensive'
+    );
+    expect(second?.[1]).toMatchObject({ has_note: 'no' });
+    expect(second?.[1]).not.toHaveProperty('note');
   });
 
   it('initializes cookieless with everything automatic off', async () => {

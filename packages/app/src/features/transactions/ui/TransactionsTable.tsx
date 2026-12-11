@@ -266,9 +266,14 @@ export function TransactionsTable({
   const transferConversionActions = React.useMemo(
     () => ({
       requestConversion: transferConversion.requestConversion,
+      requestLinkPair: transferConversion.requestLinkPair,
       requestUnlink: transferConversion.requestUnlink,
     }),
-    [transferConversion.requestConversion, transferConversion.requestUnlink]
+    [
+      transferConversion.requestConversion,
+      transferConversion.requestLinkPair,
+      transferConversion.requestUnlink,
+    ]
   );
 
   // Currency display helper - use the correct formatter AND values
@@ -569,11 +574,7 @@ export function TransactionsTable({
 
   return (
     <TransferConversionProvider value={transferConversionActions}>
-      <div
-        className={cn(
-          isTightLayout ? 'space-y-0 px-0' : 'space-y-2 px-3 sm:space-y-4 sm:px-0'
-        )}
-      >
+      <div className={cn(isTightLayout ? 'space-y-0 px-0' : 'space-y-2 px-3 sm:space-y-4 sm:px-0')}>
         <Dialog open={openDialog} onOpenChange={setOpenDialog}>
           <TransactionsToolbar
             headerActions={headerActions}

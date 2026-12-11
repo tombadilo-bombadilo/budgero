@@ -257,6 +257,11 @@ export default function DataManagementPage() {
 
       toast.success(t`Database restored successfully!`);
     } catch (error) {
+      // A wrong file is the user's pick, not a bug: say so, don't report it.
+      if ((error as { code?: string })?.code === 'NOT_A_BUDGERO_BACKUP') {
+        toast.error(t`This file is not a Budgero backup. Choose a .db file exported from Budgero.`);
+        return;
+      }
       // Backup file from a newer app version — its schema is ahead of this
       // build; prompt for an update instead of a generic failure.
       if ((error as { code?: string })?.code === 'DB_NEWER_THAN_APP') {

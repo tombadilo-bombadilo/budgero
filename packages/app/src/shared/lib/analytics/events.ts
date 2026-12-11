@@ -7,7 +7,8 @@
  * compile; `sanitizeEvent` re-checks the same lists at runtime, so a value
  * that slips through a cast still never leaves the device. Values are fixed
  * enums or buckets only: never free text, names, amounts, dates, IDs or error
- * messages.
+ * messages. The one exception is FREE_TEXT_PROPS below: optional, capped text
+ * the owner asked for by name (the cancel dialog's note).
  */
 
 // ---------------------------------------------------------------------------
@@ -196,7 +197,6 @@ const IMPORT_CONTEXTS = ['onboarding', 'app'] as const;
 
 /** Onboarding YNAB step: how the user tried to bring their data. */
 export const YNAB_IMPORT_METHODS = ['api', 'zip'] as const;
-export type YnabImportMethod = (typeof YNAB_IMPORT_METHODS)[number];
 /** A method, or leaving the YNAB step for the fresh path without importing. */
 const YNAB_IMPORT_CHOICES = [...YNAB_IMPORT_METHODS, 'start_fresh'] as const;
 /** Why a YNAB token or export was rejected (pages/onboarding/steps/ynab-source-errors.ts). */
@@ -224,10 +224,8 @@ export type YnabHelpTopic = (typeof YNAB_HELP_TOPICS)[number];
  * reason, plus months it could not attribute), and the user's decision.
  */
 const YNAB_REVIEW_CHECKS = ['rta', 'category', 'both'] as const;
-export type YnabReviewChecks = (typeof YNAB_REVIEW_CHECKS)[number];
 /** Whether every differing month is more than 12 months old. */
 const YNAB_REVIEW_RECENCY = ['older_only', 'includes_recent'] as const;
-export type YnabReviewRecency = (typeof YNAB_REVIEW_RECENCY)[number];
 /** 'left': the screen closed (form unmounted) without a choice. */
 const YNAB_REVIEW_DECISIONS = ['keep', 'remove', 'left'] as const;
 export type YnabReviewDecision = (typeof YNAB_REVIEW_DECISIONS)[number];
@@ -322,7 +320,6 @@ export const REPORT_DATA_SOURCES = [
   'upcoming',
   'payees',
 ] as const;
-export type ReportDataSource = (typeof REPORT_DATA_SOURCES)[number];
 /** Resolved chart types (features/reports VISUALIZATIONS without 'auto'; a test keeps them equal). */
 export const REPORT_CHART_TYPES = [
   'number',
@@ -343,12 +340,10 @@ export const REPORT_CHART_TYPES = [
   'radar',
   'progress',
 ] as const;
-export type ReportChartType = (typeof REPORT_CHART_TYPES)[number];
 /** Resolved bar/area stacking ('none' for every other chart). */
 const REPORT_STACKINGS = ['none', 'stacked', 'percent'] as const;
 /** Where a new notebook question started. */
 export const QUESTION_STARTS = ['blank', 'example', 'prebuilt'] as const;
-export type QuestionStart = (typeof QUESTION_STARTS)[number];
 /** Prebuilt report keys (pages/analytics REPORT_ORDER; a test keeps them equal), 'none' otherwise. */
 export const PREBUILT_REPORT_IDS = [
   'wealth',
@@ -359,7 +354,6 @@ export const PREBUILT_REPORT_IDS = [
   'scenario',
   'ledger',
 ] as const;
-export type PrebuiltReportId = (typeof PREBUILT_REPORT_IDS)[number];
 const REPORT_KINDS = ['prebuilt', 'question', 'sql_question', 'dashboard'] as const;
 /** What a click on a chart value opened (drill.ts DrillAction; filter split into keep/drop). */
 export const DRILL_ACTIONS = [
@@ -377,7 +371,6 @@ export type DashboardFilterKind = (typeof DASHBOARD_FILTERS)[number];
 const REPORT_EXPORT_FORMATS = ['csv', 'png', 'csv_zip'] as const;
 /** question: the question page; card: a dashboard or home card; pivot: a pivot table's own CSV button. */
 const REPORT_EXPORT_SCOPES = ['question', 'card', 'dashboard', 'pivot'] as const;
-export type ReportExportScope = (typeof REPORT_EXPORT_SCOPES)[number];
 
 /** One committed edit of the home page (never a drag frame). */
 export const HOME_LAYOUT_ACTIONS = [
@@ -408,7 +401,7 @@ const FIRST_STEPS_TOGGLES = ['hidden', 'shown', 'collapsed', 'expanded'] as cons
 
 const MONEY_INTEGRITY_KINDS = ['transactions', 'account_balance'] as const;
 
-/** CANCEL_REASON_OPTIONS values (never the free-text notes). */
+/** CANCEL_REASON_OPTIONS values. The dialog's note is a FREE_TEXT_PROPS entry. */
 const CANCEL_REASONS = [
   'too_expensive',
   'missing_features',
@@ -663,18 +656,44 @@ export const EVENT_SCHEMA = {
   money_integrity_warning_shown: { kind: MONEY_INTEGRITY_KINDS },
 
   // Commerce ('Purchase' has its own typed helper in analytics.ts)
-  'Subscription Canceled': { reason: CANCEL_REASONS },
+  // has_note: whether the cancel dialog's note was filled in; the note
+  // itself is a FREE_TEXT_PROPS entry.
+  'Subscription Canceled': { reason: CANCEL_REASONS, has_note: YES_NO },
 } as const satisfies Record<string, Record<string, readonly string[]>>;
 
 export type AnalyticsEventName = keyof typeof EVENT_SCHEMA;
 const EVENT_NAMES: ReadonlySet<string> = new Set(Object.keys(EVENT_SCHEMA));
 
-/** The exact props of an event: every key required, each a value from its list. */
+/**
+ * Free-text props, each with its maximum length in characters. Optional:
+ * trimmed, capped, and left out when empty. Only add one when the owner has
+ * asked for that text in analytics; everything else stays enum-only.
+ */
+export const FREE_TEXT_PROPS = {
+  // The cancel dialog's note (the owner wants cancel notes in PostHog).
+  'Subscription Canceled': { note: 1000 },
+} as const satisfies Partial<Record<AnalyticsEventName, Record<string, number>>>;
+
+type FreeTextProps<E extends AnalyticsEventName> = E extends keyof typeof FREE_TEXT_PROPS
+  ? { -readonly [K in keyof (typeof FREE_TEXT_PROPS)[E]]?: string }
+  : unknown;
+
+/**
+ * The exact props of an event: every enum key required, each a value from its
+ * list, plus the event's optional free-text props.
+ */
 export type AnalyticsEventProps<E extends AnalyticsEventName> = {
   -readonly [
     K in keyof (typeof EVENT_SCHEMA)[E]
   ]: (typeof EVENT_SCHEMA)[E][K] extends readonly (infer V)[] ? V : never;
-};
+} & FreeTextProps<E>;
+
+/** Trim and cap free text to max characters (code points). */
+export function capFreeText(value: string, max: number): string {
+  const trimmed = value.trim();
+  const chars = Array.from(trimmed);
+  return chars.length <= max ? trimmed : chars.slice(0, max).join('').trimEnd();
+}
 
 /** Events that carry no props. */
 export type NameOnlyEventName = {
@@ -709,6 +728,13 @@ export function sanitizeEvent(name: string, props: unknown): Record<string, stri
   if (name === 'setting_changed') {
     const allowed = SETTING_VALUES[out.setting as SettingKey] as readonly string[] | undefined;
     if (!allowed?.includes(out.value)) return null;
+  }
+  const freeText = (FREE_TEXT_PROPS as Partial<Record<string, Record<string, number>>>)[name];
+  for (const [key, max] of Object.entries(freeText ?? {})) {
+    const value = input[key];
+    if (typeof value !== 'string') continue;
+    const text = capFreeText(value, max);
+    if (text) out[key] = text;
   }
   return out;
 }

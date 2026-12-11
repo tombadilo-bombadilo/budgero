@@ -73,19 +73,12 @@ func TestDownloadBlob_MutationVersionHeader(t *testing.T) {
 			if err != nil || blobRec.Code != http.StatusOK {
 				t.Fatalf("blob download: err=%v status=%d", err, blobRec.Code)
 			}
-			legacyRec, err := doDownload(t, h, e, userID, spaceID, "", nil)
-			if err != nil || legacyRec.Code != http.StatusOK {
-				t.Fatalf("legacy download: err=%v status=%d", err, legacyRec.Code)
-			}
-
-			for route, got := range map[string]http.Header{"blob": blobRec.Header(), "download": legacyRec.Header()} {
-				values := got.Values("X-Mutation-Version")
-				switch {
-				case tc.want == "" && len(values) != 0:
-					t.Errorf("%s: X-Mutation-Version = %q, want absent", route, values)
-				case tc.want != "" && (len(values) != 1 || values[0] != tc.want):
-					t.Errorf("%s: X-Mutation-Version = %q, want %q", route, values, tc.want)
-				}
+			values := blobRec.Header().Values("X-Mutation-Version")
+			switch {
+			case tc.want == "" && len(values) != 0:
+				t.Errorf("X-Mutation-Version = %q, want absent", values)
+			case tc.want != "" && (len(values) != 1 || values[0] != tc.want):
+				t.Errorf("X-Mutation-Version = %q, want %q", values, tc.want)
 			}
 		})
 	}

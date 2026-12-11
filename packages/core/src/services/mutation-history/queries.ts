@@ -91,39 +91,6 @@ export class MutationHistoryQueries {
   }
 
   /**
-   * Get mutation history entries for a budget
-   */
-  getByBudget(
-    budgetId: number,
-    limit = 100,
-    offset = 0,
-    includeUndone = true
-  ): MutationHistoryEntry[] {
-    return this.list('WHERE BudgetID = ?', [budgetId], limit, offset, includeUndone);
-  }
-
-  /**
-   * Get mutation history entries for multiple budgets
-   */
-  getByBudgets(
-    budgetIds: number[],
-    limit = 100,
-    offset = 0,
-    includeUndone = true
-  ): MutationHistoryEntry[] {
-    if (budgetIds.length === 0) return [];
-
-    const placeholders = budgetIds.map(() => '?').join(', ');
-    return this.list(
-      `WHERE BudgetID IN (${placeholders})`,
-      budgetIds,
-      limit,
-      offset,
-      includeUndone
-    );
-  }
-
-  /**
    * Get a single mutation history entry by mutation ID
    */
   getByMutationId(mutationId: string): MutationHistoryEntry | undefined {
@@ -189,23 +156,6 @@ export class MutationHistoryQueries {
    */
   countByBudget(budgetId: number): number {
     return this.count('WHERE BudgetID = ?', [budgetId]);
-  }
-
-  /**
-   * Count entries for multiple budgets
-   */
-  countByBudgets(budgetIds: number[]): number {
-    if (budgetIds.length === 0) return 0;
-
-    const placeholders = budgetIds.map(() => '?').join(', ');
-    return this.count(`WHERE BudgetID IN (${placeholders})`, budgetIds);
-  }
-
-  /**
-   * Get all mutation history entries (no budget filter)
-   */
-  getAll(limit = 100, offset = 0, includeUndone = true): MutationHistoryEntry[] {
-    return this.list('', [], limit, offset, includeUndone);
   }
 
   /**

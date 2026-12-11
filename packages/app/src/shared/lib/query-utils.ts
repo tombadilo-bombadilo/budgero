@@ -18,27 +18,6 @@ export function resolveSpaceKey(spaceId: string | null | undefined): string {
 }
 
 /**
- * Build an `invalidateKey` helper bound to a QueryClient and (optionally) the
- * active space id.
- *
- * Calling the returned function invalidates the query identified by `parts`,
- * and—when a `spaceId` is present—also invalidates the space-scoped variant of
- * that key (`[head, spaceId, ...rest]`). This mirrors the space-scoping scheme
- * used by query keys throughout the entity layer.
- *
- * Note: TanStack Query matches query keys by prefix (partial match) by default,
- * so callers do not need to pass `exact: false`.
- */
-export function makeInvalidateKey(qc: QueryClient, spaceId: string | null | undefined) {
-  return (...parts: (string | number)[]) => {
-    void qc.invalidateQueries({ queryKey: parts });
-    if (spaceId) {
-      void qc.invalidateQueries({ queryKey: [parts[0], spaceId, ...parts.slice(1)] });
-    }
-  };
-}
-
-/**
  * Invalidate every query whose root key (`queryKey[0]`) is one of `roots`.
  *
  * Space-agnostic: because the root is always the first key segment, this matches

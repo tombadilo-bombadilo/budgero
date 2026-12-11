@@ -164,6 +164,28 @@ func (s *Store) FeedbackBroadcastCandidates(ctx context.Context, activeSince tim
 	`, activeSince.UTC().Format("2006-01-02"), dedupKey)
 }
 
+// ReleaseBroadcastCandidates finds every user with a real address who is not
+// blocked, has product update emails on (no preferences row = default on),
+// and hasn't received the release identified by dedupKey. Oldest first.
+func (s *Store) ReleaseBroadcastCandidates(ctx context.Context, dedupKey string) ([]Candidate, error) {
+	return s.queryCandidates(ctx, `
+		SELECT u.id, u.email, u.name
+		FROM users u
+		WHERE u.email NOT LIKE '%@clerk.user'
+		  AND u.email LIKE '%_@_%'
+		  AND u.is_blocked = 0
+		  AND NOT EXISTS (
+		    SELECT 1 FROM user_preferences p
+		    WHERE p.user_id = u.id AND p.product_update_emails = 0
+		  )
+		  AND NOT EXISTS (
+		    SELECT 1 FROM sent_emails s
+		    WHERE s.user_id = u.id AND s.template = ?
+		  )
+		ORDER BY u.created_at, u.id
+	`, dedupKey)
+}
+
 func (s *Store) queryCandidates(ctx context.Context, query string, args ...any) ([]Candidate, error) {
 	rows, err := s.db.QueryContext(ctx, query, args...)
 	if err != nil {

@@ -716,6 +716,120 @@ const TIME_FORMAT_RULES: Readonly<Record<string, (args: Args) => boolean>> = {
   'transactions.reconcileCleared': (args) => hasTime((args.adjustment as Args | undefined)?.time),
 };
 
+/** Format 9: the first format v1.26 builds reject (see TRANSFER_VALUE_RULES). */
+const TRANSFER_VALUES = 9;
+
+type TransferValueRule = (args: Args, checks: LegacyReplayService) => boolean;
+
+const rowIds = (values: unknown): (number | null)[] =>
+  Array.isArray(values) ? values.map(id) : [];
+
+/** Transfer legs a rule run touched or will touch. */
+const ruleRowsFollow = (rows: readonly unknown[], checks: LegacyReplayService) =>
+  checks.transferValueFollows(rows);
+
+const budgetTransfersFollow: TransferValueRule = (args, checks) => {
+  const budgetId = id(args.budgetId);
+  return budgetId !== null && checks.budgetHasForeignTransfers(budgetId);
+};
+
+/**
+ * Calls that value a leg of a transfer with a foreign-currency leg. From
+ * format 9 both legs of a transfer are worth the same in the budget currency
+ * (core transfer-balance.ts): one leg anchors the value and the other takes
+ * it. Builds before that value each leg at its own rate, so the same call
+ * leaves them with other budget amounts and rates. These calls ask for format
+ * 9 and older devices show "update required"; transfers between accounts in
+ * the budget currency keep their format.
+ */
+const TRANSFER_VALUE_RULES: Readonly<Record<string, TransferValueRule>> = {
+  // New legs: both accounts given, or a leg joining a transfer key.
+  'transactions.addTransfer': (args, checks) =>
+    checks.hasForeignAccount([
+      (args.source as Args | undefined)?.accountId,
+      (args.destination as Args | undefined)?.accountId,
+    ]),
+  'transactions.add': (args, checks) =>
+    typeof args.transferId === 'string' &&
+    args.transferId !== '' &&
+    (checks.hasForeignAccount([args.accountId]) || checks.transferKeyValueFollows(args.transferId)),
+  'transactions.import': (args, checks) =>
+    typeof args.transferId === 'string' &&
+    args.transferId !== '' &&
+    (checks.hasForeignAccount([args.accountId]) || checks.transferKeyValueFollows(args.transferId)),
+  'transactions.duplicate': (args, checks) => checks.transferValueFollows(rowIds(args.ids)),
+  // A posted transfer template: its two accounts.
+  'recurring.markReady': (args, checks) => {
+    const recurring = services()?.recurring;
+    if (!recurring) return false;
+    const options = (args.options ?? {}) as Args;
+    const { template } = recurring.getOccurrenceWithTemplate(
+      recurring.resolveOccurrenceId(options)
+    );
+    if (template.toAccountId == null) return false;
+    return checks.hasForeignAccount([template.accountId, template.toAccountId]);
+  },
+  // The transfer rate dialog (the op only applies to two currencies).
+  'transactions.updateTransferRate': (args, checks) =>
+    checks.transferKeyValueFollows(args.transferId),
+  'transactions.updateTransferAmounts': (args, checks) =>
+    checks.transferKeyValueFollows(args.transferId),
+  // Edits of one leg.
+  'transactions.update': (args, checks) => checks.transferValueFollows([args.id]),
+  'transactions.updateColumn': (args, checks) => {
+    const column =
+      typeof args.columnName === 'string' ? args.columnName.toLowerCase().replace(/_/g, '') : '';
+    return (
+      (AMOUNT_EDIT_COLUMNS.has(column) || column === 'accountid') &&
+      checks.transferValueFollows([args.id])
+    );
+  },
+  'transactions.updateByRef': (args, checks) => {
+    if (typeof args.messageId !== 'string') return false;
+    const rowId = services()?.importHistory?.duplicates.findOperation(`push:${args.messageId}`);
+    return checks.transferValueFollows([rowId]);
+  },
+  'transactions.moveToNewAccount': (args, checks) =>
+    checks.transferValueFollows([args.transactionId ?? args.id]),
+  'transactions.batchEdit': (args, checks) =>
+    checks.transferValueFollows(
+      (Array.isArray(args.edits) ? (args.edits as Args[]) : []).map((edit) => edit?.id)
+    ),
+  // The undo of an amount edit takes a same-currency partner along.
+  'transactions.restoreAmounts': (args, checks) =>
+    checks.transferValueFollows([args.transactionId ?? args.id]),
+  // Rules rewrite the amounts of the rows they match.
+  'rules.execute': (args, checks) => {
+    const rule = services()?.rules?.getRule(Number(args.ruleId));
+    if (!rule) return false;
+    const options = (args.options ?? {}) as { transactionIds?: number[] };
+    return ruleRowsFollow(
+      services()?.rules?.matchingTransactionIds?.(rule.id, options.transactionIds) ?? [],
+      checks
+    );
+  },
+  'rules.undoRun': (args, checks) => ruleRowsFollow(runTransactionIds(args.runId), checks),
+  'rules.redoRun': (args, checks) => ruleRowsFollow(runTransactionIds(args.runId), checks),
+  // Bulk re-valuations: every transfer leg they touch takes its partner along.
+  'currency.customRates.add': budgetTransfersFollow,
+  'currency.customRates.update': budgetTransfersFollow,
+  'currency.customRates.delete': budgetTransfersFollow,
+  'budgets.updateCurrency': (args, checks) => {
+    const budgetId = id(args.id);
+    return budgetId !== null && checks.budgetHasForeignTransfers(budgetId);
+  },
+  'accounts.update': (args, checks) => {
+    const accountId = id(args.id);
+    if (!accountId || typeof args.currency !== 'string') return false;
+    const account = services()?.accounts?.getAccount(accountId);
+    if (!account || args.currency === account.Currency) return false;
+    // Its own legs change currency, and with them which leg anchors the value.
+    return (
+      checks.budgetHasForeignTransfers(account.BudgetID) || checks.accountHasTransfers(accountId)
+    );
+  },
+};
+
 /**
  * `args` with REQUIRES_FORMAT_ARG set when older builds would apply this call
  * differently (and without it otherwise: a redo copies the first run's args,
@@ -738,8 +852,15 @@ export function withLegacyFormat(op: string, args: Args): Args {
   }
   const rule = LEGACY_FORMAT_RULES[op] as LegacyRule | undefined;
   const timeRule = TIME_FORMAT_RULES[op];
+  const transferValueRule = TRANSFER_VALUE_RULES[op] as TransferValueRule | undefined;
   const goalCurrency = needsGoalCurrencyFormat(op, rest);
-  if (!rule && !timeRule && !carriesGoalTimeframeColumns(rest) && !goalCurrency) {
+  if (
+    !rule &&
+    !timeRule &&
+    !transferValueRule &&
+    !carriesGoalTimeframeColumns(rest) &&
+    !goalCurrency
+  ) {
     return Array.isArray(rest.ops) || REQUIRES_FORMAT_ARG in args ? rest : args;
   }
   let needed: boolean | number = false;
@@ -755,6 +876,12 @@ export function withLegacyFormat(op: string, args: Args): Args {
     if (timeRule?.(rest)) wanted = Math.max(wanted, NEWER_THAN_V1_22);
   } catch {
     // Leave the call at the format its other rule chose.
+  }
+  try {
+    const checks = services()?.legacyReplay ?? null;
+    if (checks && transferValueRule?.(rest, checks)) wanted = Math.max(wanted, TRANSFER_VALUES);
+  } catch {
+    // Leave the call at the format its other rules chose.
   }
   const format = Math.min(wanted, MUTATION_FORMAT_VERSION);
   return format > BASE_MUTATION_FORMAT_VERSION

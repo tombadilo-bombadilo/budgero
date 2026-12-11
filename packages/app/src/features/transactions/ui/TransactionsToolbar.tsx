@@ -17,12 +17,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@shared/ui/dropdown-menu';
-import { MoreHorizontal, PlusCircle, Search, Filter, Tag, Folder, Store, Wallet } from 'lucide-react';
+import {
+  MoreHorizontal,
+  PlusCircle,
+  Search,
+  Filter,
+  Tag,
+  Folder,
+  Store,
+  Wallet,
+} from 'lucide-react';
 import { CountryFlag } from '@shared/ui/country-flag';
 import { CryptoIcon } from '@entities/currency/ui/CryptoIcon';
 import { isCryptoCurrency } from '@budgero/core/browser';
 import { SearchActiveFilters } from '@features/transactions/ui/SearchActiveFilters';
 import { SearchHelpPopover } from '@features/transactions/ui/SearchHelpPopover';
+import { SavedSearchesBar } from '@features/transactions/ui/SavedSearchesBar';
 import { currencies } from '@features/currencies/model/currency-data';
 import type {
   ParsedSearchQuery,
@@ -518,6 +528,11 @@ export function TransactionsToolbar({
             </div>
           )}
         </div>
+        <SavedSearchesBar
+          budgetId={selectedBudget?.ID}
+          searchQuery={searchQuery}
+          onApply={(query) => setSearchQuery(query)}
+        />
         {/* Active Filters Display */}
         <SearchActiveFilters
           parsed={parsedQuery}

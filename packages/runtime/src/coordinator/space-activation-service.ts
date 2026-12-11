@@ -27,6 +27,8 @@ interface ActivateSpaceParams {
   localPersistenceCipher?: LocalPersistenceCipher;
   skipServerDownload?: boolean;
   forceServerDownload?: boolean;
+  /** The server state for this space, requested ahead of the activation. */
+  serverState?: Promise<ServerSyncState | undefined>;
   onRemoteMutation(
     op: string,
     args: Record<string, unknown>,
@@ -65,6 +67,12 @@ interface SpaceActivationServiceDeps {
   opfsSuffix?: string;
   log?: RuntimeLogFn;
   onActivated?(outcome: SpaceActivationOutcome): void;
+}
+
+interface ServerSyncState {
+  blobVersion?: number;
+  mutationVersion?: number;
+  outOfBandVersion?: number;
 }
 
 // Replaying ops through catch-up is cheap (they're local SQL statements);
@@ -160,7 +168,7 @@ export class SpaceActivationService {
     let initialBlobVersion: number | undefined;
 
     if (shouldCheckServer) {
-      const serverState = await this.tryGetServerState(params.spaceId);
+      const serverState = await (params.serverState ?? this.fetchServerState(params.spaceId));
       checkAbort(params.signal);
       const serverBlobVersion = serverState?.blobVersion;
       const serverMutationVersion = serverState?.mutationVersion;
@@ -494,12 +502,13 @@ export class SpaceActivationService {
     }
   }
 
-  private async tryGetServerState(
-    spaceId: string
-  ): Promise<
-    { blobVersion?: number; mutationVersion?: number; outOfBandVersion?: number } | undefined
-  > {
-    if (!this.deps.getDatabaseState) return undefined;
+  /**
+   * The server's sync position for a space, or undefined when it cannot be
+   * read. Never rejects, so it can be requested before the activation that
+   * uses it (`ActivateSpaceParams.serverState`).
+   */
+  async fetchServerState(spaceId: string): Promise<ServerSyncState | undefined> {
+    if (this.deps.isE2E || !this.deps.getDatabaseState) return undefined;
     try {
       const state = await this.deps.getDatabaseState(spaceId);
       if (!state) return undefined;

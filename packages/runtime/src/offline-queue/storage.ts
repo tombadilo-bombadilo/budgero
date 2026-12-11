@@ -37,7 +37,7 @@ export interface QueueStorage {
   clear(spaceId: string): Promise<void>;
 }
 
-function deserializeMutation(m: Record<string, unknown>, spaceId: string): MutationPayload {
+export function deserializeMutation(m: Record<string, unknown>, spaceId: string): MutationPayload {
   const version = typeof m.v === 'number' ? m.v : 1;
   // Entries queued by a pre-milliunit build hold decimal-money args; upgrade
   // them at load so replay after an app update writes the current format.

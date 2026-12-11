@@ -77,9 +77,12 @@ describe('init', () => {
     if (r === 'not_configured') throw new Error('not configured');
     expect(r.config).toEqual({
       url: 'http://server:3001/api/v1',
+      auth: 'password',
       user: 'u',
       spaceId: 's',
       budgetId: 1,
+      readOnly: true, // init never asks about writes: the defaults apply
+      allowDestructive: false,
       port: 8787,
     });
     expect(r.secrets.password).toBe('pw');

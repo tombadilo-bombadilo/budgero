@@ -8,6 +8,7 @@ import {
   installWebSocketShim,
   ReadOnlyFrameError,
   RefusedFrameError,
+  releaseHeldFrames,
   type WebSocketShimOptions,
 } from '../src/platform/websocket.js';
 
@@ -32,6 +33,10 @@ function opts(over: Partial<WebSocketShimOptions> = {}): WebSocketShimOptions {
     ...over,
   };
 }
+
+/** Writes enabled: mutation frames go to onFrameOut (default: send). */
+const writable = (over: Partial<WebSocketShimOptions> = {}) =>
+  opts({ readOnly: false, onFrameOut: vi.fn(() => 'send' as const), ...over });
 
 async function wsServer(
   onConn?: (s: import('ws').WebSocket, req: import('node:http').IncomingMessage) => void
@@ -117,6 +122,36 @@ describe('close', () => {
     await s.closed;
     expect(o.onCloseReason).toHaveBeenCalledWith('space_reset', 4001);
   });
+
+  it('held frames dropped on close', async () => {
+    const got: string[] = [];
+    const url = await wsServer((s) => s.on('message', (d) => got.push(d.toString())));
+    installWebSocketShim(writable({ onFrameOut: () => 'hold' }));
+    const s = await connect(url);
+    s.send(JSON.stringify({ type: 'mutation', mutationId: 'a' }));
+    s.close();
+    await s.closed;
+    vi.mocked(log).mockClear();
+    s.send(JSON.stringify({ type: 'mutation', mutationId: 'b' })); // after close: dropped, not held
+    expect(log).toHaveBeenCalledWith('debug', 'ws held frame dropped: socket closed');
+    releaseHeldFrames();
+    await tick();
+    expect(got).toEqual([]);
+  });
+});
+
+describe('mutation sent', () => {
+  it('onMutationSent fires after a mutation frame is on the wire, not for catch_up_request', async () => {
+    const url = await wsServer();
+    const onMutationSent = vi.fn();
+    installWebSocketShim(writable({ onMutationSent }));
+    const s = await connect(url);
+    s.send(JSON.stringify({ type: 'catch_up_request' }));
+    expect(onMutationSent).not.toHaveBeenCalled();
+    s.send(JSON.stringify({ type: 'mutation', id: 'a' }));
+    expect(onMutationSent).toHaveBeenCalledTimes(1);
+    s.close();
+  });
 });
 
 describe('outbound policy', () => {
@@ -141,6 +176,48 @@ describe('outbound policy', () => {
       }
     }
   );
+
+  it('readOnly true refuses a mutation even with onFrameOut set', async () => {
+    const url = await wsServer();
+    const o = writable({ readOnly: true });
+    installWebSocketShim(o);
+    const s = await connect(url);
+    expect(() => s.send(JSON.stringify({ type: 'mutation', id: 'a' }))).toThrow(ReadOnlyFrameError);
+    expect(o.onFrameOut).not.toHaveBeenCalled();
+  });
+
+  it('writable: onFrameOut refuse throws, send sends; key frames still refused', async () => {
+    const got: string[] = [];
+    const url = await wsServer((s) => s.on('message', (d) => got.push(d.toString())));
+    let verdict: 'send' | 'refuse' = 'refuse';
+    installWebSocketShim(writable({ onFrameOut: () => verdict }));
+    const s = await connect(url);
+    expect(() => s.send(JSON.stringify({ type: 'mutation', mutationId: 'x' }))).toThrow(
+      RefusedFrameError
+    );
+    verdict = 'send';
+    s.send(JSON.stringify({ type: 'mutation', mutationId: 'y' }));
+    expect(() => s.send(JSON.stringify({ type: 'key_rotation' }))).toThrow(RefusedFrameError);
+    await tick();
+    expect(got.map((g) => JSON.parse(g).mutationId)).toEqual(['y']);
+  });
+
+  it('hold then releaseHeldFrames sends in order and dedups by id', async () => {
+    const got: string[] = [];
+    const url = await wsServer((s) => s.on('message', (d) => got.push(d.toString())));
+    installWebSocketShim(writable({ onFrameOut: () => 'hold' }));
+    const s = await connect(url);
+    for (const id of ['a', 'b', 'a']) s.send(JSON.stringify({ type: 'mutation', mutationId: id }));
+    s.send(JSON.stringify({ type: 'mutation', id: 'c' }));
+    await tick();
+    expect(got).toEqual([]);
+    releaseHeldFrames((f) => f.mutationId !== 'b');
+    await tick();
+    expect(got.map((g) => JSON.parse(g).mutationId ?? JSON.parse(g).id)).toEqual(['a', 'c']);
+    releaseHeldFrames();
+    await tick();
+    expect(got.map((g) => JSON.parse(g).mutationId ?? JSON.parse(g).id)).toEqual(['a', 'c', 'b']);
+  });
 });
 
 describe('inbound', () => {

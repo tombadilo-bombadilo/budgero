@@ -134,6 +134,8 @@ describe('FlowReport', () => {
       categoryGroups: [],
       labels: [],
       payees: [],
+      revaluations: [],
+      budgetCurrency: 'USD',
     };
     render(<FlowReport data={data} />);
     const series = (
@@ -175,6 +177,8 @@ describe('FlowReport', () => {
       categoryGroups: [],
       labels: [],
       payees: [],
+      revaluations: [],
+      budgetCurrency: 'USD',
     };
 
     render(<FlowReport data={data} />);
@@ -222,6 +226,8 @@ describe('FlowReport', () => {
       categoryGroups: [],
       labels: [],
       payees: [],
+      revaluations: [],
+      budgetCurrency: 'USD',
     };
     render(<FlowReport data={data} months={['2026-07', '2026-08']} />);
     const series = (chartState.option as { series: { orient?: string }[] }).series[0];
@@ -254,6 +260,8 @@ describe('FlowReport', () => {
       categoryGroups: [],
       labels: [],
       payees: [],
+      revaluations: [],
+      budgetCurrency: 'USD',
     };
     render(<FlowReport data={data} />);
 
@@ -295,6 +303,8 @@ describe('FlowReport', () => {
       categoryGroups: [],
       labels: [],
       payees: [],
+      revaluations: [],
+      budgetCurrency: 'USD',
     };
 
     render(<FlowReport data={data} />);

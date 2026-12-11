@@ -21,7 +21,11 @@ import { RuntimeContextFactory, type RuntimeContext } from './runtime-context-fa
 import { SpaceActivationService } from './space-activation-service';
 import { MutationDispatchService } from './mutation-dispatch-service';
 import { RuntimeStateMachine } from './runtime-state-machine';
-import { isNoAcceptedSpacesError, SpaceCatalogService } from './space-catalog-service';
+import {
+  isNoAcceptedSpacesError,
+  SpaceCatalogService,
+  type LoadedAccountData,
+} from './space-catalog-service';
 import { ActiveSpaceSession } from './active-space-session';
 import { RuntimeStatePolicy, type RuntimeStateIntent } from './runtime-state-policy';
 import { RuntimeLifecycleService } from './runtime-lifecycle-service';
@@ -109,6 +113,10 @@ export class RuntimeCoordinator {
         seedCatchUpFailures: deps.seedCatchUpFailures,
         beforeRestore: deps.beforeRestore,
         onRestoreCompleted: deps.onRestoreCompleted,
+        queueStorage: deps.queueStorage,
+        allowUpload: deps.allowUpload,
+        onMutationAck: deps.onMutationAck,
+        onMutationNacked: deps.onMutationNacked,
         getToken: () => deps.getToken(),
         executeOp: (op, payload, context) => deps.executeOp(op, payload, context),
         getUndoSpec: (op) => deps.getUndoSpec(op),
@@ -171,7 +179,7 @@ export class RuntimeCoordinator {
     this.session = new ActiveSpaceSession({
       setActiveSpaceId: (spaceId) => this.spaceRegistry.setActiveSpaceId(spaceId),
       setWebSocketProvider: (provider) => this.connectivity.setWebSocketProvider(provider),
-      clearQueryClient: () => this.clearQueryClient(),
+      clearQueryClient: (options) => this.clearQueryClient(options),
       clearUndo: () => this.deps.clearUndo?.(),
       onConnectionChange: (connected) => this.events.emitConnectionChange(connected),
       onSyncStatus: (status) => this.events.emitSyncStatus(status),
@@ -265,6 +273,12 @@ export class RuntimeCoordinator {
     masterPassword?: string;
     skipServerDownload?: boolean;
     queryClient?: QueryClientLike;
+    /**
+     * The profile and space list, when the caller loaded them moments ago.
+     * Init then uses them instead of fetching both again, and leaves the
+     * caller's cached copies in place.
+     */
+    accountData?: LoadedAccountData;
   }): Promise<void> {
     if (this.state === 'Initializing' && this.initInFlight) {
       // Allow late callers to replace query client while initialization is in progress.
@@ -298,12 +312,14 @@ export class RuntimeCoordinator {
         await this.lifecycle.initialize({
           masterPassword: options?.masterPassword,
           skipServerDownload: options?.skipServerDownload,
+          accountData: options?.accountData,
           signal: this.signal,
           onSnapshotReset: () => {
             this.lastSnapshotDownloadAt = Date.now();
             this.hasLocalChangesSinceLastDownload = false;
           },
         });
+        await this.deps.onDatabaseActivated?.();
         this.applyIntent('init:success');
       } catch (error) {
         if (error instanceof CancellationError) return;
@@ -348,6 +364,7 @@ export class RuntimeCoordinator {
         forceSnapshotDownload: options?.forceSnapshotDownload,
         signal: this.signal,
       });
+      await this.deps.onDatabaseActivated?.();
       this.applyIntent('switch:success');
     } catch (error) {
       if (error instanceof CancellationError) return;
@@ -766,6 +783,7 @@ export class RuntimeCoordinator {
       catchUpInProgress: ctx.sync.isCatchUpInProgress(),
       initialCatchUpSettled: ctx.sync.hasInitialCatchUpSettled(),
       pendingCount: ctx.offlineQueue.peekQueueLength(),
+      receiveIdle: ctx.sync.receiveIdle,
     };
   }
 
@@ -949,9 +967,26 @@ export class RuntimeCoordinator {
     return this.statePolicy.isInitialized(this.state);
   }
 
-  private clearQueryClient(): void {
+  private clearQueryClient(options?: { keepAccountQueries?: boolean }): void {
     const qc = this.getQueryClient();
     if (!qc) return;
+    const { isAccountQuery } = this.deps;
+    if (options?.keepAccountQueries && isAccountQuery) {
+      const spaceQueries = {
+        predicate: (query: { queryKey: readonly unknown[] }) => !isAccountQuery(query.queryKey),
+      };
+      try {
+        qc.cancelQueries?.(spaceQueries);
+      } catch {
+        /* no-op */
+      }
+      try {
+        qc.removeQueries?.(spaceQueries);
+      } catch {
+        /* no-op */
+      }
+      return;
+    }
     try {
       qc.cancelQueries?.();
     } catch {

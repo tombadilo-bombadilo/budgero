@@ -8,6 +8,7 @@ import {
   SNAPSHOT_DATA_FORMAT_VERSION,
   SYNC_PROTOCOL_VERSION,
   compressAndEncryptDatabase,
+  decryptAndDecompressDatabase,
   encodeSpaceKey,
   generateSpaceKey,
   mutationFormatVersion,
@@ -215,7 +216,9 @@ export async function rawSpace(serverUrl: string): Promise<SpaceCreds & { blobVe
 export async function injectMutation(
   serverUrl: string,
   s: Pick<SpaceCreds, 'token' | 'spaceId' | 'spaceKey'>,
-  m: { op: string; args: Record<string, unknown> } | { encryptedPayload: string }
+  m: { op: string; args: Record<string, unknown> } | { encryptedPayload: string },
+  /** The mutation id; a fresh `bench-<uuid>` by default. */
+  mutationId?: string
 ): Promise<{ id: string; version: number }> {
   const encryptedPayload =
     'encryptedPayload' in m
@@ -223,7 +226,7 @@ export async function injectMutation(
       : await (
           await MutationEncryption.fromSpaceKey(s.spaceKey)
         ).encryptMutation({ v: mutationFormatVersion(m.op, m.args), op: m.op, args: m.args });
-  const id = `bench-${randomUUID()}`;
+  const id = mutationId ?? `bench-${randomUUID()}`;
   const ws = new WS(buildWebSocketUrl(serverUrl, s.spaceId, s.token, randomUUID()), {
     headers: { Origin: BENCH_ORIGIN },
   });
@@ -312,11 +315,18 @@ export async function waitLive(h: HeadlessHandle, timeoutMs = 60_000): Promise<v
 export async function api<T = unknown>(
   h: HeadlessHandle,
   path: string,
-  init: { method?: string; role?: 'read' | 'admin'; body?: unknown; timeoutMs?: number } = {}
+  init: {
+    method?: string;
+    role?: 'read' | 'write' | 'admin';
+    body?: unknown;
+    idempotencyKey?: string;
+    timeoutMs?: number;
+  } = {}
 ): Promise<{ status: number; body: T }> {
   const headers: Record<string, string> = {
     authorization: `Bearer ${h.token(init.role ?? 'admin')}`,
   };
+  if (init.idempotencyKey) headers['idempotency-key'] = init.idempotencyKey;
   if (init.body !== undefined) headers['content-type'] = 'application/json';
   const res = await fetch(`http://127.0.0.1:${h.port}${path}`, {
     method: init.method ?? 'GET',
@@ -326,6 +336,73 @@ export async function api<T = unknown>(
   });
   const text = await res.text();
   return { status: res.status, body: (text ? JSON.parse(text) : undefined) as T };
+}
+
+export interface LogEntry {
+  id: string;
+  version: number;
+  op: string;
+  args: Record<string, unknown>;
+}
+
+/**
+ * The server's mutation log (`GET /sync/mutations`, newest first, <= 100 per page) decrypted with the space
+ * key, oldest first: every entry with version < `before` (default: the whole log). The bench's own call,
+ * straight to the server, never through a proxy.
+ */
+export async function serverLog(
+  serverUrl: string,
+  s: Pick<SpaceCreds, 'token' | 'spaceId' | 'spaceKey'>,
+  before?: number
+): Promise<LogEntry[]> {
+  const enc = await MutationEncryption.fromSpaceKey(s.spaceKey);
+  const out: LogEntry[] = [];
+  let cursor = before;
+  for (;;) {
+    const q = new URLSearchParams({ space_id: s.spaceId, limit: '100' });
+    if (cursor !== undefined) q.set('before', String(cursor));
+    const page = await ok<{
+      entries: { id: string; version: number; encrypted_payload?: string; op?: string }[];
+    }>(serverUrl, `/sync/mutations?${q}`, { token: s.token });
+    for (const e of page.entries) {
+      const m = e.encrypted_payload
+        ? ((await enc.decryptMutation(e.encrypted_payload)) as {
+            op: string;
+            args: Record<string, unknown>;
+          })
+        : { op: e.op ?? '', args: {} };
+      out.push({ id: e.id, version: e.version, op: m.op, args: m.args });
+    }
+    if (page.entries.length < 100) break;
+    cursor = Math.min(...page.entries.map((e) => e.version));
+    if (cursor <= 1) break;
+  }
+  return out.sort((a, b) => a.version - b.version);
+}
+
+/** The space's current snapshot as a DB (what a fresh device would download). */
+export async function snapshotDb(
+  serverUrl: string,
+  s: Pick<SpaceCreds, 'token' | 'spaceId' | 'spaceKey'>
+): Promise<DatabaseAdapter> {
+  const r = await fetch(
+    `${serverUrl.replace(/\/+$/, '')}/database/blob?space_id=${encodeURIComponent(s.spaceId)}`,
+    {
+      headers: {
+        Origin: BENCH_ORIGIN,
+        Authorization: `Bearer ${s.token}`,
+        'X-Budgero-Protocol': String(SYNC_PROTOCOL_VERSION),
+      },
+    }
+  );
+  if (r.status !== 200) throw new Error(`GET /database/blob: ${r.status}`);
+  const { decrypted } = await decryptAndDecompressDatabase(
+    new Uint8Array(await r.arrayBuffer()),
+    encodeSpaceKey(s.spaceKey)
+  );
+  const db = await createHeadlessDatabase(decrypted);
+  servicesFor(db);
+  return db as unknown as DatabaseAdapter;
 }
 
 /** The headless DB as the peer's went through: createHeadlessDatabase (migrations) + ServiceManager.initialize. */

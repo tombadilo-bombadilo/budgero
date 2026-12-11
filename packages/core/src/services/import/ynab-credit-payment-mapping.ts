@@ -3,6 +3,7 @@ import type {
   YNABCreditPaymentMappings,
   YNABCreditPaymentMatching,
 } from './types.js';
+import { ynabPlanCategories } from './ynab-plan-categories.js';
 
 /** Source IDs identify the entities; YNAB does not expose their payment link. */
 export function inspectYNABCreditPaymentMappings(snapshot: YNABApiPlanSnapshot): {
@@ -19,7 +20,7 @@ export function inspectYNABCreditPaymentMappings(snapshot: YNABApiPlanSnapshot):
       .filter((group) => !group.deleted && group.internal && group.name === 'Credit Card Payments')
       .map((group) => group.id)
   );
-  const categories = plan.categories.filter(
+  const categories = ynabPlanCategories(plan).filter(
     (category) => !category.deleted && paymentGroupIds.has(category.category_group_id)
   );
   const automatic = new Map<string, string>();

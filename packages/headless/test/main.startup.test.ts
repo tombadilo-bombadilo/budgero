@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { WsMessage } from '@budgero/runtime';
+import type { MutationPayload, WsMessage } from '@budgero/runtime';
 import { main, type MainDeps, type MainHandle } from '../src/main.js';
 import { parseArgs } from '../src/startup.js';
 import { readExitInfo } from '../src/exit-info.js';
@@ -46,6 +46,26 @@ class FakeWebSocket {
 
 const SPACE = 's1';
 const GOOD = { url: 'http://budgero.test', user: 'u', spaceId: SPACE, budgetId: 1 };
+const WRITABLE = { ...GOOD, readOnly: false };
+const m = (id: string): MutationPayload => ({
+  id,
+  baseVersion: 1,
+  v: 2,
+  op: 'noop',
+  args: {},
+  timestamp: new Date('2026-11-01T00:00:00Z'),
+  spaceId: SPACE,
+});
+const record = (ops: { opId: string; state: string }[]) => ({
+  key: 'k',
+  bodyHash: 'h',
+  nonce: 'n',
+  base: 1,
+  reordered: false,
+  partial: false,
+  generated: {},
+  ops: ops.map((o) => ({ ...o, entry: m(o.opId) })),
+});
 
 let dir: string;
 let calls: string[];
@@ -200,8 +220,8 @@ describe('config dir', () => {
   it('--backoff-ms is an unknown flag ⇒ config:argv', () => {
     expect(parseArgs(['--backoff-ms', '5'], {}).error).toBe('config:argv');
   });
-  it('config.json with readOnly ⇒ exit 1 config:readOnly', async () => {
-    await configure({ ...GOOD, readOnly: true });
+  it('config.json with a non-boolean readOnly ⇒ exit 1 config:readOnly', async () => {
+    await configure({ ...GOOD, readOnly: 'yes' });
     const { h } = await start();
     await h.ready;
     expect(exitCodes).toEqual([1]);
@@ -220,7 +240,7 @@ describe('startup order', () => {
       'activate',
     ]);
     await vi.waitFor(() => expect(h.sm.state).toBe('live'));
-    expect(fake!.ctx.chains).toHaveLength(2);
+    expect(fake!.ctx.chains).toHaveLength(4); // outbox, ledger, quarantine, failures
   });
 
   it('a budgetId missing from the space halts config:budget_not_found, never live', async () => {
@@ -321,20 +341,57 @@ describe('version check', () => {
     expect(http.login).toHaveBeenCalled();
   });
 
-  it("version 'unknown' ⇒ halt version_mismatch", async () => {
+  it.each(['unknown', 'v9.9.9'])(
+    "a different build (%s) is no halt: logged once as 'server version differs', shown in /v1/status",
+    async (server) => {
+      await configure();
+      let port = 0;
+      const http = fakeHttp({ versionLatest: vi.fn(async () => ({ build_version: server })) });
+      const { h } = await start(
+        [],
+        {
+          startApi: async (ctx) => {
+            const api = await startApi({ ...ctx, port: 0 });
+            port = api.port;
+            return api;
+          },
+        },
+        http
+      );
+      await h.ready;
+      expect(h.sm.haltReason).toBeUndefined();
+      expect(http.login).toHaveBeenCalled();
+      expect(fake!.activate).toHaveBeenCalled();
+      const differs = (process.stdout.write as unknown as ReturnType<typeof vi.fn>).mock.calls
+        .map((c) => String(c[0]))
+        .filter((l) => l.includes('server version differs'));
+      expect(differs).toHaveLength(1);
+      expect(JSON.parse(differs[0]!)).toMatchObject({ server, bundled: 'dev' });
+      const status = await fetch(`http://127.0.0.1:${port}/v1/status`, {
+        headers: { authorization: `Bearer ${'a'.repeat(20)}` },
+      });
+      expect(await status.json()).toMatchObject({ serverVersion: server, bundledVersion: 'dev' });
+    }
+  );
+
+  it('a 404 at the version check (not a Budgero API) ⇒ halt version_mismatch, no login', async () => {
     await configure();
-    const http = fakeHttp({ versionLatest: vi.fn(async () => ({ build_version: 'unknown' })) });
+    const http = fakeHttp({
+      versionLatest: vi.fn(async () => {
+        throw new ServerFailure(404, 'not found');
+      }),
+    });
     const { h } = await start([], {}, http);
     await h.ready;
     expect(h.sm.haltReason).toBe('version_mismatch');
     expect(http.login).not.toHaveBeenCalled();
   });
 
-  it('halted version_mismatch: /healthz 503, /v1/status 200 with state halted and reason version_mismatch, process does not exit', async () => {
+  it('halted version_mismatch (an answer without build_version): /healthz 503, /v1/status 200 with state halted and reason version_mismatch, process does not exit', async () => {
     await configure();
     let port = 0;
     const exit = vi.fn();
-    const http = fakeHttp({ versionLatest: vi.fn(async () => ({ build_version: 'v9.9.9' })) });
+    const http = fakeHttp({ versionLatest: vi.fn(async () => ({})) });
     const { h } = await start(
       [],
       {
@@ -360,21 +417,120 @@ describe('version check', () => {
     expect(exit).not.toHaveBeenCalled();
   });
 
-  it('--bench with BUNDLED_VERSION dev accepts any server version', async () => {
+  it('--bench accepts any server version too', async () => {
     await configure();
     const http = fakeHttp({ versionLatest: vi.fn(async () => ({ build_version: 'v9.9.9' })) });
     const { h } = await start(['--bench'], {}, http);
     await h.ready;
     expect(h.sm.haltReason).toBeUndefined();
     expect(fake!.activate).toHaveBeenCalled();
-    // without --bench the same server version is a mismatch
-    const second = await start(
-      [],
-      {},
-      fakeHttp({ versionLatest: vi.fn(async () => ({ build_version: 'v9.9.9' })) })
-    );
-    await second.h.ready;
-    expect(second.h.sm.haltReason).toBe('version_mismatch');
+  });
+});
+
+describe('auth: accessKey', () => {
+  const ACCESS = `bgk_${Buffer.alloc(32, 9).toString('base64url')}`;
+  const KEYCFG = { url: 'http://budgero.test', auth: 'accessKey', spaceId: SPACE, budgetId: 1 };
+  async function configureKey(cfg: object = KEYCFG) {
+    await writeFile(join(dir, 'config.json'), JSON.stringify(cfg));
+    await secret('access.key', `${ACCESS}\n`);
+    await secret('space.key', Buffer.alloc(32, 7).toString('base64'));
+    await secret('tokens', `alice:admin:${'a'.repeat(20)}\n`);
+  }
+
+  it('no login and no refresh: the key is the bearer for HTTP and the WebSocket', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    await configureKey();
+    let getToken: (() => string | null) | undefined;
+    const http = fakeHttp();
+    const { h } = await start([], { http: (o) => ((getToken = o.getToken), http) as never }, http);
+    await h.ready;
+    expect(http.login).not.toHaveBeenCalled();
+    expect(fake!.activate).toHaveBeenCalled();
+    expect(getToken!()).toBe(ACCESS);
+    expect(await fake!.ctx.getToken()).toBe(ACCESS); // the WebSocket URL's ?token=
+    await vi.advanceTimersByTimeAsync(40 * 86_400_000);
+    expect(http.login).not.toHaveBeenCalled();
+  });
+
+  it('the first WebSocket 401 halts auth_failed (a revoked key never comes back)', async () => {
+    await configureKey();
+    const http = fakeHttp();
+    const { h } = await start([], {}, http);
+    await h.ready;
+    ws.onUpgradeStatus(401);
+    await vi.waitFor(() => expect(h.sm.haltReason).toBe('auth_failed'));
+    expect(http.login).not.toHaveBeenCalled();
+  });
+
+  it('a read-only key worker installs the shim read-only (mutation frames refused)', async () => {
+    await configureKey({ ...KEYCFG, readOnly: true });
+    const { h } = await start();
+    await h.ready;
+    expect(ws.readOnly).toBe(true);
+  });
+
+  it('a password config still logs in', async () => {
+    await configure();
+    const { h, http } = await start();
+    await h.ready;
+    expect(http.login).toHaveBeenCalledWith('u', 'pw');
+  });
+});
+
+describe('port 0', () => {
+  it('binds 127.0.0.1 on a free port and writes it to api-port (0600); a stale api-port is cleared first', async () => {
+    await configure({ ...GOOD, port: 0 });
+    await writeFile(join(dir, 'api-port'), '1\n');
+    let seenAtStart: boolean | undefined;
+    let port = 0;
+    const { h } = await start([], {
+      startApi: async (ctx) => {
+        seenAtStart = existsSync(join(dir, 'api-port'));
+        const api = await startApi(ctx);
+        port = api.port;
+        return api;
+      },
+    });
+    await h.ready;
+    expect(seenAtStart).toBe(false);
+    expect(port).toBeGreaterThan(0);
+    expect(await readFile(join(dir, 'api-port'), 'utf8')).toBe(`${port}\n`);
+    expect((await stat(join(dir, 'api-port'))).mode & 0o777).toBe(0o600);
+    const r = await fetch(`http://127.0.0.1:${port}/healthz`);
+    expect(r.status).toBe(200);
+  });
+});
+
+describe('ledger prune', () => {
+  const OLD = '2026-01-01T00:00:00.000Z';
+  const ledgerKeys = async () =>
+    (
+      JSON.parse(await readFile(join(dir, 'ledger.json'), 'utf8')) as {
+        records: { key: string }[];
+      }
+    ).records.map((r) => r.key);
+
+  it('prunes terminal records older than 30 days at startup and every 24 h', async () => {
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+      now: new Date('2026-06-01T00:00:00Z'),
+    });
+    const fresh = new Date('2026-05-20T00:00:00Z').toISOString(); // pruned once 30 days pass
+    await configure(WRITABLE, {
+      'ledger.json': {
+        records: [
+          { ...record([{ opId: 'o1', state: 'acked' }]), key: 'old', updatedAt: OLD },
+          { ...record([{ opId: 'o2', state: 'acked' }]), key: 'fresh', updatedAt: fresh },
+        ],
+      },
+    });
+    const { h } = await start();
+    await vi.waitFor(async () => expect(await ledgerKeys()).toEqual(['fresh']), { interval: 1 });
+    await h.ready;
+    await vi.advanceTimersByTimeAsync(24 * 3_600_000);
+    expect(await ledgerKeys()).toEqual(['fresh']);
+    await vi.advanceTimersByTimeAsync(20 * 24 * 3_600_000);
+    await vi.waitFor(async () => expect(await ledgerKeys()).toEqual([]), { interval: 1 });
   });
 });
 
@@ -523,7 +679,7 @@ describe('durable files at startup', () => {
       join(dir, 'exit-info'),
       JSON.stringify({ code: 77, reason: 'stale', at: 'x', uptime_s: 1 })
     );
-    await configure({ ...GOOD, port: 0 });
+    await configure({ ...GOOD, port: 70000 });
     const { h } = await start();
     await h.ready;
     expect(exitCodes).toEqual([1]);
@@ -571,6 +727,169 @@ describe('durable files at startup', () => {
     const { h: h2 } = await start([], { startApi });
     await h2.ready;
     expect(lastExit()).toBeUndefined();
+  });
+});
+
+describe('outbox and ledger at startup', () => {
+  it('non-empty outbox at startup ⇒ restoring, reads 503, exit 75 after drain', async () => {
+    await configure(WRITABLE, { 'outbox.json': [m('a')] });
+    let api: Awaited<ReturnType<typeof startApi>> | undefined;
+    const { h } = await start([], {
+      startApi: async (ctx) => (api = await startApi({ ...ctx, port: 0 })),
+    });
+    await h.ready;
+    await flush();
+    expect(h.sm.state).toBe('restoring'); // a settled catch-up does not leave it
+    expect(h.sm.reason).toBe('startup_drain');
+    const read = await fetch(`http://127.0.0.1:${api!.port}/v1/accounts`, {
+      headers: { authorization: `Bearer ${'a'.repeat(20)}` },
+    });
+    expect(read.status).toBe(503);
+    expect(calls.some((c) => c.startsWith('exit:'))).toBe(false);
+    await fake!.ctx.outbox.save(SPACE, []); // the server acked the entry
+    expect(calls).toContain('exit:75:drain_complete');
+    await fake!.ctx.outbox.save(SPACE, []);
+    expect(fake!.exit).toHaveBeenCalledTimes(1);
+    await api!.close();
+  });
+
+  it('empty outbox ⇒ no startup drain, live', async () => {
+    await configure(WRITABLE);
+    const { h } = await start();
+    await h.ready;
+    await vi.waitFor(() => expect(h.sm.state).toBe('live'));
+    expect(h.sm.startupDrain).toBe(false);
+  });
+
+  it('ledger nacked op present in outbox ⇒ outbox_blocked and activate never called', async () => {
+    await configure(WRITABLE, {
+      'outbox.json': [m('a')],
+      'ledger.json': { records: [record([{ opId: 'a', state: 'nacked' }])] },
+    });
+    const startApiSpy = vi.fn(async () => ({ close: async () => {} }));
+    const { h, http } = await start([], { startApi: startApiSpy });
+    await h.ready;
+    expect(h.sm.state).toBe('outbox_blocked');
+    expect(h.sm.reason).toBe('nack_blocked');
+    expect(
+      (startApiSpy.mock.calls[0] as unknown as [{ nacks: { divergent: boolean } }])[0].nacks
+        .divergent
+    ).toBe(true);
+    expect(http.versionLatest).not.toHaveBeenCalled();
+    expect(fake).toBeUndefined();
+    expect(existsSync(join(dir, 'halts.log'))).toBe(false);
+  });
+
+  it('blocking nack ⇒ outbox_blocked, /healthz 503, status nack_blocked; admin drop ⇒ exit 75, next start live', async () => {
+    await configure(WRITABLE, {
+      'outbox.json': [m('a')],
+      'ledger.json': { records: [record([{ opId: 'a', state: 'nacked' }])] },
+    });
+    let api: Awaited<ReturnType<typeof startApi>> | undefined;
+    const { h } = await start([], {
+      startApi: async (ctx) => (api = await startApi({ ...ctx, port: 0 })),
+    });
+    await h.ready;
+    const req = (method: string, path: string) =>
+      fetch(`http://127.0.0.1:${api!.port}${path}`, {
+        method,
+        headers: { authorization: `Bearer ${'a'.repeat(20)}` },
+      });
+    expect(h.sm.state).toBe('outbox_blocked');
+    const health = await req('GET', '/healthz');
+    expect(health.status).toBe(503);
+    expect(await health.json()).toEqual({ state: 'outbox_blocked', reason: 'nack_blocked' });
+    expect(await (await req('GET', '/v1/status')).json()).toMatchObject({
+      state: 'outbox_blocked',
+      reason: 'nack_blocked',
+      outbox_size: 1,
+    });
+    const drop = await req('POST', '/v1/admin/outbox/a/drop');
+    expect(drop.status).toBe(200);
+    expect(await drop.json()).toEqual({ dropped: ['a'] });
+    await vi.waitFor(() => expect(exitCodes).toEqual([75]));
+    expect(readExitInfo(dir)).toMatchObject({ code: 75, reason: 'admin_drop', outbox_size: 0 });
+    await api!.close();
+    const { h: h2 } = await start();
+    await h2.ready;
+    await vi.waitFor(() => expect(h2.sm.state).toBe('live'));
+  });
+
+  it('ledger reconcile appends a queued op missing from the outbox', async () => {
+    await configure(WRITABLE, {
+      'ledger.json': { records: [record([{ opId: 'b', state: 'queued' }])] },
+    });
+    const { h } = await start();
+    await h.ready;
+    const outbox = JSON.parse(await readFile(join(dir, 'outbox.json'), 'utf8')) as { id: string }[];
+    expect(outbox.map((e) => e.id)).toEqual(['b']);
+    expect(h.sm.startupDrain).toBe(true);
+  });
+
+  it('ops present at startup are marked drained; their dequeue is a plain ack', async () => {
+    const rec = record([
+      { opId: 'a', state: 'queued' },
+      { opId: 'b', state: 'queued' },
+      { opId: 'c', state: 'intent' },
+    ]);
+    await configure(WRITABLE, { 'outbox.json': [m('a')], 'ledger.json': { records: [rec] } }); // b appended by reconcile
+    const { h } = await start();
+    await h.ready;
+    const ledger = async () =>
+      (JSON.parse(await readFile(join(dir, 'ledger.json'), 'utf8')) as { records: (typeof rec)[] })
+        .records[0]!;
+    expect((await ledger()).ops.map((o) => (o as { drained?: boolean }).drained)).toEqual([
+      true,
+      true,
+      undefined,
+    ]);
+    await fake!.ctx.outbox.save(SPACE, []); // implicit acks, no recorded version
+    const after = await ledger();
+    expect(after.reordered).toBe(false);
+    expect(after.ops.map((o) => o.state)).toEqual(['acked', 'acked', 'intent']);
+    expect(calls).toContain('exit:75:drain_complete');
+  });
+
+  it('a failing dequeue save (ledger write) halts durable_write_failed before rejecting; the entry stays in outbox.json', async () => {
+    await configure(WRITABLE, {
+      'outbox.json': [m('a')],
+      'ledger.json': { records: [record([{ opId: 'a', state: 'queued' }])] },
+    });
+    const { h } = await start();
+    await h.ready;
+    vi.spyOn(fake!.ctx.writes!.ledger, 'upsert').mockRejectedValue(new Error('EIO'));
+    let haltedAtReject = '';
+    await fake!.ctx.outbox.save(SPACE, []).catch(() => {
+      haltedAtReject = String(h.sm.haltReason);
+    });
+    expect(haltedAtReject).toBe('durable_write_failed');
+    expect(calls).toContain('haltWith:durable_write_failed');
+    const outbox = JSON.parse(await readFile(join(dir, 'outbox.json'), 'utf8')) as { id: string }[];
+    expect(outbox.map((e) => e.id)).toEqual(['a']);
+  });
+
+  it('readOnly + outbox ⇒ exit 1 outbox_in_readonly', async () => {
+    await configure(GOOD, { 'outbox.json': [m('a')] }); // readOnly by default
+    const { h, http } = await start();
+    await h.ready;
+    expect(exitCodes).toEqual([1]);
+    expect(readExitInfo(dir)?.reason).toBe('outbox_in_readonly');
+    expect(http.versionLatest).not.toHaveBeenCalled();
+  });
+
+  it('truncated ledger.json ⇒ exit 1 config:ledger.json', async () => {
+    await configure(WRITABLE, { 'ledger.json': '{"records": [' });
+    const { h } = await start();
+    await h.ready;
+    expect(exitCodes).toEqual([1]);
+    expect(readExitInfo(dir)?.reason).toBe('config:ledger.json');
+  });
+
+  it('the shim gets readOnly from the config', async () => {
+    await configure(WRITABLE);
+    const { h } = await start();
+    await h.ready;
+    expect(ws.readOnly).toBe(false);
   });
 });
 

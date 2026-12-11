@@ -2,6 +2,8 @@ package handler
 
 import (
 	"context"
+	"encoding/json"
+	"io"
 	"net/http"
 	"strings"
 	"time"
@@ -9,6 +11,7 @@ import (
 	"budgero-server/internal/adapter/driving/http/middleware"
 	"budgero-server/internal/domain"
 	"budgero-server/internal/port/driven/external"
+	"budgero-server/internal/port/driving"
 
 	"github.com/labstack/echo/v4"
 	"github.com/rs/zerolog/log"
@@ -285,7 +288,57 @@ func (h *Handlers) HandleCreemWebhook(c echo.Context) error {
 	return h.subscriptionSvc.HandleCreemWebhook(c)
 }
 
-// CancelSubscription cancels the user's subscription
+// CancelSubscriptionRequest is the optional body of POST /subscription/cancel.
+// Old clients send no body; the cancel works the same either way.
+type CancelSubscriptionRequest struct {
+	Reason     string `json:"reason"`
+	Note       string `json:"note"`
+	AppVersion string `json:"app_version"`
+}
+
+// maxCancelRequestBytes bounds the cancel body read: a 2,000-character note
+// is at most 8 KB of UTF-8, plus JSON escaping.
+const maxCancelRequestBytes = 64 << 10
+
+// readCancelRequest reads the optional cancel body. A missing or unreadable
+// body yields an empty request: the reason is only feedback and must never
+// block a cancel.
+func readCancelRequest(c echo.Context) CancelSubscriptionRequest {
+	var req CancelSubscriptionRequest
+	if c.Request().Body == nil {
+		return req
+	}
+	raw, err := io.ReadAll(io.LimitReader(c.Request().Body, maxCancelRequestBytes))
+	if err != nil || strings.TrimSpace(string(raw)) == "" {
+		return req
+	}
+	if err := json.Unmarshal(raw, &req); err != nil {
+		log.Warn().Err(err).Msg("cancel subscription: ignoring unreadable body")
+		return CancelSubscriptionRequest{}
+	}
+	return req
+}
+
+// recordCancellation stores the cancel reason and note in user_feedback.
+// A storage failure is logged; the cancel has already happened.
+func (h *Handlers) recordCancellation(c echo.Context, userID string, req CancelSubscriptionRequest) {
+	if h.services.Feedback == nil {
+		return
+	}
+	_, err := h.services.Feedback.RecordCancellation(c.Request().Context(), userID, &driving.CancellationFeedback{
+		Reason:     req.Reason,
+		Note:       req.Note,
+		AppVersion: truncate(req.AppVersion, 64),
+		UserAgent:  truncate(c.Request().UserAgent(), 512),
+	})
+	if err != nil {
+		log.Error().Err(err).Str("user_id", userID).Msg("failed to store cancellation feedback")
+	}
+}
+
+// CancelSubscription cancels the user's subscription. The optional body
+// carries the reason and note from the cancel dialog; after a successful
+// cancel they are stored as a "cancellation" feedback row.
 func (h *Handlers) CancelSubscription(c echo.Context) error {
 	if err := h.ensureSubscriptionsEnabled(); err != nil {
 		return err
@@ -294,6 +347,7 @@ func (h *Handlers) CancelSubscription(c echo.Context) error {
 	if userID == "" {
 		return echo.NewHTTPError(http.StatusUnauthorized, "user not authenticated")
 	}
+	req := readCancelRequest(c)
 
 	ctx := c.Request().Context()
 	user, err := h.services.User.GetByID(ctx, userID)
@@ -310,6 +364,7 @@ func (h *Handlers) CancelSubscription(c echo.Context) error {
 			log.Error().Err(err).Str("provider", user.PaymentProvider).Msg("Failed to cancel subscription")
 			return echo.NewHTTPError(http.StatusInternalServerError, "failed to cancel subscription")
 		}
+		h.recordCancellation(c, userID, req)
 		return c.JSON(http.StatusOK, map[string]string{"message": "Subscription cancelled successfully"})
 	}
 
@@ -324,6 +379,7 @@ func (h *Handlers) CancelSubscription(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusInternalServerError, "failed to cancel subscription")
 	}
 
+	h.recordCancellation(c, userID, req)
 	return c.JSON(http.StatusOK, map[string]string{
 		"message": "Subscription cancelled successfully",
 	})

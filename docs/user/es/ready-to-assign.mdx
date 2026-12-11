@@ -3,7 +3,6 @@ title: "Por asignar"
 summary: "Por asignar es el corazón del sistema de presupuesto base cero de Budgero. Te muestra exactamente cuánto de tu dinero disponible aún necesita un trabajo."
 section: getting-started
 topicId: ready-to-assign
-badge: "Nuevo"
 takeaways:
   - "Elige entre Por asignar acumulativo o mensual (estilo YNAB) para cada presupuesto."
   - "Entiende los eventos que aumentan o reducen automáticamente Por asignar."
@@ -41,7 +40,11 @@ Elige Acumulado si consideras tu presupuesto como un fondo continuo y no te impo
 Por asignar se calcula **para el mes que estás viendo**, de modo que cada mes es independiente. Esto coincide con lo que esperan quienes vienen de YNAB.
 
 - Los ingresos solo cuentan **hasta el mes seleccionado inclusive** — el dinero recibido en un mes futuro no está disponible para asignar hasta que llegues a ese mes.
-- El dinero **asignado a meses futuros** ya está reservado y se descuenta del mes que ves (como «Asignado a meses futuros» en el desglose Por asignar). Como en YNAB, esto solo puede reducir un mes anterior a cero. Si asignas más de lo que tienes, el déficit aparece como Por asignar negativo en el mes al que lo asignaste.
+- El dinero **asignado a meses posteriores** ya está reservado y se descuenta del mes que ves (como «Asignado a meses futuros» en el desglose Por asignar). Cuenta cada mes posterior al que ves, también los pasados: asignar en marzo también reduce enero y febrero. Exactamente como en YNAB:
+  - el descuento tiene como tope lo que le sobra al mes: puede dejar un mes en cero, nunca por debajo;
+  - el dinero que retiras en un mes posterior (una asignación negativa) nunca aumenta un mes anterior;
+  - el mes siguiente empieza desde el importe **antes** de este descuento (el «sobrante del mes anterior» de YNAB);
+  - si asignas por adelantado más de lo que tienes, el déficit aparece como Por asignar negativo solo en el mes al que lo asignaste.
 - El **exceso de gasto en efectivo** se descuenta del Por asignar del mes **siguiente**, y la categoría se reinicia a cero en lugar de arrastrar un saldo rojo para siempre.
 - El **exceso de gasto con tarjeta de crédito** se trata como deuda de la tarjeta, no como dinero perdido, por lo que **no** reduce el Por asignar. En su lugar, la categoría de Pago de tarjeta de crédito aparece como infradotada; haz clic en ella para ver exactamente qué categorías y meses generaron la deuda.
 
@@ -82,7 +85,7 @@ Elige Mensual si vienes de YNAB, o si quieres que cada mes concilie por su cuent
 
 ### Mi Por asignar no coincide con YNAB
 
-Por defecto, Budgero usa el modo **Acumulado**, que se diferencia de YNAB en dos aspectos: cuenta todo el ingreso inmediatamente sin importar el mes que estés viendo, y el exceso de gasto se queda dentro de la categoría en lugar de deducirse de Por asignar. Si quieres el comportamiento de YNAB, cambia este presupuesto al modo **Mensual** en Ajustes → Ajustes del presupuesto: el ingreso entonces se cuenta solo hasta el mes que estés viendo, y el exceso de gasto en efectivo del mes pasado se descuenta del Por asignar de este mes. Consulta [Dos formas de calcular Por asignar](#two-ways-to-calculate-ready-to-assign) más arriba para la comparación completa.
+Por defecto, Budgero usa el modo **Acumulado**, que se diferencia de YNAB en dos aspectos: cuenta todo el ingreso inmediatamente sin importar el mes que estés viendo, y el exceso de gasto se queda dentro de la categoría en lugar de deducirse de Por asignar. Si quieres el comportamiento de YNAB, cambia este presupuesto al modo **Mensual** en Ajustes → Ajustes del presupuesto: el ingreso entonces se cuenta solo hasta el mes que estés viendo, y el exceso de gasto en efectivo del mes pasado se descuenta del Por asignar de este mes. En modo Mensual, el dinero asignado a meses posteriores también se descuenta de los meses anteriores, como en YNAB. Consulta [Dos formas de calcular Por asignar](#two-ways-to-calculate-ready-to-assign) más arriba para la comparación completa.
 
 ### Quieres reservar dinero para más adelante
 

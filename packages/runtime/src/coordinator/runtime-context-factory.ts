@@ -14,7 +14,7 @@ import { persistDatabase } from '../utils/persist-database';
 import { scopedLogger, type RuntimeComponentLogFn } from '../logging';
 import { MutationExecutor } from '../mutation-executor';
 import { DatabaseSync, DatabaseLoader, type MigrationRunner } from '../database-sync';
-import { OfflineQueue } from '../offline-queue';
+import { OfflineQueue, type QueueStorage } from '../offline-queue';
 import { SyncTransport, SnapshotUnavailableError } from '../sync-transport';
 import { reapplyQueueAfterRestore } from './restore-invariant';
 import { LocalPersistScheduler } from './local-persist-scheduler';
@@ -51,6 +51,10 @@ export interface RuntimeContextFactoryDeps {
   seedCatchUpFailures?: import('../types').SyncTransportDeps['seedCatchUpFailures'];
   beforeRestore?: import('../types').DatabaseSyncDeps['beforeRestore'];
   onRestoreCompleted?(): void;
+  queueStorage?: QueueStorage;
+  allowUpload?(): boolean;
+  onMutationAck?(id: string, version: number): Promise<void> | void;
+  onMutationNacked?(id: string, code: string): void;
   getToken(): Promise<string | null>;
   executeOp(
     op: string,
@@ -184,6 +188,7 @@ export class RuntimeContextFactory {
       canUploadSnapshot: () =>
         (syncRef?.hasInitialCatchUpSettled() ?? false) && !(syncRef?.isCursorBehindAcks() ?? false),
       flushLocalPersistence,
+      allowUpload: this.deps.allowUpload,
       isHalted: this.deps.isHalted,
       beforeRestore: (info) => {
         syncRef?.markRestorePending();
@@ -214,7 +219,7 @@ export class RuntimeContextFactory {
     }
 
     const dbLoader = new DatabaseLoader(this.migrationRunner);
-    const offlineQueue = new OfflineQueue(params.spaceId);
+    const offlineQueue = new OfflineQueue(params.spaceId, this.deps.queueStorage);
     offlineQueueRef = offlineQueue;
 
     const sync = new SyncTransport(params.spaceId, {
@@ -234,7 +239,15 @@ export class RuntimeContextFactory {
         }
       },
       beginRemoteBatch: () => executor.beginInvalidationBatch(),
-      onMutationAck: (mutationId) => offlineQueue.ackMutation(mutationId),
+      // A hook runs (and is awaited) before the queue drops the entry;
+      // without one the ack path is unchanged.
+      onMutationAck: this.deps.onMutationAck
+        ? async (mutationId, version) => {
+            await this.deps.onMutationAck?.(mutationId, version);
+            await offlineQueue.ackMutation(mutationId);
+          }
+        : (mutationId) => offlineQueue.ackMutation(mutationId),
+      onMutationNacked: this.deps.onMutationNacked,
       isHalted: this.deps.isHalted,
       skipMutationKeys: this.deps.skipMutationKeys,
       onRemoteApplyFailed: this.deps.onRemoteApplyFailed,

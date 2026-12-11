@@ -26,6 +26,9 @@ const (
 	// CloseReasonSessionRevoked (1008): the user's password changed, so this
 	// connection's token is no longer valid; reconnect only with a new login.
 	CloseReasonSessionRevoked = "session_revoked"
+	// CloseReasonAccessKeyRevoked (1008): the access key this connection
+	// used was revoked; do not reconnect with it.
+	CloseReasonAccessKeyRevoked = "access_key_revoked"
 	// CloseReasonCatchUpFailed (1011): the server could not serve a catch-up
 	// request; reconnect and request catch-up again.
 	CloseReasonCatchUpFailed = "catch_up_failed"
@@ -402,6 +405,29 @@ func (h *Hub) CloseAllUserClients(userID, reason string) int {
 			Str("user_id", userID).
 			Int("closed_connections", len(targets)).
 			Msg("Closed all WebSocket clients for user")
+	}
+	return len(targets)
+}
+
+// CloseAccessKeyClients disconnects every connection that authenticated
+// with the given access key (it was revoked). Returns how many were closed.
+func (h *Hub) CloseAccessKeyClients(accessKeyID string) int {
+	if accessKeyID == "" {
+		return 0
+	}
+	h.mu.RLock()
+	targets := make([]*Client, 0)
+	for _, clients := range h.clients {
+		for client := range clients {
+			if client.accessKeyID == accessKeyID {
+				targets = append(targets, client)
+			}
+		}
+	}
+	h.mu.RUnlock()
+
+	for _, client := range targets {
+		h.removeAndCloseClient(client, websocket.ClosePolicyViolation, CloseReasonAccessKeyRevoked)
 	}
 	return len(targets)
 }

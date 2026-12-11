@@ -36,7 +36,6 @@ import {
   type AnalyticsEventName,
   type SettingKey,
   type SettingValue,
-  type TransactionEntry,
 } from './events';
 
 const POSTHOG_KEY = import.meta.env.VITE_POSTHOG_KEY;
@@ -386,17 +385,6 @@ export function captureScrubbedException(props: Record<string, unknown>): void {
 }
 
 // Name-only helpers kept for existing call sites.
-export const trackTransactionLogged = (entry: TransactionEntry): void =>
-  track('Transaction Logged', { entry });
-export const trackTransactionEdited = (): void => track('Transaction Edited');
-export const trackTransactionDeleted = (): void => track('Transaction Deleted');
-export const trackAssignmentUpserted = (): void => track('Assignment Upserted');
-export const trackCategoryAdded = (): void => track('Category Added');
-export const trackCategoryEdited = (): void => track('Category Edited');
-export const trackCategoryDeleted = (): void => track('Category Deleted');
-export const trackCategoryGroupAdded = (): void => track('Category Group Added');
-export const trackCategoryGroupEdited = (): void => track('Category Group Edited');
-export const trackCategoryGroupDeleted = (): void => track('Category Group Deleted');
 export const trackBudgetCreated = (): void => track('Budget Created');
 export const trackImportedFromYnab = (): void => track('Imported from YNAB');
 export const trackImportedCsvPdf = (): void => track('Imported CSV/PDF');
@@ -408,25 +396,20 @@ export const trackSignupViewed = (): void => track('Signup Viewed');
 // Commerce
 // ---------------------------------------------------------------------------
 
-export interface CommercePlanProps {
-  plan: 'monthly' | 'yearly';
-  amount: number; // plan price in cents
-  currency: string; // ISO code, e.g. 'USD'
-}
-
-/** Fire on the post-checkout success page once payment is confirmed. */
-export function trackPurchase(props: CommercePlanProps): void {
-  const { plan, amount, currency } = props;
-  if (plan !== 'monthly' && plan !== 'yearly') return;
-  if (!Number.isFinite(amount) || !/^[A-Z]{3}$/.test(currency)) return;
-  dispatch('Purchase', { plan, amount: Math.round(amount), currency });
-}
-
 export type CancelReason = AnalyticsEventArgs<'Subscription Canceled'>[0]['reason'];
 
-/** Fire after a successful cancellation; only the reason option, never notes. */
-export function trackSubscriptionCanceled(reason: CancelReason): void {
-  track('Subscription Canceled', { reason });
+/**
+ * Fire after a successful cancellation: the reason option, whether a note was
+ * written, and the note itself (trimmed, capped at 1,000 characters, left out
+ * when empty).
+ */
+export function trackSubscriptionCanceled(reason: CancelReason, note = ''): void {
+  const text = note.trim();
+  track('Subscription Canceled', {
+    reason,
+    has_note: text ? 'yes' : 'no',
+    ...(text ? { note: text } : {}),
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -500,15 +483,4 @@ export function initAnalytics(): void {
   } catch {
     /* no-op */
   }
-}
-
-/** Test-only: reset module state. */
-export function __resetAnalyticsForTests(): void {
-  subject = { kind: 'pending' };
-  client = null;
-  loading = null;
-  identifiedId = null;
-  queue = [];
-  rtaMode = null;
-  rateWindows.clear();
 }

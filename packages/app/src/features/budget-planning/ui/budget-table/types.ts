@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
 import type { GetMonthlyBudgetRow, Goal } from '@budgero/core/browser';
 import type { BudgetRow } from '../../lib/budget-transforms';
-import type { FilterType } from '../SearchAndFilterControls';
 
 export interface BudgetTableToolbarControls {
   searchTerm: string;
   onSearchChange: (value: string) => void;
-  filterType: FilterType;
-  onFilterChange: (value: FilterType) => void;
+  /** The budget view menu, or null where the table shows every category. */
+  viewMenu: ReactNode;
   collapsedGroups: Set<string>;
   onToggleAllGroups: () => void;
   onResetOrder?: () => void;

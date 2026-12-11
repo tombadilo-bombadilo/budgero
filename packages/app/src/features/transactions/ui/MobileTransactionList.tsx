@@ -223,14 +223,7 @@ export const MobileTransactionList = React.memo(function MobileTransactionList({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [
-    tight,
-    visibleCount,
-    transactions.length,
-    pageSize,
-    hasMoreFromServer,
-    onReachEnd,
-  ]);
+  }, [tight, visibleCount, transactions.length, pageSize, hasMoreFromServer, onReachEnd]);
 
   // Group transactions by date, timezone-agnostic, newest first
   // While sorted by another column, a header starts each run of same-day rows.
@@ -379,11 +372,11 @@ export const MobileTransactionList = React.memo(function MobileTransactionList({
           <div
             ref={sentinelRef}
             className="flex h-8 items-center justify-center"
-            aria-hidden={!(isLoadingMore || visibleCount < transactions.length || hasMoreFromServer)}
+            aria-hidden={
+              !(isLoadingMore || visibleCount < transactions.length || hasMoreFromServer)
+            }
           >
-            {(isLoadingMore ||
-              visibleCount < transactions.length ||
-              hasMoreFromServer) && (
+            {(isLoadingMore || visibleCount < transactions.length || hasMoreFromServer) && (
               <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
             )}
           </div>

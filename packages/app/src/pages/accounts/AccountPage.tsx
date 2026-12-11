@@ -55,9 +55,13 @@ import {
 import { AccountHeader } from './components/AccountHeader';
 import { FlowStat } from './components/FlowStat';
 import { ValueChangeStat } from './components/ValueChangeStat';
+import { ExchangeRateChangeRow } from './components/ExchangeRateChangeRow';
 import { AccountSummaryCards } from './components/AccountSummaryCards';
 import { AccountDateRangeControls } from './components/AccountDateRangeControls';
 import { AccountTransactionsSection } from './components/AccountTransactionsSection';
+
+/** Rates to read, not to compute with: six decimals at most. */
+const formatRateForDisplay = (rate: number) => formatExchangeRate(rate, 6);
 
 export default function AccountPage() {
   const { t } = useLingui();
@@ -366,12 +370,7 @@ export default function AccountPage() {
         )}
       >
         {/* Mobile Header */}
-        <div
-          className={cn(
-            'sm:hidden px-3 pt-3 pb-1 space-y-2',
-            isTightLayout && 'hidden'
-          )}
-        >
+        <div className={cn('sm:hidden px-3 pt-3 pb-1 space-y-2', isTightLayout && 'hidden')}>
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
               <AccountGlyph
@@ -474,7 +473,7 @@ export default function AccountPage() {
                     summary={revaluationSummary}
                     onBudget={Boolean(selectedAccount.OnBudget)}
                     formatBudgetMilliAmount={formatBudgetMilliAmount}
-                    formatRate={formatExchangeRate}
+                    formatRate={formatRateForDisplay}
                     accountCurrency={selectedAccount.Currency}
                     budgetCurrency={selectedBudget.DisplayCurrency}
                     size="sm"
@@ -566,7 +565,7 @@ export default function AccountPage() {
                   summary={revaluationSummary}
                   onBudget={Boolean(selectedAccount.OnBudget)}
                   formatBudgetMilliAmount={formatBudgetMilliAmount}
-                  formatRate={formatExchangeRate}
+                  formatRate={formatRateForDisplay}
                   accountCurrency={selectedAccount.Currency}
                   budgetCurrency={selectedBudget.DisplayCurrency}
                   size="md"
@@ -594,6 +593,21 @@ export default function AccountPage() {
             </Alert>
           </div>
         )}
+
+        {selectedAccount &&
+          selectedBudget &&
+          selectedAccount.Currency !== selectedBudget.DisplayCurrency && (
+            <div className="px-3 pb-3 sm:px-6">
+              <ExchangeRateChangeRow
+                accountId={selectedAccount.ID}
+                summary={revaluationSummary}
+                onBudget={Boolean(selectedAccount.OnBudget)}
+                formatBudgetMilliAmount={formatBudgetMilliAmount}
+                accountCurrency={selectedAccount.Currency}
+                budgetCurrency={selectedBudget.DisplayCurrency}
+              />
+            </div>
+          )}
 
         {/* Transactions Section — Tight: internal scroll so chrome pins like Planning */}
         <div

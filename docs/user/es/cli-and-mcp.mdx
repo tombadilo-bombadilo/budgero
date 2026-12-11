@@ -1,0 +1,160 @@
+---
+title: "CLI y MCP"
+summary: "Conecta la herramienta de línea de comandos de Budgero o un asistente de IA (MCP) a tu presupuesto con un código de un solo uso, elige lo que puede hacer y revócalo cuando quieras."
+section: integrations
+topicId: cli-and-mcp
+badge: "Nuevo"
+order: 30
+takeaways:
+  - "En Ajustes → Claves de acceso, selecciona Conectar un dispositivo, elige un nombre y los permisos, y obtienes un código de un solo uso válido durante 10 minutos."
+  - "En el dispositivo, ejecuta npx budgero@latest connect y escribe el código. El dispositivo recibe su propia clave de acceso y la clave del espacio de trabajo, cifradas con el código."
+  - "Las claves de Solo lectura no pueden cambiar nada. Las claves de Lectura y escritura pueden añadir y editar; para eliminar hace falta además la opción Permitir eliminar. Revoca una clave para desconectar el dispositivo al instante."
+  - "Una conexión cubre todos los presupuestos del espacio de trabajo: budgero budgets los muestra, --budget elige uno para un comando y budgero use cambia el presupuesto predeterminado."
+---
+
+La herramienta de línea de comandos de Budgero (`budgero` en npm) te permite leer y cambiar tu presupuesto desde una terminal. También incluye un servidor MCP, así que los asistentes de IA compatibles con el Model Context Protocol (MCP), como Claude Desktop, Claude Code, Cursor o VS Code, pueden trabajar con tu presupuesto.
+
+Cada dispositivo conectado recibe su propia **clave de acceso** para un espacio de trabajo. Tú eliges lo que puede hacer la clave y puedes revocarla cuando quieras.
+
+## Conectar un dispositivo
+
+1. En Budgero, abre el presupuesto que quieres como predeterminado y ve a **Ajustes → Claves de acceso**.
+2. Selecciona **Conectar un dispositivo**.
+3. Escribe un nombre para el dispositivo, por ejemplo «Portátil».
+4. Elige los permisos (ver abajo) y selecciona **Crear código**.
+5. Budgero muestra un código como `K7QM-2XRP-9DWA`. En el dispositivo, ejecuta:
+
+   ```bash
+   npx budgero@latest connect
+   ```
+
+6. Escribe el código cuando el comando lo pida. El comando te indica a qué espacio de trabajo se ha conectado y cuál es el presupuesto predeterminado.
+
+El código funciona **una sola vez** y caduca a los **10 minutos**. Si caduca, selecciona **Crear un código nuevo** en el mismo diálogo.
+
+Necesitas Node.js en el dispositivo para ejecutar `npx`. En Windows, si PowerShell indica que la ejecución de scripts está deshabilitada, escribe `npx.cmd` en lugar de `npx`.
+
+**¿Budgero autoalojado?** Sin más opciones, el comando se conecta a Budgero Cloud. Añade `--server` con la dirección de tu servidor, por ejemplo:
+
+```bash
+npx budgero@latest connect --server https://budget.example.com
+```
+
+El diálogo **Conectar un dispositivo** muestra el comando completo para tu servidor.
+
+## Permisos
+
+| Opción | Qué puede hacer el dispositivo |
+|---|---|
+| **Solo lectura** | Ver cuentas, categorías, transacciones y el presupuesto. No puede cambiar nada. |
+| **Lectura y escritura** | Además, añadir y editar transacciones, asignar dinero y mover dinero entre categorías. |
+| **Permitir eliminar** | Además, eliminar transacciones. Solo disponible con Lectura y escritura. |
+
+Empieza con **Solo lectura** si solo quieres informes o respuestas a tus preguntas. Para cambiar los permisos de un dispositivo, revoca su clave y vuelve a conectarlo con un código nuevo.
+
+## Comandos
+
+Después de conectar, ejecuta `budgero` (o `npx budgero@latest`) con un comando:
+
+| Comando | Qué hace |
+|---|---|
+| `budgero budget` | Este mes: Por asignar, y asignado, actividad y disponible de cada categoría. Añade `--month 2026-11` para otro mes. |
+| `budgero accounts` | Las cuentas y sus saldos. |
+| `budgero categories` | Las categorías y sus grupos. |
+| `budgero tx list` | Las transacciones, primero las más recientes. Filtra con `--month`, `--account` o `--category`. Busca con `-q` (beneficiario, memo, líneas divididas, referencia del banco) y filtra por importe (`--amount`, `--min`, `--max`, `--inflow`, `--outflow`) o por estado (`--status uncleared`, `cleared` o `reconciled`). |
+| `budgero tx duplicates` | Posibles entradas duplicadas: transacciones de la misma cuenta con el mismo importe, con 3 días de diferencia como máximo (cámbialo con `--days`). No cambia nada. |
+| `budgero tx add 12.50 "Lidl" --account Corriente --category Supermercado` | Añadir una transacción. Añade `--inflow` para un ingreso. |
+| `budgero tx edit` / `budgero tx delete` | Cambiar o eliminar una transacción. Eliminar necesita **Permitir eliminar**. |
+| `budgero transfer 300 --from Corriente --to Ahorro` | Mover dinero entre cuentas. |
+| `budgero assign 450 --category Supermercado` | Fijar la cantidad asignada a una categoría en el mes. |
+| `budgero move 50 --from Ocio --to Supermercado` | Mover dinero entre categorías. `rta` significa Por asignar. |
+| `budgero status` | La conexión, el presupuesto predeterminado y el estado de la sincronización. |
+
+Añade `--json` a cualquier comando para obtener una salida para scripts. Igual que la app, `assign` y `move` no te dejan asignar más que Por asignar ni gastar de más en un mes posterior.
+
+## Las mismas reglas que la app
+
+La herramienta de línea de comandos y las herramientas para asistentes siguen las reglas de la app. Rechazan un cambio que la app no te deja hacer, y el mensaje dice por qué:
+
+- **Los importes** tienen como máximo tantos decimales como la moneda: 2 en la mayoría de las monedas (USD, EUR), ninguno en JPY y hasta 8 en criptomonedas. Por ejemplo, 1.005 USD se rechaza.
+- **Asignar y mover** funcionan solo con las categorías que muestra la página del presupuesto. Ingresos, Transferencias y Sin categorizar no son categorías del presupuesto. Si antes se asignó dinero a una de ellas, puedes volver a poner ese importe en 0.
+- **La categoría Transferencias** es solo para transferencias. Para mover dinero entre cuentas, usa `budgero transfer` (o **add_transfer**). La categoría Ingresos es para ingresos y para devoluciones de ingresos.
+- **Un lado de una transferencia** entre dos cuentas del presupuesto no tiene categoría y no se puede mover a otra cuenta. Elimina la transferencia y añade una nueva. Si eliminas un lado de una transferencia, el otro lado también se elimina, y el resultado muestra los dos.
+- **Las fechas** deben ser días reales (2026-02-31 se rechaza), y una fecha de inicio no puede ser posterior a una fecha de fin.
+
+`budgero budget` y **get_ready_to_assign** también muestran qué modo de [Por asignar](/docs/ready-to-assign) usa el presupuesto. En el modo **Acumulativo** (predeterminado), Por asignar es igual en todos los meses. En el modo **Mensual**, cada mes tiene su propia cifra. Los saldos de las cuentas son el saldo de hoy, como en la app: las transacciones con una fecha futura no cuentan.
+
+## Todos los presupuestos del espacio de trabajo
+
+Una conexión cubre **todos los presupuestos del espacio de trabajo**. El presupuesto que estaba abierto cuando creaste el código es el **presupuesto predeterminado**. Los comandos lo usan, salvo que elijas otro:
+
+| Comando | Qué hace |
+|---|---|
+| `budgero budgets` | Los presupuestos del espacio de trabajo. El predeterminado aparece marcado. |
+| `budgero accounts --budget Vacaciones` | Añade `--budget` con un nombre o un id a cualquier comando para usar otro presupuesto. |
+| `budgero use Vacaciones` | Hacer que otro presupuesto sea el predeterminado. |
+
+Las cuentas y las categorías se buscan por nombre dentro del presupuesto elegido. Si `budgero mcp` está en marcha cuando cambias el predeterminado, reinícialo.
+
+## Usarlo con un asistente de IA (MCP)
+
+`budgero mcp` es un servidor MCP estándar, así que funciona con cualquier cliente MCP, por ejemplo Claude Desktop, Claude Code, OpenAI Codex, Cursor, VS Code, Gemini CLI, Windsurf o Zed. Después de conectar, añádelo a tu asistente. La mayoría de los asistentes usan una configuración como esta:
+
+```json
+{
+  "mcpServers": {
+    "budgero": {
+      "command": "npx",
+      "args": ["-y", "budgero@latest", "mcp"]
+    }
+  }
+}
+```
+
+El asistente recibe estas herramientas:
+
+- **list_budgets**: los presupuestos del espacio de trabajo. Todas las demás herramientas tienen un argumento opcional **budget** (un nombre o un id). Sin él, usan el presupuesto predeterminado. Cuando nombras un presupuesto, el asistente lo busca con list_budgets.
+- **get_budget_month** y **get_ready_to_assign**: el presupuesto de un mes y Por asignar, con el modo de Por asignar y una explicación corta.
+- **list_accounts**, **list_categories** y **list_transactions**: cuentas, categorías y transacciones. **list_transactions** también da el número de transacciones que coinciden, para que el asistente sepa cuándo hay más. También puede buscar (beneficiario, memo, líneas divididas y la referencia del banco de las transacciones importadas) y filtrar por importe y por estado (sin confirmar, confirmada o conciliada), para que el asistente encuentre un movimiento del banco cuando concilias.
+- **find_duplicates**: posibles entradas duplicadas, es decir, transacciones de la misma cuenta con el mismo importe y pocos días de diferencia. Solo las muestra y no cambia nada.
+- **add_transaction**, **update_transaction** y **delete_transaction**: añadir y cambiar transacciones. Eliminar necesita **Permitir eliminar**.
+- **add_transfer**, **assign_to_category** y **move_money**: transferencias entre cuentas, asignar dinero y mover dinero entre categorías.
+
+Con una clave de Solo lectura, el asistente recibe solo las herramientas de lectura. Para un asistente que se conecta por HTTP, ejecuta `budgero mcp --http`. Solo escucha en tu propio ordenador y muestra un token para darle al asistente.
+
+### Claude Desktop
+
+1. Instala Node.js 22 o posterior en el mismo ordenador. En Windows, instala Node.js para Windows (un entorno Linux dentro de WSL no cuenta).
+2. Conecta ese ordenador: `npx budgero@latest connect`.
+3. En Claude Desktop, abre **Settings → Developer → Edit Config** y añade la configuración de arriba a `claude_desktop_config.json`.
+4. Cierra Claude Desktop por completo y vuelve a abrirlo. Las herramientas de Budgero aparecen en el menú de herramientas.
+
+### Asistentes de línea de comandos
+
+```bash
+claude mcp add budgero -- npx -y budgero@latest mcp   # Claude Code
+codex mcp add budgero -- npx -y budgero@latest mcp    # OpenAI Codex
+gemini mcp add budgero npx -y budgero@latest mcp      # Gemini CLI
+```
+
+### Por qué se ejecuta en tu ordenador
+
+Los servidores de Budgero solo guardan datos cifrados y nunca tienen la clave de tu espacio de trabajo, así que no pueden leer tu presupuesto. Tu presupuesto solo es legible en un dispositivo que tiene la clave. `budgero mcp` lo descifra en tu ordenador y tu asistente habla con él allí.
+
+Por eso los asistentes que solo se conectan a servidores en internet, como ChatGPT en la web y en la app de ChatGPT, no pueden usar Budgero. OpenAI Codex ejecuta servidores MCP en tu ordenador y funciona.
+
+### Actualizaciones
+
+`npx -y budgero@latest` comprueba si hay una versión nueva cada vez que se inicia. Sin `@latest`, npx puede seguir usando una copia antigua que guardó antes. Después de una actualización, reinicia tu asistente para que inicie la nueva versión.
+
+## Revocar una clave
+
+Ve a **Ajustes → Claves de acceso** y selecciona el icono de eliminar junto al dispositivo. La clave deja de funcionar al instante y se cierran las conexiones abiertas de ese dispositivo. Para volver a conectar el dispositivo, crea un código nuevo.
+
+## Privacidad y seguridad
+
+- Tu presupuesto sigue cifrado de extremo a extremo. La app cifra los datos de conexión (la clave de acceso y la clave del espacio de trabajo) en tu navegador con una clave derivada del código. El código nunca llega al servidor de Budgero, así que el servidor no puede leerlos.
+- El dispositivo guarda su clave de acceso y la clave del espacio de trabajo en su propia carpeta de configuración de Budgero. Trata esa carpeta como una contraseña.
+- Una clave de acceso solo llega al espacio de trabajo para el que se creó. No puede crear ni revocar otras claves.
+- Si pierdes un dispositivo, revoca su clave.
+- Lo que un asistente de IA lee con estas herramientas (por ejemplo transacciones e importes) llega a la empresa que opera el asistente, como cualquier otra cosa que compartas en un chat. Usa una clave de solo lectura si el asistente no debe cambiar nada.

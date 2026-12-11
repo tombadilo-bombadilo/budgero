@@ -1,18 +1,15 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
-import { Search, ChevronUp, ChevronDown, Filter, RotateCcw } from 'lucide-react';
+import { Search, ChevronUp, ChevronDown, RotateCcw } from 'lucide-react';
 import { Button } from '@shared/ui/button';
 import { Input } from '@shared/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
 import { cn } from '@shared/lib/utils';
-
-export type FilterType = 'all' | 'overspent' | 'underfunded' | 'overfunded';
 
 interface SearchAndFilterControlsProps {
   searchTerm: string;
   onSearchChange: (value: string) => void;
-  filterType: FilterType;
-  onFilterChange: (value: FilterType) => void;
+  /** The budget view menu (BudgetViewMenu); nothing shows when null. */
+  viewMenu?: ReactNode;
   collapsedGroups: Set<string>;
   onToggleAllGroups: () => void;
   hideSearch?: boolean;
@@ -28,8 +25,7 @@ interface SearchAndFilterControlsProps {
 export function SearchAndFilterControls({
   searchTerm,
   onSearchChange,
-  filterType,
-  onFilterChange,
+  viewMenu,
   collapsedGroups,
   onToggleAllGroups,
   hideSearch = false,
@@ -47,40 +43,17 @@ export function SearchAndFilterControls({
     return null;
   }
 
-  const filterSelect = !hideFilter ? (
-    <div
-      className={cn(
-        'w-full min-w-0',
-        inlineFilterOnDesktop && 'lg:w-auto lg:min-w-[150px] lg:flex-none'
-      )}
-    >
-      <Select value={filterType} onValueChange={(value) => onFilterChange(value as FilterType)}>
-        <SelectTrigger
-          size="sm"
-          className="h-8 w-full rounded-lg border-border/70 bg-card/50 text-xs font-medium shadow-none transition-colors hover:bg-muted/60"
-        >
-          <div className="flex min-w-0 items-center gap-1.5">
-            <Filter className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-            <SelectValue placeholder={t`Filter`} />
-          </div>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">
-            <Trans>All Categories</Trans>
-          </SelectItem>
-          <SelectItem value="overspent">
-            <Trans>Overspent</Trans>
-          </SelectItem>
-          <SelectItem value="underfunded">
-            <Trans>Underfunded Goals</Trans>
-          </SelectItem>
-          <SelectItem value="overfunded">
-            <Trans>Overfunded Goals</Trans>
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </div>
-  ) : null;
+  const filterSelect =
+    !hideFilter && viewMenu ? (
+      <div
+        className={cn(
+          'w-full min-w-0',
+          inlineFilterOnDesktop && 'lg:w-auto lg:min-w-[150px] lg:max-w-[220px] lg:flex-none'
+        )}
+      >
+        {viewMenu}
+      </div>
+    ) : null;
 
   return (
     <div className={cn('space-y-2', inlineFilterOnDesktop && 'lg:space-y-0')}>
