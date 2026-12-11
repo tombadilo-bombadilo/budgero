@@ -85,6 +85,25 @@ Das ist das Werkzeug für: Karteneinkäufe im Ausland (Banken schlagen ihre eige
 
 **Aufteilungszeilen, die umbuchen.** Eine Aufteilungszeile mit dem Empfänger **Transfer: &lt;Konto&gt;** bucht diesen Teil der Transaktion auf das andere Konto. Zwischen Konten im Budget ist ihre Kategorie immer Umbuchungen. Eine Zeile auf ein Konto außerhalb des Budgets kann eine Kategorie behalten (zum Beispiel eine Hypothekenrate) oder keine, dann verlässt das Geld „Zu budgetieren“. Führt das andere Konto eine andere Währung, fragt die Zeile, wie viel dort **empfangen** wurde (bei einem Zufluss: von dort **gesendet**), vorausgefüllt mit dem Tageskurs: Genau dieser Betrag landet auf dem anderen Konto und bleibt, wenn du die Transaktion später änderst.
 
+## Wechselkursgewinne und -verluste
+
+Geld zwischen zwei Währungen zu bewegen geht fast nie genau auf. Die Bank nutzt ihren eigenen Kurs, oft mit einer eingerechneten Gebühr. Was ankommt, ist deshalb meist etwas weniger wert als das, was abgegangen ist. Budgero zeigt dir diese Differenz, statt sie zu verstecken.
+
+**Bevor du speicherst.** Wenn eine Umbuchung zwei eingegebene Beträge hat (im Formular, im Dialog **Umbuchungskurs** oder wenn du [zwei vorhandene Transaktionen verknüpfst](/docs/accounts)), vergleicht Budgero sie zum heutigen Marktkurs und nennt dir das Ergebnis: *Du sendest 25,00 USD. Du erhältst 10,00 EUR, heute 10,84 USD wert. Wechselkursverlust: 14,16 USD.* Sind beide Konten in deinem Budget, steht dort auch, dass „Zu budgetieren“ um diesen Betrag sinkt (oder steigt).
+
+**So wird gerechnet.**
+
+1. Beide Beträge werden genau so gespeichert, wie deine Kontoauszüge sie zeigen.
+2. Innerhalb der Umbuchung zählen beide Seiten in deiner Budgetwährung mit demselben Wert. Eine Umbuchung erzeugt oder entfernt von sich aus nie Geld. „Zu budgetieren“ und das Geld auf deinen Konten stimmen deshalb immer überein.
+3. Direkt nach dem Speichern wird das Fremdwährungskonto zum heutigen Marktkurs bewertet. Die Lücke zwischen dem, was du bezahlt hast, und dem, was das Geld jetzt wert ist, ist dein Wechselkursgewinn oder -verlust.
+
+**Wo du es siehst.**
+
+- Im Fremdwährungskonto als schreibgeschützte Zeile **Wechselkursänderung** über den Transaktionen. Das ist keine Transaktion: Der Saldo in der Währung des Kontos hat sich nicht geändert. Klicke darauf, um die letzten Änderungen und eine Erklärung zu sehen.
+- In der Aufschlüsselung von **Zu budgetieren** als **Wechselkursänderungen**. Dort zählen nur Konten im Budget. Ein Konto außerhalb des Budgets verändert stattdessen dein Nettovermögen.
+
+Budgero führt eine solche Zahl pro Konto und Tag. Sie enthält den Wechselkursgewinn oder -verlust der Umbuchungen dieses Tages zusammen mit der normalen Kursbewegung des Tages auf dem Geld, das du in dieser Währung hältst. Korrigierst oder löschst du die Umbuchung, korrigiert sich die Zahl sofort.
+
 ## Manuelle Kurse: Budgetierung ohne Kurs-Feed
 
 Manuelle Kurse sind feste Kurse, die du selbst eingibst. Sie werden verwendet, wenn abgerufene Kurse nicht verfügbar sind — [offline](/docs/offline) oder auf einer [Self-Hosting](/docs/self-hosting-guide)-Instanz, die du nicht mit einer Kurs-API verbunden hast. Leg sie einmal für die Währungspaare fest, die du nutzt, und Multi-Währung funktioniert auch ohne Netzwerkverbindung. Einzelne Transaktionen kannst du später jederzeit mit Overrides korrigieren.

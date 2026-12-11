@@ -85,6 +85,25 @@ Dit is het hulpmiddel voor: kaartaankopen in het buitenland (banken voegen hun e
 
 **Splitregels die overboeken.** Een splitregel met als begunstigde **Transfer: &lt;rekening&gt;** boekt dat deel van de transactie over naar de andere rekening. Tussen rekeningen binnen het budget is de categorie altijd Overboekingen. Een regel naar een rekening buiten het budget kan een categorie houden (bijvoorbeeld een hypotheekbetaling) of geen, dan verlaat het geld Te verdelen. Gebruikt de andere rekening een andere valuta, dan vraagt de regel hoeveel daar is **ontvangen** (of bij een inkomst: daarvandaan is **verzonden**), vooraf ingevuld met de dagkoers: precies dat bedrag komt op de andere rekening en blijft staan als je de transactie later wijzigt.
 
+## Koerswinst en koersverlies
+
+Geld verplaatsen tussen twee valuta's komt bijna nooit precies uit. De bank gebruikt een eigen koers, vaak met kosten erin verwerkt. Wat aankomt is daardoor meestal iets minder waard dan wat is vertrokken. Budgero laat je dat verschil zien in plaats van het te verbergen.
+
+**Voordat je opslaat.** Als een overboeking twee ingevulde bedragen heeft (in het formulier, in het dialoogvenster **Overboekingskoers** of wanneer je [twee bestaande transacties koppelt](/docs/accounts)), vergelijkt Budgero ze tegen de marktkoers van vandaag en vertelt je de uitkomst: *Je verstuurt 25,00 USD. Je ontvangt 10,00 EUR, vandaag 10,84 USD waard. Koersverlies: 14,16 USD.* Zitten beide rekeningen in je budget, dan staat er ook dat «Te verdelen» met dat bedrag daalt (of stijgt).
+
+**Hoe het wordt geteld.**
+
+1. Beide bedragen worden precies zo opgeslagen als op je afschriften.
+2. Binnen de overboeking tellen beide kanten in je budgetvaluta voor dezelfde waarde. Een overboeking maakt of verwijdert uit zichzelf nooit geld. «Te verdelen» en het geld op je rekeningen kloppen daardoor altijd met elkaar.
+3. Direct na het opslaan wordt de rekening in vreemde valuta gewaardeerd tegen de marktkoers van vandaag. Het verschil tussen wat je betaalde en wat het geld nu waard is, is je koerswinst of koersverlies.
+
+**Waar je het ziet.**
+
+- In de rekening in vreemde valuta, als een alleen-lezen regel **Valutakoerswijziging** boven de transacties. Het is geen transactie: het saldo in de valuta van de rekening is niet veranderd. Klik erop voor de laatste wijzigingen en een uitleg.
+- In de uitsplitsing van **Te verdelen**, als **Valutakoerswijzigingen**. Daar tellen alleen rekeningen in je budget mee; een rekening buiten het budget verandert je nettovermogen.
+
+Budgero houdt één zo'n getal per rekening per dag bij. Het bevat de koerswinst of het koersverlies van de overboekingen van die dag, samen met de gewone koersbeweging van die dag op het geld dat je in die valuta aanhoudt. Corrigeer of verwijder je de overboeking, dan corrigeert het getal zich meteen.
+
 ## Handmatige wisselkoersen: budgetteren zonder wisselkoersfeed
 
 Handmatige wisselkoersen zijn vaste wisselkoersen die je zelf invoert, gebruikt wanneer opgehaalde wisselkoersen niet beschikbaar zijn — [offline](/docs/offline), of op een [zelf gehoste](/docs/self-hosting-guide) instantie die je niet met een wisselkoers-API hebt verbonden. Stel ze eenmaal in voor de paren die je gebruikt en multivaluta blijft werken zonder enige netwerkverbinding; je kunt later altijd afzonderlijke transacties corrigeren met handmatige aanpassingen.
