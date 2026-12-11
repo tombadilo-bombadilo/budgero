@@ -23080,7 +23080,7 @@ msgstr "Arreglar nombres de beneficiarios en MAYÚSCULAS"
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "Tight"
-msgstr "Compacto"
+msgstr "Muy compacta"
 
 #: src/pages/onboarding/onboarding-data.ts
 msgid "TikTok"

@@ -23080,7 +23080,7 @@ msgstr "Empfängernamen in GROSSBUCHSTABEN aufräumen"
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "Tight"
-msgstr "Kompakt"
+msgstr "Sehr kompakt"
 
 #: src/pages/onboarding/onboarding-data.ts
 msgid "TikTok"
