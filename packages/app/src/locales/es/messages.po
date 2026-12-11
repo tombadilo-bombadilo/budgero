@@ -1931,8 +1931,8 @@ msgid "<0/>Add split line"
 msgstr "<0/>Añadir línea dividida"
 
 #: src/features/transactions/ui/TransactionsToolbar.tsx
-msgid "<0/>Add Transaction"
-msgstr "<0/>Añadir transacción"
+#~ msgid "<0/>Add Transaction"
+#~ msgstr "<0/>Añadir transacción"
 
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "<0/>Add User"
@@ -2106,6 +2106,10 @@ msgstr "<0/>Limpiar selección"
 msgid "<0/>Collapse"
 msgstr "<0/>Contraer"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+#~ msgid "<0/>Collapse all"
+#~ msgstr "<0/>Contraer todo"
+
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "<0/>Collapse All"
 msgstr "<0/>Contraer todo"
@@ -2244,6 +2248,10 @@ msgstr "<0/>Clave de cifrado"
 #: src/features/budgeting/ui/BudgetToolbar.tsx
 msgid "<0/>Expand"
 msgstr "<0/>Expandir"
+
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+#~ msgid "<0/>Expand all"
+#~ msgstr "<0/>Expandir todo"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "<0/>Expand All"
@@ -3747,6 +3755,7 @@ msgid "Add a transaction"
 msgstr "Añadir una transacción"
 
 #: src/features/account-management/ui/AddAccountDialog.tsx
+#: src/pages/accounts/AccountsPage.tsx
 msgid "Add Account"
 msgstr "Añadir cuenta"
 
@@ -3893,6 +3902,7 @@ msgid "Add transaction"
 msgstr "Añadir transacción"
 
 #: src/app/layout/desktop-shell/HeaderBar.tsx
+#: src/features/transactions/ui/TransactionsToolbar.tsx
 #: src/widgets/command-palette/CommandPalette.tsx
 msgid "Add Transaction"
 msgstr "Añadir transacción"
@@ -5078,6 +5088,10 @@ msgstr "Icono de insignia"
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Bakery"
 msgstr "Panadería"
+
+#: src/pages/accounts/AccountPage.tsx
+msgid "Bal"
+msgstr "Saldo"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
@@ -6908,6 +6922,7 @@ msgstr "Espacios de trabajo colaborativos"
 msgid "Collapse"
 msgstr "Contraer"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
 #: src/pages/analytics/components/TargetTable.tsx
 #: src/pages/analytics/reports/VsExpenseReport.tsx
 msgid "Collapse all"
@@ -10076,6 +10091,7 @@ msgstr "Exo 2"
 msgid "Expand"
 msgstr "Expandir"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
 #: src/pages/analytics/components/TargetTable.tsx
 #: src/pages/analytics/reports/VsExpenseReport.tsx
 msgid "Expand all"
@@ -11574,6 +11590,11 @@ msgstr "Ocultar categorías ocultas"
 #: src/shared/ui/password-input.tsx
 msgid "Hide password"
 msgstr "Ocultar contraseña"
+
+#: src/features/transactions/ui/TransactionsToolbar.tsx
+#: src/pages/accounts/AccountsPage.tsx
+msgid "Hide search"
+msgstr "Ocultar búsqueda"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "Hide side panel"
@@ -13715,6 +13736,10 @@ msgstr "Pago mensual mín. (calculado)"
 msgid "Minimal rows, tap to expand."
 msgstr "Filas mínimas, toca para expandir."
 
+#: src/pages/settings/AppearancePage.tsx
+msgid "Minimal top bar and toolbar; one-row lists on Planning, Accounts, and Transactions; sticky group headers."
+msgstr "Barra superior y barra de herramientas mínimas; listas en una fila en Planificación, Cuentas y Transacciones; encabezados de grupo fijos."
+
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 #: src/features/reports/ui/notebook/HavingEditor.tsx
 #: src/features/reports/ui/SaveReportDialog.tsx
@@ -14004,6 +14029,10 @@ msgstr "Montserrat"
 msgid "More"
 msgstr "Más"
 
+#: src/pages/accounts/AccountsPage.tsx
+msgid "More account actions"
+msgstr "Más acciones de cuenta"
+
 #: src/pages/explorer-page/SqlQuestionView.tsx
 #: src/pages/reports/question/NotebookQuestionView.tsx
 msgid "More actions"
@@ -14014,6 +14043,10 @@ msgstr "Más acciones"
 msgid "More actions for {0}"
 msgstr "Más acciones para {0}"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "More budget actions"
+msgstr "Más acciones del presupuesto"
+
 #: src/features/reports/ui/notebook/viz/ChartTypePicker.tsx
 msgid "More chart types"
 msgstr "Más tipos de gráfico"
@@ -14021,6 +14054,10 @@ msgstr "Más tipos de gráfico"
 #: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "More than the open balance by {difference}"
 msgstr "{difference} más que el saldo pendiente"
+
+#: src/features/transactions/ui/TransactionsToolbar.tsx
+msgid "More transaction actions"
+msgstr "Más acciones de transacción"
 
 #: src/entities/account/model/accountTypes.ts
 #: src/features/page-guides/ui/guide-visuals.tsx
@@ -14324,6 +14361,7 @@ msgid "Needs two metrics and one grouping."
 msgstr "Necesita dos métricas y una agrupación."
 
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/pages/accounts/AllTransactionsPage.tsx
 #: src/pages/analytics/reports/InOutReport.tsx
 #: src/widgets/dashboard/CashflowTrendCard.tsx
 msgid "Net"
@@ -15116,6 +15154,7 @@ msgstr "Aún no hay miembros."
 
 #: src/features/budget-planning/ui/spending-drawer-mobile/TransactionList.tsx
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
+#: src/features/transactions/ui/mobile-transaction-card/TransactionCardHeader.tsx
 #: src/shared/lib/search-query-parser.ts
 #: src/widgets/command-palette/CommandPalette.tsx
 #: src/widgets/dashboard/AtAGlance.tsx
@@ -15697,6 +15736,10 @@ msgstr "Número de transacciones que generar"
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Number with trend"
 msgstr "Número con tendencia"
+
+#: src/pages/accounts/AccountsPage.tsx
+msgid "NW"
+msgstr "PN"
 
 #: src/shared/lib/theme/presets.ts
 msgid "Obsidian"
@@ -19065,6 +19108,10 @@ msgstr "Filas sin cuenta"
 #: src/features/transactions/ui/TransactionsToolbar.tsx
 msgid "Rows:"
 msgstr "Filas:"
+
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "RTA"
+msgstr "PA"
 
 #: src/pages/settings/AutomationRulesPage.tsx
 msgid "Rule created"
@@ -23030,6 +23077,10 @@ msgstr "hasta este mes"
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
 msgid "Tidy ALL-CAPS payee names"
 msgstr "Arreglar nombres de beneficiarios en MAYÚSCULAS"
+
+#: src/pages/settings/AppearancePage.tsx
+msgid "Tight"
+msgstr "Muy compacta"
 
 #: src/pages/onboarding/onboarding-data.ts
 msgid "TikTok"

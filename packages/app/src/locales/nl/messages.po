@@ -1931,8 +1931,8 @@ msgid "<0/>Add split line"
 msgstr "<0/>Splitregel toevoegen"
 
 #: src/features/transactions/ui/TransactionsToolbar.tsx
-msgid "<0/>Add Transaction"
-msgstr "<0/>Transactie toevoegen"
+#~ msgid "<0/>Add Transaction"
+#~ msgstr "<0/>Transactie toevoegen"
 
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "<0/>Add User"
@@ -2106,6 +2106,10 @@ msgstr "<0/>Selectie wissen"
 msgid "<0/>Collapse"
 msgstr "<0/>Inklappen"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+#~ msgid "<0/>Collapse all"
+#~ msgstr "<0/>Alles samenvouwen"
+
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "<0/>Collapse All"
 msgstr "<0/>Alles inklappen"
@@ -2244,6 +2248,10 @@ msgstr "<0/>Versleutelingssleutel"
 #: src/features/budgeting/ui/BudgetToolbar.tsx
 msgid "<0/>Expand"
 msgstr "<0/>Uitklappen"
+
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+#~ msgid "<0/>Expand all"
+#~ msgstr "<0/>Alles uitklappen"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "<0/>Expand All"
@@ -3747,6 +3755,7 @@ msgid "Add a transaction"
 msgstr "Een transactie toevoegen"
 
 #: src/features/account-management/ui/AddAccountDialog.tsx
+#: src/pages/accounts/AccountsPage.tsx
 msgid "Add Account"
 msgstr "Rekening toevoegen"
 
@@ -3893,6 +3902,7 @@ msgid "Add transaction"
 msgstr "Transactie toevoegen"
 
 #: src/app/layout/desktop-shell/HeaderBar.tsx
+#: src/features/transactions/ui/TransactionsToolbar.tsx
 #: src/widgets/command-palette/CommandPalette.tsx
 msgid "Add Transaction"
 msgstr "Transactie toevoegen"
@@ -5078,6 +5088,10 @@ msgstr "Badge-pictogram"
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Bakery"
 msgstr "Bakker"
+
+#: src/pages/accounts/AccountPage.tsx
+msgid "Bal"
+msgstr "Saldo"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
@@ -6908,6 +6922,7 @@ msgstr "Samenwerkingswerkruimtes"
 msgid "Collapse"
 msgstr "Samenvouwen"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
 #: src/pages/analytics/components/TargetTable.tsx
 #: src/pages/analytics/reports/VsExpenseReport.tsx
 msgid "Collapse all"
@@ -10076,6 +10091,7 @@ msgstr "Exo 2"
 msgid "Expand"
 msgstr "Uitklappen"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
 #: src/pages/analytics/components/TargetTable.tsx
 #: src/pages/analytics/reports/VsExpenseReport.tsx
 msgid "Expand all"
@@ -11574,6 +11590,11 @@ msgstr "Verborgen categorieën verbergen"
 #: src/shared/ui/password-input.tsx
 msgid "Hide password"
 msgstr "Wachtwoord verbergen"
+
+#: src/features/transactions/ui/TransactionsToolbar.tsx
+#: src/pages/accounts/AccountsPage.tsx
+msgid "Hide search"
+msgstr "Zoeken verbergen"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "Hide side panel"
@@ -13715,6 +13736,10 @@ msgstr "Min. maandelijkse betaling (berekend)"
 msgid "Minimal rows, tap to expand."
 msgstr "Minimale rijen, tik om uit te vouwen."
 
+#: src/pages/settings/AppearancePage.tsx
+msgid "Minimal top bar and toolbar; one-row lists on Planning, Accounts, and Transactions; sticky group headers."
+msgstr "Minimale bovenbalk en werkbalk; éénregelige lijsten op Planning, Rekeningen en Transacties; vastzittende groepskoppen."
+
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 #: src/features/reports/ui/notebook/HavingEditor.tsx
 #: src/features/reports/ui/SaveReportDialog.tsx
@@ -14004,6 +14029,10 @@ msgstr "Montserrat"
 msgid "More"
 msgstr "Meer"
 
+#: src/pages/accounts/AccountsPage.tsx
+msgid "More account actions"
+msgstr "Meer rekeningacties"
+
 #: src/pages/explorer-page/SqlQuestionView.tsx
 #: src/pages/reports/question/NotebookQuestionView.tsx
 msgid "More actions"
@@ -14014,6 +14043,10 @@ msgstr "Meer acties"
 msgid "More actions for {0}"
 msgstr "Meer acties voor {0}"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "More budget actions"
+msgstr "Meer budgetacties"
+
 #: src/features/reports/ui/notebook/viz/ChartTypePicker.tsx
 msgid "More chart types"
 msgstr "Meer grafiektypen"
@@ -14021,6 +14054,10 @@ msgstr "Meer grafiektypen"
 #: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "More than the open balance by {difference}"
 msgstr "{difference} meer dan het openstaande saldo"
+
+#: src/features/transactions/ui/TransactionsToolbar.tsx
+msgid "More transaction actions"
+msgstr "Meer transactieacties"
 
 #: src/entities/account/model/accountTypes.ts
 #: src/features/page-guides/ui/guide-visuals.tsx
@@ -14324,6 +14361,7 @@ msgid "Needs two metrics and one grouping."
 msgstr "Heeft twee metrieken en één groepering nodig."
 
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/pages/accounts/AllTransactionsPage.tsx
 #: src/pages/analytics/reports/InOutReport.tsx
 #: src/widgets/dashboard/CashflowTrendCard.tsx
 msgid "Net"
@@ -15116,6 +15154,7 @@ msgstr "Nog geen leden."
 
 #: src/features/budget-planning/ui/spending-drawer-mobile/TransactionList.tsx
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
+#: src/features/transactions/ui/mobile-transaction-card/TransactionCardHeader.tsx
 #: src/shared/lib/search-query-parser.ts
 #: src/widgets/command-palette/CommandPalette.tsx
 #: src/widgets/dashboard/AtAGlance.tsx
@@ -15697,6 +15736,10 @@ msgstr "Aantal te genereren transacties"
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Number with trend"
 msgstr "Getal met trend"
+
+#: src/pages/accounts/AccountsPage.tsx
+msgid "NW"
+msgstr "NW"
 
 #: src/shared/lib/theme/presets.ts
 msgid "Obsidian"
@@ -19065,6 +19108,10 @@ msgstr "Rijen zonder rekening"
 #: src/features/transactions/ui/TransactionsToolbar.tsx
 msgid "Rows:"
 msgstr "Rijen:"
+
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "RTA"
+msgstr "TV"
 
 #: src/pages/settings/AutomationRulesPage.tsx
 msgid "Rule created"
@@ -23030,6 +23077,10 @@ msgstr "tot en met deze maand"
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
 msgid "Tidy ALL-CAPS payee names"
 msgstr "Namen van begunstigden in HOOFDLETTERS opschonen"
+
+#: src/pages/settings/AppearancePage.tsx
+msgid "Tight"
+msgstr "Strak"
 
 #: src/pages/onboarding/onboarding-data.ts
 msgid "TikTok"

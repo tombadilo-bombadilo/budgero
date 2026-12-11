@@ -715,6 +715,11 @@ export default function AppearancePage() {
                     title: t`Table`,
                     description: t`Minimal rows, tap to expand.`,
                   },
+                  {
+                    value: 'tight',
+                    title: t`Tight`,
+                    description: t`Minimal top bar and toolbar; one-row lists on Planning, Accounts, and Transactions; sticky group headers.`,
+                  },
                 ] satisfies { value: MobileBudgetLayout; title: string; description: string }[]
               ).map((option) => {
                 const id = `mobile-budget-layout-${option.value}`;

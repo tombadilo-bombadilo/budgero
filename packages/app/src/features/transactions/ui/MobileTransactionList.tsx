@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   extractDateKey,
   isFutureDate,
@@ -25,6 +25,11 @@ import {
   hasReadOnlyTransferCategory,
   transferHasOffBudgetLeg,
 } from '@features/transactions/lib/transfer-category';
+import { OPAQUE_CARD_SURFACE } from '@features/budget-planning/ui/mobile-table-columns';
+
+/** Denser than Planning's MOBILE_TIGHT_ROW_PY — ledger rows, not budget cells. */
+const TX_TIGHT_ROW_PY = 'py-0.5 min-h-6';
+const TX_TIGHT_INITIAL_COUNT = 50;
 
 interface MobileTransactionListProps {
   transactions: GetTransactionsByAccountRow[];
@@ -61,6 +66,11 @@ interface MobileTransactionListProps {
   stickyFooter?: boolean;
   /** A column sort is active: keep the given order and hide running balances. */
   sorted?: boolean;
+  /** Mobile Tight: sticky date headers + dense ledger rows + infinite scroll. */
+  tight?: boolean;
+  /** Tight infinite scroll: fetch the next server page when the list nears its end. */
+  onReachEnd?: () => void | Promise<void>;
+  hasMoreFromServer?: boolean;
 }
 
 /** Date headers over runs of same-day rows, keeping the rows' (sorted) order. */
@@ -113,6 +123,9 @@ export const MobileTransactionList = React.memo(function MobileTransactionList({
   footerSize = 'default',
   stickyFooter = true,
   sorted = false,
+  tight = false,
+  onReachEnd,
+  hasMoreFromServer = false,
 }: MobileTransactionListProps) {
   const { t } = useLingui();
 
@@ -136,18 +149,81 @@ export const MobileTransactionList = React.memo(function MobileTransactionList({
     null
   );
   const [recatOpen, setRecatOpen] = useState(false);
+  const initialVisible = Math.max(pageSize, TX_TIGHT_INITIAL_COUNT);
+  const [visibleCount, setVisibleCount] = useState(initialVisible);
+  const [windowKey, setWindowKey] = useState(() => ({
+    tight,
+    headId: transactions[0]?.ID,
+    pageSize,
+  }));
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const loadingMoreRef = useRef(false);
   const selectedTransactionId = React.useMemo(() => {
     const raw = localStorage.getItem('expandTransactionId');
     const id = raw ? parseInt(raw) : NaN;
     return Number.isNaN(id) ? null : id;
   }, []);
 
-  // Slice data for current page (like SpendingDrawer pattern)
+  // Reset the infinite window when filters/search change the list head (render-time
+  // adjust — avoids setState-in-effect cascading renders).
+  const listHeadId = transactions[0]?.ID;
+  if (
+    tight !== windowKey.tight ||
+    listHeadId !== windowKey.headId ||
+    pageSize !== windowKey.pageSize
+  ) {
+    setWindowKey({ tight, headId: listHeadId, pageSize });
+    setVisibleCount(initialVisible);
+  } else if (tight && transactions.length < visibleCount) {
+    setVisibleCount(initialVisible);
+  }
+
+  // Slice data for current page — or a growing window in Tight infinite mode.
   const paginatedTransactions = useMemo(() => {
+    if (tight) {
+      return transactions.slice(0, visibleCount);
+    }
     const startIndex = page * pageSize;
     const endIndex = startIndex + pageSize;
     return transactions.slice(startIndex, endIndex);
-  }, [transactions, page, pageSize]);
+  }, [transactions, page, pageSize, tight, visibleCount]);
+
+  useEffect(() => {
+    if (!tight) return;
+    const el = sentinelRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const hit = entries[0]?.isIntersecting;
+        if (!hit || loadingMoreRef.current) return;
+
+        const hasLocalMore = visibleCount < transactions.length;
+        const canFetchMore = hasMoreFromServer && !!onReachEnd;
+        if (!hasLocalMore && !canFetchMore) return;
+
+        loadingMoreRef.current = true;
+        const step = Math.max(pageSize, TX_TIGHT_INITIAL_COUNT);
+        if (hasLocalMore) {
+          setVisibleCount((count) => Math.min(count + step, transactions.length));
+          loadingMoreRef.current = false;
+          return;
+        }
+
+        void Promise.resolve(onReachEnd?.())
+          .then(() => {
+            setVisibleCount((count) => count + step);
+          })
+          .finally(() => {
+            loadingMoreRef.current = false;
+          });
+      },
+      { root: null, rootMargin: '240px 0px', threshold: 0 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [tight, visibleCount, transactions.length, pageSize, hasMoreFromServer, onReachEnd]);
 
   // Group transactions by date, timezone-agnostic, newest first
   // While sorted by another column, a header starts each run of same-day rows.
@@ -188,27 +264,52 @@ export const MobileTransactionList = React.memo(function MobileTransactionList({
     );
   }
 
+  const showPagedFooter = !tight && totalPages > 1;
+
   return (
     <div className={containerClasses}>
       {/* Grouped Transaction Cards */}
-      <div className="space-y-3 min-h-[400px]">
-        {groupedTransactions.map(({ key, date, transactions }) => {
+      <div className={cn(tight ? 'min-h-[400px] space-y-0' : 'min-h-[400px] space-y-3')}>
+        {groupedTransactions.map(({ key, date, transactions: dayTransactions }) => {
           const displayDate = date
-            ? formatShortDate(date, { hideCurrentYear: true, weekday: 'long' })
+            ? formatShortDate(date, {
+                hideCurrentYear: true,
+                weekday: tight ? 'short' : 'long',
+              })
             : t`Unknown date`;
 
           return (
             <div key={key} className="space-y-0">
-              {/* Date Header */}
-              <div className="bg-background/95 backdrop-blur-sm -mx-3 px-3 py-1.5 mb-1.5">
-                <h3 className="text-xs font-medium text-foreground/80 tracking-wide">
+              {/* Date Header — sticky handoff like Planning category groups */}
+              <div
+                className={cn(
+                  tight
+                    ? cn(
+                        'sticky z-20 px-2 select-none',
+                        'top-[var(--transactions-chrome-offset,0px)]',
+                        OPAQUE_CARD_SURFACE,
+                        'border-b border-border/50 shadow-sm',
+                        'motion-safe:transition-shadow motion-safe:duration-150',
+                        TX_TIGHT_ROW_PY
+                      )
+                    : 'bg-background/95 backdrop-blur-sm -mx-3 px-3 py-1.5 mb-1.5'
+                )}
+                data-transactions-date-sticky={tight ? '' : undefined}
+              >
+                <h3
+                  className={cn(
+                    tight
+                      ? 'text-[0.625rem] font-semibold uppercase tracking-wide text-foreground/90'
+                      : 'text-xs font-medium text-foreground/80 tracking-wide'
+                  )}
+                >
                   {displayDate}
                 </h3>
               </div>
 
               {/* Transactions for this date */}
               <div className="space-y-0">
-                {transactions.map((transaction) => {
+                {dayTransactions.map((transaction) => {
                   const isSelected = rowSelection[transaction.ID.toString()] || false;
                   const forceExpand = selectedTransactionId === transaction.ID;
                   const isFutureTransaction = isFutureDate(transaction.Date);
@@ -219,6 +320,7 @@ export const MobileTransactionList = React.memo(function MobileTransactionList({
                       key={transaction.ID}
                       captureClicks
                       animatedSnapBack
+                      ignoreVerticalSwipes
                       onRightAction={() => {
                         setActiveTransaction(transaction);
                         setConfirmDeleteOpen(true);
@@ -254,7 +356,9 @@ export const MobileTransactionList = React.memo(function MobileTransactionList({
                         budgetId={effectiveBudgetId}
                         forceExpand={forceExpand}
                         isFutureTransaction={Boolean(isFutureTransaction)}
-                        hideRunningBalance={sorted}
+                        hideRunningBalance={sorted || tight}
+                        hideSelection={tight}
+                        tight={tight}
                       />
                     </SwipeRow>
                   );
@@ -264,8 +368,22 @@ export const MobileTransactionList = React.memo(function MobileTransactionList({
           );
         })}
 
+        {tight && (
+          <div
+            ref={sentinelRef}
+            className="flex h-8 items-center justify-center"
+            aria-hidden={
+              !(isLoadingMore || visibleCount < transactions.length || hasMoreFromServer)
+            }
+          >
+            {(isLoadingMore || visibleCount < transactions.length || hasMoreFromServer) && (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
+            )}
+          </div>
+        )}
+
         {/* Loading indicator when fetching more */}
-        {isLoadingMore && (
+        {!tight && isLoadingMore && (
           <div className="flex justify-center py-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Trans>
@@ -277,11 +395,15 @@ export const MobileTransactionList = React.memo(function MobileTransactionList({
         )}
       </div>
 
-      {/* Bottom spacer when no pagination (prevents overlap with mobile nav) */}
-      {totalPages <= 1 && <div className="sm:hidden" style={{ height: mobileBottomNavHeight }} />}
+      {/* Bottom spacer when no pagination (prevents overlap with mobile nav).
+          Tight registers use a fixed-height shell that already clears the nav. */}
+      {!tight && totalPages <= 1 && (
+        <div className="sm:hidden" style={{ height: mobileBottomNavHeight }} />
+      )}
+      {tight && <div className="sm:hidden h-4" aria-hidden />}
 
-      {/* Pagination Controls (hidden if single page) */}
-      {totalPages > 1 && (
+      {/* Pagination Controls (hidden in Tight infinite mode / single page) */}
+      {showPagedFooter && (
         <div
           className={cn(
             'flex items-center justify-between border-t border-border/50 bg-background/95 backdrop-blur',

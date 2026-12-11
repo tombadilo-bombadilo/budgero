@@ -364,7 +364,7 @@ func validateUserPreferences(prefs *domain.UserPreferences) error {
 	if !isOneOf(prefs.DesktopBudgetLayout, "cards", "compact", "table") {
 		return fmt.Errorf("%w: desktop_budget_layout", domain.ErrInvalidUserPreferences)
 	}
-	if !isOneOf(prefs.MobileBudgetLayout, "cards", "compact", "table") {
+	if !isOneOf(prefs.MobileBudgetLayout, "cards", "compact", "table", "tight") {
 		return fmt.Errorf("%w: mobile_budget_layout", domain.ErrInvalidUserPreferences)
 	}
 	if !isOneOf(prefs.MasterPasswordStorageMode, "memory", "session") {

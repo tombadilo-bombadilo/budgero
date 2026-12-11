@@ -1931,8 +1931,8 @@ msgid "<0/>Add split line"
 msgstr "<0/>Ajouter une ligne de ventilation"
 
 #: src/features/transactions/ui/TransactionsToolbar.tsx
-msgid "<0/>Add Transaction"
-msgstr "<0/>Ajouter une transaction"
+#~ msgid "<0/>Add Transaction"
+#~ msgstr "<0/>Ajouter une transaction"
 
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "<0/>Add User"
@@ -2106,6 +2106,10 @@ msgstr "<0/>Effacer la sélection"
 msgid "<0/>Collapse"
 msgstr "<0/>Réduire"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+#~ msgid "<0/>Collapse all"
+#~ msgstr "<0/>Tout réduire"
+
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "<0/>Collapse All"
 msgstr "<0/>Tout réduire"
@@ -2244,6 +2248,10 @@ msgstr "<0/>Clé de chiffrement"
 #: src/features/budgeting/ui/BudgetToolbar.tsx
 msgid "<0/>Expand"
 msgstr "<0/>Développer"
+
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+#~ msgid "<0/>Expand all"
+#~ msgstr "<0/>Tout déplier"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "<0/>Expand All"
@@ -3747,6 +3755,7 @@ msgid "Add a transaction"
 msgstr "Ajouter une transaction"
 
 #: src/features/account-management/ui/AddAccountDialog.tsx
+#: src/pages/accounts/AccountsPage.tsx
 msgid "Add Account"
 msgstr "Ajouter un compte"
 
@@ -3893,6 +3902,7 @@ msgid "Add transaction"
 msgstr "Ajouter une transaction"
 
 #: src/app/layout/desktop-shell/HeaderBar.tsx
+#: src/features/transactions/ui/TransactionsToolbar.tsx
 #: src/widgets/command-palette/CommandPalette.tsx
 msgid "Add Transaction"
 msgstr "Ajouter une transaction"
@@ -5078,6 +5088,10 @@ msgstr "Icône de badge"
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Bakery"
 msgstr "Boulangerie"
+
+#: src/pages/accounts/AccountPage.tsx
+msgid "Bal"
+msgstr "Solde"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
@@ -6908,6 +6922,7 @@ msgstr "Espaces de travail collaborateurs"
 msgid "Collapse"
 msgstr "Réduire"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
 #: src/pages/analytics/components/TargetTable.tsx
 #: src/pages/analytics/reports/VsExpenseReport.tsx
 msgid "Collapse all"
@@ -10076,6 +10091,7 @@ msgstr "Exo 2"
 msgid "Expand"
 msgstr "Déplier"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
 #: src/pages/analytics/components/TargetTable.tsx
 #: src/pages/analytics/reports/VsExpenseReport.tsx
 msgid "Expand all"
@@ -11574,6 +11590,11 @@ msgstr "Masquer les catégories masquées"
 #: src/shared/ui/password-input.tsx
 msgid "Hide password"
 msgstr "Masquer le mot de passe"
+
+#: src/features/transactions/ui/TransactionsToolbar.tsx
+#: src/pages/accounts/AccountsPage.tsx
+msgid "Hide search"
+msgstr "Masquer la recherche"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "Hide side panel"
@@ -13715,6 +13736,10 @@ msgstr "Paiement mensuel min. (calculé)"
 msgid "Minimal rows, tap to expand."
 msgstr "Lignes épurées, appuyez pour développer."
 
+#: src/pages/settings/AppearancePage.tsx
+msgid "Minimal top bar and toolbar; one-row lists on Planning, Accounts, and Transactions; sticky group headers."
+msgstr "Barre supérieure et barre d’outils minimales ; listes sur une ligne en Planification, Comptes et Transactions ; en-têtes de groupe épinglés."
+
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 #: src/features/reports/ui/notebook/HavingEditor.tsx
 #: src/features/reports/ui/SaveReportDialog.tsx
@@ -14004,6 +14029,10 @@ msgstr "Montserrat"
 msgid "More"
 msgstr "Plus"
 
+#: src/pages/accounts/AccountsPage.tsx
+msgid "More account actions"
+msgstr "Plus d’actions de compte"
+
 #: src/pages/explorer-page/SqlQuestionView.tsx
 #: src/pages/reports/question/NotebookQuestionView.tsx
 msgid "More actions"
@@ -14014,6 +14043,10 @@ msgstr "Plus d’actions"
 msgid "More actions for {0}"
 msgstr "Plus d'actions pour {0}"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "More budget actions"
+msgstr "Plus d’actions budgétaires"
+
 #: src/features/reports/ui/notebook/viz/ChartTypePicker.tsx
 msgid "More chart types"
 msgstr "Autres types de graphiques"
@@ -14021,6 +14054,10 @@ msgstr "Autres types de graphiques"
 #: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "More than the open balance by {difference}"
 msgstr "{difference} de plus que le solde ouvert"
+
+#: src/features/transactions/ui/TransactionsToolbar.tsx
+msgid "More transaction actions"
+msgstr "Plus d’actions de transaction"
 
 #: src/entities/account/model/accountTypes.ts
 #: src/features/page-guides/ui/guide-visuals.tsx
@@ -14324,6 +14361,7 @@ msgid "Needs two metrics and one grouping."
 msgstr "Nécessite deux métriques et un regroupement."
 
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/pages/accounts/AllTransactionsPage.tsx
 #: src/pages/analytics/reports/InOutReport.tsx
 #: src/widgets/dashboard/CashflowTrendCard.tsx
 msgid "Net"
@@ -15116,6 +15154,7 @@ msgstr "Aucun membre pour le moment."
 
 #: src/features/budget-planning/ui/spending-drawer-mobile/TransactionList.tsx
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
+#: src/features/transactions/ui/mobile-transaction-card/TransactionCardHeader.tsx
 #: src/shared/lib/search-query-parser.ts
 #: src/widgets/command-palette/CommandPalette.tsx
 #: src/widgets/dashboard/AtAGlance.tsx
@@ -15697,6 +15736,10 @@ msgstr "Nombre de transactions à générer"
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Number with trend"
 msgstr "Nombre avec tendance"
+
+#: src/pages/accounts/AccountsPage.tsx
+msgid "NW"
+msgstr "PN"
 
 #: src/shared/lib/theme/presets.ts
 msgid "Obsidian"
@@ -19065,6 +19108,10 @@ msgstr "Lignes sans compte"
 #: src/features/transactions/ui/TransactionsToolbar.tsx
 msgid "Rows:"
 msgstr "Lignes :"
+
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "RTA"
+msgstr "À aff."
 
 #: src/pages/settings/AutomationRulesPage.tsx
 msgid "Rule created"
@@ -23030,6 +23077,10 @@ msgstr "jusqu'à ce mois-ci"
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
 msgid "Tidy ALL-CAPS payee names"
 msgstr "Nettoyer les noms de bénéficiaires en MAJUSCULES"
+
+#: src/pages/settings/AppearancePage.tsx
+msgid "Tight"
+msgstr "Serré"
 
 #: src/pages/onboarding/onboarding-data.ts
 msgid "TikTok"

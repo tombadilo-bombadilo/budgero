@@ -42,6 +42,8 @@ import { MobileTransactionList } from '@features/transactions/ui/MobileTransacti
 import { DesktopTransactionTable } from '@features/transactions/ui/desktop-table';
 import { useUiStore } from '@shared/store/useUiStore';
 import { useIsMobile } from '@shared/hooks/useIsMobile';
+import { isTightMobileLayout } from '@features/budget-planning/ui/mobile-table-columns';
+import { cn } from '@shared/lib/utils';
 import { useLabels } from '@entities/label/api/useLabels';
 import { useAccounts } from '@entities/account/api/useAccounts';
 import { useCategoryGroups } from '@entities/category/api/useCategories';
@@ -135,6 +137,8 @@ export function TransactionsTable({
   const { t, i18n } = useLingui();
 
   const isMobile = useIsMobile();
+  const mobileBudgetLayout = useUiStore((s) => s.mobileBudgetLayout);
+  const isTightLayout = isMobile && isTightMobileLayout(mobileBudgetLayout);
   // Pagination state (search state lives in useTransactionSearch, below)
   const [showOnlyUncategorized, setShowOnlyUncategorized] = React.useState(false);
   const [showOnlyUncleared, setShowOnlyUncleared] = React.useState(false);
@@ -570,7 +574,7 @@ export function TransactionsTable({
 
   return (
     <TransferConversionProvider value={transferConversionActions}>
-      <div className="space-y-2 sm:space-y-4 px-3 sm:px-0">
+      <div className={cn(isTightLayout ? 'space-y-0 px-0' : 'space-y-2 px-3 sm:space-y-4 sm:px-0')}>
         <Dialog open={openDialog} onOpenChange={setOpenDialog}>
           <TransactionsToolbar
             headerActions={headerActions}
@@ -606,11 +610,13 @@ export function TransactionsTable({
             pageSize={pageSize}
             handlePageSizeChange={handlePageSizeChange}
             mobileSortControl={
-              <MobileTransactionSortControl
-                sort={sort}
-                onSortChange={handleSortChange}
-                showAccountOption={!hideAccountColumn}
-              />
+              isTightLayout ? undefined : (
+                <MobileTransactionSortControl
+                  sort={sort}
+                  onSortChange={handleSortChange}
+                  showAccountOption={!hideAccountColumn}
+                />
+              )
             }
             hideAccountColumn={hideAccountColumn}
             uncategorizedCount={uncategorizedCount}
@@ -619,6 +625,7 @@ export function TransactionsTable({
             unclearedCount={unclearedCount}
             showOnlyUncleared={showOnlyUncleared}
             setShowOnlyUncleared={setShowOnlyUncleared}
+            tight={isTightLayout}
           />
 
           <DialogContent
@@ -656,6 +663,12 @@ export function TransactionsTable({
               getSecondaryOutflow={getSecondaryOutflow}
               onCellCommit={handleCellCommit}
               stickyFooter={false}
+              tight={isTightLayout}
+              hasMoreFromServer={!needsCompleteData && hasMoreTransactions}
+              onReachEnd={async () => {
+                if (needsCompleteData || !hasMoreTransactions) return;
+                await onLoadMoreTransactions?.();
+              }}
               onSelectionChange={(rowId: string, checked: boolean) =>
                 toggleRowSelection([rowId], checked)
               }

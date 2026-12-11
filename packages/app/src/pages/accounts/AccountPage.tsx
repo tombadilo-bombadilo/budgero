@@ -32,6 +32,9 @@ import { CenteredLoader } from '@shared/ui/CenteredLoader';
 import { isSafeStorageAmount } from '@budgero/core/browser';
 import { Alert, AlertDescription, AlertTitle } from '@shared/ui/alert';
 import { hasUnsafeTransactionMoney } from '@entities/transaction/lib/money-integrity';
+import { useIsMobile } from '@shared/hooks/useIsMobile';
+import { isTightMobileLayout } from '@features/budget-planning/ui/mobile-table-columns';
+import { cn } from '@shared/lib/utils';
 
 import { formatExchangeRate } from '@entities/currency/lib/exchange-rate-format';
 import { AccountGlyph } from '@entities/account/ui/AccountGlyph';
@@ -62,6 +65,9 @@ const formatRateForDisplay = (rate: number) => formatExchangeRate(rate, 6);
 
 export default function AccountPage() {
   const { t } = useLingui();
+  const isMobile = useIsMobile();
+  const mobileBudgetLayout = useUiStore((s) => s.mobileBudgetLayout);
+  const isTightLayout = isMobile && isTightMobileLayout(mobileBudgetLayout);
 
   const { accountId } = useParams<{ accountId: string }>();
   const numericId = Number(accountId);
@@ -355,9 +361,16 @@ export default function AccountPage() {
 
   return (
     <TooltipProvider>
-      <div className="flex-1 bg-muted/30 sm:bg-background">
+      <div
+        className={cn(
+          'bg-muted/30 sm:bg-background',
+          isTightLayout
+            ? 'flex h-[calc(100dvh-var(--app-topbar-height,4rem)-var(--mobile-bottom-nav-height,96px))] flex-col'
+            : 'flex-1'
+        )}
+      >
         {/* Mobile Header */}
-        <div className="sm:hidden px-3 pt-3 pb-1 space-y-2">
+        <div className={cn('sm:hidden px-3 pt-3 pb-1 space-y-2', isTightLayout && 'hidden')}>
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
               <AccountGlyph
@@ -596,8 +609,15 @@ export default function AccountPage() {
             </div>
           )}
 
-        {/* Transactions Section */}
-        <div className="flex-1 sm:px-6 space-y-6">
+        {/* Transactions Section — Tight: internal scroll so chrome pins like Planning */}
+        <div
+          className={cn(
+            'flex-1',
+            isTightLayout
+              ? 'min-h-0 space-y-0 overflow-y-auto overscroll-contain'
+              : 'space-y-6 sm:px-6'
+          )}
+        >
           <AccountTransactionsSection
             isTransactionsLoading={isTransactionsLoading}
             transactionsData={registerRows}
@@ -617,11 +637,33 @@ export default function AccountPage() {
             isLoadingMoreTransactions={transactionPages.isFetchingNextPage}
             onLoadMoreTransactions={handleLoadMoreTransactions}
             headerActions={
-              selectedAccount && (
-                <ReconcileAccountDialog
-                  account={selectedAccount}
-                  budgetId={selectedBudget?.ID || 0}
-                />
+              isTightLayout ? (
+                <>
+                  <AccountDateRangeControls
+                    dateRange={dateRange}
+                    periodLabel={periodLabel}
+                    open={isMobileDatePickerOpen}
+                    onOpenChange={setIsMobileDatePickerOpen}
+                    onDateRangeChange={handleDateRangeChange}
+                    variant="mobile"
+                    compact
+                  />
+                  <div className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded-md border border-border/60 bg-card px-1.5 py-0.5 text-xs shadow-sm">
+                    <span className="shrink-0 text-[0.625rem] uppercase tracking-wide text-muted-foreground">
+                      <Trans>Bal</Trans>
+                    </span>
+                    <span className="min-w-0 truncate text-[0.6875rem] font-semibold tabular-nums">
+                      {formatMilliAmount(displayBalanceToday)}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                selectedAccount && (
+                  <ReconcileAccountDialog
+                    account={selectedAccount}
+                    budgetId={selectedBudget?.ID || 0}
+                  />
+                )
               )
             }
           />

@@ -27,6 +27,7 @@ import {
 import { restrictToVerticalAxis } from '@features/budget-planning/lib/dnd-modifiers';
 import { cn } from '@shared/lib/utils';
 import { useShowGroupPercent } from '@shared/hooks/useUserPreferences';
+import type { MobileBudgetLayout } from '@shared/store/useUiStore';
 import { useFormatMaskedMilli } from '../lib/useFormatMaskedMilli';
 import { BudgetRow } from '../lib/budget-transforms';
 import { DraggableCategoryGroupRow } from './DraggableCategoryGroupRow';
@@ -35,6 +36,8 @@ import { CategoryGroupRow } from './CategoryGroupRow';
 import { CategoryRow } from './category-row';
 import { EmptyStateDisplay } from './EmptyStateDisplay';
 import {
+  isDenseMobileLayout,
+  isTightMobileLayout,
   MOBILE_TABLE_ALLOCATED_CELL,
   MOBILE_TABLE_AVAILABLE_CELL,
   MOBILE_TABLE_GRID,
@@ -88,7 +91,7 @@ interface DraggableBudgetTableProps {
   longPressDuration?: number;
   layoutVariant?: 'default' | 'desktop-compact' | 'desktop-table';
   disableSelection?: boolean;
-  mobileLayout?: 'cards' | 'compact' | 'table';
+  mobileLayout?: MobileBudgetLayout;
 }
 
 export function DraggableBudgetTable({
@@ -128,7 +131,8 @@ export function DraggableBudgetTable({
   const { t } = useLingui();
   const { data: showGroupPercent = false } = useShowGroupPercent();
   const formatAmount = useFormatMaskedMilli(globalLocalizer);
-  const isTableLayout = mobileLayout === 'table';
+  const isDenseLayout = isDenseMobileLayout(mobileLayout);
+  const isTightLayout = isTightMobileLayout(mobileLayout);
   const isCompactLayout = mobileLayout === 'compact';
   const [activeId, setActiveId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
@@ -293,7 +297,7 @@ export function DraggableBudgetTable({
   const columnRows = unfilteredData || data;
   const columnVars = useMemo(
     () =>
-      isTableLayout
+      isDenseLayout
         ? mobileTableColumnVars({
             allocatedLabel: t`Assigned`,
             availableLabel: t`Available`,
@@ -301,10 +305,11 @@ export function DraggableBudgetTable({
             availableValues: columnRows.map((row) => formatAmount(row.available)),
           })
         : undefined,
-    [isTableLayout, columnRows, formatAmount, t]
+    [isDenseLayout, columnRows, formatAmount, t]
   );
 
   // Headers stick right below the sticky toolbar (offset set by BudgetTable).
+  // Tight omits the column-label band so chrome + first sticky group stay one row each.
   const header =
     layoutVariant === 'desktop-compact' ? (
       <div
@@ -326,7 +331,7 @@ export function DraggableBudgetTable({
           </div>
         </div>
       </div>
-    ) : isTableLayout ? (
+    ) : isDenseLayout && !isTightLayout ? (
       // Square opaque cover, so rows don't show through the rounded corners
       // or the tinted header while they scroll under it.
       <div
@@ -436,7 +441,7 @@ export function DraggableBudgetTable({
       }
       const rowProps = {
         item,
-        isExpanded: isTableLayout || isCompactLayout ? expandedCategories.has(item.id) : true,
+        isExpanded: isDenseLayout || isCompactLayout ? expandedCategories.has(item.id) : true,
         isHighlighted: highlightedCategoryId === item.categoryId,
         onEditCategory,
         onDeleteCategory,
@@ -478,9 +483,13 @@ export function DraggableBudgetTable({
         {header}
         <div
           className={cn(
-            !isTableLayout && 'select-none',
-            isTableLayout
-              ? 'rounded-lg border border-border/60 bg-card overflow-hidden'
+            !isDenseLayout && 'select-none',
+            isDenseLayout
+              ? cn(
+                  'rounded-lg border border-border/60 bg-card',
+                  // Tight group stickies need a visible overflow ancestor up to the card scroller.
+                  isTightLayout ? 'overflow-visible' : 'overflow-hidden'
+                )
               : 'space-y-0.5'
           )}
           style={columnVars}
@@ -505,8 +514,11 @@ export function DraggableBudgetTable({
         {header}
         <div
           className={cn(
-            isTableLayout
-              ? 'rounded-lg border border-border/60 bg-card overflow-hidden'
+            isDenseLayout
+              ? cn(
+                  'rounded-lg border border-border/60 bg-card',
+                  isTightLayout ? 'overflow-visible' : 'overflow-hidden'
+                )
               : 'space-y-0.5'
           )}
           style={columnVars}

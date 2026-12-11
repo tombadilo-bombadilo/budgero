@@ -12,11 +12,15 @@ import { useUiStore } from '@shared/store/useUiStore';
 import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
 import { hasReadOnlyTransferCategory } from '@features/transactions/lib/transfer-category';
 import { hasUnsafeTransactionMoney } from '@entities/transaction/lib/money-integrity';
+import { cn } from '@shared/lib/utils';
 import { useMobileTransactionCardState } from './useMobileTransactionCardState';
 import { TransactionCardHeader } from './TransactionCardHeader';
 import { TransactionCardAmounts } from './TransactionCardAmounts';
 import { TransactionCardActions } from './TransactionCardActions';
 import { TransactionCardDetails } from './TransactionCardDetails';
+
+/** Ledger density — tighter than Planning's MOBILE_TIGHT_ROW_PY (py-1 min-h-7). */
+const TX_TIGHT_ROW_PY = 'py-0.5 min-h-6';
 
 interface MobileTransactionCardProps {
   transaction: GetTransactionsByAccountRow;
@@ -58,6 +62,8 @@ interface MobileTransactionCardProps {
   // so the dialog is the single surface, and hide the expand/collapse toggle
   // (the modal is always expanded).
   isPoppedOut?: boolean;
+  /** Mobile Tight: ledger-style one-line row (no Card chrome). */
+  tight?: boolean;
 }
 
 export const MobileTransactionCard = React.memo(function MobileTransactionCard({
@@ -86,6 +92,7 @@ export const MobileTransactionCard = React.memo(function MobileTransactionCard({
   isFutureTransaction = false,
   forceLoadSplits = false,
   isPoppedOut = false,
+  tight = false,
 }: MobileTransactionCardProps) {
   const selectedBudget = useUiStore((state) => state.selectedBudget);
   const privacyMaskNumbers = useUiStore((state) => state.privacyMaskNumbers);
@@ -135,6 +142,40 @@ export const MobileTransactionCard = React.memo(function MobileTransactionCard({
     const outflowValue = getPrimaryOutflow(transaction) || 0;
     const isOutflow = outflowValue > 0;
     const amountValue = isOutflow ? outflowValue : inflowValue;
+    if (tight) {
+      return (
+        <div
+          id={`transaction-${transaction.ID}`}
+          className={cn(
+            'flex max-w-full items-start gap-2 border-b border-border/30 border-l-2 border-l-primary/40 bg-primary/5 px-2',
+            TX_TIGHT_ROW_PY,
+            isCurrentlyPending && 'opacity-70'
+          )}
+        >
+          <RecurringIndicator className="mt-0.5 h-3 w-3 shrink-0" />
+          <span className="min-w-0 flex-1 whitespace-normal break-words text-[0.6875rem] font-medium leading-snug">
+            {transaction.Memo || transaction.Payee}
+          </span>
+          <span
+            className={cn(
+              'shrink-0 text-[0.6875rem] font-semibold tabular-nums',
+              isOutflow ? 'text-destructive' : 'text-success'
+            )}
+          >
+            {isOutflow ? '-' : '+'}
+            {formatMaskedMilli(currentFormatter, Math.abs(amountValue), privacyMaskNumbers)}
+          </span>
+          {transaction.OccurrenceID ? (
+            <RecurringOccurrenceActions
+              occurrenceId={transaction.OccurrenceID}
+              dueDate={transaction.Date}
+              size="h-6 w-6"
+              iconSize="h-3.5 w-3.5"
+            />
+          ) : null}
+        </div>
+      );
+    }
     return (
       <Card
         id={`transaction-${transaction.ID}`}
@@ -193,29 +234,39 @@ export const MobileTransactionCard = React.memo(function MobileTransactionCard({
     );
   }
 
+  const usePlainShell = isPoppedOut || tight;
   const cardClassName = isPoppedOut
     ? `gap-0 rounded-none border-0 bg-transparent dark:bg-transparent ring-0 shadow-none backdrop-blur-none py-0 max-w-full overflow-hidden${
         isCurrentlyPending ? ' opacity-70' : ''
       }`
-    : `mb-1.5 transition-all duration-200 ${
-        isCurrentlyPending ? 'opacity-70' : ''
-      } ${hasUnsafeMoney ? 'border-destructive/50 bg-destructive/5 ring-1 ring-destructive/20' : ''} max-w-full overflow-hidden`;
+    : tight
+      ? cn(
+          'max-w-full overflow-hidden border-b border-border/30',
+          isCurrentlyPending && 'opacity-70',
+          hasUnsafeMoney && 'bg-destructive/5'
+        )
+      : `mb-1.5 transition-all duration-200 ${
+          isCurrentlyPending ? 'opacity-70' : ''
+        } ${hasUnsafeMoney ? 'border-destructive/50 bg-destructive/5 ring-1 ring-destructive/20' : ''} max-w-full overflow-hidden`;
   const cardContentClassName = isPoppedOut
     ? 'p-0 max-w-full overflow-hidden'
-    : 'px-3 py-2 sm:px-4 sm:py-3 max-w-full overflow-hidden';
+    : tight
+      ? cn('max-w-full overflow-hidden px-2', TX_TIGHT_ROW_PY)
+      : 'px-3 py-2 sm:px-4 sm:py-3 max-w-full overflow-hidden';
 
   // When popped out (rendered flush inside a modal) drop the Card wrapper entirely. Themes
   // style [data-slot='card'] directly (e.g. paper's dashed border), and that selector outranks
   // the border-0/bg-transparent utilities — so the only reliable way to shed the chrome is to
   // not be a card. Plain divs keep the same layout while escaping those theme rules.
-  const CardWrapper = (isPoppedOut ? 'div' : Card) as React.ElementType;
-  const CardContentWrapper = (isPoppedOut ? 'div' : CardContent) as React.ElementType;
+  // Tight uses the same plain shell so rows read as a ledger, not a card stack.
+  const CardWrapper = (usePlainShell ? 'div' : Card) as React.ElementType;
+  const CardContentWrapper = (usePlainShell ? 'div' : CardContent) as React.ElementType;
 
   return (
     <CardWrapper id={`transaction-${transaction.ID}`} className={cardClassName}>
       <CardContentWrapper className={cardContentClassName}>
         {/* Main Row - Always Visible */}
-        <div className="flex items-center gap-2">
+        <div className={cn('flex', tight ? 'items-start gap-0.5' : 'items-center gap-2')}>
           <TransactionCardHeader
             transaction={transaction}
             isSelected={isSelected}
@@ -224,9 +275,15 @@ export const MobileTransactionCard = React.memo(function MobileTransactionCard({
             displayCategoryOverride={displayCategoryOverride}
             accountLocalizer={accountLocalizer}
             onSelectionChange={onSelectionChange}
+            tight={tight}
           />
 
-          <div className="flex items-center gap-1 flex-shrink-0">
+          <div
+            className={cn(
+              'flex flex-shrink-0 gap-0',
+              tight ? 'items-start pt-0.5' : 'items-center'
+            )}
+          >
             <TransactionCardAmounts
               transaction={transaction}
               currentFormatter={currentFormatter}
@@ -237,14 +294,19 @@ export const MobileTransactionCard = React.memo(function MobileTransactionCard({
               getPrimaryOutflow={getPrimaryOutflow}
               getSecondaryInflow={getSecondaryInflow}
               getSecondaryOutflow={getSecondaryOutflow}
-              hideRunningBalance={hideRunningBalance}
-              hideSecondaryAmounts={hideSecondaryAmounts}
+              hideRunningBalance={hideRunningBalance || tight}
+              hideSecondaryAmounts={hideSecondaryAmounts || tight}
+              tight={tight}
               splits={splits}
               splitTotal={parentSplitTarget}
             />
 
             {!isPoppedOut && (
-              <TransactionCardActions isExpanded={isExpanded} onToggleExpanded={toggleExpanded} />
+              <TransactionCardActions
+                isExpanded={isExpanded}
+                onToggleExpanded={toggleExpanded}
+                tight={tight}
+              />
             )}
           </div>
         </div>

@@ -4,14 +4,20 @@ import { ChevronDown, ChevronUp, Layers } from 'lucide-react';
 import { cn } from '@shared/lib/utils';
 import { BudgetRow } from '@features/budget-planning/lib/budget-transforms';
 import { useFormatMaskedMilli } from '@features/budget-planning/lib/useFormatMaskedMilli';
+import type { MobileBudgetLayout } from '@shared/store/useUiStore';
 import { PlanningAnimatedNumber } from './PlanningNumberAnimation';
 import { GroupNameEditPopover } from './GroupNameEditPopover';
 import { AddCategoryButton } from './AddCategoryButton';
 import { GroupShareBadge } from './GroupShareBadge';
 import {
+  isDenseMobileLayout,
+  isTightMobileLayout,
+  MOBILE_DENSE_ROW_PY,
   MOBILE_TABLE_ALLOCATED_CELL,
   MOBILE_TABLE_AVAILABLE_CELL,
   MOBILE_TABLE_GRID,
+  MOBILE_TIGHT_ROW_PY,
+  OPAQUE_CARD_SURFACE,
 } from './mobile-table-columns';
 
 interface CategoryGroupRowProps {
@@ -25,7 +31,7 @@ interface CategoryGroupRowProps {
   isUpdating?: boolean;
   isDeleting?: boolean;
   layoutVariant?: 'default' | 'desktop-compact';
-  mobileLayout?: 'cards' | 'compact' | 'table';
+  mobileLayout?: MobileBudgetLayout;
   /** Show the group's share of the month's total assigned next to its allocated total. */
   showGroupPercent?: boolean;
 }
@@ -50,7 +56,8 @@ export function CategoryGroupRow({
   const [editingName, setEditingName] = useState('');
   const hasGroupId = item.categoryGroupId !== undefined && item.categoryGroupId !== null;
   const groupId = hasGroupId ? Number(item.categoryGroupId) : null;
-  const isTableLayout = mobileLayout === 'table';
+  const isDenseLayout = isDenseMobileLayout(mobileLayout);
+  const isTightLayout = isTightMobileLayout(mobileLayout);
   const isCompactLayout = mobileLayout === 'compact';
   const formatAmount = useFormatMaskedMilli(globalLocalizer);
   const shareBadge = showGroupPercent ? <GroupShareBadge share={item.assignedShare} /> : null;
@@ -82,20 +89,53 @@ export function CategoryGroupRow({
     isDeleting,
   };
 
-  if (isTableLayout) {
+  if (isDenseLayout) {
     return (
-      <div className="bg-muted/60 border-b border-border/40 select-none">
-        <div className={cn(MOBILE_TABLE_GRID, 'py-1.5 pl-1 pr-2')}>
+      <div
+        className={cn(
+          'border-b border-border/40 select-none',
+          isTightLayout
+            ? cn(
+                'sticky z-20 top-[var(--budget-chrome-offset,var(--budget-toolbar-offset,0px))]',
+                OPAQUE_CARD_SURFACE,
+                'border-border/50 shadow-sm',
+                'motion-safe:transition-shadow motion-safe:duration-150'
+              )
+            : 'bg-muted/60'
+        )}
+        data-budget-group-sticky={isTightLayout ? '' : undefined}
+      >
+        <div
+          className={cn(
+            MOBILE_TABLE_GRID,
+            'pl-1 pr-2',
+            isTightLayout ? MOBILE_TIGHT_ROW_PY : MOBILE_DENSE_ROW_PY,
+            !isTightLayout && 'bg-muted/60'
+          )}
+        >
           {/* Group name column */}
           <div className="flex items-center gap-0.5 min-w-0">
-            <button onClick={onToggle} className="shrink-0 text-muted-foreground/50">
+            <button
+              type="button"
+              onClick={onToggle}
+              className="relative shrink-0 text-muted-foreground/50 after:absolute after:-inset-3 after:content-['']"
+              aria-expanded={!isCollapsed}
+            >
               <ChevronDown
-                className={cn('h-2.5 w-2.5 transition-transform', isCollapsed && '-rotate-90')}
+                className={cn(
+                  'h-2.5 w-2.5 motion-safe:transition-transform',
+                  isCollapsed && '-rotate-90'
+                )}
               />
             </button>
 
             <GroupNameEditPopover {...editPopoverProps}>
-              <span className="flex cursor-pointer items-center gap-1 text-[0.625rem] font-semibold uppercase tracking-wide text-muted-foreground truncate">
+              <span
+                className={cn(
+                  'flex cursor-pointer items-center gap-1 text-[0.625rem] font-semibold uppercase tracking-wide truncate',
+                  isTightLayout ? 'text-foreground/90' : 'text-muted-foreground'
+                )}
+              >
                 <span className="truncate">{item.name}</span>
                 {shareBadge}
               </span>
