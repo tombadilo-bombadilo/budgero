@@ -339,7 +339,10 @@ export type SameDayTransactionOrder = 'newest' | 'amount';
 export interface BalanceHistoryRow {
   AccountId: number;
   Date: string;
+  /** Net in the budget currency (each transaction at its own stored rate). */
   Net: MilliUnits;
+  /** Net in the account's own currency. */
+  NetNative: MilliUnits;
 }
 
 /** How {@link BalanceHistoryRow}s inside the window are grouped. */

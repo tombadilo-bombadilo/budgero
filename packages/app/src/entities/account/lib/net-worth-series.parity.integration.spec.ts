@@ -125,6 +125,19 @@ describe('net worth and asset history from aggregates match the whole-ledger fol
     new Date(2025, 1, 28, 18, 0),
   ];
 
+  it("sums each account's own-currency net, matching its native balance", () => {
+    const rows = services.transactions.getBalanceHistoryRows(budgetId, '1900-01-01', 'month');
+    const nativeByAccount = new Map<number, number>();
+    for (const row of rows) {
+      nativeByAccount.set(row.AccountId, (nativeByAccount.get(row.AccountId) ?? 0) + row.NetNative);
+    }
+    const accounts = services.accounts.listAccounts(budgetId);
+    expect(accounts.some((account) => account.Currency === 'EUR')).toBe(true);
+    for (const account of accounts) {
+      expect(nativeByAccount.get(account.ID) ?? 0).toBe(account.BalanceNative);
+    }
+  });
+
   it.each(clocks)('daily net worth is identical at %s', (now) => {
     vi.setSystemTime(now);
     const accounts = services.accounts.listAccounts(budgetId);

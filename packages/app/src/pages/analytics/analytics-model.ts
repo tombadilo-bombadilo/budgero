@@ -1,3 +1,8 @@
+import {
+  NO_MONTH_END_RATES,
+  valueAtMonthEnd,
+  type MonthEndRates,
+} from '@entities/currency/lib/month-end-rates';
 import { t } from '@lingui/core/macro';
 /**
  * Pure aggregation model for the Analytics page. Everything here operates on
@@ -24,6 +29,9 @@ export interface AnalyticsTxn {
   labelColor: string | null;
   inflow: number;
   outflow: number;
+  /** In the account's own currency (equal to inflow/outflow in the budget currency). */
+  nativeInflow?: number;
+  nativeOutflow?: number;
   isTransfer: boolean;
   isIncome: boolean;
 }
@@ -36,6 +44,10 @@ export interface AnalyticsAccount {
   isLiability: boolean;
   /** Current balance including future-dated transactions (milliunits). */
   currentBalance: number;
+  /** The same balance in the account's own currency. */
+  nativeBalance?: number;
+  /** The account's currency, set only when it is not the budget currency. */
+  foreignCurrency?: string;
 }
 
 export interface AnalyticsFilters {
@@ -306,11 +318,29 @@ export interface NetWorthPoint {
   netWorth: number;
 }
 
+/** A dated revaluation ("Currency rate changes") of one account. */
+export interface AnalyticsRevaluation {
+  accountId: number;
+  /** yyyy-MM-dd */
+  date: string;
+  delta: number;
+}
+
+/** How foreign-currency and crypto accounts are valued at past month ends. */
+export interface NetWorthValuation {
+  revaluations: readonly AnalyticsRevaluation[];
+  rates: MonthEndRates;
+  /** yyyy-MM of today: this month uses today's balance. */
+  currentMonth: string;
+}
+
 /**
  * Month-end balances anchored to each account's CURRENT stored balance:
- * balance(at end of month M) = currentBalance − Σ transactions dated after M.
- * This stays consistent with the balances shown elsewhere in the app even
- * when an account's transaction history is incomplete.
+ * balance(at end of month M) = currentBalance − Σ transactions dated after M
+ * − Σ revaluations dated after M. This stays consistent with the balances
+ * shown elsewhere in the app even when an account's transaction history is
+ * incomplete. A foreign-currency or crypto account is worth its own-currency
+ * balance at month M's closing rate where `valuation.rates` has one.
  *
  * Uses all accounts (on- and off-budget); transfers are kept — they net out
  * across accounts. Account filters still apply upstream.
@@ -318,21 +348,43 @@ export interface NetWorthPoint {
 export function buildNetWorthSeries(
   accounts: AnalyticsAccount[],
   txns: AnalyticsTxn[],
-  months: string[]
+  months: string[],
+  valuation?: NetWorthValuation
 ): NetWorthPoint[] {
   if (months.length === 0) return [];
   const lastMonth = months[months.length - 1];
+  const rates = valuation?.rates ?? NO_MONTH_END_RATES;
+  const currentMonth = valuation?.currentMonth ?? '';
 
-  // Per account: signed sum per month key (for all months, incl. outside the
-  // window) so we can walk balances backwards from "now".
-  const perAccount = new Map<number, Map<string, number>>();
-  for (const txn of txns) {
-    let monthSums = perAccount.get(txn.accountId);
+  // Per account and month: booked (budget-currency) and native sums, for all
+  // months (incl. outside the window) so balances walk back from "now".
+  const perAccount = new Map<number, Map<string, { book: number; native: number }>>();
+  const sumsOf = (accountId: number) => {
+    let monthSums = perAccount.get(accountId);
     if (!monthSums) {
       monthSums = new Map();
-      perAccount.set(txn.accountId, monthSums);
+      perAccount.set(accountId, monthSums);
     }
-    monthSums.set(txn.monthKey, (monthSums.get(txn.monthKey) ?? 0) + (txn.inflow - txn.outflow));
+    return monthSums;
+  };
+  const add = (accountId: number, monthKey: string, book: number, native: number) => {
+    const monthSums = sumsOf(accountId);
+    const entry = monthSums.get(monthKey) ?? { book: 0, native: 0 };
+    entry.book += book;
+    entry.native += native;
+    monthSums.set(monthKey, entry);
+  };
+  for (const txn of txns) {
+    add(
+      txn.accountId,
+      txn.monthKey,
+      txn.inflow - txn.outflow,
+      (txn.nativeInflow ?? txn.inflow) - (txn.nativeOutflow ?? txn.outflow)
+    );
+  }
+  // Revaluations move the booked value only (the native balance is unchanged).
+  for (const row of valuation?.revaluations ?? []) {
+    add(row.accountId, row.date.slice(0, 7), row.delta, 0);
   }
 
   const points: NetWorthPoint[] = months.map((monthKey) => ({
@@ -343,21 +395,38 @@ export function buildNetWorthSeries(
   }));
 
   for (const account of accounts) {
-    const monthSums = perAccount.get(account.id) ?? new Map<string, number>();
+    const monthSums =
+      perAccount.get(account.id) ?? new Map<string, { book: number; native: number }>();
     // Everything dated after the window's last month.
-    let balance = account.currentBalance;
+    let book = account.currentBalance;
+    let native = account.nativeBalance ?? account.currentBalance;
     for (const [monthKey, sum] of monthSums) {
-      if (monthKey > lastMonth) balance -= sum;
+      if (monthKey > lastMonth) {
+        book -= sum.book;
+        native -= sum.native;
+      }
     }
     // Walk backwards through the window.
     for (let index = months.length - 1; index >= 0; index -= 1) {
       const point = points[index];
+      const balance = valueAtMonthEnd({
+        book,
+        native,
+        foreignCurrency: account.foreignCurrency,
+        monthKey: months[index],
+        currentMonth,
+        rates,
+      });
       // Money owed is debt whatever the account type: a card or loan balance,
       // or an overdrawn checking account. A positive balance is an asset (a
       // card's overpayment too), so assets never go below zero.
       point.debt += Math.max(0, -balance);
       point.assets += Math.max(0, balance);
-      balance -= monthSums.get(months[index]) ?? 0;
+      const sum = monthSums.get(months[index]);
+      if (sum) {
+        book -= sum.book;
+        native -= sum.native;
+      }
     }
   }
 

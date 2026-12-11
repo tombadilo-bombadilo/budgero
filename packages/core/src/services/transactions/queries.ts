@@ -2470,7 +2470,13 @@ export class TransactionQueries {
       SELECT
         AccountID AS AccountId,
         MIN(Date) AS Date,
-        COALESCE(SUM(COALESCE(InflowConverted, 0) - COALESCE(OutflowConverted, 0)), 0) AS Net
+        COALESCE(SUM(COALESCE(InflowConverted, 0) - COALESCE(OutflowConverted, 0)), 0) AS Net,
+        COALESCE(
+          SUM(
+            COALESCE(InflowNative, InflowConverted, 0) - COALESCE(OutflowNative, OutflowConverted, 0)
+          ),
+          0
+        ) AS NetNative
       FROM transactions
       WHERE BudgetID = ?
       GROUP BY
