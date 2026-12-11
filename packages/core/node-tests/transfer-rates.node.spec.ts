@@ -66,17 +66,19 @@ describe('direct transfer rates', () => {
     expect(updated.rate).toBeCloseTo(0.01, 10);
     expect(updated.source.amount).toBe(25_000);
     expect(updated.destination.amount).toBe(250);
+    // Both legs are worth what the sending leg is worth at its own rate; the
+    // receiving leg's rate follows from the two amounts.
     expect(updated.source.budgetAmount).toBe(250);
-    expect(updated.destination.budgetAmount).toBe(313);
+    expect(updated.destination.budgetAmount).toBe(250);
     expect(updated.source.budgetRate).toBeCloseTo(0.01, 10);
-    expect(updated.destination.budgetRate).toBeCloseTo(1.25, 10);
+    expect(updated.destination.budgetRate).toBeCloseTo(1, 10);
     expect(updated.source.rateOverride).toBe(false);
     expect(updated.destination.rateOverride).toBe(false);
     expect(updated.transferRateOverride).toBe(true);
     expect(updated.hasRateOverride).toBe(true);
   });
 
-  it("resolves each budget valuation using that leg's own date", async () => {
+  it("values the transfer at the sending leg's rate and date", async () => {
     const adapter: DatabaseAdapter = await NodeSqlJsAdapter.create();
     const manager = new ServiceManager();
     await manager.initialize(adapter);
@@ -126,9 +128,9 @@ describe('direct transfer rates', () => {
     expect(updated.source.date).toBe(sourceDate);
     expect(updated.destination.date).toBe(destinationDate);
     expect(updated.source.budgetRate).toBeCloseTo(0.01, 10);
-    expect(updated.destination.budgetRate).toBeCloseTo(1.5, 10);
+    expect(updated.destination.budgetRate).toBeCloseTo(1, 10);
     expect(updated.source.budgetAmount).toBe(250);
-    expect(updated.destination.budgetAmount).toBe(375);
+    expect(updated.destination.budgetAmount).toBe(250);
   });
 
   it('automatically reapplies a custom foreign-to-foreign rate to an unpinned transfer', async () => {
@@ -149,9 +151,9 @@ describe('direct transfer rates', () => {
     expect(updated?.source.amount).toBe(25_000);
     expect(updated?.destination.amount).toBe(25_000);
     expect(updated?.source.budgetAmount).toBe(250);
-    expect(updated?.destination.budgetAmount).toBe(31_250);
+    expect(updated?.destination.budgetAmount).toBe(250);
     expect(updated?.source.budgetRate).toBeCloseTo(0.01, 10);
-    expect(updated?.destination.budgetRate).toBeCloseTo(1.25, 10);
+    expect(updated?.destination.budgetRate).toBeCloseTo(0.01, 10);
     expect(updated?.transferRateOverride).toBe(false);
     expect(updated?.hasRateOverride).toBe(false);
 
@@ -167,7 +169,7 @@ describe('direct transfer rates', () => {
     expect(afterEdit?.rate).toBeCloseTo(0.5, 10);
     expect(afterEdit?.destination.amount).toBe(12_500);
     expect(afterEdit?.source.budgetAmount).toBe(250);
-    expect(afterEdit?.destination.budgetAmount).toBe(15_625);
+    expect(afterEdit?.destination.budgetAmount).toBe(250);
 
     const deleted = await services.currency.deleteCustomRate(added.id, budgetId);
     const afterDelete = services.transactions.getTransferRateDetails(transferId);
@@ -177,7 +179,7 @@ describe('direct transfer rates', () => {
     expect(afterDelete?.source.budgetAmount).toBe(afterDelete?.destination.budgetAmount);
   });
 
-  it('keeps account-to-budget rates independent when a direct custom rate changes receipt', async () => {
+  it('keeps one budget value on both legs when a direct custom rate changes receipt', async () => {
     const adapter: DatabaseAdapter = await NodeSqlJsAdapter.create();
     const manager = new ServiceManager();
     await manager.initialize(adapter);
@@ -236,10 +238,13 @@ describe('direct transfer rates', () => {
     expect(updated?.rate).toBeCloseTo(1, 10);
     expect(updated?.source.amount).toBe(1_000);
     expect(updated?.destination.amount).toBe(1_000);
+    // 1 EUR sent is 1 RSD received at the custom rate. The RSD leg is worth
+    // what was sent (1.158 USD), not its market value (0.010 USD): the
+    // difference shows up when the RSD account is revalued.
     expect(updated?.source.budgetRate).toBeCloseTo(1.158_203_6, 10);
-    expect(updated?.destination.budgetRate).toBeCloseTo(0.009_879_261_9, 10);
+    expect(updated?.destination.budgetRate).toBeCloseTo(1.158, 10);
     expect(updated?.source.budgetAmount).toBe(1_158);
-    expect(updated?.destination.budgetAmount).toBe(10);
+    expect(updated?.destination.budgetAmount).toBe(1_158);
   });
 
   it('atomically reapplies a direct custom rate when one account uses the budget currency', async () => {

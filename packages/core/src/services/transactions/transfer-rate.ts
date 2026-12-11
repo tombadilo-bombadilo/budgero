@@ -3,6 +3,7 @@ import { allRows, run } from '../../database/sql.js';
 import { convertScaled, scaledToDecimal } from '../../currencies/index.js';
 import { ValidationError } from '../../types/index.js';
 import { TransactionQueries } from './queries.js';
+import { balanceTransferPairs } from './transfer-balance.js';
 
 interface TransferLegRow {
   ID: number;
@@ -192,9 +193,10 @@ interface TransferWriteOptions {
 /**
  * Apply a direct source→destination transfer rate as one accounting operation.
  * The sent amount is the anchor and the received native amount is re-derived
- * from the direct rate. Each leg is then valued independently in the budget
- * currency. An off-market direct rate therefore records an honest FX gain/loss
- * instead of corrupting either account's account→budget rate.
+ * from the direct rate. Both legs are then worth the same in the budget
+ * currency: one leg anchors the value and the other is pinned to it at the
+ * rate the two amounts imply (see transfer-balance.ts). What an off-market
+ * direct rate cost shows up when the pinned leg's account is revalued.
  */
 export async function applyTransferRate(
   db: DatabaseAdapter,
@@ -228,8 +230,8 @@ export async function applyTransferRate(
  * Store a cross-currency transfer's exact sent and received amounts (what the
  * two bank statements show) as one accounting operation. The direct rate is
  * implied by the two amounts, so it is marked as overridden: automatic rate
- * changes leave it alone. Each leg is valued in the budget currency the same
- * way applyTransferRate does.
+ * changes leave it alone. The legs are valued in the budget currency the same
+ * way applyTransferRate does (equal on both sides).
  */
 export async function applyTransferAmounts(
   db: DatabaseAdapter,
@@ -261,8 +263,9 @@ function loadCrossCurrencyTransfer(db: DatabaseAdapter, transferId: string): Tra
 }
 
 /**
- * Write both legs' native amounts, value each in the budget currency, and
- * recalculate both accounts in one DB transaction. A reconciled leg whose
+ * Write both legs' native amounts, value them in the budget currency (the
+ * same value on both sides), and recalculate both accounts in one DB
+ * transaction. A reconciled leg whose
  * native amount changes goes back to uncleared.
  */
 async function writeTransfer(
@@ -356,6 +359,9 @@ async function writeTransfer(
       options.transferOverride ? 1 : 0,
       current.destination.transactionId
     );
+
+    // Both legs are worth the same in the budget currency (see transfer-balance.ts).
+    balanceTransferPairs(db, { transferIds: [transferId] });
 
     const transactionQueries = new TransactionQueries(db);
     for (const leg of legsBefore) transactionQueries.unreconcileIfNativeChanged(leg.ID, leg);

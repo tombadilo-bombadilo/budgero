@@ -272,9 +272,11 @@ describe('reconciled rows and transfer amounts', () => {
       expect(updated.destination.amount).toBe(9_000);
       expect(updated.rate).toBeCloseTo(0.75, 10);
       expect(updated.transferRateOverride).toBe(true);
-      // Each leg valued in the budget currency: USD 1:1, EUR at 1.25.
+      // Both legs are worth the USD that left: the EUR leg's rate follows from
+      // the two amounts (12 / 9), not from the market (1.25).
       expect(updated.source.budgetAmount).toBe(12_000);
-      expect(updated.destination.budgetAmount).toBe(11_250);
+      expect(updated.destination.budgetAmount).toBe(12_000);
+      expect(updated.destination.budgetRate).toBeCloseTo(12 / 9, 10);
       expect(flags(source)).toEqual(OPEN);
       expect(flags(destination)).toEqual(OPEN);
       expectLedgerConsistent();
