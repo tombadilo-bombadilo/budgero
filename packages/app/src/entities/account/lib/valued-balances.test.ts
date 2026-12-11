@@ -103,3 +103,13 @@ describe('daily rate samples', () => {
     expect(rateOnOrBefore(rates, 'EUR', '2025-12-31')).toBeNull();
   });
 });
+
+describe('periodStart', () => {
+  it('steps a week back for 1W instead of a whole month', async () => {
+    const { periodStart } = await import('@entities/account/lib/net-worth-series');
+    const now = parseISO('2026-12-11');
+    expect(periodStart(7 / 30, now)).toEqual(parseISO('2026-12-04'));
+    expect(periodStart(1, now)).toEqual(parseISO('2026-11-11'));
+    expect(periodStart(3, now)).toEqual(parseISO('2026-09-11'));
+  });
+});

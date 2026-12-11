@@ -3,7 +3,7 @@ import { startOfDay } from 'date-fns';
 import { useAccounts } from '@entities/account/api/useAccounts';
 import { useBalanceHistoryRows } from '@entities/account/api/useBalanceHistoryRows';
 import { useDailyValuation } from '@entities/account/api/useDailyValuation';
-import { netWorthWindowStart } from '@entities/account/lib/net-worth-series';
+import { netWorthWindowStart, periodStart } from '@entities/account/lib/net-worth-series';
 import { valueDailyBalances } from '@entities/account/lib/valued-balances';
 import { useUiStore } from '@shared/store/useUiStore';
 
@@ -36,8 +36,7 @@ export function useAccountBalanceHistory(accountId: number, periodMonths = 6) {
     if (!accountId || !accounts || !rows || !revaluations) return undefined;
     if (!account) return [];
     const end = new Date();
-    const start = new Date(end);
-    start.setMonth(start.getMonth() - periodMonths);
+    const start = periodStart(periodMonths, end);
     const { dates, byAccount, firstDate } = valueDailyBalances(
       [account],
       rows.filter((row) => row.AccountId === accountId),

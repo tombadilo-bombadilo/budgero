@@ -98,11 +98,23 @@ export function monthlyAssetMonthKeys(months: number, now = new Date()): string[
   );
 }
 
+/**
+ * `now` minus `periodMonths`. Whole months step by calendar month; a
+ * fraction (1W = 7/30) steps by days, since setMonth drops fractions and
+ * turned one week into a month.
+ */
+export function periodStart(periodMonths: number, now = new Date()): Date {
+  const start = new Date(now);
+  const whole = Math.trunc(periodMonths);
+  if (whole > 0) start.setMonth(start.getMonth() - whole);
+  const days = Math.round((periodMonths - whole) * 30);
+  if (days > 0) start.setDate(start.getDate() - days);
+  return start;
+}
+
 /** First day (yyyy-MM-dd) of the daily net-worth window for `periodMonths`. */
 export function netWorthWindowStart(periodMonths: number, now = new Date()): string {
-  const startDate = new Date(now);
-  startDate.setMonth(startDate.getMonth() - periodMonths);
-  return format(startDate, 'yyyy-MM-dd');
+  return format(periodStart(periodMonths, now), 'yyyy-MM-dd');
 }
 
 /** First day (yyyy-MM-dd) of the monthly asset window for `months`. */
@@ -123,8 +135,7 @@ export function buildNetWorthHistory(
   valuation?: DailyValuation
 ): NetWorthPoint[] {
   const endDate = new Date();
-  const startDate = new Date();
-  startDate.setMonth(startDate.getMonth() - periodMonths);
+  const startDate = periodStart(periodMonths, endDate);
 
   const rows: ValuedLedgerRow[] = allTransactions.map((tx) => {
     const net = (tx.InflowConverted || 0) - (tx.OutflowConverted || 0);
