@@ -12,11 +12,11 @@ describe('buildMonthlyAssetHistory valuation', () => {
     ID: 1,
     Type: 'Crypto',
     Currency: 'BTC',
-    BalanceNative: 500,
+    BalanceNative: 50_000_000, // 0.5 BTC in sats
     BalanceConverted: 48_000_000,
   } as Parameters<typeof buildMonthlyAssetHistory>[0][number];
   const ledger = [
-    { AccountId: 1, Date: '2026-01-10', InflowConverted: 20_000_000, NativeNet: 500 },
+    { AccountId: 1, Date: '2026-01-10', InflowConverted: 20_000_000, NativeNet: 50_000_000 },
   ];
   const revaluations = [{ AccountID: 1, Date: '2026-02-01', DeltaConverted: 28_000_000 }];
   const rates = new Map([

@@ -10,6 +10,8 @@
  * has one (daily data from RATE_HISTORY_START on).
  */
 
+import { getCurrencyScale } from '@budgero/core/browser';
+
 /** First day the public rate dataset serves; the server clamps earlier dates. */
 export const RATE_HISTORY_START = '2024-03-06';
 
@@ -48,9 +50,19 @@ export function rateFromQuote(quote: unknown): number | null {
   return typeof quote === 'number' && Number.isFinite(quote) && quote > 0 ? 1 / quote : null;
 }
 
-/** Native milliunits × rate, as whole budget-currency milliunits. */
-export function marketValue(nativeMilli: number, rate: number): number {
-  return Math.round(nativeMilli * rate);
+/**
+ * A stored own-currency amount × rate, as a stored budget-currency amount.
+ * Storage scales differ by currency (fiat milliunits 1e3, crypto sats 1e8),
+ * so the amount is taken to whole units first.
+ */
+export function marketValue(
+  nativeStored: number,
+  rate: number,
+  nativeCurrency: string,
+  budgetCurrency: string
+): number {
+  const units = nativeStored / getCurrencyScale(nativeCurrency);
+  return Math.round(units * rate * getCurrencyScale(budgetCurrency));
 }
 
 /** Read-only lookup helper. */
@@ -75,11 +87,15 @@ export function valueAtMonthEnd(input: {
   native: number;
   /** Set only for accounts whose currency is not the budget currency. */
   foreignCurrency?: string;
+  /** The budget's currency (its storage scale applies to `book`). */
+  budgetCurrency: string;
   monthKey: string;
   currentMonth: string;
   rates: MonthEndRates;
 }): number {
   if (!input.foreignCurrency || input.monthKey >= input.currentMonth) return input.book;
   const rate = closingRate(input.rates, input.foreignCurrency, input.monthKey);
-  return rate === null ? input.book : marketValue(input.native, rate);
+  return rate === null
+    ? input.book
+    : marketValue(input.native, rate, input.foreignCurrency, input.budgetCurrency);
 }

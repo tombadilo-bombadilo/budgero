@@ -332,6 +332,8 @@ export interface NetWorthValuation {
   rates: MonthEndRates;
   /** yyyy-MM of today: this month uses today's balance. */
   currentMonth: string;
+  /** The budget's currency; '' means fiat milliunits. */
+  budgetCurrency?: string;
 }
 
 /**
@@ -413,6 +415,7 @@ export function buildNetWorthSeries(
         book,
         native,
         foreignCurrency: account.foreignCurrency,
+        budgetCurrency: valuation?.budgetCurrency ?? '',
         monthKey: months[index],
         currentMonth,
         rates,

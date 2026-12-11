@@ -28,8 +28,13 @@ export function useNetWorthValuation(
     currentMonth
   );
   const valuation = useMemo<NetWorthValuation>(
-    () => ({ revaluations: data.revaluations, rates, currentMonth }),
-    [data.revaluations, rates, currentMonth]
+    () => ({
+      revaluations: data.revaluations,
+      rates,
+      currentMonth,
+      budgetCurrency: data.budgetCurrency,
+    }),
+    [data.revaluations, rates, currentMonth, data.budgetCurrency]
   );
   return { valuation, isLoading };
 }

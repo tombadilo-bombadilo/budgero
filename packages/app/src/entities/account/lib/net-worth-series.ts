@@ -262,6 +262,7 @@ export function buildMonthlyAssetHistory(
       book,
       native,
       foreignCurrency: currency,
+      budgetCurrency: valuation.budgetCurrency,
       monthKey: format(monthEnd, 'yyyy-MM'),
       currentMonth: valuation.currentMonth,
       rates: valuation.rates,

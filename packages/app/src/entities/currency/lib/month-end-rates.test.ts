@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadMonthEndRates } from '@entities/currency/api/useMonthEndRates';
 import {
   monthEndDate,
+  marketValue,
   monthsWithClosingRates,
   valueAtMonthEnd,
 } from '@entities/currency/lib/month-end-rates';
@@ -22,10 +23,23 @@ describe('month-end rates', () => {
 
   it('keeps the booked value for the budget currency and the running month', () => {
     const rates = new Map([['BTC', new Map([['2026-11', 50_000]])]]);
-    const base = { book: 7, native: 100, monthKey: '2026-11', currentMonth: '2026-12', rates };
+    const base = {
+      book: 7,
+      native: 100_000_000,
+      budgetCurrency: 'USD',
+      monthKey: '2026-11',
+      currentMonth: '2026-12',
+      rates,
+    };
     expect(valueAtMonthEnd(base)).toBe(7);
-    expect(valueAtMonthEnd({ ...base, foreignCurrency: 'BTC' })).toBe(5_000_000);
+    expect(valueAtMonthEnd({ ...base, foreignCurrency: 'BTC' })).toBe(50_000_000); // 1 BTC (1e8 sats) at $50,000
     expect(valueAtMonthEnd({ ...base, foreignCurrency: 'BTC', monthKey: '2026-12' })).toBe(7);
+  });
+
+  it('converts between storage scales', () => {
+    // 2.5 EUR (milliunits) at 1.2 → $3.00; 0.001 BTC (sats) into a EUR budget.
+    expect(marketValue(2_500, 1.2, 'EUR', 'USD')).toBe(3_000);
+    expect(marketValue(100_000, 90_000, 'BTC', 'EUR')).toBe(90_000);
   });
 
   it('turns quotes into rates and caches closed days', async () => {

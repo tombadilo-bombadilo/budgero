@@ -289,11 +289,18 @@ describe('buildNetWorthSeries valuation', () => {
   });
 
   it("values a crypto balance at each closed month's closing rate", () => {
-    // 0.5 BTC bought in January; today it is booked at $48,000.
+    // 0.5 BTC (stored in sats) bought in January; today it is booked at $48,000.
     const accounts = [
-      account({ id: 1, currentBalance: 48_000_000, nativeBalance: 500, foreignCurrency: 'BTC' }),
+      account({
+        id: 1,
+        currentBalance: 48_000_000,
+        nativeBalance: 50_000_000,
+        foreignCurrency: 'BTC',
+      }),
     ];
-    const txns = [txn({ accountId: 1, date: '2026-01-10', inflow: 20_000_000, nativeInflow: 500 })];
+    const txns = [
+      txn({ accountId: 1, date: '2026-01-10', inflow: 20_000_000, nativeInflow: 50_000_000 }),
+    ];
     const rates = new Map([
       [
         'BTC',
@@ -319,9 +326,16 @@ describe('buildNetWorthSeries valuation', () => {
 
   it('falls back to the booked value for months without a closing rate', () => {
     const accounts = [
-      account({ id: 1, currentBalance: 48_000_000, nativeBalance: 500, foreignCurrency: 'BTC' }),
+      account({
+        id: 1,
+        currentBalance: 48_000_000,
+        nativeBalance: 50_000_000,
+        foreignCurrency: 'BTC',
+      }),
     ];
-    const txns = [txn({ accountId: 1, date: '2025-11-10', inflow: 20_000_000, nativeInflow: 500 })];
+    const txns = [
+      txn({ accountId: 1, date: '2025-11-10', inflow: 20_000_000, nativeInflow: 50_000_000 }),
+    ];
     const points = buildNetWorthSeries(accounts, txns, ['2025-12', '2026-01'], {
       revaluations: [{ accountId: 1, date: '2026-01-05', delta: 28_000_000 }],
       rates: new Map(),
