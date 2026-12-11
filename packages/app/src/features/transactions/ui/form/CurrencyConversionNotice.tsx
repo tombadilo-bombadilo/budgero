@@ -8,8 +8,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
  */
 
 import { Info, Loader2 } from 'lucide-react';
-import { formatNativeAmount } from '@entities/currency/lib/currency-utils';
-import { formatExchangeRate } from '@entities/currency/lib/exchange-rate-format';
+import { formatLocalAmount, formatLocalRate } from '@entities/currency/lib/local-format';
 import { ExchangeDifferenceNote } from '@entities/currency/ui/ExchangeDifferenceNote';
 import { usePlainNumberFormatter } from '@shared/hooks/useNumberFormatter';
 import { asMilli } from '@shared/lib/currency/milli';
@@ -53,7 +52,7 @@ export function CurrencyConversionNotice({
   affectsReadyToAssign = false,
 }: CurrencyConversionNoticeProps) {
   const isBudget = mode === 'budget';
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
 
   const numberFormatter = usePlainNumberFormatter(localizer);
   const suggestedAmount = convertedAmount ?? 0;
@@ -77,13 +76,13 @@ export function CurrencyConversionNotice({
           ) : convertedAmount !== null ? (
             <div className="mt-2 rounded bg-sky-100 dark:bg-sky-900/40 p-2">
               <p className="font-medium text-sky-900 dark:text-sky-100">
-                {formatNativeAmount(amount, fromCurrency)} {fromCurrency} →{' '}
-                {formatNativeAmount(convertedAmount, toCurrency)} {toCurrency}
+                {formatLocalAmount(i18n, amount, fromCurrency)} {fromCurrency} →{' '}
+                {formatLocalAmount(i18n, convertedAmount, toCurrency)} {toCurrency}
               </p>
               {exchangeRate != null && (
                 <p className="text-xs text-sky-700 dark:text-sky-300 mt-1">
                   <Trans>
-                    Rate: 1 {fromCurrency} = {formatExchangeRate(exchangeRate)} {toCurrency}
+                    Rate: 1 {fromCurrency} = {formatLocalRate(i18n, exchangeRate)} {toCurrency}
                   </Trans>
                 </p>
               )}

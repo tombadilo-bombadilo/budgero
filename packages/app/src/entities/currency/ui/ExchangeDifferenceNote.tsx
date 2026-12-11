@@ -2,8 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { cn } from '@shared/lib/utils';
-import { isCryptoCurrency, scaledToDecimal } from '@budgero/core/browser';
-import { formatNativeAmount } from '../lib/currency-utils';
+import { formatLocalAmount } from '../lib/local-format';
 import { isNotableExchangeDifference } from '../lib/exchange-difference';
 import { useExchangeDifference } from '../api/useExchangeDifference';
 import { ExchangeDifferenceExplainer } from './ExchangeDifferenceExplainer';
@@ -48,16 +47,9 @@ export function ExchangeDifferenceNote({
   if (!isNotableExchangeDifference(result) || !budgetCurrency) return null;
   if (!sourceCurrency || !destinationCurrency) return null;
 
-  // Numbers in the app language's format (10,84 in German), crypto keeps its decimals.
+  // Numbers in the app language's format (10,84 in German).
   const money = (amount: number, currency: string) =>
-    `${
-      isCryptoCurrency(currency)
-        ? formatNativeAmount(amount, currency)
-        : i18n.number(scaledToDecimal(amount, currency), {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })
-    } ${currency}`;
+    `${formatLocalAmount(i18n, amount, currency)} ${currency}`;
   const isLoss = result.difference < 0;
   const sent = money(sentAmount ?? 0, sourceCurrency);
   const received = money(receivedAmount ?? 0, destinationCurrency);

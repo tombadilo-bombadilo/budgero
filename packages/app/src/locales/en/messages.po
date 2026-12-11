@@ -11706,7 +11706,7 @@ msgid "If you're accessing Budgero over HTTPS, Ollama needs to allow your origin
 msgstr "If you're accessing Budgero over HTTPS, Ollama needs to allow your origin. Start Ollama with <0>OLLAMA_ORIGINS=* ollama serve</0> or set the <1>OLLAMA_ORIGINS</1> environment variable in your Ollama service config."
 
 #. placeholder {0}: impliedRate.sourceCurrency
-#. placeholder {1}: formatExchangeRate(impliedRate.rate, 6)
+#. placeholder {1}: formatLocalRate(i18n, impliedRate.rate)
 #. placeholder {2}: impliedRate.destinationCurrency
 #: src/features/transactions/ui/ConvertToTransferDialog.tsx
 msgid "Implied rate: 1 {0} = {1} {2}"
@@ -17681,7 +17681,7 @@ msgstr "Rate simulation failed: {0}"
 msgid "Rate updated"
 msgstr "Rate updated"
 
-#. placeholder {0}: formatExchangeRate(exchangeRate)
+#. placeholder {0}: formatLocalRate(i18n, exchangeRate)
 #: src/features/transactions/ui/form/CurrencyConversionNotice.tsx
 msgid "Rate: 1 {fromCurrency} = {0} {toCurrency}"
 msgstr "Rate: 1 {fromCurrency} = {0} {toCurrency}"

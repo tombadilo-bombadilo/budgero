@@ -3,6 +3,7 @@ import { asMilli, type MilliUnits } from '../../money/index.js';
 import {
   assertValidExchangeRate,
   convertScaled,
+  roundToMinorUnit,
   getCurrencyScale,
 } from '../../currencies/index.js';
 import { CustomCurrencyRate } from './types.js';
@@ -517,7 +518,12 @@ export class CurrencyService {
       account.BalanceNative = current.BalanceNative;
       account.BalanceConverted = current.BalanceConverted;
 
-      const target = convertScaled(account.BalanceNative, rate, account.Currency, displayCurrency);
+      // Whole cents (the display currency's minor unit), so the day's gain or
+      // loss and Ready to Assign move by the same shown amount.
+      const target = roundToMinorUnit(
+        convertScaled(account.BalanceNative, rate, account.Currency, displayCurrency),
+        displayCurrency
+      );
       const delta = target - account.BalanceConverted;
       if (Math.abs(delta) < CurrencyService.REVALUATION_EPSILON_MILLI) continue;
 

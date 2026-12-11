@@ -5,7 +5,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { ArrowLeftRight, Check, Info, Link2, Plus, Search } from 'lucide-react';
 import type { Account, TransferLinkCandidate } from '@budgero/core/browser';
 import { formatNativeAmount } from '@entities/currency/lib/currency-utils';
-import { formatExchangeRate } from '@entities/currency/lib/exchange-rate-format';
+import { formatLocalRate } from '@entities/currency/lib/local-format';
 import { ExchangeDifferenceNote } from '@entities/currency/ui/ExchangeDifferenceNote';
 import { formatDate } from '@shared/lib/date-format';
 import { cn } from '@shared/lib/utils';
@@ -92,7 +92,7 @@ export function ConvertToTransferDialog({
   onConfirm,
   isSubmitting,
 }: ConvertToTransferDialogProps) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
 
   const [targetAccountId, setTargetAccountId] = React.useState<number | null>(
     initialTargetAccountId
@@ -619,7 +619,7 @@ export function ConvertToTransferDialog({
                         <p className="text-[11px] text-muted-foreground">
                           <Trans>
                             Implied rate: 1 {impliedRate.sourceCurrency} ={' '}
-                            {formatExchangeRate(impliedRate.rate, 6)}{' '}
+                            {formatLocalRate(i18n, impliedRate.rate)}{' '}
                             {impliedRate.destinationCurrency}
                           </Trans>
                         </p>

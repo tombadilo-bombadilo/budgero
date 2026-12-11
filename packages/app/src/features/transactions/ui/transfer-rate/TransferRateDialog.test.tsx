@@ -12,6 +12,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@shared/hooks/useIsMobile', () => ({ useIsMobile: () => false }));
+const refreshTransferMemos = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+vi.mock('@features/transactions/api/useRefreshTransferMemos', () => ({
+  useRefreshTransferMemos: () => refreshTransferMemos,
+}));
 // The note looks up market rates (its own tests cover that); here only its inputs matter.
 vi.mock('@entities/currency/ui/ExchangeDifferenceNote', () => ({
   ExchangeDifferenceNote: (props: {
@@ -146,6 +150,8 @@ describe('TransferRateDialog', () => {
       receivedAmount: 11_000_000,
     });
     expect(mocks.update).not.toHaveBeenCalled();
+    // The memo's amounts note follows the new amounts.
+    expect(refreshTransferMemos).toHaveBeenCalled();
   });
 
   it('asks before changing a transfer with a reconciled side; cancel keeps the edit unsaved', async () => {

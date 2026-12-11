@@ -250,13 +250,14 @@ describe('what the exchange cost shows after the revaluation', () => {
     expect(cash(w)).toBe(100_000);
     expect(readyToAssign(w)).toBe(100_000);
 
-    // 10 EUR are worth 10.843 USD at the market: the 14.157 USD the exchange
-    // cost leave the account's value and Ready to Assign in the same step.
+    // 10 EUR are worth 10.84 USD at the market (whole cents): the 14.16 USD
+    // the exchange cost leave the account's value and Ready to Assign in the
+    // same step.
     expect(await w.s.currency.revalueAccounts(w.b)).toBe(1);
-    expect(w.s.accounts.getAccount(w.eur).BalanceConverted).toBe(10_843);
-    expect(cash(w)).toBe(85_843);
-    expect(readyToAssign(w)).toBe(85_843);
-    expect(w.s.monthlyBudgets.getReadyToAssignBreakdown(w.b).revaluations).toBe(-14_157);
+    expect(w.s.accounts.getAccount(w.eur).BalanceConverted).toBe(10_840);
+    expect(cash(w)).toBe(85_840);
+    expect(readyToAssign(w)).toBe(85_840);
+    expect(w.s.monthlyBudgets.getReadyToAssignBreakdown(w.b).revaluations).toBe(-14_160);
     expect(cashViolations(w)).toEqual([]);
 
     // The transfer never happened after all: nothing is left behind.

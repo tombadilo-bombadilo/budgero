@@ -1,4 +1,4 @@
-import { convertScaled } from '@budgero/core/browser';
+import { convertScaled, roundToMinorUnit } from '@budgero/core/browser';
 
 /** Below one cent the two sides count as equal (rounding of the two amounts). */
 export const EXCHANGE_DIFFERENCE_MIN = 10;
@@ -45,11 +45,13 @@ export function calculateExchangeDifference(
   const destinationRate = rateOf(destinationCurrency, input.destinationToBudgetRate);
   if (sourceRate === null || destinationRate === null) return null;
 
-  const sentValue = convertScaled(sentAmount, sourceRate, sourceCurrency, budgetCurrency);
-  const receivedValue = convertScaled(
-    receivedAmount,
-    destinationRate,
-    destinationCurrency,
+  // Whole cents, like the market valuation of the account (roundToMinorUnit).
+  const sentValue = roundToMinorUnit(
+    convertScaled(sentAmount, sourceRate, sourceCurrency, budgetCurrency),
+    budgetCurrency
+  );
+  const receivedValue = roundToMinorUnit(
+    convertScaled(receivedAmount, destinationRate, destinationCurrency, budgetCurrency),
     budgetCurrency
   );
   return { sentValue, receivedValue, difference: receivedValue - sentValue };

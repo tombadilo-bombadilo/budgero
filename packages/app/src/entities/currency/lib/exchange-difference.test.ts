@@ -12,11 +12,11 @@ const base = {
 };
 
 describe('calculateExchangeDifference', () => {
-  it('values the received foreign amount at the market rate: a loss', () => {
+  it('values the received foreign amount at the market rate, in whole cents: a loss', () => {
     expect(calculateExchangeDifference(base)).toEqual({
       sentValue: 25_000,
-      receivedValue: 10_843,
-      difference: -14_157,
+      receivedValue: 10_840,
+      difference: -14_160,
     });
   });
 
