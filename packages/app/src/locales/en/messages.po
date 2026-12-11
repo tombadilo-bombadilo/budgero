@@ -3138,6 +3138,10 @@ msgstr "90 days"
 msgid "A {0} to {budgetCurrency} rate is required to save the received amount."
 msgstr "A {0} to {budgetCurrency} rate is required to save the received amount."
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "A bank or an exchange office uses its own rate and often adds a fee. So the amount that arrives is usually worth a little less than the amount that left. Sometimes it is worth more."
+msgstr "A bank or an exchange office uses its own rate and often adds a fee. So the amount that arrives is usually worth a little less than the amount that left. Sometimes it is worth more."
+
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 msgid "A bank returned no accounts. In the <0>control panel</0>, link those accounts to your app, then reconnect the bank."
 msgstr "A bank returned no accounts. In the <0>control panel</0>, link those accounts to your app, then reconnect the bank."
@@ -4175,6 +4179,7 @@ msgstr "All reports"
 msgid "all time"
 msgstr "all time"
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/pages/accounts/components/ValueChangeStat.tsx
 #: src/pages/analytics/analytics-state.ts
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
@@ -5320,9 +5325,17 @@ msgstr "Bookshop"
 msgid "Both accounts use the same currency, so this transfer has no conversion rate."
 msgstr "Both accounts use the same currency, so this transfer has no conversion rate."
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Both amounts are saved exactly as your bank shows them."
+msgstr "Both amounts are saved exactly as your bank shows them."
+
 #: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "Both need a personal account in the settlement terms to record the payment."
 msgstr "Both need a personal account in the settlement terms to record the payment."
+
+#: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
+msgid "Both sides of a transfer count as the same value in your budget, so one of these rates follows from the two amounts."
+msgstr "Both sides of a transfer count as the same value in your budget, so one of these rates follows from the two amounts."
 
 #: src/features/transactions/api/useTransferConversion.tsx
 msgid "Both transactions must be in different accounts with opposite directions and matching amounts."
@@ -9877,9 +9890,33 @@ msgstr "Exceeded target! Saved {saved} this month"
 msgid "Excellent for structured outputs"
 msgstr "Excellent for structured outputs"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Exchange gain"
+msgstr "Exchange gain"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Exchange gain: {difference}"
+msgstr "Exchange gain: {difference}"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Exchange gains and losses"
+msgstr "Exchange gains and losses"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Exchange loss"
+msgstr "Exchange loss"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Exchange loss: {difference}"
+msgstr "Exchange loss: {difference}"
+
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Exchange Rate"
 msgstr "Exchange Rate"
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Exchange rate change"
+msgstr "Exchange rate change"
 
 #: src/features/transactions/ui/form/CurrencyConversionNotice.tsx
 msgid "Exchange rate not available"
@@ -11503,6 +11540,10 @@ msgstr "How are shared expenses split?"
 msgid "How are you starting?"
 msgstr "How are you starting?"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "How Budgero counts it"
+msgstr "How Budgero counts it"
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "How did you hear about us?"
 msgstr "How did you hear about us?"
@@ -11578,6 +11619,7 @@ msgstr "How should the assistant handle actions like adding transactions?"
 msgid "How this device's data compares to the server, and what is still syncing."
 msgstr "How this device's data compares to the server, and what is still syncing."
 
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
 #: src/features/page-guides/ui/PageGuideButton.tsx
 msgid "How this works"
 msgstr "How this works"
@@ -11869,6 +11911,14 @@ msgstr "In progress / interrupted"
 msgid "In ranges of"
 msgstr "In ranges of"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "In Ready to Assign: the \"Currency rate changes\" line. Only accounts that are in your budget count there."
+msgstr "In Ready to Assign: the \"Currency rate changes\" line. Only accounts that are in your budget count there."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "In the account: the \"Exchange rate change\" row above its transactions."
+msgstr "In the account: the \"Exchange rate change\" row above its transactions."
+
 #: src/pages/settings/subscription/PlanSelection.tsx
 msgid "In the billing portal, you can:"
 msgstr "In the billing portal, you can:"
@@ -12088,6 +12138,10 @@ msgstr "Inside {drilldownTitle}"
 #: src/pages/analytics/reports/FlowReport.tsx
 msgid "Inside {drilldownTitle} · {0}"
 msgstr "Inside {drilldownTitle} · {0}"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Inside the transfer, both sides count as the same value in your budget. A transfer never creates or removes money by itself."
+msgstr "Inside the transfer, both sides count as the same value in your budget. A transfer never creates or removes money by itself."
 
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "Inspect or edit the direct rate between the two accounts. Budget rates are shown separately below."
@@ -12728,6 +12782,10 @@ msgstr "Last year"
 #: src/app/system/UndatedTransactionsCheck.tsx
 msgid "Later"
 msgstr "Later"
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Latest changes in this account"
+msgstr "Latest changes in this account"
 
 #: src/features/sync-diagnostics/ui/MutationLogCard.tsx
 msgid "Latest changes stored on the server, decrypted on this device. Click a change to see its details."
@@ -15262,6 +15320,10 @@ msgstr "Not a date. Try a day like 24, or +1 for tomorrow."
 msgid "Not a duplicate"
 msgstr "Not a duplicate"
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Not a transaction. Your {accountCurrency} balance did not change."
+msgstr "Not a transaction. Your {accountCurrency} balance did not change."
+
 #: src/features/sync-diagnostics/ui/MutationLogCard.tsx
 msgid "Not applied"
 msgstr "Not applied"
@@ -17621,6 +17683,7 @@ msgstr "Re-download from server?"
 msgid "Read and write"
 msgstr "Read and write"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
 #: src/features/page-guides/ui/PageGuideDialog.tsx
 msgid "Read more in the docs"
 msgstr "Read more in the docs"
@@ -17656,6 +17719,14 @@ msgstr "Ready to Assign"
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Ready to Assign differences"
 msgstr "Ready to Assign differences"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign goes down by this amount."
+msgstr "Ready to Assign goes down by this amount."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign goes up by this amount."
+msgstr "Ready to Assign goes up by this amount."
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Ready to Assign is money you have that has no job yet. Assign it to categories until Ready to Assign shows 0, and only budget money you already have."
@@ -18719,6 +18790,10 @@ msgstr "rgba(148, 163, 184, {alpha})"
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Right after an import, undo (Ctrl+Z or ⌘Z, or the undo arrow on a phone) reverts all of it. Later, Undo in Import History removes the imported transactions and any empty accounts or categories the import created."
 msgstr "Right after an import, undo (Ctrl+Z or ⌘Z, or the undo arrow on a phone) reverts all of it. Later, Undo in Import History removes the imported transactions and any empty accounts or categories the import created."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Right after that, the account is valued at today's market rate. The difference is your exchange gain or loss."
+msgstr "Right after that, the account is valued at today's market rate. The difference is your exchange gain or loss."
 
 #: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
 msgid "Rights"
@@ -22081,6 +22156,10 @@ msgstr "The reminder may reappear until this works."
 msgid "The rest are added up as “Other”."
 msgstr "The rest are added up as “Other”."
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "The same number also holds the daily movement of exchange rates on money you keep in another currency. There is one number per account per day."
+msgstr "The same number also holds the daily movement of exchange rates on money you keep in another currency. There is one number per account per day."
+
 #: src/features/import/ui/steps/configure/MappingTab.tsx
 msgid "The selected date column has no year (e.g. \"Oct 25\"). All transactions will be imported using this year. Change it if the statement covers a different year."
 msgstr "The selected date column has no year (e.g. \"Oct 25\"). All transactions will be imported using this year. Change it if the statement covers a different year."
@@ -22261,6 +22340,7 @@ msgstr "This account contains transfers. Only this account’s amounts will be r
 msgid "This account has {transactionCount} transaction(s). Please move or delete all transactions first."
 msgstr "This account has {transactionCount} transaction(s). Please move or delete all transactions first."
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/pages/accounts/components/ValueChangeStat.tsx
 msgid "This account is on-budget: these changes are included in Ready to Assign."
 msgstr "This account is on-budget: these changes are included in Ready to Assign."
@@ -22786,7 +22866,6 @@ msgstr "Title on the dashboard (optional)"
 msgid "To"
 msgstr "To"
 
-
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "To account"
 msgstr "To account"
@@ -22812,6 +22891,7 @@ msgid "To stay on pace"
 msgstr "To stay on pace"
 
 #: src/features/transactions/ui/form/DatePickerQuick.tsx
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/shared/lib/search-query-parser.ts
 msgid "Today"
 msgstr "Today"
@@ -23045,6 +23125,7 @@ msgstr "Toy store"
 msgid "Tracking accounts"
 msgstr "Tracking accounts"
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/pages/accounts/components/ValueChangeStat.tsx
 msgid "Tracking-only account: these changes affect net worth but not Ready to Assign."
 msgstr "Tracking-only account: these changes affect net worth but not Ready to Assign."
@@ -24528,6 +24609,10 @@ msgstr "Welcome to Budgero."
 msgid "What a rule does"
 msgstr "What a rule does"
 
+#: src/features/budgeting/ui/ReadyToAssignHelpPopover.tsx
+msgid "What are currency rate changes?"
+msgstr "What are currency rate changes?"
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "What debt accounts owe, as a positive amount."
 msgstr "What debt accounts owe, as a positive amount."
@@ -24608,6 +24693,10 @@ msgstr "When enabled, this category won't show budget pace lines in spending cha
 msgid "When enabled, you can assign more money to categories than you have available in Ready to Assign. This will result in a negative Ready to Assign amount."
 msgstr "When enabled, you can assign more money to categories than you have available in Ready to Assign. This will result in a negative Ready to Assign amount."
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "When money moves between two currencies, what arrives is rarely worth exactly what left."
+msgstr "When money moves between two currencies, what arrives is rarely worth exactly what left."
+
 #: src/pages/admin/components/RegistrationSettings.tsx
 msgid "When off, sign-up links open sign-in. Existing users can still sign in, and admins can create accounts."
 msgstr "When off, sign-up links open sign-in. Existing users can still sign in, and admins can create accounts."
@@ -24673,6 +24762,10 @@ msgstr "Where this debt came from"
 msgid "Where Total and Average go"
 msgstr "Where Total and Average go"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Where you see it"
+msgstr "Where you see it"
+
 #: src/pages/settings/components/PrivacySettingsCard.tsx
 msgid "Whether it worked, with our own error code. Crash reports contain the error type and code location, never the message."
 msgstr "Whether it worked, with our own error code. Crash reports contain the error type and code location, never the message."
@@ -24708,6 +24801,14 @@ msgstr "Why do I need a master password?"
 #: src/features/transactions/ui/form/DuplicateTransactionHint.tsx
 msgid "Why is this flagged?"
 msgstr "Why is this flagged?"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Why it happens"
+msgstr "Why it happens"
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Why?"
+msgstr "Why?"
 
 #: src/pages/custom-dashboards/components/BuiltinWidget.tsx
 msgid "Wider: {name}"
@@ -24846,6 +24947,10 @@ msgstr "Workspaces & Sharing"
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Workspaces hold budgets"
 msgstr "Workspaces hold budgets"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Worth today"
+msgstr "Worth today"
 
 #: src/features/transactions/ui/TransactionColumnsMenu.tsx
 msgid "Wrap long memos"
@@ -25260,6 +25365,26 @@ msgstr "You now have access to the shared budget space."
 #: src/features/first-steps/ui/GoalWalkthroughHost.tsx
 msgid "You pick one in the goal form, and can change it later."
 msgstr "You pick one in the goal form, and can change it later."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "You receive"
+msgstr "You receive"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "You send"
+msgstr "You send"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "You send {sent}, worth {sentValue} today. You receive {received}, worth {receivedValue} today."
+msgstr "You send {sent}, worth {sentValue} today. You receive {received}, worth {receivedValue} today."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "You send {sent}, worth {sentValue} today. You receive {received}."
+msgstr "You send {sent}, worth {sentValue} today. You receive {received}."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "You send {sent}. You receive {received}, worth {receivedValue} today."
+msgstr "You send {sent}. You receive {received}, worth {receivedValue} today."
 
 #. placeholder {0}: formatPercent(Math.abs(rate * 100))
 #: src/pages/analytics/insights.ts

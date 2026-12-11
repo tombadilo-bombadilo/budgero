@@ -3136,6 +3136,10 @@ msgstr "90 días"
 msgid "A {0} to {budgetCurrency} rate is required to save the received amount."
 msgstr "Se necesita un tipo de cambio de {0} a {budgetCurrency} para guardar el importe recibido."
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "A bank or an exchange office uses its own rate and often adds a fee. So the amount that arrives is usually worth a little less than the amount that left. Sometimes it is worth more."
+msgstr "Un banco o una casa de cambio usa su propio tipo de cambio y a menudo añade una comisión. Por eso el importe que llega suele valer un poco menos que el que salió. A veces vale más."
+
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 msgid "A bank returned no accounts. In the <0>control panel</0>, link those accounts to your app, then reconnect the bank."
 msgstr "Un banco no devolvió ninguna cuenta. En el <0>panel de control</0>, vincula esas cuentas a tu aplicación y vuelve a conectar el banco."
@@ -4173,6 +4177,7 @@ msgstr "Todos los informes"
 msgid "all time"
 msgstr "todo el histórico"
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/pages/accounts/components/ValueChangeStat.tsx
 #: src/pages/analytics/analytics-state.ts
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
@@ -5318,9 +5323,17 @@ msgstr "Librería"
 msgid "Both accounts use the same currency, so this transfer has no conversion rate."
 msgstr "Ambas cuentas usan la misma moneda, por lo que esta transferencia no tiene tipo de cambio."
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Both amounts are saved exactly as your bank shows them."
+msgstr "Los dos importes se guardan exactamente como los muestra tu banco."
+
 #: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "Both need a personal account in the settlement terms to record the payment."
 msgstr "Ambos necesitan una cuenta personal en las condiciones de liquidación para registrar el pago."
+
+#: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
+msgid "Both sides of a transfer count as the same value in your budget, so one of these rates follows from the two amounts."
+msgstr "Los dos lados de una transferencia cuentan con el mismo valor en tu presupuesto, así que uno de estos tipos se deduce de los dos importes."
 
 #: src/features/transactions/api/useTransferConversion.tsx
 msgid "Both transactions must be in different accounts with opposite directions and matching amounts."
@@ -9875,9 +9888,33 @@ msgstr "¡Objetivo superado! Has ahorrado {saved} este mes"
 msgid "Excellent for structured outputs"
 msgstr "Excelente para resultados estructurados"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Exchange gain"
+msgstr "Ganancia por cambio"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Exchange gain: {difference}"
+msgstr "Ganancia por cambio: {difference}"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Exchange gains and losses"
+msgstr "Ganancias y pérdidas por cambio"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Exchange loss"
+msgstr "Pérdida por cambio"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Exchange loss: {difference}"
+msgstr "Pérdida por cambio: {difference}"
+
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Exchange Rate"
 msgstr "Tipo de cambio"
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Exchange rate change"
+msgstr "Variación del tipo de cambio"
 
 #: src/features/transactions/ui/form/CurrencyConversionNotice.tsx
 msgid "Exchange rate not available"
@@ -11501,6 +11538,10 @@ msgstr "¿Cómo se reparten los gastos compartidos?"
 msgid "How are you starting?"
 msgstr "¿Cómo vas a empezar?"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "How Budgero counts it"
+msgstr "Cómo lo cuenta Budgero"
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "How did you hear about us?"
 msgstr "¿Cómo te enteraste de nosotros?"
@@ -11576,6 +11617,7 @@ msgstr "¿Cómo debería manejar el asistente acciones como añadir transaccione
 msgid "How this device's data compares to the server, and what is still syncing."
 msgstr "Cómo están los datos de este dispositivo respecto al servidor y qué se está sincronizando todavía."
 
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
 #: src/features/page-guides/ui/PageGuideButton.tsx
 msgid "How this works"
 msgstr "Cómo funciona"
@@ -11867,6 +11909,14 @@ msgstr "En curso / interrumpido"
 msgid "In ranges of"
 msgstr "En rangos de"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "In Ready to Assign: the \"Currency rate changes\" line. Only accounts that are in your budget count there."
+msgstr "En Por asignar: la línea «Variaciones del tipo de cambio». Ahí solo cuentan las cuentas que están en tu presupuesto."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "In the account: the \"Exchange rate change\" row above its transactions."
+msgstr "En la cuenta: la fila «Variación del tipo de cambio» encima de sus transacciones."
+
 #: src/pages/settings/subscription/PlanSelection.tsx
 msgid "In the billing portal, you can:"
 msgstr "En el portal de facturación, puedes:"
@@ -12086,6 +12136,10 @@ msgstr "Dentro de {drilldownTitle}"
 #: src/pages/analytics/reports/FlowReport.tsx
 msgid "Inside {drilldownTitle} · {0}"
 msgstr "Dentro de {drilldownTitle} · {0}"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Inside the transfer, both sides count as the same value in your budget. A transfer never creates or removes money by itself."
+msgstr "Dentro de la transferencia, los dos lados cuentan con el mismo valor en tu presupuesto. Una transferencia nunca crea ni quita dinero por sí sola."
 
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "Inspect or edit the direct rate between the two accounts. Budget rates are shown separately below."
@@ -12726,6 +12780,10 @@ msgstr "Último año"
 #: src/app/system/UndatedTransactionsCheck.tsx
 msgid "Later"
 msgstr "Más tarde"
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Latest changes in this account"
+msgstr "Últimas variaciones en esta cuenta"
 
 #: src/features/sync-diagnostics/ui/MutationLogCard.tsx
 msgid "Latest changes stored on the server, decrypted on this device. Click a change to see its details."
@@ -15260,6 +15318,10 @@ msgstr "No es una fecha. Prueba un día como 24, o +1 para mañana."
 msgid "Not a duplicate"
 msgstr "No es un duplicado"
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Not a transaction. Your {accountCurrency} balance did not change."
+msgstr "No es una transacción. Tu saldo en {accountCurrency} no ha cambiado."
+
 #: src/features/sync-diagnostics/ui/MutationLogCard.tsx
 msgid "Not applied"
 msgstr "Sin aplicar"
@@ -17619,6 +17681,7 @@ msgstr "¿Volver a descargar del servidor?"
 msgid "Read and write"
 msgstr "Lectura y escritura"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
 #: src/features/page-guides/ui/PageGuideDialog.tsx
 msgid "Read more in the docs"
 msgstr "Más información en la documentación"
@@ -17654,6 +17717,14 @@ msgstr "Por asignar"
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Ready to Assign differences"
 msgstr "Diferencias en Por asignar"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign goes down by this amount."
+msgstr "Por asignar baja en este importe."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign goes up by this amount."
+msgstr "Por asignar sube en este importe."
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Ready to Assign is money you have that has no job yet. Assign it to categories until Ready to Assign shows 0, and only budget money you already have."
@@ -18717,6 +18788,10 @@ msgstr "rgba(148, 163, 184, {alpha})"
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Right after an import, undo (Ctrl+Z or ⌘Z, or the undo arrow on a phone) reverts all of it. Later, Undo in Import History removes the imported transactions and any empty accounts or categories the import created."
 msgstr "Justo después de una importación, deshacer (Ctrl+Z o ⌘Z, o la flecha de deshacer en el móvil) la revierte entera. Más tarde, «Deshacer» en el historial de importaciones quita las transacciones importadas y las cuentas o categorías vacías que creó."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Right after that, the account is valued at today's market rate. The difference is your exchange gain or loss."
+msgstr "Justo después, la cuenta se valora al tipo de cambio de mercado de hoy. La diferencia es tu ganancia o pérdida por cambio."
 
 #: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
 msgid "Rights"
@@ -22079,6 +22154,10 @@ msgstr "El recordatorio puede volver a aparecer hasta que funcione."
 msgid "The rest are added up as “Other”."
 msgstr "El resto se suma como «Otros»."
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "The same number also holds the daily movement of exchange rates on money you keep in another currency. There is one number per account per day."
+msgstr "El mismo número incluye también el movimiento diario de los tipos de cambio sobre el dinero que tienes en otra moneda. Hay un número por cuenta y día."
+
 #: src/features/import/ui/steps/configure/MappingTab.tsx
 msgid "The selected date column has no year (e.g. \"Oct 25\"). All transactions will be imported using this year. Change it if the statement covers a different year."
 msgstr "La columna de fecha seleccionada no tiene año (p. ej. \"25 oct\"). Todas las transacciones se importarán usando este año. Cámbialo si el extracto corresponde a un año diferente."
@@ -22259,6 +22338,7 @@ msgstr "Esta cuenta contiene transferencias. Solo se reinterpretarán los import
 msgid "This account has {transactionCount} transaction(s). Please move or delete all transactions first."
 msgstr "Esta cuenta tiene {transactionCount} transacción(es). Mueve o elimina todas las transacciones primero."
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/pages/accounts/components/ValueChangeStat.tsx
 msgid "This account is on-budget: these changes are included in Ready to Assign."
 msgstr "Esta cuenta está en el presupuesto: estos cambios se incluyen en Por asignar."
@@ -22784,7 +22864,6 @@ msgstr "Título en el panel (opcional)"
 msgid "To"
 msgstr "A"
 
-
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "To account"
 msgstr "Cuenta de destino"
@@ -22810,6 +22889,7 @@ msgid "To stay on pace"
 msgstr "Para mantener el ritmo"
 
 #: src/features/transactions/ui/form/DatePickerQuick.tsx
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/shared/lib/search-query-parser.ts
 msgid "Today"
 msgstr "Hoy"
@@ -23043,6 +23123,7 @@ msgstr "Juguetería"
 msgid "Tracking accounts"
 msgstr "Cuentas de seguimiento"
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/pages/accounts/components/ValueChangeStat.tsx
 msgid "Tracking-only account: these changes affect net worth but not Ready to Assign."
 msgstr "Cuenta solo de seguimiento: estos cambios afectan al patrimonio neto pero no a Por asignar."
@@ -24526,6 +24607,10 @@ msgstr "Bienvenido a Budgero."
 msgid "What a rule does"
 msgstr "Qué hace una regla"
 
+#: src/features/budgeting/ui/ReadyToAssignHelpPopover.tsx
+msgid "What are currency rate changes?"
+msgstr "¿Qué son las variaciones del tipo de cambio?"
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "What debt accounts owe, as a positive amount."
 msgstr "Lo que deben las cuentas de deuda, como importe positivo."
@@ -24606,6 +24691,10 @@ msgstr "Cuando está activado, esta categoría no mostrará líneas de ritmo pre
 msgid "When enabled, you can assign more money to categories than you have available in Ready to Assign. This will result in a negative Ready to Assign amount."
 msgstr "Cuando está activado, puedes asignar más dinero a las categorías del que tienes disponible en Por asignar. Esto dará como resultado un importe negativo en Por asignar."
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "When money moves between two currencies, what arrives is rarely worth exactly what left."
+msgstr "Cuando el dinero pasa de una moneda a otra, lo que llega rara vez vale exactamente lo que salió."
+
 #: src/pages/admin/components/RegistrationSettings.tsx
 msgid "When off, sign-up links open sign-in. Existing users can still sign in, and admins can create accounts."
 msgstr "Si se desactiva, los enlaces de registro abren el inicio de sesión. Los usuarios existentes pueden seguir iniciando sesión y los administradores pueden crear cuentas."
@@ -24671,6 +24760,10 @@ msgstr "De dónde proviene esta deuda"
 msgid "Where Total and Average go"
 msgstr "Posición de Total y Media"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Where you see it"
+msgstr "Dónde lo ves"
+
 #: src/pages/settings/components/PrivacySettingsCard.tsx
 msgid "Whether it worked, with our own error code. Crash reports contain the error type and code location, never the message."
 msgstr "Si funcionó, con nuestro propio código de error. Los informes de fallos incluyen el tipo de error y su ubicación en el código, nunca el mensaje."
@@ -24706,6 +24799,14 @@ msgstr "¿Por qué necesito una contraseña maestra?"
 #: src/features/transactions/ui/form/DuplicateTransactionHint.tsx
 msgid "Why is this flagged?"
 msgstr "¿Por qué se marca esto?"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Why it happens"
+msgstr "Por qué ocurre"
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Why?"
+msgstr "¿Por qué?"
 
 #: src/pages/custom-dashboards/components/BuiltinWidget.tsx
 msgid "Wider: {name}"
@@ -24844,6 +24945,10 @@ msgstr "Espacios de trabajo y compartir"
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Workspaces hold budgets"
 msgstr "Los espacios de trabajo contienen presupuestos"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Worth today"
+msgstr "Valor hoy"
 
 #: src/features/transactions/ui/TransactionColumnsMenu.tsx
 msgid "Wrap long memos"
@@ -25258,6 +25363,26 @@ msgstr "Ahora tienes acceso al espacio de presupuesto compartido."
 #: src/features/first-steps/ui/GoalWalkthroughHost.tsx
 msgid "You pick one in the goal form, and can change it later."
 msgstr "El tipo lo eliges en el formulario del objetivo y puedes cambiarlo después."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "You receive"
+msgstr "Recibes"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "You send"
+msgstr "Envías"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "You send {sent}, worth {sentValue} today. You receive {received}, worth {receivedValue} today."
+msgstr "Envías {sent}, que hoy valen {sentValue}. Recibes {received}, que hoy valen {receivedValue}."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "You send {sent}, worth {sentValue} today. You receive {received}."
+msgstr "Envías {sent}, que hoy valen {sentValue}. Recibes {received}."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "You send {sent}. You receive {received}, worth {receivedValue} today."
+msgstr "Envías {sent}. Recibes {received}, que hoy valen {receivedValue}."
 
 #. placeholder {0}: formatPercent(Math.abs(rate * 100))
 #: src/pages/analytics/insights.ts

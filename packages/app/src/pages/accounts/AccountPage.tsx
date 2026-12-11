@@ -52,6 +52,7 @@ import {
 import { AccountHeader } from './components/AccountHeader';
 import { FlowStat } from './components/FlowStat';
 import { ValueChangeStat } from './components/ValueChangeStat';
+import { ExchangeRateChangeRow } from './components/ExchangeRateChangeRow';
 import { AccountSummaryCards } from './components/AccountSummaryCards';
 import { AccountDateRangeControls } from './components/AccountDateRangeControls';
 import { AccountTransactionsSection } from './components/AccountTransactionsSection';
@@ -576,6 +577,22 @@ export default function AccountPage() {
             </Alert>
           </div>
         )}
+
+        {selectedAccount &&
+          selectedBudget &&
+          selectedAccount.Currency !== selectedBudget.DisplayCurrency && (
+            <div className="px-3 pb-3 sm:px-6">
+              <ExchangeRateChangeRow
+                accountId={selectedAccount.ID}
+                summary={revaluationSummary}
+                onBudget={Boolean(selectedAccount.OnBudget)}
+                formatBudgetMilliAmount={formatBudgetMilliAmount}
+                formatRate={formatExchangeRate}
+                accountCurrency={selectedAccount.Currency}
+                budgetCurrency={selectedBudget.DisplayCurrency}
+              />
+            </div>
+          )}
 
         {/* Transactions Section */}
         <div className="flex-1 sm:px-6 space-y-6">

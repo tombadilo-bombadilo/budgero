@@ -6,6 +6,7 @@ import { ArrowLeftRight, Check, Info, Link2, Plus, Search } from 'lucide-react';
 import type { Account, TransferLinkCandidate } from '@budgero/core/browser';
 import { formatNativeAmount } from '@entities/currency/lib/currency-utils';
 import { formatExchangeRate } from '@entities/currency/lib/exchange-rate-format';
+import { ExchangeDifferenceNote } from '@entities/currency/ui/ExchangeDifferenceNote';
 import { formatDate } from '@shared/lib/date-format';
 import { cn } from '@shared/lib/utils';
 import { Badge } from '@shared/ui/badge';
@@ -264,8 +265,11 @@ export function ConvertToTransferDialog({
       sourceCurrency,
       destinationCurrency,
     });
-    return rate ? { rate, sourceCurrency, destinationCurrency } : null;
+    return rate
+      ? { rate, sourceCurrency, destinationCurrency, sourceAmount, receivedAmount }
+      : null;
   }, [sameCurrency, selectedCandidate, source, targetAccount]);
+  const bothOnBudget = Boolean(source?.ownAccount.OnBudget) && Boolean(targetAccount?.OnBudget);
 
   const canSubmit = Boolean(
     source &&
@@ -619,6 +623,15 @@ export function ConvertToTransferDialog({
                             {formatExchangeRate(impliedRate.rate)} {impliedRate.destinationCurrency}
                           </Trans>
                         </p>
+                      )}
+                      {impliedRate && mode === 'link' && (
+                        <ExchangeDifferenceNote
+                          sentAmount={impliedRate.sourceAmount}
+                          receivedAmount={impliedRate.receivedAmount}
+                          sourceCurrency={impliedRate.sourceCurrency}
+                          destinationCurrency={impliedRate.destinationCurrency}
+                          affectsReadyToAssign={bothOnBudget}
+                        />
                       )}
                     </div>
                   )}

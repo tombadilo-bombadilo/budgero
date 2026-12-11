@@ -8,7 +8,9 @@ import {
   useUpdateTransferAmounts,
   useUpdateTransferRate,
 } from '@entities/transaction/api/useTransactions';
+import { useAccounts } from '@entities/account/api/useAccounts';
 import { formatNativeAmount } from '@entities/currency/lib/currency-utils';
+import { ExchangeDifferenceNote } from '@entities/currency/ui/ExchangeDifferenceNote';
 import {
   formatExchangeRate,
   isUnusualExchangeRateChange,
@@ -54,6 +56,12 @@ export function TransferRateDialog({ transferId, compact = false }: TransferRate
   const { data: details, isLoading } = useTransferRateDetails(open ? transferId : null);
   const updateRate = useUpdateTransferRate();
   const updateAmounts = useUpdateTransferAmounts();
+
+  const { data: accounts } = useAccounts(details?.budgetId ?? 0, open && Boolean(details));
+  const isOnBudget = (accountId: number | undefined) =>
+    Boolean(accounts?.find((account) => account.ID === accountId)?.OnBudget);
+  const bothOnBudget =
+    isOnBudget(details?.source.accountId) && isOnBudget(details?.destination.accountId);
 
   const dirty = rateDirty || amounts !== null;
   React.useEffect(() => {
@@ -247,6 +255,16 @@ export function TransferRateDialog({ transferId, compact = false }: TransferRate
               </div>
             </div>
 
+            {isCrossCurrency && amountsValid && (
+              <ExchangeDifferenceNote
+                sentAmount={sentAmount}
+                receivedAmount={receivedAmount}
+                sourceCurrency={details.source.currency}
+                destinationCurrency={details.destination.currency}
+                affectsReadyToAssign={bothOnBudget}
+              />
+            )}
+
             <div className="space-y-1.5">
               <Label htmlFor={`transfer-rate-${transferId}`}>
                 <Trans>1 {details.source.currency} equals</Trans>
@@ -297,6 +315,12 @@ export function TransferRateDialog({ transferId, compact = false }: TransferRate
                   ? '1'
                   : formatExchangeRate(details.destination.budgetRate)}{' '}
                 {details.budgetCurrency}
+              </p>
+              <p className="pt-1">
+                <Trans>
+                  Both sides of a transfer count as the same value in your budget, so one of these
+                  rates follows from the two amounts.
+                </Trans>
               </p>
               {details.transferRateOverride && (
                 <p className="pt-1 text-primary">

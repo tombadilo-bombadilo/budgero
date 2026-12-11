@@ -288,6 +288,9 @@ export const TransactionDetailsSection = React.memo(function TransactionDetailsS
             onReceivedAmountChange={onReceivedAmountChange}
             onEditingChange={onAmountEditingChange}
             localizer={globalLocalizer}
+            affectsReadyToAssign={
+              isTransfer && Boolean(selectedAccount?.OnBudget) && Boolean(toAccount?.OnBudget)
+            }
           />
         )}
 

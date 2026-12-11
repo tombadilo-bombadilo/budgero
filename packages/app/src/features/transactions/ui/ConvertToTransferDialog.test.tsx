@@ -9,6 +9,21 @@ import {
   type TransferConversionSource,
 } from './ConvertToTransferDialog';
 
+// The note looks up market rates (its own tests cover that); here only its inputs matter.
+vi.mock('@entities/currency/ui/ExchangeDifferenceNote', () => ({
+  ExchangeDifferenceNote: (props: {
+    sentAmount: number;
+    receivedAmount: number;
+    sourceCurrency: string;
+    destinationCurrency: string;
+    affectsReadyToAssign?: boolean;
+  }) => (
+    <div data-testid="exchange-difference-note">
+      {`${props.sentAmount} ${props.sourceCurrency} > ${props.receivedAmount} ${props.destinationCurrency}${props.affectsReadyToAssign ? ' rta' : ''}`}
+    </div>
+  ),
+}));
+
 beforeAll(() => {
   class ResizeObserverStub {
     observe() {}
@@ -249,6 +264,8 @@ describe('ConvertToTransferDialog', () => {
       );
     });
     expect(screen.getByText(/Implied rate: 1 USD = 0\.9\d* EUR/)).toBeInTheDocument();
+    // The two bank amounts go to the exchange difference note.
+    expect(screen.getByTestId('exchange-difference-note')).toHaveTextContent(/^\d+ USD > \d+ EUR/);
     expect(screen.getByText(/Exchange rate unavailable between USD and EUR/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Link transfer' }));

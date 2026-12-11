@@ -11,7 +11,34 @@ const mocks = vi.hoisted(() => ({
   invalidateQueries: vi.fn(),
   getResyncRatesOnReconnect: vi.fn(),
 }));
-const queryClient = { invalidateQueries: mocks.invalidateQueries };
+const cache = vi.hoisted(() => ({ listeners: new Set<(event: unknown) => void>() }));
+const queryClient = {
+  invalidateQueries: mocks.invalidateQueries,
+  getQueryCache: () => ({
+    subscribe: (listener: (event: unknown) => void) => {
+      cache.listeners.add(listener);
+      return () => cache.listeners.delete(listener);
+    },
+  }),
+};
+/** What the query cache reports when a query is invalidated or has loaded again. */
+const emit = (root: string, action: 'invalidate' | 'success' | 'fetch') =>
+  act(() => {
+    for (const listener of cache.listeners) {
+      listener({
+        type: 'updated',
+        query: { queryKey: [root, 'space-a', 1] },
+        action: { type: action },
+      });
+    }
+  });
+/** A saved change: the accounts queries are invalidated and load again. */
+const ledgerChanged = () => {
+  emit('accounts', 'invalidate');
+  emit('accounts', 'fetch');
+  emit('accounts', 'success');
+};
+const settle = () => new Promise((resolve) => setTimeout(resolve, 400));
 const services = { currency: mocks, userMeta: mocks };
 vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => queryClient }));
 vi.mock('@shared/runtime/global', () => ({
@@ -121,4 +148,66 @@ it('respects the opt-out for pending conversions while refreshing balances', asy
   await waitFor(() => expect(mocks.finalizeOutOfBandMutation).toHaveBeenCalledOnce());
   expect(mocks.resyncPendingConversions).not.toHaveBeenCalled();
   expect(mocks.revalueAccounts).toHaveBeenCalledWith(1);
+});
+
+it('trues the accounts up once after a ledger change, without an upload', async () => {
+  render(<RateResync />);
+  await waitFor(() => expect(mocks.finalizeOutOfBandMutation).toHaveBeenCalledOnce());
+  expect(mocks.revalueAccounts).toHaveBeenCalledTimes(1);
+
+  mocks.revalueAccounts.mockResolvedValueOnce(1);
+  mocks.invalidateQueries.mockClear();
+  ledgerChanged();
+  ledgerChanged();
+  emit('transactions', 'invalidate');
+  await waitFor(() => expect(mocks.revalueAccounts).toHaveBeenCalledTimes(2));
+  await waitFor(() =>
+    expect(mocks.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['readyToAssign'] })
+  );
+  expect(mocks.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['accounts'] });
+
+  // The accounts load again after that refresh: one more look, nothing to do, then rest.
+  mocks.invalidateQueries.mockClear();
+  emit('accounts', 'success');
+  await waitFor(() => expect(mocks.revalueAccounts).toHaveBeenCalledTimes(3));
+  await settle();
+  expect(mocks.revalueAccounts).toHaveBeenCalledTimes(3);
+  expect(mocks.invalidateQueries).not.toHaveBeenCalled();
+  expect(mocks.finalizeOutOfBandMutation).toHaveBeenCalledOnce();
+  expect(mocks.resyncPendingConversions).toHaveBeenCalledOnce();
+});
+
+it('lets the daily run go first: a change during it is trued up right after', async () => {
+  let finishRefresh!: () => void;
+  mocks.refreshOfficialRates.mockImplementationOnce(
+    () =>
+      new Promise<void>((resolve) => {
+        finishRefresh = resolve;
+      })
+  );
+  render(<RateResync />);
+  await waitFor(() => expect(mocks.refreshOfficialRates).toHaveBeenCalledOnce());
+  ledgerChanged();
+  await settle();
+  expect(mocks.revalueAccounts).not.toHaveBeenCalled();
+
+  await act(async () => finishRefresh());
+  await waitFor(() => expect(mocks.finalizeOutOfBandMutation).toHaveBeenCalledOnce());
+  await waitFor(() => expect(mocks.revalueAccounts).toHaveBeenCalledTimes(2));
+});
+
+it('ignores other queries and survives a failed true-up', async () => {
+  render(<RateResync />);
+  await waitFor(() => expect(mocks.finalizeOutOfBandMutation).toHaveBeenCalledOnce());
+  emit('transactions', 'invalidate');
+  emit('readyToAssign', 'success');
+  emit('accounts', 'fetch');
+  await settle();
+  expect(mocks.revalueAccounts).toHaveBeenCalledTimes(1);
+
+  mocks.revalueAccounts.mockRejectedValueOnce(new Error('no rate'));
+  ledgerChanged();
+  await waitFor(() => expect(mocks.revalueAccounts).toHaveBeenCalledTimes(2));
+  ledgerChanged();
+  await waitFor(() => expect(mocks.revalueAccounts).toHaveBeenCalledTimes(3));
 });

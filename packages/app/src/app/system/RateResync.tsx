@@ -6,6 +6,25 @@ import { getTodayISO } from '@shared/lib/date-utils';
 
 const OFFICIAL_RATE_REFRESH_PREFIX = 'budgero:official-rate-refresh:';
 
+/** Wait this long after the last ledger change before the accounts are trued up. */
+const TRUE_UP_SETTLE_MS = 150;
+
+/** Everything that shows a converted amount or a balance. */
+const REVALUED_QUERY_KEYS = [
+  ['transactions'],
+  ['allTransactions'],
+  ['allTransactionsDetailed'],
+  ['allTransactionsAnalytics'],
+  ['accounts'],
+  ['monthlyBudget'],
+  ['readyToAssign'],
+  ['revaluationSummary'],
+  ['balanceByDates'],
+  ['onBudgetBalance'],
+  ['onBudgetBalanceByDates'],
+  ['recurringOccurrences'],
+] as const;
+
 /**
  * Re-resolves offline/manual-rate conversions to official rates when the app
  * (re)gains connectivity. Runs once on mount and on every browser online
@@ -13,6 +32,16 @@ const OFFICIAL_RATE_REFRESH_PREFIX = 'budgero:official-rate-refresh:';
  * per budget and browser. The manual-rate resync is gated by the user_meta
  * ResyncRatesOnReconnect opt-in (default on).
  * Rows the user pinned (ExchangeRateOverride) are never touched.
+ *
+ * After that first run it also trues up foreign-currency accounts right after
+ * every change to the ledger, so what an exchange cost (or a deleted transfer
+ * gave back) shows at once in the account and in Ready to Assign, not at the
+ * next app start. Every saved, undone or synced change invalidates the
+ * `accounts` queries and they load again; both are the signal (an invalidation
+ * of a query that is still invalid is silent, its reload is not). This
+ * true-up is local and derived from the ledger (balance in the account's
+ * currency × today's rate), so it uploads nothing: the daily run publishes
+ * the journal, and a device that receives the same change runs its own.
  */
 export function RateResync() {
   const queryClient = useQueryClient();
@@ -25,9 +54,51 @@ export function RateResync() {
     if (!budgetId || !spaceId) return undefined;
     let running = false;
     let cancelled = false;
+    // The first daily run goes before any true-up: it also saves and uploads.
+    let dailyRunTried = false;
+    let trueUpTimer: ReturnType<typeof setTimeout> | undefined;
+    let trueUpWaiting = false;
+
+    const scheduleTrueUp = () => {
+      if (cancelled) return;
+      if (trueUpTimer) clearTimeout(trueUpTimer);
+      trueUpTimer = setTimeout(() => void trueUp(), TRUE_UP_SETTLE_MS);
+    };
+    const afterRun = () => {
+      running = false;
+      if (trueUpWaiting) {
+        trueUpWaiting = false;
+        scheduleTrueUp();
+      }
+    };
+
+    const trueUp = async () => {
+      if (cancelled || !dailyRunTried) return;
+      if (running) {
+        trueUpWaiting = true;
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      const runtime = getRuntime();
+      if (!runtime || runtime.getActiveSpaceId() !== spaceId || !runtime.servicesReady()) return;
+      running = true;
+      try {
+        const revalued = await runtime.services().currency.revalueAccounts(budgetId);
+        if (revalued > 0 && !cancelled) {
+          await Promise.all(
+            REVALUED_QUERY_KEYS.map((queryKey) => queryClient.invalidateQueries({ queryKey }))
+          );
+        }
+      } catch {
+        // Best-effort: the next change or the daily run tries again.
+      } finally {
+        afterRun();
+      }
+    };
 
     const resync = async () => {
       if (running || cancelled) return;
+      dailyRunTried = true;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       const runtime = getRuntime();
       if (!runtime || runtime.getActiveSpaceId() !== spaceId || !runtime.servicesReady()) return;
@@ -79,32 +150,28 @@ export function RateResync() {
               // The in-memory marker still avoids repeat work this session.
             }
           }
-          await Promise.all([
-            queryClient.invalidateQueries({ queryKey: ['transactions'] }),
-            queryClient.invalidateQueries({ queryKey: ['allTransactions'] }),
-            queryClient.invalidateQueries({ queryKey: ['allTransactionsDetailed'] }),
-            queryClient.invalidateQueries({ queryKey: ['allTransactionsAnalytics'] }),
-            queryClient.invalidateQueries({ queryKey: ['accounts'] }),
-            queryClient.invalidateQueries({ queryKey: ['monthlyBudget'] }),
-            queryClient.invalidateQueries({ queryKey: ['readyToAssign'] }),
-            queryClient.invalidateQueries({ queryKey: ['revaluationSummary'] }),
-            queryClient.invalidateQueries({ queryKey: ['balanceByDates'] }),
-            queryClient.invalidateQueries({ queryKey: ['onBudgetBalance'] }),
-            queryClient.invalidateQueries({ queryKey: ['onBudgetBalanceByDates'] }),
-            queryClient.invalidateQueries({ queryKey: ['recurringOccurrences'] }),
-          ]);
+          await Promise.all(
+            REVALUED_QUERY_KEYS.map((queryKey) => queryClient.invalidateQueries({ queryKey }))
+          );
         }
       } catch {
         // Best-effort: a failed resync retries on the next online event.
       } finally {
-        running = false;
+        afterRun();
       }
     };
 
     void resync();
     window.addEventListener('online', resync);
+    const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
+      if (event.type !== 'updated' || event.query.queryKey[0] !== 'accounts') return;
+      if (event.action.type !== 'invalidate' && event.action.type !== 'success') return;
+      scheduleTrueUp();
+    });
     return () => {
       cancelled = true;
+      if (trueUpTimer) clearTimeout(trueUpTimer);
+      unsubscribe();
       window.removeEventListener('online', resync);
     };
   }, [budgetId, spaceId, queryClient]);

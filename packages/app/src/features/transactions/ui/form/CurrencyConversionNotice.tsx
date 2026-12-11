@@ -10,6 +10,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { Info, Loader2 } from 'lucide-react';
 import { formatNativeAmount } from '@entities/currency/lib/currency-utils';
 import { formatExchangeRate } from '@entities/currency/lib/exchange-rate-format';
+import { ExchangeDifferenceNote } from '@entities/currency/ui/ExchangeDifferenceNote';
 import { usePlainNumberFormatter } from '@shared/hooks/useNumberFormatter';
 import { asMilli } from '@shared/lib/currency/milli';
 import { Button } from '@shared/ui/button';
@@ -32,6 +33,8 @@ interface CurrencyConversionNoticeProps {
   localizer: Intl.NumberFormat;
   /** 'budget': a regular transaction converted to the budget currency. */
   mode?: 'transfer' | 'budget';
+  /** A transfer between two accounts in the budget: its exchange difference moves Ready to Assign. */
+  affectsReadyToAssign?: boolean;
 }
 
 export function CurrencyConversionNotice({
@@ -47,6 +50,7 @@ export function CurrencyConversionNotice({
   onEditingChange,
   localizer,
   mode = 'transfer',
+  affectsReadyToAssign = false,
 }: CurrencyConversionNoticeProps) {
   const isBudget = mode === 'budget';
   const { t } = useLingui();
@@ -138,6 +142,15 @@ export function CurrencyConversionNotice({
                   ? t`Optional — edit this if the bank deposited a different amount.`
                   : t`The implied exchange rate will be saved with this transfer.`}
             </p>
+            {!isBudget && receivedAmount !== null && (
+              <ExchangeDifferenceNote
+                sentAmount={amount}
+                receivedAmount={receivedAmount}
+                sourceCurrency={fromCurrency}
+                destinationCurrency={toCurrency}
+                affectsReadyToAssign={affectsReadyToAssign}
+              />
+            )}
           </div>
           {!canUseCurrencyApi && (
             <p className="mt-1 text-xs text-sky-600 dark:text-sky-300">
