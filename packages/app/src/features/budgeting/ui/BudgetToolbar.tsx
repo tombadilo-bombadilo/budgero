@@ -38,8 +38,8 @@ interface BudgetToolbarProps {
   hideResetOrder?: boolean;
   compact?: boolean;
   /**
-   * Single horizontal chrome row for the mobile Tight layout (month + RTA +
-   * Assign + overflow). Takes precedence over `compact` / `stackedHeader`.
+   * Compact chrome for the mobile Tight layout: month + overflow menu, then
+   * RTA + Assign on a full-width second row. Takes precedence over `compact` / `stackedHeader`.
    */
   tight?: boolean;
   /**
@@ -124,11 +124,63 @@ export function BudgetToolbar({
         style={{ top: stickyOffset }}
         data-budget-toolbar
       >
-        <div className="flex items-center gap-1 px-1 py-1">
-          {extraContent ? <div className="flex shrink-0 items-center">{extraContent}</div> : null}
+        {/* Two rows: the month and the menu, then Ready to Assign at full width,
+            so the amount is never cut off on a narrow phone. */}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 px-1 pt-1">
+          {/* Empty left column keeps the month selector centred. */}
+          <div />
+          <div className="flex min-w-0 items-center justify-center">{extraContent}</div>
+          <div className="flex justify-end">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 shrink-0"
+                  aria-label={t`More budget actions`}
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-[10rem]">
+                {!hideCollapseButton && (
+                  <DropdownMenuItem onSelect={() => controls.onToggleAllGroups()}>
+                    {allExpanded ? (
+                      <>
+                        <ChevronUp className="mr-2 h-3.5 w-3.5" />
+                        <Trans>Collapse all</Trans>
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="mr-2 h-3.5 w-3.5" />
+                        <Trans>Expand all</Trans>
+                      </>
+                    )}
+                  </DropdownMenuItem>
+                )}
+                {hasHiddenCategories && onToggleHiddenCategories && (
+                  <DropdownMenuItem onSelect={() => onToggleHiddenCategories()}>
+                    {showHiddenCategories ? (
+                      <>
+                        <EyeOff className="mr-2 h-3.5 w-3.5" />
+                        <Trans>Hide hidden</Trans>
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="mr-2 h-3.5 w-3.5" />
+                        <Trans>Show hidden</Trans>
+                      </>
+                    )}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+        <div className="px-1 pb-1 pt-0.5">
           <div
             className={cn(
-              'flex min-w-0 flex-1 items-center justify-center gap-1 rounded-md border px-1.5 py-0.5 text-xs shadow-sm',
+              'flex min-w-0 items-center justify-center gap-1 rounded-md border px-1.5 py-0.5 text-xs shadow-sm',
               rtaTone.box
             )}
           >
@@ -151,50 +203,6 @@ export function BudgetToolbar({
               variant="small"
             />
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 shrink-0"
-                aria-label={t`More budget actions`}
-              >
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-[10rem]">
-              {!hideCollapseButton && (
-                <DropdownMenuItem onSelect={() => controls.onToggleAllGroups()}>
-                  {allExpanded ? (
-                    <>
-                      <ChevronUp className="mr-2 h-3.5 w-3.5" />
-                      <Trans>Collapse all</Trans>
-                    </>
-                  ) : (
-                    <>
-                      <ChevronDown className="mr-2 h-3.5 w-3.5" />
-                      <Trans>Expand all</Trans>
-                    </>
-                  )}
-                </DropdownMenuItem>
-              )}
-              {hasHiddenCategories && onToggleHiddenCategories && (
-                <DropdownMenuItem onSelect={() => onToggleHiddenCategories()}>
-                  {showHiddenCategories ? (
-                    <>
-                      <EyeOff className="mr-2 h-3.5 w-3.5" />
-                      <Trans>Hide hidden</Trans>
-                    </>
-                  ) : (
-                    <>
-                      <Eye className="mr-2 h-3.5 w-3.5" />
-                      <Trans>Show hidden</Trans>
-                    </>
-                  )}
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
         </div>
       </div>
     );

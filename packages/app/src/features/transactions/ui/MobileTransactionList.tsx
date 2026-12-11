@@ -174,7 +174,9 @@ export const MobileTransactionList = React.memo(function MobileTransactionList({
   ) {
     setWindowKey({ tight, headId: listHeadId, pageSize });
     setVisibleCount(initialVisible);
-  } else if (tight && transactions.length < visibleCount) {
+  } else if (tight && visibleCount > initialVisible && transactions.length < visibleCount) {
+    // Only shrink a window that grew: a short list (fewer rows than the first
+    // window) must not set state on every render, or React stops with error 301.
     setVisibleCount(initialVisible);
   }
 

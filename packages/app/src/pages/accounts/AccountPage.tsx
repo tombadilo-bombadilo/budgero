@@ -419,16 +419,20 @@ export default function AccountPage() {
             </div>
           </div>
 
-          <div>
-            <AccountDateRangeControls
-              dateRange={dateRange}
-              periodLabel={periodLabel}
-              open={isMobileDatePickerOpen}
-              onOpenChange={setIsMobileDatePickerOpen}
-              onDateRangeChange={handleDateRangeChange}
-              variant="mobile"
-            />
-          </div>
+          {/* Tight shows its own date control in the toolbar. Two pickers on the
+              same open state close each other, so render only one. */}
+          {!isTightLayout && (
+            <div>
+              <AccountDateRangeControls
+                dateRange={dateRange}
+                periodLabel={periodLabel}
+                open={isMobileDatePickerOpen}
+                onOpenChange={setIsMobileDatePickerOpen}
+                onDateRangeChange={handleDateRangeChange}
+                variant="mobile"
+              />
+            </div>
+          )}
 
           <div className="flex items-center gap-4 flex-wrap">
             <div>
