@@ -1095,6 +1095,10 @@ msgstr "{ccCategoryName}-Zahlungen"
 msgid "{changedCount} categories adjusted"
 msgstr "{changedCount} Kategorien angepasst"
 
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "{chosenCount} chosen"
+msgstr "{chosenCount} ausgewählt"
+
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/pages/settings/automation-rules/RuleRow.tsx
 msgid "{conditionCount} condition(s) · {actionCount} action(s)"
@@ -3191,9 +3195,17 @@ msgstr "Ein Filter mit einem sehr langen Wert wurde weggelassen."
 msgid "A goal for {name}"
 msgstr "Ein Ziel für {name}"
 
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "A goal has more than it needs"
+msgstr "Ein Ziel hat mehr als nötig"
+
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "A goal says what a category needs, so each month you see what’s still underfunded."
 msgstr "Ein Ziel sagt, was eine Kategorie braucht. So siehst du jeden Monat, wo noch Geld fehlt."
+
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "A goal still needs money"
+msgstr "Ein Ziel braucht noch Geld"
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "A goal tells a category what it needs. Choose Create Goal under a category (open it with the arrow by its name if it is closed): the bar then shows how far along you are, and the goal says how much to assign this month."
@@ -3291,6 +3303,10 @@ msgstr "Eine Teilbuchung bucht auf ein Konto um, das nicht mehr existiert. Bearb
 #: src/entities/recurring/lib/error-message.ts
 msgid "A split line's category no longer exists. Edit the recurring transaction and pick a category for it."
 msgstr "Die Kategorie einer Teilbuchung existiert nicht mehr. Bearbeite die wiederkehrende Transaktion und wähle eine Kategorie dafür."
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "A ticked group also shows categories you add to it later."
+msgstr "Eine markierte Gruppe zeigt auch Kategorien, die du später hinzufügst."
 
 #: src/pages/analytics/reports/SpendingReport.tsx
 msgid "A transaction with several labels counts in full under each, so labels can overlap."
@@ -3637,6 +3653,10 @@ msgstr "Aktiv, pausiert oder beendet (keine weiteren Termine)."
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
 msgid "Activity"
 msgstr "Aktivität"
+
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Activity this month"
+msgstr "Aktivität diesen Monat"
 
 #: src/features/budget-planning/ui/AvailableInfoPopover.tsx
 msgid "Activity:"
@@ -4080,13 +4100,14 @@ msgstr "Die gesamte KI-Verarbeitung erfolgt in deinem lokalen Netzwerk. Es werde
 msgid "All assignments already zero"
 msgstr "Alle Zuweisungen bereits null"
 
+#: src/features/budget-views/ui/condition-labels.ts
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
 msgid "All categories"
 msgstr "Alle Kategorien"
 
 #: src/features/budget-planning/ui/SearchAndFilterControls.tsx
-msgid "All Categories"
-msgstr "Alle Kategorien"
+#~ msgid "All Categories"
+#~ msgstr "Alle Kategorien"
 
 #: src/features/budget-planning/ui/assign-dropdown/AssignQuickActions.tsx
 msgid "All categories already at zero"
@@ -4708,6 +4729,7 @@ msgstr "„Zugewiesen“ ist, was du diesen Monat in eine Kategorie gelegt hast,
 msgid "Assigned so far: {totalAssigned} of {target} ({pct})"
 msgstr "Bisher zugewiesen: {totalAssigned} von {target} ({pct})"
 
+#: src/features/budget-views/ui/condition-labels.ts
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Assigned this month"
 msgstr "Diesen Monat zugewiesen"
@@ -4900,6 +4922,14 @@ msgstr "Details zur Verfügbar-Berechnung"
 #: src/features/budget-planning/ui/AvailableInfoPopover.tsx
 msgid "Available for payment:"
 msgstr "Verfügbar für Zahlung:"
+
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Available is below zero"
+msgstr "Verfügbar ist unter null"
+
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Available is more than zero"
+msgstr "Verfügbar ist über null"
 
 #. placeholder {0}: formatAmount(Math.max(0, available || 0))
 #: src/features/budget-planning/ui/category-row/CCPaymentCoverPopover.tsx
@@ -5631,6 +5661,10 @@ msgstr "Budget erfolgreich aktualisiert"
 msgid "Budget valuation"
 msgstr "Bewertung im Budget"
 
+#: src/features/budget-views/ui/BudgetViewMenu.tsx
+msgid "Budget view: {activeName}"
+msgstr "Budgetansicht: {activeName}"
+
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Budget with someone?"
 msgstr "Gemeinsam budgetieren?"
@@ -5794,6 +5828,7 @@ msgstr "Kanadischer Dollar"
 #: src/features/budget-planning/ui/FutureOverspendingWarning.tsx
 #: src/features/budget-planning/ui/GroupNameEditPopover.tsx
 #: src/features/budget-sharing/ui/RedeemInviteDialog.tsx
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
 #: src/features/category-management/ui/AddNameDialog.tsx
 #: src/features/category-management/ui/CategoryEditDialog.tsx
 #: src/features/category-management/ui/CreateCategoryDialog.tsx
@@ -5818,6 +5853,7 @@ msgstr "Kanadischer Dollar"
 #: src/features/transactions/ui/desktop-table/SplitDetailsDialog.tsx
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
 #: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+#: src/features/transactions/ui/SavedSearchesBar.tsx
 #: src/pages/admin/admin-users/ActionDialog.tsx
 #: src/pages/admin/admin-users/InactiveUsersCard.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
@@ -6541,6 +6577,10 @@ msgstr "Wähle, was der Assistent tun darf. Deaktiviere Werkzeuge, die dein Mode
 #: src/features/category-management/ui/CreateCategoryDialog.tsx
 msgid "Choose where to file “{0}”."
 msgstr "Wähle, wohin „{0}“ eingeordnet werden soll."
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Choose which categories the budget shows. Everyone in this budget can use the view."
+msgstr "Wähle, welche Kategorien das Budget zeigt. Alle in diesem Budget können die Ansicht nutzen."
 
 #: src/pages/settings/components/EmailSettingsCard.tsx
 msgid "Choose which emails Budgero sends you."
@@ -8434,10 +8474,12 @@ msgstr "Entf"
 #: src/features/budget-planning/ui/budget-table/BudgetModals.tsx
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetCategoryRow.tsx
 #: src/features/budget-planning/ui/GroupNameEditPopover.tsx
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
 #: src/features/category-management/ui/DeleteCategoryDialog.tsx
 #: src/features/settings/directory-manager/DirectoryTable.tsx
 #: src/features/transactions/ui/DeleteTransactionDialog.tsx
 #: src/features/transactions/ui/form/SplitEditor.tsx
+#: src/features/transactions/ui/SavedSearchesBar.tsx
 #: src/pages/custom-dashboards/components/DashboardSwitcher.tsx
 #: src/pages/reports/question/useDeleteQuestion.tsx
 #: src/pages/settings/automation-rules/RuleRow.tsx
@@ -8554,6 +8596,10 @@ msgstr "Diese Frage löschen?"
 #: src/features/transactions/ui/DeleteTransactionDialog.tsx
 msgid "Delete this transaction?"
 msgstr "Diese Transaktion löschen?"
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Delete this view?"
+msgstr "Diese Ansicht löschen?"
 
 #: src/features/budget-planning/ui/spending-drawer-mobile/TransactionDialogs.tsx
 #: src/features/transactions/ui/TransactionQuickViewDialog.tsx
@@ -8972,6 +9018,10 @@ msgstr "z. B. 12"
 msgid "e.g. amount you have already paid"
 msgstr "z. B. Betrag, den du bereits gezahlt hast"
 
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "e.g. Bills, Kids, This month's focus"
+msgstr "z. B. Rechnungen, Kinder, Fokus diesen Monat"
+
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "e.g. Car registration — need {amount} ready by {date}"
 msgstr "z. B. Kfz-Zulassung — {amount} bis {date} bereithalten"
@@ -9023,6 +9073,10 @@ msgstr "z. B. Sparquote"
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 msgid "e.g. Size"
 msgstr "z. B. Größe"
+
+#: src/features/transactions/ui/SavedSearchesBar.tsx
+msgid "e.g. Uncleared this month"
+msgstr "z. B. Nicht gebucht diesen Monat"
 
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "e.g. Vacation — allocate {amount} total by {date}"
@@ -9246,6 +9300,15 @@ msgstr "Regeln bearbeiten"
 #: src/features/transactions/ui/desktop-table/TransactionRow.tsx
 msgid "Edit time"
 msgstr "Uhrzeit bearbeiten"
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Edit view"
+msgstr "Ansicht bearbeiten"
+
+#. placeholder {0}: view.name
+#: src/features/budget-views/ui/BudgetViewMenu.tsx
+msgid "Edit view {0}"
+msgstr "Ansicht {0} bearbeiten"
 
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "Edit Warranty"
@@ -9690,9 +9753,17 @@ msgstr "Alle 2 Wochen"
 msgid "Every 6 months"
 msgstr "Alle 6 Monate"
 
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Every category"
+msgstr "Jede Kategorie"
+
 #: src/pages/analytics/report-questions.ts
 msgid "Every category and month in one grid"
 msgstr "Jede Kategorie und jeder Monat in einem Raster"
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Every chosen category"
+msgstr "Jede ausgewählte Kategorie"
 
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Every coin has a job."
@@ -10512,7 +10583,6 @@ msgstr "Fülle die Transaktion einmal aus und wähle dann, wann sie wiederholt w
 msgid "Fill the category from the payee's last transaction"
 msgstr "Kategorie aus der letzten Transaktion des Empfängers übernehmen"
 
-#: src/features/budget-planning/ui/SearchAndFilterControls.tsx
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
 msgid "Filter"
 msgstr "Filter"
@@ -10548,6 +10618,10 @@ msgstr "Letzter Monat! Weise {stillNeeded} zu, um abzuschließen"
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 msgid "Find a field"
 msgstr "Feld suchen"
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Find a group or category"
+msgstr "Gruppe oder Kategorie suchen"
 
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
 msgid "Find a metric"
@@ -11205,6 +11279,11 @@ msgstr "Lebensmittel"
 msgid "Groceries & Food"
 msgstr "Lebensmittel & Essen"
 
+#. placeholder {0}: group.name
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Group {0}"
+msgstr "Gruppe {0}"
+
 #: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 msgid "Group by"
@@ -11247,6 +11326,10 @@ msgstr "Gruppierungen"
 #: src/pages/analytics/reports/SpendingReport.tsx
 msgid "Groups"
 msgstr "Gruppen"
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Groups and categories"
+msgstr "Gruppen und Kategorien"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Gym"
@@ -13549,6 +13632,10 @@ msgstr "Montag"
 msgid "Money assigned."
 msgstr "Geld zugewiesen."
 
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Money available"
+msgstr "Geld verfügbar"
+
 #: src/pages/analytics/reports/InOutReport.tsx
 #: src/widgets/dashboard/CashflowTrendCard.tsx
 msgid "Money in"
@@ -13566,6 +13653,14 @@ msgstr "Geld verschoben"
 #: src/widgets/dashboard/CashflowTrendCard.tsx
 msgid "Money out"
 msgstr "Geldausgang"
+
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Money was assigned this month"
+msgstr "Diesen Monat wurde Geld zugewiesen"
+
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Money was spent or received this month"
+msgstr "Diesen Monat wurde Geld ausgegeben oder eingenommen"
 
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Money with a job can’t be spent twice. That’s the whole method."
@@ -13900,6 +13995,10 @@ msgstr "Mein Dashboard"
 msgid "My questions"
 msgstr "Meine Fragen"
 
+#: src/features/budget-views/ui/BudgetViewMenu.tsx
+msgid "My views"
+msgstr "Meine Ansichten"
+
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "N months…"
 msgstr "N Monate…"
@@ -13909,9 +14008,11 @@ msgid "name"
 msgstr "Name"
 
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 #: src/features/reports/ui/notebook/SaveQuestionDialog.tsx
 #: src/features/settings/directory-manager/DirectoryTable.tsx
+#: src/features/transactions/ui/SavedSearchesBar.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
 #: src/pages/analytics/reports/FlowReport.tsx
 #: src/pages/analytics/reports/SpendingReport.tsx
@@ -14285,6 +14386,14 @@ msgstr "Neu beim Zero-Based Budgeting oder ein Neuanfang."
 msgid "New version email"
 msgstr "E-Mail zur neuen Version"
 
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "New view"
+msgstr "Neue Ansicht"
+
+#: src/features/budget-views/ui/BudgetViewMenu.tsx
+msgid "New view…"
+msgstr "Neue Ansicht…"
+
 #: src/pages/settings/AppearancePage.tsx
 msgid "Newest entry first, or by amount: outflows first, then inflows, largest first. Handy when clearing a busy day."
 msgstr "Neueste zuerst, oder nach Betrag: erst Ausgaben, dann Einnahmen, jeweils die größten zuerst. Praktisch beim Abgleichen eines vollen Tages."
@@ -14589,6 +14698,10 @@ msgstr "Keine Spalten-Metadaten"
 msgid "No comparison"
 msgstr "Kein Vergleich"
 
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "No condition: chosen categories always show."
+msgstr "Keine Bedingung: ausgewählte Kategorien werden immer gezeigt."
+
 #: src/features/chat/ui/chat-panel/ChatConversationList.tsx
 msgid "No conversations yet"
 msgstr "Noch keine Konversationen"
@@ -14792,6 +14905,10 @@ msgstr "Keine passenden Konten."
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 msgid "No matching fields."
 msgstr "Keine passenden Felder."
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "No matching groups or categories."
+msgstr "Keine passenden Gruppen oder Kategorien."
 
 #: src/features/labels/ui/LabelCombobox.tsx
 msgid "No matching labels."
@@ -15123,6 +15240,10 @@ msgstr "Noch keine Arbeitsbereiche. Verwende die Schaltfläche oben, um deinen e
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "None"
 msgstr "Keine"
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "None chosen: all categories"
+msgstr "Nichts ausgewählt: alle Kategorien"
 
 #: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "None selected"
@@ -15832,6 +15953,11 @@ msgstr "Optionale Notizen helfen unserem Team, Budgero zu verbessern."
 msgid "Optional: give income sources their own categories, such as Salary, Freelance, or Rental income, to see them separately in analytics. All categories in the Income group count toward Ready to Assign in the same way. You can keep using the default Income category for everything."
 msgstr "Optional: Gib Einnahmequellen eigene Kategorien wie Gehalt, Freiberuflich oder Mieteinnahmen, um sie in den Analysen getrennt zu sehen. Alle Kategorien der Gruppe „Einnahmen“ zählen auf dieselbe Weise zu „Zu budgetieren“. Du kannst weiterhin die Standardkategorie „Einnahmen“ für alles verwenden."
 
+#. placeholder {0}: search.name
+#: src/features/transactions/ui/SavedSearchesBar.tsx
+msgid "Options for {0}"
+msgstr "Optionen für {0}"
+
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
 msgid "Options for {label}"
 msgstr "Optionen für {label}"
@@ -16009,15 +16135,19 @@ msgstr "Zu viel zugewiesen um {0} — Details"
 msgid "Overdue"
 msgstr "Überfällig"
 
-#: src/features/budget-planning/ui/SearchAndFilterControls.tsx
-msgid "Overfunded Goals"
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Overfunded goals"
 msgstr "Überfinanzierte Ziele"
+
+#: src/features/budget-planning/ui/SearchAndFilterControls.tsx
+#~ msgid "Overfunded Goals"
+#~ msgstr "Überfinanzierte Ziele"
 
 #: src/features/budget-planning/ui/category-row/CoverOverspendingPopover.tsx
 msgid "Overspending covered"
 msgstr "Überziehung abgedeckt"
 
-#: src/features/budget-planning/ui/SearchAndFilterControls.tsx
+#: src/features/budget-views/ui/condition-labels.ts
 #: src/pages/analytics/reports/FlowReport.tsx
 msgid "Overspent"
 msgstr "Überzogen"
@@ -18121,6 +18251,7 @@ msgstr "{0} Transaktionen entfernt{1}{2}"
 msgid "Removes all of this category's goals, past ones too."
 msgstr "Entfernt alle Ziele dieser Kategorie, auch frühere."
 
+#: src/features/transactions/ui/SavedSearchesBar.tsx
 #: src/pages/custom-dashboards/components/DashboardSwitcher.tsx
 #: src/pages/reports/question/QuestionHeader.tsx
 msgid "Rename"
@@ -18138,6 +18269,10 @@ msgstr "Dashboard umbenennen"
 #: src/pages/settings/WorkspaceSettingsPage.tsx
 msgid "Rename failed"
 msgstr "Umbenennen fehlgeschlagen"
+
+#: src/features/transactions/ui/SavedSearchesBar.tsx
+msgid "Rename search"
+msgstr "Suche umbenennen"
 
 #: src/pages/admin/RecentActivityCard.tsx
 msgid "Renewal payment {amount}"
@@ -18202,6 +18337,10 @@ msgstr "Wiederholt sich alle"
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "Repeats yearly. Current cycle: {0} · this cycle's target {1}. Cycles are counted from the target date; the goal amount applies to each cycle."
 msgstr "Wiederholt sich jährlich. Aktueller Zyklus: {0} · Zieldatum dieses Zyklus: {1}. Die Zyklen werden ab dem Zieldatum gezählt; der Zielbetrag gilt für jeden Zyklus."
+
+#: src/features/transactions/ui/SavedSearchesBar.tsx
+msgid "Replace with the current search"
+msgstr "Durch die aktuelle Suche ersetzen"
 
 #. placeholder {0}: amount(notice.goal)
 #. placeholder {1}: goalMonthLabel(goalEffectiveFrom(notice.goal))
@@ -18832,6 +18971,7 @@ msgstr "Gleicher Zeitraum im Vorjahr"
 #: src/features/transactions/ui/desktop-table/InlineTransactionRow.tsx
 #: src/features/transactions/ui/desktop-table/SplitDetailsDialog.tsx
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
+#: src/features/transactions/ui/SavedSearchesBar.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
 #: src/pages/custom-dashboards/components/DashboardSwitcher.tsx
 #: src/pages/explorer-page/SqlQuestionView.tsx
@@ -18939,9 +19079,17 @@ msgstr "Wiederkehrende Transaktion speichern"
 msgid "Save scenario"
 msgstr "Szenario speichern"
 
+#: src/features/transactions/ui/SavedSearchesBar.tsx
+msgid "Save search"
+msgstr "Suche speichern"
+
 #: src/pages/settings/ai/AISettingsPage.tsx
 msgid "Save Settings"
 msgstr "Einstellungen speichern"
+
+#: src/features/budget-views/ui/BudgetViewMenu.tsx
+msgid "Save the groups and categories you check often."
+msgstr "Speichere die Gruppen und Kategorien, die du oft prüfst."
 
 #: src/features/reports/ui/SaveReportDialog.tsx
 msgid "Save the SQL as a question. Add charts to draw its result."
@@ -18954,6 +19102,10 @@ msgstr "Transaktion speichern"
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Save transaction from any field"
 msgstr "Transaktion aus jedem Feld speichern"
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Save view"
+msgstr "Ansicht speichern"
 
 #: src/pages/admin/sql-explorer/useSqlExplorerState.ts
 msgid "Saved as \"{trimmedName}\""
@@ -18978,6 +19130,14 @@ msgstr "Gespeicherte Fragen nebeneinander, gemeinsam gefiltert."
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Saved scenarios"
 msgstr "Gespeicherte Szenarien"
+
+#: src/features/transactions/ui/SavedSearchesBar.tsx
+msgid "Saved searches"
+msgstr "Gespeicherte Suchen"
+
+#: src/features/transactions/ui/SavedSearchesBar.tsx
+msgid "Saved searches show under the search box in every register of this budget, for everyone in it."
+msgstr "Gespeicherte Suchen erscheinen unter dem Suchfeld in jedem Register dieses Budgets, für alle darin."
 
 #: src/features/import/ui/steps/configure/TemplatesTab.tsx
 msgid "Saved Templates"
@@ -20031,6 +20191,8 @@ msgstr "Verknüpfungen"
 msgid "Shortcuts: {half} (half), {double} (double), {zero} (zero), {tenPercent} (10%)"
 msgstr "Kürzel: {half} (halbieren), {double} (verdoppeln), {zero} (null), {tenPercent} (10 %)"
 
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+#: src/features/budget-views/ui/BudgetViewMenu.tsx
 #: src/pages/analytics/reports/InOutReport.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
 #: src/pages/analytics/reports/SpendingReport.tsx
@@ -23440,9 +23602,13 @@ msgstr "{0} unterfinanziert — Details"
 msgid "Underfunded by {0}"
 msgstr "Um {0} unterfinanziert"
 
-#: src/features/budget-planning/ui/SearchAndFilterControls.tsx
-msgid "Underfunded Goals"
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Underfunded goals"
 msgstr "Unterfinanzierte Ziele"
+
+#: src/features/budget-planning/ui/SearchAndFilterControls.tsx
+#~ msgid "Underfunded Goals"
+#~ msgstr "Unterfinanzierte Ziele"
 
 #: src/app/system/GlobalUndoHotkeys.tsx
 msgid "Undid last action"
