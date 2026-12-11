@@ -64,7 +64,7 @@ describe('ExchangeRateChangeRow', () => {
     expect(history).toHaveTextContent(
       /Today.*\$-14\.16.*Dec 9, 2026.*\$-0\.84.*All time.*\$-15\.00/
     );
-    expect(history).toHaveTextContent('these changes are included in Ready to Assign');
+    expect(history).toHaveTextContent('these changes count in Ready to Assign');
   });
 
   it('says a tracking account moves net worth, not Ready to Assign', async () => {
@@ -72,7 +72,7 @@ describe('ExchangeRateChangeRow', () => {
     renderRow(false);
     await user.click(screen.getByTestId('exchange-rate-change-row'));
     expect(await screen.findByTestId('exchange-rate-change-history')).toHaveTextContent(
-      'these changes affect net worth but not Ready to Assign'
+      'these changes affect your net worth, not Ready to Assign'
     );
   });
 });

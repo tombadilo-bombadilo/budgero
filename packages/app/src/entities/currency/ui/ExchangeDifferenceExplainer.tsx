@@ -70,8 +70,8 @@ export function ExchangeDifferenceExplainer({
           </DialogTitle>
           <DialogDescription>
             <Trans>
-              When money moves between two currencies, what arrives is rarely worth exactly what
-              left.
+              When you move money between currencies, what arrives is rarely worth the same as what
+              you sent.
             </Trans>
           </DialogDescription>
         </DialogHeader>
@@ -108,9 +108,8 @@ export function ExchangeDifferenceExplainer({
             </p>
             <p className="text-muted-foreground">
               <Trans>
-                A bank or an exchange office uses its own rate and often adds a fee. So the amount
-                that arrives is usually worth a little less than the amount that left. Sometimes it
-                is worth more.
+                Banks and exchange services set their own rates and often charge a fee. Because of
+                that, what arrives is usually worth a little less, or sometimes more.
               </Trans>
             </p>
           </div>
@@ -121,18 +120,18 @@ export function ExchangeDifferenceExplainer({
             </p>
             <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
               <li>
-                <Trans>Both amounts are saved exactly as your bank shows them.</Trans>
+                <Trans>Budgero saves both amounts exactly as your bank shows them.</Trans>
               </li>
               <li>
                 <Trans>
-                  Inside the transfer, both sides count as the same value in your budget. A transfer
-                  never creates or removes money by itself.
+                  For the transfer itself, both sides have the same value in your budget. A transfer
+                  never creates or removes money on its own.
                 </Trans>
               </li>
               <li>
                 <Trans>
-                  Right after that, the account is valued at today's market rate. The difference is
-                  your exchange gain or loss.
+                  Right after, Budgero updates what the account is worth at today's market rate. The
+                  difference is your exchange gain or loss.
                 </Trans>
               </li>
             </ol>
@@ -157,8 +156,8 @@ export function ExchangeDifferenceExplainer({
             </ul>
             <p className="text-muted-foreground">
               <Trans>
-                The same number also holds the daily movement of exchange rates on money you keep in
-                another currency. There is one number per account per day.
+                The same number also includes daily rate changes on money you keep in another
+                currency. Each account has one number per day.
               </Trans>
             </p>
           </div>

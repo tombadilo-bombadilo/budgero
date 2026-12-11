@@ -3137,8 +3137,8 @@ msgid "A {0} to {budgetCurrency} rate is required to save the received amount."
 msgstr "Een wisselkoers van {0} naar {budgetCurrency} is nodig om het ontvangen bedrag op te slaan."
 
 #: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
-msgid "A bank or an exchange office uses its own rate and often adds a fee. So the amount that arrives is usually worth a little less than the amount that left. Sometimes it is worth more."
-msgstr "Een bank of wisselkantoor gebruikt een eigen koers en rekent vaak kosten. Daardoor is het bedrag dat aankomt meestal iets minder waard dan het bedrag dat is vertrokken. Soms is het meer waard."
+#~ msgid "A bank or an exchange office uses its own rate and often adds a fee. So the amount that arrives is usually worth a little less than the amount that left. Sometimes it is worth more."
+#~ msgstr "Een bank of wisselkantoor gebruikt een eigen koers en rekent vaak kosten. Daardoor is het bedrag dat aankomt meestal iets minder waard dan het bedrag dat is vertrokken. Soms is het meer waard."
 
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 msgid "A bank returned no accounts. In the <0>control panel</0>, link those accounts to your app, then reconnect the bank."
@@ -5156,6 +5156,10 @@ msgstr "Banktransactie-ID is al geïmporteerd"
 msgid "Banks"
 msgstr "Banken"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Banks and exchange services set their own rates and often charge a fee. Because of that, what arrives is usually worth a little less, or sometimes more."
+msgstr "Banken en wisselkantoren bepalen hun eigen koers en rekenen vaak kosten. Daardoor is wat aankomt meestal iets minder waard, of soms juist meer."
+
 #: src/features/transactions/ui/form/DuplicateTransactionHint.tsx
 msgid "Banks often list a pending charge and the settled one on different dates. This flags transactions in the same account with a similar amount (within {tolerance}) up to {days} days apart."
 msgstr "Banken tonen een voorlopige en de definitieve afschrijving vaak op verschillende datums. Gemarkeerd worden transacties in dezelfde rekening met een vergelijkbaar bedrag (binnen {tolerance}) tot {days} dagen uit elkaar."
@@ -5324,8 +5328,8 @@ msgid "Both accounts use the same currency, so this transfer has no conversion r
 msgstr "Beide rekeningen gebruiken dezelfde valuta, dus deze overboeking heeft geen wisselkoers."
 
 #: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
-msgid "Both amounts are saved exactly as your bank shows them."
-msgstr "Beide bedragen worden precies zo opgeslagen als je bank ze toont."
+#~ msgid "Both amounts are saved exactly as your bank shows them."
+#~ msgstr "Beide bedragen worden precies zo opgeslagen als je bank ze toont."
 
 #: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "Both need a personal account in the settlement terms to record the payment."
@@ -5511,6 +5515,10 @@ msgstr "Budgero Beheer"
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 msgid "Budgero never sees this secret — but whatever channel you share through will. For the strongest privacy, hand it over in person or via an end-to-end encrypted app (Signal, iMessage, WhatsApp). We can’t show this code again, so capture it now."
 msgstr "Budgero ziet dit geheim nooit — maar het kanaal waar je het doorheen deelt wel. Voor de sterkste privacy, geef het persoonlijk of via een end-to-end-versleutelde app door (Signal, iMessage, WhatsApp). We kunnen deze code niet opnieuw tonen, dus sla hem nu op."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Budgero saves both amounts exactly as your bank shows them."
+msgstr "Budgero slaat beide bedragen precies zo op als je bank ze toont."
 
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 msgid "Budgero stops syncing this bank and revokes its access at Enable Banking. Links stay, so reconnecting the bank later picks up where it left off. Imported transactions stay."
@@ -10771,6 +10779,10 @@ msgstr "Voor creditcards benadert dit een vast betalingsschema. De werkelijke mi
 msgid "For receipt/image scanning"
 msgstr "Voor het scannen van bonnetjes/afbeeldingen"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "For the transfer itself, both sides have the same value in your budget. A transfer never creates or removes money on its own."
+msgstr "Voor de overboeking zelf hebben beide kanten dezelfde waarde in je budget. Een overboeking maakt of verwijdert uit zichzelf nooit geld."
+
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "For this month"
 msgstr "Voor deze maand"
@@ -12142,8 +12154,8 @@ msgid "Inside {drilldownTitle} · {0}"
 msgstr "Binnen {drilldownTitle} · {0}"
 
 #: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
-msgid "Inside the transfer, both sides count as the same value in your budget. A transfer never creates or removes money by itself."
-msgstr "Binnen de overboeking tellen beide kanten in je budget voor dezelfde waarde. Een overboeking maakt of verwijdert uit zichzelf nooit geld."
+#~ msgid "Inside the transfer, both sides count as the same value in your budget. A transfer never creates or removes money by itself."
+#~ msgstr "Binnen de overboeking tellen beide kanten in je budget voor dezelfde waarde. Een overboeking maakt of verwijdert uit zichzelf nooit geld."
 
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "Inspect or edit the direct rate between the two accounts. Budget rates are shown separately below."
@@ -18806,8 +18818,12 @@ msgid "Right after an import, undo (Ctrl+Z or ⌘Z, or the undo arrow on a phone
 msgstr "Direct na een import draait ongedaan maken (Ctrl+Z of ⌘Z, of de pijl voor ongedaan maken op een telefoon) alles terug. Later verwijdert ‘Ongedaan maken’ in de importgeschiedenis de geïmporteerde transacties en lege rekeningen of categorieën die de import heeft gemaakt."
 
 #: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
-msgid "Right after that, the account is valued at today's market rate. The difference is your exchange gain or loss."
-msgstr "Direct daarna wordt de rekening gewaardeerd tegen de marktkoers van vandaag. Het verschil is je koerswinst of koersverlies."
+#~ msgid "Right after that, the account is valued at today's market rate. The difference is your exchange gain or loss."
+#~ msgstr "Direct daarna wordt de rekening gewaardeerd tegen de marktkoers van vandaag. Het verschil is je koerswinst of koersverlies."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Right after, Budgero updates what the account is worth at today's market rate. The difference is your exchange gain or loss."
+msgstr "Direct daarna werkt Budgero de waarde van de rekening bij tegen de marktkoers van vandaag. Het verschil is je koerswinst of koersverlies."
 
 #: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
 msgid "Rights"
@@ -22171,8 +22187,12 @@ msgid "The rest are added up as “Other”."
 msgstr "De rest wordt opgeteld als ‘Overig’."
 
 #: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
-msgid "The same number also holds the daily movement of exchange rates on money you keep in another currency. There is one number per account per day."
-msgstr "Hetzelfde getal bevat ook de dagelijkse beweging van de wisselkoersen op geld dat je in een andere valuta aanhoudt. Er is één getal per rekening per dag."
+#~ msgid "The same number also holds the daily movement of exchange rates on money you keep in another currency. There is one number per account per day."
+#~ msgstr "Hetzelfde getal bevat ook de dagelijkse beweging van de wisselkoersen op geld dat je in een andere valuta aanhoudt. Er is één getal per rekening per dag."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "The same number also includes daily rate changes on money you keep in another currency. Each account has one number per day."
+msgstr "Datzelfde getal omvat ook de dagelijkse koerswijzigingen op geld dat je in een andere valuta hebt staan. Elke rekening heeft één getal per dag."
 
 #: src/features/import/ui/steps/configure/MappingTab.tsx
 msgid "The selected date column has no year (e.g. \"Oct 25\"). All transactions will be imported using this year. Change it if the statement covers a different year."
@@ -22356,8 +22376,13 @@ msgstr "Deze rekening heeft {transactionCount} transactie(s). Verplaats of verwi
 
 #: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/pages/accounts/components/ValueChangeStat.tsx
-msgid "This account is on-budget: these changes are included in Ready to Assign."
-msgstr "Deze rekening is in budget: deze wijzigingen zijn inbegrepen in Te verdelen."
+msgid "This account is in your budget, so these changes count in Ready to Assign."
+msgstr "Deze rekening zit in je budget, dus deze wijzigingen tellen mee in Te verdelen."
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+#: src/pages/accounts/components/ValueChangeStat.tsx
+#~ msgid "This account is on-budget: these changes are included in Ready to Assign."
+#~ msgstr "Deze rekening is in budget: deze wijzigingen zijn inbegrepen in Te verdelen."
 
 #: src/features/account-management/ui/OnBudgetToggle.tsx
 msgid "This account will affect your budget calculations"
@@ -22500,6 +22525,11 @@ msgstr "Deze uitnodiging is verlopen. Vraag de persoon die je heeft uitgenodigd 
 #: src/pages/onboarding/invite-code.ts
 msgid "This invite isn’t ready yet. Ask the person who invited you to create it again."
 msgstr "Deze uitnodiging is nog niet klaar. Vraag de persoon die je heeft uitgenodigd om hem opnieuw te maken."
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+#: src/pages/accounts/components/ValueChangeStat.tsx
+msgid "This is a tracking-only account, so these changes affect your net worth, not Ready to Assign."
+msgstr "Deze rekening valt buiten je budget, dus deze wijzigingen beïnvloeden je nettovermogen, niet Te verdelen."
 
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "This is over 1,000× different from the current rate. Check the decimal point before confirming."
@@ -23141,8 +23171,8 @@ msgstr "Tracking-rekeningen"
 
 #: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/pages/accounts/components/ValueChangeStat.tsx
-msgid "Tracking-only account: these changes affect net worth but not Ready to Assign."
-msgstr "Rekening buiten budget: deze wijzigingen beïnvloeden je nettovermogen, maar niet «Te verdelen»."
+#~ msgid "Tracking-only account: these changes affect net worth but not Ready to Assign."
+#~ msgstr "Rekening buiten budget: deze wijzigingen beïnvloeden je nettovermogen, maar niet «Te verdelen»."
 
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Tracks the actual balance — spending reduces progress"
@@ -24708,8 +24738,8 @@ msgid "When enabled, you can assign more money to categories than you have avail
 msgstr "Wanneer ingeschakeld, kun je meer geld aan categorieën toewijzen dan je beschikbaar hebt in Te verdelen. Dit resulteert in een negatief bedrag voor Te verdelen."
 
 #: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
-msgid "When money moves between two currencies, what arrives is rarely worth exactly what left."
-msgstr "Als geld van de ene valuta naar de andere gaat, is wat aankomt zelden precies evenveel waard als wat is vertrokken."
+#~ msgid "When money moves between two currencies, what arrives is rarely worth exactly what left."
+#~ msgstr "Als geld van de ene valuta naar de andere gaat, is wat aankomt zelden precies evenveel waard als wat is vertrokken."
 
 #: src/pages/admin/components/RegistrationSettings.tsx
 msgid "When off, sign-up links open sign-in. Existing users can still sign in, and admins can create accounts."
@@ -24726,6 +24756,10 @@ msgstr "Bij het bekijken van transacties van alle rekeningen worden bedragen alt
 #: src/features/rules/ui/PayeeCategoryMemoryCard.tsx
 msgid "When you add a transaction for a payee you've used before, the category pre-fills with whatever you chose last time, marked with an amber ring. An autofill rule always wins over this, and it never touches imports or a category you've already picked."
 msgstr "Wanneer je een transactie toevoegt voor een begunstige die je eerder hebt gebruikt, wordt de categorie vooraf ingevuld met wat je de laatste keer hebt gekozen, gemarkeerd met een amberkleurige ring. Een autofill-regel heeft altijd voorrang hierop, en het raakt nooit imports of een categorie die je al hebt gekozen."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "When you move money between currencies, what arrives is rarely worth the same as what you sent."
+msgstr "Als je geld tussen valuta's overboekt, is wat aankomt zelden evenveel waard als wat je hebt verstuurd."
 
 #: src/pages/onboarding/steps/WhereHeardStep.tsx
 msgid "Where did you hear about Budgero? (optional)"

@@ -120,8 +120,8 @@ export function ExchangeRateChangeRow({
           </div>
           <p className="text-xs text-muted-foreground">
             {onBudget
-              ? t`This account is on-budget: these changes are included in Ready to Assign.`
-              : t`Tracking-only account: these changes affect net worth but not Ready to Assign.`}
+              ? t`This account is in your budget, so these changes count in Ready to Assign.`
+              : t`This is a tracking-only account, so these changes affect your net worth, not Ready to Assign.`}
           </p>
         </div>
       </ExchangeDifferenceExplainer>
