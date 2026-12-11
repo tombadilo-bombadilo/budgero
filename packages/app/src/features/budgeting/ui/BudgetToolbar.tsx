@@ -38,8 +38,8 @@ interface BudgetToolbarProps {
   hideResetOrder?: boolean;
   compact?: boolean;
   /**
-   * Single horizontal chrome row for the mobile Tight layout (month + RTA +
-   * Assign + overflow). Takes precedence over `compact` / `stackedHeader`.
+   * Compact chrome for the mobile Tight layout: month + overflow menu, then
+   * RTA + Assign on a full-width second row. Takes precedence over `compact` / `stackedHeader`.
    */
   tight?: boolean;
   /**
@@ -124,33 +124,14 @@ export function BudgetToolbar({
         style={{ top: stickyOffset }}
         data-budget-toolbar
       >
-        <div className="flex items-center gap-1 px-1 py-1">
-          {extraContent ? <div className="flex shrink-0 items-center">{extraContent}</div> : null}
-          <div
-            className={cn(
-              'flex min-w-0 flex-1 items-center justify-center gap-1 rounded-md border px-1.5 py-0.5 text-xs shadow-sm',
-              rtaTone.box
-            )}
-          >
-            <span className="shrink-0 text-muted-foreground">
-              <Trans>RTA</Trans>
-            </span>
-            <PlanningAnimatedNumber
-              value={readyToAssign}
-              formatter={formatAmount}
-              className={cn('min-w-0 truncate font-semibold tabular-nums', rtaTone.value)}
-              data-testid="ready-to-assign-value"
-            />
-            <AssignDropdown
-              readyToAssign={readyToAssign}
-              currentMonth={currentMonth}
-              budgetId={budgetId}
-              budgetData={budgetRows}
-              goals={goals}
-              globalLocalizer={globalLocalizer}
-              variant="small"
-            />
-          </div>
+        {/* Two rows: the month and the menu, then Ready to Assign at full width,
+            so the amount is never cut off on a narrow phone. */}
+        <div className="flex items-center gap-1 px-1 pt-1">
+          {extraContent ? (
+            <div className="flex min-w-0 flex-1 items-center">{extraContent}</div>
+          ) : (
+            <div className="flex-1" />
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -195,6 +176,33 @@ export function BudgetToolbar({
               )}
             </DropdownMenuContent>
           </DropdownMenu>
+        </div>
+        <div className="px-1 pb-1 pt-0.5">
+          <div
+            className={cn(
+              'flex min-w-0 items-center justify-center gap-1 rounded-md border px-1.5 py-0.5 text-xs shadow-sm',
+              rtaTone.box
+            )}
+          >
+            <span className="shrink-0 text-muted-foreground">
+              <Trans>RTA</Trans>
+            </span>
+            <PlanningAnimatedNumber
+              value={readyToAssign}
+              formatter={formatAmount}
+              className={cn('min-w-0 truncate font-semibold tabular-nums', rtaTone.value)}
+              data-testid="ready-to-assign-value"
+            />
+            <AssignDropdown
+              readyToAssign={readyToAssign}
+              currentMonth={currentMonth}
+              budgetId={budgetId}
+              budgetData={budgetRows}
+              goals={goals}
+              globalLocalizer={globalLocalizer}
+              variant="small"
+            />
+          </div>
         </div>
       </div>
     );
