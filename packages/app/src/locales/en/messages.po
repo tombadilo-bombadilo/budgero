@@ -17716,6 +17716,14 @@ msgstr "Ready to assign"
 msgid "Ready to Assign"
 msgstr "Ready to Assign"
 
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign counts this gain under \"Currency rate changes\"."
+msgstr "Ready to Assign counts this gain under \"Currency rate changes\"."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign counts this loss under \"Currency rate changes\"."
+msgstr "Ready to Assign counts this loss under \"Currency rate changes\"."
+
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Ready to Assign differences"
 msgstr "Ready to Assign differences"

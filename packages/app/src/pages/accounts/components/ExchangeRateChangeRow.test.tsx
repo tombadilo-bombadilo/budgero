@@ -26,7 +26,6 @@ const renderRow = (onBudget = true) =>
       summary={{ total: -15_000, last30Days: -15_000, lastDate: '2026-12-11' }}
       onBudget={onBudget}
       formatBudgetMilliAmount={(m) => `$${(m / 1000).toFixed(2)}`}
-      formatRate={(rate) => rate.toFixed(4)}
       accountCurrency="EUR"
       budgetCurrency="USD"
     />
@@ -36,7 +35,7 @@ describe('ExchangeRateChangeRow', () => {
   beforeEach(() => {
     mocks.history = [
       { Date: '2026-12-09', OldRate: 1.09, NewRate: 1.1, DeltaConverted: -843 },
-      { Date: '2026-12-11', OldRate: 2.5, NewRate: 1.0843, DeltaConverted: -14_157 },
+      { Date: '2026-12-11', OldRate: 2.5, NewRate: 1.084351590983968, DeltaConverted: -14_157 },
     ];
   });
 
@@ -45,7 +44,7 @@ describe('ExchangeRateChangeRow', () => {
     const row = screen.getByTestId('exchange-rate-change-row');
     expect(row).toHaveTextContent('Exchange rate change');
     expect(row).toHaveTextContent('Today');
-    expect(row).toHaveTextContent('1 EUR = 1.0843 USD');
+    expect(row).toHaveTextContent('1 EUR = 1.0844 USD');
     expect(row).toHaveTextContent('Not a transaction. Your EUR balance did not change.');
     expect(screen.getByTestId('exchange-rate-change-amount')).toHaveTextContent('$-14.16');
   });

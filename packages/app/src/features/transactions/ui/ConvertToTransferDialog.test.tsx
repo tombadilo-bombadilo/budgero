@@ -16,10 +16,10 @@ vi.mock('@entities/currency/ui/ExchangeDifferenceNote', () => ({
     receivedAmount: number;
     sourceCurrency: string;
     destinationCurrency: string;
-    affectsReadyToAssign?: boolean;
+    readyToAssign?: string;
   }) => (
     <div data-testid="exchange-difference-note">
-      {`${props.sentAmount} ${props.sourceCurrency} > ${props.receivedAmount} ${props.destinationCurrency}${props.affectsReadyToAssign ? ' rta' : ''}`}
+      {`${props.sentAmount} ${props.sourceCurrency} > ${props.receivedAmount} ${props.destinationCurrency}${props.readyToAssign ? ` rta:${props.readyToAssign}` : ''}`}
     </div>
   ),
 }));

@@ -19,10 +19,10 @@ vi.mock('@entities/currency/ui/ExchangeDifferenceNote', () => ({
     receivedAmount: number;
     sourceCurrency: string;
     destinationCurrency: string;
-    affectsReadyToAssign?: boolean;
+    readyToAssign?: string;
   }) => (
     <div data-testid="exchange-difference-note">
-      {`${props.sentAmount} ${props.sourceCurrency} > ${props.receivedAmount} ${props.destinationCurrency}${props.affectsReadyToAssign ? ' rta' : ''}`}
+      {`${props.sentAmount} ${props.sourceCurrency} > ${props.receivedAmount} ${props.destinationCurrency}${props.readyToAssign ? ` rta:${props.readyToAssign}` : ''}`}
     </div>
   ),
 }));
@@ -110,9 +110,9 @@ describe('TransferRateDialog', () => {
     await user.click(screen.getByRole('button', { name: /transfer rate/i }));
 
     expect(screen.getByTestId('transfer-sent-amount')).toHaveTextContent('100');
-    // Both accounts are in the budget: the note also speaks about Ready to Assign.
+    // Both accounts are in the budget: the note says where Ready to Assign counts it.
     expect(screen.getByTestId('exchange-difference-note')).toHaveTextContent(
-      '100000 EUR > 11700000 RSD rta'
+      '100000 EUR > 11700000 RSD rta:counts'
     );
     expect(screen.getByTestId('transfer-received-amount')).toHaveTextContent('11,700');
     expect(screen.getByText('Budget valuation')).toBeInTheDocument();

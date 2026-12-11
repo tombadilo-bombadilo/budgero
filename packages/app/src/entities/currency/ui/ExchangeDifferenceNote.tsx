@@ -14,8 +14,12 @@ interface ExchangeDifferenceNoteProps {
   receivedAmount: number | null | undefined;
   sourceCurrency: string | null | undefined;
   destinationCurrency: string | null | undefined;
-  /** Both accounts are in the budget: the difference moves Ready to Assign. */
-  affectsReadyToAssign?: boolean;
+  /**
+   * Both accounts are in the budget, so the difference is part of Ready to
+   * Assign: 'changes' for a transfer that is about to be saved, 'counts' for
+   * one that already exists.
+   */
+  readyToAssign?: 'changes' | 'counts';
   className?: string;
 }
 
@@ -29,7 +33,7 @@ export function ExchangeDifferenceNote({
   receivedAmount,
   sourceCurrency,
   destinationCurrency,
-  affectsReadyToAssign = false,
+  readyToAssign,
   className,
 }: ExchangeDifferenceNoteProps) {
   const { t } = useLingui();
@@ -93,11 +97,18 @@ export function ExchangeDifferenceNote({
           <Trans>Exchange gain: {difference}</Trans>
         )}
       </p>
-      {affectsReadyToAssign && (
+      {readyToAssign === 'changes' && (
         <p className="mt-1">
           {isLoss
             ? t`Ready to Assign goes down by this amount.`
             : t`Ready to Assign goes up by this amount.`}
+        </p>
+      )}
+      {readyToAssign === 'counts' && (
+        <p className="mt-1">
+          {isLoss
+            ? t`Ready to Assign counts this loss under "Currency rate changes".`
+            : t`Ready to Assign counts this gain under "Currency rate changes".`}
         </p>
       )}
       <button

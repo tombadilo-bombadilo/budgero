@@ -17714,6 +17714,14 @@ msgstr "Zu budgetieren"
 msgid "Ready to Assign"
 msgstr "Zu budgetieren"
 
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign counts this gain under \"Currency rate changes\"."
+msgstr "„Zu budgetieren“ zählt diesen Gewinn unter „Wechselkursänderungen“."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign counts this loss under \"Currency rate changes\"."
+msgstr "„Zu budgetieren“ zählt diesen Verlust unter „Wechselkursänderungen“."
+
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Ready to Assign differences"
 msgstr "Abweichungen bei „Zu budgetieren“"

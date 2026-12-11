@@ -54,8 +54,10 @@ export function RateResync() {
     if (!budgetId || !spaceId) return undefined;
     let running = false;
     let cancelled = false;
-    // The first daily run goes before any true-up: it also saves and uploads.
-    let dailyRunTried = false;
+    // The daily run goes before any true-up: it also saves and uploads. It
+    // cannot start while the budget is locked or offline, so a ledger change
+    // tries it again until it has run once.
+    let dailyRunDone = false;
     let trueUpTimer: ReturnType<typeof setTimeout> | undefined;
     let trueUpWaiting = false;
 
@@ -73,9 +75,13 @@ export function RateResync() {
     };
 
     const trueUp = async () => {
-      if (cancelled || !dailyRunTried) return;
+      if (cancelled) return;
       if (running) {
         trueUpWaiting = true;
+        return;
+      }
+      if (!dailyRunDone) {
+        void resync();
         return;
       }
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
@@ -98,7 +104,6 @@ export function RateResync() {
 
     const resync = async () => {
       if (running || cancelled) return;
-      dailyRunTried = true;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       const runtime = getRuntime();
       if (!runtime || runtime.getActiveSpaceId() !== spaceId || !runtime.servicesReady()) return;
@@ -157,6 +162,7 @@ export function RateResync() {
       } catch {
         // Best-effort: a failed resync retries on the next online event.
       } finally {
+        dailyRunDone = true;
         afterRun();
       }
     };

@@ -4,6 +4,7 @@ import { useUiStore } from '@shared/store/useUiStore';
 import { RateResync } from './RateResync';
 
 const mocks = vi.hoisted(() => ({
+  ready: { value: true },
   refreshOfficialRates: vi.fn(),
   resyncPendingConversions: vi.fn(),
   revalueAccounts: vi.fn(),
@@ -44,7 +45,7 @@ vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => queryClient }));
 vi.mock('@shared/runtime/global', () => ({
   getRuntime: () => ({
     services: () => services,
-    servicesReady: () => true,
+    servicesReady: () => mocks.ready.value,
     getActiveSpaceId: () => useUiStore.getState().selectedBudget?.SpaceID,
     finalizeOutOfBandMutation: mocks.finalizeOutOfBandMutation,
   }),
@@ -52,6 +53,7 @@ vi.mock('@shared/runtime/global', () => ({
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.ready.value = true;
   window.localStorage.clear();
   mocks.refreshOfficialRates.mockResolvedValue(undefined);
   mocks.resyncPendingConversions.mockResolvedValue(0);
@@ -210,4 +212,24 @@ it('ignores other queries and survives a failed true-up', async () => {
   await waitFor(() => expect(mocks.revalueAccounts).toHaveBeenCalledTimes(2));
   ledgerChanged();
   await waitFor(() => expect(mocks.revalueAccounts).toHaveBeenCalledTimes(3));
+});
+
+it('starts the daily run after the budget is unlocked, on the first ledger event', async () => {
+  mocks.ready.value = false;
+  render(<RateResync />);
+  await settle();
+  expect(mocks.refreshOfficialRates).not.toHaveBeenCalled();
+
+  // Still locked: nothing can run.
+  ledgerChanged();
+  await settle();
+  expect(mocks.revalueAccounts).not.toHaveBeenCalled();
+
+  // Unlocked: the accounts load, and the whole daily run goes first (with its upload).
+  mocks.ready.value = true;
+  mocks.revalueAccounts.mockResolvedValueOnce(1);
+  ledgerChanged();
+  await waitFor(() => expect(mocks.finalizeOutOfBandMutation).toHaveBeenCalledOnce());
+  expect(mocks.refreshOfficialRates).toHaveBeenCalledOnce();
+  expect(mocks.resyncPendingConversions).toHaveBeenCalledWith(1);
 });

@@ -12,10 +12,10 @@ vi.mock('@entities/currency/ui/ExchangeDifferenceNote', () => ({
     receivedAmount: number;
     sourceCurrency: string;
     destinationCurrency: string;
-    affectsReadyToAssign?: boolean;
+    readyToAssign?: string;
   }) => (
     <div data-testid="exchange-difference-note">
-      {`${props.sentAmount} ${props.sourceCurrency} > ${props.receivedAmount} ${props.destinationCurrency}${props.affectsReadyToAssign ? ' rta' : ''}`}
+      {`${props.sentAmount} ${props.sourceCurrency} > ${props.receivedAmount} ${props.destinationCurrency}${props.readyToAssign ? ` rta:${props.readyToAssign}` : ''}`}
     </div>
   ),
 }));
@@ -44,7 +44,7 @@ describe('CurrencyConversionNotice', () => {
     expect(screen.getByText(/implied exchange rate/i)).toBeInTheDocument();
     // A typed received amount: what the exchange costs is shown before saving.
     expect(screen.getByTestId('exchange-difference-note')).toHaveTextContent(
-      '1000000 USD > 900000 EUR'
+      /^1000000 USD > 900000 EUR$/
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Use suggested' }));

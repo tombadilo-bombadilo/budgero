@@ -45,7 +45,7 @@ describe('ExchangeDifferenceNote', () => {
   });
 
   it('tells what the exchange costs at today’s rate, in the budget currency', async () => {
-    renderNote({ affectsReadyToAssign: true });
+    renderNote({ readyToAssign: 'changes' });
     const note = await screen.findByTestId('exchange-difference-note');
     expect(note).toHaveTextContent(
       'You send 25.00 USD. You receive 10.00 EUR, worth 10.84 USD today.'
@@ -94,6 +94,13 @@ describe('ExchangeDifferenceNote', () => {
     renderNote();
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(screen.queryByTestId('exchange-difference-note')).toBeNull();
+  });
+
+  it('says where an existing transfer is counted', async () => {
+    renderNote({ readyToAssign: 'counts' });
+    expect(await screen.findByTestId('exchange-difference-note')).toHaveTextContent(
+      'Ready to Assign counts this loss under "Currency rate changes".'
+    );
   });
 
   it('opens the explanation with the numbers of this transfer', async () => {

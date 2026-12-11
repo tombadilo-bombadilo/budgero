@@ -17714,6 +17714,14 @@ msgstr "Por asignar"
 msgid "Ready to Assign"
 msgstr "Por asignar"
 
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign counts this gain under \"Currency rate changes\"."
+msgstr "Por asignar cuenta esta ganancia en «Variaciones del tipo de cambio»."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign counts this loss under \"Currency rate changes\"."
+msgstr "Por asignar cuenta esta pérdida en «Variaciones del tipo de cambio»."
+
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Ready to Assign differences"
 msgstr "Diferencias en Por asignar"

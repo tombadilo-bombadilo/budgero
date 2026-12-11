@@ -17714,6 +17714,14 @@ msgstr "À affecter"
 msgid "Ready to Assign"
 msgstr "À affecter"
 
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign counts this gain under \"Currency rate changes\"."
+msgstr "« À affecter » compte ce gain dans « Variations des taux de change »."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign counts this loss under \"Currency rate changes\"."
+msgstr "« À affecter » compte cette perte dans « Variations des taux de change »."
+
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Ready to Assign differences"
 msgstr "Écarts du montant À affecter"

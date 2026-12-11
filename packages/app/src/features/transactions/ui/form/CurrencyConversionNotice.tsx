@@ -148,7 +148,7 @@ export function CurrencyConversionNotice({
                 receivedAmount={receivedAmount}
                 sourceCurrency={fromCurrency}
                 destinationCurrency={toCurrency}
-                affectsReadyToAssign={affectsReadyToAssign}
+                readyToAssign={affectsReadyToAssign ? 'changes' : undefined}
               />
             )}
           </div>

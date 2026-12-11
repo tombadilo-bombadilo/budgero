@@ -16,7 +16,6 @@ interface ExchangeRateChangeRowProps {
   onBudget: boolean;
   /** Formats a budget-currency milliunit amount (masking-aware). */
   formatBudgetMilliAmount: (m: number) => string;
-  formatRate: (rate: number) => string;
   accountCurrency: string;
   budgetCurrency: string;
 }
@@ -36,7 +35,6 @@ export function ExchangeRateChangeRow({
   summary,
   onBudget,
   formatBudgetMilliAmount,
-  formatRate,
   accountCurrency,
   budgetCurrency,
 }: ExchangeRateChangeRowProps) {
@@ -53,6 +51,8 @@ export function ExchangeRateChangeRow({
     const parsed = parseDateKey(date);
     return parsed ? i18n.date(parsed, { dateStyle: 'medium' }) : date;
   };
+  // A rate to read, not to compute with: five significant digits.
+  const formatRate = (rate: number) => i18n.number(rate, { maximumSignificantDigits: 5 });
   const tone = (amount: number) => (amount >= 0 ? 'text-success' : 'text-destructive');
   const Icon = latest.DeltaConverted >= 0 ? ArrowUpRight : ArrowDownRight;
   const recent = changes.slice(-RECENT_CHANGES).reverse();

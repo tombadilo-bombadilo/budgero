@@ -261,7 +261,7 @@ export function TransferRateDialog({ transferId, compact = false }: TransferRate
                 receivedAmount={receivedAmount}
                 sourceCurrency={details.source.currency}
                 destinationCurrency={details.destination.currency}
-                affectsReadyToAssign={bothOnBudget}
+                readyToAssign={bothOnBudget ? 'counts' : undefined}
               />
             )}
 

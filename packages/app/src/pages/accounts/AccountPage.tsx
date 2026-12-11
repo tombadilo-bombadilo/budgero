@@ -587,7 +587,6 @@ export default function AccountPage() {
                 summary={revaluationSummary}
                 onBudget={Boolean(selectedAccount.OnBudget)}
                 formatBudgetMilliAmount={formatBudgetMilliAmount}
-                formatRate={formatExchangeRate}
                 accountCurrency={selectedAccount.Currency}
                 budgetCurrency={selectedBudget.DisplayCurrency}
               />

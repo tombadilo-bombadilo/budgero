@@ -269,7 +269,6 @@ export function ConvertToTransferDialog({
       ? { rate, sourceCurrency, destinationCurrency, sourceAmount, receivedAmount }
       : null;
   }, [sameCurrency, selectedCandidate, source, targetAccount]);
-  const bothOnBudget = Boolean(source?.ownAccount.OnBudget) && Boolean(targetAccount?.OnBudget);
 
   const canSubmit = Boolean(
     source &&
@@ -630,7 +629,6 @@ export function ConvertToTransferDialog({
                           receivedAmount={impliedRate.receivedAmount}
                           sourceCurrency={impliedRate.sourceCurrency}
                           destinationCurrency={impliedRate.destinationCurrency}
-                          affectsReadyToAssign={bothOnBudget}
                         />
                       )}
                     </div>
