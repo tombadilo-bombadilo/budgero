@@ -5516,6 +5516,10 @@ msgstr "Budgero Beheer"
 msgid "Budgero never sees this secret — but whatever channel you share through will. For the strongest privacy, hand it over in person or via an end-to-end encrypted app (Signal, iMessage, WhatsApp). We can’t show this code again, so capture it now."
 msgstr "Budgero ziet dit geheim nooit — maar het kanaal waar je het doorheen deelt wel. Voor de sterkste privacy, geef het persoonlijk of via een end-to-end-versleutelde app door (Signal, iMessage, WhatsApp). We kunnen deze code niet opnieuw tonen, dus sla hem nu op."
 
+#: src/pages/accounts/components/ValueChangeStat.tsx
+msgid "Budgero records one value change per day, so the history grows as rates move."
+msgstr "Budgero legt één waardewijziging per dag vast, dus de geschiedenis groeit naarmate de koersen veranderen."
+
 #: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
 msgid "Budgero saves both amounts exactly as your bank shows them."
 msgstr "Budgero slaat beide bedragen precies zo op als je bank ze toont."
@@ -11700,7 +11704,7 @@ msgid "If you're accessing Budgero over HTTPS, Ollama needs to allow your origin
 msgstr "Als je Budgero via HTTPS gebruikt, moet Ollama je origin toestaan. Start Ollama met <0>OLLAMA_ORIGINS=* ollama serve</0> of stel de omgevingsvariabele <1>OLLAMA_ORIGINS</1> in je Ollama-serviceconfiguratie in."
 
 #. placeholder {0}: impliedRate.sourceCurrency
-#. placeholder {1}: formatExchangeRate(impliedRate.rate)
+#. placeholder {1}: formatExchangeRate(impliedRate.rate, 6)
 #. placeholder {2}: impliedRate.destinationCurrency
 #: src/features/transactions/ui/ConvertToTransferDialog.tsx
 msgid "Implied rate: 1 {0} = {1} {2}"
@@ -24285,8 +24289,8 @@ msgid "Value change details"
 msgstr "Details van waardeverandering"
 
 #: src/pages/accounts/components/ValueChangeStat.tsx
-msgid "Value changes are journaled once per day — history builds up as rates move."
-msgstr "Waardeveranderingen worden één keer per dag geregistreerd — de geschiedenis bouwt zich op naarmate koersen veranderen."
+#~ msgid "Value changes are journaled once per day — history builds up as rates move."
+#~ msgstr "Waardeveranderingen worden één keer per dag geregistreerd — de geschiedenis bouwt zich op naarmate koersen veranderen."
 
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
 msgid "Value date (when the money moved)"

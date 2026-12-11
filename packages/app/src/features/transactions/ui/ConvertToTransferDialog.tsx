@@ -619,7 +619,8 @@ export function ConvertToTransferDialog({
                         <p className="text-[11px] text-muted-foreground">
                           <Trans>
                             Implied rate: 1 {impliedRate.sourceCurrency} ={' '}
-                            {formatExchangeRate(impliedRate.rate)} {impliedRate.destinationCurrency}
+                            {formatExchangeRate(impliedRate.rate, 6)}{' '}
+                            {impliedRate.destinationCurrency}
                           </Trans>
                         </p>
                       )}

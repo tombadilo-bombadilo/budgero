@@ -80,7 +80,7 @@ describe('ExchangeDifferenceNote', () => {
     });
     const note = await screen.findByTestId('exchange-difference-note');
     expect(note).toHaveTextContent(
-      'You send 100.00 EUR, worth 108.43 USD today. You receive 11000.00 RSD, worth 104.50 USD today.'
+      'You send 100.00 EUR, worth 108.43 USD today. You receive 11,000.00 RSD, worth 104.50 USD today.'
     );
     expect(note).toHaveTextContent('Exchange loss: 3.93 USD');
   });

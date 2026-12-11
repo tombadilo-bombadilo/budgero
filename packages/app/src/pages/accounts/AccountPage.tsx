@@ -57,6 +57,9 @@ import { AccountSummaryCards } from './components/AccountSummaryCards';
 import { AccountDateRangeControls } from './components/AccountDateRangeControls';
 import { AccountTransactionsSection } from './components/AccountTransactionsSection';
 
+/** Rates to read, not to compute with: six decimals at most. */
+const formatRateForDisplay = (rate: number) => formatExchangeRate(rate, 6);
+
 export default function AccountPage() {
   const { t } = useLingui();
 
@@ -457,7 +460,7 @@ export default function AccountPage() {
                     summary={revaluationSummary}
                     onBudget={Boolean(selectedAccount.OnBudget)}
                     formatBudgetMilliAmount={formatBudgetMilliAmount}
-                    formatRate={formatExchangeRate}
+                    formatRate={formatRateForDisplay}
                     accountCurrency={selectedAccount.Currency}
                     budgetCurrency={selectedBudget.DisplayCurrency}
                     size="sm"
@@ -549,7 +552,7 @@ export default function AccountPage() {
                   summary={revaluationSummary}
                   onBudget={Boolean(selectedAccount.OnBudget)}
                   formatBudgetMilliAmount={formatBudgetMilliAmount}
-                  formatRate={formatExchangeRate}
+                  formatRate={formatRateForDisplay}
                   accountCurrency={selectedAccount.Currency}
                   budgetCurrency={selectedBudget.DisplayCurrency}
                   size="md"

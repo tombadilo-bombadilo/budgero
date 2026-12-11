@@ -147,7 +147,7 @@ export function ValueChangeStat({
         ) : (
           <p className="text-xs text-muted-foreground">
             <Trans>
-              Value changes are journaled once per day — history builds up as rates move.
+              Budgero records one value change per day, so the history grows as rates move.
             </Trans>
           </p>
         )}
