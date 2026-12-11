@@ -21,11 +21,92 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.27.0',
+    date: 'December 11, 2026',
+    summary:
+      'Link two transactions as a transfer, see exchange gains and losses, save budget views and searches, a tighter phone layout, and net worth history at past exchange rates.',
+    isLatest: true,
+    items: [
+      {
+        type: 'new',
+        title: 'Link two transactions as a transfer',
+        description:
+          'Select two existing transactions in different accounts, for example an import from each bank, and link them as one transfer. Each side keeps its own date, amount and memo. Turning a transfer back into two transactions keeps both sides.',
+      },
+      {
+        type: 'new',
+        title: 'Exchange gains and losses',
+        description:
+          'When you move money between accounts in different currencies, the add form and the transfer rate window show what the transfer is worth at today\'s rate and the gain or loss in your budget currency. Both sides of a transfer now always have the same value in your budget; the difference shows once, in "Currency rate changes".',
+      },
+      {
+        type: 'new',
+        title: 'Budget views',
+        description:
+          'Show only part of your budget with built-in views (for example underfunded or overspent categories) or save your own. Group totals follow the open view.',
+      },
+      {
+        type: 'new',
+        title: 'Saved searches',
+        description:
+          'Save a transaction search and open it again from under the search box.',
+      },
+      {
+        type: 'new',
+        title: 'Tight layout on phones',
+        description:
+          'Settings, Appearance has a fourth phone layout, Tight: a smaller top bar, one-row lists on Budget, Accounts and Transactions, and group headers that stay in view while you scroll.',
+      },
+      {
+        type: 'fixed',
+        title: 'Net worth history with foreign currency and crypto',
+        description:
+          'Net worth history now values each month at that month\'s exchange rate instead of today\'s, and crypto amounts are no longer far too large. The Accounts chart, account sparklines and the dashboard cash balance use the same rule, so the numbers agree everywhere.',
+      },
+      {
+        type: 'fixed',
+        title: 'Reports that use today\'s date',
+        description:
+          'Explorer presets and custom SQL widgets that use CURRENT_DATE or today() load again.',
+      },
+      {
+        type: 'improved',
+        title: 'Exchange rates on self-host',
+        description:
+          'Self-hosted Budgero now updates exchange rates every day, like the cloud. The first update can move Ready to Assign once, through "Currency rate changes".',
+      },
+      {
+        type: 'fixed',
+        title: 'Smaller fixes',
+        description:
+          'Ticking a row checkbox keeps the rows you ticked before; the full date fits the add form on phones; a transfer\'s memo follows a rate change; exchange notes use your number format; the 1W range on Accounts shows one week.',
+      },
+      {
+        type: 'fixed',
+        title: 'Security updates',
+        description:
+          'The server is built with Go 1.26.12 and a newer golang.org/x/net, which fix recently reported security issues.',
+      },
+      {
+        type: 'improved',
+        title: 'Update all your devices',
+        description:
+          'Transfers between currencies use a new sync format. Apps older than this version, including the CLI, ask you to update when they receive such a change.',
+      },
+    ],
+    acknowledgements: [
+      {
+        githubUsername: 'tinel-c',
+        pullRequest: 181,
+        contribution: 'Tight layout for Budget, Accounts and Transactions on phones',
+      },
+    ],
+  },
+  {
     version: 'v1.26.1',
     date: 'December 10, 2026',
     summary:
       'PDF imports work again, the browser runs only Budgero\'s own code, and self-hosted servers load nothing from other sites.',
-    isLatest: true,
     items: [
       {
         type: 'fixed',
