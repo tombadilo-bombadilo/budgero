@@ -19,13 +19,19 @@ vi.mock('@features/transactions/ui/mobile-transaction-card', () => ({
 beforeAll(() => {
   globalThis.IntersectionObserver = class {
     observe() {}
+
     unobserve() {}
+
     disconnect() {}
+
     takeRecords() {
       return [];
     }
+
     root = null;
+
     rootMargin = '';
+
     thresholds = [];
   } as unknown as typeof IntersectionObserver;
 });
