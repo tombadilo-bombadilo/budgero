@@ -5333,6 +5333,10 @@ msgstr "Both amounts are saved exactly as your bank shows them."
 msgid "Both need a personal account in the settlement terms to record the payment."
 msgstr "Both need a personal account in the settlement terms to record the payment."
 
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Both sides are regular transactions now"
+msgstr "Both sides are regular transactions now"
+
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "Both sides of a transfer count as the same value in your budget, so one of these rates follows from the two amounts."
 msgstr "Both sides of a transfer count as the same value in your budget, so one of these rates follows from the two amounts."
@@ -7279,8 +7283,8 @@ msgid "Convert transfer to transaction"
 msgstr "Convert transfer to transaction"
 
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Converted back to a regular transaction"
-msgstr "Converted back to a regular transaction"
+#~ msgid "Converted back to a regular transaction"
+#~ msgstr "Converted back to a regular transaction"
 
 #. placeholder {0}: choice.targetAccount.Name
 #: src/features/transactions/api/useTransferConversion.tsx
@@ -15463,6 +15467,10 @@ msgstr "Nothing upcoming. Recurring charges and transactions dated in the next {
 #: src/pages/analytics/report-answers.ts
 msgid "Nothing was assigned in this period yet."
 msgstr "Nothing was assigned in this period yet."
+
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Nothing was deleted. The other side stays in {otherAccount}."
+msgstr "Nothing was deleted. The other side stays in {otherAccount}."
 
 #: src/pages/analytics/report-answers.ts
 msgid "Nothing was spent in this period."

@@ -5331,6 +5331,10 @@ msgstr "Beide bedragen worden precies zo opgeslagen als je bank ze toont."
 msgid "Both need a personal account in the settlement terms to record the payment."
 msgstr "Beiden hebben een persoonlijke rekening in de verrekenregels nodig om de betaling vast te leggen."
 
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Both sides are regular transactions now"
+msgstr "Beide kanten zijn nu gewone transacties"
+
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "Both sides of a transfer count as the same value in your budget, so one of these rates follows from the two amounts."
 msgstr "Beide kanten van een overboeking tellen in je budget voor dezelfde waarde. Een van deze koersen volgt dus uit de twee bedragen."
@@ -7277,8 +7281,8 @@ msgid "Convert transfer to transaction"
 msgstr "Overboeking omzetten naar transactie"
 
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Converted back to a regular transaction"
-msgstr "Teruggezet naar een gewone transactie"
+#~ msgid "Converted back to a regular transaction"
+#~ msgstr "Teruggezet naar een gewone transactie"
 
 #. placeholder {0}: choice.targetAccount.Name
 #: src/features/transactions/api/useTransferConversion.tsx
@@ -15461,6 +15465,10 @@ msgstr "Niets gepland. Terugkerende afschrijvingen en transacties met een datum 
 #: src/pages/analytics/report-answers.ts
 msgid "Nothing was assigned in this period yet."
 msgstr "In deze periode is nog niets toegewezen."
+
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Nothing was deleted. The other side stays in {otherAccount}."
+msgstr "Er is niets verwijderd. De andere kant blijft in {otherAccount}."
 
 #: src/pages/analytics/report-answers.ts
 msgid "Nothing was spent in this period."

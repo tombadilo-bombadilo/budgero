@@ -387,6 +387,30 @@ describe('buildRevertToTransactionArgs', () => {
     ).toBe(0);
   });
 
+  it('keeps a rate override within one currency, and drops it between two', () => {
+    const euroA = { ...checking, ID: 5, Name: 'Euro A', Currency: 'EUR' } as typeof checking;
+    const euroB = { ...checking, ID: 6, Name: 'Euro B', Currency: 'EUR' } as typeof checking;
+    const pinned = { ...survivor, ExchangeRate: 2.5, ExchangeRateOverride: true };
+    // EUR -> EUR: the user's own rate for this row.
+    expect(
+      buildRevertToTransactionArgs({
+        survivor: pinned,
+        ownAccount: euroA,
+        partnerAccount: euroB,
+        transfersCategoryId: 9,
+      }).exchangeRateOverride
+    ).toBe(2.5);
+    // EUR -> USD: the rate came from the two transfer amounts; the plain row is valued at market.
+    expect(
+      buildRevertToTransactionArgs({
+        survivor: pinned,
+        ownAccount: euroA,
+        partnerAccount: checking,
+        transfersCategoryId: 9,
+      }).exchangeRateOverride
+    ).toBeNull();
+  });
+
   it('works out the generated memo direction for an inflow leg', () => {
     const args = buildRevertToTransactionArgs({
       survivor: { ...income, TransferID: 'tr-1', Memo: 'Savings → Checking: Rent' },

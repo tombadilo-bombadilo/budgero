@@ -569,9 +569,13 @@ export function stripTransferMemo(
 
 /**
  * `transactions.add` payload that turns the transfer leg `survivor` back into a plain
- * transaction (same ID, cleared state, rate override and provenance). The category is
- * kept only on the on-budget leg of a transfer to an off-budget account, where it is a
- * real spending/income choice; otherwise the row falls back to Uncategorized.
+ * transaction (same ID, cleared state and provenance). Both legs of a transfer go
+ * back this way, so nothing is deleted: a linked side can be a real bank row. The
+ * category is kept only on the on-budget leg of a transfer to an off-budget account,
+ * where it is a real spending/income choice; otherwise the row falls back to
+ * Uncategorized. Between two currencies the leg's rate came from the two transfer
+ * amounts, so the plain row goes back to the market rate; a rate override is kept
+ * only when both accounts share a currency.
  */
 export function buildRevertToTransactionArgs(params: {
   survivor: ConvertibleTransaction;
@@ -611,7 +615,10 @@ export function buildRevertToTransactionArgs(params: {
       source.Currency !== destination.Currency
     ),
     payee: '',
-    exchangeRateOverride: survivor.ExchangeRateOverride ? (survivor.ExchangeRate ?? null) : null,
+    exchangeRateOverride:
+      survivor.ExchangeRateOverride && ownAccount.Currency === partnerAccount.Currency
+        ? (survivor.ExchangeRate ?? null)
+        : null,
     cleared: Boolean(survivor.Cleared),
     importIdentities: params.importIdentities ?? [],
   };

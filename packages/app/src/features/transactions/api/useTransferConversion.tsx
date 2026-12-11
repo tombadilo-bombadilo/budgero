@@ -57,7 +57,8 @@ const DEFAULT_PAIR_SETTINGS = { toleranceBps: 100, dayWindow: 7 };
  *   `transactions.addTransfer` from the in-memory copies (preserving row IDs, dates,
  *   cleared states, rate overrides, and import provenance);
  * - revert: `transactions.deleteTransfer`, then `transactions.add` a plain row from
- *   the surviving leg.
+ *   each leg (same IDs and import provenance), so no side is lost: a linked side
+ *   can be a row the bank reported.
  */
 export function useTransferConversion({ rows, accounts }: UseTransferConversionOptions) {
   const { t } = useLingui();
@@ -479,12 +480,20 @@ export function useTransferConversion({ rows, accounts }: UseTransferConversionO
         const partnerAccount = accounts.find((account) => account.ID === partner?.AccountID);
         if (!partner || !ownAccount || !partnerAccount || !survivor.TransferID) return;
 
+        const transfersCategoryId = categories.find((c) => c.Name === 'Transfers')?.ID ?? 0;
         const addArgs = buildRevertToTransactionArgs({
           survivor,
           ownAccount,
           partnerAccount,
-          transfersCategoryId: categories.find((c) => c.Name === 'Transfers')?.ID ?? 0,
+          transfersCategoryId,
           importIdentities: services.importHistory?.duplicates.identities(transactionId) ?? [],
+        });
+        const partnerArgs = buildRevertToTransactionArgs({
+          survivor: partner,
+          ownAccount: partnerAccount,
+          partnerAccount: ownAccount,
+          transfersCategoryId,
+          importIdentities: services.importHistory?.duplicates.identities(partner.ID) ?? [],
         });
 
         await runUndoGroup(t`Convert transfer to transaction`, async () => {
@@ -498,8 +507,16 @@ export function useTransferConversion({ rows, accounts }: UseTransferConversionO
             payload: { ...addArgs },
             meta: { label: 'unlinkTransfer.add' },
           });
+          await executeSpaceMutation(runtime, {
+            op: 'transactions.add',
+            payload: { ...partnerArgs },
+            meta: { label: 'unlinkTransfer.addPartner' },
+          });
         });
-        toast.success(t`Converted back to a regular transaction`);
+        const otherAccount = partnerAccount.Name;
+        toast.success(t`Both sides are regular transactions now`, {
+          description: t`Nothing was deleted. The other side stays in ${otherAccount}.`,
+        });
       } catch (error) {
         toast.error(t`Couldn't convert the transfer`, {
           description: error instanceof Error ? error.message : undefined,

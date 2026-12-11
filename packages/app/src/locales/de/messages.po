@@ -5331,6 +5331,10 @@ msgstr "Beide Beträge werden genau so gespeichert, wie deine Bank sie zeigt."
 msgid "Both need a personal account in the settlement terms to record the payment."
 msgstr "Beide brauchen in den Ausgleichsregeln ein persönliches Konto, um die Zahlung zu erfassen."
 
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Both sides are regular transactions now"
+msgstr "Beide Seiten sind jetzt normale Transaktionen"
+
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "Both sides of a transfer count as the same value in your budget, so one of these rates follows from the two amounts."
 msgstr "Beide Seiten einer Umbuchung zählen in deinem Budget mit demselben Wert. Einer dieser Kurse ergibt sich deshalb aus den beiden Beträgen."
@@ -7277,8 +7281,8 @@ msgid "Convert transfer to transaction"
 msgstr "Umbuchung in Transaktion umwandeln"
 
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Converted back to a regular transaction"
-msgstr "In eine normale Transaktion zurückgewandelt"
+#~ msgid "Converted back to a regular transaction"
+#~ msgstr "In eine normale Transaktion zurückgewandelt"
 
 #. placeholder {0}: choice.targetAccount.Name
 #: src/features/transactions/api/useTransferConversion.tsx
@@ -15461,6 +15465,10 @@ msgstr "Nichts anstehend. Wiederkehrende Gebühren und Transaktionen mit Datum i
 #: src/pages/analytics/report-answers.ts
 msgid "Nothing was assigned in this period yet."
 msgstr "In diesem Zeitraum wurde noch nichts zugewiesen."
+
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Nothing was deleted. The other side stays in {otherAccount}."
+msgstr "Es wurde nichts gelöscht. Die andere Seite bleibt in {otherAccount}."
 
 #: src/pages/analytics/report-answers.ts
 msgid "Nothing was spent in this period."

@@ -5331,6 +5331,10 @@ msgstr "Los dos importes se guardan exactamente como los muestra tu banco."
 msgid "Both need a personal account in the settlement terms to record the payment."
 msgstr "Ambos necesitan una cuenta personal en las condiciones de liquidación para registrar el pago."
 
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Both sides are regular transactions now"
+msgstr "Ambos lados son ahora transacciones normales"
+
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "Both sides of a transfer count as the same value in your budget, so one of these rates follows from the two amounts."
 msgstr "Los dos lados de una transferencia cuentan con el mismo valor en tu presupuesto, así que uno de estos tipos se deduce de los dos importes."
@@ -7277,8 +7281,8 @@ msgid "Convert transfer to transaction"
 msgstr "Convertir transferencia en transacción"
 
 #: src/features/transactions/api/useTransferConversion.tsx
-msgid "Converted back to a regular transaction"
-msgstr "Convertida de nuevo en transacción normal"
+#~ msgid "Converted back to a regular transaction"
+#~ msgstr "Convertida de nuevo en transacción normal"
 
 #. placeholder {0}: choice.targetAccount.Name
 #: src/features/transactions/api/useTransferConversion.tsx
@@ -15461,6 +15465,10 @@ msgstr "Nada próximo. Los cargos recurrentes y las transacciones con fecha en l
 #: src/pages/analytics/report-answers.ts
 msgid "Nothing was assigned in this period yet."
 msgstr "Todavía no se ha asignado nada en este período."
+
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Nothing was deleted. The other side stays in {otherAccount}."
+msgstr "No se ha eliminado nada. El otro lado sigue en {otherAccount}."
 
 #: src/pages/analytics/report-answers.ts
 msgid "Nothing was spent in this period."

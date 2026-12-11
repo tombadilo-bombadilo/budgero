@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   getTransactionByID: vi.fn(),
   getTransactionLinks: vi.fn(),
+  getTransactionsByTransferID: vi.fn(),
   findTransferLinkCandidates: vi.fn(),
   getDuplicateHintSettings: vi.fn(),
   getExchangeRate: vi.fn(),
@@ -59,6 +60,7 @@ vi.mock('@shared/runtime/runtime-provider', () => ({
       transactions: {
         getTransactionByID: mocks.getTransactionByID,
         getTransactionLinks: mocks.getTransactionLinks,
+        getTransactionsByTransferID: mocks.getTransactionsByTransferID,
         findTransferLinkCandidates: mocks.findTransferLinkCandidates,
       },
       userMeta: {
@@ -316,5 +318,97 @@ describe('useTransferConversion', () => {
       );
     });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('converting a transfer back', () => {
+  const linked = [41, 77].map((id) => ({
+    ...storedById[id],
+    ID: id,
+    TransferID: 'tr-9',
+    CategoryID: 9,
+    Memo: 'Checking → Savings: Rent',
+  }));
+  const linkedRows = rows.map((row) => ({ ...row, TransferID: 'tr-9' }));
+
+  function UnlinkHarness() {
+    const conversion = useTransferConversion({
+      rows: linkedRows as unknown as GetTransactionsByAccountRow[],
+      accounts,
+    });
+    return (
+      <button type="button" onClick={() => void conversion.requestUnlink(41)}>
+        Unlink 41
+      </button>
+    );
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.executeSpaceMutation.mockResolvedValue(undefined);
+    mocks.getTransactionByID.mockImplementation((id: number) =>
+      linked.find((leg) => leg.ID === id)
+    );
+    mocks.getTransactionsByTransferID.mockResolvedValue(linked);
+    mocks.getTransactionLinks.mockResolvedValue(NO_LINKS);
+  });
+
+  it('keeps both sides as regular transactions: nothing is deleted', async () => {
+    const user = userEvent.setup();
+    render(<UnlinkHarness />);
+    await user.click(screen.getByRole('button', { name: 'Unlink 41' }));
+
+    await waitFor(() => expect(mocks.executeSpaceMutation).toHaveBeenCalledTimes(3));
+    const calls = mocks.executeSpaceMutation.mock.calls.map(
+      ([, spec]) => spec as { op: string; payload: Record<string, unknown> }
+    );
+    expect(calls[0]).toMatchObject({
+      op: 'transactions.deleteTransfer',
+      payload: { transferId: 'tr-9' },
+    });
+    // The side it was asked on, then the other side: same IDs, bank amounts and import identities.
+    expect(calls[1]).toMatchObject({
+      op: 'transactions.add',
+      payload: {
+        id: 41,
+        accountId: 1,
+        outflow: 50_000,
+        inflow: 0,
+        date: '2026-09-02',
+        categoryId: 0,
+        memo: 'Rent',
+        importIdentities: [{ operationId: 'op-41' }],
+      },
+    });
+    expect(calls[2]).toMatchObject({
+      op: 'transactions.add',
+      payload: {
+        id: 77,
+        accountId: 2,
+        outflow: 0,
+        inflow: 50_000,
+        date: '2026-09-04',
+        categoryId: 0,
+        memo: 'Rent',
+        importIdentities: [{ operationId: 'op-77' }],
+      },
+    });
+    expect(calls[1].payload).not.toHaveProperty('transferId');
+    expect(calls[2].payload).not.toHaveProperty('transferId');
+    expect(mocks.toastSuccess).toHaveBeenCalledWith('Both sides are regular transactions now', {
+      description: 'Nothing was deleted. The other side stays in Savings.',
+    });
+  });
+
+  it('refuses a transfer with a reconciled side and changes nothing', async () => {
+    mocks.getTransactionsByTransferID.mockResolvedValue(
+      linked.map((leg) => (leg.ID === 77 ? { ...leg, Reconciled: true } : leg))
+    );
+    const user = userEvent.setup();
+    render(<UnlinkHarness />);
+    await user.click(screen.getByRole('button', { name: 'Unlink 41' }));
+
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalled());
+    expect(mocks.executeSpaceMutation).not.toHaveBeenCalled();
   });
 });
