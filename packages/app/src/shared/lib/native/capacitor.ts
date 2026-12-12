@@ -7,6 +7,8 @@
  * native" and do nothing.
  */
 
+import { t } from '@lingui/core/macro';
+
 interface GoogleSignInPlugin {
   signIn(): Promise<{ idToken: string }>;
 }
@@ -159,7 +161,7 @@ function biometricFailure(error: unknown): BiometricFailure {
   const { code, message } = (error ?? {}) as { code?: string; message?: string };
   if (code === 'CANCELED') return { kind: 'canceled' };
   if (code === 'INVALIDATED' || code === 'NOT_STORED') return { kind: 'invalidated' };
-  return { kind: 'failed', message: message || 'Fingerprint check failed' };
+  return { kind: 'failed', message: message || t`Fingerprint check failed` };
 }
 
 /** Asks for a fingerprint and stores the master password behind it. */
@@ -168,7 +170,7 @@ export async function storeBiometricSecret(
   texts: PromptTexts
 ): Promise<BiometricStoreResult> {
   const vault = biometricVault();
-  if (!vault) return { kind: 'failed', message: 'Fingerprint unlock is not available' };
+  if (!vault) return { kind: 'failed', message: t`Fingerprint unlock is not available` };
   try {
     await vault.store({ secret, ...texts });
     return { kind: 'ok' };
@@ -180,7 +182,7 @@ export async function storeBiometricSecret(
 /** Asks for a fingerprint and returns the stored master password. */
 export async function unlockBiometricSecret(texts: PromptTexts): Promise<BiometricUnlockResult> {
   const vault = biometricVault();
-  if (!vault) return { kind: 'failed', message: 'Fingerprint unlock is not available' };
+  if (!vault) return { kind: 'failed', message: t`Fingerprint unlock is not available` };
   try {
     const { secret } = await vault.unlock(texts);
     return { kind: 'ok', secret };

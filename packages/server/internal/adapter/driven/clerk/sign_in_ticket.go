@@ -1,9 +1,12 @@
+// Package clerk issues short-lived Clerk sign-in tickets for native Google sign-in.
 package clerk
 
 import (
 	"context"
 	"errors"
 	"strings"
+
+	"budgero-server/internal/config"
 
 	"github.com/clerk/clerk-sdk-go/v2"
 	"github.com/clerk/clerk-sdk-go/v2/signintoken"
@@ -14,10 +17,21 @@ import (
 // it owns it, so the email must not open that account.
 var ErrEmailNotVerified = errors.New("email is not verified on the existing account")
 
+// TicketIssuer issues short-lived Clerk sign-in tickets for verified emails.
+type TicketIssuer struct{}
+
+// NewTicketIssuer creates a TicketIssuer configured with the Clerk secret key.
+func NewTicketIssuer(cfg *config.Config) *TicketIssuer {
+	if cfg != nil && cfg.Auth.ClerkSecretKey != "" {
+		clerk.SetKey(cfg.Auth.ClerkSecretKey)
+	}
+	return &TicketIssuer{}
+}
+
 // SignInTicketForEmail returns a short-lived Clerk sign-in ticket for the
 // account that owns email, and creates the account when there is none. The
 // caller must have proved that the person owns the email.
-func (p *AuthProvider) SignInTicketForEmail(ctx context.Context, email, firstName, lastName string) (string, error) {
+func (p *TicketIssuer) SignInTicketForEmail(ctx context.Context, email, firstName, lastName string) (string, error) {
 	userID, err := p.findUserByVerifiedEmail(ctx, email)
 	if err != nil {
 		return "", err
@@ -49,7 +63,7 @@ func (p *AuthProvider) SignInTicketForEmail(ctx context.Context, email, firstNam
 	return token.Token, nil
 }
 
-func (p *AuthProvider) findUserByVerifiedEmail(ctx context.Context, email string) (string, error) {
+func (p *TicketIssuer) findUserByVerifiedEmail(ctx context.Context, email string) (string, error) {
 	list, err := user.List(ctx, &user.ListParams{EmailAddresses: []string{email}})
 	if err != nil {
 		return "", err

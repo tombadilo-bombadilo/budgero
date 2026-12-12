@@ -1797,13 +1797,13 @@ msgstr "{unsafeTransactionCount, plural, one {# transacción contiene un importe
 msgid "{upcomingCount} upcoming"
 msgstr "{upcomingCount} próximas"
 
-#: src/pages/admin/components/admin-ui.tsx
-msgid "{value} vs previous"
-msgstr "{value} frente al anterior"
-
 #: src/pages/settings/SecurityPage.tsx
 msgid "{value, plural, one {After # minute} other {After # minutes}}"
 msgstr "{value, plural, one {Después de # minuto} other {Después de # minutos}}"
+
+#: src/pages/admin/components/admin-ui.tsx
+msgid "{value} vs previous"
+msgstr "{value} frente al anterior"
 
 #: src/features/reports/ui/notebook/viz/CalendarHeatmapView.tsx
 msgid "{yearText}: {total} over {activeDays} days"
@@ -5364,13 +5364,13 @@ msgstr "Budgero se actualiza continuamente. Si tienes problemas, comparte la inf
 msgid "Budgero is fully synchronized."
 msgstr "Budgero está completamente sincronizado."
 
-#: src/pages/settings/AboutPage.tsx
-msgid "Budgero is open source. A star on GitHub helps other people find it."
-msgstr "Budgero es de código abierto. Una estrella en GitHub ayuda a que otras personas lo encuentren."
-
 #: src/features/app-lock/AppLockOverlay.tsx
 msgid "Budgero is locked"
 msgstr "Budgero está bloqueado"
+
+#: src/pages/settings/AboutPage.tsx
+msgid "Budgero is open source. A star on GitHub helps other people find it."
+msgstr "Budgero es de código abierto. Una estrella en GitHub ayuda a que otras personas lo encuentren."
 
 #: src/app/startup/screens.tsx
 #: src/app/startup/StartupLayout.tsx
@@ -10556,9 +10556,9 @@ msgstr "Buscar una métrica"
 msgid "Find the IDs you need for API requests. Click any ID to copy it. Payees are referenced by name, not id."
 msgstr "Encuentra los IDs que necesitas para las peticiones a la API. Haz clic en cualquier ID para copiarlo. Los beneficiarios se referencian por nombre, no por ID."
 
-#: src/pages/admin/admin-users/UserSearchCard.tsx
-msgid "Find users by ID, email, or name"
-msgstr "Buscar usuarios por ID, email o nombre"
+#: src/shared/lib/native/capacitor.ts
+msgid "Fingerprint check failed"
+msgstr "Error al comprobar la huella"
 
 #: src/pages/settings/SecurityPage.tsx
 msgid "Fingerprint unlock"
@@ -10568,6 +10568,10 @@ msgstr "Desbloqueo con huella"
 #: src/features/app-lock/AppLockOverlay.tsx
 msgid "Fingerprint unlock failed. Enter your master password."
 msgstr "El desbloqueo con huella ha fallado. Introduce tu contraseña maestra."
+
+#: src/shared/lib/native/capacitor.ts
+msgid "Fingerprint unlock is not available"
+msgstr "El desbloqueo con huella no está disponible"
 
 #: src/pages/settings/SecurityPage.tsx
 msgid "Fingerprint unlock is off"
@@ -10581,6 +10585,7 @@ msgstr "El desbloqueo con huella está activado"
 #: src/features/app-lock/AppLockOverlay.tsx
 msgid "Fingerprint unlock was turned off because the fingerprints on this phone changed. Enter your master password, then turn it on again in Settings."
 msgstr "El desbloqueo con huella se desactivó porque las huellas de este teléfono cambiaron. Introduce tu contraseña maestra y vuelve a activarlo en Ajustes."
+
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Finish"
 msgstr "Finalizar"
@@ -11619,16 +11624,16 @@ msgstr "Si te suscribes, puedes recuperar inmediatamente el acceso a tus espacio
 msgid "If you're accessing Budgero over HTTPS, Ollama needs to allow your origin. Start Ollama with <0>OLLAMA_ORIGINS=* ollama serve</0> or set the <1>OLLAMA_ORIGINS</1> environment variable in your Ollama service config."
 msgstr "Si accedes a Budgero por HTTPS, Ollama necesita permitir tu origen. Inicia Ollama con <0>OLLAMA_ORIGINS=* ollama serve</0> o establece la variable de entorno <1>OLLAMA_ORIGINS</1> en la configuración de tu servicio de Ollama."
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Immediately"
+msgstr "Inmediatamente"
+
 #. placeholder {0}: impliedRate.sourceCurrency
 #. placeholder {1}: formatLocalRate(i18n, impliedRate.rate)
 #. placeholder {2}: impliedRate.destinationCurrency
 #: src/features/transactions/ui/ConvertToTransferDialog.tsx
 msgid "Implied rate: 1 {0} = {1} {2}"
 msgstr "Tipo implícito: 1 {0} = {1} {2}"
-
-#: src/pages/settings/SecurityPage.tsx
-msgid "Immediately"
-msgstr "Inmediatamente"
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportTab.tsx
 msgid "Import"
@@ -15808,13 +15813,13 @@ msgstr "Saldo pendiente"
 msgid "Open Budgero tomorrow and record yesterday’s spending."
 msgstr "Abre Budgero mañana y registra lo que gastaste ayer."
 
-#: src/features/transactions/ui/form/DatePickerQuick.tsx
-msgid "Open calendar"
-msgstr "Abrir calendario"
-
 #: src/pages/settings/SecurityPage.tsx
 msgid "Open Budgero with your fingerprint in place of the master password. The password is kept on this phone, encrypted with a key that only your fingerprint can use."
 msgstr "Abre Budgero con tu huella en lugar de la contraseña maestra. La contraseña se guarda en este teléfono, cifrada con una clave que solo tu huella puede usar."
+
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
+msgid "Open calendar"
+msgstr "Abrir calendario"
 
 #: src/features/chat/ui/ChatBubble.tsx
 msgid "Open chat assistant"
@@ -19927,10 +19932,6 @@ msgstr "Servidor inaccesible"
 #: src/pages/settings/ai/ConnectionTestPanel.tsx
 msgid "Server URL"
 msgstr "URL del servidor"
-
-#: src/pages/auth/ServerSelector.tsx
-#~ msgid "Server: <0>{server}</0>"
-#~ msgstr "Servidor: <0>{server}</0>"
 
 #: src/pages/settings/AboutPage.tsx
 msgid "Service worker updates are not available in this build."
@@ -24061,14 +24062,11 @@ msgstr "Usar sugerido"
 msgid "Use the cleared balance as the actual balance"
 msgstr "Usar el saldo confirmado como saldo real"
 
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "Use the existing transaction"
-msgstr "Usar la transacción existente"
-
 #: src/app/startup/hooks.ts
 #: src/features/app-lock/AppLockOverlay.tsx
 msgid "Use your fingerprint in place of the master password"
 msgstr "Usa tu huella en lugar de la contraseña maestra"
+
 #: src/pages/auth/AuthPage.tsx
 msgid "Use your phone, tablet, or computer"
 msgstr "Usa tu teléfono, tableta u ordenador"

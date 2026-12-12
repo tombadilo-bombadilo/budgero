@@ -124,7 +124,7 @@ func NewHandlers(services *application.Services, syncHub *synchub.Hub, opts Opti
 	var ticketIssuer signInTicketIssuer
 	if !opts.SelfHost && opts.Config != nil && opts.Config.Auth.GoogleSignInClientID != "" {
 		googleVerifier = google.NewIDTokenVerifier(opts.Config.Auth.GoogleSignInClientID)
-		ticketIssuer = clerkadapter.NewAuthProvider(opts.Config)
+		ticketIssuer = clerkadapter.NewTicketIssuer(opts.Config)
 	}
 
 	return &Handlers{

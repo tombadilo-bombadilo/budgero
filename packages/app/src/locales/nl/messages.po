@@ -1797,13 +1797,13 @@ msgstr "{unsafeTransactionCount, plural, one {# transactie bevat een bedrag buit
 msgid "{upcomingCount} upcoming"
 msgstr "{upcomingCount} gepland"
 
-#: src/pages/admin/components/admin-ui.tsx
-msgid "{value} vs previous"
-msgstr "{value} t.o.v. vorige"
-
 #: src/pages/settings/SecurityPage.tsx
 msgid "{value, plural, one {After # minute} other {After # minutes}}"
 msgstr "{value, plural, one {Na # minuut} other {Na # minuten}}"
+
+#: src/pages/admin/components/admin-ui.tsx
+msgid "{value} vs previous"
+msgstr "{value} t.o.v. vorige"
 
 #: src/features/reports/ui/notebook/viz/CalendarHeatmapView.tsx
 msgid "{yearText}: {total} over {activeDays} days"
@@ -5364,13 +5364,13 @@ msgstr "Budgero wordt voortdurend bijgewerkt. Als je problemen ervaart, deel de 
 msgid "Budgero is fully synchronized."
 msgstr "Budgero is volledig gesynchroniseerd."
 
-#: src/pages/settings/AboutPage.tsx
-msgid "Budgero is open source. A star on GitHub helps other people find it."
-msgstr "Budgero is open source. Een ster op GitHub helpt anderen het te vinden."
-
 #: src/features/app-lock/AppLockOverlay.tsx
 msgid "Budgero is locked"
 msgstr "Budgero is vergrendeld"
+
+#: src/pages/settings/AboutPage.tsx
+msgid "Budgero is open source. A star on GitHub helps other people find it."
+msgstr "Budgero is open source. Een ster op GitHub helpt anderen het te vinden."
 
 #: src/app/startup/screens.tsx
 #: src/app/startup/StartupLayout.tsx
@@ -10556,9 +10556,9 @@ msgstr "Metriek zoeken"
 msgid "Find the IDs you need for API requests. Click any ID to copy it. Payees are referenced by name, not id."
 msgstr "Vind de ID's die je nodig hebt voor API-verzoeken. Klik op een ID om deze te kopiëren. Begunstigden worden gerefereerd op naam, niet op ID."
 
-#: src/pages/admin/admin-users/UserSearchCard.tsx
-msgid "Find users by ID, email, or name"
-msgstr "Zoek gebruikers op ID, e-mail of naam"
+#: src/shared/lib/native/capacitor.ts
+msgid "Fingerprint check failed"
+msgstr "Vingerafdrukcontrole mislukt"
 
 #: src/pages/settings/SecurityPage.tsx
 msgid "Fingerprint unlock"
@@ -10568,6 +10568,10 @@ msgstr "Ontgrendelen met vingerafdruk"
 #: src/features/app-lock/AppLockOverlay.tsx
 msgid "Fingerprint unlock failed. Enter your master password."
 msgstr "Ontgrendelen met vingerafdruk is mislukt. Voer je hoofdwachtwoord in."
+
+#: src/shared/lib/native/capacitor.ts
+msgid "Fingerprint unlock is not available"
+msgstr "Ontgrendelen met vingerafdruk is niet beschikbaar"
 
 #: src/pages/settings/SecurityPage.tsx
 msgid "Fingerprint unlock is off"
@@ -10581,6 +10585,7 @@ msgstr "Ontgrendelen met vingerafdruk staat aan"
 #: src/features/app-lock/AppLockOverlay.tsx
 msgid "Fingerprint unlock was turned off because the fingerprints on this phone changed. Enter your master password, then turn it on again in Settings."
 msgstr "Ontgrendelen met vingerafdruk is uitgeschakeld omdat de vingerafdrukken op deze telefoon zijn gewijzigd. Voer je hoofdwachtwoord in en schakel het daarna opnieuw in bij Instellingen."
+
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Finish"
 msgstr "Voltooien"
@@ -11619,16 +11624,16 @@ msgstr "Als je een abonnement neemt, kun je direct weer toegang krijgen tot je e
 msgid "If you're accessing Budgero over HTTPS, Ollama needs to allow your origin. Start Ollama with <0>OLLAMA_ORIGINS=* ollama serve</0> or set the <1>OLLAMA_ORIGINS</1> environment variable in your Ollama service config."
 msgstr "Als je Budgero via HTTPS gebruikt, moet Ollama je origin toestaan. Start Ollama met <0>OLLAMA_ORIGINS=* ollama serve</0> of stel de omgevingsvariabele <1>OLLAMA_ORIGINS</1> in je Ollama-serviceconfiguratie in."
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Immediately"
+msgstr "Direct"
+
 #. placeholder {0}: impliedRate.sourceCurrency
 #. placeholder {1}: formatLocalRate(i18n, impliedRate.rate)
 #. placeholder {2}: impliedRate.destinationCurrency
 #: src/features/transactions/ui/ConvertToTransferDialog.tsx
 msgid "Implied rate: 1 {0} = {1} {2}"
 msgstr "Afgeleide koers: 1 {0} = {1} {2}"
-
-#: src/pages/settings/SecurityPage.tsx
-msgid "Immediately"
-msgstr "Direct"
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportTab.tsx
 msgid "Import"
@@ -15808,13 +15813,13 @@ msgstr "Openstaand saldo"
 msgid "Open Budgero tomorrow and record yesterday’s spending."
 msgstr "Open Budgero morgen en noteer wat je gisteren hebt uitgegeven."
 
-#: src/features/transactions/ui/form/DatePickerQuick.tsx
-msgid "Open calendar"
-msgstr "Kalender openen"
-
 #: src/pages/settings/SecurityPage.tsx
 msgid "Open Budgero with your fingerprint in place of the master password. The password is kept on this phone, encrypted with a key that only your fingerprint can use."
 msgstr "Open Budgero met je vingerafdruk in plaats van het hoofdwachtwoord. Het wachtwoord blijft op deze telefoon, versleuteld met een sleutel die alleen je vingerafdruk kan gebruiken."
+
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
+msgid "Open calendar"
+msgstr "Kalender openen"
 
 #: src/features/chat/ui/ChatBubble.tsx
 msgid "Open chat assistant"
@@ -19927,10 +19932,6 @@ msgstr "Server onbereikbaar"
 #: src/pages/settings/ai/ConnectionTestPanel.tsx
 msgid "Server URL"
 msgstr "Server-URL"
-
-#: src/pages/auth/ServerSelector.tsx
-#~ msgid "Server: <0>{server}</0>"
-#~ msgstr "Server: <0>{server}</0>"
 
 #: src/pages/settings/AboutPage.tsx
 msgid "Service worker updates are not available in this build."
@@ -24061,14 +24062,11 @@ msgstr "Voorgestelde gebruiken"
 msgid "Use the cleared balance as the actual balance"
 msgstr "Het bevestigde saldo als werkelijk saldo gebruiken"
 
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "Use the existing transaction"
-msgstr "Bestaande transactie gebruiken"
-
 #: src/app/startup/hooks.ts
 #: src/features/app-lock/AppLockOverlay.tsx
 msgid "Use your fingerprint in place of the master password"
 msgstr "Gebruik je vingerafdruk in plaats van het hoofdwachtwoord"
+
 #: src/pages/auth/AuthPage.tsx
 msgid "Use your phone, tablet, or computer"
 msgstr "Gebruik je telefoon, tablet of computer"

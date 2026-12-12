@@ -1797,13 +1797,13 @@ msgstr "{unsafeTransactionCount, plural, one {# Transaktion enthält einen Betra
 msgid "{upcomingCount} upcoming"
 msgstr "{upcomingCount} anstehend"
 
-#: src/pages/admin/components/admin-ui.tsx
-msgid "{value} vs previous"
-msgstr "{value} ggü. vorher"
-
 #: src/pages/settings/SecurityPage.tsx
 msgid "{value, plural, one {After # minute} other {After # minutes}}"
 msgstr "{value, plural, one {Nach # Minute} other {Nach # Minuten}}"
+
+#: src/pages/admin/components/admin-ui.tsx
+msgid "{value} vs previous"
+msgstr "{value} ggü. vorher"
 
 #: src/features/reports/ui/notebook/viz/CalendarHeatmapView.tsx
 msgid "{yearText}: {total} over {activeDays} days"
@@ -5364,13 +5364,13 @@ msgstr "Budgero wird kontinuierlich aktualisiert. Solltest du Probleme haben, te
 msgid "Budgero is fully synchronized."
 msgstr "Budgero ist vollständig synchronisiert."
 
-#: src/pages/settings/AboutPage.tsx
-msgid "Budgero is open source. A star on GitHub helps other people find it."
-msgstr "Budgero ist Open Source. Ein Stern auf GitHub hilft anderen, es zu finden."
-
 #: src/features/app-lock/AppLockOverlay.tsx
 msgid "Budgero is locked"
 msgstr "Budgero ist gesperrt"
+
+#: src/pages/settings/AboutPage.tsx
+msgid "Budgero is open source. A star on GitHub helps other people find it."
+msgstr "Budgero ist Open Source. Ein Stern auf GitHub hilft anderen, es zu finden."
 
 #: src/app/startup/screens.tsx
 #: src/app/startup/StartupLayout.tsx
@@ -10556,9 +10556,9 @@ msgstr "Metrik suchen"
 msgid "Find the IDs you need for API requests. Click any ID to copy it. Payees are referenced by name, not id."
 msgstr "Finde die IDs, die du für API-Anfragen benötigst. Klicke auf eine ID, um sie zu kopieren. Empfänger werden über den Namen referenziert, nicht über die ID."
 
-#: src/pages/admin/admin-users/UserSearchCard.tsx
-msgid "Find users by ID, email, or name"
-msgstr "Benutzer nach ID, E-Mail oder Name finden"
+#: src/shared/lib/native/capacitor.ts
+msgid "Fingerprint check failed"
+msgstr "Fingerabdruckprüfung fehlgeschlagen"
 
 #: src/pages/settings/SecurityPage.tsx
 msgid "Fingerprint unlock"
@@ -10568,6 +10568,10 @@ msgstr "Entsperren per Fingerabdruck"
 #: src/features/app-lock/AppLockOverlay.tsx
 msgid "Fingerprint unlock failed. Enter your master password."
 msgstr "Entsperren per Fingerabdruck fehlgeschlagen. Gib dein Master-Passwort ein."
+
+#: src/shared/lib/native/capacitor.ts
+msgid "Fingerprint unlock is not available"
+msgstr "Entsperren per Fingerabdruck ist nicht verfügbar"
 
 #: src/pages/settings/SecurityPage.tsx
 msgid "Fingerprint unlock is off"
@@ -10581,6 +10585,7 @@ msgstr "Entsperren per Fingerabdruck ist an"
 #: src/features/app-lock/AppLockOverlay.tsx
 msgid "Fingerprint unlock was turned off because the fingerprints on this phone changed. Enter your master password, then turn it on again in Settings."
 msgstr "Das Entsperren per Fingerabdruck wurde deaktiviert, weil sich die Fingerabdrücke auf diesem Telefon geändert haben. Gib dein Master-Passwort ein und aktiviere es dann erneut in den Einstellungen."
+
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Finish"
 msgstr "Fertigstellen"
@@ -11619,16 +11624,16 @@ msgstr "Wenn du abonnierst, kannst du sofort wieder auf deine eigenen Arbeitsber
 msgid "If you're accessing Budgero over HTTPS, Ollama needs to allow your origin. Start Ollama with <0>OLLAMA_ORIGINS=* ollama serve</0> or set the <1>OLLAMA_ORIGINS</1> environment variable in your Ollama service config."
 msgstr "Wenn du auf Budgero über HTTPS zugreifst, muss Ollama deine Origin zulassen. Starte Ollama mit <0>OLLAMA_ORIGINS=* ollama serve</0> oder setze die <1>OLLAMA_ORIGINS</1> Umgebungsvariable in deiner Ollama-Service-Konfiguration."
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Immediately"
+msgstr "Sofort"
+
 #. placeholder {0}: impliedRate.sourceCurrency
 #. placeholder {1}: formatLocalRate(i18n, impliedRate.rate)
 #. placeholder {2}: impliedRate.destinationCurrency
 #: src/features/transactions/ui/ConvertToTransferDialog.tsx
 msgid "Implied rate: 1 {0} = {1} {2}"
 msgstr "Impliziter Kurs: 1 {0} = {1} {2}"
-
-#: src/pages/settings/SecurityPage.tsx
-msgid "Immediately"
-msgstr "Sofort"
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportTab.tsx
 msgid "Import"
@@ -15808,13 +15813,13 @@ msgstr "Offener Saldo"
 msgid "Open Budgero tomorrow and record yesterday’s spending."
 msgstr "Öffne Budgero morgen und erfasse die Ausgaben von gestern."
 
-#: src/features/transactions/ui/form/DatePickerQuick.tsx
-msgid "Open calendar"
-msgstr "Kalender öffnen"
-
 #: src/pages/settings/SecurityPage.tsx
 msgid "Open Budgero with your fingerprint in place of the master password. The password is kept on this phone, encrypted with a key that only your fingerprint can use."
 msgstr "Öffne Budgero mit deinem Fingerabdruck statt mit dem Master-Passwort. Das Passwort bleibt auf diesem Telefon, verschlüsselt mit einem Schlüssel, den nur dein Fingerabdruck verwenden kann."
+
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
+msgid "Open calendar"
+msgstr "Kalender öffnen"
 
 #: src/features/chat/ui/ChatBubble.tsx
 msgid "Open chat assistant"
@@ -19927,10 +19932,6 @@ msgstr "Server nicht erreichbar"
 #: src/pages/settings/ai/ConnectionTestPanel.tsx
 msgid "Server URL"
 msgstr "Server-URL"
-
-#: src/pages/auth/ServerSelector.tsx
-#~ msgid "Server: <0>{server}</0>"
-#~ msgstr "Server: <0>{server}</0>"
 
 #: src/pages/settings/AboutPage.tsx
 msgid "Service worker updates are not available in this build."
@@ -24061,14 +24062,11 @@ msgstr "Vorschlag verwenden"
 msgid "Use the cleared balance as the actual balance"
 msgstr "Gebuchten Saldo als tatsächlichen Saldo verwenden"
 
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "Use the existing transaction"
-msgstr "Vorhandene Transaktion verwenden"
-
 #: src/app/startup/hooks.ts
 #: src/features/app-lock/AppLockOverlay.tsx
 msgid "Use your fingerprint in place of the master password"
 msgstr "Verwende deinen Fingerabdruck statt des Master-Passworts"
+
 #: src/pages/auth/AuthPage.tsx
 msgid "Use your phone, tablet, or computer"
 msgstr "Nutze dein Smartphone, Tablet oder deinen Computer"
