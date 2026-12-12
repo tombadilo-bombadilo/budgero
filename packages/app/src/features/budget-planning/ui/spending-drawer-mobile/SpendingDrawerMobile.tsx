@@ -112,11 +112,11 @@ export const SpendingDrawerMobile = React.memo(function SpendingDrawerMobile({
     <Drawer open={open} onOpenChange={handleSheetOpenChange} dismissible={!hasActiveOverlay}>
       <DrawerContent
         style={{ touchAction: 'pan-y' }}
-        className="h-[85vh] data-[vaul-drawer-direction=bottom]:max-h-[85vh] rounded-t-2xl p-0 sm:max-w-[800px] sm:mx-auto flex flex-col bg-background border-t border-border/30 ring-1 ring-black/10 dark:ring-white/10 shadow-lg"
+        className="h-[85vh] data-[vaul-drawer-direction=bottom]:max-h-[85vh] rounded-t-2xl p-0 sm:max-w-[800px] sm:mx-auto flex flex-col bg-background border-t border-border/60 shadow-lg"
       >
         <div
           data-slot="spending-drawer-scroll"
-          className="spending-drawer-scrollbar overflow-y-auto overscroll-contain flex-1 p-4"
+          className="spending-drawer-scrollbar overflow-y-auto overscroll-contain flex-1 bg-muted/25 p-3 space-y-3"
           style={{ WebkitOverflowScrolling: 'touch', transform: 'translateZ(0)' }}
         >
           {/* Category Header */}
@@ -130,7 +130,7 @@ export const SpendingDrawerMobile = React.memo(function SpendingDrawerMobile({
             globalLocalizer={maskedLocalizer}
           />
 
-          <div className="space-y-4 max-w-full">
+          <div className="space-y-3 max-w-full">
             {contentLoading ? (
               <div className="text-center py-8">
                 <Trans>Preparing transactions...</Trans>

@@ -10,11 +10,12 @@ import { formatPeriodLabel } from '../account-page.utils';
  * both pickers once a complete range is picked, the mobile/desktop picker
  * open-state pair, and the human-readable period label.
  */
-export function useAccountDateRange() {
+export function useAccountDateRange({ defaultAllTime = false }: { defaultAllTime?: boolean } = {}) {
   const [dateRange, setDateRange] = useState<DateRange | undefined>(() => {
+    const showUpcoming = useSchedulingGuideStore.getState().showUpcomingRequested;
+    if (defaultAllTime && !showUpcoming) return undefined;
     const today = endOfDay(new Date());
     const start = startOfDay(subDays(today, 180));
-    const showUpcoming = useSchedulingGuideStore.getState().showUpcomingRequested;
     return { from: start, to: showUpcoming ? endOfDay(addDays(today, 30)) : today };
   });
   // "Show the next 30 days" from the scheduling guide keeps the start and

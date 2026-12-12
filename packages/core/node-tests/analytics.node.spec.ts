@@ -446,4 +446,40 @@ describe('AnalyticsService', () => {
     expect(labelMap.get('Unlabeled')).toBe(60);
     expect(byLabel.find((row) => row.Label === 'Unlabeled')).toBeDefined();
   });
+
+  it('includes all active non-debt on-budget accounts (including crypto/legacy types) in on-budget balance and excludes debt and archived accounts', async () => {
+    const adapter = await NodeSqlJsAdapter.create();
+    const sm = new ServiceManager();
+    await sm.initialize(adapter as DatabaseAdapter);
+    const { budgets, accounts, analytics } = sm.getServices();
+
+    const budgetId = await budgets.createBudget({
+      name: 'OnBudgetCrypto',
+      display_currency: 'USD',
+      badge_icon: 'dollar',
+      number_format: '123,456.78',
+      create_default_categories: true,
+    });
+
+    await accounts.createAccount('Checking', budgetId, 'Checking', 'USD', 500_000, {}, true);
+    await accounts.createAccount('Crypto', budgetId, 'Crypto', 'USD', 1_000_000, {}, true);
+    // Legacy BTC account typed as Investment but marked OnBudget should still count.
+    await accounts.createAccount('Legacy BTC', budgetId, 'Investment', 'USD', 250_000, {}, true);
+    // On-budget loan/credit card must stay excluded from liquid cash balance.
+    await accounts.createAccount('Loan', budgetId, 'Loan', 'USD', 0, { debt_total: 400_000 }, true);
+    // Off-budget and archived accounts must stay excluded.
+    await accounts.createAccount('OffBudget', budgetId, 'Savings', 'USD', 900_000, {}, false);
+    const archived = await accounts.createAccount(
+      'Old Checking',
+      budgetId,
+      'Checking',
+      'USD',
+      300_000,
+      {},
+      true
+    );
+    accounts.setAccountArchived(archived.ID, true);
+
+    expect(analytics.getOnBudgetBalance(budgetId)).toBe(1_750_000);
+  });
 });

@@ -10,6 +10,7 @@ export interface BudgetTableToolbarControls {
   collapsedGroups: Set<string>;
   onToggleAllGroups: () => void;
   onResetOrder?: () => void;
+  onAddCategoryGroup?: () => void;
 }
 
 export interface BudgetTableProps {
@@ -40,7 +41,7 @@ export interface BudgetTableProps {
   onCategoryPress?: (row: BudgetRow) => void;
   onSelectionChange?: (selectedIds: number[]) => void;
   disableSelection?: boolean;
-  layoutVariant?: 'default' | 'desktop-compact' | 'desktop-table';
+  layoutVariant?: 'desktop-table' | 'mobile-table';
   focusCategoryId?: number | null;
   setFocusCategoryId?: (id: number | null) => void;
   onHideCategory?: (item: BudgetRow) => void;

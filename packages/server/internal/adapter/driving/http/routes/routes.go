@@ -44,6 +44,8 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	if !opts.SelfHost {
 		api.POST("/webhooks/lemonsqueezy", h.HandleLemonSqueezyWebhook)
 		api.POST("/webhooks/creem", h.HandleCreemWebhook)
+		// Mobile app: Google ID token in, Clerk sign-in ticket out.
+		api.POST("/auth/native/google", h.NativeGoogleSignIn)
 		// One-tap answer links from the day-2 / trial-ending emails (token in
 		// the path is the credential; GET never writes).
 		api.GET("/email/answer/:token", h.GetEmailAnswer)

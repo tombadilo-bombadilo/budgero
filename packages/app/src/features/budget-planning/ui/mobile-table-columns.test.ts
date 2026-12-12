@@ -1,22 +1,4 @@
-import {
-  isDenseMobileLayout,
-  isTightMobileLayout,
-  mobileTableColumnVars,
-} from './mobile-table-columns';
-
-describe('mobile layout helpers', () => {
-  it('treats table and tight as dense, and only tight as tight', () => {
-    expect(isDenseMobileLayout('cards')).toBe(false);
-    expect(isDenseMobileLayout('compact')).toBe(false);
-    expect(isDenseMobileLayout('table')).toBe(true);
-    expect(isDenseMobileLayout('tight')).toBe(true);
-
-    expect(isTightMobileLayout('cards')).toBe(false);
-    expect(isTightMobileLayout('compact')).toBe(false);
-    expect(isTightMobileLayout('table')).toBe(false);
-    expect(isTightMobileLayout('tight')).toBe(true);
-  });
-});
+import { mobileTableColumnVars } from './mobile-table-columns';
 
 describe('mobileTableColumnVars', () => {
   it('sizes each column by its label and its widest amount, as CSS strings', () => {

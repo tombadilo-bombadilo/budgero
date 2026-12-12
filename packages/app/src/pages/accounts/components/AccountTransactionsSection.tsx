@@ -23,6 +23,7 @@ export interface AccountTransactionsSectionProps {
   isLoadingMoreTransactions?: boolean;
   onLoadMoreTransactions?: () => Promise<unknown>;
   headerActions?: React.ReactNode;
+  hideDesktopActionsRow?: boolean;
 }
 
 export const AccountTransactionsSection = React.memo(function AccountTransactionsSection({
@@ -42,6 +43,7 @@ export const AccountTransactionsSection = React.memo(function AccountTransaction
   isLoadingMoreTransactions,
   onLoadMoreTransactions,
   headerActions,
+  hideDesktopActionsRow,
 }: AccountTransactionsSectionProps) {
   const { t } = useLingui();
 
@@ -69,6 +71,7 @@ export const AccountTransactionsSection = React.memo(function AccountTransaction
       isLoadingMoreTransactions={isLoadingMoreTransactions}
       onLoadMoreTransactions={onLoadMoreTransactions}
       headerActions={headerActions}
+      hideDesktopActionsRow={hideDesktopActionsRow}
     />
   );
 });

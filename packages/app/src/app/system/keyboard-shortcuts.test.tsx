@@ -9,7 +9,7 @@ import { isApplePlatform } from '@shared/lib/keyboard-shortcuts';
 import { GlobalUndoHotkeys } from './GlobalUndoHotkeys';
 
 vi.mock('@shared/hooks/useIsMobile', () => ({ useIsMobile: vi.fn() }));
-vi.mock('@shared/lib/haptics', () => ({ triggerHapticFeedback: vi.fn() }));
+vi.mock('@shared/lib/haptics', () => ({ haptic: vi.fn() }));
 
 const redo = vi.fn(() => Promise.resolve());
 vi.mock('@shared/mutations/UndoStore', () => {

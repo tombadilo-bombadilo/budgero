@@ -4,23 +4,15 @@ import { Trans } from '@lingui/react/macro';
  * Account Group Section Component
  *
  * Collapsible section displaying a group of accounts with trends and sparklines.
- * When `tight` is set, renders a sticky one-row group header and dense account rows
- * (Mobile Tight layout — same density language as Planning).
  */
 
 import { Link } from 'react-router-dom';
-import { Card, CardContent, CardHeader } from '@shared/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@shared/ui/collapsible';
-import { ChevronDown, ChevronUp, TrendingUp, TrendingDown, Wallet } from 'lucide-react';
+import { ChevronDown, ChevronRight, TrendingUp, TrendingDown } from 'lucide-react';
 import { cn } from '@shared/lib/utils';
 import { trendTextClass } from '@shared/lib/amount-color';
-import { isCryptoCurrency } from '@budgero/core/browser';
-import { CryptoIcon } from '@entities/currency/ui/CryptoIcon';
-import { getAccountTypeDefinition } from '@entities/account/model/accountTypes';
-import {
-  MOBILE_TIGHT_ROW_PY,
-  OPAQUE_CARD_SURFACE,
-} from '@features/budget-planning/ui/mobile-table-columns';
+import { AccountGlyph } from '@entities/account/ui/AccountGlyph';
+import { AccountTypeEnum, getAccountTypeDefinition } from '@entities/account/model/accountTypes';
 import { AccountSparkline } from './AccountSparkline';
 
 interface Account {
@@ -56,96 +48,14 @@ interface AccountGroupSectionProps {
   budgetCurrency?: string;
   /** Formats a milliunit amount in `currency` (the account's own format). */
   formatInCurrency?: (currency: string, value: number) => string;
-  /** Mobile Tight: sticky one-row header + dense account rows (no Card chrome). */
-  tight?: boolean;
 }
 
-function getAccountTypeStyle(acc: {
-  Type?: string;
-  Currency?: string;
-  Name?: string;
-  Metadata?: string | Record<string, unknown>;
-}) {
-  const accountTypeDef = getAccountTypeDefinition(acc.Type || '');
-
-  if (accountTypeDef) {
-    return {
-      bgColor: accountTypeDef.color,
-      Icon: accountTypeDef.icon,
-    };
-  }
-
-  // Investment types (for legacy support)
-  const type = (acc?.Type || '').toLowerCase();
-  const name = (acc?.Name || '').toLowerCase();
-
-  if (
-    ['investment', '401k', 'ira', 'brokerage'].includes(type) ||
-    /invest|401k|ira|brokerage/.test(name)
-  ) {
-    return { bgColor: 'hsl(270, 50%, 50%)', Icon: TrendingUp };
-  }
-
-  return { bgColor: 'hsl(210, 10%, 50%)', Icon: Wallet };
-}
-
-function AccountBalance({
-  account,
-  isLiability,
-  formatCurrency,
-  budgetCurrency,
-  formatInCurrency,
-  dense,
-}: {
-  account: Account;
-  isLiability: boolean;
-  formatCurrency: (value: number) => string;
-  budgetCurrency?: string;
-  formatInCurrency?: (currency: string, value: number) => string;
-  dense?: boolean;
-}) {
-  const balance = account.BalanceConverted ?? account.BalanceNative ?? 0;
-  const nativeBalance = account.Balance ?? account.BalanceNative ?? 0;
-  const showNative =
-    !!formatInCurrency &&
-    !!budgetCurrency &&
-    !!account.Currency &&
-    account.Currency !== budgetCurrency;
-
-  if (showNative) {
-    return (
-      <div className="text-right">
-        <div
-          className={cn(
-            'font-bold tabular-nums',
-            dense ? 'text-[0.6875rem]' : 'text-xs sm:text-base'
-          )}
-          data-testid="account-native-balance"
-        >
-          {formatInCurrency(
-            account.Currency!,
-            isLiability ? Math.abs(nativeBalance) : nativeBalance
-          )}
-        </div>
-        {!dense && (
-          <div
-            className="text-[0.625rem] sm:text-xs text-muted-foreground tabular-nums"
-            data-testid="account-converted-balance"
-          >
-            ≈ {formatCurrency(isLiability ? Math.abs(balance) : balance)}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className={cn('font-bold tabular-nums', dense ? 'text-[0.6875rem]' : 'text-xs sm:text-base')}
-    >
-      {formatCurrency(isLiability ? Math.abs(balance) : balance)}
-    </div>
-  );
+function accountIconType({ Type: type, Name: name }: Account) {
+  if (getAccountTypeDefinition(type ?? '')) return type;
+  // Legacy investment accounts predate the canonical type names.
+  return /^(401k|ira|brokerage)$/i.test(type ?? '') || /invest|401k|ira|brokerage/i.test(name ?? '')
+    ? AccountTypeEnum.INVESTMENT
+    : type;
 }
 
 export function AccountGroupSection({
@@ -161,7 +71,6 @@ export function AccountGroupSection({
   formatCurrency,
   budgetCurrency,
   formatInCurrency,
-  tight = false,
 }: AccountGroupSectionProps) {
   if (accounts.length === 0) return null;
 
@@ -170,183 +79,129 @@ export function AccountGroupSection({
     0
   );
 
-  if (tight) {
-    return (
-      <Collapsible open={isOpen} onOpenChange={onToggle}>
-        <div className="border-b border-border/40">
-          <CollapsibleTrigger asChild>
-            <button
-              type="button"
-              className={cn(
-                'flex w-full items-center gap-1.5 px-2 text-left select-none',
-                'sticky z-20 top-[var(--accounts-chrome-offset,0px)]',
-                OPAQUE_CARD_SURFACE,
-                'border-b border-border/50 shadow-sm',
-                'motion-safe:transition-shadow motion-safe:duration-150',
-                MOBILE_TIGHT_ROW_PY
-              )}
-              data-accounts-group-sticky=""
-              aria-expanded={isOpen}
-            >
-              <ChevronDown
-                className={cn(
-                  'h-2.5 w-2.5 shrink-0 text-muted-foreground/50 motion-safe:transition-transform',
-                  !isOpen && '-rotate-90'
-                )}
-              />
-              <span className="min-w-0 flex-1 truncate text-[0.625rem] font-semibold uppercase tracking-wide text-foreground/90">
-                {title}
-              </span>
-              <span
-                className="shrink-0 text-[0.6875rem] font-semibold tabular-nums"
-                data-testid="account-group-total"
-              >
-                {formatCurrency(isLiability ? Math.abs(total) : total)}
-              </span>
-            </button>
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <div className="divide-y divide-border/30">
-              {accounts.map((account) => {
-                const { bgColor, Icon } = getAccountTypeStyle(account);
-                return (
-                  <Link key={account.ID} to={`/accounts/${account.ID}`}>
-                    <div
-                      className={cn(
-                        'flex items-center gap-2 px-2 hover:bg-muted/40 transition-colors',
-                        MOBILE_TIGHT_ROW_PY
-                      )}
-                    >
-                      <div
-                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
-                        style={{
-                          backgroundColor: `color-mix(in srgb, ${bgColor} 18%, transparent)`,
-                          color: bgColor,
-                        }}
-                      >
-                        {account.Currency && isCryptoCurrency(account.Currency) ? (
-                          <CryptoIcon code={account.Currency} className="h-3 w-3" />
-                        ) : (
-                          <Icon className="h-3 w-3" />
-                        )}
-                      </div>
-                      <span className="min-w-0 flex-1 truncate text-[0.6875rem] font-medium">
-                        {account.Name}
-                      </span>
-                      <AccountBalance
-                        account={account}
-                        isLiability={isLiability}
-                        formatCurrency={formatCurrency}
-                        budgetCurrency={budgetCurrency}
-                        formatInCurrency={formatInCurrency}
-                        dense
-                      />
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </CollapsibleContent>
-        </div>
-      </Collapsible>
-    );
-  }
-
   return (
     <Collapsible open={isOpen} onOpenChange={onToggle}>
-      <Card>
+      <section className="overflow-hidden rounded-xl border border-border/60 bg-card">
         <CollapsibleTrigger asChild>
-          <CardHeader className="cursor-pointer hover:bg-muted/50 transition-colors">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                  {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
-                  <span className="font-semibold text-sm sm:text-base">{title}</span>
-                </div>
-                <div className="hidden sm:flex items-center gap-2 text-sm">
-                  {trend.change >= 0 ? (
-                    <TrendingUp className="h-4 w-4 text-green-600" />
-                  ) : (
-                    <TrendingDown className="h-4 w-4 text-red-600" />
+          <button
+            type="button"
+            className={cn(
+              'flex w-full cursor-pointer items-center justify-between gap-2 bg-primary/[0.055] px-3 py-2 text-left transition-colors hover:bg-primary/[0.09] sm:px-4 sm:py-2.5',
+              isOpen && 'border-b border-border/50'
+            )}
+          >
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+              <div className="flex shrink-0 items-center gap-1.5">
+                <ChevronDown
+                  className={cn(
+                    'size-3.5 text-muted-foreground motion-safe:transition-transform',
+                    !isOpen && '-rotate-90'
                   )}
-                  <div className="flex flex-col leading-tight">
-                    <span className={cn('font-medium', trendTextClass(trend.change))}>
-                      {trend.percentage >= 0 ? '+' : ''}
-                      {trend.percentage.toFixed(1)}%
-                    </span>
-                    <span className="text-muted-foreground text-xs">
-                      <Trans>{periodLabel} change</Trans>
-                    </span>
-                  </div>
-                </div>
+                />
+                <span className="text-[0.6875rem] font-semibold uppercase tracking-wide text-foreground sm:text-xs">
+                  {title}
+                </span>
               </div>
-              <div
-                className="text-sm sm:text-xl font-bold tabular-nums shrink-0"
-                data-testid="account-group-total"
-              >
-                {formatCurrency(isLiability ? Math.abs(total) : total)}
+              <div className="hidden items-center gap-1.5 text-xs sm:flex">
+                {trend.change >= 0 ? (
+                  <TrendingUp className="size-3.5 text-green-600" />
+                ) : (
+                  <TrendingDown className="size-3.5 text-red-600" />
+                )}
+                <span className={cn('font-medium tabular-nums', trendTextClass(trend.change))}>
+                  {trend.percentage >= 0 ? '+' : ''}
+                  {trend.percentage.toFixed(1)}%
+                </span>
+                <span className="text-muted-foreground">
+                  <Trans>{periodLabel} change</Trans>
+                </span>
               </div>
             </div>
-          </CardHeader>
+            <div
+              className="shrink-0 text-xs font-bold tabular-nums text-foreground sm:text-sm"
+              data-testid="account-group-total"
+            >
+              {formatCurrency(isLiability ? Math.abs(total) : total)}
+            </div>
+          </button>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <CardContent className="pt-0 space-y-1 sm:space-y-3">
+          <div className="divide-y divide-border/50">
             {accounts.map((account) => {
-              const { bgColor, Icon } = getAccountTypeStyle(account);
+              const balance = account.BalanceConverted ?? account.BalanceNative ?? 0;
+              const nativeBalance = account.Balance ?? account.BalanceNative ?? 0;
+              // Foreign-currency accounts lead with their own balance (what the
+              // bank shows); the budget-currency value is what totals add up.
+              const showNative =
+                !!formatInCurrency &&
+                !!budgetCurrency &&
+                !!account.Currency &&
+                account.Currency !== budgetCurrency;
 
               return (
-                <Link key={account.ID} to={`/accounts/${account.ID}`}>
-                  <div className="flex items-center justify-between p-1.5 sm:p-3 rounded-lg hover:bg-muted/50 transition-colors group gap-2">
-                    <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                      <div
-                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0"
-                        style={{
-                          backgroundColor: `color-mix(in srgb, ${bgColor} 18%, transparent)`,
-                          color: bgColor,
-                        }}
-                      >
-                        {account.Currency && isCryptoCurrency(account.Currency) ? (
-                          <CryptoIcon
-                            code={account.Currency}
-                            className="h-4 w-4 sm:h-[18px] sm:w-[18px]"
-                          />
-                        ) : (
-                          <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                        )}
+                <Link
+                  key={account.ID}
+                  to={`/accounts/${account.ID}`}
+                  className="group flex items-center justify-between gap-2 px-3 py-2.5 transition-colors hover:bg-muted/40 sm:px-4"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                    <AccountGlyph
+                      type={accountIconType(account)}
+                      currency={account.Currency}
+                      variant="chip"
+                      className="size-8"
+                    />
+                    <div className="min-w-0">
+                      <div className="truncate text-[0.8125rem] font-medium text-foreground sm:text-sm">
+                        {account.Name}
                       </div>
-                      <div className="min-w-0">
-                        <div className="font-medium text-xs sm:text-base truncate">
-                          {account.Name}
-                        </div>
-                        <div className="text-[0.625rem] sm:text-sm text-muted-foreground capitalize">
-                          <AccountTypeLabel type={account.Type} />
-                        </div>
+                      <div className="text-xs capitalize text-muted-foreground">
+                        <AccountTypeLabel type={account.Type} />
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-                      <div className="hidden sm:block">
-                        <AccountSparkline
-                          accountId={account.ID}
-                          strokeColor={chartColor}
-                          accountName={account.Name || ''}
-                          periodMonths={periodMonths}
-                        />
-                      </div>
-                      <AccountBalance
-                        account={account}
-                        isLiability={isLiability}
-                        formatCurrency={formatCurrency}
-                        budgetCurrency={budgetCurrency}
-                        formatInCurrency={formatInCurrency}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+                    <div className="hidden sm:block">
+                      <AccountSparkline
+                        accountId={account.ID}
+                        strokeColor={chartColor}
+                        accountName={account.Name || ''}
+                        periodMonths={periodMonths}
                       />
                     </div>
+                    <div className="text-right tabular-nums">
+                      {showNative ? (
+                        <>
+                          <div
+                            className="text-[0.8125rem] font-semibold text-foreground sm:text-sm"
+                            data-testid="account-native-balance"
+                          >
+                            {formatInCurrency(
+                              account.Currency!,
+                              isLiability ? Math.abs(nativeBalance) : nativeBalance
+                            )}
+                          </div>
+                          <div
+                            className="text-[0.6875rem] text-muted-foreground sm:text-xs"
+                            data-testid="account-converted-balance"
+                          >
+                            ≈ {formatCurrency(isLiability ? Math.abs(balance) : balance)}
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-[0.8125rem] font-semibold text-foreground sm:text-sm">
+                          {formatCurrency(isLiability ? Math.abs(balance) : balance)}
+                        </div>
+                      )}
+                    </div>
+                    <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5" />
                   </div>
                 </Link>
               );
             })}
-          </CardContent>
+          </div>
         </CollapsibleContent>
-      </Card>
+      </section>
     </Collapsible>
   );
 }

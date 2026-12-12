@@ -89,14 +89,10 @@ export type ClassicFontId =
   | 'ibm-plex-mono';
 
 export type DesktopBudgetLayout = 'cards' | 'compact' | 'table';
-export type MobileBudgetLayout = 'cards' | 'compact' | 'table' | 'tight';
 
 const CLASSIC_FONT_STORAGE_KEY = 'budgero:classic-font';
 const DESKTOP_LAYOUT_STORAGE_KEY = 'budgero:desktop-budget-layout';
 const LEGACY_COMPACT_LAYOUT_KEY = 'budgero:compact-desktop-table';
-const COMPACT_MOBILE_LAYOUT_KEY = 'budgero:compact-mobile-layout';
-const MOBILE_BUDGET_LAYOUT_KEY = 'budgero:mobile-budget-layout';
-const LEGACY_COMPACT_MOBILE_TABLE_KEY = 'budgero:compact-mobile-table';
 const HOME_PAGE_STORAGE_KEY = 'budgero:home-page';
 /** '1' = keep the desktop sidebar pinned on narrower screens (this device only). */
 export const SIDEBAR_PINNED_STORAGE_KEY = 'budgero:sidebar-pinned';
@@ -232,13 +228,6 @@ interface UiState {
   desktopBudgetLayout: DesktopBudgetLayout;
   setDesktopBudgetLayout: (value: DesktopBudgetLayout) => void;
 
-  // Compact mobile layout (header only)
-  compactMobileLayout: boolean;
-  setCompactMobileLayout: (value: boolean) => void;
-
-  mobileBudgetLayout: MobileBudgetLayout;
-  setMobileBudgetLayout: (value: MobileBudgetLayout) => void;
-
   // Date range for charts
   dateRange: DateRange | undefined;
   setDateRange: (range: DateRange | undefined) => void;
@@ -338,40 +327,6 @@ export const useUiStore = create<UiState>((set) => ({
     writeStoredPref(LEGACY_COMPACT_LAYOUT_KEY, null);
     persistUserPreferencesPatch({ desktop_budget_layout: value });
     set({ desktopBudgetLayout: value });
-  },
-  compactMobileLayout: readStoredPref(COMPACT_MOBILE_LAYOUT_KEY, (stored) => stored === '1', false),
-  setCompactMobileLayout: (value) => {
-    writeStoredPref(COMPACT_MOBILE_LAYOUT_KEY, value ? '1' : null);
-    persistUserPreferencesPatch({ compact_mobile_layout: value });
-    set({ compactMobileLayout: value });
-  },
-  mobileBudgetLayout: readStoredPref<MobileBudgetLayout>(
-    MOBILE_BUDGET_LAYOUT_KEY,
-    (stored) => {
-      if (stored === 'cards' || stored === 'compact' || stored === 'table' || stored === 'tight') {
-        return stored;
-      }
-      // Legacy migration: map old compact table flag to table layout
-      if (window.localStorage.getItem(LEGACY_COMPACT_MOBILE_TABLE_KEY) === '1') {
-        return 'table';
-      }
-      return undefined;
-    },
-    'cards'
-  ),
-  setMobileBudgetLayout: (value) => {
-    writeStoredPref(MOBILE_BUDGET_LAYOUT_KEY, value);
-    // cleanup legacy flag
-    writeStoredPref(LEGACY_COMPACT_MOBILE_TABLE_KEY, null);
-    persistUserPreferencesPatch({ mobile_budget_layout: value });
-    // Tight includes a minimal toolbar; keep the Compact header pref in sync.
-    if (value === 'tight') {
-      writeStoredPref(COMPACT_MOBILE_LAYOUT_KEY, '1');
-      persistUserPreferencesPatch({ compact_mobile_layout: true });
-      set({ mobileBudgetLayout: value, compactMobileLayout: true });
-      return;
-    }
-    set({ mobileBudgetLayout: value });
   },
   // Default to the planning workspace (resolved to the /budgeting route by
   // the router) — it's the core of the app and what users coming from YNAB

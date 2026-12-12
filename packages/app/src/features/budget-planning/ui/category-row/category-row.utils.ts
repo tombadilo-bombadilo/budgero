@@ -4,17 +4,20 @@ import type { BudgetRow } from '@features/budget-planning/lib/budget-transforms'
  * Checks if an event target is an interactive element that should prevent row selection
  */
 export function isInteractiveTarget(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    target.closest('button, [role="button"], a, input, textarea, select') !== null
-  );
+  // The mobile name button is itself the press handle. Only controls nested
+  // inside a handle (or elsewhere in the row) should bypass press handling.
+  const control =
+    target instanceof Element
+      ? target.closest('button, [role="button"], a, input, textarea, select')
+      : null;
+  return control !== null && !control.hasAttribute('data-select-handle');
 }
 
 /**
  * Checks if an event target is within the select handle area
  */
 export function isWithinSelectHandle(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && target.closest('[data-select-handle]') !== null;
+  return target instanceof Element && target.closest('[data-select-handle]') !== null;
 }
 
 /**
@@ -67,22 +70,6 @@ export function getStatusDotClasses(color: StatusColor): string {
       return 'bg-amber-500 dark:bg-amber-400';
     default:
       return 'bg-muted-foreground/40';
-  }
-}
-
-/**
- * Gets the CSS classes for the card border indicator
- */
-export function getCardBorderClasses(color: StatusColor): string {
-  switch (color) {
-    case 'red':
-      return 'border-border before:bg-red-500 dark:before:bg-red-400';
-    case 'green':
-      return 'border-border before:bg-green-500 dark:before:bg-green-400';
-    case 'amber':
-      return 'border-border before:bg-amber-500 dark:before:bg-amber-400';
-    default:
-      return 'border-border before:bg-muted-foreground/20';
   }
 }
 

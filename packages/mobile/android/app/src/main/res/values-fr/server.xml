@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_server">Serveur</string>
+    <string name="server_title">Serveur</string>
+    <string name="server_cloud">Budgero Cloud</string>
+    <string name="server_self_hosted">Serveur auto-hébergé</string>
+    <string name="server_address_help">Saisissez l\'adresse de votre serveur Budgero. Elle doit utiliser https.</string>
+    <string name="server_save">Enregistrer</string>
+    <string name="server_checking">Vérification du serveur…</string>
+    <string name="server_error_address">Cette adresse n\'est pas valide.</string>
+    <string name="server_error_https">Le serveur doit utiliser https. Budgero ne peut pas chiffrer votre budget sur une page http simple.</string>
+    <string name="server_error_unreachable">Impossible de joindre ce serveur. Vérifiez l\'adresse et votre connexion.</string>
+    <string name="server_error_not_budgero">Aucun serveur Budgero n\'a répondu à cette adresse.</string>
+    <string name="server_error_not_self_hosted">Ce serveur n\'est pas un serveur Budgero auto-hébergé.</string>
+</resources>

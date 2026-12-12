@@ -1,5 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useUiStore } from '@shared/store/useUiStore';
 
 import { extractDateKey, formatDateISO } from '@shared/lib/date-utils';
@@ -13,10 +14,8 @@ import { RecurringTransactionEditor } from '@features/recurring/ui/RecurringTran
 import { useFormatMaskedAmount } from '@shared/lib/privacy/useMaskedLocalizer';
 import { asMilli, toDecimal } from '@shared/lib/currency/milli';
 import { CenteredLoader } from '@shared/ui/CenteredLoader';
-import { useIsMobile } from '@shared/hooks/useIsMobile';
-import { isTightMobileLayout } from '@features/budget-planning/ui/mobile-table-columns';
-import { cn } from '@shared/lib/utils';
 import { AccountDateRangeControls } from './components/AccountDateRangeControls';
+import { MobileRegisterSummary } from './components/MobileRegisterSummary';
 import { FlowStat } from './components/FlowStat';
 import { useAccountDateRange } from './hooks/useAccountDateRange';
 import { useJumpToTransaction } from './hooks/useJumpToTransaction';
@@ -25,9 +24,8 @@ import { useTransactionStatsCallbacks } from './hooks/useTransactionStatsCallbac
 
 export default function AllTransactionsPage() {
   const { t } = useLingui();
-  const isMobile = useIsMobile();
-  const mobileBudgetLayout = useUiStore((s) => s.mobileBudgetLayout);
-  const isTightLayout = isMobile && isTightMobileLayout(mobileBudgetLayout);
+  const [searchParams] = useSearchParams();
+  const initialUncategorized = searchParams.get('filter') === 'uncategorized';
 
   const { mobilePageStats, filteredStats, handleMobilePageChange, handleFilteredStatsChange } =
     useTransactionStatsCallbacks();
@@ -40,7 +38,7 @@ export default function AllTransactionsPage() {
     setIsMobileDatePickerOpen,
     isDesktopDatePickerOpen,
     setIsDesktopDatePickerOpen,
-  } = useAccountDateRange();
+  } = useAccountDateRange({ defaultAllTime: initialUncategorized });
 
   const { selectedBudget } = useUiStore();
   const formatDecimalAmount = useFormatMaskedAmount();
@@ -107,138 +105,65 @@ export default function AllTransactionsPage() {
     return <CenteredLoader className="flex-1 p-4" label={t`Loading transactions...`} />;
   }
 
-  const netAmount = transactionStats.totalInflow - transactionStats.totalOutflow;
-  const tightHeaderActions = (
-    <>
-      <AccountDateRangeControls
-        dateRange={dateRange}
-        periodLabel={periodLabel}
-        open={isMobileDatePickerOpen}
-        onOpenChange={setIsMobileDatePickerOpen}
-        onDateRangeChange={handleDateRangeChange}
-        variant="mobile"
-        compact
-      />
-      <div className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded-md border border-border/60 bg-card px-1.5 py-0.5 text-xs shadow-sm">
-        <span className="shrink-0 text-[0.625rem] uppercase tracking-wide text-muted-foreground">
-          <Trans>Net</Trans>
-        </span>
-        <span className="min-w-0 truncate text-[0.6875rem] font-semibold tabular-nums">
-          {formatAmount(netAmount)}
-        </span>
-      </div>
-    </>
-  );
-
-  const transactionsTable = (
-    <TransactionsTable
-      initialData={transactionsData}
-      dataLoading={isTransactionsLoading}
-      hideAccountColumn={false}
-      onMobilePageChange={handleMobilePageChange}
-      forceBudgetCurrency
-      hideSecondaryAmounts
-      categories={categories}
-      onDateRangeChange={handleDateRangeChange}
-      onFilteredStatsChange={handleFilteredStatsChange}
-      onCreateRecurringFromSelection={recurringEditor.openFromTransaction}
-      headerActions={isTightLayout ? tightHeaderActions : undefined}
-    />
-  );
-
   return (
     <TooltipProvider>
-      {isTightLayout ? (
-        // Same shell as Planning Tight: fixed height + internal scroll so the
-        // date range / overview chrome can pin under the top bar.
-        <div
-          className={cn(
-            'flex flex-col px-0 pt-0 pb-0',
-            'h-[calc(100dvh-var(--app-topbar-height,4rem)-var(--mobile-bottom-nav-height,96px))]'
-          )}
-        >
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-            {transactionsTable}
+      <div className="flex-1 bg-muted/30 sm:bg-background">
+        {/* Mobile Header */}
+        <div className="md:hidden px-3 py-3 space-y-3">
+          <div className="flex items-center gap-2">
+            <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10">
+              <List className="size-4" />
+            </div>
+            <h1 className="flex-1 text-base font-semibold">
+              <Trans>All Transactions</Trans>
+            </h1>
+            {mobilePageStats && (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {t`Page ${mobilePageStats.pageNumber + 1}/${mobilePageStats.totalPages}`}
+              </span>
+            )}
           </div>
+          <MobileRegisterSummary
+            inflow={formatAmount(transactionStats.totalInflow)}
+            outflow={formatAmount(transactionStats.totalOutflow)}
+            dateRange={dateRange}
+            periodLabel={periodLabel}
+            open={isMobileDatePickerOpen}
+            onOpenChange={setIsMobileDatePickerOpen}
+            onDateRangeChange={handleDateRangeChange}
+          />
         </div>
-      ) : (
-        <div className="flex-1 bg-muted/30 sm:bg-background">
-          {/* Mobile Header */}
-          <div className="sm:hidden px-3 pt-3 pb-1">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                <List className="w-3.5 h-3.5" />
+
+        {/* Desktop Header */}
+        <div className="hidden md:block px-6 pt-4 pb-3 space-y-3">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10">
+                <List className="size-5" />
               </div>
               <div className="min-w-0">
-                <h1 className="text-sm font-bold text-foreground">
+                <h1 className="truncate text-lg font-semibold tracking-tight text-foreground">
                   <Trans>All Transactions</Trans>
                 </h1>
-                <p className="text-[0.625rem] text-muted-foreground">
-                  {mobilePageStats
-                    ? t`Page ${mobilePageStats.pageNumber + 1}/${mobilePageStats.totalPages}`
-                    : `${transactionStats.recentCount} transactions`}
+                <p className="text-xs text-muted-foreground">
+                  <Trans>{transactionStats.recentCount} transactions across all accounts</Trans>
                 </p>
               </div>
             </div>
-
-            <div className="mb-2">
+            <div className="flex items-center gap-2">
               <AccountDateRangeControls
                 dateRange={dateRange}
                 periodLabel={periodLabel}
-                open={isMobileDatePickerOpen}
-                onOpenChange={setIsMobileDatePickerOpen}
+                open={isDesktopDatePickerOpen}
+                onOpenChange={setIsDesktopDatePickerOpen}
                 onDateRangeChange={handleDateRangeChange}
-                variant="mobile"
-              />
-            </div>
-
-            <div className="flex items-center gap-4 mb-2">
-              <FlowStat
-                icon={ArrowUpRight}
-                label={t`Inflow`}
-                value={formatAmount(transactionStats.totalInflow)}
-                color="success"
-                size="sm"
-              />
-              <FlowStat
-                icon={ArrowDownRight}
-                label={t`Outflow`}
-                value={formatAmount(transactionStats.totalOutflow)}
-                color="destructive"
-                size="sm"
+                variant="desktop"
               />
             </div>
           </div>
 
-          {/* Desktop Header */}
-          <div className="hidden sm:block px-6 pt-4 pb-2">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                  <List className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <h1 className="text-lg font-bold text-foreground">
-                    <Trans>All Transactions</Trans>
-                  </h1>
-                  <p className="text-xs text-muted-foreground">
-                    <Trans>{transactionStats.recentCount} transactions across all accounts</Trans>
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <AccountDateRangeControls
-                  dateRange={dateRange}
-                  periodLabel={periodLabel}
-                  open={isDesktopDatePickerOpen}
-                  onOpenChange={setIsDesktopDatePickerOpen}
-                  onDateRangeChange={handleDateRangeChange}
-                  variant="desktop"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-6 mb-4">
+          <section className="overflow-hidden rounded-xl border border-border/60 bg-card">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 tabular-nums">
               <FlowStat
                 icon={ArrowUpRight}
                 label={t`Inflow`}
@@ -246,6 +171,8 @@ export default function AllTransactionsPage() {
                 color="success"
                 tooltip={t`Total inflow from ${transactionStats.recentCount} transactions`}
               />
+
+              <div className="h-8 w-px bg-border/60" />
 
               <FlowStat
                 icon={ArrowDownRight}
@@ -255,16 +182,29 @@ export default function AllTransactionsPage() {
                 tooltip={t`Total outflow from ${transactionStats.recentCount} transactions`}
               />
             </div>
-          </div>
-
-          {/* Transactions Section */}
-          <div className="flex-1 space-y-6 sm:px-6">
-            {/* Keep the table mounted while a transfer saves: it hosts the add dialog,
-              and Quick Add keeps that open. The global loading overlay covers the wait. */}
-            {transactionsTable}
-          </div>
+          </section>
         </div>
-      )}
+
+        {/* Transactions Section */}
+        <div className="flex-1 md:px-6 space-y-6">
+          {/* Keep the table mounted while a transfer saves: it hosts the add dialog,
+              and Quick Add keeps that open. The global loading overlay covers the wait. */}
+          <TransactionsTable
+            initialData={transactionsData}
+            dataLoading={isTransactionsLoading}
+            hideAccountColumn={false}
+            onMobilePageChange={handleMobilePageChange}
+            forceBudgetCurrency
+            hideSecondaryAmounts
+            categories={categories}
+            onDateRangeChange={handleDateRangeChange}
+            onFilteredStatsChange={handleFilteredStatsChange}
+            onCreateRecurringFromSelection={recurringEditor.openFromTransaction}
+            hideDesktopActionsRow
+            initialShowOnlyUncategorized={initialUncategorized}
+          />
+        </div>
+      </div>
       <RecurringTransactionEditor
         open={recurringEditor.open}
         mode="create"

@@ -26,23 +26,24 @@ export function AccountGlyph({
   fallback?: LucideIcon;
 }) {
   if (currency && isCryptoCurrency(currency)) {
-    return <CryptoIcon code={currency} className={className} />;
+    return <CryptoIcon code={currency} className={cn(className, 'rounded-full')} />;
   }
   const def = type ? getAccountTypeDefinition(type) : null;
   const Icon = def?.icon || Fallback;
   const color = def?.color;
 
   if (variant === 'chip') {
+    const accent = color ?? 'var(--muted-foreground)';
     return (
       <span
         aria-hidden
         className={cn('inline-flex items-center justify-center rounded-full shrink-0', className)}
         style={{
-          color,
-          backgroundColor: color ? `color-mix(in srgb, ${color} 18%, transparent)` : undefined,
+          color: accent,
+          backgroundColor: `color-mix(in srgb, ${accent} 14%, transparent)`,
         }}
       >
-        <Icon className="h-[68%] w-[68%]" />
+        <Icon className="h-[60%] w-[60%]" />
       </span>
     );
   }

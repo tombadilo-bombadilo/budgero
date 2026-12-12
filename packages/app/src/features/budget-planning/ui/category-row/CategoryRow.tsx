@@ -1,10 +1,7 @@
 import type { MouseEvent, PointerEvent } from 'react';
 import type { BudgetRow } from '@features/budget-planning/lib/budget-transforms';
-import type { MobileBudgetLayout } from '@shared/store/useUiStore';
-import { isDenseMobileLayout } from '@features/budget-planning/ui/mobile-table-columns';
 import { useCategoryRowState } from './useCategoryRowState';
 import { CategoryRowTableLayout } from './CategoryRowTableLayout';
-import { CategoryRowCardLayout } from './CategoryRowCardLayout';
 
 export interface CategoryRowProps {
   item: BudgetRow;
@@ -23,8 +20,6 @@ export interface CategoryRowProps {
   onPress?: (event: MouseEvent<HTMLDivElement>) => void;
   onLongPress?: (event: PointerEvent<HTMLDivElement>) => void;
   longPressDuration?: number;
-  layoutVariant?: 'default' | 'desktop-compact';
-  mobileLayout?: MobileBudgetLayout;
   onToggleExpand?: () => void;
 }
 
@@ -45,12 +40,8 @@ export function CategoryRow({
   onPress,
   onLongPress,
   longPressDuration = 500,
-  layoutVariant = 'default',
-  mobileLayout = 'cards',
   onToggleExpand,
 }: CategoryRowProps) {
-  const isDenseLayout = isDenseMobileLayout(mobileLayout);
-
   const state = useCategoryRowState({
     categoryId: item.categoryId,
     available: item.available,
@@ -62,51 +53,13 @@ export function CategoryRow({
     currentMonth,
     onMoveMoney,
     onLongPress,
-    onPress,
+    onPress: onToggleExpand ?? onPress,
     longPressDuration,
   });
 
-  if (isDenseLayout) {
-    return (
-      <CategoryRowTableLayout
-        item={item}
-        isExpanded={isExpanded}
-        isHighlighted={isHighlighted}
-        isSelected={isSelected}
-        globalLocalizer={globalLocalizer}
-        currentMonth={currentMonth}
-        selectedBudgetId={selectedBudgetId}
-        highlightAllocated={state.highlightAllocated}
-        highlightGoalSection={state.highlightGoalSection}
-        densePadding={mobileLayout === 'tight'}
-        onEditCategory={onEditCategory}
-        onDeleteCategory={onDeleteCategory}
-        onHideCategory={onHideCategory}
-        onUpdateAssignment={onUpdateAssignment}
-        onActivityClick={onActivityClick}
-        onMoveMoney={onMoveMoney}
-        onToggleExpand={onToggleExpand}
-        setIsEditingAllocated={state.setIsEditingAllocated}
-        moveOpen={state.moveOpen}
-        setMoveOpen={state.setMoveOpen}
-        moveAmount={state.moveAmount}
-        setMoveAmount={state.setMoveAmount}
-        moveTarget={state.moveTarget}
-        setMoveTarget={state.setMoveTarget}
-        initMovePopover={state.initMovePopover}
-        confirmMove={state.confirmMove}
-        handlePointerDown={state.handlePointerDown}
-        handlePointerUp={state.handlePointerUp}
-        handlePointerLeave={state.handlePointerLeave}
-        handlePointerCancel={state.handlePointerCancel}
-        handleClick={state.handleClick}
-      />
-    );
-  }
-
-  // Card layout (default and compact)
   return (
-    <CategoryRowCardLayout
+    <CategoryRowTableLayout
+      goalProgress={state.headerGoalProgressValue}
       item={item}
       isExpanded={isExpanded}
       isHighlighted={isHighlighted}
@@ -114,12 +67,15 @@ export function CategoryRow({
       globalLocalizer={globalLocalizer}
       currentMonth={currentMonth}
       selectedBudgetId={selectedBudgetId}
-      layoutVariant={layoutVariant}
-      mobileLayout={mobileLayout}
       highlightAllocated={state.highlightAllocated}
       highlightGoalSection={state.highlightGoalSection}
-      headerGoalProgressValue={state.headerGoalProgressValue}
-      headerGoalPercent={state.headerGoalPercent}
+      onEditCategory={onEditCategory}
+      onDeleteCategory={onDeleteCategory}
+      onHideCategory={onHideCategory}
+      onUpdateAssignment={onUpdateAssignment}
+      onActivityClick={onActivityClick}
+      onMoveMoney={onMoveMoney}
+      setIsEditingAllocated={state.setIsEditingAllocated}
       moveOpen={state.moveOpen}
       setMoveOpen={state.setMoveOpen}
       moveAmount={state.moveAmount}
@@ -128,15 +84,6 @@ export function CategoryRow({
       setMoveTarget={state.setMoveTarget}
       initMovePopover={state.initMovePopover}
       confirmMove={state.confirmMove}
-      isEditingAllocated={state.isEditingAllocated}
-      setIsEditingAllocated={state.setIsEditingAllocated}
-      onEditCategory={onEditCategory}
-      onDeleteCategory={onDeleteCategory}
-      onHideCategory={onHideCategory}
-      onUpdateAssignment={onUpdateAssignment}
-      onActivityClick={onActivityClick}
-      onMoveMoney={onMoveMoney}
-      onToggleExpand={onToggleExpand}
       handlePointerDown={state.handlePointerDown}
       handlePointerUp={state.handlePointerUp}
       handlePointerLeave={state.handlePointerLeave}

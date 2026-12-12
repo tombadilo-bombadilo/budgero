@@ -1,10 +1,6 @@
 import { CategoryRowTableLayout } from '@features/budget-planning/ui/category-row/CategoryRowTableLayout';
 import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {
-  CategoryRowHeader,
-  DesktopCompactHeader,
-} from '@features/budget-planning/ui/category-row/CategoryRowHeader';
 import type { BudgetRow } from '@features/budget-planning/lib/budget-transforms';
 import { asMilli } from '@shared/lib/currency/milli';
 import { FundingPriorityEditor } from './FundingPriorityEditor';
@@ -92,24 +88,11 @@ describe('funding priority controls', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Apply priority' }));
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   });
-  it.each([CategoryRowHeader, DesktopCompactHeader])(
-    'exposes named priorities directly in row menus',
-    async (Header) => {
-      mocks.mode = 'five-levels';
-      render(
-        <Header item={row} budgetId={7} onEditCategory={vi.fn()} onDeleteCategory={vi.fn()} />
-      );
-      expect(screen.getByText('P1')).toBeInTheDocument();
-      await userEvent.click(screen.getByRole('button'));
-      await userEvent.click(screen.getByRole('combobox', { name: 'Funding priority' }));
-      await userEvent.click(screen.getByRole('option', { name: '2 — High' }));
-      expect(mocks.save).toHaveBeenCalledWith({ budgetId: 7, categoryIds: [1], priority: 2 });
-    }
-  );
-  it('shows badges and edits priorities in the expanded mobile table layout', async () => {
+  it('shows badges and edits named and numeric priorities in the expanded mobile table layout', async () => {
     const noop = vi.fn();
     const mobile = () => (
       <CategoryRowTableLayout
+        goalProgress={0}
         item={row}
         isExpanded
         isHighlighted={false}
@@ -144,6 +127,14 @@ describe('funding priority controls', () => {
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '12' } });
     await userEvent.click(screen.getByRole('button', { name: 'Apply priority' }));
     expect(mocks.save).toHaveBeenCalledWith({ budgetId: 7, categoryIds: [1], priority: 12 });
+
+    mocks.mode = 'five-levels';
+    rerender(mobile());
+    await userEvent.click(screen.getByRole('combobox', { name: 'Funding priority' }));
+    await userEvent.click(screen.getByRole('option', { name: '2 — High' }));
+    expect(mocks.save).toHaveBeenCalledWith({ budgetId: 7, categoryIds: [1], priority: 2 });
+
+    mocks.mode = 'numeric';
     mocks.show = false;
     rerender(mobile());
     expect(screen.queryByText('P1')).not.toBeInTheDocument();

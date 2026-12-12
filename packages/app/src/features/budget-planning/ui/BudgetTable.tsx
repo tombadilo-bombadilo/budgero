@@ -8,6 +8,7 @@ import {
   useEffect,
   useMemo,
   useCallback,
+  useRef,
   type CSSProperties,
   type MouseEvent,
 } from 'react';
@@ -91,7 +92,7 @@ export function BudgetTable({
   onCategoryPress,
   onSelectionChange,
   disableSelection = false,
-  layoutVariant = 'default',
+  layoutVariant = 'mobile-table',
   focusCategoryId: focusCategoryIdProp,
   setFocusCategoryId: setFocusCategoryIdProp,
   onHideCategory,
@@ -113,7 +114,6 @@ export function BudgetTable({
   const setSelectedCategories = useUiStore((state) => state.setSelectedCategories);
   const lastSelectedCategoryId = useUiStore((state) => state.lastSelectedCategoryId);
   const setLastSelectedCategoryId = useUiStore((state) => state.setLastSelectedCategoryId);
-  const mobileBudgetLayout = useUiStore((state) => state.mobileBudgetLayout);
   const privacyMaskNumbers = useUiStore((state) => state.privacyMaskNumbers);
 
   const effectiveMonth = monthOverride || currentMonth;
@@ -147,6 +147,7 @@ export function BudgetTable({
   const {
     collapsedGroups,
     expandedCategories,
+    setExpandedCategories,
     searchTerm,
     highlightedCategoryId,
     setInternalSearchTerm,
@@ -199,6 +200,20 @@ export function BudgetTable({
     [transformedRows, markBlocked]
   );
   const tableViewData = useMemo(() => markBlocked(viewRows), [viewRows, markBlocked]);
+
+  const prevDisableDragRef = useRef(disableDragAndReorder);
+
+  // Mobile reorder mode: entering drag mode collapses any expanded category
+  // detail rows while leaving category group rows unchanged.
+  useEffect(() => {
+    const wasDisabled = prevDisableDragRef.current;
+    prevDisableDragRef.current = disableDragAndReorder;
+    if (layoutVariant !== 'mobile-table') return;
+
+    if (wasDisabled && !disableDragAndReorder) {
+      setExpandedCategories(new Set());
+    }
+  }, [disableDragAndReorder, layoutVariant, setExpandedCategories]);
 
   // Ordering is persisted in the database (Position column). Clear any legacy
   // localStorage order data left over from the previous client-side approach.
@@ -416,9 +431,9 @@ export function BudgetTable({
     }
   };
 
-  const handleAddCategoryGroup = () => {
+  const handleAddCategoryGroup = useCallback(() => {
     setModalState((prev) => ({ ...prev, addCategoryGroupOpen: true }));
-  };
+  }, []);
 
   const handleAddCategory = (groupId: number) => {
     setModalState((prev) => ({ ...prev, addCategoryOpen: true, selectedGroupId: groupId }));
@@ -446,15 +461,17 @@ export function BudgetTable({
       collapsedGroups,
       onToggleAllGroups: toggleAllGroups,
       onResetOrder: hideAddCategoryGroup ? undefined : handleResetOrder,
+      onAddCategoryGroup: hideAddCategoryGroup ? undefined : handleAddCategoryGroup,
     }),
     [
       collapsedGroups,
-      viewMenu,
+      handleAddCategoryGroup,
       handleResetOrder,
       handleSearchChange,
       hideAddCategoryGroup,
       searchTerm,
       toggleAllGroups,
+      viewMenu,
     ]
   );
 
@@ -576,8 +593,8 @@ export function BudgetTable({
         )}
       </div>
 
-      {/* Add Category Group Button */}
-      {!hideAddCategoryGroup && (
+      {/* Add Category Group Button (mobile-table places a round + next to the filter) */}
+      {!hideAddCategoryGroup && layoutVariant !== 'mobile-table' && (
         <Button
           onClick={handleAddCategoryGroup}
           variant="ghost"
@@ -595,7 +612,7 @@ export function BudgetTable({
       <div
         {...(enableSwipe ? swipeHandlers : {})}
         style={enableSwipe ? { touchAction: 'pan-y' } : undefined}
-        className="flex flex-col gap-3"
+        className={cn('flex flex-col', layoutVariant !== 'mobile-table' && 'gap-3')}
       >
         <DraggableBudgetTable
           data={tableData}
@@ -628,7 +645,6 @@ export function BudgetTable({
           onCategoryLongPress={longPressEnabled ? handleRowLongPressWrapper : undefined}
           longPressDuration={longPressEnabled ? longPressDuration : undefined}
           layoutVariant={layoutVariant}
-          mobileLayout={mobileBudgetLayout}
         />
       </div>
 

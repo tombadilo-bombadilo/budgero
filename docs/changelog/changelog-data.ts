@@ -21,11 +21,49 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.27.1',
+    date: 'December 12, 2026',
+    summary:
+      'One redesigned table layout on phones for Budget, Transactions and Accounts, and a dashboard summary with numbers you can act on.',
+    isLatest: true,
+    items: [
+      {
+        type: 'new',
+        title: 'One layout on phones',
+        description:
+          'Budget, Transactions and Accounts now share one table design on phones, with goal progress under each category and subtle animations. It replaces the Cards, Compact cards, Table and Tight layouts, so their settings are gone.',
+      },
+      {
+        type: 'improved',
+        title: 'At a glance on the dashboard',
+        description:
+          'The card now shows what is left to spend per day, unfinished goals first, the bills still to come this month, and how many months your money covers based on your average spending. Transfers, opening debts and off-budget accounts no longer distort the numbers.',
+      },
+      {
+        type: 'fixed',
+        title: 'Cash balance includes every budget account',
+        description:
+          'The dashboard cash balance now counts all active budget accounts except debts, so a crypto or other asset account that is on budget is no longer left out.',
+      },
+      {
+        type: 'improved',
+        title: 'Quick filters on All Transactions',
+        description:
+          'The Uncategorized and Uncleared filters are now on All Transactions too, and the uncategorized count on Accounts opens that list.',
+      },
+      {
+        type: 'improved',
+        title: 'One row density setting on desktop',
+        description:
+          'Settings, Appearance, Tables sets the row height for Budget and Transactions together. Compact is now the default; choose Comfortable for taller rows.',
+      },
+    ],
+  },
+  {
     version: 'v1.27.0',
     date: 'December 11, 2026',
     summary:
       'Link two transactions as a transfer, see exchange gains and losses, save budget views and searches, a tighter phone layout, and net worth history at past exchange rates.',
-    isLatest: true,
     items: [
       {
         type: 'new',

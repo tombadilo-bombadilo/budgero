@@ -45,13 +45,14 @@ describe('GoalCard full view layout', () => {
     expect(screen.getByTestId('goal-card-status')).toHaveTextContent('Need $100.00 more available');
     expect(document.body).not.toHaveTextContent('Assign $100.00 to reach your target');
 
-    // Target and "Still Needed" are not repeated; balance, assigned and spending are.
+    // Target and "Still Needed" are not repeated; assigned, signed spending and balance are.
     const rows = details()!;
     expect(rows).not.toHaveTextContent('Target Available');
     expect(rows).not.toHaveTextContent('Still Needed');
-    expect(rows).toHaveTextContent('Currently Available$400.00');
+    expect(rows).not.toHaveTextContent('Carried Over');
     expect(rows).toHaveTextContent('Assigned This Month$600.00');
-    expect(rows).toHaveTextContent('Activity$200.00');
+    expect(rows).toHaveTextContent('Activity-$200.00');
+    expect(rows).toHaveTextContent('Currently Available$400.00');
     // No caption line under each row, and no colons.
     expect(rows).not.toHaveTextContent('Current balance');
     expect(rows).not.toHaveTextContent(':');
@@ -60,6 +61,30 @@ describe('GoalCard full view layout', () => {
       'title',
       'Current balance'
     );
+  });
+
+  it('monthly available: shows Carried Over and signed Activity so funded total adds up', () => {
+    // $40,951.40 carried over + $80,000 assigned = $120,951.40 funded before -$88,491.36 spending -> $32,460.04 left.
+    render(
+      <GoalCard
+        {...base}
+        goal={goal({ Target: asMilli(80_000_000) })}
+        finances={{
+          available: 32_460_040,
+          assigned: 80_000_000,
+          activity: -88_491_360,
+        }}
+      />
+    );
+    expect(headline()).toHaveTextContent('$120,951.40');
+    expect(screen.getByTestId('goal-card-target')).toHaveTextContent(
+      'of $80,000.00 · funded before spending'
+    );
+    const rows = details()!;
+    expect(rows).toHaveTextContent('Carried Over$40,951.40');
+    expect(rows).toHaveTextContent('Assigned This Month$80,000.00');
+    expect(rows).toHaveTextContent('Activity-$88,491.36');
+    expect(rows).toHaveTextContent('Currently Available$32,460.04');
   });
 
   it("doesn't repeat the category name under the title", () => {

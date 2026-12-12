@@ -514,6 +514,7 @@ export function BudgetingPageDesktop() {
                         </div>
                       ) : (
                         <BudgetTable
+                          layoutVariant="mobile-table"
                           rawRows={monthData.data || []}
                           goals={allGoals}
                           globalLocalizer={globalLocalizer}

@@ -32,6 +32,9 @@ import { ThemeColorController } from '@app/system/ThemeColorController';
 import { ServiceWorkerUpdateProvider } from '@shared/pwa/ServiceWorkerUpdateProvider';
 import { UpdateRequiredDialog } from '@shared/pwa/UpdateRequiredDialog';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
+import { onNativeShortcut } from '@shared/lib/native/capacitor';
+import { AppLockOverlay } from '@features/app-lock/AppLockOverlay';
+import { installNativeStatusBarSync } from '@shared/lib/native/status-bar';
 import { useSelfHostAuth } from '@shared/model/useSelfHostAuth';
 import { setGlobalTokenGetter } from '@shared/lib/clerk-token-manager';
 import { getRuntime } from '@shared/runtime/global';
@@ -269,6 +272,10 @@ function App() {
       relayOrHandleIntent(startupIntent);
     }
 
+    // Android app: shortcuts on the app icon, and the status bar colour.
+    const stopShortcuts = onNativeShortcut(dispatchStartupIntent);
+    const stopStatusBar = installNativeStatusBarSync();
+
     const w = window as Window & {
       launchQueue?: {
         setConsumer?: (consumer: (params: { targetURL?: string | URL }) => void) => void;
@@ -285,6 +292,8 @@ function App() {
     }
 
     return () => {
+      stopShortcuts();
+      stopStatusBar();
       for (const timeoutId of pendingHandoffs.values()) {
         window.clearTimeout(timeoutId);
       }
@@ -360,6 +369,7 @@ function AppContentBase({ topSlot }: { topSlot?: React.ReactNode }) {
         <ChatBubble />
         <LazyChatPanel />
       </AppErrorBoundary>
+      <AppLockOverlay />
       <ReconnectionOverlay isVisible={isVisible} phase={phase} onComplete={hideOverlay} />
       <CurrencyConversionOverlay
         isVisible={currencyConversion.isActive}

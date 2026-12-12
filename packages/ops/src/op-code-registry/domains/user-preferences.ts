@@ -167,7 +167,7 @@ export const userPreferenceOps = {
       services.userMeta.setCompactTransactionRows(args.value as boolean);
       return { success: true };
     },
-    invalidates: [['compactTransactionRows'], ['userPreferences']],
+    invalidates: [['compactTransactionRows'], ['compactBudgetRows'], ['userPreferences']],
     undo: preferenceUndo('userPreferences.setCompactTransactionRows', 'getCompactTransactionRows'),
   },
   'userPreferences.setCompactBudgetRows': {
@@ -181,7 +181,7 @@ export const userPreferenceOps = {
       services.userMeta.setCompactBudgetRows(args.value as boolean);
       return { success: true };
     },
-    invalidates: [['compactBudgetRows'], ['userPreferences']],
+    invalidates: [['compactTransactionRows'], ['compactBudgetRows'], ['userPreferences']],
     undo: preferenceUndo('userPreferences.setCompactBudgetRows', 'getCompactBudgetRows'),
   },
   'userPreferences.setSameDayTransactionOrder': {

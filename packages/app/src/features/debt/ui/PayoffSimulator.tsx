@@ -28,14 +28,30 @@ type PayoffSimulatorProps = {
   className?: string; // extra classes for the row button: padding comes from the caller
 };
 
-// Label/value scale follows the account header stats (FlowStat): the mobile
-// header (below sm) uses 10px labels / xs values, the desktop one xs / sm.
-const LABEL_CLASS = 'text-[10px] sm:text-xs text-muted-foreground';
-const VALUE_CLASS = 'text-xs sm:text-sm font-mono tabular-nums text-foreground';
+// Label/value scale follows the account header stats (MobileRegisterSummary / FlowStat):
+// mobile uses stacked 11px labels with semibold values; desktop uses a single inline row.
+const LABEL_CLASS = 'text-[0.6875rem] md:text-xs text-muted-foreground';
+const VALUE_CLASS = 'text-xs md:text-sm font-semibold font-mono tabular-nums text-foreground';
 
-function RowStat({ label, value }: { label: React.ReactNode; value: React.ReactNode }) {
+function RowStat({
+  label,
+  value,
+  alignRightOnMobile = false,
+  className,
+}: {
+  label: React.ReactNode;
+  value: React.ReactNode;
+  alignRightOnMobile?: boolean;
+  className?: string;
+}) {
   return (
-    <span className="inline-flex items-baseline gap-1.5">
+    <span
+      className={cn(
+        'flex flex-col gap-0.5 md:inline-flex md:flex-row md:items-baseline md:gap-1.5',
+        alignRightOnMobile && 'items-end text-right md:items-baseline md:text-left',
+        className
+      )}
+    >
       <span className={LABEL_CLASS}>{label}</span>
       <span className={VALUE_CLASS}>{value}</span>
     </span>
@@ -100,42 +116,59 @@ export function PayoffSimulator({
           type="button"
           aria-haspopup="dialog"
           className={cn(
-            'group flex w-full cursor-pointer flex-col gap-0.5 rounded-md text-left transition-colors',
+            'group flex w-full cursor-pointer flex-col gap-2 md:gap-0.5 rounded-md text-left transition-colors',
             'hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             className
           )}
         >
-          <span className="flex w-full flex-wrap items-baseline gap-x-5 gap-y-1">
-            <span className="text-xs sm:text-sm font-medium text-foreground">
-              <Trans>Payoff plan</Trans>
+          <span className="flex w-full flex-col gap-2 md:flex-row md:flex-wrap md:items-baseline md:gap-x-5 md:gap-y-1">
+            <span className="flex items-center justify-between gap-2 md:contents">
+              <span className="text-xs md:text-sm font-semibold text-foreground md:order-1">
+                <Trans>Payoff plan</Trans>
+              </span>
+              <span className="inline-flex items-center gap-0.5 self-center text-xs font-medium text-primary md:order-5 md:ml-auto transition-colors group-hover:text-primary/80">
+                <Trans>Adjust</Trans>
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+              </span>
             </span>
-            <RowStat label={<Trans>Monthly payment</Trans>} value={t`${formattedPayment}/mo`} />
-            {months === null ? (
-              <span className="text-[10px] sm:text-xs text-destructive">{t`Payment too low`}</span>
-            ) : (
-              <>
-                <RowStat
-                  label={<Trans>Payoff date</Trans>}
-                  value={
-                    payoffMonth
-                      ? `${payoffMonth} · ${plural(months, { one: '# month', other: '# months' })}`
-                      : '—'
-                  }
-                />
-                {sim.interestPaid !== undefined && (
+            <span className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-border/50 pt-2 tabular-nums [overflow-wrap:anywhere] md:contents">
+              <RowStat
+                className="md:order-2"
+                label={<Trans>Monthly payment</Trans>}
+                value={t`${formattedPayment}/mo`}
+              />
+              {months === null ? (
+                <span className="flex items-end justify-end text-xs font-medium text-destructive md:order-3 md:inline md:font-normal">
+                  {t`Payment too low`}
+                </span>
+              ) : (
+                <>
+                  {sim.interestPaid !== undefined && (
+                    <RowStat
+                      alignRightOnMobile
+                      className="md:order-4"
+                      label={<Trans>Interest (from now)</Trans>}
+                      value={formatMilli(formatter, roundMilli(sim.interestPaid))}
+                    />
+                  )}
                   <RowStat
-                    label={<Trans>Interest (from now)</Trans>}
-                    value={formatMilli(formatter, roundMilli(sim.interestPaid))}
+                    alignRightOnMobile={sim.interestPaid === undefined}
+                    className={cn(sim.interestPaid !== undefined && 'col-span-2', 'md:order-3')}
+                    label={<Trans>Payoff date</Trans>}
+                    value={
+                      payoffMonth
+                        ? `${payoffMonth} · ${plural(months, { one: '# month', other: '# months' })}`
+                        : '—'
+                    }
                   />
-                )}
-              </>
-            )}
-            <span className="ml-auto inline-flex items-center gap-0.5 self-center text-[10px] sm:text-xs text-muted-foreground transition-colors group-hover:text-foreground">
-              <Trans>Adjust</Trans>
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+                </>
+              )}
             </span>
           </span>
-          <RateChangeHint next={nextAprChange} className="text-[10px] sm:text-xs" />
+          <RateChangeHint
+            next={nextAprChange}
+            className="border-t border-border/50 pt-1.5 text-[0.6875rem] md:border-0 md:pt-0 md:text-xs"
+          />
         </button>
       }
       outstanding={outstanding}

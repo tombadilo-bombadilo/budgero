@@ -158,34 +158,29 @@ export class UserMetaQueries {
     run(this.db, `UPDATE user_meta SET InlineTransactionEntry = ? WHERE ID = 1`, value ? 1 : 0);
   }
 
-  /** Denser register rows. Off by default. */
+  /** Denser desktop rows (unified across Transactions and Planning tables). On by default. */
   getCompactTransactionRows(): boolean {
     this.ensureRow();
-    const row = getRow<{ CompactTransactionRows: boolean | number | null }>(
+    const row = getRow<{ CompactTableRows: boolean | number | null }>(
       this.db,
-      `SELECT CompactTransactionRows FROM user_meta WHERE ID = 1`
+      `SELECT CompactTableRows FROM user_meta WHERE ID = 1`
     );
-    return row?.CompactTransactionRows === true || row?.CompactTransactionRows === 1;
+    if (!row || row.CompactTableRows == null) return true;
+    return row.CompactTableRows === true || row.CompactTableRows === 1;
   }
 
   setCompactTransactionRows(value: boolean): void {
     this.ensureRow();
-    run(this.db, `UPDATE user_meta SET CompactTransactionRows = ? WHERE ID = 1`, value ? 1 : 0);
+    run(this.db, `UPDATE user_meta SET CompactTableRows = ? WHERE ID = 1`, value ? 1 : 0);
   }
 
-  /** Denser desktop budget table rows. Off by default. */
+  /** Denser desktop rows (unified across Planning and Transactions tables). On by default. */
   getCompactBudgetRows(): boolean {
-    this.ensureRow();
-    const row = getRow<{ CompactBudgetRows: boolean | number | null }>(
-      this.db,
-      `SELECT CompactBudgetRows FROM user_meta WHERE ID = 1`
-    );
-    return row?.CompactBudgetRows === true || row?.CompactBudgetRows === 1;
+    return this.getCompactTransactionRows();
   }
 
   setCompactBudgetRows(value: boolean): void {
-    this.ensureRow();
-    run(this.db, `UPDATE user_meta SET CompactBudgetRows = ? WHERE ID = 1`, value ? 1 : 0);
+    this.setCompactTransactionRows(value);
   }
 
   /** Show transaction times in the register (and order a day by them). Off by default. */
