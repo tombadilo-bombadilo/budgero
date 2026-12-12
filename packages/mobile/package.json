@@ -1,6 +1,6 @@
 {
   "name": "@budgero/mobile",
-  "version": "1.27.0",
+  "version": "1.27.1",
   "license": "AGPL-3.0-only",
   "description": "Native Android shell for Budgero (Capacitor)",
   "private": true,
