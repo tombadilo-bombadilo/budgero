@@ -49,11 +49,23 @@ type cancelFixture struct {
 
 func setupCancel(t *testing.T) *cancelFixture {
 	t.Helper()
+	return setupCancelWithClerk(t, "")
+}
+
+// setupClerkCancel also configures a Clerk key, for the Clerk user sync.
+func setupClerkCancel(t *testing.T) *cancelFixture {
+	t.Helper()
+	return setupCancelWithClerk(t, "sk_test_fake")
+}
+
+func setupCancelWithClerk(t *testing.T, clerkKey string) *cancelFixture {
+	t.Helper()
 	fake := &fakeCreemCancel{}
 	srv := httptest.NewServer(fake)
 	t.Cleanup(srv.Close)
 
 	sqlDB, queries, services, cfg := testkit.NewTestServices(t, false)
+	cfg.Auth.ClerkSecretKey = clerkKey
 	cfg.Creem.APIKey = "creem_test_key"
 	cfg.Creem.APIBaseURL = srv.URL
 	cfg.Creem.WebhookSecret = testCreemSecret

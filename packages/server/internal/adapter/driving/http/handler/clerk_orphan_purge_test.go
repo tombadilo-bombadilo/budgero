@@ -104,3 +104,59 @@ func TestClerkSyncSkipsCleanupWhenClerkListsNobody(t *testing.T) {
 		t.Error("user purged although Clerk returned an empty list")
 	}
 }
+
+// Deleting the account must stop the charges: the purge drops the subscription
+// ID, so the cancel has to succeed first.
+func TestClerkSyncCancelsSubscriptionBeforePurge(t *testing.T) {
+	for _, tt := range []struct {
+		name, status string
+		cancelFails  bool
+		wantCalls    int
+		wantUsers    int
+	}{
+		{"active is cancelled, then purged", "active", false, 1, 0},
+		{"past due is cancelled, then purged", "past_due", false, 1, 0},
+		{"failed cancel postpones the purge", "active", true, 1, 1},
+		{"already cancelled needs no call", "cancelled", true, 0, 0},
+		{"expired needs no call", "expired", true, 0, 0},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			f := setupClerkCancel(t)
+			f.fake.fail = tt.cancelFails
+			seedUserWithID(t, f.tc, "user_keep")
+			seedUserWithID(t, f.tc, "user_gone")
+			mustExec(t, f.tc, `UPDATE users SET subscription_id = 'sub_c', subscription_status = ?, payment_provider = 'creem'
+				WHERE id = 'user_gone'`, tt.status)
+			f.fake.userID = "user_gone"
+			fakeClerk(t, []string{"user_keep"}, map[string]bool{"user_gone": true})
+
+			runClerkSync(t, f.h, f.e)
+
+			if f.fake.calls != tt.wantCalls {
+				t.Errorf("cancel calls = %d, want %d", f.fake.calls, tt.wantCalls)
+			}
+			if n := countRows(t, f.tc, `SELECT COUNT(*) FROM users WHERE id = 'user_gone'`); n != tt.wantUsers {
+				t.Errorf("user rows = %d, want %d", n, tt.wantUsers)
+			}
+		})
+	}
+}
+
+// A postponed purge finishes on the next run once the provider answers.
+func TestClerkSyncRetriesPostponedPurge(t *testing.T) {
+	f := setupClerkCancel(t)
+	f.fake.fail, f.fake.userID = true, "user_gone"
+	seedUserWithID(t, f.tc, "user_keep")
+	seedUserWithID(t, f.tc, "user_gone")
+	mustExec(t, f.tc, `UPDATE users SET subscription_id = 'sub_c', subscription_status = 'active', payment_provider = 'creem'
+		WHERE id = 'user_gone'`)
+	fakeClerk(t, []string{"user_keep"}, map[string]bool{"user_gone": true})
+
+	runClerkSync(t, f.h, f.e)
+	f.fake.fail = false
+	runClerkSync(t, f.h, f.e)
+
+	if n := countRows(t, f.tc, `SELECT COUNT(*) FROM users WHERE id = 'user_gone'`); n != 0 {
+		t.Error("user not purged after the cancel succeeded")
+	}
+}

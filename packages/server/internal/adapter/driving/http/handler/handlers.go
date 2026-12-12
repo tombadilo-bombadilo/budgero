@@ -621,6 +621,10 @@ func (s *SubscriptionService) HandleWebhook(c echo.Context) error {
 		log.Info().Str("event", event.Meta.EventName).Msg("Unhandled webhook event type")
 	}
 
+	if errors.Is(err, errDeletedUser) {
+		log.Info().Str("event", event.Meta.EventName).Str("subscription_id", event.Data.ID).Msg("Webhook: ended subscription of a deleted user, ignored")
+		err = nil
+	}
 	if errors.Is(err, errOtherProvider) {
 		log.Info().
 			Str("event", event.Meta.EventName).
@@ -733,6 +737,10 @@ func (s *SubscriptionService) webhookUserID(ctx context.Context, event *lemonsqu
 	if s.users != nil {
 		user, err := s.users.GetByID(ctx, userID)
 		if err != nil {
+			if errors.Is(err, domain.ErrUserNotFound) &&
+				subscriptionEnded(lemonsqueezy.MapLemonSqueezyStatus(event.Data.Attributes.Status)) {
+				return "", errDeletedUser
+			}
 			return "", fmt.Errorf("webhook user %s: %w", userID, err)
 		}
 		// The user moved to Creem: late events for the old Lemon Squeezy

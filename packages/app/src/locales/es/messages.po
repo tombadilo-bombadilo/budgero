@@ -8408,6 +8408,10 @@ msgstr "Eliminar <0>{0}</0> permanentemente. Esto elimina sus datos, miembros, i
 msgid "Delete <0>{0}</0>? This removes all widgets on it."
 msgstr "¿Eliminar <0>{0}</0>? Esto elimina todos los widgets que contiene."
 
+#: src/pages/settings/AccountSettingsPage.tsx
+msgid "Delete account"
+msgstr "Eliminar cuenta"
+
 #: src/features/budget-management/ui/DeleteBudgetButton.tsx
 msgid "Delete Budget"
 msgstr "Eliminar presupuesto"
@@ -11040,6 +11044,10 @@ msgstr "Volver"
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
 msgid "Go back to this version"
 msgstr "Volver a esta versión"
+
+#: src/pages/settings/AccountSettingsPage.tsx
+msgid "Go to account deletion"
+msgstr "Ir a la eliminación de la cuenta"
 
 #: src/features/ai/ui/AINotConfiguredWarning.tsx
 msgid "Go to Settings → AI Assistant to configure your local LLM connection."
@@ -22513,6 +22521,10 @@ msgstr "Esta página agrupa tus cuentas por tipo con sus saldos, y el patrimonio
 #: src/features/import/lib/parse-import-file.ts
 msgid "This PDF has no extractable text — it looks like a scanned image. Budgero imports PDFs by reading their text layer, which this file doesn't have. Try exporting the statement as CSV from your bank, or use a text-based PDF generated directly by the bank (not a scan or screenshot)."
 msgstr "Este PDF no tiene texto extraíble y parece una imagen escaneada. Budgero importa PDF leyendo su capa de texto, que este archivo no tiene. Exporta el extracto como CSV o usa un PDF con texto generado por el banco, no un escaneo ni una captura."
+
+#: src/pages/settings/AccountSettingsPage.tsx
+msgid "This permanently deletes your budgets and your data, including budgets you share with others. A running subscription is cancelled. To keep a copy, download a backup first."
+msgstr "Esto elimina de forma permanente tus presupuestos y tus datos, incluidos los presupuestos que compartes con otras personas. Si tienes una suscripción activa, se cancela. Si quieres conservar una copia, descarga antes una copia de seguridad."
 
 #: src/app/startup/screens.tsx
 msgid "This permanently deletes your encrypted budgets and queued sync state. This cannot be undone."

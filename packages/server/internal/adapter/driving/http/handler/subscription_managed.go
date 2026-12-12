@@ -197,6 +197,40 @@ func (s *SubscriptionService) SyncManagedUser(ctx context.Context, userID, provi
 	return s.applySnapshot(ctx, userID, provider, snap, user.TrialEndsAt)
 }
 
+// errDeletedUser marks an event about an ended subscription whose user is gone.
+// Nothing is left to update, so the event is acknowledged instead of retried.
+var errDeletedUser = errors.New("ended subscription of a deleted user")
+
+// subscriptionEnded reports whether the subscription will not be charged again.
+func subscriptionEnded(status string) bool {
+	return status == domain.SubscriptionCancelled || status == domain.SubscriptionExpired
+}
+
+// CancelForDeletedUser stops future charges for a user whose account is about
+// to be purged. It returns nil once the provider will not charge again, so the
+// caller can drop the subscription ID. The paid period just runs out.
+func (s *SubscriptionService) CancelForDeletedUser(ctx context.Context, user *domain.User) error {
+	if !s.subscriptionsEnabled || user.SubscriptionID == nil || *user.SubscriptionID == "" ||
+		!chargeableSubscriptionStatuses[domain.NormalizeSubscriptionStatus(user.SubscriptionStatus)] {
+		return nil
+	}
+	p, err := s.providerFor(user)
+	if err != nil {
+		return err
+	}
+	cancelErr := p.CancelSubscription(*user.SubscriptionID)
+	if cancelErr == nil {
+		log.Info().Str("user_id", user.ID).Str("provider", p.Name()).Str("subscription_id", *user.SubscriptionID).
+			Msg("Cancelled the subscription of a deleted user")
+		return nil
+	}
+	// Our status can be behind: a subscription that already ended refuses the cancel.
+	if sub, err := p.GetSubscription(*user.SubscriptionID); err == nil && subscriptionEnded(sub.Status) {
+		return nil
+	}
+	return cancelErr
+}
+
 // webhookUser finds a managed-provider event's user by the checkout's user
 // ID, falling back to the stored customer ID. Unknown users fail the event
 // so the provider retries it (e.g. a webhook racing the user's creation).
@@ -243,6 +277,9 @@ func (s *SubscriptionService) applyWebhookSubscription(ctx context.Context, m ex
 
 	user, err := s.webhookUser(ctx, current.UserID, current.CustomerID)
 	if err != nil {
+		if errors.Is(err, domain.ErrUserNotFound) && subscriptionEnded(current.Status) {
+			return errDeletedUser
+		}
 		return err
 	}
 
@@ -293,6 +330,10 @@ func (s *SubscriptionService) applyWebhookSubscription(ctx context.Context, m ex
 func webhookResult(c echo.Context, err error, provider, eventType, eventID string) error {
 	if errors.Is(err, errOtherProvider) {
 		log.Info().Str("provider", provider).Str("event", eventType).Str("event_id", eventID).Msg("Webhook: subscription superseded, ignored")
+		err = nil
+	}
+	if errors.Is(err, errDeletedUser) {
+		log.Info().Str("provider", provider).Str("event", eventType).Str("event_id", eventID).Msg("Webhook: ended subscription of a deleted user, ignored")
 		err = nil
 	}
 	if err != nil {
