@@ -96,7 +96,8 @@ export default function SubscriptionPage() {
               </div>
             </div>
 
-            {user.subscription_id && (
+            {/* A Google Play ID is a purchase token, useless to the user. */}
+            {user.subscription_id && !vm.billedByGooglePlay && (
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <span className="text-gray-600 dark:text-gray-300">

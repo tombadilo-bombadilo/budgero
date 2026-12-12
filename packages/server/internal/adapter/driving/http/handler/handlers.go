@@ -14,6 +14,7 @@ import (
 	clerkadapter "budgero-server/internal/adapter/driven/clerk"
 	"budgero-server/internal/adapter/driven/creem"
 	"budgero-server/internal/adapter/driven/google"
+	"budgero-server/internal/adapter/driven/googleplay"
 	"budgero-server/internal/adapter/driven/lemonsqueezy"
 	"budgero-server/internal/adapter/driving/http/bankrelay"
 	"budgero-server/internal/adapter/driving/http/middleware"
@@ -268,7 +269,11 @@ type SubscriptionService struct {
 	ls           external.PaymentProvider
 	// creem is nil unless configured (CREEM_API_KEY). managed holds the
 	// configured managed providers by name.
-	creem                *creem.PaymentProvider
+	creem *creem.PaymentProvider
+	// googlePlay is nil unless configured (GOOGLE_PLAY_SERVICE_ACCOUNT_JSON).
+	// googlePushVerifier is nil unless its webhook is configured too.
+	googlePlay           *googleplay.PaymentProvider
+	googlePushVerifier   googleTokenVerifier
 	managed              map[string]external.SubscriptionManager
 	variants             map[string]*variantCache
 	checkoutProvider     string
@@ -312,9 +317,11 @@ func NewSubscriptionService(entitlements driving.EntitlementService, users drivi
 		svc.managed[domain.PaymentProviderCreem] = svc.creem
 		svc.variants[domain.PaymentProviderCreem] = &variantCache{}
 	}
+	svc.setUpGooglePlay(cfg)
 	svc.checkoutProvider = pickCheckoutProvider(cfg, svc.managed)
 	log.Info().Str("checkout_provider", svc.checkoutProvider).
 		Bool("creem", svc.creem != nil).
+		Bool("google_play", svc.googlePlay != nil).
 		Msg("Billing providers configured")
 
 	// Prefetch products on startup (non-blocking). Without an API key (dev,
@@ -919,7 +926,8 @@ func pickCheckoutProvider(cfg *config.Config, managed map[string]external.Subscr
 		if want == domain.PaymentProviderLemonSqueezy {
 			return want
 		}
-		if _, ok := managed[want]; ok {
+		// Google Play purchases only start in the Android app.
+		if _, ok := managed[want]; ok && want != domain.PaymentProviderGooglePlay {
 			return want
 		}
 		if want != "" {

@@ -6237,6 +6237,10 @@ msgstr "Revisa los logs del servidor. Reenviar es seguro: los usuarios que ya lo
 msgid "Check that the server is reachable and you have admin access."
 msgstr "Comprueba que el servidor sea accesible y que tengas acceso de administrador."
 
+#: src/features/subscription/api/usePlayBilling.ts
+msgid "Check that you are signed in to Google Play on this phone."
+msgstr "Comprueba que has iniciado sesión en Google Play en este teléfono."
+
 #: src/pages/admin/ReleaseEmailSection.tsx
 msgid "Check the server logs."
 msgstr "Revisa los registros del servidor."
@@ -9595,6 +9599,7 @@ msgstr "Mismo porcentaje de cumplimiento"
 msgid "Equal split"
 msgstr "A partes iguales"
 
+#: src/features/subscription/api/usePlayBilling.ts
 #: src/features/subscription/api/useSubscription.ts
 #: src/pages/admin/admin-users/useAdminUsersState.ts
 #: src/shared/ui/calculator-cell/CalculatorInput.tsx
@@ -11191,6 +11196,22 @@ msgstr "Buena visión general"
 msgid "Good progress - aim for more consistency"
 msgstr "Buen progreso, busca más constancia"
 
+#: src/features/subscription/api/usePlayBilling.ts
+msgid "Google Play accepted your purchase, but Budgero could not confirm it. Open this page again in a few minutes."
+msgstr "Google Play ha aceptado tu compra, pero Budgero no ha podido confirmarla. Vuelve a abrir esta página dentro de unos minutos."
+
+#: src/pages/settings/subscription/PlanSelection.tsx
+msgid "Google Play charges your account now and renews the plan automatically until you cancel. You can cancel here or in Google Play at any time."
+msgstr "Google Play cobra ahora en tu cuenta y renueva el plan automáticamente hasta que lo canceles. Puedes cancelarlo aquí o en Google Play en cualquier momento."
+
+#: src/features/subscription/api/usePlayBilling.ts
+msgid "Google Play is not available"
+msgstr "Google Play no está disponible"
+
+#: src/features/subscription/api/usePlayBilling.ts
+msgid "Google Play will refund this purchase within three days."
+msgstr "Google Play reembolsará esta compra en un plazo de tres días."
+
 #: src/pages/auth/NativeGoogleSignIn.tsx
 msgid "Google sign-in did not finish. Try again, or sign in with your email."
 msgstr "No se completó el inicio de sesión con Google. Inténtalo de nuevo o inicia sesión con tu correo electrónico."
@@ -12413,8 +12434,12 @@ msgid "Jump to today"
 msgstr "Ir a hoy"
 
 #: src/pages/settings/subscription/PlanChangeDialog.tsx
-msgid "Just ${monthlyPrice}/month"
-msgstr "Solo ${monthlyPrice}/mes"
+msgid "Just {monthlyPrice}/month"
+msgstr "Solo {monthlyPrice}/mes"
+
+#: src/pages/settings/subscription/PlanChangeDialog.tsx
+#~ msgid "Just ${monthlyPrice}/month"
+#~ msgstr "Solo ${monthlyPrice}/mes"
 
 #: src/pages/settings/AuditLogPage.tsx
 msgid "just now"
@@ -13252,6 +13277,10 @@ msgstr "Gestionar presupuesto"
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Manage custom exchange rates for your budget. Custom rates take priority over automatically fetched rates for transactions and account balances within the specified date range."
 msgstr "Gestiona los tipos de cambio personalizados de tu presupuesto. Los tipos personalizados tienen prioridad sobre los obtenidos automáticamente para transacciones y saldos de cuentas dentro del rango de fechas especificado."
+
+#: src/pages/settings/subscription/PlanSelection.tsx
+msgid "Manage in Google Play"
+msgstr "Gestionar en Google Play"
 
 #: src/pages/settings/BudgetSettingsPage.tsx
 msgid "Manage income categories, budget calculations, calendars, and assignment preferences."
@@ -16070,6 +16099,10 @@ msgstr "Otros activos"
 msgid "Other available workspaces"
 msgstr "Otros espacios de trabajo disponibles"
 
+#: src/features/subscription/api/usePlayBilling.ts
+msgid "Other Google account"
+msgstr "Otra cuenta de Google"
+
 #: src/pages/analytics/analytics-model.ts
 msgid "Other income"
 msgstr "Otros ingresos"
@@ -16518,10 +16551,14 @@ msgstr "Historial de pagos actualizado {lastSync}."
 msgid "Payment method:"
 msgstr "Método de pago:"
 
-#. placeholder {0}: portalMutation.isPending ? ( t`Preparing portal...` ) : ( <> <ExternalLink className="w-4 h-4" /> Open billing portal </> )
+#. placeholder {0}: managePending ? ( t`Preparing portal...` ) : ( <> <ExternalLink className="w-4 h-4" /> Open billing portal </> )
 #: src/pages/settings/subscription/PlanSelection.tsx
 msgid "Payment methods, invoice downloads, and billing info updates are handled in your billing portal. Click below to generate a secure, pre-signed session.<0>{0}</0>"
 msgstr "Los métodos de pago, las descargas de facturas y las actualizaciones de los datos de facturación se gestionan en tu portal de facturación. Haz clic abajo para generar una sesión segura y prefirmada.<0>{0}</0>"
+
+#: src/features/subscription/api/usePlayBilling.ts
+msgid "Payment pending"
+msgstr "Pago pendiente"
 
 #: src/features/debt/ui/PayoffPlanSheet.tsx
 msgid "Payment Plan"
@@ -17382,6 +17419,10 @@ msgstr "Transporte público"
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
 msgid "Purchase date (when you paid)"
 msgstr "Fecha de compra (cuando pagaste)"
+
+#: src/features/subscription/api/usePlayBilling.ts
+msgid "Purchase not confirmed yet"
+msgstr "Compra aún sin confirmar"
 
 #: src/features/bank-sync/ui/BankReviewDialog.tsx
 #: src/pages/settings/push-api/PushApiPage.tsx
@@ -19021,13 +19062,17 @@ msgstr "Guardar"
 msgid "Save {needed} more this month"
 msgstr "Ahorra {needed} más este mes"
 
+#: src/pages/settings/subscription/PlanChangeDialog.tsx
+msgid "Save {yearlySavingsPercent}%"
+msgstr "Ahorra un {yearlySavingsPercent}%"
+
 #: src/features/reports/ui/SaveReportDialog.tsx
 msgid "Save & Pin"
 msgstr "Guardar y fijar"
 
 #: src/pages/settings/subscription/PlanChangeDialog.tsx
-msgid "Save 17%"
-msgstr "Ahorra 17%"
+#~ msgid "Save 17%"
+#~ msgstr "Ahorra 17%"
 
 #: src/pages/custom-dashboards/components/AddToDashboardDialog.tsx
 msgid "Save a question under Reports first."
@@ -19622,6 +19667,10 @@ msgstr "Selecciona una categoría diferente para recibir los datos."
 #: src/features/category-management/ui/CreateCategoryDialog.tsx
 msgid "Select a group"
 msgstr "Selecciona un grupo"
+
+#: src/pages/settings/subscription/PlanChangeDialog.tsx
+msgid "Select a new plan. The change takes effect immediately and the time you already paid for is credited. Google Play shows the details before you confirm."
+msgstr "Elige un plan nuevo. El cambio se aplica de inmediato y se te abona el tiempo que ya has pagado. Google Play muestra los detalles antes de que confirmes."
 
 #: src/pages/settings/subscription/PlanChangeDialog.tsx
 msgid "Select a new plan. The change will take effect immediately and you'll be charged or credited the difference."
@@ -21309,6 +21358,10 @@ msgstr "Suscrito, {p}, {amount}"
 msgid "Subscription"
 msgstr "Suscripción"
 
+#: src/features/subscription/api/usePlayBilling.ts
+msgid "Subscription active"
+msgstr "Suscripción activa"
+
 #: src/features/subscription/api/useSubscription.ts
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Subscription Cancelled"
@@ -21342,6 +21395,10 @@ msgstr "Resumen de suscripción"
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Subscriptions"
 msgstr "Suscripciones"
+
+#: src/pages/settings/subscription/PlanSelection.tsx
+msgid "Subscriptions are not available in this version of the app yet."
+msgstr "Las suscripciones aún no están disponibles en esta versión de la aplicación."
 
 #: src/pages/admin/admin-users/useAdminUsersState.ts
 msgid "Success"
@@ -21735,6 +21792,10 @@ msgstr "Texto a coincidir"
 msgid "Thank you for subscribing!"
 msgstr "¡Gracias por suscribirte!"
 
+#: src/features/subscription/api/usePlayBilling.ts
+msgid "Thank you. Google Play will email you the receipt."
+msgstr "Gracias. Google Play te enviará el recibo por correo electrónico."
+
 #: src/features/bank-sync/lib/simplefin-client.ts
 msgid "That doesn't look like a SimpleFIN setup token."
 msgstr "Eso no parece un token de configuración de SimpleFIN."
@@ -21971,6 +22032,10 @@ msgstr "El objetivo de {0} terminará ahora en {1}."
 msgid "The goal's full target amount."
 msgstr "El importe total del objetivo."
 
+#: src/features/subscription/api/usePlayBilling.ts
+msgid "The Google account on this phone does not pay for this Budgero account. Switch the account in Google Play and try again."
+msgstr "La cuenta de Google de este teléfono no paga esta cuenta de Budgero. Cambia de cuenta en Google Play e inténtalo de nuevo."
+
 #: src/pages/custom-dashboards/components/DashboardSwitcher.tsx
 msgid "The home page no longer shows this dashboard"
 msgstr "La página de inicio ya no muestra este panel"
@@ -22067,6 +22132,10 @@ msgstr "El periodo que cubría se liquida entonces con las condiciones anteriore
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "The prebuilt reports answer common questions, such as where your money goes. Questions you save show up here too, and Dashboards put several of them side by side."
 msgstr "Los informes predefinidos responden preguntas habituales, como a dónde va tu dinero. Las preguntas que guardas también aparecen aquí, y los paneles muestran varias una al lado de otra."
+
+#: src/features/subscription/api/usePlayBilling.ts
+msgid "The purchase did not go through. Please try again."
+msgstr "La compra no se ha completado. Inténtalo de nuevo."
 
 #: src/features/reports/ui/notebook/query-error.ts
 msgid "The question needs more memory than the browser allows. Try a shorter date range, fewer groupings or a limit."
@@ -22802,6 +22871,10 @@ msgstr "A"
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "To account"
 msgstr "Cuenta de destino"
+
+#: src/pages/settings/subscription/PlanSelection.tsx
+msgid "To change your plan, use the Budgero app on your Android phone."
+msgstr "Para cambiar de plan, usa la aplicación Budgero en tu teléfono Android."
 
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "To complete the goal"
@@ -25050,6 +25123,10 @@ msgstr "Intereses de deuda gestionados por YNAB conservados"
 msgid "You accepted the differences below. Import History keeps a summary of them."
 msgstr "Aceptaste las diferencias de abajo. El historial de importaciones guarda un resumen."
 
+#: src/features/subscription/api/usePlayBilling.ts
+msgid "You already have a subscription"
+msgstr "Ya tienes una suscripción"
+
 #. placeholder {0}: todayStr.slice(0, 7)
 #. placeholder {1}: budgetContext.summary
 #: src/features/ai/lib/chat-client.ts
@@ -25232,6 +25309,10 @@ msgstr "Puedes deshacerlo."
 msgid "You can't delete an account with a non-zero balance!"
 msgstr "¡No puedes eliminar una cuenta con saldo distinto de cero!"
 
+#: src/pages/settings/subscription/PlanSelection.tsx
+msgid "You did not subscribe in this app, so Google Play does not manage your subscription. You can change your plan or payment method where you subscribed."
+msgstr "No te suscribiste en esta aplicación, así que Google Play no gestiona tu suscripción. Puedes cambiar el plan o el método de pago donde te suscribiste."
+
 #: src/app/layout/AdminAccessRequiredCard.tsx
 msgid "You don't have permission to access the admin panel."
 msgstr "No tienes permiso para acceder al panel de administración."
@@ -25341,6 +25422,10 @@ msgstr "Gastaste {amount}."
 #: src/features/subscription/ui/SharedWorkspaceAccessRequired.tsx
 msgid "You still have a shared workspace membership, but that workspace is locked because the owner no longer has an active Budgero plan."
 msgstr "Todavía tienes membresía en un espacio de trabajo compartido, pero ese espacio está bloqueado porque el propietario ya no tiene un plan activo de Budgero."
+
+#: src/pages/settings/subscription/PlanSelection.tsx
+msgid "You subscribed through Google Play. Google Play handles your payment method, receipts and renewals."
+msgstr "Te suscribiste a través de Google Play. Google Play se encarga del método de pago, los recibos y las renovaciones."
 
 #. placeholder {0}: format(cancelledEndDate, 'MMM dd, yyyy')
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
@@ -25616,6 +25701,10 @@ msgstr "Tu suscripción está activa. Tu apoyo mantiene a Budgero independiente 
 #: src/features/subscription/api/useSubscription.ts
 msgid "Your subscription plan has been updated successfully."
 msgstr "Tu plan de suscripción se ha actualizado correctamente."
+
+#: src/features/subscription/api/usePlayBilling.ts
+msgid "Your subscription starts when Google Play has received the payment."
+msgstr "Tu suscripción empieza cuando Google Play haya recibido el pago."
 
 #: src/features/transactions/ui/SchedulingGuideDialog.tsx
 msgid "Your transaction is dated in the future"

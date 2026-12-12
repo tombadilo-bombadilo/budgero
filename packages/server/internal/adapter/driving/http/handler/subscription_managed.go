@@ -22,7 +22,7 @@ import (
 // provider (BILLING_CHECKOUT_PROVIDER, else Creem when configured, else
 // Lemon Squeezy).
 //
-// Creem is a "managed" provider (external.SubscriptionManager):
+// Creem and Google Play are "managed" providers (external.SubscriptionManager):
 // after every action and webhook Budgero re-reads the subscription and writes
 // its current state to the users row.
 
@@ -190,6 +190,9 @@ func (s *SubscriptionService) SyncManagedUser(ctx context.Context, userID, provi
 	if err != nil {
 		return err
 	}
+	if provider == domain.PaymentProviderGooglePlay {
+		return s.syncGooglePlayUser(ctx, user, subscriptionID)
+	}
 	snap, err := m.Snapshot(ctx, subscriptionID)
 	if err != nil {
 		return err
@@ -275,6 +278,12 @@ func (s *SubscriptionService) applyWebhookSubscription(ctx context.Context, m ex
 		log.Warn().Err(err).Str("provider", m.Name()).Str("subscription_id", payload.ID).Msg("Webhook: re-read failed, using payload")
 	}
 
+	return s.applySubscription(ctx, m, current, created)
+}
+
+// applySubscription stores a managed provider's current subscription state on
+// its user and records the analytics.
+func (s *SubscriptionService) applySubscription(ctx context.Context, m external.SubscriptionManager, current *external.SubscriptionSnapshot, created bool) error {
 	user, err := s.webhookUser(ctx, current.UserID, current.CustomerID)
 	if err != nil {
 		if errors.Is(err, domain.ErrUserNotFound) && subscriptionEnded(current.Status) {
@@ -313,7 +322,7 @@ func (s *SubscriptionService) applyWebhookSubscription(ctx context.Context, m ex
 		}
 	}
 
-	if s.analytics != nil && s.analytics.Enabled() && !m.IsSandbox() {
+	if s.analytics != nil && s.analytics.Enabled() && !m.IsSandbox() && !current.Test {
 		plan := analytics.PlanFromInterval(current.Interval)
 		switch {
 		case created && (!sameSub || (prevStatus != domain.SubscriptionActive && prevStatus != domain.SubscriptionTrialing)):

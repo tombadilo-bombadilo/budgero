@@ -13,6 +13,8 @@ import {
   useCreateCheckout,
 } from '@features/subscription/api/useSubscription';
 
+import { usePlayBilling } from '@features/subscription/api/usePlayBilling';
+import { yearlySavings, type PlanOffer } from '@features/subscription/lib/play-billing';
 import { capitalize } from '@shared/lib/utils';
 import { useConnectivity } from '@shared/hooks/useConnectivity';
 import {
@@ -66,7 +68,11 @@ export function useSubscriptionViewModel() {
     connectivityReady && (!connectivity.apiReachable || !connectivity.clerkToken);
 
   const invoices = invoicesData?.invoices || [];
-  const plans = useMemo(() => plansData?.plans || [], [plansData?.plans]);
+  const play = usePlayBilling(user);
+  const { inApp } = play;
+  const webPlans = useMemo(() => plansData?.plans || [], [plansData?.plans]);
+  // The Android app sells through Google Play only.
+  const plans: PlanOffer[] = inApp ? play.plans : webPlans;
 
   const betaExpiresAt = useMemo(
     () => (user?.beta_expires_at ? new Date(user.beta_expires_at) : null),
@@ -128,7 +134,9 @@ export function useSubscriptionViewModel() {
   }, [cancelledEndDate, currentTime]);
 
   const planIntervalKey =
-    subscriptionDetails?.interval ?? plans.find((p) => p.id === user?.variant_id)?.interval ?? null;
+    subscriptionDetails?.interval ??
+    webPlans.find((p) => p.id === user?.variant_id)?.interval ??
+    null;
   const planIntervalLabel = planIntervalKey
     ? PLAN_INTERVAL_LABELS[planIntervalKey] || capitalize(planIntervalKey)
     : null;
@@ -144,6 +152,9 @@ export function useSubscriptionViewModel() {
   const isFoundingMember = user?.is_founding_member ?? false;
   const hasBetaAccess = hasActiveBetaAccess(user, currentTime);
   const billingPortalAvailable = hasBillingPortalAccess(user);
+  const billedByGooglePlay = user?.payment_provider === 'googleplay' && billingPortalAvailable;
+  // Plan changes stay with the store that bills the subscription.
+  const canChangePlan = plans.length > 1 && inApp === billedByGooglePlay;
   const isSelfManagedTrial = isTrialing && !billingPortalAvailable;
   const canStartSubscription =
     shouldOfferCheckoutForStatus(effectiveSubscriptionStatus) &&
@@ -176,14 +187,14 @@ export function useSubscriptionViewModel() {
 
   const getPlanNameFromVariant = useCallback(
     (variantId?: string) => {
-      const plan = plans.find((p) => p.id === variantId);
+      const plan = webPlans.find((p) => p.id === variantId);
       if (plan) return plan.name;
       if (user?.is_founding_member) return t`Founding Member`;
       if (hasBetaAccess) return t`Free Access`;
       if (variantId) return t`Plan ${variantId}`;
       return t`Plan not set`;
     },
-    [plans, user?.is_founding_member, hasBetaAccess, t]
+    [webPlans, user?.is_founding_member, hasBetaAccess, t]
   );
 
   const planName = subscriptionDetails?.variant_name ?? getPlanNameFromVariant(user?.variant_id);
@@ -222,22 +233,38 @@ export function useSubscriptionViewModel() {
     await resumeMutation.mutateAsync();
   }, [resumeMutation]);
 
+  const { purchase: playPurchase, manage: managePlay } = play;
+  const currentToken = user?.subscription_id;
+
   const handlePlanChange = useCallback(async () => {
     if (!selectedPlan) return;
-    await updatePlanMutation.mutateAsync(selectedPlan);
+    if (inApp) {
+      const outcome = await playPurchase.mutateAsync({ planId: selectedPlan, currentToken });
+      if (outcome === 'canceled') return;
+    } else {
+      await updatePlanMutation.mutateAsync(selectedPlan);
+    }
     setShowPlanChangeDialog(false);
     setSelectedPlan(null);
-  }, [selectedPlan, updatePlanMutation]);
+  }, [selectedPlan, updatePlanMutation, inApp, playPurchase, currentToken]);
 
   const handleManageSubscription = useCallback(async () => {
+    if (inApp) {
+      managePlay.mutate();
+      return;
+    }
     await portalMutation.mutateAsync();
-  }, [portalMutation]);
+  }, [portalMutation, inApp, managePlay]);
 
   const handleStartSubscription = useCallback(
     async (variantId: string) => {
+      if (inApp) {
+        playPurchase.mutate({ planId: variantId });
+        return;
+      }
       await checkoutMutation.mutateAsync({ variantId, provider: devProvider });
     },
-    [checkoutMutation, devProvider]
+    [checkoutMutation, devProvider, inApp, playPurchase]
   );
 
   return {
@@ -248,6 +275,14 @@ export function useSubscriptionViewModel() {
     invoices,
     invoicesLoading,
     plans,
+    plansLoading: play.isLoading,
+    yearlySavingsPercent: yearlySavings(plans),
+    /** The Android app: no web checkout, portal or links to them. */
+    inApp,
+    /** False when this app version cannot sell subscriptions yet. */
+    purchasesOffered: !inApp || play.isOffered,
+    billedByGooglePlay,
+    canChangePlan,
 
     requiresOnline,
 
@@ -300,16 +335,16 @@ export function useSubscriptionViewModel() {
     selectedPlan,
     setSelectedPlan,
     handlePlanChange,
-    updatePlanMutation,
+    planChangePending: updatePlanMutation.isPending || playPurchase.isPending,
 
     handleManageSubscription,
-    portalMutation,
+    managePending: portalMutation.isPending || managePlay.isPending,
 
     handleStartSubscription,
     availableProviders,
     activeProvider,
     setDevProvider,
-    checkoutMutation,
+    checkoutPending: checkoutMutation.isPending || playPurchase.isPending,
   };
 }
 

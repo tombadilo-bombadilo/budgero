@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GoogleSignInPlugin.class);
         registerPlugin(BiometricVaultPlugin.class);
         registerPlugin(AppShellPlugin.class);
+        registerPlugin(PlayBillingPlugin.class);
         // A self-hosted server chosen in the "Server" dialog replaces the
         // built-in Budgero Cloud address.
         CapConfig selfHost = ServerStore.capacitorConfig(this);

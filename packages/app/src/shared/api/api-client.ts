@@ -299,7 +299,7 @@ export const authApi = {
   }) => apiClient.post('/profile/onboarding', payload),
 };
 
-export type PaymentProvider = 'lemonsqueezy' | 'creem';
+export type PaymentProvider = 'lemonsqueezy' | 'creem' | 'googleplay';
 
 /** Why the user cancelled, from the cancel dialog. */
 export interface CancelSubscriptionBody {
@@ -343,6 +343,14 @@ export const subscriptionApi = {
     }>('/subscription/checkout', {
       variant_id: variantId,
       ...(provider ? { provider } : {}),
+    }),
+  /** Android app: what to sell in Google Play. 404 = purchases are off. */
+  getGooglePlayConfig: () =>
+    apiClient.get<{ product_id: string; account_id: string }>('/subscription/googleplay'),
+  /** Checks a purchase made in the Android app and activates it. */
+  verifyGooglePlayPurchase: (purchaseToken: string) =>
+    apiClient.post<{ status: string }>('/subscription/googleplay/verify', {
+      purchase_token: purchaseToken,
     }),
   getCustomerPortal: () => apiClient.get<{ url: string }>('/subscription/portal'),
   /** The body is optional: the server stores reason and note after a successful cancel. */

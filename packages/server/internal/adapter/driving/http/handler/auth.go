@@ -680,6 +680,9 @@ func (h *Handlers) buildServiceUserResponse(ctx context.Context, user *domain.Us
 	if user.SubscriptionID != nil {
 		payload["subscription_id"] = *user.SubscriptionID
 	}
+	if user.PaymentProvider != "" {
+		payload["payment_provider"] = user.PaymentProvider
+	}
 	if user.CustomerID != nil {
 		payload["customer_id"] = *user.CustomerID
 	}

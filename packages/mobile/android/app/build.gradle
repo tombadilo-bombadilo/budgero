@@ -35,6 +35,8 @@ dependencies {
     implementation "androidx.credentials:credentials:1.6.0"
     implementation "androidx.credentials:credentials-play-services-auth:1.6.0"
     implementation "com.google.android.libraries.identity.googleid:googleid:1.2.1"
+    // Subscriptions through Google Play (PlayBillingPlugin)
+    implementation "com.android.billingclient:billing:9.2.1"
     // Fingerprint unlock (BiometricVaultPlugin)
     implementation "androidx.biometric:biometric:1.1.0"
     implementation fileTree(include: ['*.jar'], dir: 'libs')
