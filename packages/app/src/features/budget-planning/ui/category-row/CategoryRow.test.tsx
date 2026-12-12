@@ -149,12 +149,34 @@ describe('CategoryRow layouts', () => {
     expect(screen.queryByText('42%')).not.toBeInTheDocument();
   });
 
+  it('shows goal funding while the table row is collapsed', () => {
+    renderRow({ item: goalRow, mobileLayout: 'table' });
+    expect(screen.getByRole('progressbar', { name: 'Groceries' })).toHaveAttribute(
+      'aria-valuenow',
+      '42'
+    );
+    expect(screen.getByText('42%')).toBeInTheDocument();
+    expect(screen.queryByTestId('goal-section')).not.toBeInTheDocument();
+  });
+
+  it('long pressing a table name selects without also expanding', async () => {
+    const user = userEvent.setup();
+    const onLongPress = vi.fn();
+    const { props } = renderRow({ mobileLayout: 'table', onLongPress, longPressDuration: 0 });
+    await user.pointer([
+      { keys: '[TouchA>]', target: screen.getByTitle('Groceries') },
+      { keys: '[/TouchA]' },
+    ]);
+    expect(onLongPress).toHaveBeenCalledOnce();
+    expect(props.onToggleExpand).not.toHaveBeenCalled();
+  });
+
   it('table layout toggles via the name cell and shows actions when expanded', async () => {
     const user = userEvent.setup();
     const { props, unmount } = renderRow({ mobileLayout: 'table' });
-    const nameCell = screen.getByTitle('Groceries').parentElement as HTMLElement;
+    const nameCell = screen.getByTitle('Groceries').closest('[aria-expanded]') as HTMLElement;
     expect(nameCell).toHaveAttribute('aria-expanded', 'false');
-    expect(nameCell).toHaveAttribute('role', 'button');
+    expect(nameCell).toHaveRole('button');
     await user.click(nameCell);
     expect(props.onToggleExpand).toHaveBeenCalledTimes(1);
     nameCell.focus();

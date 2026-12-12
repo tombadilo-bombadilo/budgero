@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
 import { cn } from '@shared/lib/utils';
 import {
@@ -19,6 +19,8 @@ interface ValueChangeStatProps {
   accountCurrency: string;
   budgetCurrency: string;
   size?: 'sm' | 'md';
+  /** `stat` stacks label above value (desktop bar); `row` spans full width (mobile summary card). */
+  variant?: 'stat' | 'row';
 }
 
 /** Signed daily deltas as bars around a zero baseline. Direction carries
@@ -84,6 +86,7 @@ export function ValueChangeStat({
   accountCurrency,
   budgetCurrency,
   size = 'sm',
+  variant = 'stat',
 }: ValueChangeStatProps) {
   const { t } = useLingui();
 
@@ -92,38 +95,49 @@ export function ValueChangeStat({
   const Icon = positive30 ? ArrowUpRight : ArrowDownRight;
   const colorClass = positive30 ? 'text-success' : 'text-destructive';
   const latest = history.length > 0 ? history[history.length - 1] : null;
+  const isRow = variant === 'row';
 
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="text-left cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className={cn(
+            'cursor-pointer text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+            isRow
+              ? 'flex w-full items-center justify-between gap-2 px-3 py-2 transition-colors hover:bg-muted/40'
+              : 'rounded-sm'
+          )}
           aria-label={t`Value change details`}
         >
           <span
             className={cn(
-              'flex items-center gap-1 text-muted-foreground',
-              size === 'sm' ? 'text-[0.625rem]' : 'text-xs'
+              'flex items-center gap-1.5 text-muted-foreground',
+              isRow ? 'text-[0.6875rem]' : size === 'sm' ? 'text-[0.625rem]' : 'text-xs'
             )}
           >
             <Trans>
-              <Icon className={cn('h-3 w-3', colorClass)} />
+              <Icon className={cn(isRow ? 'h-3.5 w-3.5 shrink-0' : 'h-3 w-3', colorClass)} />
               Value change (30d)
             </Trans>
           </span>
-          <p
-            className={cn(
-              'font-bold tabular-nums',
-              size === 'sm' ? 'text-sm' : 'text-base',
-              colorClass
-            )}
-          >
-            {formatBudgetMilliAmount(summary.last30Days)}
-          </p>
+          <span className={cn(isRow && 'inline-flex shrink-0 items-center gap-1')}>
+            <span
+              className={cn(
+                'tabular-nums',
+                isRow
+                  ? 'text-xs font-semibold'
+                  : cn('block font-bold', size === 'sm' ? 'text-sm' : 'text-base'),
+                colorClass
+              )}
+            >
+              {formatBudgetMilliAmount(summary.last30Days)}
+            </span>
+            {isRow && <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />}
+          </span>
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-72 space-y-3" align="end">
+      <PopoverContent className="w-[min(18rem,calc(100vw-1.5rem))] space-y-3" align="end">
         <div>
           <p className="text-sm font-medium">
             <Trans>Value change</Trans>

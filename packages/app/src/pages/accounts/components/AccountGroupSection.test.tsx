@@ -134,32 +134,3 @@ describe('AccountGroupSection balances', () => {
     expect(row.getByTestId('account-native-balance').textContent).toContain('0,5 BTC');
   });
 });
-
-describe('AccountGroupSection layout modes', () => {
-  const checking = [
-    {
-      ID: 2,
-      Name: 'Everyday Checking',
-      Type: 'savings',
-      Currency: 'EUR',
-      BalanceNative: 500_000,
-      BalanceConverted: 500_000,
-    },
-  ];
-
-  it('keeps Card chrome and type subtitle when tight is off (Cards/Compact/Table)', () => {
-    const { container } = renderGroup(checking);
-    expect(container.querySelector('[data-slot="card"]')).not.toBeNull();
-    expect(container.querySelector('[data-accounts-group-sticky]')).toBeNull();
-    expect(screen.getByText(/savings/i)).toBeVisible();
-  });
-
-  it('uses sticky one-row groups without Card chrome when tight', () => {
-    const { container } = renderGroup(checking, { tight: true });
-    expect(container.querySelector('[data-slot="card"]')).toBeNull();
-    expect(container.querySelector('[data-accounts-group-sticky]')).not.toBeNull();
-    // Type subtitle is omitted on Tight one-line rows.
-    expect(screen.queryByText(/savings/i)).toBeNull();
-    expect(screen.getByText('Everyday Checking')).toBeVisible();
-  });
-});

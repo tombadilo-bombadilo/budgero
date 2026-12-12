@@ -116,7 +116,7 @@ const AccountItem = React.memo(function AccountItem({
               type={account.Type}
               currency={account.Currency}
               variant="chip"
-              className="h-3.5 w-3.5 flex-shrink-0"
+              className="size-5 shrink-0"
             />
           )}
           <span className="truncate flex-1 min-w-0">{account.Name}</span>

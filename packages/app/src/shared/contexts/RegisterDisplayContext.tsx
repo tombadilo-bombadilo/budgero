@@ -12,7 +12,7 @@ export interface RegisterDisplay {
 }
 
 const RegisterDisplayContext = createContext<RegisterDisplay>({
-  compactRows: false,
+  compactRows: true,
   sameDayOrder: 'newest',
   showTime: false,
 });

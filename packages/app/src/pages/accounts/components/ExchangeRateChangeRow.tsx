@@ -1,6 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import {
   useRevaluationHistory,
   type RevaluationSummary,
@@ -62,31 +62,48 @@ export function ExchangeRateChangeRow({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-3 rounded-md border border-dashed bg-muted/30 px-3 py-2 text-left text-xs hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className="group flex w-full cursor-pointer flex-col gap-2 rounded-xl border border-dashed border-border/80 bg-card/80 px-3 py-2.5 text-left text-xs transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:grid md:grid-cols-[auto_minmax(0,1fr)_auto_auto] md:items-center md:gap-x-3 md:gap-y-0.5 md:px-4"
         data-testid="exchange-rate-change-row"
       >
-        <Icon className={cn('h-4 w-4 shrink-0', tone(latest.DeltaConverted))} />
-        <span className="min-w-0 flex-1">
-          <span className="font-medium">
-            <Trans>Exchange rate change</Trans>
+        <span className="flex w-full items-start gap-2.5 md:contents">
+          <span
+            className={cn(
+              'mt-0.5 grid size-6 shrink-0 place-items-center rounded-full md:col-start-1 md:row-span-2 md:mt-0 md:size-7',
+              latest.DeltaConverted >= 0 ? 'bg-success/10' : 'bg-destructive/10'
+            )}
+          >
+            <Icon
+              className={cn('h-3.5 w-3.5 shrink-0 md:h-4 md:w-4', tone(latest.DeltaConverted))}
+            />
           </span>
-          <span className="text-muted-foreground">
-            {' · '}
-            {dateLabel(latest.Date)}
-            {' · '}1 {accountCurrency} = {formatRate(latest.NewRate)} {budgetCurrency}
+          <span className="min-w-0 flex-1 md:col-start-2 md:row-start-1">
+            <span className="block font-semibold text-foreground md:inline">
+              <Trans>Exchange rate change</Trans>
+            </span>
+            <span className="block text-[0.6875rem] text-muted-foreground tabular-nums md:inline md:text-xs">
+              <span className="hidden md:inline">{' · '}</span>
+              {dateLabel(latest.Date)}
+              {' · '}1 {accountCurrency} = {formatRate(latest.NewRate)} {budgetCurrency}
+            </span>
           </span>
-          <span className="block text-muted-foreground">
+          <span
+            className={cn(
+              'shrink-0 font-semibold font-mono tabular-nums md:col-start-3 md:row-span-2 md:text-sm',
+              tone(latest.DeltaConverted)
+            )}
+            data-testid="exchange-rate-change-amount"
+          >
+            {formatBudgetMilliAmount(latest.DeltaConverted)}
+          </span>
+        </span>
+        <span className="flex w-full items-center justify-between gap-3 border-t border-border/50 pt-1.5 md:contents">
+          <span className="min-w-0 flex-1 text-[0.6875rem] leading-snug text-muted-foreground md:col-start-2 md:row-start-2 md:text-xs">
             <Trans>Not a transaction. Your {accountCurrency} balance did not change.</Trans>
           </span>
-        </span>
-        <span
-          className={cn('shrink-0 font-semibold tabular-nums', tone(latest.DeltaConverted))}
-          data-testid="exchange-rate-change-amount"
-        >
-          {formatBudgetMilliAmount(latest.DeltaConverted)}
-        </span>
-        <span className="shrink-0 font-medium text-primary">
-          <Trans>Why?</Trans>
+          <span className="inline-flex shrink-0 items-center gap-0.5 font-medium text-primary transition-colors group-hover:text-primary/80 md:col-start-4 md:row-span-2">
+            <Trans>Why?</Trans>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+          </span>
         </span>
       </button>
 
@@ -98,11 +115,11 @@ export function ExchangeRateChangeRow({
           <div className="space-y-1 rounded-md border bg-muted/30 p-3 text-xs">
             {recent.map((row) => (
               <div key={row.Date} className="flex items-baseline justify-between gap-3">
-                <span className="text-muted-foreground">
+                <span className="min-w-0 text-muted-foreground">
                   {dateLabel(row.Date)}
                   {' · '}1 {accountCurrency} = {formatRate(row.NewRate)} {budgetCurrency}
                 </span>
-                <span className={cn('tabular-nums', tone(row.DeltaConverted))}>
+                <span className={cn('shrink-0 tabular-nums', tone(row.DeltaConverted))}>
                   {formatBudgetMilliAmount(row.DeltaConverted)}
                 </span>
               </div>

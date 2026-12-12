@@ -110,6 +110,7 @@ describe('funding priority controls', () => {
     const noop = vi.fn();
     const mobile = () => (
       <CategoryRowTableLayout
+        goalProgress={0}
         item={row}
         isExpanded
         isHighlighted={false}

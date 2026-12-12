@@ -4,7 +4,6 @@ import { FundingPriorityEditor } from '@features/category-management/ui/FundingP
 import { Edit3, Trash, ChevronRight, EyeOff } from 'lucide-react';
 import type { PointerEvent, MouseEvent } from 'react';
 import { cn } from '@shared/lib/utils';
-import { buttonizeProps } from '@shared/lib/a11y';
 import { Button } from '@shared/ui/button';
 import type { BudgetRow } from '@features/budget-planning/lib/budget-transforms';
 import type { MilliUnits } from '@shared/lib/currency/milli';
@@ -14,15 +13,14 @@ import { ActivityButton } from './ActivityButton';
 import { CategoryGoalSection } from './CategoryGoalSection';
 import { getStatusColor, getStatusDotClasses, type StatusColorParams } from './category-row.utils';
 import {
-  MOBILE_DENSE_ROW_PY,
   MOBILE_TABLE_ALLOCATED_CELL,
   MOBILE_TABLE_AVAILABLE_CELL,
   MOBILE_TABLE_GRID,
-  MOBILE_TIGHT_ROW_PY,
 } from '../mobile-table-columns';
 
 export interface CategoryRowTableLayoutProps {
   item: BudgetRow;
+  goalProgress: number;
   isExpanded: boolean;
   isHighlighted: boolean;
   isSelected: boolean;
@@ -31,15 +29,12 @@ export interface CategoryRowTableLayoutProps {
   selectedBudgetId: number;
   highlightAllocated: boolean;
   highlightGoalSection: boolean;
-  /** Tight layout uses slightly denser vertical padding. */
-  densePadding?: boolean;
   onEditCategory: (item: BudgetRow) => void;
   onDeleteCategory: (item: BudgetRow) => void;
   onHideCategory?: (item: BudgetRow) => void;
   onUpdateAssignment: (categoryId: number, value: number) => Promise<void>;
   onActivityClick: (categoryId: number, categoryName: string) => void;
   onMoveMoney?: (sourceCategoryId: number, amount: number, target: number | 'rta') => Promise<void>;
-  onToggleExpand?: () => void;
   setIsEditingAllocated: (editing: boolean) => void;
   moveOpen: boolean;
   setMoveOpen: (open: boolean) => void;
@@ -58,6 +53,7 @@ export interface CategoryRowTableLayoutProps {
 
 export function CategoryRowTableLayout({
   item,
+  goalProgress,
   isExpanded,
   isHighlighted,
   isSelected,
@@ -66,14 +62,12 @@ export function CategoryRowTableLayout({
   selectedBudgetId,
   highlightAllocated,
   highlightGoalSection,
-  densePadding = false,
   onEditCategory,
   onDeleteCategory,
   onHideCategory,
   onUpdateAssignment,
   onActivityClick,
   onMoveMoney,
-  onToggleExpand,
   setIsEditingAllocated,
   moveOpen,
   setMoveOpen,
@@ -102,7 +96,7 @@ export function CategoryRowTableLayout({
       role="presentation"
       data-category-id={item.categoryId}
       className={cn(
-        'border-b border-border/30 bg-card transition-colors select-none',
+        'border-b border-border/30 bg-card motion-safe:transition-colors select-none',
         isHighlighted && 'bg-primary/5',
         isSelected && 'bg-primary/10'
       )}
@@ -113,40 +107,50 @@ export function CategoryRowTableLayout({
       onClick={handleClick}
     >
       {/* Table row */}
-      <div
-        className={cn(
-          MOBILE_TABLE_GRID,
-          'pl-1 pr-2',
-          densePadding ? MOBILE_TIGHT_ROW_PY : MOBILE_DENSE_ROW_PY
-        )}
-      >
+      <div className={cn(MOBILE_TABLE_GRID, 'min-h-12 pl-1 pr-2')}>
         {/* Category name column */}
-        <div
-          className="relative flex items-center gap-1 min-w-0 cursor-pointer after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']"
+        <button
+          type="button"
+          className="flex min-h-12 text-left items-center gap-1 min-w-0 cursor-pointer"
           data-select-handle
-          {...buttonizeProps((e) => {
-            e.stopPropagation();
-            onToggleExpand?.();
-          })}
           aria-expanded={isExpanded}
         >
           <ChevronRight
             className={cn(
-              'h-2.5 w-2.5 shrink-0 text-muted-foreground/40 motion-safe:transition-transform',
+              'size-3.5 shrink-0 text-muted-foreground motion-safe:transition-transform',
               isExpanded && 'rotate-90'
             )}
           />
-          <span
-            className={cn(
-              'inline-flex h-1.5 w-1.5 shrink-0 rounded-full',
-              getStatusDotClasses(statusColor)
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1">
+              <span className="truncate text-[0.8125rem] font-medium" title={item.name}>
+                {item.name}
+              </span>
+              <FundingPriorityBadge budgetId={selectedBudgetId} priority={item.fundingPriority} />
+            </span>
+            {item.goal && (
+              <span className="flex items-center gap-1.5">
+                <span
+                  role="progressbar"
+                  aria-label={item.name}
+                  aria-valuenow={Math.round(goalProgress)}
+                  className="h-1 min-w-0 max-w-24 flex-1 overflow-hidden rounded-full bg-muted"
+                >
+                  <span
+                    className={cn(
+                      'block h-full origin-left rounded-full motion-safe:starting:scale-x-0 motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out',
+                      statusColor === 'muted' ? 'bg-primary' : getStatusDotClasses(statusColor)
+                    )}
+                    style={{ transform: `scaleX(${goalProgress / 100})` }}
+                  />
+                </span>
+                <span className="text-[0.625rem] leading-3 text-muted-foreground tabular-nums">
+                  {Math.round(goalProgress)}%
+                </span>
+              </span>
             )}
-          />
-          <span className="text-[0.6875rem] truncate" title={item.name}>
-            {item.name}
           </span>
-          <FundingPriorityBadge budgetId={selectedBudgetId} priority={item.fundingPriority} />
-        </div>
+        </button>
 
         {/* Allocated column */}
         <div
@@ -161,11 +165,11 @@ export function CategoryRowTableLayout({
             inputAlign="right"
             placeholder="0"
             displayClassName={cn(
-              'text-[0.6875rem] font-medium text-foreground tabular-nums',
+              'text-xs font-medium text-foreground tabular-nums',
               highlightAllocated && 'ring-1 ring-primary/60 bg-primary/10'
             )}
             inputClassName={cn(
-              'h-5 text-[0.6875rem] text-right w-full',
+              'h-9 text-xs text-right w-full',
               highlightAllocated && 'ring-1 ring-primary/60'
             )}
           />
@@ -188,25 +192,25 @@ export function CategoryRowTableLayout({
             initMovePopover={initMovePopover}
             onConfirmMove={confirmMove}
             className="flex items-center justify-end gap-0.5 whitespace-nowrap"
-            triggerClassName="text-[0.6875rem] font-medium tabular-nums"
+            triggerClassName="text-xs font-medium tabular-nums"
             fallbackClassName={cn(
-              'text-[0.6875rem] font-medium tabular-nums',
+              'text-xs font-medium tabular-nums',
               item.available < 0 ? 'text-red-600 dark:text-red-400' : 'text-foreground'
             )}
           />
         </div>
       </div>
 
-      {/* Expanded section - Activity, Goals, and Actions */}
+      {/* Expanded section - Activity, Funding priority, Goal, and Actions */}
       {isExpanded && (
         <div
           className={cn(
-            'border-t border-border/30 bg-muted/20 px-2 py-1.5 text-[0.6875rem]',
+            'divide-y divide-border/60 border-t border-border/60 bg-muted/35 px-3 text-xs motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 duration-200',
             highlightGoalSection && 'ring-1 ring-primary/60 bg-primary/10'
           )}
         >
-          {/* Activity row */}
-          <div className="flex items-center justify-between gap-2 py-1">
+          {/* Activity */}
+          <div className="flex items-center justify-between gap-2 py-2.5">
             <span className="text-muted-foreground">
               <Trans>Activity</Trans>
             </span>
@@ -215,7 +219,7 @@ export function CategoryRowTableLayout({
               globalLocalizer={globalLocalizer}
               onActivityClick={onActivityClick}
               className={cn(
-                'flex items-center gap-1 font-medium transition-colors hover:text-primary',
+                'flex items-center gap-1 font-medium tabular-nums transition-colors hover:text-primary',
                 item.activity < 0
                   ? 'text-red-600 dark:text-red-400'
                   : item.activity > 0
@@ -226,8 +230,28 @@ export function CategoryRowTableLayout({
             />
           </div>
 
-          {/* Actions row */}
-          <div className="flex items-center justify-between gap-2 py-1 border-t border-border/20">
+          {/* Funding priority */}
+          <div className="py-2.5">
+            <FundingPriorityEditor
+              budgetId={selectedBudgetId}
+              categoryIds={[item.categoryId]}
+              priority={item.fundingPriority ?? 3}
+              compact
+            />
+          </div>
+
+          {/* Goal section (differentiated card) */}
+          <div className="py-2.5">
+            <CategoryGoalSection
+              item={item}
+              globalLocalizer={globalLocalizer}
+              selectedBudgetId={selectedBudgetId}
+              currentMonth={currentMonth}
+            />
+          </div>
+
+          {/* Actions row (last) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 py-2">
             <span className="text-muted-foreground">
               <Trans>Actions</Trans>
             </span>
@@ -235,7 +259,7 @@ export function CategoryRowTableLayout({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-6 px-2 text-[0.6875rem]"
+                className="h-8 px-2 text-xs"
                 onClick={() => onEditCategory(item)}
               >
                 <Trans>
@@ -247,7 +271,7 @@ export function CategoryRowTableLayout({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-6 px-2 text-[0.6875rem]"
+                  className="h-8 px-2 text-xs"
                   onClick={(e) => {
                     e.stopPropagation();
                     onHideCategory(item);
@@ -262,7 +286,7 @@ export function CategoryRowTableLayout({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-6 px-2 text-[0.6875rem] text-destructive hover:text-destructive"
+                className="h-8 px-2 text-xs text-destructive hover:text-destructive"
                 onClick={() => onDeleteCategory(item)}
               >
                 <Trans>
@@ -271,23 +295,6 @@ export function CategoryRowTableLayout({
                 </Trans>
               </Button>
             </div>
-          </div>
-
-          <div className="border-t border-border/20 py-2">
-            <FundingPriorityEditor
-              budgetId={selectedBudgetId}
-              categoryIds={[item.categoryId]}
-              priority={item.fundingPriority ?? 3}
-            />
-          </div>
-          {/* Goal section */}
-          <div className="pt-1 border-t border-border/20">
-            <CategoryGoalSection
-              item={item}
-              globalLocalizer={globalLocalizer}
-              selectedBudgetId={selectedBudgetId}
-              currentMonth={currentMonth}
-            />
           </div>
         </div>
       )}

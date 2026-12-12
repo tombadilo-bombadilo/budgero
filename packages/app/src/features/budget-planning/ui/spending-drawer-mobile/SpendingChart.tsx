@@ -3,7 +3,6 @@ import { memo, useMemo } from 'react';
 import { parseISO } from 'date-fns';
 import { formatDate as format } from '@shared/lib/date-format';
 import type { EChartsCoreOption } from 'echarts/core';
-import { Card, CardContent } from '@shared/ui/card';
 import { EChart } from '@shared/ui/echart';
 import {
   useChartPalette,
@@ -123,19 +122,17 @@ export const SpendingChart = memo(function SpendingChart({
   }, [cumulativeData, maxValue, shouldShowBudgetPace, globalLocalizer, palette, t]);
 
   return (
-    <Card>
-      <CardContent className="p-3">
-        <h3 className="text-sm font-medium text-muted-foreground mb-3">
-          <Trans>Spending Pattern</Trans>
-        </h3>
-        {cumulativeData.length > 0 ? (
-          <EChart option={option} ariaLabel="Spending pattern chart" className="h-32 w-full" />
-        ) : (
-          <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">
-            <Trans>No spending data</Trans>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+    <section className="overflow-hidden rounded-xl border border-border/60 bg-card p-3">
+      <h3 className="mb-2.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">
+        <Trans>Spending Pattern</Trans>
+      </h3>
+      {cumulativeData.length > 0 ? (
+        <EChart option={option} ariaLabel="Spending pattern chart" className="h-32 w-full" />
+      ) : (
+        <div className="flex h-32 items-center justify-center text-sm text-muted-foreground">
+          <Trans>No spending data</Trans>
+        </div>
+      )}
+    </section>
   );
 });

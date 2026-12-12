@@ -105,10 +105,13 @@ export function useBudgetTableState({
 
   const expandedCategories =
     sharedExpandedCategories !== undefined ? sharedExpandedCategories : internalExpandedCategories;
-  const setExpandedCategories =
-    sharedExpandedCategories !== undefined && onSharedExpandedCategoriesChange
-      ? onSharedExpandedCategoriesChange
-      : setInternalExpandedCategories;
+  const setExpandedCategories = useMemo(
+    () =>
+      sharedExpandedCategories !== undefined && onSharedExpandedCategoriesChange
+        ? onSharedExpandedCategoriesChange
+        : setInternalExpandedCategories,
+    [sharedExpandedCategories, onSharedExpandedCategoriesChange]
+  );
 
   const searchTerm = externalSearchTerm !== undefined ? externalSearchTerm : internalSearchTerm;
 
@@ -427,7 +430,9 @@ export function useBudgetTableState({
 
   return {
     collapsedGroups,
+    setCollapsedGroups,
     expandedCategories,
+    setExpandedCategories,
     searchTerm,
     highlightedCategoryId,
 

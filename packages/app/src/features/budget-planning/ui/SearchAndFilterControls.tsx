@@ -19,6 +19,8 @@ interface SearchAndFilterControlsProps {
   hideResetOrder?: boolean;
   disableSticky?: boolean;
   extraButtons?: ReactNode;
+  /** Optional accessory rendered right beside the category filter select (e.g. mobile round + button). */
+  filterTrailing?: ReactNode;
   inlineFilterOnDesktop?: boolean;
 }
 
@@ -35,6 +37,7 @@ export function SearchAndFilterControls({
   hideResetOrder = false,
   disableSticky = false,
   extraButtons,
+  filterTrailing,
   inlineFilterOnDesktop = false,
 }: SearchAndFilterControlsProps) {
   const { t } = useLingui();
@@ -44,14 +47,24 @@ export function SearchAndFilterControls({
   }
 
   const filterSelect =
-    !hideFilter && viewMenu ? (
+    !hideFilter && (viewMenu || filterTrailing) ? (
       <div
         className={cn(
-          'w-full min-w-0',
-          inlineFilterOnDesktop && 'lg:w-auto lg:min-w-[150px] lg:max-w-[220px] lg:flex-none'
+          'flex w-full min-w-0 items-center gap-1.5',
+          inlineFilterOnDesktop && 'lg:w-auto lg:flex-none'
         )}
       >
-        {viewMenu}
+        {viewMenu && (
+          <div
+            className={cn(
+              'min-w-0 flex-1',
+              inlineFilterOnDesktop && 'lg:w-auto lg:min-w-[150px] lg:max-w-[220px] lg:flex-none'
+            )}
+          >
+            {viewMenu}
+          </div>
+        )}
+        {filterTrailing}
       </div>
     ) : null;
 

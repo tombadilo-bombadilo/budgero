@@ -9,11 +9,11 @@ import {
   Palette,
   Download,
   Home,
-  Smartphone,
   Activity,
   Languages,
   List,
   PanelLeft,
+  Table2,
   Type,
 } from 'lucide-react';
 import { TEXT_SIZE_SCALE, type TextSize } from '@shared/lib/text-size/text-size';
@@ -21,12 +21,7 @@ import { useIsMobile } from '@shared/hooks/useIsMobile';
 import { Button } from '@shared/ui/button';
 import { usePWA } from '@shared/hooks/usePWA';
 import { RadioGroup, RadioGroupItem } from '@shared/ui/radio-group';
-import {
-  useUiStore,
-  type HomePageOption,
-  type ClassicFontId,
-  type MobileBudgetLayout,
-} from '@shared/store/useUiStore';
+import { useUiStore, type HomePageOption, type ClassicFontId } from '@shared/store/useUiStore';
 import { Switch } from '@shared/ui/switch';
 import {
   sidebarPinMinWidth,
@@ -34,14 +29,12 @@ import {
 } from '@shared/ui/sidebar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
 import { useThemePreset } from '@shared/contexts/ThemePresetContext';
-import { PLANNING_DESKTOP_BREAKPOINT } from '@features/budget-planning/lib/layout-breakpoint';
 import { cn } from '@shared/lib/utils';
 import { AccountOrderCard } from '@features/account-management/ui/AccountOrderCard';
 import { SettingsPageHeader } from '@pages/settings/SettingsPageHeader';
 import {
   useDialogBackgroundBlurPreference,
   useHideZeroAmountsPreference,
-  useCompactBudgetRowsPreference,
   useCompactTransactionRowsPreference,
   useInlineTransactionEntryPreference,
   usePlanningNumberAnimationsPreference,
@@ -51,9 +44,7 @@ import {
 
 export default function AppearancePage() {
   const { t } = useLingui();
-  // Follow the Planning page's own breakpoint, not the app shell's: show the
-  // options for the layout this screen actually gets.
-  const planningIsMobile = useIsMobile(PLANNING_DESKTOP_BREAKPOINT);
+  const isMobile = useIsMobile();
 
   const { installApp, installSupport, installInstructions, canInstall } = usePWA();
   const homePage = useUiStore((state) => state.homePage);
@@ -68,15 +59,6 @@ export default function AppearancePage() {
   const pinMinWidth = sidebarPinMinWidth(TEXT_SIZE_SCALE[textSize]);
   const canPinSidebar = !useIsMobile(pinMinWidth);
   const setSidebarPinned = useUiStore((state) => state.setSidebarPinned);
-  const {
-    compactBudgetRows,
-    updateCompactBudgetRows,
-    isUpdating: isUpdatingCompactBudgetRows,
-  } = useCompactBudgetRowsPreference();
-  const compactMobileLayout = useUiStore((state) => state.compactMobileLayout);
-  const setCompactMobileLayout = useUiStore((state) => state.setCompactMobileLayout);
-  const mobileBudgetLayout = useUiStore((state) => state.mobileBudgetLayout);
-  const setMobileBudgetLayout = useUiStore((state) => state.setMobileBudgetLayout);
   const {
     planningNumberAnimations,
     updatePlanningNumberAnimations,
@@ -446,40 +428,6 @@ export default function AppearancePage() {
           <Separator />
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <Label htmlFor="compact-transaction-rows">
-                <Trans>Row density</Trans>
-              </Label>
-              <p className="text-sm text-muted-foreground">
-                <Trans>Compact rows fit more transactions on screen (desktop register).</Trans>
-              </p>
-            </div>
-            <Select
-              value={compactTransactionRows ? 'compact' : 'comfortable'}
-              onValueChange={(value) => {
-                trackSettingChanged(
-                  'transaction_row_density',
-                  value === 'compact' ? 'compact' : 'comfortable'
-                );
-                updateCompactTransactionRows(value === 'compact');
-              }}
-              disabled={isUpdatingCompactTransactionRows}
-            >
-              <SelectTrigger id="compact-transaction-rows" className="w-36 shrink-0">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="comfortable">
-                  <Trans>Comfortable</Trans>
-                </SelectItem>
-                <SelectItem value="compact">
-                  <Trans>Compact</Trans>
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <Separator />
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
               <Label htmlFor="same-day-transaction-order">
                 <Trans>Order within a day</Trans>
               </Label>
@@ -606,139 +554,52 @@ export default function AppearancePage() {
 
       <AccountOrderCard />
 
-      <Card className={cn(planningIsMobile && 'hidden')}>
+      <Card className={cn(isMobile && 'hidden')}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Trans>
-              <Home className="h-5 w-5" />
-              Budget Table
+              <Table2 className="h-5 w-5" />
+              Tables
             </Trans>
           </CardTitle>
           <CardDescription>
-            <Trans>Desktop-only layout preferences for budgeting.</Trans>
+            <Trans>Desktop table layout preferences for Planning and Transactions.</Trans>
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <Label htmlFor="budget-row-density">
+              <Label htmlFor="table-row-density">
                 <Trans>Row density</Trans>
               </Label>
               <p className="text-sm text-muted-foreground">
-                <Trans>Compact rows fit more categories on screen (table view).</Trans>
+                <Trans>
+                  Compact rows fit more categories and transactions on screen (desktop).
+                </Trans>
               </p>
             </div>
             <Select
-              value={compactBudgetRows ? 'compact' : 'comfortable'}
+              value={compactTransactionRows ? 'compact' : 'comfortable'}
               onValueChange={(value) => {
-                trackSettingChanged(
-                  'budget_row_density',
-                  value === 'compact' ? 'compact' : 'comfortable'
-                );
-                updateCompactBudgetRows(value === 'compact');
+                const density = value === 'compact' ? 'compact' : 'comfortable';
+                trackSettingChanged('transaction_row_density', density);
+                trackSettingChanged('budget_row_density', density);
+                updateCompactTransactionRows(value === 'compact');
               }}
-              disabled={isUpdatingCompactBudgetRows}
+              disabled={isUpdatingCompactTransactionRows}
             >
-              <SelectTrigger id="budget-row-density" className="w-36 shrink-0">
+              <SelectTrigger id="table-row-density" className="w-36 shrink-0">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="comfortable">
-                  <Trans>Comfortable</Trans>
-                </SelectItem>
                 <SelectItem value="compact">
                   <Trans>Compact</Trans>
                 </SelectItem>
+                <SelectItem value="comfortable">
+                  <Trans>Comfortable</Trans>
+                </SelectItem>
               </SelectContent>
             </Select>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className={cn(!planningIsMobile && 'hidden')}>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Trans>
-              <Smartphone className="h-5 w-5" />
-              Mobile Budget View
-            </Trans>
-          </CardTitle>
-          <CardDescription>
-            <Trans>Mobile-only layout preferences for budgeting.</Trans>
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <Label htmlFor="compact-mobile-layout">
-                <Trans>Compact header</Trans>
-              </Label>
-              <p className="text-sm text-muted-foreground">
-                <Trans>Show only month selector and ready to assign in the budget header.</Trans>
-              </p>
-            </div>
-            <Switch
-              id="compact-mobile-layout"
-              checked={compactMobileLayout}
-              onCheckedChange={setCompactMobileLayout}
-            />
-          </div>
-          <Separator />
-          <div className="space-y-3">
-            <div className="space-y-0.5">
-              <Label>
-                <Trans>Budget layout</Trans>
-              </Label>
-              <p className="text-sm text-muted-foreground">
-                <Trans>Choose how categories are displayed.</Trans>
-              </p>
-            </div>
-            <RadioGroup
-              value={mobileBudgetLayout}
-              onValueChange={(value) => setMobileBudgetLayout(value as MobileBudgetLayout)}
-              className="space-y-2"
-            >
-              {(
-                [
-                  {
-                    value: 'cards',
-                    title: t`Cards`,
-                    description: t`Full cards with all details visible.`,
-                  },
-                  {
-                    value: 'compact',
-                    title: t`Compact cards`,
-                    description: t`Smaller cards, Activity hidden.`,
-                  },
-                  {
-                    value: 'table',
-                    title: t`Table`,
-                    description: t`Minimal rows, tap to expand.`,
-                  },
-                  {
-                    value: 'tight',
-                    title: t`Tight`,
-                    description: t`Minimal top bar and toolbar; one-row lists on Planning, Accounts, and Transactions; sticky group headers.`,
-                  },
-                ] satisfies { value: MobileBudgetLayout; title: string; description: string }[]
-              ).map((option) => {
-                const id = `mobile-budget-layout-${option.value}`;
-                return (
-                  <div
-                    key={option.value}
-                    className="flex items-start gap-3 rounded-lg border border-border/70 px-3 py-2"
-                  >
-                    <RadioGroupItem value={option.value} id={id} className="mt-0.5" />
-                    <div className="space-y-0.5">
-                      <Label htmlFor={id} className="text-sm">
-                        {option.title}
-                      </Label>
-                      <p className="text-xs text-muted-foreground">{option.description}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </RadioGroup>
           </div>
         </CardContent>
       </Card>

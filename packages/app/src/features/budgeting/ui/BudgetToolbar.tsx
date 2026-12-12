@@ -1,5 +1,15 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Eye, EyeOff, ChevronUp, ChevronDown, Target, MoreHorizontal } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  ChevronUp,
+  ChevronDown,
+  Target,
+  MoreHorizontal,
+  Plus,
+  ArrowUpDown,
+  Check,
+} from 'lucide-react';
 import { AssignDropdown } from '@features/budget-planning/ui/assign-dropdown';
 import { SearchAndFilterControls } from '@features/budget-planning/ui/SearchAndFilterControls';
 import type { BudgetTableToolbarControls } from '@features/budget-planning/ui/BudgetTable';
@@ -54,6 +64,11 @@ interface BudgetToolbarProps {
   /** Desktop table only: show/hide the goal Target column. */
   showTargetColumn?: boolean;
   onToggleTargetColumn?: () => void;
+  /** Render a compact round + button next to the category filter to add a category group. */
+  showAddCategoryGroupButton?: boolean;
+  /** Mobile reorder lock toggle: when true, drag handles and reordering are enabled. */
+  reorderMode?: boolean;
+  onToggleReorderMode?: () => void;
 }
 
 export function BudgetToolbar({
@@ -81,6 +96,9 @@ export function BudgetToolbar({
   hasHiddenCategories = false,
   showTargetColumn = false,
   onToggleTargetColumn,
+  showAddCategoryGroupButton = false,
+  reorderMode = false,
+  onToggleReorderMode,
 }: BudgetToolbarProps) {
   const { t } = useLingui();
 
@@ -378,6 +396,47 @@ export function BudgetToolbar({
             hideResetOrder={hideResetOrder || !controls.onResetOrder}
             disableSticky
             inlineFilterOnDesktop
+            filterTrailing={
+              (showAddCategoryGroupButton && controls.onAddCategoryGroup) || onToggleReorderMode ? (
+                <>
+                  {showAddCategoryGroupButton && controls.onAddCategoryGroup ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={controls.onAddCategoryGroup}
+                      className="size-8 shrink-0 rounded-full border-border/70 bg-card/50 text-foreground shadow-none hover:bg-muted/60"
+                      aria-label={t`Add Category Group`}
+                      title={t`Add Category Group`}
+                    >
+                      <Plus className="size-4" />
+                    </Button>
+                  ) : null}
+                  {onToggleReorderMode ? (
+                    <Button
+                      type="button"
+                      variant={reorderMode ? 'default' : 'outline'}
+                      size="icon"
+                      onClick={onToggleReorderMode}
+                      className={cn(
+                        'size-8 shrink-0 rounded-full shadow-none',
+                        !reorderMode &&
+                          'border-border/70 bg-card/50 text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                      )}
+                      aria-pressed={reorderMode}
+                      aria-label={reorderMode ? t`Done reordering` : t`Reorder categories`}
+                      title={reorderMode ? t`Done reordering` : t`Reorder categories`}
+                    >
+                      {reorderMode ? (
+                        <Check className="size-4" />
+                      ) : (
+                        <ArrowUpDown className="size-3.5" />
+                      )}
+                    </Button>
+                  ) : null}
+                </>
+              ) : null
+            }
             extraButtons={
               <>
                 {onToggleTargetColumn ? (

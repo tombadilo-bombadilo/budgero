@@ -4,20 +4,14 @@ import { ChevronDown, ChevronUp, Layers } from 'lucide-react';
 import { cn } from '@shared/lib/utils';
 import { BudgetRow } from '@features/budget-planning/lib/budget-transforms';
 import { useFormatMaskedMilli } from '@features/budget-planning/lib/useFormatMaskedMilli';
-import type { MobileBudgetLayout } from '@shared/store/useUiStore';
 import { PlanningAnimatedNumber } from './PlanningNumberAnimation';
 import { GroupNameEditPopover } from './GroupNameEditPopover';
 import { AddCategoryButton } from './AddCategoryButton';
 import { GroupShareBadge } from './GroupShareBadge';
 import {
-  isDenseMobileLayout,
-  isTightMobileLayout,
-  MOBILE_DENSE_ROW_PY,
   MOBILE_TABLE_ALLOCATED_CELL,
   MOBILE_TABLE_AVAILABLE_CELL,
   MOBILE_TABLE_GRID,
-  MOBILE_TIGHT_ROW_PY,
-  OPAQUE_CARD_SURFACE,
 } from './mobile-table-columns';
 
 interface CategoryGroupRowProps {
@@ -31,7 +25,7 @@ interface CategoryGroupRowProps {
   isUpdating?: boolean;
   isDeleting?: boolean;
   layoutVariant?: 'default' | 'desktop-compact';
-  mobileLayout?: MobileBudgetLayout;
+  mobileLayout?: 'cards' | 'compact' | 'table';
   /** Show the group's share of the month's total assigned next to its allocated total. */
   showGroupPercent?: boolean;
 }
@@ -56,8 +50,7 @@ export function CategoryGroupRow({
   const [editingName, setEditingName] = useState('');
   const hasGroupId = item.categoryGroupId !== undefined && item.categoryGroupId !== null;
   const groupId = hasGroupId ? Number(item.categoryGroupId) : null;
-  const isDenseLayout = isDenseMobileLayout(mobileLayout);
-  const isTightLayout = isTightMobileLayout(mobileLayout);
+  const isTableLayout = mobileLayout === 'table';
   const isCompactLayout = mobileLayout === 'compact';
   const formatAmount = useFormatMaskedMilli(globalLocalizer);
   const shareBadge = showGroupPercent ? <GroupShareBadge share={item.assignedShare} /> : null;
@@ -89,53 +82,28 @@ export function CategoryGroupRow({
     isDeleting,
   };
 
-  if (isDenseLayout) {
+  if (isTableLayout) {
     return (
-      <div
-        className={cn(
-          'border-b border-border/40 select-none',
-          isTightLayout
-            ? cn(
-                'sticky z-20 top-[var(--budget-chrome-offset,var(--budget-toolbar-offset,0px))]',
-                OPAQUE_CARD_SURFACE,
-                'border-border/50 shadow-sm',
-                'motion-safe:transition-shadow motion-safe:duration-150'
-              )
-            : 'bg-muted/60'
-        )}
-        data-budget-group-sticky={isTightLayout ? '' : undefined}
-      >
-        <div
-          className={cn(
-            MOBILE_TABLE_GRID,
-            'pl-1 pr-2',
-            isTightLayout ? MOBILE_TIGHT_ROW_PY : MOBILE_DENSE_ROW_PY,
-            !isTightLayout && 'bg-muted/60'
-          )}
-        >
+      <div className="bg-primary/[0.055] border-b border-border/40 select-none">
+        <div className={cn(MOBILE_TABLE_GRID, 'min-h-10 pl-1 pr-2')}>
           {/* Group name column */}
           <div className="flex items-center gap-0.5 min-w-0">
             <button
-              type="button"
               onClick={onToggle}
-              className="relative shrink-0 text-muted-foreground/50 after:absolute after:-inset-3 after:content-['']"
               aria-expanded={!isCollapsed}
+              aria-label={item.name}
+              className="grid h-10 w-5 shrink-0 place-items-center text-muted-foreground"
             >
               <ChevronDown
                 className={cn(
-                  'h-2.5 w-2.5 motion-safe:transition-transform',
+                  'size-3.5 motion-safe:transition-transform',
                   isCollapsed && '-rotate-90'
                 )}
               />
             </button>
 
             <GroupNameEditPopover {...editPopoverProps}>
-              <span
-                className={cn(
-                  'flex cursor-pointer items-center gap-1 text-[0.625rem] font-semibold uppercase tracking-wide truncate',
-                  isTightLayout ? 'text-foreground/90' : 'text-muted-foreground'
-                )}
-              >
+              <span className="flex cursor-pointer items-center gap-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground truncate">
                 <span className="truncate">{item.name}</span>
                 {shareBadge}
               </span>
@@ -146,9 +114,9 @@ export function CategoryGroupRow({
                 groupId={groupId}
                 onAddCategory={onAddCategory}
                 unstyled
-                className="ml-auto h-4 w-4 shrink-0 flex items-center justify-center text-muted-foreground hover:text-primary"
+                className="ml-auto h-9 w-6 shrink-0 flex items-center justify-center text-muted-foreground hover:text-primary"
                 highlightClassName="text-primary animate-pulse"
-                iconClassName="h-3 w-3"
+                iconClassName="size-3.5"
               />
             )}
           </div>
@@ -156,7 +124,7 @@ export function CategoryGroupRow({
           {/* Allocated total column */}
           <div
             className={cn(
-              'text-right text-[0.6875rem] font-semibold text-muted-foreground whitespace-nowrap tabular-nums',
+              'text-right text-xs font-semibold text-foreground whitespace-nowrap tabular-nums',
               MOBILE_TABLE_ALLOCATED_CELL
             )}
           >
@@ -166,12 +134,16 @@ export function CategoryGroupRow({
           {/* Available total column */}
           <div
             className={cn(
-              'text-right text-[0.6875rem] font-semibold whitespace-nowrap tabular-nums',
+              'text-right text-xs font-semibold whitespace-nowrap tabular-nums',
               MOBILE_TABLE_AVAILABLE_CELL,
               item.available < 0 ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'
             )}
           >
-            <PlanningAnimatedNumber value={item.available} formatter={formatAmount} />
+            <PlanningAnimatedNumber
+              className="pr-3.5"
+              value={item.available}
+              formatter={formatAmount}
+            />
           </div>
         </div>
       </div>

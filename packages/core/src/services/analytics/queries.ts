@@ -947,7 +947,9 @@ export class AnalyticsQueries {
   }
 
   /**
-   * Get total balance for liquid on-budget accounts (Checking, Savings, Cash, Crypto)
+   * Get total balance for active non-debt on-budget accounts (Checking, Savings,
+   * Cash, Crypto, or any other non-liability account marked OnBudget).
+   * Matches the budget engine's definition of on-budget cash accounts.
    */
   getOnBudgetBalance(budgetId: number, asOfDate: string) {
     return getRow(
@@ -958,7 +960,8 @@ export class AnalyticsQueries {
         FROM accounts
         WHERE BudgetID = ?1
           AND OnBudget = 1
-          AND LOWER(Type) IN ('checking', 'savings', 'cash', 'crypto')
+          AND COALESCE(Archived, 0) = 0
+          AND LOWER(Type) NOT IN ('credit', 'loan', 'mortgage')
       ),
       future_transactions AS (
         SELECT COALESCE(SUM(t.InflowConverted - t.OutflowConverted), 0) AS NetChange
@@ -966,7 +969,8 @@ export class AnalyticsQueries {
         INNER JOIN accounts a ON t.AccountID = a.ID
         WHERE t.BudgetID = ?1
           AND a.OnBudget = 1
-          AND LOWER(a.Type) IN ('checking', 'savings', 'cash', 'crypto')
+          AND COALESCE(a.Archived, 0) = 0
+          AND LOWER(a.Type) NOT IN ('credit', 'loan', 'mortgage')
           AND DATE(t.Date) > DATE(?2)
       )
       SELECT cb.CurrentBalance - ft.NetChange AS TotalBalance
@@ -979,7 +983,7 @@ export class AnalyticsQueries {
   }
 
   /**
-   * Get daily balance for on-budget accounts over a date range
+   * Get daily balance for active non-debt on-budget accounts over a date range
    */
   getOnBudgetBalanceByDates(startDate: string, endDate: string, budgetId: number) {
     return allRows(
@@ -993,7 +997,8 @@ export class AnalyticsQueries {
         INNER JOIN accounts a ON t.AccountID = a.ID
         WHERE t.BudgetID = ?
           AND a.OnBudget = 1
-          AND LOWER(a.Type) IN ('checking', 'savings', 'cash', 'crypto')
+          AND COALESCE(a.Archived, 0) = 0
+          AND LOWER(a.Type) NOT IN ('credit', 'loan', 'mortgage')
       ),
       bounds AS (
         SELECT
@@ -1008,12 +1013,13 @@ export class AnalyticsQueries {
         WHERE day < EndDay
       ),
       starting_balance AS (
-        -- Get the current balance from liquid on-budget accounts (Checking, Savings, Cash, Crypto)
+        -- Get the current balance from active non-debt on-budget accounts
         SELECT COALESCE(SUM(COALESCE(BalanceConverted, BalanceNative)), 0) AS CurrentBalance
         FROM accounts
         WHERE BudgetID = ?
           AND OnBudget = 1
-          AND LOWER(Type) IN ('checking', 'savings', 'cash', 'crypto')
+          AND COALESCE(Archived, 0) = 0
+          AND LOWER(Type) NOT IN ('credit', 'loan', 'mortgage')
       ),
       transactions_after_end AS (
         -- Get net transactions after the end date to work backwards
@@ -1022,11 +1028,12 @@ export class AnalyticsQueries {
         INNER JOIN accounts a ON t.AccountID = a.ID
         WHERE t.BudgetID = ?
           AND a.OnBudget = 1
-          AND LOWER(a.Type) IN ('checking', 'savings', 'cash', 'crypto')
+          AND COALESCE(a.Archived, 0) = 0
+          AND LOWER(a.Type) NOT IN ('credit', 'loan', 'mortgage')
           AND DATE(t.Date) > DATE(?)
       ),
       daily_transactions AS (
-        -- Calculate daily net changes for cash accounts only
+        -- Calculate daily net changes for active non-debt on-budget accounts
         SELECT
           DATE(t.Date) AS Date,
           SUM(t.InflowConverted - t.OutflowConverted) AS DailyChange
@@ -1034,7 +1041,8 @@ export class AnalyticsQueries {
         INNER JOIN accounts a ON t.AccountID = a.ID
         WHERE t.BudgetID = ?
           AND a.OnBudget = 1
-          AND LOWER(a.Type) IN ('checking', 'savings', 'cash', 'crypto')
+          AND COALESCE(a.Archived, 0) = 0
+          AND LOWER(a.Type) NOT IN ('credit', 'loan', 'mortgage')
           AND DATE(t.Date) >= DATE(?)
           AND DATE(t.Date) <= DATE(?)
         GROUP BY DATE(t.Date)

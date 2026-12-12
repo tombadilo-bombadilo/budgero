@@ -251,16 +251,11 @@ export class GoalCalculations {
     const recommendationValues: Record<string, number | string> =
       amountNeeded > 0 ? { needed: amountNeeded } : {};
 
+    const carriedOver = finances.available - finances.assigned - (finances.activity || 0);
     const breakdown: GoalBreakdown = {
       title: 'Monthly Available Target',
       items: [
         { label: 'Target Available', value: target, description: 'Amount to start the month with' },
-        { label: 'Currently Available', value: available, description: 'Current balance' },
-        {
-          label: 'Assigned This Month',
-          value: finances.assigned,
-          description: 'Allocated this month',
-        },
       ],
       explanation: [
         'Goal: start each month with this amount available',
@@ -269,19 +264,39 @@ export class GoalCalculations {
       ],
     };
 
+    if (carriedOver !== 0) {
+      breakdown.items.push({
+        label: 'Carried Over',
+        value: carriedOver,
+        description: 'Balance rolled over from last month',
+      });
+    }
+
+    breakdown.items.push({
+      label: 'Assigned This Month',
+      value: finances.assigned,
+      description: 'Allocated this month',
+    });
+
+    if (finances.activity !== 0) {
+      breakdown.items.push({
+        label: 'Activity',
+        value: finances.activity,
+        description: finances.activity < 0 ? 'Spending this month' : 'Income this month',
+      });
+    }
+
+    breakdown.items.push({
+      label: 'Currently Available',
+      value: available,
+      description: 'Current balance',
+    });
+
     if (amountNeeded > 0) {
       breakdown.items.push({
         label: 'Still Needed',
         value: amountNeeded,
         description: 'Assign this to reach target',
-      });
-    }
-
-    if (finances.activity !== 0) {
-      breakdown.items.push({
-        label: 'Activity',
-        value: Math.abs(finances.activity),
-        description: finances.activity < 0 ? 'Spending this month' : 'Income this month',
       });
     }
 
