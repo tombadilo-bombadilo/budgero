@@ -87,7 +87,7 @@ interface DraggableBudgetTableProps {
   onCategoryPress?: (event: MouseEvent<HTMLDivElement>, item: BudgetRow) => void;
   onCategoryLongPress?: (event: PointerEvent<HTMLDivElement>, item: BudgetRow) => void;
   longPressDuration?: number;
-  layoutVariant?: 'default' | 'desktop-compact' | 'desktop-table' | 'mobile-table';
+  layoutVariant?: 'desktop-table' | 'mobile-table';
   disableSelection?: boolean;
 }
 
@@ -121,14 +121,13 @@ export function DraggableBudgetTable({
   onCategoryPress,
   onCategoryLongPress,
   longPressDuration,
-  layoutVariant = 'default',
+  layoutVariant = 'mobile-table',
   disableSelection = false,
 }: DraggableBudgetTableProps) {
   const { t } = useLingui();
   const { data: showGroupPercent = false } = useShowGroupPercent();
   const formatAmount = useFormatMaskedMilli(globalLocalizer);
   const isTableLayout = layoutVariant === 'mobile-table';
-  const mobileLayout: 'table' | 'cards' = isTableLayout ? 'table' : 'cards';
   const [activeId, setActiveId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const tableRootRef = useRef<HTMLDivElement | null>(null);
@@ -388,57 +387,36 @@ export function DraggableBudgetTable({
   );
 
   // Headers stick right below the sticky toolbar (offset set by BudgetTable).
-  const header =
-    layoutVariant === 'desktop-compact' ? (
+  const header = isTableLayout ? (
+    // Square opaque cover, so rows don't show through the rounded corners
+    // or the tinted header while they scroll under it.
+    <div
+      className={cn('sticky top-[var(--budget-toolbar-offset,0px)] z-10', OPAQUE_CARD_SURFACE)}
+      style={columnVars}
+      data-budget-sticky-header
+    >
       <div
-        data-budget-sticky-header
-        className="hidden md:block sticky top-[var(--budget-toolbar-offset,0px)] z-10 bg-background/95 backdrop-blur-sm border-b border-border/50 -mx-1 px-1 md:-mx-2 md:px-2"
+        className={cn(
+          MOBILE_TABLE_GRID,
+          'bg-muted/90 border-x border-x-transparent border-b border-border/40 rounded-t-lg',
+          'py-2 text-[0.625rem] uppercase tracking-wider font-medium text-muted-foreground pr-2',
+          disableDrag ? 'pl-2.5' : 'pl-11'
+        )}
       >
-        <div className="px-3 py-2 text-[0.6875rem] uppercase tracking-wider font-medium text-muted-foreground grid grid-cols-[minmax(0,1fr)_minmax(6rem,7.5rem)_minmax(6rem,7.5rem)_minmax(6rem,7.5rem)] gap-2">
-          <div>
-            <Trans>Category</Trans>
-          </div>
-          <div className="text-right">
-            <Trans>Assigned</Trans>
-          </div>
-          <div className="text-right">
-            <Trans>Activity</Trans>
-          </div>
-          <div className="text-right">
+        <div>
+          <Trans>Category</Trans>
+        </div>
+        <div className={cn('text-right', MOBILE_TABLE_ALLOCATED_CELL)}>
+          <Trans>Assigned</Trans>
+        </div>
+        <div className={cn('text-right', MOBILE_TABLE_AVAILABLE_CELL)}>
+          <span className="pr-3.5">
             <Trans>Available</Trans>
-          </div>
+          </span>
         </div>
       </div>
-    ) : isTableLayout ? (
-      // Square opaque cover, so rows don't show through the rounded corners
-      // or the tinted header while they scroll under it.
-      <div
-        className={cn('sticky top-[var(--budget-toolbar-offset,0px)] z-10', OPAQUE_CARD_SURFACE)}
-        style={columnVars}
-        data-budget-sticky-header
-      >
-        <div
-          className={cn(
-            MOBILE_TABLE_GRID,
-            'bg-muted/90 border-x border-x-transparent border-b border-border/40 rounded-t-lg',
-            'py-2 text-[0.625rem] uppercase tracking-wider font-medium text-muted-foreground pr-2',
-            disableDrag ? 'pl-2.5' : 'pl-11'
-          )}
-        >
-          <div>
-            <Trans>Category</Trans>
-          </div>
-          <div className={cn('text-right', MOBILE_TABLE_ALLOCATED_CELL)}>
-            <Trans>Assigned</Trans>
-          </div>
-          <div className={cn('text-right', MOBILE_TABLE_AVAILABLE_CELL)}>
-            <span className="pr-3.5">
-              <Trans>Available</Trans>
-            </span>
-          </div>
-        </div>
-      </div>
-    ) : null;
+    </div>
+  ) : null;
 
   if (data.length === 0) {
     return (
@@ -484,9 +462,6 @@ export function DraggableBudgetTable({
     );
   }
 
-  const rowLayoutVariant: 'desktop-compact' | 'default' =
-    layoutVariant === 'desktop-compact' ? layoutVariant : 'default';
-
   // One row-rendering tree for both the static and the draggable list. The
   // draggable wrappers call useSortable, which requires a surrounding
   // DndContext — that is why the fork exists at the component level.
@@ -503,8 +478,6 @@ export function DraggableBudgetTable({
           globalLocalizer,
           isUpdating: isUpdatingGroup,
           isDeleting: isDeletingGroup,
-          layoutVariant: rowLayoutVariant,
-          mobileLayout,
           showGroupPercent,
         };
         return sortable ? (
@@ -521,7 +494,7 @@ export function DraggableBudgetTable({
       }
       const rowProps = {
         item,
-        isExpanded: isTableLayout ? expandedCategories.has(item.id) : true,
+        isExpanded: expandedCategories.has(item.id),
         isHighlighted: highlightedCategoryId === item.categoryId,
         onEditCategory,
         onDeleteCategory,
@@ -540,8 +513,6 @@ export function DraggableBudgetTable({
           ? (event: PointerEvent<HTMLDivElement>) => onCategoryLongPress(event, item)
           : undefined,
         longPressDuration,
-        layoutVariant: rowLayoutVariant,
-        mobileLayout,
         onToggleExpand: onToggleCategory ? () => onToggleCategory(item.id) : undefined,
       };
       return sortable ? (

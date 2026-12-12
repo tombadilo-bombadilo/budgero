@@ -74,22 +74,6 @@ export function getStatusDotClasses(color: StatusColor): string {
 }
 
 /**
- * Gets the CSS classes for the card border indicator
- */
-export function getCardBorderClasses(color: StatusColor): string {
-  switch (color) {
-    case 'red':
-      return 'border-border before:bg-red-500 dark:before:bg-red-400';
-    case 'green':
-      return 'border-border before:bg-green-500 dark:before:bg-green-400';
-    case 'amber':
-      return 'border-border before:bg-amber-500 dark:before:bg-amber-400';
-    default:
-      return 'border-border before:bg-muted-foreground/20';
-  }
-}
-
-/**
  * Validates if a move money operation is valid
  */
 export function isMoveValid(

@@ -218,6 +218,7 @@ export function CategoryRowTableLayout({
               item={item}
               globalLocalizer={globalLocalizer}
               onActivityClick={onActivityClick}
+              withTestId
               className={cn(
                 'flex items-center gap-1 font-medium tabular-nums transition-colors hover:text-primary',
                 item.activity < 0
@@ -251,50 +252,64 @@ export function CategoryRowTableLayout({
           </div>
 
           {/* Actions row (last) */}
-          <div className="flex flex-wrap items-center justify-between gap-2 py-2">
-            <span className="text-muted-foreground">
-              <Trans>Actions</Trans>
-            </span>
-            <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 px-2 text-xs"
-                onClick={() => onEditCategory(item)}
-              >
-                <Trans>
-                  <Edit3 className="h-3 w-3 mr-1" />
-                  Edit
-                </Trans>
-              </Button>
-              {onHideCategory && (
+          <div className="py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-muted-foreground">
+                <Trans>Actions</Trans>
+              </span>
+              <div className="flex items-center gap-1">
                 <Button
                   variant="ghost"
                   size="sm"
                   className="h-8 px-2 text-xs"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onHideCategory(item);
-                  }}
+                  onClick={() => onEditCategory(item)}
                 >
                   <Trans>
-                    <EyeOff className="h-3 w-3 mr-1" />
-                    Hide
+                    <Edit3 className="h-3 w-3 mr-1" />
+                    Edit
                   </Trans>
                 </Button>
-              )}
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 px-2 text-xs text-destructive hover:text-destructive"
-                onClick={() => onDeleteCategory(item)}
-              >
-                <Trans>
-                  <Trash className="h-3 w-3 mr-1" />
-                  Delete
-                </Trans>
-              </Button>
+                {onHideCategory && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 px-2 text-xs"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onHideCategory(item);
+                    }}
+                  >
+                    <Trans>
+                      <EyeOff className="h-3 w-3 mr-1" />
+                      Hide
+                    </Trans>
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 px-2 text-xs text-destructive hover:text-destructive"
+                  disabled={Boolean(item.deleteBlockedReason)}
+                  aria-describedby={
+                    item.deleteBlockedReason ? `delete-blocked-${item.categoryId}` : undefined
+                  }
+                  onClick={() => onDeleteCategory(item)}
+                >
+                  <Trans>
+                    <Trash className="h-3 w-3 mr-1" />
+                    Delete
+                  </Trans>
+                </Button>
+              </div>
             </div>
+            {item.deleteBlockedReason && (
+              <p
+                id={`delete-blocked-${item.categoryId}`}
+                className="pt-1 text-[0.6875rem] leading-snug text-muted-foreground"
+              >
+                {item.deleteBlockedReason}
+              </p>
+            )}
           </div>
         </div>
       )}

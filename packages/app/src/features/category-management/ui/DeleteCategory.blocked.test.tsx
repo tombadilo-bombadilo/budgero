@@ -1,9 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {
-  CategoryRowHeader,
-  DesktopCompactHeader,
-} from '@features/budget-planning/ui/category-row/CategoryRowHeader';
+import { CategoryRow } from '@features/budget-planning/ui/category-row/CategoryRow';
 import type { BudgetRow } from '@features/budget-planning/lib/budget-transforms';
 import { asMilli } from '@shared/lib/currency/milli';
 import { DeleteCategoryDialog } from './DeleteCategoryDialog';
@@ -18,6 +15,10 @@ vi.mock('@entities/budget/api/useGoalFundingSettings', () => ({
 vi.mock('@entities/category/api/useCategories', () => ({
   useUpdateFundingPriorities: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
+vi.mock('@features/budget-planning/ui/AvailableInfoPopover', () => ({
+  AvailableInfoPopover: () => null,
+}));
+vi.mock('@features/goal-management', () => ({ GoalSection: () => null }));
 
 const row: BudgetRow = {
   id: 'c1',
@@ -30,41 +31,44 @@ const row: BudgetRow = {
   isGroup: false,
 };
 
-describe('category delete UI', () => {
-  it.each([CategoryRowHeader, DesktopCompactHeader])(
-    'disables Delete with the reason for categories that cannot be deleted',
-    async (Header) => {
-      const onDelete = vi.fn();
-      render(
-        <Header
-          item={{ ...row, deleteBlockedReason: 'It tracks payments for the Visa credit card.' }}
-          budgetId={7}
-          onEditCategory={vi.fn()}
-          onDeleteCategory={onDelete}
-        />
-      );
-      await userEvent.click(screen.getAllByRole('button')[0]);
-      const button = screen.getByRole('button', { name: 'Delete' });
-      expect(button).toBeDisabled();
-      expect(button).toHaveAccessibleDescription('It tracks payments for the Visa credit card.');
-      await userEvent.click(button);
-      expect(onDelete).not.toHaveBeenCalled();
-    }
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+function renderExpandedRow(item: BudgetRow, onDeleteCategory = vi.fn()) {
+  render(
+    <CategoryRow
+      item={item}
+      isExpanded
+      isHighlighted={false}
+      isSelected={false}
+      selectedBudgetId={7}
+      currentMonth="2026-09"
+      globalLocalizer={usd}
+      onEditCategory={vi.fn()}
+      onDeleteCategory={onDeleteCategory}
+      onUpdateAssignment={async () => {}}
+      onActivityClick={vi.fn()}
+    />
   );
+  return { onDeleteCategory };
+}
+
+describe('category delete UI', () => {
+  it('disables Delete with the reason for categories that cannot be deleted', async () => {
+    const { onDeleteCategory } = renderExpandedRow({
+      ...row,
+      deleteBlockedReason: 'It tracks payments for the Visa credit card.',
+    });
+    const button = screen.getByRole('button', { name: 'Delete' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription('It tracks payments for the Visa credit card.');
+    await userEvent.click(button);
+    expect(onDeleteCategory).not.toHaveBeenCalled();
+  });
 
   it('keeps Delete available otherwise', async () => {
-    const onDelete = vi.fn();
-    render(
-      <CategoryRowHeader
-        item={row}
-        budgetId={7}
-        onEditCategory={vi.fn()}
-        onDeleteCategory={onDelete}
-      />
-    );
-    await userEvent.click(screen.getAllByRole('button')[0]);
+    const { onDeleteCategory } = renderExpandedRow(row);
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(onDelete).toHaveBeenCalledWith(row);
+    expect(onDeleteCategory).toHaveBeenCalledWith(row);
   });
 
   it('the move dialog states every month of assignments, the goal and the schedule (A6)', () => {

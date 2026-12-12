@@ -1,27 +1,11 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import {
-  Eye,
-  EyeOff,
-  ChevronUp,
-  ChevronDown,
-  Target,
-  MoreHorizontal,
-  Plus,
-  ArrowUpDown,
-  Check,
-} from 'lucide-react';
+import { Eye, EyeOff, Target, Plus, ArrowUpDown, Check } from 'lucide-react';
 import { AssignDropdown } from '@features/budget-planning/ui/assign-dropdown';
 import { SearchAndFilterControls } from '@features/budget-planning/ui/SearchAndFilterControls';
 import type { BudgetTableToolbarControls } from '@features/budget-planning/ui/BudgetTable';
 import type { Goal, GetMonthlyBudgetRow } from '@budgero/core/browser';
 import { ReadyToAssignHelpPopover } from '@features/budgeting/ui/ReadyToAssignHelpPopover';
 import { Button } from '@shared/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@shared/ui/dropdown-menu';
 import { cn } from '@shared/lib/utils';
 import { useEffect, type ReactNode } from 'react';
 import { noteReadyToAssign } from '@shared/lib/analytics/first-month';
@@ -46,16 +30,10 @@ interface BudgetToolbarProps {
   showFilter?: boolean;
   extraContent?: ReactNode;
   hideResetOrder?: boolean;
-  compact?: boolean;
-  /**
-   * Compact chrome for the mobile Tight layout: month + overflow menu, then
-   * RTA + Assign on a full-width second row. Takes precedence over `compact` / `stackedHeader`.
-   */
-  tight?: boolean;
   /**
    * Stack the Ready-to-Assign hero and the period controls as two full-width
-   * rows instead of placing them side by side. Used on mobile (non-compact)
-   * where the side-by-side layout leaves the period controls floating.
+   * rows instead of placing them side by side. Used on mobile where the
+   * side-by-side layout leaves the period controls floating.
    */
   stackedHeader?: boolean;
   showHiddenCategories?: boolean;
@@ -88,8 +66,6 @@ export function BudgetToolbar({
   showFilter = true,
   extraContent,
   hideResetOrder = false,
-  compact = false,
-  tight = false,
   stackedHeader = false,
   showHiddenCategories = false,
   onToggleHiddenCategories,
@@ -133,184 +109,6 @@ export function BudgetToolbar({
             divider: 'border-border/70',
             dot: 'bg-muted-foreground/40',
           };
-
-  if (tight) {
-    const allExpanded = controls.collapsedGroups.size === 0;
-    return (
-      <div
-        className={cn('sticky z-30', className)}
-        style={{ top: stickyOffset }}
-        data-budget-toolbar
-      >
-        {/* Two rows: the month and the menu, then Ready to Assign at full width,
-            so the amount is never cut off on a narrow phone. */}
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 px-1 pt-1">
-          {/* Empty left column keeps the month selector centred. */}
-          <div />
-          <div className="flex min-w-0 items-center justify-center">{extraContent}</div>
-          <div className="flex justify-end">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 shrink-0"
-                  aria-label={t`More budget actions`}
-                >
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-[10rem]">
-                {!hideCollapseButton && (
-                  <DropdownMenuItem onSelect={() => controls.onToggleAllGroups()}>
-                    {allExpanded ? (
-                      <>
-                        <ChevronUp className="mr-2 h-3.5 w-3.5" />
-                        <Trans>Collapse all</Trans>
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown className="mr-2 h-3.5 w-3.5" />
-                        <Trans>Expand all</Trans>
-                      </>
-                    )}
-                  </DropdownMenuItem>
-                )}
-                {hasHiddenCategories && onToggleHiddenCategories && (
-                  <DropdownMenuItem onSelect={() => onToggleHiddenCategories()}>
-                    {showHiddenCategories ? (
-                      <>
-                        <EyeOff className="mr-2 h-3.5 w-3.5" />
-                        <Trans>Hide hidden</Trans>
-                      </>
-                    ) : (
-                      <>
-                        <Eye className="mr-2 h-3.5 w-3.5" />
-                        <Trans>Show hidden</Trans>
-                      </>
-                    )}
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
-        <div className="px-1 pb-1 pt-0.5">
-          <div
-            className={cn(
-              'flex min-w-0 items-center justify-center gap-1 rounded-md border px-1.5 py-0.5 text-xs shadow-sm',
-              rtaTone.box
-            )}
-          >
-            <span className="shrink-0 text-muted-foreground">
-              <Trans>RTA</Trans>
-            </span>
-            <PlanningAnimatedNumber
-              value={readyToAssign}
-              formatter={formatAmount}
-              className={cn('min-w-0 truncate font-semibold tabular-nums', rtaTone.value)}
-              data-testid="ready-to-assign-value"
-            />
-            <AssignDropdown
-              readyToAssign={readyToAssign}
-              currentMonth={currentMonth}
-              budgetId={budgetId}
-              budgetData={budgetRows}
-              goals={goals}
-              globalLocalizer={globalLocalizer}
-              variant="small"
-            />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (compact) {
-    return (
-      <div
-        className={cn('sticky z-30', className)}
-        style={{ top: stickyOffset }}
-        data-budget-toolbar
-      >
-        <div className="bg-background/60 py-1 backdrop-blur-md supports-[backdrop-filter]:bg-background/50">
-          <div
-            className={cn(
-              'flex items-center justify-center gap-1.5 rounded-md border mx-1 px-2 py-0.5 text-xs shadow-sm',
-              rtaTone.box
-            )}
-          >
-            <span className="text-muted-foreground shrink-0">
-              <Trans>RTA</Trans>
-            </span>
-            <PlanningAnimatedNumber
-              value={readyToAssign}
-              formatter={formatAmount}
-              className={cn('font-semibold shrink-0 tabular-nums', rtaTone.value)}
-              data-testid="ready-to-assign-value"
-            />
-            <div>
-              <AssignDropdown
-                readyToAssign={readyToAssign}
-                currentMonth={currentMonth}
-                budgetId={budgetId}
-                budgetData={budgetRows}
-                goals={goals}
-                globalLocalizer={globalLocalizer}
-                variant="small"
-                fullWidth
-              />
-            </div>
-          </div>
-          {extraContent && <div className="flex justify-center pt-1">{extraContent}</div>}
-          {(!hideCollapseButton || (hasHiddenCategories && onToggleHiddenCategories)) && (
-            <div className="flex items-center justify-between gap-1 px-2 pt-1">
-              {!hideCollapseButton && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={controls.onToggleAllGroups}
-                  className="h-6 px-2 text-xs gap-1"
-                >
-                  {controls.collapsedGroups.size === 0 ? (
-                    <Trans>
-                      <ChevronUp className="h-3 w-3" />
-                      Collapse
-                    </Trans>
-                  ) : (
-                    <Trans>
-                      <ChevronDown className="h-3 w-3" />
-                      Expand
-                    </Trans>
-                  )}
-                </Button>
-              )}
-              {hasHiddenCategories && onToggleHiddenCategories && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onToggleHiddenCategories}
-                  className="h-6 px-2 text-xs gap-1"
-                >
-                  {showHiddenCategories ? (
-                    <Trans>
-                      <EyeOff className="h-3 w-3" />
-                      Hide hidden
-                    </Trans>
-                  ) : (
-                    <Trans>
-                      <Eye className="h-3 w-3" />
-                      Show hidden
-                    </Trans>
-                  )}
-                </Button>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className={cn('sticky z-30', className)} style={{ top: stickyOffset }} data-budget-toolbar>

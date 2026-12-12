@@ -92,7 +92,7 @@ export function BudgetTable({
   onCategoryPress,
   onSelectionChange,
   disableSelection = false,
-  layoutVariant = 'default',
+  layoutVariant = 'mobile-table',
   focusCategoryId: focusCategoryIdProp,
   setFocusCategoryId: setFocusCategoryIdProp,
   onHideCategory,

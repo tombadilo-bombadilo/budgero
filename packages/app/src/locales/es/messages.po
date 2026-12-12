@@ -2081,10 +2081,6 @@ msgstr "<0/>Borrar historial"
 msgid "<0/>Clear selection"
 msgstr "<0/>Limpiar selección"
 
-#: src/features/budgeting/ui/BudgetToolbar.tsx
-msgid "<0/>Collapse"
-msgstr "<0/>Contraer"
-
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "<0/>Collapse All"
 msgstr "<0/>Contraer todo"
@@ -2167,7 +2163,6 @@ msgstr "<0/>Día primero (DD/MM/AAAA): 09/01 es el 9 de enero"
 msgid "<0/>Default Home"
 msgstr "<0/>Inicio predeterminado"
 
-#: src/features/budget-planning/ui/category-row/CategoryRowHeader.tsx
 #: src/features/budget-planning/ui/category-row/CategoryRowTableLayout.tsx
 #: src/features/chat/ui/chat-panel/ChatConversationList.tsx
 #: src/features/goal-management/ui/GoalCard.tsx
@@ -2203,7 +2198,6 @@ msgstr "<0/>Simulación"
 msgid "<0/>Duplicate transactions"
 msgstr "<0/>Transacciones duplicadas"
 
-#: src/features/budget-planning/ui/category-row/CategoryRowHeader.tsx
 #: src/features/budget-planning/ui/category-row/CategoryRowTableLayout.tsx
 msgid "<0/>Edit"
 msgstr "<0/>Editar"
@@ -2215,10 +2209,6 @@ msgstr "<0/>Activado"
 #: src/pages/settings/push-api/EncryptionInfoPanel.tsx
 msgid "<0/>Encryption Key"
 msgstr "<0/>Clave de cifrado"
-
-#: src/features/budgeting/ui/BudgetToolbar.tsx
-msgid "<0/>Expand"
-msgstr "<0/>Expandir"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "<0/>Expand All"
@@ -2259,15 +2249,10 @@ msgstr "<0/>Conceder miembro fundador"
 msgid "<0/>Grant Free Access"
 msgstr "<0/>Conceder acceso gratuito"
 
-#: src/features/budget-planning/ui/category-row/CategoryRowHeader.tsx
 #: src/features/budget-planning/ui/category-row/CategoryRowTableLayout.tsx
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetCategoryRow.tsx
 msgid "<0/>Hide"
 msgstr "<0/>Ocultar"
-
-#: src/features/budgeting/ui/BudgetToolbar.tsx
-msgid "<0/>Hide hidden"
-msgstr "<0/>Ocultar ocultos"
 
 #: src/pages/settings/push-api/EncryptionInfoPanel.tsx
 msgid "<0/>Hide Key"
@@ -2557,10 +2542,6 @@ msgstr "<0/>Instalaciones autoalojadas"
 #: src/pages/settings/ai/AISettingsPage.tsx
 msgid "<0/>Show Chat Bubble"
 msgstr "<0/>Mostrar burbuja de chat"
-
-#: src/features/budgeting/ui/BudgetToolbar.tsx
-msgid "<0/>Show hidden"
-msgstr "<0/>Mostrar ocultos"
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "<0/>Sidebar"
@@ -3550,12 +3531,8 @@ msgstr "Suscripciones activas a lo largo del tiempo"
 msgid "Active, paused, or ended (no more occurrences)."
 msgstr "Activa, en pausa o finalizada (sin más vencimientos)."
 
-#: src/features/budget-planning/ui/category-row/CategoryAmountsSection.tsx
-#: src/features/budget-planning/ui/category-row/CategoryRowCardLayout.tsx
 #: src/features/budget-planning/ui/category-row/CategoryRowTableLayout.tsx
-#: src/features/budget-planning/ui/CategoryGroupRow.tsx
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetTableView.tsx
-#: src/features/budget-planning/ui/DraggableBudgetTable.tsx
 #: src/features/goal-management/lib/core-goal-text.ts
 #: src/features/page-guides/ui/guide-content.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
@@ -3690,7 +3667,6 @@ msgstr "Añadir banco"
 msgid "Add budget categories to view context insights."
 msgstr "Añade categorías de presupuesto para ver información contextual."
 
-#: src/features/budget-planning/ui/CategoryGroupRow.tsx
 #: src/pages/settings/components/IncomeCategoriesCard.tsx
 msgid "Add category"
 msgstr "Añadir categoría"
@@ -4599,8 +4575,6 @@ msgid "Assign your money"
 msgstr "Asigna tu dinero"
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
-#: src/features/budget-planning/ui/category-row/CategoryAmountsSection.tsx
-#: src/features/budget-planning/ui/CategoryGroupRow.tsx
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetTableView.tsx
 #: src/features/budget-planning/ui/DraggableBudgetTable.tsx
 #: src/features/budgeting/ui/BudgetContextPanel.tsx
@@ -4790,12 +4764,6 @@ msgstr "Detalles de la ejecución de la automatización"
 msgid "Automations"
 msgstr "Automatizaciones"
 
-#: src/features/budget-planning/ui/category-row/CategoryAmountsSection.tsx
-msgid "Avail."
-msgstr "Disp."
-
-#: src/features/budget-planning/ui/category-row/CategoryAmountsSection.tsx
-#: src/features/budget-planning/ui/CategoryGroupRow.tsx
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetTableView.tsx
 #: src/features/budget-planning/ui/DraggableBudgetTable.tsx
 #: src/features/page-guides/ui/guide-content.tsx
@@ -6748,7 +6716,6 @@ msgstr "Espacios de trabajo colaborativos"
 msgid "Collapse"
 msgstr "Contraer"
 
-#: src/features/budgeting/ui/BudgetToolbar.tsx
 #: src/pages/analytics/components/TargetTable.tsx
 #: src/pages/analytics/reports/VsExpenseReport.tsx
 msgid "Collapse all"
@@ -9892,7 +9859,6 @@ msgstr "Exo 2"
 msgid "Expand"
 msgstr "Expandir"
 
-#: src/features/budgeting/ui/BudgetToolbar.tsx
 #: src/pages/analytics/components/TargetTable.tsx
 #: src/pages/analytics/reports/VsExpenseReport.tsx
 msgid "Expand all"
@@ -13799,10 +13765,6 @@ msgstr "Más acciones"
 #: src/pages/reports/ReportsHomePage.tsx
 msgid "More actions for {0}"
 msgstr "Más acciones para {0}"
-
-#: src/features/budgeting/ui/BudgetToolbar.tsx
-msgid "More budget actions"
-msgstr "Más acciones del presupuesto"
 
 #: src/features/reports/ui/notebook/viz/ChartTypePicker.tsx
 msgid "More chart types"
@@ -18798,10 +18760,6 @@ msgstr "Filas por página"
 #: src/features/import/ui/steps/ConfigureStep.tsx
 msgid "Rows without an account"
 msgstr "Filas sin cuenta"
-
-#: src/features/budgeting/ui/BudgetToolbar.tsx
-msgid "RTA"
-msgstr "PA"
 
 #: src/pages/settings/AutomationRulesPage.tsx
 msgid "Rule created"

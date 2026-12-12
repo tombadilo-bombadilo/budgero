@@ -5,9 +5,8 @@ const debugLog = createLogger('database:migrations');
 
 /**
  * Unify desktop row density for Planning and Transactions tables and make
- * compact rows the default (1). Existing installs default to compact too;
- * changing the setting keeps CompactTransactionRows and CompactBudgetRows in
- * sync for backwards compatibility with older synced ops.
+ * compact rows the default (1). Legacy synced ops for CompactTransactionRows
+ * and CompactBudgetRows both read and write CompactTableRows.
  */
 export const migration085: Migration = {
   version: 85,

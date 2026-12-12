@@ -41,7 +41,7 @@ export interface BudgetTableProps {
   onCategoryPress?: (row: BudgetRow) => void;
   onSelectionChange?: (selectedIds: number[]) => void;
   disableSelection?: boolean;
-  layoutVariant?: 'default' | 'desktop-compact' | 'desktop-table' | 'mobile-table';
+  layoutVariant?: 'desktop-table' | 'mobile-table';
   focusCategoryId?: number | null;
   setFocusCategoryId?: (id: number | null) => void;
   onHideCategory?: (item: BudgetRow) => void;

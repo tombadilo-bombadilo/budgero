@@ -171,14 +171,7 @@ export class UserMetaQueries {
 
   setCompactTransactionRows(value: boolean): void {
     this.ensureRow();
-    const flag = value ? 1 : 0;
-    run(
-      this.db,
-      `UPDATE user_meta SET CompactTableRows = ?, CompactTransactionRows = ?, CompactBudgetRows = ? WHERE ID = 1`,
-      flag,
-      flag,
-      flag
-    );
+    run(this.db, `UPDATE user_meta SET CompactTableRows = ? WHERE ID = 1`, value ? 1 : 0);
   }
 
   /** Denser desktop rows (unified across Planning and Transactions tables). On by default. */

@@ -27,7 +27,6 @@ export interface UseCategoryRowStateParams {
 
 export interface CategoryRowState {
   headerGoalProgressValue: number;
-  headerGoalPercent: number;
   highlightAllocated: boolean;
   highlightGoalSection: boolean;
   moveOpen: boolean;
@@ -64,7 +63,6 @@ export function useCategoryRowState({
   longPressDuration = 500,
 }: UseCategoryRowStateParams): CategoryRowState {
   let headerGoalProgressValue = 0;
-  let headerGoalPercent = 0;
   if (goal) {
     const currencyCode = globalLocalizer.resolvedOptions().currency;
     const finances: CategoryFinancials = {
@@ -76,7 +74,6 @@ export function useCategoryRowState({
     const computed =
       goalProgress ?? GoalCalculations.calculateProgress(goal, finances, currentMonth);
     headerGoalProgressValue = Math.min(100, Math.max(0, computed.percentage));
-    headerGoalPercent = Math.round(computed.percentage);
   }
 
   const highlightAssignmentCategoryId = useUiStore((state) => state.highlightAssignmentCategoryId);
@@ -155,7 +152,6 @@ export function useCategoryRowState({
 
   return {
     headerGoalProgressValue,
-    headerGoalPercent,
     highlightAllocated,
     highlightGoalSection,
     moveOpen,
