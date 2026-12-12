@@ -411,7 +411,7 @@ export function AtAGlance() {
                         <Trans>Daily pace left</Trans>
                       </span>
                       <span className="font-medium text-foreground">
-                        {formatAmount(safeDailySpend)}/d
+                        <Trans>{formatAmount(safeDailySpend)}/d</Trans>
                       </span>
                     </div>
                   )}
@@ -498,32 +498,30 @@ export function AtAGlance() {
               <div className="grid grid-cols-2 gap-2">
                 <div className="p-2 rounded-lg bg-gradient-to-br from-muted/30 to-muted/50 border">
                   <div className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Trans>
-                      Coverage
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <button
-                            type="button"
-                            className="text-muted-foreground hover:text-foreground"
-                          >
-                            <Info className="h-3 w-3" />
-                          </button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-64 text-xs" modal>
-                          {usesTrailingAvg ? (
-                            <Trans>
-                              Months your active on-budget liquid balance covers based on your
-                              3-month average monthly spend.
-                            </Trans>
-                          ) : (
-                            <Trans>
-                              Months your active on-budget liquid balance covers at this
-                              month&apos;s projected spend rate.
-                            </Trans>
-                          )}
-                        </PopoverContent>
-                      </Popover>
-                    </Trans>
+                    <Trans>Coverage</Trans>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          className="text-muted-foreground hover:text-foreground"
+                        >
+                          <Info className="h-3 w-3" />
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-64 text-xs" modal>
+                        {usesTrailingAvg ? (
+                          <Trans>
+                            Months your active on-budget liquid balance covers based on your 3-month
+                            average monthly spend.
+                          </Trans>
+                        ) : (
+                          <Trans>
+                            Months your active on-budget liquid balance covers at this month&apos;s
+                            projected spend rate.
+                          </Trans>
+                        )}
+                      </PopoverContent>
+                    </Popover>
                   </div>
                   <div className="text-sm font-bold tabular-nums">
                     {coverageMonths === null ? '—' : <Trans>{coverageMonths.toFixed(1)}mo</Trans>}
