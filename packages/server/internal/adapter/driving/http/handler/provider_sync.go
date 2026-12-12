@@ -117,6 +117,12 @@ func (h *Handlers) syncClerkUsers(ctx context.Context) (ClerkSyncResult, error) 
 				}
 				continue
 			}
+			// Cancel first: the purge drops the subscription ID, and the user
+			// would stay charged. On failure keep the user; the next run retries.
+			if cerr := h.cancelForDeletedUser(ctx, id); cerr != nil {
+				log.Error().Err(cerr).Str("user_id", id).Msg("Could not cancel the subscription of a deleted Clerk user; purge postponed")
+				continue
+			}
 			if _, perr := h.purgeUser(ctx, id); perr != nil {
 				log.Warn().Err(perr).Str("user_id", id).Msg("Failed to purge orphaned Clerk user")
 				continue
@@ -132,6 +138,17 @@ func (h *Handlers) syncClerkUsers(ctx context.Context) (ClerkSyncResult, error) 
 	}
 
 	return res, nil
+}
+
+func (h *Handlers) cancelForDeletedUser(ctx context.Context, userID string) error {
+	if h.subscriptionSvc == nil {
+		return nil
+	}
+	user, err := h.services.User.GetByID(ctx, userID)
+	if err != nil {
+		return err
+	}
+	return h.subscriptionSvc.CancelForDeletedUser(ctx, user)
 }
 
 func (h *Handlers) syncLemonSqueezySubscriptions(ctx context.Context) (LemonSqueezySyncResult, error) {

@@ -30,6 +30,12 @@ var protectedSubscriptionStatuses = map[string]bool{
 	"active": true, "trialing": true, "paused": true, "past_due": true,
 }
 
+// chargeableSubscriptionStatuses are subscriptions the provider can still charge.
+var chargeableSubscriptionStatuses = map[string]bool{
+	domain.SubscriptionActive: true, domain.SubscriptionTrialing: true, domain.SubscriptionOnTrial: true,
+	domain.SubscriptionPaused: true, domain.SubscriptionPastDue: true,
+}
+
 // InactiveUser is one row of the admin inactive-users list.
 type InactiveUser struct {
 	domain.UserActivitySummary
