@@ -13745,6 +13745,7 @@ msgid "monthly"
 msgstr "monatlich"
 
 #: src/features/page-guides/ui/guide-visuals.tsx
+#: src/features/subscription/lib/play-billing.ts
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
 #: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
@@ -25005,6 +25006,7 @@ msgid "yearly"
 msgstr "jährlich"
 
 #: src/features/page-guides/ui/guide-visuals.tsx
+#: src/features/subscription/lib/play-billing.ts
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
 #: src/pages/admin/RevenueSection.tsx
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx

@@ -3,6 +3,7 @@
  * the price and takes the payment; the server checks the purchase token with
  * Google and gives access.
  */
+import { t } from '@lingui/core/macro';
 import { ApiError, subscriptionApi } from '@shared/api/api-client';
 import { playBilling, type PlayPlan } from '@shared/lib/native/capacitor';
 
@@ -50,7 +51,7 @@ export function toPlanOffers(plans: PlayPlan[]): PlanOffer[] {
     if (!interval) return [];
     return {
       id: plan.id,
-      name: interval === 'year' ? 'Yearly' : 'Monthly',
+      name: interval === 'year' ? t`Yearly` : t`Monthly`,
       price: plan.priceMicros / 10_000,
       price_formatted: plan.priceFormatted,
       currency: plan.currency,
