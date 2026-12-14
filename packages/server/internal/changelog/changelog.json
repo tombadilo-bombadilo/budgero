@@ -17,6 +17,16 @@
       },
       {
         "type": "fixed",
+        "title": "Nothing hides behind the bottom bar",
+        "description": "On phones and foldables, the end of some pages was covered by the bottom navigation. Every page now scrolls fully into view."
+      },
+      {
+        "type": "fixed",
+        "title": "Android app reconnects after a lost connection",
+        "description": "The buttons on the \"Can't reach Budgero\" screen did nothing. They work now, and the app also reconnects by itself when you are back online. This needs the new version of the app."
+      },
+      {
+        "type": "fixed",
         "title": "Correct yearly saving when you change plan",
         "description": "The plan change window showed a fixed 17% saving for the yearly plan. It now calculates the saving from the current prices."
       }
