@@ -10,9 +10,3 @@ func GetUserIDFromContext(c echo.Context) string {
 	}
 	return userID
 }
-
-// IsSelfHostAdminFromContext returns whether the current token denotes an admin.
-func IsSelfHostAdminFromContext(c echo.Context) bool {
-	v, ok := c.Get("selfhost_admin").(bool)
-	return ok && v
-}
