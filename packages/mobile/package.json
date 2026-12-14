@@ -7,7 +7,8 @@
   "type": "module",
   "scripts": {
     "sync": "cap sync android",
-    "apk:debug": "cap sync android && cd android && ./gradlew assembleDebug"
+    "apk:debug": "cap sync android && cd android && ./gradlew assembleDebug",
+    "aab:release": "cap sync android && cd android && ./gradlew bundleRelease"
   },
   "dependencies": {
     "@capacitor/android": "8.6.2",
