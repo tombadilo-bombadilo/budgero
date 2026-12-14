@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Budgero</string>
+    <string name="title_activity_main">Budgero</string>
+    <string name="package_name">app.budgero.mobile</string>
+    <string name="custom_url_scheme">app.budgero.mobile</string>
+    <string name="shortcut_add_transaction">Add transaction</string>
+    <string name="shortcut_budget">Budget</string>
+    <string name="shortcut_accounts">Accounts</string>
+</resources>

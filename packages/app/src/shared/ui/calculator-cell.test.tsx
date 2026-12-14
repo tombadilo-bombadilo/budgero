@@ -10,7 +10,7 @@ vi.mock('@shared/hooks/useIsMobile', () => ({
 }));
 
 vi.mock('@shared/lib/haptics', () => ({
-  triggerHapticFeedback: vi.fn(),
+  haptic: vi.fn(),
 }));
 
 describe('CalculatorCell Mobile Behavior', () => {

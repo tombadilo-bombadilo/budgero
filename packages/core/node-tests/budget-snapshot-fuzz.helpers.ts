@@ -5,7 +5,10 @@
  * months and years, splits with transfer lines, CC payments, card refunds in a
  * later month, card-to-card transfers, funded card purchases, deletes, category
  * delete / merge / group moves, on/off-budget toggles, account type changes,
- * RtaMode switches, FX rate edits, revaluations, restore of an exported copy,
+ * RtaMode switches, FX rate edits, revaluations, transfer rate / sent and
+ * received amount edits, amount and rate edits of one transfer leg (two
+ * foreign-currency accounts, so pairs with one and with two foreign legs),
+ * restore of an exported copy,
  * writes that roll back, a second budget) run against one database; after every
  * step:
  *   (a) getMonthlyBudget and Ready to Assign (number + breakdown) read through
@@ -19,7 +22,9 @@
  *   (e) the zero-based identity (parity/invariant.mjs) holds;
  *   (f) cash conservation (parity/cash-invariant.mjs) holds, tolerating only the
  *       open deviations in parity/cash-known.mjs (their hits are counted in
- *       CASH_KNOWN and printed in long mode).
+ *       CASH_KNOWN and printed in long mode);
+ *   (g) both legs of every two-leg transfer are worth the same in the budget
+ *       currency, whatever the accounts (on or off budget).
  *
  * Shared by budget-snapshot*.fuzz.node.spec.ts (one per starting RtaMode, so
  * the two run in parallel). Default: a short deterministic run (100 runs of up
@@ -75,14 +80,22 @@ interface World {
    * in KNOWN (reported, not snapshot bugs): a split parent whose amount was
    * edited directly, or whose converted amount was re-derived (FX account),
    * keeps its old lines; a split-transfer mirror deleted directly leaves its
-   * split line behind.
+   * split line behind. Also counted (no set needed): a transfer line of a split
+   * in a foreign-currency account and its mirror can differ by one milliunit
+   * (each rounds native x rate by itself, the lines then share the parent's
+   * total by largest remainder).
    */
   splitSumKnown: Set<number>;
   mirrorKnown: Set<number>;
 }
 
 /** How often each known pre-existing violation was skipped (printed in long mode). */
-export const KNOWN = { splitParentAmountEdit: 0, splitParentFxReconversion: 0, mirrorDeleted: 0 };
+export const KNOWN = {
+  splitParentAmountEdit: 0,
+  splitParentFxReconversion: 0,
+  mirrorDeleted: 0,
+  mirrorFxRounding: 0,
+};
 /** Month checks where a tolerated cash-conservation deviation was non-zero, per key. */
 export const CASH_KNOWN: Record<string, number> = {};
 
@@ -137,6 +150,7 @@ async function buildTemplate() {
     cc1: await mk(b1, 'Card 1', 'credit', 'USD', -300_000),
     cc2: await mk(b1, 'Card 2', 'credit', 'USD', 0),
     loan: await mk(b1, 'Loan', 'loan', 'USD', -8_000_000),
+    gbp: await mk(b1, 'Checking GBP', 'checking', 'GBP', 800_000),
   };
   const groups1 = [
     s.categories.addCategoryGroup('Bills', b1),
@@ -152,13 +166,14 @@ async function buildTemplate() {
     cc: await mk(b2, 'B2 Card', 'credit', 'USD', -50_000),
     sav: await mk(b2, 'B2 Tracking', 'savings', 'USD', 1_000_000, false),
   };
-  // a FX rate history for the EUR account
-  for (let m = 0; m < MONTHS; m++)
-    adapter
-      .prepare(
-        'INSERT OR IGNORE INTO currency_rates(FromCurrency,ToCurrency,Rate,RateDate,LastUpdated,BudgetID) VALUES(?,?,?,?,?,?)'
-      )
-      .run('EUR', 'USD', 1 + (m % 5) / 20, dateOf(m, 1), `${dateOf(m, 1)} 00:00:00`, b1);
+  // a FX rate history for the EUR and GBP accounts
+  for (let m = 0; m < MONTHS; m++) {
+    const insertRate = adapter.prepare(
+      'INSERT OR IGNORE INTO currency_rates(FromCurrency,ToCurrency,Rate,RateDate,LastUpdated,BudgetID) VALUES(?,?,?,?,?,?)'
+    );
+    insertRate.run('EUR', 'USD', 1 + (m % 5) / 20, dateOf(m, 1), `${dateOf(m, 1)} 00:00:00`, b1);
+    insertRate.run('GBP', 'USD', 1.2 + (m % 4) / 25, dateOf(m, 1), `${dateOf(m, 1)} 00:00:00`, b1);
+  }
   template = adapter.backup();
   ids = { b1, b2, acc, cards: [acc.cc1, acc.cc2], cats1, cats2, groups1, acc2 };
   adapter.close();
@@ -329,6 +344,47 @@ const opArb = fc.oneof(
       revalue: fc.boolean(),
     }),
   },
+  {
+    weight: 6,
+    arbitrary: fc.record({
+      k: fc.constant('fxTransfer' as const),
+      foreign: nat(1),
+      other: nat(20),
+      toForeign: fc.boolean(),
+      m: nat(MONTHS + 2),
+      d: fc.integer({ min: 1, max: 28 }),
+      d2: fc.integer({ min: 1, max: 28 }),
+      sent: fc.integer({ min: 1, max: 5000 }),
+      received: fc.integer({ min: 1, max: 5000 }),
+    }),
+  },
+  {
+    weight: 4,
+    arbitrary: fc.record({
+      k: fc.constant('transferRate' as const),
+      pick: nat(200),
+      rate: fc.integer({ min: 40, max: 250 }),
+    }),
+  },
+  {
+    weight: 4,
+    arbitrary: fc.record({
+      k: fc.constant('transferAmounts' as const),
+      pick: nat(200),
+      sent: fc.integer({ min: 1, max: 5000 }),
+      received: fc.integer({ min: 1, max: 5000 }),
+    }),
+  },
+  {
+    weight: 4,
+    arbitrary: fc.record({
+      k: fc.constant('editLeg' as const),
+      pick: nat(400),
+      amt: fc.integer({ min: 1, max: 6000 }),
+      rate: fc.integer({ min: 40, max: 250 }),
+      what: nat(2),
+    }),
+  },
   { weight: 1, arbitrary: fc.record({ k: fc.constant('restore' as const) }) },
   { weight: 1, arbitrary: fc.record({ k: fc.constant('exportOnly' as const) }) },
   {
@@ -354,12 +410,36 @@ function pickTx(w: World, pick: number, where = '1=1'): number | null {
   return r.length ? r[pick % r.length].ID : null;
 }
 
+/** Two-leg transfers with a foreign-currency leg (never a split's mirrors). */
+function fxTransferLegs(w: World) {
+  return rowsOf<{ ID: number; TransferID: string; Currency: string; Sends: number }>(
+    w,
+    `SELECT t.ID, t.TransferID, a.Currency, t.OutflowNative > 0 AS Sends
+       FROM transactions t JOIN accounts a ON a.ID = t.AccountID
+      WHERE t.TransferID IN (
+              SELECT x.TransferID FROM transactions x JOIN accounts xa ON xa.ID = x.AccountID
+               WHERE x.TransferID IS NOT NULL AND x.TransferID != ''
+                 AND x.TransferID NOT LIKE 'split\\_transfer\\_%' ESCAPE '\\'
+               GROUP BY x.TransferID
+              HAVING COUNT(*) = 2 AND SUM(xa.Currency != 'USD') > 0)
+      ORDER BY t.TransferID, t.ID`
+  );
+}
+
 const transfersCat = (w: World, b: number) =>
   w.s.categories.getAllCategories(b).find((c) => c.Name === 'Transfers')!.ID;
 
 async function apply(w: World, op: Op): Promise<void> {
   const { s } = w;
-  const b1Accounts = [w.acc.chk, w.acc.chk2, w.acc.eur, w.acc.sav, w.acc.cash, ...w.cards];
+  const b1Accounts = [
+    w.acc.chk,
+    w.acc.chk2,
+    w.acc.eur,
+    w.acc.sav,
+    w.acc.cash,
+    ...w.cards,
+    w.acc.gbp,
+  ];
   const all1 = [...b1Accounts, w.acc.savOff, w.acc.inv, w.acc.loan];
   const cat1 = (i: number) => w.cats1[i % w.cats1.length];
   switch (op.k) {
@@ -671,6 +751,65 @@ async function apply(w: World, op: Op): Promise<void> {
       if (op.revalue) await s.currency.revalueAccounts(w.b1);
       return;
     }
+    case 'fxTransfer': {
+      // What two bank statements show: an amount sent and another amount
+      // received, in two currencies (or one foreign currency), on two dates.
+      const foreign = [w.acc.eur, w.acc.gbp][op.foreign];
+      let other = all1[op.other % all1.length];
+      if (other === foreign) other = [w.acc.gbp, w.acc.eur][op.foreign];
+      const [from, to] = op.toForeign ? [other, foreign] : [foreign, other];
+      const tc = transfersCat(w, w.b1);
+      const tid = `fuzzfx_${Math.random().toString(36).slice(2)}`;
+      await s.transactions.addTransaction(
+        asMilli(0),
+        asMilli(op.sent * 100),
+        from,
+        tc,
+        w.b1,
+        dateOf(op.m, op.d),
+        'x',
+        tid
+      );
+      await s.transactions.addTransaction(
+        asMilli(op.received * 100),
+        asMilli(0),
+        to,
+        tc,
+        w.b1,
+        dateOf(op.m, op.d2),
+        'x',
+        tid
+      );
+      return;
+    }
+    case 'transferRate':
+    case 'transferAmounts': {
+      // The dialog's two saves: only for two legs in different currencies.
+      const keys = [...new Set(fxTransferLegs(w).map((leg) => leg.TransferID))].filter((key) => {
+        const details = s.transactions.getTransferRateDetails(key);
+        return details && details.source.currency !== details.destination.currency;
+      });
+      if (!keys.length) return;
+      const key = keys[op.pick % keys.length];
+      if (op.k === 'transferRate') await s.transactions.updateTransferRate(key, op.rate / 100);
+      else await s.transactions.updateTransferAmounts(key, op.sent * 100, op.received * 100);
+      return;
+    }
+    case 'editLeg': {
+      // A register edit of one leg: its bank amount, its budget value or its rate.
+      const legs = fxTransferLegs(w);
+      if (!legs.length) return;
+      const leg = legs[op.pick % legs.length];
+      if (op.what === 2) {
+        if (leg.Currency === 'USD') return;
+        await s.transactions.updateTransactionColumn(leg.ID, 'ExchangeRate', op.rate / 100);
+        return;
+      }
+      const side = leg.Sends ? 'Outflow' : 'Inflow';
+      const column = `${side}${op.what === 0 ? 'Native' : 'Converted'}`;
+      await s.transactions.updateTransactionColumn(leg.ID, column, op.amt * 10);
+      return;
+    }
     case 'restore':
       w.adapter.restore(w.adapter.backup());
       return;
@@ -830,15 +969,26 @@ function checkAll(w: World, label: string, full = false): void {
       { n: 2, ins: 1, outs: 1 }
     );
   }
+  // (g) both legs of a transfer are worth the same in the budget currency
+  const unequal = rowsOf<{ TransferID: string; sent: number; received: number }>(
+    w,
+    `SELECT TransferID, SUM(OutflowConverted) sent, SUM(InflowConverted) received
+     FROM transactions WHERE TransferID IS NOT NULL AND TransferID != ''
+       AND TransferID NOT LIKE 'split\\_transfer\\_%' ESCAPE '\\' GROUP BY TransferID
+     HAVING COUNT(*) = 2 AND SUM(OutflowConverted) != SUM(InflowConverted)`
+  );
+  expect(unequal, `${label}: transfer legs with different budget values`).toEqual([]);
   const mirrors = rowsOf<{
     parent: number;
     mirrorNet: number;
     lineNet: number | null;
     n: number;
     lines: number;
+    fx: number;
   }>(
     w,
     `SELECT p.ID parent,
+            (SELECT a.Currency != 'USD' FROM accounts a WHERE a.ID = p.AccountID) fx,
             (SELECT SUM(m.InflowConverted - m.OutflowConverted) FROM transactions m
               WHERE m.TransferID = 'split_transfer_' || p.ID || '_' || p.Date) mirrorNet,
             (SELECT SUM(s.InflowConverted - s.OutflowConverted) FROM transaction_splits s
@@ -855,8 +1005,14 @@ function checkAll(w: World, label: string, full = false): void {
       continue;
     }
     expect(m.n, `${label}: split ${m.parent} mirror count`).toBe(m.lines);
-    if (m.lines > 0)
+    if (m.lines > 0) {
+      const off = Math.abs(m.mirrorNet + (m.lineNet ?? 0));
+      if (off > 0 && off <= m.lines && m.fx) {
+        KNOWN.mirrorFxRounding++;
+        continue;
+      }
       expect(m.mirrorNet, `${label}: split ${m.parent} mirror amount`).toBe(-(m.lineNet ?? 0));
+    }
   }
   const orphanMirrors = rowsOf<{ TransferID: string }>(
     w,

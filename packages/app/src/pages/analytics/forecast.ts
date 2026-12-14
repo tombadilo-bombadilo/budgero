@@ -131,9 +131,12 @@ export function linearForecast(values: number[], horizon: number): LinearForecas
   const df = n - 2;
   const sigma2 = sse / df;
   const slopeSE = Math.sqrt(sigma2 / sxx);
+  // A flat series (sst ≈ 0) has no trend at all: report p = 1, R² = 0, not
+  // a "perfect fit" of a zero slope.
+  const flat = sst <= 1e-12 * Math.max(1, yMean * yMean) * n;
   const tStat = slopeSE > 0 ? slope / slopeSE : Infinity;
-  const pValue = slopeSE > 0 ? tTwoSidedP(Math.abs(tStat), df) : 0;
-  const rSquared = sst > 0 ? 1 - sse / sst : 1;
+  const pValue = flat ? 1 : slopeSE > 0 ? tTwoSidedP(Math.abs(tStat), df) : 0;
+  const rSquared = flat ? 0 : sst > 0 ? 1 - sse / sst : 1;
   const tCrit = tCritical95(df);
 
   const points: ForecastPoint[] = [];

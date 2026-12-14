@@ -1,5 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useUiStore } from '@shared/store/useUiStore';
 
 import { extractDateKey, formatDateISO } from '@shared/lib/date-utils';
@@ -14,6 +15,7 @@ import { useFormatMaskedAmount } from '@shared/lib/privacy/useMaskedLocalizer';
 import { asMilli, toDecimal } from '@shared/lib/currency/milli';
 import { CenteredLoader } from '@shared/ui/CenteredLoader';
 import { AccountDateRangeControls } from './components/AccountDateRangeControls';
+import { MobileRegisterSummary } from './components/MobileRegisterSummary';
 import { FlowStat } from './components/FlowStat';
 import { useAccountDateRange } from './hooks/useAccountDateRange';
 import { useJumpToTransaction } from './hooks/useJumpToTransaction';
@@ -22,6 +24,8 @@ import { useTransactionStatsCallbacks } from './hooks/useTransactionStatsCallbac
 
 export default function AllTransactionsPage() {
   const { t } = useLingui();
+  const [searchParams] = useSearchParams();
+  const initialUncategorized = searchParams.get('filter') === 'uncategorized';
 
   const { mobilePageStats, filteredStats, handleMobilePageChange, handleFilteredStatsChange } =
     useTransactionStatsCallbacks();
@@ -34,7 +38,7 @@ export default function AllTransactionsPage() {
     setIsMobileDatePickerOpen,
     isDesktopDatePickerOpen,
     setIsDesktopDatePickerOpen,
-  } = useAccountDateRange();
+  } = useAccountDateRange({ defaultAllTime: initialUncategorized });
 
   const { selectedBudget } = useUiStore();
   const formatDecimalAmount = useFormatMaskedAmount();
@@ -105,61 +109,40 @@ export default function AllTransactionsPage() {
     <TooltipProvider>
       <div className="flex-1 bg-muted/30 sm:bg-background">
         {/* Mobile Header */}
-        <div className="sm:hidden px-3 pt-3 pb-1">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-              <List className="w-3.5 h-3.5" />
+        <div className="md:hidden px-3 py-3 space-y-3">
+          <div className="flex items-center gap-2">
+            <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10">
+              <List className="size-4" />
             </div>
-            <div className="min-w-0">
-              <h1 className="text-sm font-bold text-foreground">
-                <Trans>All Transactions</Trans>
-              </h1>
-              <p className="text-[0.625rem] text-muted-foreground">
-                {mobilePageStats
-                  ? t`Page ${mobilePageStats.pageNumber + 1}/${mobilePageStats.totalPages}`
-                  : `${transactionStats.recentCount} transactions`}
-              </p>
-            </div>
+            <h1 className="flex-1 text-base font-semibold">
+              <Trans>All Transactions</Trans>
+            </h1>
+            {mobilePageStats && (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {t`Page ${mobilePageStats.pageNumber + 1}/${mobilePageStats.totalPages}`}
+              </span>
+            )}
           </div>
-
-          <div className="mb-2">
-            <AccountDateRangeControls
-              dateRange={dateRange}
-              periodLabel={periodLabel}
-              open={isMobileDatePickerOpen}
-              onOpenChange={setIsMobileDatePickerOpen}
-              onDateRangeChange={handleDateRangeChange}
-              variant="mobile"
-            />
-          </div>
-
-          <div className="flex items-center gap-4 mb-2">
-            <FlowStat
-              icon={ArrowUpRight}
-              label={t`Inflow`}
-              value={formatAmount(transactionStats.totalInflow)}
-              color="success"
-              size="sm"
-            />
-            <FlowStat
-              icon={ArrowDownRight}
-              label={t`Outflow`}
-              value={formatAmount(transactionStats.totalOutflow)}
-              color="destructive"
-              size="sm"
-            />
-          </div>
+          <MobileRegisterSummary
+            inflow={formatAmount(transactionStats.totalInflow)}
+            outflow={formatAmount(transactionStats.totalOutflow)}
+            dateRange={dateRange}
+            periodLabel={periodLabel}
+            open={isMobileDatePickerOpen}
+            onOpenChange={setIsMobileDatePickerOpen}
+            onDateRangeChange={handleDateRangeChange}
+          />
         </div>
 
         {/* Desktop Header */}
-        <div className="hidden sm:block px-6 pt-4 pb-2">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                <List className="w-4 h-4" />
+        <div className="hidden md:block px-6 pt-4 pb-3 space-y-3">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10">
+                <List className="size-5" />
               </div>
               <div className="min-w-0">
-                <h1 className="text-lg font-bold text-foreground">
+                <h1 className="truncate text-lg font-semibold tracking-tight text-foreground">
                   <Trans>All Transactions</Trans>
                 </h1>
                 <p className="text-xs text-muted-foreground">
@@ -179,27 +162,31 @@ export default function AllTransactionsPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-6 mb-4">
-            <FlowStat
-              icon={ArrowUpRight}
-              label={t`Inflow`}
-              value={formatAmount(transactionStats.totalInflow)}
-              color="success"
-              tooltip={t`Total inflow from ${transactionStats.recentCount} transactions`}
-            />
+          <section className="overflow-hidden rounded-xl border border-border/60 bg-card">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 tabular-nums">
+              <FlowStat
+                icon={ArrowUpRight}
+                label={t`Inflow`}
+                value={formatAmount(transactionStats.totalInflow)}
+                color="success"
+                tooltip={t`Total inflow from ${transactionStats.recentCount} transactions`}
+              />
 
-            <FlowStat
-              icon={ArrowDownRight}
-              label={t`Outflow`}
-              value={formatAmount(transactionStats.totalOutflow)}
-              color="destructive"
-              tooltip={t`Total outflow from ${transactionStats.recentCount} transactions`}
-            />
-          </div>
+              <div className="h-8 w-px bg-border/60" />
+
+              <FlowStat
+                icon={ArrowDownRight}
+                label={t`Outflow`}
+                value={formatAmount(transactionStats.totalOutflow)}
+                color="destructive"
+                tooltip={t`Total outflow from ${transactionStats.recentCount} transactions`}
+              />
+            </div>
+          </section>
         </div>
 
         {/* Transactions Section */}
-        <div className="flex-1 sm:px-6 space-y-6">
+        <div className="flex-1 md:px-6 space-y-6">
           {/* Keep the table mounted while a transfer saves: it hosts the add dialog,
               and Quick Add keeps that open. The global loading overlay covers the wait. */}
           <TransactionsTable
@@ -213,6 +200,8 @@ export default function AllTransactionsPage() {
             onDateRangeChange={handleDateRangeChange}
             onFilteredStatsChange={handleFilteredStatsChange}
             onCreateRecurringFromSelection={recurringEditor.openFromTransaction}
+            hideDesktopActionsRow
+            initialShowOnlyUncategorized={initialUncategorized}
           />
         </div>
       </div>

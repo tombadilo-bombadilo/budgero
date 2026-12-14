@@ -703,8 +703,9 @@ describe('Transactions (additional coverage)', () => {
 
     incoming = services.transactions.getTransactionByID(inLeg);
     expect(incoming.InflowNative).toBe(1966667); // EUR 2,000 * 236 / 240
-    expect(incoming.InflowConverted).toBe(1966667 * 120);
-    expect(incoming.ExchangeRate).toBeCloseTo(120, 6); // override rate preserved
+    // Worth exactly what was sent; the rate takes the rounding of the EUR amount.
+    expect(incoming.InflowConverted).toBe(236000000);
+    expect(incoming.ExchangeRate).toBeCloseTo(120, 4);
     expect(!!incoming.ExchangeRateOverride).toBe(true);
     const details = services.transactions.getTransferRateDetails(transferId)!;
     expect(details.rate).toBeCloseTo(rateBefore, 8);

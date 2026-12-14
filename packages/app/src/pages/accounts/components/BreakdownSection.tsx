@@ -27,16 +27,16 @@ export function BreakdownSection({
 }: BreakdownSectionProps) {
   return (
     <div>
-      <div className="flex items-center justify-between mb-2 sm:mb-3">
-        <span className="text-xs sm:text-sm font-medium">{title}</span>
-        <span className="text-sm sm:text-lg font-bold tabular-nums">
+      <div className="mb-2 flex items-center justify-between">
+        <span className="text-xs font-medium text-muted-foreground">{title}</span>
+        <span className="text-sm font-bold tabular-nums text-foreground sm:text-base">
           {showPercent ? '100%' : formatCurrency(total)}
         </span>
       </div>
 
       {/* Progress bar */}
-      <div className="w-full bg-muted rounded-full h-2.5 sm:h-3 mb-3 sm:mb-4 overflow-hidden">
-        <div className="h-full flex">
+      <div className="mb-3 h-2 w-full overflow-hidden rounded-full bg-muted">
+        <div className="flex h-full">
           {categories.map((cat) => (
             <div
               key={cat.label}
@@ -51,17 +51,19 @@ export function BreakdownSection({
       </div>
 
       {/* Categories list */}
-      <div className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm">
+      <div className="space-y-1.5 text-xs sm:text-sm">
         {categories.map((cat) => (
-          <div key={cat.label} className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 sm:gap-2">
+          <div key={cat.label} className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <div
-                className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-sm shrink-0"
+                className="size-2.5 shrink-0 rounded-sm"
                 style={{ backgroundColor: cat.color }}
               />
-              <span className="text-muted-foreground">{cat.label}</span>
+              <span className="truncate text-muted-foreground">{cat.label}</span>
             </div>
-            <span className="font-medium tabular-nums">{formatValue(cat.value, total)}</span>
+            <span className="shrink-0 font-medium tabular-nums">
+              {formatValue(cat.value, total)}
+            </span>
           </div>
         ))}
       </div>

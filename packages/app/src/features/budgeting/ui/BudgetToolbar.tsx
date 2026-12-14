@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Eye, EyeOff, ChevronUp, ChevronDown, Target } from 'lucide-react';
+import { Eye, EyeOff, Target, Plus, ArrowUpDown, Check } from 'lucide-react';
 import { AssignDropdown } from '@features/budget-planning/ui/assign-dropdown';
 import { SearchAndFilterControls } from '@features/budget-planning/ui/SearchAndFilterControls';
 import type { BudgetTableToolbarControls } from '@features/budget-planning/ui/BudgetTable';
@@ -30,11 +30,10 @@ interface BudgetToolbarProps {
   showFilter?: boolean;
   extraContent?: ReactNode;
   hideResetOrder?: boolean;
-  compact?: boolean;
   /**
    * Stack the Ready-to-Assign hero and the period controls as two full-width
-   * rows instead of placing them side by side. Used on mobile (non-compact)
-   * where the side-by-side layout leaves the period controls floating.
+   * rows instead of placing them side by side. Used on mobile where the
+   * side-by-side layout leaves the period controls floating.
    */
   stackedHeader?: boolean;
   showHiddenCategories?: boolean;
@@ -43,6 +42,11 @@ interface BudgetToolbarProps {
   /** Desktop table only: show/hide the goal Target column. */
   showTargetColumn?: boolean;
   onToggleTargetColumn?: () => void;
+  /** Render a compact round + button next to the category filter to add a category group. */
+  showAddCategoryGroupButton?: boolean;
+  /** Mobile reorder lock toggle: when true, drag handles and reordering are enabled. */
+  reorderMode?: boolean;
+  onToggleReorderMode?: () => void;
 }
 
 export function BudgetToolbar({
@@ -62,13 +66,15 @@ export function BudgetToolbar({
   showFilter = true,
   extraContent,
   hideResetOrder = false,
-  compact = false,
   stackedHeader = false,
   showHiddenCategories = false,
   onToggleHiddenCategories,
   hasHiddenCategories = false,
   showTargetColumn = false,
   onToggleTargetColumn,
+  showAddCategoryGroupButton = false,
+  reorderMode = false,
+  onToggleReorderMode,
 }: BudgetToolbarProps) {
   const { t } = useLingui();
 
@@ -103,90 +109,6 @@ export function BudgetToolbar({
             divider: 'border-border/70',
             dot: 'bg-muted-foreground/40',
           };
-
-  if (compact) {
-    return (
-      <div
-        className={cn('sticky z-30', className)}
-        style={{ top: stickyOffset }}
-        data-budget-toolbar
-      >
-        <div className="bg-background/60 py-1 backdrop-blur-md supports-[backdrop-filter]:bg-background/50">
-          <div
-            className={cn(
-              'flex items-center justify-center gap-1.5 rounded-md border mx-1 px-2 py-0.5 text-xs shadow-sm',
-              rtaTone.box
-            )}
-          >
-            <span className="text-muted-foreground shrink-0">RTA</span>
-            <PlanningAnimatedNumber
-              value={readyToAssign}
-              formatter={formatAmount}
-              className={cn('font-semibold shrink-0 tabular-nums', rtaTone.value)}
-              data-testid="ready-to-assign-value"
-            />
-            <div>
-              <AssignDropdown
-                readyToAssign={readyToAssign}
-                currentMonth={currentMonth}
-                budgetId={budgetId}
-                budgetData={budgetRows}
-                goals={goals}
-                globalLocalizer={globalLocalizer}
-                variant="small"
-                fullWidth
-              />
-            </div>
-          </div>
-          {extraContent && <div className="flex justify-center pt-1">{extraContent}</div>}
-          {(!hideCollapseButton || (hasHiddenCategories && onToggleHiddenCategories)) && (
-            <div className="flex items-center justify-between gap-1 px-2 pt-1">
-              {!hideCollapseButton && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={controls.onToggleAllGroups}
-                  className="h-6 px-2 text-xs gap-1"
-                >
-                  {controls.collapsedGroups.size === 0 ? (
-                    <Trans>
-                      <ChevronUp className="h-3 w-3" />
-                      Collapse
-                    </Trans>
-                  ) : (
-                    <Trans>
-                      <ChevronDown className="h-3 w-3" />
-                      Expand
-                    </Trans>
-                  )}
-                </Button>
-              )}
-              {hasHiddenCategories && onToggleHiddenCategories && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onToggleHiddenCategories}
-                  className="h-6 px-2 text-xs gap-1"
-                >
-                  {showHiddenCategories ? (
-                    <Trans>
-                      <EyeOff className="h-3 w-3" />
-                      Hide hidden
-                    </Trans>
-                  ) : (
-                    <Trans>
-                      <Eye className="h-3 w-3" />
-                      Show hidden
-                    </Trans>
-                  )}
-                </Button>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className={cn('sticky z-30', className)} style={{ top: stickyOffset }} data-budget-toolbar>
@@ -262,8 +184,7 @@ export function BudgetToolbar({
           <SearchAndFilterControls
             searchTerm={controls.searchTerm}
             onSearchChange={controls.onSearchChange}
-            filterType={controls.filterType}
-            onFilterChange={controls.onFilterChange}
+            viewMenu={controls.viewMenu}
             collapsedGroups={controls.collapsedGroups}
             onToggleAllGroups={controls.onToggleAllGroups}
             hideSearch={hideSearch}
@@ -273,6 +194,47 @@ export function BudgetToolbar({
             hideResetOrder={hideResetOrder || !controls.onResetOrder}
             disableSticky
             inlineFilterOnDesktop
+            filterTrailing={
+              (showAddCategoryGroupButton && controls.onAddCategoryGroup) || onToggleReorderMode ? (
+                <>
+                  {showAddCategoryGroupButton && controls.onAddCategoryGroup ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={controls.onAddCategoryGroup}
+                      className="size-8 shrink-0 rounded-full border-border/70 bg-card/50 text-foreground shadow-none hover:bg-muted/60"
+                      aria-label={t`Add Category Group`}
+                      title={t`Add Category Group`}
+                    >
+                      <Plus className="size-4" />
+                    </Button>
+                  ) : null}
+                  {onToggleReorderMode ? (
+                    <Button
+                      type="button"
+                      variant={reorderMode ? 'default' : 'outline'}
+                      size="icon"
+                      onClick={onToggleReorderMode}
+                      className={cn(
+                        'size-8 shrink-0 rounded-full shadow-none',
+                        !reorderMode &&
+                          'border-border/70 bg-card/50 text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                      )}
+                      aria-pressed={reorderMode}
+                      aria-label={reorderMode ? t`Done reordering` : t`Reorder categories`}
+                      title={reorderMode ? t`Done reordering` : t`Reorder categories`}
+                    >
+                      {reorderMode ? (
+                        <Check className="size-4" />
+                      ) : (
+                        <ArrowUpDown className="size-3.5" />
+                      )}
+                    </Button>
+                  ) : null}
+                </>
+              ) : null
+            }
             extraButtons={
               <>
                 {onToggleTargetColumn ? (

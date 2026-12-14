@@ -285,10 +285,15 @@ msgstr "{0, plural, one {{1}/Tag übrig · # Tag} other {{2}/Tag übrig · # Tag
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# Konto} other {# Konten}}"
 
-#. placeholder {0}: result.reviews
-#: src/features/bank-sync/ui/BankAutoSync.tsx
-#~ msgid "{0, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
-#~ msgstr "{0, plural, one {# Banktransaktion muss geprüft werden} other {# Banktransaktionen müssen geprüft werden}}"
+#. placeholder {0}: candidates.length
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "{0, plural, one {# available} other {# available}}"
+msgstr "{0, plural, one {# verfügbar} other {# verfügbar}}"
+
+#. placeholder {0}: upcomingBills.count
+#: src/widgets/dashboard/AtAGlance.tsx
+msgid "{0, plural, one {# bill} other {# bills}}"
+msgstr "{0, plural, one {# Rechnung} other {# Rechnungen}}"
 
 #. placeholder {0}: data.budgets
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
@@ -449,12 +454,6 @@ msgstr "{0, plural, one {Erste {rowCountText} von # Zeile} other {Erste {rowCoun
 #: src/features/budget-planning/ui/assign-dropdown/AssignQuickActions.tsx
 msgid "{0, plural, one {Free up {1} from # category} other {Free up {2} from # categories}}"
 msgstr "{0, plural, one {{1} aus # Kategorie freisetzen} other {{2} aus # Kategorien freisetzen}}"
-
-#. placeholder {0}: result.imported
-#: src/features/bank-sync/ui/BankAutoSync.tsx
-#: src/features/bank-sync/ui/BankSyncButton.tsx
-#~ msgid "{0, plural, one {Imported # bank transaction} other {Imported # bank transactions}}"
-#~ msgstr "{0, plural, one {# Banktransaktion importiert} other {# Banktransaktionen importiert}}"
 
 #. placeholder {0}: importResult.summary.splitTransactionsImported
 #. placeholder {0}: result.summary.splitTransactionsImported
@@ -651,11 +650,6 @@ msgstr "{0} aktiv"
 msgid "{0} active today / {1} active in last 30 days"
 msgstr "{0} heute aktiv / {1} aktiv in den letzten 30 Tagen"
 
-#. placeholder {0}: pending.counterpartName
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "{0} already has a transaction that looks like the other side."
-msgstr "Auf {0} gibt es bereits eine Transaktion, die wie die Gegenseite aussieht."
-
 #. placeholder {0}: account.Name
 #: src/features/account-management/ui/ArchiveAccountDialog.tsx
 msgid "{0} balanced to zero and archived."
@@ -712,11 +706,6 @@ msgstr "{0} verbunden"
 msgid "{0} duplicates · {1} user skipped · {2} invalid · {3} failed"
 msgstr "{0} Duplikate · {1} manuell übersprungen · {2} ungültig · {3} fehlgeschlagen"
 
-#. placeholder {0}: k.churned
-#: src/pages/admin/RevenueSection.tsx
-#~ msgid "{0} ended"
-#~ msgstr "{0} beendet"
-
 #. placeholder {0}: state.selectedCats.length
 #: src/pages/onboarding/steps/CategoriesStep.tsx
 msgid "{0} envelopes selected. You can always add more later."
@@ -771,7 +760,9 @@ msgstr "{0} ist wieder sichtbar."
 msgid "{0} leads at {1} of spending ({2})."
 msgstr "{0} führt mit {1} der Ausgaben ({2})."
 
+#. placeholder {0}: formatAmount(remaining)
 #. placeholder {0}: formatMilliAmount(budgetRemaining)
+#: src/widgets/dashboard/AtAGlance.tsx
 #: src/widgets/dashboard/builtin/BuiltinCard.tsx
 msgid "{0} left"
 msgstr "{0}übrig"
@@ -937,6 +928,11 @@ msgstr "{0}: {1} Zahlungen, {2} Abos"
 msgid "{0}/{1} active on day {n}"
 msgstr "{0}/{1} aktiv an Tag {n}"
 
+#. placeholder {0}: formatAmount(safeDailySpend)
+#: src/widgets/dashboard/AtAGlance.tsx
+msgid "{0}/d"
+msgstr "{0}/Tag"
+
 #. placeholder {0}: goalStatus.percentage
 #: src/features/budget-planning/ui/spending-drawer-mobile/CategoryHeader.tsx
 msgid "{0}% of goal"
@@ -962,7 +958,7 @@ msgstr "{0}API-Token generieren"
 msgid "{0}Keep this budget"
 msgstr "{0}Dieses Budget behalten"
 
-#. placeholder {0}: monthsCoverage.toFixed(1)
+#. placeholder {0}: coverageMonths.toFixed(1)
 #: src/widgets/dashboard/AtAGlance.tsx
 msgid "{0}mo"
 msgstr "{0} Mon."
@@ -1095,6 +1091,10 @@ msgstr "{ccCategoryName}-Zahlungen"
 msgid "{changedCount} categories adjusted"
 msgstr "{changedCount} Kategorien angepasst"
 
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "{chosenCount} chosen"
+msgstr "{chosenCount} ausgewählt"
+
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/pages/settings/automation-rules/RuleRow.tsx
 msgid "{conditionCount} condition(s) · {actionCount} action(s)"
@@ -1217,6 +1217,10 @@ msgstr "{daysBefore, plural, one {# Tag vorher erinnern} other {# Tage vorher er
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "{daysLeftInBeta} days"
 msgstr "{daysLeftInBeta} Tage"
+
+#: src/widgets/dashboard/AtAGlance.tsx
+msgid "{daysRemaining, plural, one {#d left} other {#d left}}"
+msgstr "{daysRemaining, plural, one {noch # Tag} other {noch # T.}}"
 
 #: src/widgets/dashboard/UpcomingTransactionsCard.tsx
 msgid "{daysUntil, plural, one {Due in # day} other {Due in # days}}"
@@ -1793,6 +1797,10 @@ msgstr "{unsafeTransactionCount, plural, one {# Transaktion enthält einen Betra
 msgid "{upcomingCount} upcoming"
 msgstr "{upcomingCount} anstehend"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "{value, plural, one {After # minute} other {After # minutes}}"
+msgstr "{value, plural, one {Nach # Minute} other {Nach # Minuten}}"
+
 #: src/pages/admin/components/admin-ui.tsx
 msgid "{value} vs previous"
 msgstr "{value} ggü. vorher"
@@ -1957,10 +1965,6 @@ msgstr "<0/>KI-Funktionen"
 msgid "<0/>All Accounts"
 msgstr "<0/>Alle Konten"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-#~ msgid "<0/>All on-budget accounts"
-#~ msgstr "<0/>Alle Konten im Budget"
-
 #: src/widgets/navigation/MobileBottomNav.tsx
 msgid "<0/>All Transactions"
 msgstr "<0/>Alle Transaktionen"
@@ -2005,10 +2009,6 @@ msgstr "<0/>Sichere deine Daten"
 msgid "<0/>Backup Reminders"
 msgstr "<0/>Backup-Erinnerungen"
 
-#: src/features/transactions/ui/TransactionsToolbar.tsx
-#~ msgid "<0/>Balance"
-#~ msgstr "<0/>Saldo"
-
 #: src/widgets/dashboard/AtAGlance.tsx
 msgid "<0/>Biggest Transactions"
 msgstr "<0/>Größte Transaktionen"
@@ -2032,10 +2032,6 @@ msgstr "<0/>Budget-Währung"
 #: src/widgets/dashboard/AtAGlance.tsx
 msgid "<0/>Budget Pacing"
 msgstr "<0/>Budget-Tempo"
-
-#: src/pages/settings/AppearancePage.tsx
-msgid "<0/>Budget Table"
-msgstr "<0/>Budget-Tabelle"
 
 #: src/pages/settings/components/CalendarSettingsCard.tsx
 msgid "<0/>Calendar"
@@ -2088,14 +2084,6 @@ msgstr "<0/>Verlauf löschen"
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "<0/>Clear selection"
 msgstr "<0/>Auswahl aufheben"
-
-#: src/pages/admin/admin-users/UserDetailsDialog.tsx
-#~ msgid "<0/>Collaboration"
-#~ msgstr "<0/>Zusammenarbeit"
-
-#: src/features/budgeting/ui/BudgetToolbar.tsx
-msgid "<0/>Collapse"
-msgstr "<0/>Einklappen"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "<0/>Collapse All"
@@ -2155,10 +2143,6 @@ msgstr "<0/>Erste Kategoriengruppe erstellen"
 msgid "<0/>Creating workspace..."
 msgstr "<0/>Arbeitsbereich wird erstellt…"
 
-#: src/pages/admin/StickinessAnalyticsSection.tsx
-#~ msgid "<0/>Current DAU/MAU"
-#~ msgstr "<0/>Aktuelle DAU/MAU"
-
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "<0/>Current Plan"
 msgstr "<0/>Aktueller Plan"
@@ -2183,7 +2167,6 @@ msgstr "<0/>Tag zuerst (TT/MM/JJJJ): 09/01 ist der 9. Januar"
 msgid "<0/>Default Home"
 msgstr "<0/>Standard-Startseite"
 
-#: src/features/budget-planning/ui/category-row/CategoryRowHeader.tsx
 #: src/features/budget-planning/ui/category-row/CategoryRowTableLayout.tsx
 #: src/features/chat/ui/chat-panel/ChatConversationList.tsx
 #: src/features/goal-management/ui/GoalCard.tsx
@@ -2219,7 +2202,6 @@ msgstr "<0/>Testlauf"
 msgid "<0/>Duplicate transactions"
 msgstr "<0/>Doppelte Transaktionen"
 
-#: src/features/budget-planning/ui/category-row/CategoryRowHeader.tsx
 #: src/features/budget-planning/ui/category-row/CategoryRowTableLayout.tsx
 msgid "<0/>Edit"
 msgstr "<0/>Bearbeiten"
@@ -2231,10 +2213,6 @@ msgstr "<0/>Aktiviert"
 #: src/pages/settings/push-api/EncryptionInfoPanel.tsx
 msgid "<0/>Encryption Key"
 msgstr "<0/>Verschlüsselungsschlüssel"
-
-#: src/features/budgeting/ui/BudgetToolbar.tsx
-msgid "<0/>Expand"
-msgstr "<0/>Ausklappen"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "<0/>Expand All"
@@ -2267,15 +2245,6 @@ msgstr "<0/>Finanzstatistiken"
 
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
 #: src/pages/admin/admin-users/UserTableRow.tsx
-#~ msgid "<0/>Founding"
-#~ msgstr "<0/>Gründungsmitglied"
-
-#: src/widgets/dashboard/AtAGlance.tsx
-msgid "<0/>Goals Progress"
-msgstr "<0/>Zielfortschritt"
-
-#: src/pages/admin/admin-users/UserDetailsDialog.tsx
-#: src/pages/admin/admin-users/UserTableRow.tsx
 msgid "<0/>Grant Founding Member"
 msgstr "<0/>Gründungsmitglied vergeben"
 
@@ -2284,15 +2253,10 @@ msgstr "<0/>Gründungsmitglied vergeben"
 msgid "<0/>Grant Free Access"
 msgstr "<0/>Kostenlosen Zugang gewähren"
 
-#: src/features/budget-planning/ui/category-row/CategoryRowHeader.tsx
 #: src/features/budget-planning/ui/category-row/CategoryRowTableLayout.tsx
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetCategoryRow.tsx
 msgid "<0/>Hide"
 msgstr "<0/>Ausblenden"
-
-#: src/features/budgeting/ui/BudgetToolbar.tsx
-msgid "<0/>Hide hidden"
-msgstr "<0/>Versteckte ausblenden"
 
 #: src/pages/settings/push-api/EncryptionInfoPanel.tsx
 msgid "<0/>Hide Key"
@@ -2346,10 +2310,6 @@ msgstr "<0/>Rechnungsverlauf"
 msgid "<0/>Joining…"
 msgstr "<0/>Beitritt…"
 
-#: src/features/transactions/ui/TransactionsToolbar.tsx
-#~ msgid "<0/>Label"
-#~ msgstr "<0/>Label"
-
 #: src/pages/settings/AppearancePage.tsx
 msgid "<0/>Language"
 msgstr "<0/>Sprache"
@@ -2378,14 +2338,6 @@ msgstr "<0/>Gesperrt ({0})"
 #: src/pages/admin/admin-users/UserTableRow.tsx
 msgid "<0/>Make Admin"
 msgstr "<0/>Zum Admin machen"
-
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "<0/>Manage Users"
-#~ msgstr "<0/>Benutzer verwalten"
-
-#: src/pages/settings/AppearancePage.tsx
-msgid "<0/>Mobile Budget View"
-msgstr "<0/>Mobile Budget-Ansicht"
 
 #: src/features/budget-management/ui/create-budget-form/YnabDateOrderChoice.tsx
 msgid "<0/>Month first (MM/DD/YYYY): 09/01 is September 1"
@@ -2543,10 +2495,6 @@ msgstr "<0/>Erneut versuchen"
 msgid "<0/>Reveal Encryption Key"
 msgstr "<0/>Verschlüsselungsschlüssel anzeigen"
 
-#: src/pages/admin/RevenueSection.tsx
-#~ msgid "<0/>Revenue"
-#~ msgstr "<0/>Umsatz"
-
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
 #: src/pages/admin/admin-users/UserTableRow.tsx
 msgid "<0/>Revoke Access"
@@ -2583,10 +2531,6 @@ msgstr "<0/>Beleg scannen"
 msgid "<0/>Search all {totalAccountsCount} accounts"
 msgstr "<0/>Alle {totalAccountsCount} Konten durchsuchen"
 
-#: src/widgets/navigation/MobileBottomNav.tsx
-#~ msgid "<0/>Security & Privacy"
-#~ msgstr "<0/>Sicherheit & Datenschutz"
-
 #: src/pages/settings/SecurityPage.tsx
 msgid "<0/>Security Settings"
 msgstr "<0/>Sicherheitseinstellungen"
@@ -2603,37 +2547,17 @@ msgstr "<0/>Self-Hosting-Installationen"
 msgid "<0/>Show Chat Bubble"
 msgstr "<0/>Chat-Blase anzeigen"
 
-#: src/features/budgeting/ui/BudgetToolbar.tsx
-msgid "<0/>Show hidden"
-msgstr "<0/>Versteckte anzeigen"
-
 #: src/pages/settings/AppearancePage.tsx
 msgid "<0/>Sidebar"
 msgstr "<0/>Seitenleiste"
 
-#: src/pages/admin/SignupsSection.tsx
-#~ msgid "<0/>Signups"
-#~ msgstr "<0/>Registrierungen"
-
-#: src/pages/admin/sql-explorer/AdminSqlExplorer.tsx
-#~ msgid "<0/>SQL Explorer"
-#~ msgstr "<0/>SQL-Explorer"
-
-#: src/pages/admin/StickinessAnalyticsSection.tsx
-#~ msgid "<0/>Stickiness & retention"
-#~ msgstr "<0/>Bindung & Verbleib"
-
-#: src/pages/admin/admin-users/AdminUsersHeader.tsx
-#~ msgid "<0/>Sync Clerk Users"
-#~ msgstr "<0/>Clerk-Nutzer synchronisieren"
-
-#: src/pages/admin/admin-users/AdminUsersHeader.tsx
-#~ msgid "<0/>Sync Subscriptions"
-#~ msgstr "<0/>Abonnements synchronisieren"
-
 #: src/pages/settings/components/IncomeCategoriesCard.tsx
 msgid "<0/>System category · always available"
 msgstr "<0/>Systemkategorie · immer verfügbar"
+
+#: src/pages/settings/AppearancePage.tsx
+msgid "<0/>Tables"
+msgstr "<0/>Tabellen"
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "<0/>Text"
@@ -2728,12 +2652,6 @@ msgstr "<0/>Dein Budget wird auf deinem Gerät verschlüsselt, bevor es synchron
 msgid "<0>{0}</0> signups from {1} to {2} (UTC)"
 msgstr "<0>{0}</0> Registrierungen vom {1} bis {2} (UTC)"
 
-#. placeholder {0}: stats?.foundingMembers || 0
-#. placeholder {1}: stats?.betaUsers || 0
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "<0>{0}</0>founding, <1>{1}</1>free access"
-#~ msgstr "<0>{0}</0>Gründung, <1>{1}</1>kostenloser Zugang"
-
 #. placeholder {0}: account.Name
 #. placeholder {1}: toDecimal(asMilli(balance)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2, })
 #. placeholder {2}: account.Currency
@@ -2752,11 +2670,6 @@ msgstr "<0>{0}</0> hat einen Saldo von null und wird ohne weitere Änderungen ar
 msgid "<0>{0}</0>memberships<1/><2>{1}</2>owned"
 msgstr "<0>{0}</0> Mitgliedschaften<1/><2>{1}</2> in deinem Besitz"
 
-#. placeholder {0}: stats?.trialUsers || 0
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "<0>{0}</0>on trial"
-#~ msgstr "<0>{0}</0>in der Testphase"
-
 #. placeholder {0}: formatOpCode(pendingAction.entry.op)
 #: src/pages/settings/AuditLogPage.tsx
 msgid "<0>{0}</0>This will revert the changes made by this action. Make sure this is what you want."
@@ -2765,11 +2678,6 @@ msgstr "<0>{0}</0>Dadurch werden die durch diese Aktion vorgenommenen Änderunge
 #: src/shared/pwa/PWAUpdatePrompt.tsx
 msgid "<0>{currentVersion}</0>→ latest build"
 msgstr "<0>{currentVersion}</0> → neuester Build"
-
-#. placeholder {0}: stats?.activeUsers || 0
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "<0>+{0}</0>active"
-#~ msgstr "<0>+{0}</0>aktiv"
 
 #: src/features/budgeting/ui/BudgetContextPanel.tsx
 msgid "<0><1/></0>Activity"
@@ -3120,12 +3028,6 @@ msgstr "7 Tage"
 msgid "90 days"
 msgstr "90 Tage"
 
-#. placeholder {0}: ownAccount.Currency
-#. placeholder {1}: counterpart.Currency
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "A {0} to {1} rate is required to convert this transaction."
-msgstr "Für die Umwandlung dieser Transaktion wird ein Kurs von {0} zu {1} benötigt."
-
 #. placeholder {0}: fromAccount.Currency
 #: src/features/transactions/ui/add-transaction/useAddTransactionForm.ts
 msgid "A {0} to {budgetCurrency} rate is required to save the received amount."
@@ -3191,9 +3093,17 @@ msgstr "Ein Filter mit einem sehr langen Wert wurde weggelassen."
 msgid "A goal for {name}"
 msgstr "Ein Ziel für {name}"
 
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "A goal has more than it needs"
+msgstr "Ein Ziel hat mehr als nötig"
+
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "A goal says what a category needs, so each month you see what’s still underfunded."
 msgstr "Ein Ziel sagt, was eine Kategorie braucht. So siehst du jeden Monat, wo noch Geld fehlt."
+
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "A goal still needs money"
+msgstr "Ein Ziel braucht noch Geld"
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "A goal tells a category what it needs. Choose Create Goal under a category (open it with the arrow by its name if it is closed): the bar then shows how far along you are, and the goal says how much to assign this month."
@@ -3291,6 +3201,10 @@ msgstr "Eine Teilbuchung bucht auf ein Konto um, das nicht mehr existiert. Bearb
 #: src/entities/recurring/lib/error-message.ts
 msgid "A split line's category no longer exists. Edit the recurring transaction and pick a category for it."
 msgstr "Die Kategorie einer Teilbuchung existiert nicht mehr. Bearbeite die wiederkehrende Transaktion und wähle eine Kategorie dafür."
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "A ticked group also shows categories you add to it later."
+msgstr "Eine markierte Gruppe zeigt auch Kategorien, die du später hinzufügst."
 
 #: src/pages/analytics/reports/SpendingReport.tsx
 msgid "A transaction with several labels counts in full under each, so labels can overlap."
@@ -3609,10 +3523,6 @@ msgstr "Aktive Installationen"
 msgid "Active spaces"
 msgstr "Aktive Bereiche"
 
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "Active Subscribers"
-#~ msgstr "Aktive Abonnenten"
-
 #: src/pages/admin/RevenueSection.tsx
 msgid "Active subscriptions"
 msgstr "Aktive Abos"
@@ -3625,18 +3535,18 @@ msgstr "Aktive Abos im Zeitverlauf"
 msgid "Active, paused, or ended (no more occurrences)."
 msgstr "Aktiv, pausiert oder beendet (keine weiteren Termine)."
 
-#: src/features/budget-planning/ui/category-row/CategoryAmountsSection.tsx
-#: src/features/budget-planning/ui/category-row/CategoryRowCardLayout.tsx
 #: src/features/budget-planning/ui/category-row/CategoryRowTableLayout.tsx
-#: src/features/budget-planning/ui/CategoryGroupRow.tsx
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetTableView.tsx
-#: src/features/budget-planning/ui/DraggableBudgetTable.tsx
 #: src/features/goal-management/lib/core-goal-text.ts
 #: src/features/page-guides/ui/guide-content.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
 msgid "Activity"
 msgstr "Aktivität"
+
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Activity this month"
+msgstr "Aktivität diesen Monat"
 
 #: src/features/budget-planning/ui/AvailableInfoPopover.tsx
 msgid "Activity:"
@@ -3684,13 +3594,13 @@ msgstr "Füge einen benutzerdefinierten Kurs hinzu, um automatisch abgerufene We
 msgid "Add a description..."
 msgstr "Beschreibung hinzufügen…"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Add a fingerprint in the Android settings to use this."
+msgstr "Füge in den Android-Einstellungen einen Fingerabdruck hinzu, um dies zu nutzen."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Add a metric in Summarize first."
 msgstr "Füge zuerst unter Zusammenfassen eine Metrik hinzu."
-
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "Add a new transaction"
-msgstr "Neue Transaktion hinzufügen"
 
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "Add a new user to this deployment. Share the password securely."
@@ -3765,7 +3675,6 @@ msgstr "Bank hinzufügen"
 msgid "Add budget categories to view context insights."
 msgstr "Füge Budget-Kategorien hinzu, um Kontext-Einblicke anzuzeigen."
 
-#: src/features/budget-planning/ui/CategoryGroupRow.tsx
 #: src/pages/settings/components/IncomeCategoriesCard.tsx
 msgid "Add category"
 msgstr "Kategorie hinzufügen"
@@ -3774,6 +3683,7 @@ msgstr "Kategorie hinzufügen"
 msgid "Add Category"
 msgstr "Kategorie hinzufügen"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
 #: src/features/category-management/ui/AddCategoryGroupDialog.tsx
 msgid "Add Category Group"
 msgstr "Kategoriengruppe hinzufügen"
@@ -3864,6 +3774,7 @@ msgid "Add transaction"
 msgstr "Transaktion hinzufügen"
 
 #: src/app/layout/desktop-shell/HeaderBar.tsx
+#: src/features/transactions/ui/TransactionsToolbar.tsx
 #: src/widgets/command-palette/CommandPalette.tsx
 msgid "Add Transaction"
 msgstr "Transaktion hinzufügen"
@@ -3921,10 +3832,19 @@ msgstr "Wird hinzugefügt…"
 msgid "Adding…"
 msgstr "Wird hinzugefügt…"
 
-#. placeholder {0}: pending.counterpartName
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "Adds another one to {0} and leaves the existing one as it is."
-msgstr "Fügt {0} eine weitere hinzu und lässt die vorhandene unverändert."
+#. placeholder {0}: formatNativeAmount(counterpartAmount, targetAccount.Currency)
+#. placeholder {1}: targetAccount.Currency
+#. placeholder {2}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Adds a new matching transaction of {0} {1} to {2} using the exchange rate."
+msgstr "Fügt eine neue passende Transaktion über {0} {1} mithilfe des Wechselkurses zu {2} hinzu."
+
+#. placeholder {0}: formatNativeAmount(counterpartAmount, targetAccount.Currency)
+#. placeholder {1}: targetAccount.Currency
+#. placeholder {2}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Adds a new matching transaction of {0} {1} to {2}."
+msgstr "Fügt eine neue passende Transaktion über {0} {1} zu {2} hinzu."
 
 #: src/features/debt/ui/PayoffSimulator.tsx
 #: src/pages/accounts/components/AccountDateRangeControls.tsx
@@ -3944,10 +3864,6 @@ msgstr "Nach Wert anpassen"
 #: src/pages/analytics/reports/VsExpenseReport.tsx
 msgid "Adjust the date range or filters to explore other results."
 msgstr "Passe den Datumsbereich oder die Filter an, um andere Ergebnisse zu erkunden."
-
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-#~ msgid "Adjust the filters or date range to explore other periods."
-#~ msgstr "Passe die Filter oder den Datumsbereich an, um andere Zeiträume zu erkunden."
 
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Adjust the scenario"
@@ -3970,10 +3886,6 @@ msgstr "Anpassung erforderlich:"
 #: src/pages/admin/AdminDashboard.tsx
 msgid "Admin"
 msgstr "Admin"
-
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "Admin Dashboard"
-#~ msgstr "Admin-Dashboard"
 
 #: src/app/layout/AdminSidebar.tsx
 msgid "Admin Panel"
@@ -4080,12 +3992,9 @@ msgstr "Die gesamte KI-Verarbeitung erfolgt in deinem lokalen Netzwerk. Es werde
 msgid "All assignments already zero"
 msgstr "Alle Zuweisungen bereits null"
 
+#: src/features/budget-views/ui/condition-labels.ts
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
 msgid "All categories"
-msgstr "Alle Kategorien"
-
-#: src/features/budget-planning/ui/SearchAndFilterControls.tsx
-msgid "All Categories"
 msgstr "Alle Kategorien"
 
 #: src/features/budget-planning/ui/assign-dropdown/AssignQuickActions.tsx
@@ -4134,10 +4043,6 @@ msgstr "Alle Labels"
 msgid "All of these differences are more than a year old."
 msgstr "Alle diese Abweichungen sind älter als ein Jahr."
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-#~ msgid "All on-budget accounts"
-#~ msgstr "Alle Konten im Budget"
-
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
 msgid "All payees"
 msgstr "Alle Empfänger"
@@ -4154,6 +4059,7 @@ msgstr "Alle Berichte"
 msgid "all time"
 msgstr "Gesamtzeitraum"
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/pages/accounts/components/ValueChangeStat.tsx
 #: src/pages/analytics/analytics-state.ts
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
@@ -4287,10 +4193,12 @@ msgstr "Tilgungsplan"
 #: src/features/budget-planning/ui/category-row/CoverOverspendingPopover.tsx
 #: src/features/budget-planning/ui/category-row/MoveMoneyPopover.tsx
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetCategoryRow.tsx
+#: src/features/budget-planning/ui/spending-drawer-mobile/TransactionList.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 #: src/features/rules/ui/rule-editor/RuleConditionRow.tsx
 #: src/features/rules/ui/RuleSummary.tsx
+#: src/features/transactions/ui/MobileTransactionList.tsx
 #: src/features/transactions/ui/MobileTransactionSortControl.tsx
 #: src/pages/analytics/components/LedgerTable.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
@@ -4636,11 +4544,12 @@ msgid "Ask your own question"
 msgstr "Stell deine eigene Frage"
 
 #: src/pages/accounts/components/AssetLiabilityHistoryChart.tsx
-msgid "Asset & Liability History (24 months)"
-msgstr "Vermögens- & Schuldenhistorie (24 Monate)"
+msgid "Asset & Liability History"
+msgstr "Vermögens- & Schuldenhistorie"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/pages/accounts/AccountsPage.tsx
+#: src/pages/accounts/components/NetWorthCard.tsx
 #: src/pages/analytics/reports/WealthReport.tsx
 msgid "Assets"
 msgstr "Vermögenswerte"
@@ -4674,8 +4583,6 @@ msgid "Assign your money"
 msgstr "Verteile dein Geld"
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
-#: src/features/budget-planning/ui/category-row/CategoryAmountsSection.tsx
-#: src/features/budget-planning/ui/CategoryGroupRow.tsx
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetTableView.tsx
 #: src/features/budget-planning/ui/DraggableBudgetTable.tsx
 #: src/features/budgeting/ui/BudgetContextPanel.tsx
@@ -4708,6 +4615,7 @@ msgstr "„Zugewiesen“ ist, was du diesen Monat in eine Kategorie gelegt hast,
 msgid "Assigned so far: {totalAssigned} of {target} ({pct})"
 msgstr "Bisher zugewiesen: {totalAssigned} von {target} ({pct})"
 
+#: src/features/budget-views/ui/condition-labels.ts
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Assigned this month"
 msgstr "Diesen Monat zugewiesen"
@@ -4844,10 +4752,6 @@ msgstr "Automatisch (eigene Achse bei anderen Einheiten)"
 msgid "Automatically categorize uncategorized transactions using AI analysis of payee names and memos."
 msgstr "Nicht kategorisierte Transaktionen automatisch anhand von KI-Analyse von Empfängernamen und Notizen kategorisieren."
 
-#: src/app/layout/desktop-shell/SidebarNav.tsx
-#~ msgid "Automation"
-#~ msgstr "Automatisierung"
-
 #: src/pages/settings/AutomationRulesPage.tsx
 msgid "Automation paused until you re-enable it."
 msgstr "Automatisierung pausiert, bis du sie wieder aktivierst."
@@ -4864,20 +4768,10 @@ msgstr "Automatisierungsregeln"
 msgid "Automation run details"
 msgstr "Details zur Automatisierungsausführung"
 
-#: src/widgets/navigation/MobileBottomNav.tsx
-#~ msgid "Automation<0/>"
-#~ msgstr "Automatisierung<0/>"
-
 #: src/app/layout/desktop-shell/constants.ts
 msgid "Automations"
 msgstr "Automatisierungen"
 
-#: src/features/budget-planning/ui/category-row/CategoryAmountsSection.tsx
-msgid "Avail."
-msgstr "Verf."
-
-#: src/features/budget-planning/ui/category-row/CategoryAmountsSection.tsx
-#: src/features/budget-planning/ui/CategoryGroupRow.tsx
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetTableView.tsx
 #: src/features/budget-planning/ui/DraggableBudgetTable.tsx
 #: src/features/page-guides/ui/guide-content.tsx
@@ -4900,6 +4794,14 @@ msgstr "Details zur Verfügbar-Berechnung"
 #: src/features/budget-planning/ui/AvailableInfoPopover.tsx
 msgid "Available for payment:"
 msgstr "Verfügbar für Zahlung:"
+
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Available is below zero"
+msgstr "Verfügbar ist unter null"
+
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Available is more than zero"
+msgstr "Verfügbar ist über null"
 
 #. placeholder {0}: formatAmount(Math.max(0, available || 0))
 #: src/features/budget-planning/ui/category-row/CCPaymentCoverPopover.tsx
@@ -5024,8 +4926,8 @@ msgstr "Bäckerei"
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
 #: src/features/transactions/ui/TransactionColumnsMenu.tsx
-#: src/pages/accounts/AccountPage.tsx
 #: src/pages/accounts/components/AccountSummaryCards.tsx
+#: src/pages/accounts/components/MobileRegisterSummary.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
 #: src/pages/settlement/components/SettlementSummary.tsx
 #: src/widgets/dashboard/BalanceAreaChart.tsx
@@ -5047,6 +4949,10 @@ msgstr "Saldo in der Währung des Kontos."
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Balance owed"
 msgstr "Offener Saldo"
+
+#: src/features/goal-management/lib/core-goal-text.ts
+msgid "Balance rolled over from last month"
+msgstr "Vom Vormonat übernommenes Guthaben"
 
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Balance to reach"
@@ -5108,10 +5014,6 @@ msgstr "Banksync"
 msgid "Bank sync failed"
 msgstr "Banksync fehlgeschlagen"
 
-#: src/features/bank-sync/ui/BankConnectionPanel.tsx
-#~ msgid "Bank sync finished"
-#~ msgstr "Banksync abgeschlossen"
-
 #: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Bank sync progress {current} of {total}"
 msgstr "Banksync-Fortschritt: {current} von {total}"
@@ -5131,6 +5033,10 @@ msgstr "Banktransaktions-ID wurde bereits importiert"
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 msgid "Banks"
 msgstr "Banken"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Banks and exchange services set their own rates and often charge a fee. Because of that, what arrives is usually worth a little less, or sometimes more."
+msgstr "Banken und Wechselstuben legen eigene Kurse fest und berechnen oft eine Gebühr. Deshalb ist der Betrag, der ankommt, meist etwas weniger wert, manchmal aber auch mehr."
 
 #: src/features/transactions/ui/form/DuplicateTransactionHint.tsx
 msgid "Banks often list a pending charge and the settled one on different dates. This flags transactions in the same account with a similar amount (within {tolerance}) up to {days} days apart."
@@ -5191,10 +5097,6 @@ msgstr "Beta"
 msgid "Beta Tester"
 msgstr "Beta-Tester"
 
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "Beta Testers"
-#~ msgstr "Beta-Tester"
-
 #: src/features/reports/ui/notebook/HavingEditor.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Between"
@@ -5245,6 +5147,10 @@ msgstr "Rechnungen & Dokumente"
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Bills and pay on a schedule"
 msgstr "Rechnungen und Gehalt nach Plan"
+
+#: src/widgets/dashboard/AtAGlance.tsx
+msgid "Bills left"
+msgstr "Offene Rechnungen"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Birthday"
@@ -5303,6 +5209,22 @@ msgstr "Beide Konten verwenden dieselbe Währung. Für diese Umbuchung gibt es d
 msgid "Both need a personal account in the settlement terms to record the payment."
 msgstr "Beide brauchen in den Ausgleichsregeln ein persönliches Konto, um die Zahlung zu erfassen."
 
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Both sides are regular transactions now"
+msgstr "Beide Seiten sind jetzt normale Transaktionen"
+
+#: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
+msgid "Both sides of a transfer count as the same value in your budget, so one of these rates follows from the two amounts."
+msgstr "Beide Seiten einer Umbuchung zählen in deinem Budget mit demselben Wert. Einer dieser Kurse ergibt sich deshalb aus den beiden Beträgen."
+
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Both transactions must be in different accounts with opposite directions and matching amounts."
+msgstr "Beide Transaktionen müssen sich in unterschiedlichen Konten befinden, entgegengesetzte Richtungen haben und denselben Betrag aufweisen."
+
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Both transactions must be in different accounts with opposite directions."
+msgstr "Beide Transaktionen müssen sich in unterschiedlichen Konten befinden und entgegengesetzte Richtungen haben."
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Brazilian Real"
 msgstr "Brasilianischer Real"
@@ -5318,10 +5240,6 @@ msgstr "Aufschlüsselung"
 #: src/widgets/dashboard/builtin/builtin-cards.ts
 msgid "Breakdown and time series in one card, with tabs (the phone’s home card)."
 msgstr "Aufschlüsselung und Zeitverlauf in einer Karte mit Tabs (die Karte der Startseite auf dem Handy)."
-
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "Breakdown of user types"
-#~ msgstr "Aufschlüsselung der Nutzertypen"
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Bring in a file from your bank"
@@ -5414,10 +5332,6 @@ msgstr "Budgero hat die Buchungen nicht verändert, um diese Werte zur Übereins
 msgid "Budgero didn’t change any transactions to force these numbers to match. The differences stay listed in Imports › Import History, and you can adjust your budget at any time."
 msgstr "Budgero hat keine Buchungen geändert, um diese Zahlen passend zu machen. Die Abweichungen bleiben unter Importe › Importverlauf aufgeführt, und du kannst dein Budget jederzeit anpassen."
 
-#: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
-#~ msgid "Budgero didn’t change any transactions to force these numbers to match. The differences stay listed in Settings › Imports › Import History, and you can adjust your budget at any time."
-#~ msgstr "Budgero hat keine Buchungen geändert, um diese Zahlen passend zu machen. Die Abweichungen bleiben unter Einstellungen › Importe › Importverlauf aufgeführt, und du kannst dein Budget jederzeit anpassen."
-
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Budgero encrypts everything on your device. Only you hold the key."
 msgstr "Budgero verschlüsselt alles auf deinem Gerät. Nur du hast den Schlüssel."
@@ -5450,6 +5364,10 @@ msgstr "Budgero wird kontinuierlich aktualisiert. Solltest du Probleme haben, te
 msgid "Budgero is fully synchronized."
 msgstr "Budgero ist vollständig synchronisiert."
 
+#: src/features/app-lock/AppLockOverlay.tsx
+msgid "Budgero is locked"
+msgstr "Budgero ist gesperrt"
+
 #: src/pages/settings/AboutPage.tsx
 msgid "Budgero is open source. A star on GitHub helps other people find it."
 msgstr "Budgero ist Open Source. Ein Stern auf GitHub hilft anderen, es zu finden."
@@ -5467,6 +5385,14 @@ msgstr "Budgero-Verwaltung"
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 msgid "Budgero never sees this secret — but whatever channel you share through will. For the strongest privacy, hand it over in person or via an end-to-end encrypted app (Signal, iMessage, WhatsApp). We can’t show this code again, so capture it now."
 msgstr "Budgero sieht dieses Geheimnis nie — aber jeder Kanal, über den du es teilst, schon. Für maximale Privatsphäre übergib es persönlich oder über eine Ende-zu-Ende-verschlüsselte App (Signal, iMessage, WhatsApp). Wir können diesen Code nicht erneut anzeigen, also sichere ihn jetzt."
+
+#: src/pages/accounts/components/ValueChangeStat.tsx
+msgid "Budgero records one value change per day, so the history grows as rates move."
+msgstr "Budgero speichert eine Wertänderung pro Tag, daher wächst der Verlauf, wenn sich die Kurse ändern."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Budgero saves both amounts exactly as your bank shows them."
+msgstr "Budgero speichert beide Beträge genau so, wie deine Bank sie zeigt."
 
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 msgid "Budgero stops syncing this bank and revokes its access at Enable Banking. Links stay, so reconnecting the bank later picks up where it left off. Imported transactions stay."
@@ -5569,10 +5495,6 @@ msgstr "Budget-Währung"
 msgid "Budget Icon"
 msgstr "Budget-Symbol"
 
-#: src/pages/settings/AppearancePage.tsx
-msgid "Budget layout"
-msgstr "Budget-Layout"
-
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
 msgid "Budget metrics"
 msgstr "Budget-Metriken"
@@ -5631,6 +5553,10 @@ msgstr "Budget erfolgreich aktualisiert"
 msgid "Budget valuation"
 msgstr "Bewertung im Budget"
 
+#: src/features/budget-views/ui/BudgetViewMenu.tsx
+msgid "Budget view: {activeName}"
+msgstr "Budgetansicht: {activeName}"
+
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Budget with someone?"
 msgstr "Gemeinsam budgetieren?"
@@ -5644,14 +5570,6 @@ msgstr "Budgetierung"
 #: src/pages/settings/push-api/IdReferencePanel.tsx
 msgid "Budgets"
 msgstr "Budgets"
-
-#: src/app/layout/desktop-shell/SidebarNav.tsx
-#~ msgid "Budgets & Data"
-#~ msgstr "Budgets & Daten"
-
-#: src/widgets/navigation/MobileBottomNav.tsx
-#~ msgid "Budgets & Data<0/>"
-#~ msgstr "Budgets & Daten<0/>"
 
 #: src/features/budget-management/ui/WorkspaceBudgetList.tsx
 msgid "Budgets will open in list order."
@@ -5754,6 +5672,10 @@ msgstr "Nach Typ"
 msgid "Cadence"
 msgstr "Rhythmus"
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Calculating matching leg…"
+msgstr "Passende Gegenseite wird berechnet…"
+
 #: src/pages/settings/DataManagementPage.tsx
 msgid "Calculating…"
 msgstr "Berechnen…"
@@ -5794,6 +5716,7 @@ msgstr "Kanadischer Dollar"
 #: src/features/budget-planning/ui/FutureOverspendingWarning.tsx
 #: src/features/budget-planning/ui/GroupNameEditPopover.tsx
 #: src/features/budget-sharing/ui/RedeemInviteDialog.tsx
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
 #: src/features/category-management/ui/AddNameDialog.tsx
 #: src/features/category-management/ui/CategoryEditDialog.tsx
 #: src/features/category-management/ui/CreateCategoryDialog.tsx
@@ -5810,14 +5733,15 @@ msgstr "Kanadischer Dollar"
 #: src/features/settings/directory-manager/DirectoryTable.tsx
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
 #: src/features/subscription/ui/ExportDataCard.tsx
-#: src/features/transactions/api/useTransferConversion.tsx
 #: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
 #: src/features/transactions/ui/add-transaction/TransactionFormActions.tsx
 #: src/features/transactions/ui/cells/ExchangeRateCell.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
 #: src/features/transactions/ui/desktop-table/InlineTransactionRow.tsx
 #: src/features/transactions/ui/desktop-table/SplitDetailsDialog.tsx
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
 #: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+#: src/features/transactions/ui/SavedSearchesBar.tsx
 #: src/pages/admin/admin-users/ActionDialog.tsx
 #: src/pages/admin/admin-users/InactiveUsersCard.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
@@ -5911,17 +5835,13 @@ msgstr "Kartenguthaben:"
 msgid "Card debt and money available for payment can differ. Use your YNAB plan to confirm each match. If you cannot identify the match, give the cards distinct names in YNAB and reconnect."
 msgstr "Kartenschulden und für Zahlungen verfügbares Geld können sich unterscheiden. Prüfe jede Zuordnung anhand deines YNAB-Plans. Wenn du die Zuordnung nicht erkennst, gib den Karten in YNAB eindeutige Namen und verbinde dich erneut."
 
-#: src/pages/settings/AppearancePage.tsx
-#~ msgid "Card layout"
-#~ msgstr "Kartenlayout"
-
 #: src/features/budget-planning/ui/category-row/CCPaymentCoverPopover.tsx
 msgid "Card payment recorded"
 msgstr "Kartenzahlung erfasst"
 
-#: src/pages/settings/AppearancePage.tsx
-msgid "Cards"
-msgstr "Karten"
+#: src/features/goal-management/lib/core-goal-text.ts
+msgid "Carried Over"
+msgstr "Übertrag"
 
 #: src/features/rules/ui/rule-editor/RuleConditionRow.tsx
 msgid "Case sensitive matching"
@@ -5971,6 +5891,12 @@ msgstr "Nachholen"
 #: src/widgets/command-palette/CommandPalette.tsx
 msgid "Categories"
 msgstr "Kategorien"
+
+#. placeholder {0}: source.categoryName
+#. placeholder {1}: selectedCandidate?.Category
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Categories ({0} and {1}) will be replaced with Transfers so neither side counts as spending."
+msgstr "Die Kategorien ({0} und {1}) werden durch Umbuchungen ersetzt, sodass keine Seite als Ausgabe zählt."
 
 #: src/features/ai/ui/AICategorizeDialog.tsx
 msgid "Categories Applied!"
@@ -6154,6 +6080,10 @@ msgstr "Passwort ändern"
 #: src/pages/settings/subscription/PlanChangeDialog.tsx
 msgid "Change Plan"
 msgstr "Tarif ändern"
+
+#: src/pages/auth/ServerSelector.tsx
+msgid "Change server"
+msgstr "Server ändern"
 
 #: src/pages/settings/subscription/PlanChangeDialog.tsx
 msgid "Change Subscription Plan"
@@ -6357,6 +6287,10 @@ msgstr "Girokonto, Sparkonto & Bargeld"
 msgid "Checking, savings and cash, with its trend over the period."
 msgstr "Giro, Sparen und Bargeld, mit dem Verlauf im Zeitraum."
 
+#: src/widgets/dashboard/builtin/BuiltinCard.tsx
+msgid "checking, savings, cash & crypto"
+msgstr "Girokonto, Sparkonto, Bargeld & Krypto"
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Checking, savings, credit"
 msgstr "Girokonto, Sparkonto, Kreditkarte"
@@ -6436,10 +6370,6 @@ msgstr "Spalten und Memo-Umbruch wählen"
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Choose Customize to add, move, resize or remove cards; Reset to default in the ⋯ menu brings the original back. To open Budgero on another page, change Default Home in Settings → Appearance."
 msgstr "Wähle „Anpassen“, um Karten hinzuzufügen, zu verschieben, in der Größe zu ändern oder zu entfernen; „Auf Standard zurücksetzen“ im ⋯-Menü holt das Original zurück. Damit Budgero auf einer anderen Seite startet, ändere „Standard-Startseite“ unter Einstellungen → Erscheinungsbild."
-
-#: src/pages/settings/AppearancePage.tsx
-msgid "Choose how categories are displayed."
-msgstr "Wähle, wie Kategorien angezeigt werden."
 
 #: src/features/account-management/ui/AccountCurrencyChangeDialog.tsx
 msgid "Choose how existing amounts in {accountName} should be handled when changing from {oldCurrency} to {newCurrency}."
@@ -6542,6 +6472,10 @@ msgstr "Wähle, was der Assistent tun darf. Deaktiviere Werkzeuge, die dein Mode
 msgid "Choose where to file “{0}”."
 msgstr "Wähle, wohin „{0}“ eingeordnet werden soll."
 
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Choose which categories the budget shows. Everyone in this budget can use the view."
+msgstr "Wähle, welche Kategorien das Budget zeigt. Alle in diesem Budget können die Ansicht nutzen."
+
 #: src/pages/settings/components/EmailSettingsCard.tsx
 msgid "Choose which emails Budgero sends you."
 msgstr "Wähle, welche E-Mails Budgero dir sendet."
@@ -6616,8 +6550,8 @@ msgstr "Auswahl aufheben"
 #: src/features/page-guides/ui/guide-content.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/ClearedToggle.tsx
-#: src/pages/accounts/AccountPage.tsx
 #: src/pages/accounts/components/AccountSummaryCards.tsx
+#: src/pages/accounts/components/MobileRegisterSummary.tsx
 #: src/shared/lib/search-query-parser.ts
 msgid "Cleared"
 msgstr "Gebucht"
@@ -6848,11 +6782,6 @@ msgstr "Spalten {0}"
 msgid "Cols {colSpan}"
 msgstr "Spalten {colSpan}"
 
-#. placeholder {0}: i + 1
-#: src/features/import/ui/steps/configure/MappingTab.tsx
-#~ msgid "Column {0}"
-#~ msgstr "Spalte {0}"
-
 #: src/features/import/lib/parse-import-file.ts
 #: src/features/import/ui/steps/configure/MappingTab.tsx
 msgid "Column {n}"
@@ -6912,20 +6841,8 @@ msgid "Compact"
 msgstr "Kompakt"
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Compact cards"
-msgstr "Kompakte Karten"
-
-#: src/pages/settings/AppearancePage.tsx
-msgid "Compact header"
-msgstr "Kompakte Kopfzeile"
-
-#: src/pages/settings/AppearancePage.tsx
-msgid "Compact rows fit more categories on screen (table view)."
-msgstr "Kompakte Zeilen zeigen mehr Kategorien auf einmal (Tabellenansicht)."
-
-#: src/pages/settings/AppearancePage.tsx
-msgid "Compact rows fit more transactions on screen (desktop register)."
-msgstr "Kompakte Zeilen zeigen mehr Transaktionen auf einmal (Register am Desktop)."
+msgid "Compact rows fit more categories and transactions on screen (desktop)."
+msgstr "Kompakte Zeilen zeigen mehr Kategorien und Transaktionen auf dem Bildschirm (Desktop)."
 
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
 msgid "Compare with"
@@ -7004,6 +6921,10 @@ msgstr "PASSWORT BESTÄTIGEN"
 #: src/pages/settings/automation-rules/RuleRow.tsx
 msgid "Confirm retro run"
 msgstr "Retro-Lauf bestätigen"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Confirm with your fingerprint"
+msgstr "Mit deinem Fingerabdruck bestätigen"
 
 #: src/app/startup/screens.tsx
 msgid "Confirm your master password"
@@ -7165,6 +7086,10 @@ msgstr "Weise weiterhin jeden Monat {monthlyTarget} zu, um dein Ziel zu erreiche
 msgid "Continue to bank login"
 msgstr "Weiter zum Bank-Login"
 
+#: src/pages/auth/NativeGoogleSignIn.tsx
+msgid "Continue with Google"
+msgstr "Weiter mit Google"
+
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/rules/ui/rule-editor/RuleMetadataForm.tsx
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
@@ -7204,10 +7129,6 @@ msgstr "Umwandlungen leiten die umgekehrte Richtung weiterhin automatisch ab; da
 msgid "Convert existing amounts"
 msgstr "Bestehende Beträge umrechnen"
 
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "Convert to a transfer?"
-msgstr "In eine Umbuchung umwandeln?"
-
 #: src/features/payees/ui/PayeeCombobox.tsx
 msgid "Convert to regular transaction"
 msgstr "In normale Transaktion umwandeln"
@@ -7217,6 +7138,8 @@ msgid "Convert to SQL"
 msgstr "In SQL umwandeln"
 
 #: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
 msgid "Convert to transfer"
 msgstr "In Umbuchung umwandeln"
 
@@ -7224,23 +7147,18 @@ msgstr "In Umbuchung umwandeln"
 msgid "Convert transfer to transaction"
 msgstr "Umbuchung in Transaktion umwandeln"
 
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "Converted back to a regular transaction"
-msgstr "In eine normale Transaktion zurückgewandelt"
-
-#. placeholder {0}: prepared.counterpartName
+#. placeholder {0}: choice.targetAccount.Name
 #: src/features/transactions/api/useTransferConversion.tsx
 msgid "Converted to a transfer with {0}"
 msgstr "In eine Umbuchung mit {0} umgewandelt"
 
-#. placeholder {0}: prepared.counterpartName
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "Converted to a transfer with the existing transaction in {0}"
-msgstr "In eine Umbuchung mit der vorhandenen Transaktion auf {0} umgewandelt"
-
 #: src/pages/explorer-page/SqlQuestionView.tsx
 msgid "Converted to SQL. Saving replaces the notebook version."
 msgstr "In SQL umgewandelt. Speichern ersetzt die Notebook-Version."
+
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Converting…"
+msgstr "Wird umgewandelt…"
 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Copied path"
@@ -7463,6 +7381,10 @@ msgstr "Die Abfrage konnte nicht gespeichert werden."
 msgid "Could not start sending"
 msgstr "Senden konnte nicht gestartet werden"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Could not turn on fingerprint unlock"
+msgstr "Entsperren per Fingerabdruck konnte nicht aktiviert werden"
+
 #: src/pages/custom-dashboards/useDashboardEditor.ts
 msgid "Could not undo the changes"
 msgstr "Die Änderungen konnten nicht rückgängig gemacht werden"
@@ -7517,6 +7439,10 @@ msgstr "Die Bankverbindung konnte nicht abgeschlossen werden"
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
 msgid "Couldn't link this account"
 msgstr "Dieses Konto konnte nicht verknüpft werden"
+
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Couldn't link transactions"
+msgstr "Transaktionen konnten nicht verknüpft werden"
 
 #: src/features/bank-sync/ui/BankConnectionPanel.tsx
 msgid "Couldn't load accounts from {provider}"
@@ -7616,8 +7542,8 @@ msgid "Cover this card"
 msgstr "Diese Karte decken"
 
 #: src/widgets/dashboard/AtAGlance.tsx
-msgid "Coverage<0><1><2><3/></2></1><4>Months your on-budget balance could cover at current spend rate.</4></0>"
-msgstr "Abdeckung<0><1><2><3/></2></1><4>Anzahl Monate, die dein Guthaben im Budget bei aktueller Ausgabenrate decken könnte.</4></0>"
+msgid "Coverage"
+msgstr "Abdeckung"
 
 #: src/features/budget-planning/ui/assign-dropdown/useAssignDropdownState.tsx
 msgid "Covered overspending"
@@ -7681,6 +7607,10 @@ msgstr "Neue Kategoriengruppe erstellen, um deine Budget-Kategorien zu ordnen"
 #: src/features/category-management/ui/AddCategoryDialog.tsx
 msgid "Create a new category in this group"
 msgstr "Neue Kategorie in dieser Gruppe erstellen"
+
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Create a new transaction"
+msgstr "Neue Transaktion erstellen"
 
 #: src/features/budget-management/ui/create-budget-form/YnabPatHelpPopover.tsx
 msgid "Create a YNAB personal access token"
@@ -7902,6 +7832,7 @@ msgstr "Währungen"
 
 #: src/features/currencies/ui/CurrencySelector.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/features/transactions/ui/TransactionsToolbar.tsx
 #: src/pages/onboarding/steps/CurrencyStep.tsx
 #: src/pages/onboarding/steps/DoneStep.tsx
 msgid "Currency"
@@ -8087,6 +8018,10 @@ msgstr "Tägliche App-Heartbeats der letzten {0} Tage erfasst."
 #: src/pages/admin/admin-users/user-details/MutationsTab.tsx
 msgid "Daily mutation counts over the same {0}-day window."
 msgstr "Tägliche Änderungszahlen im selben {0}-Tage-Zeitraum."
+
+#: src/widgets/dashboard/AtAGlance.tsx
+msgid "Daily pace left"
+msgstr "Tagesbudget übrig"
 
 #: src/pages/reports/question-examples.ts
 msgid "Daily spending calendar"
@@ -8434,10 +8369,12 @@ msgstr "Entf"
 #: src/features/budget-planning/ui/budget-table/BudgetModals.tsx
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetCategoryRow.tsx
 #: src/features/budget-planning/ui/GroupNameEditPopover.tsx
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
 #: src/features/category-management/ui/DeleteCategoryDialog.tsx
 #: src/features/settings/directory-manager/DirectoryTable.tsx
 #: src/features/transactions/ui/DeleteTransactionDialog.tsx
 #: src/features/transactions/ui/form/SplitEditor.tsx
+#: src/features/transactions/ui/SavedSearchesBar.tsx
 #: src/pages/custom-dashboards/components/DashboardSwitcher.tsx
 #: src/pages/reports/question/useDeleteQuestion.tsx
 #: src/pages/settings/automation-rules/RuleRow.tsx
@@ -8470,6 +8407,10 @@ msgstr "<0>{0}</0> dauerhaft löschen? Dies entfernt die zugehörigen Daten, Mit
 #: src/pages/custom-dashboards/components/DashboardSwitcher.tsx
 msgid "Delete <0>{0}</0>? This removes all widgets on it."
 msgstr "<0>{0}</0> löschen? Dadurch werden alle Widgets darauf entfernt."
+
+#: src/pages/settings/AccountSettingsPage.tsx
+msgid "Delete account"
+msgstr "Konto löschen"
 
 #: src/features/budget-management/ui/DeleteBudgetButton.tsx
 msgid "Delete Budget"
@@ -8555,6 +8496,10 @@ msgstr "Diese Frage löschen?"
 msgid "Delete this transaction?"
 msgstr "Diese Transaktion löschen?"
 
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Delete this view?"
+msgstr "Diese Ansicht löschen?"
+
 #: src/features/budget-planning/ui/spending-drawer-mobile/TransactionDialogs.tsx
 #: src/features/transactions/ui/TransactionQuickViewDialog.tsx
 msgid "Delete transaction"
@@ -8614,10 +8559,6 @@ msgstr "Löschen…"
 msgid "Demo budget"
 msgstr "Demo-Budget"
 
-#: src/pages/settings/AppearancePage.tsx
-#~ msgid "Denser card layout with column summaries for faster scanning."
-#~ msgstr "Kompaktere Kartenansicht mit Spaltenzusammenfassungen für schnelleres Erfassen."
-
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Department store"
 msgstr "Kaufhaus"
@@ -8655,8 +8596,8 @@ msgid "Deselect All"
 msgstr "Alle abwählen"
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Desktop-only layout preferences for budgeting."
-msgstr "Layout-Einstellungen für das Budget (nur Desktop)."
+msgid "Desktop table layout preferences for Planning and Transactions."
+msgstr "Einstellungen für das Tabellenlayout in Planung und Transaktionen (Desktop)."
 
 #: src/features/import/ui/steps/CompleteStep.tsx
 msgid "Destination account:"
@@ -8827,6 +8768,10 @@ msgstr "Nicht importieren"
 msgid "Done"
 msgstr "Fertig"
 
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "Done reordering"
+msgstr "Sortierung abschließen"
+
 #: src/pages/analytics/reports/SpendingReport.tsx
 msgid "Donut"
 msgstr "Donut"
@@ -8972,6 +8917,10 @@ msgstr "z. B. 12"
 msgid "e.g. amount you have already paid"
 msgstr "z. B. Betrag, den du bereits gezahlt hast"
 
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "e.g. Bills, Kids, This month's focus"
+msgstr "z. B. Rechnungen, Kinder, Fokus diesen Monat"
+
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "e.g. Car registration — need {amount} ready by {date}"
 msgstr "z. B. Kfz-Zulassung — {amount} bis {date} bereithalten"
@@ -9023,6 +8972,10 @@ msgstr "z. B. Sparquote"
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 msgid "e.g. Size"
 msgstr "z. B. Größe"
+
+#: src/features/transactions/ui/SavedSearchesBar.tsx
+msgid "e.g. Uncleared this month"
+msgstr "z. B. Nicht gebucht diesen Monat"
 
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "e.g. Vacation — allocate {amount} total by {date}"
@@ -9246,6 +9199,15 @@ msgstr "Regeln bearbeiten"
 #: src/features/transactions/ui/desktop-table/TransactionRow.tsx
 msgid "Edit time"
 msgstr "Uhrzeit bearbeiten"
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Edit view"
+msgstr "Ansicht bearbeiten"
+
+#. placeholder {0}: view.name
+#: src/features/budget-views/ui/BudgetViewMenu.tsx
+msgid "Edit view {0}"
+msgstr "Ansicht {0} bearbeiten"
 
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "Edit Warranty"
@@ -9604,6 +9566,7 @@ msgid "Enter your invite code"
 msgstr "Gib deinen Einladungscode ein"
 
 #: src/app/startup/screens.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
 #: src/features/subscription/ui/ExportDataCard.tsx
 msgid "Enter your master password"
 msgstr "Gib dein Master-Passwort ein"
@@ -9690,9 +9653,17 @@ msgstr "Alle 2 Wochen"
 msgid "Every 6 months"
 msgstr "Alle 6 Monate"
 
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Every category"
+msgstr "Jede Kategorie"
+
 #: src/pages/analytics/report-questions.ts
 msgid "Every category and month in one grid"
 msgstr "Jede Kategorie und jeder Monat in einem Raster"
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Every chosen category"
+msgstr "Jede ausgewählte Kategorie"
 
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Every coin has a job."
@@ -9824,18 +9795,47 @@ msgstr "Ziel übertroffen! {saved} diesen Monat gespart"
 msgid "Excellent for structured outputs"
 msgstr "Hervorragend für strukturierte Ausgaben"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Exchange gain"
+msgstr "Wechselkursgewinn"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Exchange gain: {difference}"
+msgstr "Wechselkursgewinn: {difference}"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Exchange gains and losses"
+msgstr "Wechselkursgewinne und -verluste"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Exchange loss"
+msgstr "Wechselkursverlust"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Exchange loss: {difference}"
+msgstr "Wechselkursverlust: {difference}"
+
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Exchange Rate"
 msgstr "Wechselkurs"
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Exchange rate change"
+msgstr "Wechselkursänderung"
 
 #: src/features/transactions/ui/form/CurrencyConversionNotice.tsx
 msgid "Exchange rate not available"
 msgstr "Wechselkurs nicht verfügbar"
 
-#: src/features/transactions/api/useTransferConversion.tsx
 #: src/features/transactions/ui/add-transaction/useAddTransactionForm.ts
 msgid "Exchange rate unavailable"
 msgstr "Wechselkurs nicht verfügbar"
+
+#. placeholder {0}: source.ownAccount.Currency
+#. placeholder {1}: targetAccount.Currency
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Exchange rate unavailable between {0} and {1}. Link an existing transaction instead, or add a manual rate."
+msgstr "Kein Wechselkurs zwischen {0} und {1} verfügbar. Verknüpfe stattdessen eine bestehende Transaktion oder füge einen manuellen Kurs hinzu."
 
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Exchange rates are fetched daily and cached inside your budget file."
@@ -10512,7 +10512,6 @@ msgstr "Fülle die Transaktion einmal aus und wähle dann, wann sie wiederholt w
 msgid "Fill the category from the payee's last transaction"
 msgstr "Kategorie aus der letzten Transaktion des Empfängers übernehmen"
 
-#: src/features/budget-planning/ui/SearchAndFilterControls.tsx
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
 msgid "Filter"
 msgstr "Filter"
@@ -10549,6 +10548,10 @@ msgstr "Letzter Monat! Weise {stillNeeded} zu, um abzuschließen"
 msgid "Find a field"
 msgstr "Feld suchen"
 
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Find a group or category"
+msgstr "Gruppe oder Kategorie suchen"
+
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
 msgid "Find a metric"
 msgstr "Metrik suchen"
@@ -10557,9 +10560,35 @@ msgstr "Metrik suchen"
 msgid "Find the IDs you need for API requests. Click any ID to copy it. Payees are referenced by name, not id."
 msgstr "Finde die IDs, die du für API-Anfragen benötigst. Klicke auf eine ID, um sie zu kopieren. Empfänger werden über den Namen referenziert, nicht über die ID."
 
-#: src/pages/admin/admin-users/UserSearchCard.tsx
-#~ msgid "Find users by ID, email, or name"
-#~ msgstr "Benutzer nach ID, E-Mail oder Name finden"
+#: src/shared/lib/native/capacitor.ts
+msgid "Fingerprint check failed"
+msgstr "Fingerabdruckprüfung fehlgeschlagen"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock"
+msgstr "Entsperren per Fingerabdruck"
+
+#: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
+msgid "Fingerprint unlock failed. Enter your master password."
+msgstr "Entsperren per Fingerabdruck fehlgeschlagen. Gib dein Master-Passwort ein."
+
+#: src/shared/lib/native/capacitor.ts
+msgid "Fingerprint unlock is not available"
+msgstr "Entsperren per Fingerabdruck ist nicht verfügbar"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock is off"
+msgstr "Entsperren per Fingerabdruck ist aus"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Fingerprint unlock is on"
+msgstr "Entsperren per Fingerabdruck ist an"
+
+#: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
+msgid "Fingerprint unlock was turned off because the fingerprints on this phone changed. Enter your master password, then turn it on again in Settings."
+msgstr "Das Entsperren per Fingerabdruck wurde deaktiviert, weil sich die Fingerabdrücke auf diesem Telefon geändert haben. Gib dein Master-Passwort ein und aktiviere es dann erneut in den Einstellungen."
 
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Finish"
@@ -10674,6 +10703,10 @@ msgstr "Bei Kreditkarten entspricht dies näherungsweise einem festen Zahlungspl
 msgid "For receipt/image scanning"
 msgstr "Für Beleg- und Bildscan"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "For the transfer itself, both sides have the same value in your budget. A transfer never creates or removes money on its own."
+msgstr "Für die Umbuchung selbst haben beide Seiten denselben Wert in deinem Budget. Eine Umbuchung erzeugt oder entfernt von sich aus nie Geld."
+
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "For this month"
 msgstr "Für diesen Monat"
@@ -10738,10 +10771,6 @@ msgstr "Gründungsmitglied"
 #: src/pages/admin/AdminDashboard.tsx
 msgid "Founding members"
 msgstr "Gründungsmitglieder"
-
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "Founding Members"
-#~ msgstr "Gründungsmitglieder"
 
 #: src/pages/admin/AdminDashboard.tsx
 msgid "Free access"
@@ -10847,10 +10876,6 @@ msgstr "Von Anfang an"
 msgid "From your last transaction for \"{name}\""
 msgstr "Aus deiner letzten Transaktion für \"{name}\""
 
-#: src/pages/settings/AppearancePage.tsx
-msgid "Full cards with all details visible."
-msgstr "Vollständige Karten mit allen sichtbaren Details."
-
 #: src/features/budget-management/ui/create-budget-form/YnabExportGuide.tsx
 msgid "full import guide"
 msgstr "vollständige Import-Anleitung"
@@ -10886,6 +10911,10 @@ msgstr "Nicht vollständig finanzierte Ziele auffüllen"
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Fund your goal"
 msgstr "Finanziere dein Ziel"
+
+#: src/features/goal-management/ui/GoalCard.tsx
+msgid "funded before spending"
+msgstr "vor Ausgaben gedeckt"
 
 #: src/features/budget-planning/ui/AvailableInfoPopover.tsx
 msgid "Funded from budgeted spending"
@@ -11016,6 +11045,10 @@ msgstr "Zurückgehen"
 msgid "Go back to this version"
 msgstr "Zu dieser Version zurückgehen"
 
+#: src/pages/settings/AccountSettingsPage.tsx
+msgid "Go to account deletion"
+msgstr "Zur Kontolöschung"
+
 #: src/features/ai/ui/AINotConfiguredWarning.tsx
 msgid "Go to Settings → AI Assistant to configure your local LLM connection."
 msgstr "Gehe zu Einstellungen → KI-Assistent, um deine lokale LLM-Verbindung zu konfigurieren."
@@ -11134,6 +11167,10 @@ msgstr "Ziel: Ziel für diesen Monat"
 msgid "Goals"
 msgstr "Ziele"
 
+#: src/widgets/dashboard/AtAGlance.tsx
+msgid "Goals Progress"
+msgstr "Zielfortschritt"
+
 #: src/features/import/ui/steps/configure/AccountsInFilePanel.tsx
 msgid "Goes into the same new account as “{sharedWith}”."
 msgstr "Geht in dasselbe neue Konto wie „{sharedWith}“."
@@ -11153,6 +11190,10 @@ msgstr "Gute allgemeine Bilderkennung"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Good progress - aim for more consistency"
 msgstr "Guter Fortschritt – strebe mehr Beständigkeit an"
+
+#: src/pages/auth/NativeGoogleSignIn.tsx
+msgid "Google sign-in did not finish. Try again, or sign in with your email."
+msgstr "Die Anmeldung mit Google wurde nicht abgeschlossen. Versuche es erneut oder melde dich mit deiner E-Mail-Adresse an."
 
 #: src/features/transactions/ui/SchedulingGuideDialog.tsx
 #: src/pages/reports/question/NotebookQuestionView.tsx
@@ -11205,6 +11246,11 @@ msgstr "Lebensmittel"
 msgid "Groceries & Food"
 msgstr "Lebensmittel & Essen"
 
+#. placeholder {0}: group.name
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Group {0}"
+msgstr "Gruppe {0}"
+
 #: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 msgid "Group by"
@@ -11247,6 +11293,10 @@ msgstr "Gruppierungen"
 #: src/pages/analytics/reports/SpendingReport.tsx
 msgid "Groups"
 msgstr "Gruppen"
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Groups and categories"
+msgstr "Gruppen und Kategorien"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Gym"
@@ -11346,10 +11396,6 @@ msgstr "Hi! Ich bin dein Budget-Assistent."
 msgid "Hide Archived"
 msgstr "Archivierte ausblenden"
 
-#: src/features/transactions/ui/TransactionsToolbar.tsx
-#~ msgid "Hide balance column"
-#~ msgstr "Saldo-Spalte ausblenden"
-
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 #: src/pages/settings/automation-rules/RuleRow.tsx
 msgid "Hide details"
@@ -11366,10 +11412,6 @@ msgstr "Versteckte ausblenden"
 #: src/features/budgeting/ui/BudgetToolbar.tsx
 msgid "Hide hidden categories"
 msgstr "Versteckte Kategorien ausblenden"
-
-#: src/features/transactions/ui/TransactionsToolbar.tsx
-#~ msgid "Hide label column"
-#~ msgstr "Label-Spalte ausblenden"
 
 #: src/shared/ui/password-input.tsx
 msgid "Hide password"
@@ -11444,6 +11486,10 @@ msgstr "Wie werden gemeinsame Ausgaben aufgeteilt?"
 #: src/pages/onboarding/onboarding-data.ts
 msgid "How are you starting?"
 msgstr "Wie startest du?"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "How Budgero counts it"
+msgstr "So rechnet Budgero"
 
 #: src/pages/onboarding/onboarding-data.ts
 msgid "How did you hear about us?"
@@ -11520,6 +11566,7 @@ msgstr "Wie soll der Assistent mit Aktionen wie dem Hinzufügen von Transaktione
 msgid "How this device's data compares to the server, and what is still syncing."
 msgstr "Wie die Daten dieses Geräts im Vergleich zum Server stehen und was noch synchronisiert wird."
 
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
 #: src/features/page-guides/ui/PageGuideButton.tsx
 msgid "How this works"
 msgstr "So funktioniert’s"
@@ -11584,6 +11631,17 @@ msgstr "Wenn du abonnierst, kannst du sofort wieder auf deine eigenen Arbeitsber
 #: src/pages/settings/ai/ConnectionTestPanel.tsx
 msgid "If you're accessing Budgero over HTTPS, Ollama needs to allow your origin. Start Ollama with <0>OLLAMA_ORIGINS=* ollama serve</0> or set the <1>OLLAMA_ORIGINS</1> environment variable in your Ollama service config."
 msgstr "Wenn du auf Budgero über HTTPS zugreifst, muss Ollama deine Origin zulassen. Starte Ollama mit <0>OLLAMA_ORIGINS=* ollama serve</0> oder setze die <1>OLLAMA_ORIGINS</1> Umgebungsvariable in deiner Ollama-Service-Konfiguration."
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Immediately"
+msgstr "Sofort"
+
+#. placeholder {0}: impliedRate.sourceCurrency
+#. placeholder {1}: formatLocalRate(i18n, impliedRate.rate)
+#. placeholder {2}: impliedRate.destinationCurrency
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Implied rate: 1 {0} = {1} {2}"
+msgstr "Impliziter Kurs: 1 {0} = {1} {2}"
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportTab.tsx
 msgid "Import"
@@ -11804,6 +11862,14 @@ msgstr "In Bearbeitung / unterbrochen"
 msgid "In ranges of"
 msgstr "In Bereichen von"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "In Ready to Assign: the \"Currency rate changes\" line. Only accounts that are in your budget count there."
+msgstr "In „Zu budgetieren“: die Zeile „Wechselkursänderungen“. Dort zählen nur Konten, die in deinem Budget sind."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "In the account: the \"Exchange rate change\" row above its transactions."
+msgstr "Im Konto: die Zeile „Wechselkursänderung“ über den Transaktionen."
+
 #: src/pages/settings/subscription/PlanSelection.tsx
 msgid "In the billing portal, you can:"
 msgstr "Im Abrechnungsportal kannst du:"
@@ -11927,10 +11993,6 @@ msgstr "Einkommen diesen Monat"
 msgid "Income to spending flow"
 msgstr "Geldfluss von Einnahmen zu Ausgaben"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-#~ msgid "Income vs expense trend"
-#~ msgstr "Einkommen vs. Ausgaben-Trend"
-
 #: src/pages/analytics/prebuilt-question.ts
 #: src/pages/reports/question-examples.ts
 msgid "Income vs spending per month"
@@ -11967,9 +12029,9 @@ msgstr "Indische Rupie"
 #: src/features/transactions/ui/desktop-table/SplitDetailsDialog.tsx
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
 #: src/features/transactions/ui/form/SplitEditor.tsx
-#: src/pages/accounts/AccountPage.tsx
 #: src/pages/accounts/AllTransactionsPage.tsx
 #: src/pages/accounts/components/AccountSummaryCards.tsx
+#: src/pages/accounts/components/MobileRegisterSummary.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Inflow"
 msgstr "Einnahme"
@@ -11977,6 +12039,11 @@ msgstr "Einnahme"
 #: src/features/budgeting/ui/ReadyToAssignHelpPopover.tsx
 msgid "Inflow from debt accounts"
 msgstr "Zufluss aus Schuldenkonten"
+
+#. placeholder {0}: source.ownAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Inflow to {0}"
+msgstr "Einnahme in {0}"
 
 #: src/pages/analytics/reports/InOutReport.tsx
 msgid "Inflow vs Outflow"
@@ -12104,6 +12171,7 @@ msgid "Invalid input"
 msgstr "Ungültige Eingabe"
 
 #: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Invalid master password - please try again"
 msgstr "Ungültiges Master-Passwort — versuche es erneut"
 
@@ -12369,10 +12437,6 @@ msgstr "Behalte regelmäßige Gehaltszahlungen, Rechnungen und Umbuchungen im Bl
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Keep cached rates for"
 msgstr "Zwischengespeicherte Kurse behalten für"
-
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "Keep Clerk users aligned with Budgero."
-#~ msgstr "Clerk-Benutzer mit Budgero synchron halten."
 
 #: src/features/transactions/ui/TransactionsBatchToolbar.tsx
 msgid "Keep current labels"
@@ -12659,6 +12723,10 @@ msgstr "Letztes Jahr"
 msgid "Later"
 msgstr "Später"
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Latest changes in this account"
+msgstr "Letzte Änderungen in diesem Konto"
+
 #: src/features/sync-diagnostics/ui/MutationLogCard.tsx
 msgid "Latest changes stored on the server, decrypted on this device. Click a change to see its details."
 msgstr "Die neuesten auf dem Server gespeicherten Änderungen, auf diesem Gerät entschlüsselt. Klicke auf eine Änderung, um Details zu sehen."
@@ -12676,10 +12744,6 @@ msgstr "Neueste Version {0}"
 #: src/pages/settings/AboutPage.tsx
 msgid "Latest updates"
 msgstr "Neueste Updates"
-
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "Latest user actions"
-#~ msgstr "Neueste Benutzeraktionen"
 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Latest users created on this deployment."
@@ -12775,6 +12839,7 @@ msgid "Let’s begin →"
 msgstr "Los geht's →"
 
 #: src/pages/accounts/AccountsPage.tsx
+#: src/pages/accounts/components/NetWorthCard.tsx
 msgid "Liabilities"
 msgstr "Verbindlichkeiten"
 
@@ -12832,6 +12897,10 @@ msgstr "Verknüpfen"
 msgid "Link {0}"
 msgstr "{0} verknüpfen"
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Link an existing transaction"
+msgstr "Bestehende Transaktion verknüpfen"
+
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
 msgid "Link and import"
 msgstr "Verknüpfen und importieren"
@@ -12841,14 +12910,29 @@ msgstr "Verknüpfen und importieren"
 msgid "Link its accounts to start importing."
 msgstr "Verknüpfe ihre Konten, um mit dem Import zu beginnen."
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Link this transaction with an existing one in another account, or create a new matching leg."
+msgstr "Verknüpfe diese Transaktion mit einer bestehenden in einem anderen Konto oder erstelle eine neue passende Gegenseite."
+
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "Link to Transaction"
 msgstr "Link zur Transaktion"
+
+#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
+msgid "Link transfer"
+msgstr "Umbuchung verknüpfen"
 
 #. placeholder {0}: remote.name
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
 msgid "Linked {0}"
 msgstr "{0} verknüpft"
+
+#. placeholder {0}: choice.targetAccount.Name
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Linked transfer with the existing transaction in {0}"
+msgstr "Umbuchung mit der bestehenden Transaktion in {0} verknüpft"
 
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
 msgid "Linking…"
@@ -13054,6 +13138,14 @@ msgstr "Lokale Änderung (auf diesem Gerät vorgenommen)"
 #: src/features/budget-management/model/icon-options.ts
 msgid "Location"
 msgstr "Standort"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Lock after"
+msgstr "Sperren nach"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Lock Budgero when it was in the background for this time. To open it again, use your fingerprint or your master password."
+msgstr "Budgero sperren, wenn es so lange im Hintergrund war. Zum Öffnen brauchst du deinen Fingerabdruck oder dein Master-Passwort."
 
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Lock it with a master password"
@@ -13267,6 +13359,7 @@ msgid "Master password"
 msgstr "Master-Passwort"
 
 #: src/app/startup/screens.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
 #: src/features/subscription/ui/ExportDataCard.tsx
 msgid "Master Password"
 msgstr "Master-Passwort"
@@ -13459,10 +13552,6 @@ msgstr "Mikrofonzugriff verweigert. Bitte erlaube den Zugriff auf das Mikrofon."
 msgid "Min. Monthly Payment (calculated)"
 msgstr "Min. monatliche Zahlung (berechnet)"
 
-#: src/pages/settings/AppearancePage.tsx
-msgid "Minimal rows, tap to expand."
-msgstr "Minimale Zeilen, zum Aufklappen tippen."
-
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 #: src/features/reports/ui/notebook/HavingEditor.tsx
 #: src/features/reports/ui/SaveReportDialog.tsx
@@ -13528,10 +13617,6 @@ msgstr "MM/DD/YYYY (01/31/2024)"
 msgid "Mobile"
 msgstr "Mobil"
 
-#: src/pages/settings/AppearancePage.tsx
-msgid "Mobile-only layout preferences for budgeting."
-msgstr "Layout-Einstellungen für die Budgetierung (nur mobil)."
-
 #: src/features/rules/ui/rule-editor/RuleMetadataForm.tsx
 msgid "Mode"
 msgstr "Modus"
@@ -13548,6 +13633,10 @@ msgstr "Montag"
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Money assigned."
 msgstr "Geld zugewiesen."
+
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Money available"
+msgstr "Geld verfügbar"
 
 #: src/pages/analytics/reports/InOutReport.tsx
 #: src/widgets/dashboard/CashflowTrendCard.tsx
@@ -13567,6 +13656,14 @@ msgstr "Geld verschoben"
 msgid "Money out"
 msgstr "Geldausgang"
 
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Money was assigned this month"
+msgstr "Diesen Monat wurde Geld zugewiesen"
+
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Money was spent or received this month"
+msgstr "Diesen Monat wurde Geld ausgegeben oder eingenommen"
+
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Money with a job can’t be spent twice. That’s the whole method."
 msgstr "Geld mit einer Aufgabe kann man nicht zweimal ausgeben. Das ist die ganze Methode."
@@ -13578,10 +13675,6 @@ msgstr "Geld, das du einem Ziel zuweist, ist dafür zurückgelegt und kann nicht
 #: src/features/budgeting/ui/ReadyToAssignHelpPopover.tsx
 msgid "Money you can still assign to categories. Positive means funds to allocate; negative means you've over-budgeted."
 msgstr "Geld, das du noch Kategorien zuweisen kannst. Positiv bedeutet verfügbare Mittel; negativ bedeutet, du hast überbudgetiert."
-
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "Monitor and manage your Budgero platform"
-#~ msgstr "Überwache und verwalte deine Budgero-Plattform"
 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Monitor your private Budgero deployment and act on user accounts."
@@ -13729,6 +13822,14 @@ msgstr "Monate ab:"
 #: src/pages/analytics/components/TargetTable.tsx
 msgid "Months the target was fully funded"
 msgstr "Monate, in denen das Ziel vollständig finanziert war"
+
+#: src/widgets/dashboard/AtAGlance.tsx
+msgid "Months your active on-budget liquid balance covers at this month's projected spend rate."
+msgstr "Anzahl Monate, die dein aktives liquides Guthaben im Budget beim hochgerechneten Ausgabentempo dieses Monats deckt."
+
+#: src/widgets/dashboard/AtAGlance.tsx
+msgid "Months your active on-budget liquid balance covers based on your 3-month average monthly spend."
+msgstr "Anzahl Monate, die dein aktives liquides Guthaben im Budget auf Basis deiner durchschnittlichen Monatsausgaben der letzten 3 Monate deckt."
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "Montserrat"
@@ -13900,6 +14001,10 @@ msgstr "Mein Dashboard"
 msgid "My questions"
 msgstr "Meine Fragen"
 
+#: src/features/budget-views/ui/BudgetViewMenu.tsx
+msgid "My views"
+msgstr "Meine Ansichten"
+
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "N months…"
 msgstr "N Monate…"
@@ -13909,9 +14014,11 @@ msgid "name"
 msgstr "Name"
 
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 #: src/features/reports/ui/notebook/SaveQuestionDialog.tsx
 #: src/features/settings/directory-manager/DirectoryTable.tsx
+#: src/features/transactions/ui/SavedSearchesBar.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
 #: src/pages/analytics/reports/FlowReport.tsx
 #: src/pages/analytics/reports/SpendingReport.tsx
@@ -13975,10 +14082,6 @@ msgstr "ANDERE WÄHRUNG BENÖTIGT?"
 #: src/features/import/ui/steps/UploadStep.tsx
 msgid "Need a template? <0>CSV template</0>"
 msgstr "Brauchst du eine Vorlage? <0>CSV-Vorlage</0>"
-
-#: src/features/import/ui/steps/UploadStep.tsx
-#~ msgid "Need a template? <0>Spreadsheet template (.xlsx)</0> · <1>CSV template</1>"
-#~ msgstr "Brauchst du eine Vorlage? <0>Tabellenvorlage (.xlsx)</0> · <1>CSV-Vorlage</1>"
 
 #: src/pages/auth/AuthPage.tsx
 msgid "Need an account? <0>Sign up</0>"
@@ -14113,10 +14216,6 @@ msgstr "Nettovermögen"
 msgid "Net Worth"
 msgstr "Nettovermögen"
 
-#: src/pages/accounts/components/NetWorthCard.tsx
-msgid "NET WORTH"
-msgstr "NETTOVERMÖGEN"
-
 #: src/pages/analytics/report-questions.ts
 msgid "Net worth and account balances over time"
 msgstr "Nettovermögen und Kontostände im Zeitverlauf"
@@ -14134,10 +14233,6 @@ msgstr "Das Nettovermögen sank seit {1} um {0} — etwa {2}/Monat."
 #: src/pages/analytics/insights.ts
 msgid "Net worth grew {0} since {1} — about {2}/month."
 msgstr "Das Nettovermögen stieg seit {1} um {0} — etwa {2}/Monat."
-
-#: src/pages/accounts/components/NetWorthCard.tsx
-msgid "Net worth performance"
-msgstr "Nettovermögen-Entwicklung"
 
 #: src/features/goal-management/ui/GoalForm.tsx
 #: src/features/transactions/ui/add-transaction/RecurringOptionsSection.tsx
@@ -14161,6 +14256,10 @@ msgstr "Neu"
 
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
 msgid "New account"
+msgstr "Neues Konto"
+
+#: src/pages/accounts/AccountsPage.tsx
+msgid "New Account"
 msgstr "Neues Konto"
 
 #: src/features/import/ui/steps/configure/AccountsInFilePanel.tsx
@@ -14285,6 +14384,14 @@ msgstr "Neu beim Zero-Based Budgeting oder ein Neuanfang."
 msgid "New version email"
 msgstr "E-Mail zur neuen Version"
 
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "New view"
+msgstr "Neue Ansicht"
+
+#: src/features/budget-views/ui/BudgetViewMenu.tsx
+msgid "New view…"
+msgstr "Neue Ansicht…"
+
 #: src/pages/settings/AppearancePage.tsx
 msgid "Newest entry first, or by amount: outflows first, then inflows, largest first. Handy when clearing a busy day."
 msgstr "Neueste zuerst, oder nach Betrag: erst Ausgaben, dann Einnahmen, jeweils die größten zuerst. Praktisch beim Abgleichen eines vollen Tages."
@@ -14329,6 +14436,7 @@ msgid "Next date"
 msgstr "Nächstes Datum"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
+#: src/pages/budgeting/BudgetingPage.mobile.tsx
 #: src/pages/settlement/components/SettlementPeriodPicker.tsx
 #: src/shared/lib/search-query-parser.ts
 msgid "Next month"
@@ -14589,6 +14697,10 @@ msgstr "Keine Spalten-Metadaten"
 msgid "No comparison"
 msgstr "Kein Vergleich"
 
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "No condition: chosen categories always show."
+msgstr "Keine Bedingung: ausgewählte Kategorien werden immer gezeigt."
+
 #: src/features/chat/ui/chat-panel/ChatConversationList.tsx
 msgid "No conversations yet"
 msgstr "Noch keine Konversationen"
@@ -14662,6 +14774,16 @@ msgstr "Noch keine früheren Versionen. Bei jeder Synchronisierung dieses Arbeit
 msgid "No eligible income was found for part of this period, so the shared expenses there are split equally."
 msgstr "Für einen Teil dieses Zeitraums wurde kein berücksichtigtes Einkommen gefunden, daher werden die gemeinsamen Ausgaben dort zu gleichen Teilen aufgeteilt."
 
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No eligible inflows found in {0}."
+msgstr "Keine geeigneten Einnahmen in {0} gefunden."
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No eligible outflows found in {0}."
+msgstr "Keine geeigneten Ausgaben in {0} gefunden."
+
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "No end date"
 msgstr "Kein Enddatum"
@@ -14713,6 +14835,10 @@ msgstr "Kein Ziel für {categoryName} gesetzt"
 msgid "No goals yet"
 msgstr "Noch keine Ziele"
 
+#: src/pages/auth/NativeGoogleSignIn.tsx
+msgid "No Google account was found on this phone. Add one in Android settings, or sign in with your email."
+msgstr "Auf diesem Telefon wurde kein Google-Konto gefunden. Füge eines in den Android-Einstellungen hinzu oder melde dich mit deiner E-Mail-Adresse an."
+
 #: src/features/category-management/ui/CreateCategoryDialog.tsx
 msgid "No groups available"
 msgstr "Keine Gruppen verfügbar"
@@ -14732,10 +14858,6 @@ msgstr "Noch keine Importe. Wenn du Transaktionen importierst, erscheinen sie hi
 #: src/pages/admin/admin-users/InactiveUsersCard.tsx
 msgid "No inactive users for this period."
 msgstr "Keine inaktiven Benutzer in diesem Zeitraum."
-
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-#~ msgid "No income or expense activity for the selected range."
-#~ msgstr "Keine Einnahmen oder Ausgaben im ausgewählten Zeitraum."
 
 #: src/pages/analytics/reports/InOutReport.tsx
 msgid "No income or spending in this period."
@@ -14793,6 +14915,10 @@ msgstr "Keine passenden Konten."
 msgid "No matching fields."
 msgstr "Keine passenden Felder."
 
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "No matching groups or categories."
+msgstr "Keine passenden Gruppen oder Kategorien."
+
 #: src/features/labels/ui/LabelCombobox.tsx
 msgid "No matching labels."
 msgstr "Keine passenden Labels."
@@ -14809,6 +14935,11 @@ msgstr "Keine passenden Empfänger. Verwende „Erstellen\" unten."
 msgid "No matching schema items."
 msgstr "Keine passenden Schema-Elemente."
 
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No matching transactions found in {0}."
+msgstr "Keine passenden Transaktionen in {0} gefunden."
+
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 msgid "No members yet."
 msgstr "Noch keine Mitglieder."
@@ -14817,7 +14948,6 @@ msgstr "Noch keine Mitglieder."
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
 #: src/shared/lib/search-query-parser.ts
 #: src/widgets/command-palette/CommandPalette.tsx
-#: src/widgets/dashboard/AtAGlance.tsx
 #: src/widgets/dashboard/UncategorizedTransactionsCard.tsx
 msgid "No memo"
 msgstr "Kein Memo"
@@ -14833,10 +14963,6 @@ msgstr "Kein Modell gefunden."
 #: src/pages/analytics/report-answers.ts
 msgid "No money came in or went out in this period."
 msgstr "In diesem Zeitraum ist kein Geld ein- oder ausgegangen."
-
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-#~ msgid "No on-budget accounts"
-#~ msgstr "Keine Konten im Budget"
 
 #: src/features/budget-planning/ui/category-row/CCPaymentCoverPopover.tsx
 msgid "No on-budget checking/savings accounts available to pay from."
@@ -14872,8 +14998,10 @@ msgstr "Kein Passwort"
 #: src/features/budget-management/ui/create-budget-form/YnabCreditPaymentMatching.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
+#: src/features/transactions/ui/mobile-transaction-card/TransactionCardHeader.tsx
 #: src/pages/analytics/analytics-model.ts
 #: src/shared/lib/search-query-parser.ts
+#: src/widgets/dashboard/AtAGlance.tsx
 msgid "No payee"
 msgstr "Kein Empfänger"
 
@@ -14925,10 +15053,6 @@ msgstr "Keine Abfrageergebnisse zum Erstellen eines Diagramms verfügbar"
 #: src/pages/custom-dashboards/components/AddToDashboardDialog.tsx
 msgid "No question matches."
 msgstr "Keine Frage passt."
-
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "No recent activity"
-#~ msgstr "Keine aktuelle Aktivität"
 
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
 msgid "No recorded changes for this run."
@@ -15069,6 +15193,20 @@ msgstr "Keine unterfinanzierten Ziele"
 msgid "No Undo"
 msgstr "Kein Rückgängigmachen"
 
+#. placeholder {0}: formatNativeAmount(source.flow.amount, targetAccount.Currency)
+#. placeholder {1}: targetAccount.Currency
+#. placeholder {2}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No unlinked inflows of {0} {1} found in {2}."
+msgstr "Keine unverknüpften Einnahmen über {0} {1} in {2} gefunden."
+
+#. placeholder {0}: formatNativeAmount(source.flow.amount, targetAccount.Currency)
+#. placeholder {1}: targetAccount.Currency
+#. placeholder {2}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "No unlinked outflows of {0} {1} found in {2}."
+msgstr "Keine unverknüpften Ausgaben über {0} {1} in {2} gefunden."
+
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "No upcoming dates"
 msgstr "Keine anstehenden Termine"
@@ -15121,8 +15259,13 @@ msgstr "Noch keine Arbeitsbereiche. Verwende die Schaltfläche oben, um deinen e
 #: src/features/sync-diagnostics/ui/SyncOverviewCards.tsx
 #: src/pages/settlement/components/SettlementMultiSelect.tsx
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
+#: src/widgets/dashboard/AtAGlance.tsx
 msgid "None"
 msgstr "Keine"
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "None chosen: all categories"
+msgstr "Nichts ausgewählt: alle Kategorien"
 
 #: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "None selected"
@@ -15143,6 +15286,10 @@ msgstr "Kein Datum. Versuch einen Tag wie 24 oder +1 für morgen."
 #: src/features/transactions/ui/form/DuplicateTransactionHint.tsx
 msgid "Not a duplicate"
 msgstr "Kein Duplikat"
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Not a transaction. Your {accountCurrency} balance did not change."
+msgstr "Keine Transaktion. Dein Saldo in {accountCurrency} hat sich nicht geändert."
 
 #: src/features/sync-diagnostics/ui/MutationLogCard.tsx
 msgid "Not applied"
@@ -15284,6 +15431,10 @@ msgstr "Nichts anstehend. Wiederkehrende Gebühren und Transaktionen mit Datum i
 msgid "Nothing was assigned in this period yet."
 msgstr "In diesem Zeitraum wurde noch nichts zugewiesen."
 
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "Nothing was deleted. The other side stays in {otherAccount}."
+msgstr "Es wurde nichts gelöscht. Die andere Seite bleibt in {otherAccount}."
+
 #: src/pages/analytics/report-answers.ts
 msgid "Nothing was spent in this period."
 msgstr "In diesem Zeitraum wurde nichts ausgegeben."
@@ -15390,8 +15541,13 @@ msgstr "von {0}"
 msgid "of {goalText}"
 msgstr "von {goalText}"
 
+#: src/pages/settings/SecurityPage.tsx
+msgid "Off"
+msgstr "Aus"
+
 #: src/features/account-management/ui/AccountOrderCard.tsx
 #: src/features/payees/ui/PayeeCombobox.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
 msgid "Off budget"
 msgstr "Nicht im Budget"
 
@@ -15661,13 +15817,13 @@ msgstr "Als Frage öffnen"
 msgid "Open balance"
 msgstr "Offener Saldo"
 
-#: src/pages/PaddleCheckoutPage.tsx
-#~ msgid "Open Budgero"
-#~ msgstr "Budgero öffnen"
-
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Open Budgero tomorrow and record yesterday’s spending."
 msgstr "Öffne Budgero morgen und erfasse die Ausgaben von gestern."
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Open Budgero with your fingerprint in place of the master password. The password is kept on this phone, encrypted with a key that only your fingerprint can use."
+msgstr "Öffne Budgero mit deinem Fingerabdruck statt mit dem Master-Passwort. Das Passwort bleibt auf diesem Telefon, verschlüsselt mit einem Schlüssel, den nur dein Fingerabdruck verwenden kann."
 
 #: src/features/transactions/ui/form/DatePickerQuick.tsx
 msgid "Open calendar"
@@ -15765,10 +15921,6 @@ msgstr "Eröffnungssaldo für dieses Konto."
 msgid "Opening checkout..."
 msgstr "Checkout wird geöffnet..."
 
-#: src/pages/PaddleCheckoutPage.tsx
-#~ msgid "Opening secure checkout…"
-#~ msgstr "Sicherer Checkout wird geöffnet…"
-
 #: src/features/bank-sync/model/bank-auth-popup.ts
 msgid "Opening your bank…"
 msgstr "Deine Bank wird geöffnet…"
@@ -15831,6 +15983,11 @@ msgstr "Optionale Notizen helfen unserem Team, Budgero zu verbessern."
 #: src/pages/settings/components/IncomeCategoriesCard.tsx
 msgid "Optional: give income sources their own categories, such as Salary, Freelance, or Rental income, to see them separately in analytics. All categories in the Income group count toward Ready to Assign in the same way. You can keep using the default Income category for everything."
 msgstr "Optional: Gib Einnahmequellen eigene Kategorien wie Gehalt, Freiberuflich oder Mieteinnahmen, um sie in den Analysen getrennt zu sehen. Alle Kategorien der Gruppe „Einnahmen“ zählen auf dieselbe Weise zu „Zu budgetieren“. Du kannst weiterhin die Standardkategorie „Einnahmen“ für alles verwenden."
+
+#. placeholder {0}: search.name
+#: src/features/transactions/ui/SavedSearchesBar.tsx
+msgid "Options for {0}"
+msgstr "Optionen für {0}"
 
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
 msgid "Options for {label}"
@@ -15917,7 +16074,7 @@ msgstr "Andere verfügbare Arbeitsbereiche"
 msgid "Other income"
 msgstr "Sonstige Einnahmen"
 
-#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
 msgid "Other side of the transfer"
 msgstr "Gegenseite der Umbuchung"
 
@@ -15950,12 +16107,17 @@ msgstr "von {0}budgetiert"
 #: src/features/transactions/ui/desktop-table/SplitDetailsDialog.tsx
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
 #: src/features/transactions/ui/form/SplitEditor.tsx
-#: src/pages/accounts/AccountPage.tsx
 #: src/pages/accounts/AllTransactionsPage.tsx
 #: src/pages/accounts/components/AccountSummaryCards.tsx
+#: src/pages/accounts/components/MobileRegisterSummary.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Outflow"
 msgstr "Ausgabe"
+
+#. placeholder {0}: source.ownAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Outflow from {0}"
+msgstr "Ausgabe von {0}"
 
 #: src/shared/lib/search-query-parser.ts
 msgid "Outflows"
@@ -15973,6 +16135,10 @@ msgstr "Offen"
 #: src/shared/lib/search-query-parser.ts
 msgid "Over"
 msgstr "Über"
+
+#: src/widgets/dashboard/AtAGlance.tsx
+msgid "Over budget"
+msgstr "Über Budget"
 
 #. placeholder {0}: formatMilli(globalLocalizer, asMilli(0 - goalStatus.remaining))
 #: src/features/budget-planning/ui/spending-drawer-mobile/CategoryHeader.tsx
@@ -16009,15 +16175,15 @@ msgstr "Zu viel zugewiesen um {0} — Details"
 msgid "Overdue"
 msgstr "Überfällig"
 
-#: src/features/budget-planning/ui/SearchAndFilterControls.tsx
-msgid "Overfunded Goals"
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Overfunded goals"
 msgstr "Überfinanzierte Ziele"
 
 #: src/features/budget-planning/ui/category-row/CoverOverspendingPopover.tsx
 msgid "Overspending covered"
 msgstr "Überziehung abgedeckt"
 
-#: src/features/budget-planning/ui/SearchAndFilterControls.tsx
+#: src/features/budget-views/ui/condition-labels.ts
 #: src/pages/analytics/reports/FlowReport.tsx
 msgid "Overspent"
 msgstr "Überzogen"
@@ -16078,7 +16244,6 @@ msgstr "Seite {0} von {totalPages}"
 
 #. placeholder {0}: mobilePageStats.pageNumber + 1
 #. placeholder {1}: mobilePageStats.totalPages
-#: src/pages/accounts/AccountPage.tsx
 #: src/pages/accounts/AllTransactionsPage.tsx
 msgid "Page {0}/{1}"
 msgstr "Seite {0}/{1}"
@@ -16133,13 +16298,19 @@ msgstr "Bisher gezahlt (optional)"
 msgid "Paid So Far should be edited via transactions (inflows). Here you can adjust metadata like Original Debt, APR and dates."
 msgstr "Bisher gezahlt sollte über Transaktionen (Einnahmen) bearbeitet werden. Hier kannst du Metadaten wie ursprüngliche Schulden, APR und Daten anpassen."
 
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "Paid Users"
-#~ msgstr "Zahlende Nutzer"
-
 #: src/pages/admin/RevenueSection.tsx
 msgid "Paid within 30 days"
 msgstr "Innerhalb von 30 Tagen bezahlt"
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Pair with an existing inflow in {0} instead of creating a duplicate."
+msgstr "Mit einer bestehenden Einnahme in {0} verknüpfen, statt ein Duplikat zu erstellen."
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Pair with an existing outflow in {0} instead of creating a duplicate."
+msgstr "Mit einer bestehenden Ausgabe in {0} verknüpfen, statt ein Duplikat zu erstellen."
 
 #: src/shared/lib/theme/presets.ts
 msgid "Paper"
@@ -16359,16 +16530,6 @@ msgstr "Zahlungsplan"
 #: src/pages/admin/admin-users/user-details/OverviewTab.tsx
 msgid "Payment Provider"
 msgstr "Zahlungsanbieter"
-
-#: src/features/subscription/api/useSubscription.ts
-#: src/features/subscription/ui/SubscriptionSuccess.tsx
-#~ msgid "Payment received. Activating your subscription…"
-#~ msgstr "Zahlung erhalten. Dein Abonnement wird aktiviert…"
-
-#: src/features/subscription/api/useSubscription.ts
-#: src/features/subscription/ui/SubscriptionSuccess.tsx
-#~ msgid "Payment received. Activation is taking longer than usual; it will show up within a few minutes."
-#~ msgstr "Zahlung erhalten. Die Aktivierung dauert länger als üblich; sie erscheint in wenigen Minuten."
 
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Payment Required"
@@ -16953,14 +17114,6 @@ msgstr "Vorgefertigte Berichte"
 msgid "Predicted"
 msgstr "Prognostiziert"
 
-#: src/app/layout/desktop-shell/SidebarNav.tsx
-#~ msgid "Preferences"
-#~ msgstr "Einstellungen"
-
-#: src/widgets/navigation/MobileBottomNav.tsx
-#~ msgid "Preferences<0/>"
-#~ msgstr "Einstellungen<0/>"
-
 #: src/app/system/BackupReminderDialog.tsx
 msgid "Preparing backup…"
 msgstr "Backup wird vorbereitet…"
@@ -17029,6 +17182,7 @@ msgid "Previous"
 msgstr "Zurück"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
+#: src/pages/budgeting/BudgetingPage.mobile.tsx
 #: src/pages/settlement/components/SettlementPeriodPicker.tsx
 msgid "Previous month"
 msgstr "Vorheriger Monat"
@@ -17461,7 +17615,7 @@ msgstr "Kurssimulation fehlgeschlagen: {0}"
 msgid "Rate updated"
 msgstr "Kurs aktualisiert"
 
-#. placeholder {0}: formatExchangeRate(exchangeRate)
+#. placeholder {0}: formatLocalRate(i18n, exchangeRate)
 #: src/features/transactions/ui/form/CurrencyConversionNotice.tsx
 msgid "Rate: 1 {fromCurrency} = {0} {toCurrency}"
 msgstr "Kurs: 1 {fromCurrency} = {0} {toCurrency}"
@@ -17487,6 +17641,7 @@ msgstr "Vom Server neu herunterladen?"
 msgid "Read and write"
 msgstr "Lesen und schreiben"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
 #: src/features/page-guides/ui/PageGuideDialog.tsx
 msgid "Read more in the docs"
 msgstr "Mehr in der Dokumentation"
@@ -17516,12 +17671,29 @@ msgstr "Zu budgetieren"
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 #: src/features/budgeting/ui/ReadyToAssignHelpPopover.tsx
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
+#: src/widgets/dashboard/AtAGlance.tsx
 msgid "Ready to Assign"
 msgstr "Zu budgetieren"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign counts this gain under \"Currency rate changes\"."
+msgstr "„Zu budgetieren“ zählt diesen Gewinn unter „Wechselkursänderungen“."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign counts this loss under \"Currency rate changes\"."
+msgstr "„Zu budgetieren“ zählt diesen Verlust unter „Wechselkursänderungen“."
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Ready to Assign differences"
 msgstr "Abweichungen bei „Zu budgetieren“"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign goes down by this amount."
+msgstr "„Zu budgetieren“ sinkt um diesen Betrag."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "Ready to Assign goes up by this amount."
+msgstr "„Zu budgetieren“ steigt um diesen Betrag."
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Ready to Assign is money you have that has no job yet. Assign it to categories until Ready to Assign shows 0, and only budget money you already have."
@@ -17606,10 +17778,6 @@ msgstr "Empfangen auf {0} ({1})"
 #: src/pages/admin/RecentActivityCard.tsx
 msgid "Recent activity"
 msgstr "Letzte Aktivität"
-
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "Recent Activity"
-#~ msgstr "Letzte Aktivität"
 
 #: src/pages/admin/admin-users/user-details/OverviewTab.tsx
 msgid "Recent App Activity Snapshot"
@@ -17914,6 +18082,7 @@ msgid "Reload log"
 msgstr "Protokoll neu laden"
 
 #: src/features/debt/ui/PayoffPlanSheet.tsx
+#: src/widgets/dashboard/AtAGlance.tsx
 msgid "Remaining"
 msgstr "Verbleibend"
 
@@ -18121,6 +18290,7 @@ msgstr "{0} Transaktionen entfernt{1}{2}"
 msgid "Removes all of this category's goals, past ones too."
 msgstr "Entfernt alle Ziele dieser Kategorie, auch frühere."
 
+#: src/features/transactions/ui/SavedSearchesBar.tsx
 #: src/pages/custom-dashboards/components/DashboardSwitcher.tsx
 #: src/pages/reports/question/QuestionHeader.tsx
 msgid "Rename"
@@ -18138,6 +18308,10 @@ msgstr "Dashboard umbenennen"
 #: src/pages/settings/WorkspaceSettingsPage.tsx
 msgid "Rename failed"
 msgstr "Umbenennen fehlgeschlagen"
+
+#: src/features/transactions/ui/SavedSearchesBar.tsx
+msgid "Rename search"
+msgstr "Suche umbenennen"
 
 #: src/pages/admin/RecentActivityCard.tsx
 msgid "Renewal payment {amount}"
@@ -18164,6 +18338,10 @@ msgstr "Miete"
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Rent / Mortgage"
 msgstr "Miete / Hypothek"
+
+#: src/features/budgeting/ui/BudgetToolbar.tsx
+msgid "Reorder categories"
+msgstr "Kategorien neu anordnen"
 
 #: src/features/account-management/ui/AccountOrderCard.tsx
 msgid "Reorder how accounts appear in the sidebar and the mobile navigation. On-budget and off-budget accounts are ordered separately."
@@ -18202,6 +18380,10 @@ msgstr "Wiederholt sich alle"
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "Repeats yearly. Current cycle: {0} · this cycle's target {1}. Cycles are counted from the target date; the goal amount applies to each cycle."
 msgstr "Wiederholt sich jährlich. Aktueller Zyklus: {0} · Zieldatum dieses Zyklus: {1}. Die Zyklen werden ab dem Zieldatum gezählt; der Zielbetrag gilt für jeden Zyklus."
+
+#: src/features/transactions/ui/SavedSearchesBar.tsx
+msgid "Replace with the current search"
+msgstr "Durch die aktuelle Suche ersetzen"
 
 #. placeholder {0}: amount(notice.goal)
 #. placeholder {1}: goalMonthLabel(goalEffectiveFrom(notice.goal))
@@ -18578,13 +18760,13 @@ msgstr "Wird widerrufen..."
 msgid "rgba(148, 163, 184, {alpha})"
 msgstr "rgba(148, 163, 184, {alpha})"
 
-#: src/pages/settings/AppearancePage.tsx
-#~ msgid "Rich cards with goal details and drag-and-drop ordering."
-#~ msgstr "Detaillierte Karten mit Zieldetails und Drag-and-Drop-Sortierung."
-
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Right after an import, undo (Ctrl+Z or ⌘Z, or the undo arrow on a phone) reverts all of it. Later, Undo in Import History removes the imported transactions and any empty accounts or categories the import created."
 msgstr "Direkt nach einem Import macht Rückgängig (Strg+Z oder ⌘Z, auf dem Handy der Rückgängig-Pfeil) alles rückgängig. Später entfernt „Rückgängig“ im Importverlauf die importierten Transaktionen und alle leeren Konten oder Kategorien, die der Import angelegt hat."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Right after, Budgero updates what the account is worth at today's market rate. The difference is your exchange gain or loss."
+msgstr "Direkt danach aktualisiert Budgero den Wert des Kontos zum heutigen Marktkurs. Die Differenz ist dein Wechselkursgewinn oder -verlust."
 
 #: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
 msgid "Rights"
@@ -18675,10 +18857,6 @@ msgstr "Zeilen pro Seite"
 #: src/features/import/ui/steps/ConfigureStep.tsx
 msgid "Rows without an account"
 msgstr "Zeilen ohne Konto"
-
-#: src/features/transactions/ui/TransactionsToolbar.tsx
-msgid "Rows:"
-msgstr "Zeilen:"
 
 #: src/pages/settings/AutomationRulesPage.tsx
 msgid "Rule created"
@@ -18798,10 +18976,6 @@ msgstr "Wird ausgeführt…"
 msgid "Runway"
 msgstr "Reichweite"
 
-#: src/widgets/dashboard/AtAGlance.tsx
-msgid "Runway<0><1><2><3/></2></1><4>Days your Ready to Assign can fund based on average daily spend.</4></0>"
-msgstr "Reichweite<0><1><2><3/></2></1><4>Anzahl Tage, die dein Zu budgetieren bei durchschnittlichen täglichen Ausgaben decken kann.</4></0>"
-
 #: src/pages/settings/AppearancePage.tsx
 msgid "Safari does not allow apps to trigger installation automatically. Follow these steps:"
 msgstr "Safari erlaubt es Apps nicht, die Installation automatisch auszulösen. Folge diesen Schritten:"
@@ -18832,6 +19006,7 @@ msgstr "Gleicher Zeitraum im Vorjahr"
 #: src/features/transactions/ui/desktop-table/InlineTransactionRow.tsx
 #: src/features/transactions/ui/desktop-table/SplitDetailsDialog.tsx
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
+#: src/features/transactions/ui/SavedSearchesBar.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
 #: src/pages/custom-dashboards/components/DashboardSwitcher.tsx
 #: src/pages/explorer-page/SqlQuestionView.tsx
@@ -18939,9 +19114,17 @@ msgstr "Wiederkehrende Transaktion speichern"
 msgid "Save scenario"
 msgstr "Szenario speichern"
 
+#: src/features/transactions/ui/SavedSearchesBar.tsx
+msgid "Save search"
+msgstr "Suche speichern"
+
 #: src/pages/settings/ai/AISettingsPage.tsx
 msgid "Save Settings"
 msgstr "Einstellungen speichern"
+
+#: src/features/budget-views/ui/BudgetViewMenu.tsx
+msgid "Save the groups and categories you check often."
+msgstr "Speichere die Gruppen und Kategorien, die du oft prüfst."
 
 #: src/features/reports/ui/SaveReportDialog.tsx
 msgid "Save the SQL as a question. Add charts to draw its result."
@@ -18954,6 +19137,10 @@ msgstr "Transaktion speichern"
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Save transaction from any field"
 msgstr "Transaktion aus jedem Feld speichern"
+
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+msgid "Save view"
+msgstr "Ansicht speichern"
 
 #: src/pages/admin/sql-explorer/useSqlExplorerState.ts
 msgid "Saved as \"{trimmedName}\""
@@ -18978,6 +19165,14 @@ msgstr "Gespeicherte Fragen nebeneinander, gemeinsam gefiltert."
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Saved scenarios"
 msgstr "Gespeicherte Szenarien"
+
+#: src/features/transactions/ui/SavedSearchesBar.tsx
+msgid "Saved searches"
+msgstr "Gespeicherte Suchen"
+
+#: src/features/transactions/ui/SavedSearchesBar.tsx
+msgid "Saved searches show under the search box in every register of this budget, for everyone in it."
+msgstr "Gespeicherte Suchen erscheinen unter dem Suchfeld in jedem Register dieses Budgets, für alle darin."
 
 #: src/features/import/ui/steps/configure/TemplatesTab.tsx
 msgid "Saved Templates"
@@ -19130,6 +19325,7 @@ msgid "Scroll right"
 msgstr "Nach rechts scrollen"
 
 #: src/app/layout/desktop-shell/HeaderBar.tsx
+#: src/features/transactions/ui/TransactionsToolbar.tsx
 msgid "Search"
 msgstr "Suchen"
 
@@ -19137,6 +19333,11 @@ msgstr "Suchen"
 #: src/app/layout/desktop-shell/HeaderBar.tsx
 msgid "Search ({0})"
 msgstr "Suchen ({0})"
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Search {0} by payee, memo, or date…"
+msgstr "{0} nach Empfänger, Notiz oder Datum durchsuchen…"
 
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 msgid "Search {label}"
@@ -19146,10 +19347,6 @@ msgstr "{label} durchsuchen"
 #: src/pages/accounts/AccountsPage.tsx
 msgid "Search accounts"
 msgstr "Konten suchen"
-
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-#~ msgid "Search accounts..."
-#~ msgstr "Konten suchen..."
 
 #: src/app/layout/desktop-shell/AccountsList.tsx
 #: src/features/rules/ui/rule-editor/RuleAccountSelect.tsx
@@ -19267,6 +19464,11 @@ msgstr "Durchsuche die vollständige Liste — Budgero unterstützt {0} Währung
 #: src/features/transactions/ui/TransactionsToolbar.tsx
 msgid "Search transactions"
 msgstr "Transaktionen durchsuchen"
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Search transactions in {0}"
+msgstr "Transaktionen in {0} durchsuchen"
 
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "Search transactions..."
@@ -19585,6 +19787,10 @@ msgstr "Wähle Zeilen aus, um mehrere gleichzeitig zu entfernen."
 msgid "Select target"
 msgstr "Ziel auswählen"
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Select target account"
+msgstr "Zielkonto auswählen"
+
 #: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Select target date to calculate"
 msgstr "Zieldatum zur Berechnung auswählen"
@@ -19719,6 +19925,7 @@ msgid "Series"
 msgstr "Reihen"
 
 #: src/features/sync-diagnostics/ui/SyncOverviewCards.tsx
+#: src/pages/auth/ServerSelector.tsx
 msgid "Server"
 msgstr "Server"
 
@@ -20031,6 +20238,8 @@ msgstr "Verknüpfungen"
 msgid "Shortcuts: {half} (half), {double} (double), {zero} (zero), {tenPercent} (10%)"
 msgstr "Kürzel: {half} (halbieren), {double} (verdoppeln), {zero} (null), {tenPercent} (10 %)"
 
+#: src/features/budget-views/ui/BudgetViewDialog.tsx
+#: src/features/budget-views/ui/BudgetViewMenu.tsx
 #: src/pages/analytics/reports/InOutReport.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
 #: src/pages/analytics/reports/SpendingReport.tsx
@@ -20074,10 +20283,6 @@ msgstr "Archivierte anzeigen"
 msgid "Show as"
 msgstr "Anzeigen als"
 
-#: src/features/transactions/ui/TransactionsToolbar.tsx
-#~ msgid "Show balance column"
-#~ msgstr "Saldo-Spalte anzeigen"
-
 #: src/pages/settings/push-api/IdReferencePanel.tsx
 msgid "Show Budget, Account, Category & Payee IDs"
 msgstr "Budget-, Konto-, Kategorie- & Empfänger-IDs anzeigen"
@@ -20116,10 +20321,6 @@ msgstr "Ausgeblendete anzeigen"
 msgid "Show hidden categories"
 msgstr "Versteckte Kategorien anzeigen"
 
-#: src/features/transactions/ui/TransactionsToolbar.tsx
-#~ msgid "Show label column"
-#~ msgstr "Label-Spalte anzeigen"
-
 #: src/features/reports/ui/notebook/viz/ChartLegend.tsx
 msgid "Show less"
 msgstr "Weniger anzeigen"
@@ -20140,10 +20341,6 @@ msgstr "Mehr Spalten zeigen"
 #: src/features/reports/ui/notebook/viz/PivotTableView.tsx
 msgid "Show more rows"
 msgstr "Mehr Zeilen anzeigen"
-
-#: src/pages/settings/AppearancePage.tsx
-msgid "Show only month selector and ready to assign in the budget header."
-msgstr "Im Budget-Header nur Monatsauswahl und Zu budgetieren anzeigen."
 
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Show only uncategorized (account page)"
@@ -20320,6 +20517,7 @@ msgstr "Abmelden"
 
 #: src/app/startup/screens.tsx
 #: src/app/startup/StartupLayout.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Sign Out"
 msgstr "Abmelden"
 
@@ -20449,10 +20647,6 @@ msgstr "Diesmal überspringen"
 msgid "Small"
 msgstr "Klein"
 
-#: src/pages/settings/AppearancePage.tsx
-msgid "Smaller cards, Activity hidden."
-msgstr "Kleinere Karten, Aktivität ausgeblendet."
-
 #: src/features/reports/ui/notebook/viz/ChartQuickBar.tsx
 #: src/features/reports/ui/notebook/viz/ChartSettings.tsx
 msgid "Smallest first"
@@ -20538,12 +20732,9 @@ msgid "Sort bars: {sortLabel}"
 msgstr "Balken sortieren: {sortLabel}"
 
 #: src/features/transactions/ui/MobileTransactionSortControl.tsx
+#: src/features/transactions/ui/TransactionsToolbar.tsx
 msgid "Sort by"
 msgstr "Sortieren nach"
-
-#: src/features/transactions/ui/MobileTransactionSortControl.tsx
-msgid "Sort by:"
-msgstr "Sortieren nach:"
 
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
 msgid "Sorted ascending. Click to sort descending."
@@ -20591,10 +20782,6 @@ msgstr "Bereiche"
 #: src/pages/admin/AdminDashboard.tsx
 msgid "Special access"
 msgstr "Sonderzugang"
-
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "Special Access"
-#~ msgstr "Besonderer Zugriff"
 
 #: src/pages/settings/ai/AISettingsPage.tsx
 msgid "Speech Model"
@@ -20718,6 +20905,7 @@ msgstr "Ausgaben diesen Monat"
 #: src/pages/analytics/prebuilt-question.ts
 #: src/pages/analytics/reports/PlanRealityReport.tsx
 #: src/pages/reports/question-examples.ts
+#: src/widgets/dashboard/AtAGlance.tsx
 msgid "Spent"
 msgstr "Ausgegeben"
 
@@ -20794,14 +20982,6 @@ msgstr "Die Teilbeträge müssen insgesamt {0} ergeben."
 #: src/pages/settings/AboutPage.tsx
 msgid "Sponsor Budgero"
 msgstr "Budgero sponsern"
-
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-#~ msgid "Spot how cash flows in and out across the selected period grouping."
-#~ msgstr "Erkennen, wie Geld über die gewählte Zeitraumgruppierung zu- und abfließt."
-
-#: src/pages/settings/AppearancePage.tsx
-#~ msgid "Spreadsheet-style table with collapsible groups and goal column."
-#~ msgstr "Spreadsheet-artige Tabelle mit einklappbaren Gruppen und Zielspalte."
 
 #: src/pages/explorer-page/SqlQuestionView.tsx
 msgid "SQL (advanced) · read-only queries"
@@ -20909,10 +21089,6 @@ msgstr "Tippe den Namen einer Kategorie, eines Labels, Empfängers oder Kontos, 
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Start typing on a picker to search it"
 msgstr "Auf einer Auswahl tippen, um darin zu suchen"
-
-#: src/features/subscription/ui/SubscriptionSuccess.tsx
-#~ msgid "Start Using Budgero"
-#~ msgstr "Mit Budgero starten"
 
 #: src/features/chat/ui/VoiceInputButton.tsx
 msgid "Start voice input"
@@ -21191,6 +21367,10 @@ msgstr "YNAB-Budget \"{budgetName}\" erfolgreich importiert!"
 msgid "Suggest values while typing in the transaction form."
 msgstr "Werte beim Tippen im Transaktionsformular vorschlagen."
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Suggested"
+msgstr "Vorgeschlagen"
+
 #. placeholder {0}: formatMilli(formatter, roundMilli(suggestedMin))
 #: src/features/debt/ui/PayoffPlanSheet.tsx
 msgid "Suggested minimum: <0>{0}</0>"
@@ -21304,10 +21484,6 @@ msgid "Sync"
 msgstr "Synchronisierung"
 
 #: src/pages/admin/AdminDashboard.tsx
-#~ msgid "Sync Clerk -> Budgero"
-#~ msgstr "Sync Clerk -> Budgero"
-
-#: src/pages/admin/AdminDashboard.tsx
 msgid "Sync Clerk users"
 msgstr "Clerk-Nutzer synchronisieren"
 
@@ -21345,10 +21521,6 @@ msgstr "Sync-Status"
 #: src/pages/admin/admin-users/AdminUsers.tsx
 msgid "Sync Subscriptions"
 msgstr "Abos synchronisieren"
-
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "Sync Utilities"
-#~ msgstr "Sync-Dienstprogramme"
 
 #: src/features/bank-sync/ui/BankSyncButton.tsx
 msgid "Sync with bank"
@@ -21393,13 +21565,8 @@ msgstr "Systemübersicht"
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/reports/ui/notebook/QuestionResult.tsx
 #: src/features/reports/ui/SaveReportDialog.tsx
-#: src/pages/settings/AppearancePage.tsx
 msgid "Table"
 msgstr "Tabelle"
-
-#: src/pages/settings/AppearancePage.tsx
-#~ msgid "Table view"
-#~ msgstr "Tabellenansicht"
 
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Take 10%"
@@ -21840,6 +22007,11 @@ msgstr "Der Schlüssel wird verschlüsselt in diesem Budget gespeichert und nirg
 msgid "The key will auto-hide after 60 seconds"
 msgstr "Der Schlüssel wird nach 60 Sekunden automatisch ausgeblendet"
 
+#. placeholder {0}: selectedCandidate?.Category
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "The linked transaction's category ({0}) will be replaced with Transfers, so it no longer counts as spending."
+msgstr "Die Kategorie der verknüpften Transaktion ({0}) wird durch Umbuchungen ersetzt, sodass sie nicht mehr als Ausgabe zählt."
+
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "The list only shows the date range at the top, the last 180 days to start with. Future dated transactions, and an account’s upcoming recurring ones, appear once the range reaches their date: pick Next 30 days or Next 3 months to see them."
 msgstr "Die Liste zeigt nur den Zeitraum oben, anfangs die letzten 180 Tage. Transaktionen mit Datum in der Zukunft und die anstehenden wiederkehrenden eines Kontos erscheinen erst, wenn der Zeitraum ihr Datum erreicht: Wähle Nächste 30 Tage oder Nächste 3 Monate, um sie zu sehen."
@@ -21924,9 +22096,17 @@ msgstr "Die Erinnerung kann erneut erscheinen, bis dies funktioniert."
 msgid "The rest are added up as “Other”."
 msgstr "Der Rest wird als „Sonstige“ zusammengefasst."
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "The same number also includes daily rate changes on money you keep in another currency. Each account has one number per day."
+msgstr "Dieselbe Zahl enthält auch die täglichen Kursänderungen für Geld, das du in einer anderen Währung hältst. Pro Konto gibt es eine Zahl am Tag."
+
 #: src/features/import/ui/steps/configure/MappingTab.tsx
 msgid "The selected date column has no year (e.g. \"Oct 25\"). All transactions will be imported using this year. Change it if the statement covers a different year."
 msgstr "Die ausgewählte Datumsspalte enthält kein Jahr (z. B. \"25. Okt.\"). Alle Transaktionen werden mit diesem Jahr importiert. Ändere es, falls der Kontoauszug ein anderes Jahr abdeckt."
+
+#: src/features/transactions/api/useTransferConversion.tsx
+msgid "The selected transaction can no longer be linked as a transfer."
+msgstr "Die ausgewählte Transaktion kann nicht mehr als Umbuchung verknüpft werden."
 
 #: src/features/transactions/ui/TransactionsBatchToolbar.tsx
 msgid "The selected transactions no longer exist. Nothing was changed."
@@ -22100,9 +22280,10 @@ msgstr "Dieses Konto enthält Umbuchungen. Nur die Beträge dieses Kontos werden
 msgid "This account has {transactionCount} transaction(s). Please move or delete all transactions first."
 msgstr "Dieses Konto hat {transactionCount} Transaktion(en). Bitte verschiebe oder lösche zuerst alle Transaktionen."
 
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/pages/accounts/components/ValueChangeStat.tsx
-msgid "This account is on-budget: these changes are included in Ready to Assign."
-msgstr "Dieses Konto ist im Budget: Diese Änderungen fließen in Zu budgetieren ein."
+msgid "This account is in your budget, so these changes count in Ready to Assign."
+msgstr "Dieses Konto ist in deinem Budget, daher zählen diese Änderungen bei „Zu budgetieren“ mit."
 
 #: src/features/account-management/ui/OnBudgetToggle.tsx
 msgid "This account will affect your budget calculations"
@@ -22195,10 +22376,6 @@ msgstr "Diese Änderung führt in zukünftigen Monaten zu einem negativen Verfü
 msgid "This changes an amount that is already reconciled. Saving marks it as uncleared, so you'll need to reconcile the account again."
 msgstr "Damit änderst du einen bereits abgeglichenen Betrag. Beim Speichern wird er als nicht gebucht markiert, und du musst das Konto erneut abgleichen."
 
-#: src/pages/PaddleCheckoutPage.tsx
-#~ msgid "This checkout link is not available. Manage billing from Settings."
-#~ msgstr "Dieser Checkout-Link ist nicht verfügbar. Verwalte die Abrechnung in den Einstellungen."
-
 #. placeholder {0}: inUse.length > 0 && ( <Trans> {' '} {inUse.length === 1 ? 'One of them is' : `${inUse.length} of them are`} still in use, affecting {affected.toLocaleString()}{' '} {affected === 1 ? 'transaction' : 'transactions'}. </Trans> )
 #: src/pages/settings/PayeesPage.tsx
 msgid "This clears the selected payees from your transactions in this budget.{0} You can add them back later if needed."
@@ -22245,6 +22422,11 @@ msgstr "Diese Einladung ist abgelaufen. Bitte die Person, die dich eingeladen ha
 #: src/pages/onboarding/invite-code.ts
 msgid "This invite isn’t ready yet. Ask the person who invited you to create it again."
 msgstr "Diese Einladung ist noch nicht fertig. Bitte die Person, die dich eingeladen hat, sie neu zu erstellen."
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+#: src/pages/accounts/components/ValueChangeStat.tsx
+msgid "This is a tracking-only account, so these changes affect your net worth, not Ready to Assign."
+msgstr "Dieses Konto liegt außerhalb des Budgets, daher beeinflussen diese Änderungen dein Nettovermögen, nicht „Zu budgetieren“."
 
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "This is over 1,000× different from the current rate. Check the decimal point before confirming."
@@ -22340,6 +22522,10 @@ msgstr "Diese Seite gruppiert deine Konten nach Art mit ihren Salden, und das Ne
 msgid "This PDF has no extractable text — it looks like a scanned image. Budgero imports PDFs by reading their text layer, which this file doesn't have. Try exporting the statement as CSV from your bank, or use a text-based PDF generated directly by the bank (not a scan or screenshot)."
 msgstr "Dieses PDF enthält keinen extrahierbaren Text und scheint ein gescanntes Bild zu sein. Budgero liest beim PDF-Import die Textebene, die dieser Datei fehlt. Exportiere den Kontoauszug als CSV oder nutze ein direkt von der Bank erzeugtes textbasiertes PDF (keinen Scan oder Screenshot)."
 
+#: src/pages/settings/AccountSettingsPage.tsx
+msgid "This permanently deletes your budgets and your data, including budgets you share with others. A running subscription is cancelled. To keep a copy, download a backup first."
+msgstr "Damit werden deine Budgets und deine Daten endgültig gelöscht, auch Budgets, die du mit anderen teilst. Ein laufendes Abonnement wird gekündigt. Wenn du eine Kopie behalten möchtest, lade vorher ein Backup herunter."
+
 #: src/app/startup/screens.tsx
 msgid "This permanently deletes your encrypted budgets and queued sync state. This cannot be undone."
 msgstr "Dadurch werden deine verschlüsselten Budgets und der wartende Sync-Status dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden."
@@ -22392,17 +22578,10 @@ msgstr "Diese Erinnerung kann nicht übersprungen werden – lade jetzt ein Back
 msgid "This removes the history entry only. Your transactions remain untouched."
 msgstr "Dadurch wird nur der Verlaufseintrag entfernt. Deine Transaktionen bleiben unberührt."
 
-#. placeholder {0}: pending.categoryName
-#. placeholder {1}: pending.counterpartName
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "This replaces the category ({0}) with Transfers, so the amount no longer counts as spending. {1} already has a transaction that looks like the other side."
-msgstr "Dadurch wird die Kategorie ({0}) durch „Umbuchungen“ ersetzt, sodass der Betrag nicht mehr als Ausgabe zählt. Auf {1} gibt es bereits eine Transaktion, die wie die Gegenseite aussieht."
-
-#. placeholder {0}: pending.categoryName
-#. placeholder {1}: pending.counterpartName
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "This replaces the category ({0}) with Transfers, so the amount no longer counts as spending. A matching transaction is added to {1}."
-msgstr "Dadurch wird die Kategorie ({0}) durch „Umbuchungen“ ersetzt, sodass der Betrag nicht mehr als Ausgabe zählt. Auf {1} wird eine passende Transaktion hinzugefügt."
+#. placeholder {0}: source.categoryName
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "This replaces the category ({0}) with Transfers, so the amount no longer counts as spending."
+msgstr "Dadurch wird die Kategorie ({0}) durch Umbuchungen ersetzt, sodass der Betrag nicht mehr als Ausgabe zählt."
 
 #: src/features/sync-diagnostics/ui/SyncActions.tsx
 msgid "This replaces the data on this device with the server copy, then applies the changes made after it. {pendingCount} changes from this device haven't been confirmed yet; they are kept and applied again on top."
@@ -22645,6 +22824,7 @@ msgid "To stay on pace"
 msgstr "Um im Tempo zu bleiben"
 
 #: src/features/transactions/ui/form/DatePickerQuick.tsx
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
 #: src/shared/lib/search-query-parser.ts
 msgid "Today"
 msgstr "Heute"
@@ -22878,10 +23058,6 @@ msgstr "Spielwarenladen"
 msgid "Tracking accounts"
 msgstr "Tracking-Konten"
 
-#: src/pages/accounts/components/ValueChangeStat.tsx
-msgid "Tracking-only account: these changes affect net worth but not Ready to Assign."
-msgstr "Konto außerhalb des Budgets: Diese Änderungen beeinflussen das Nettovermögen, aber nicht „Zu budgetieren“."
-
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Tracks the actual balance — spending reduces progress"
 msgstr "Verfolgt den tatsächlichen Saldo – Ausgaben verringern den Fortschritt"
@@ -22958,6 +23134,11 @@ msgstr "Transaktionen importiert:"
 msgid "Transactions Imported!"
 msgstr "Transaktionen importiert!"
 
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Transactions in {0}"
+msgstr "Transaktionen in {0}"
+
 #: src/features/import/ui/csv-pdf-dialog/useImportDialogState.ts
 msgid "Transactions or destinations changed. Please review the updated matches."
 msgstr "Transaktionen oder Ziele haben sich geändert. Bitte prüfe die aktualisierten Übereinstimmungen."
@@ -23013,6 +23194,10 @@ msgstr "Umbuchung erfolgreich erstellt."
 msgid "Transfer from {name}"
 msgstr "Umbuchung von {name}"
 
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Transfer from account"
+msgstr "Umbuchung von Konto"
+
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "Transfer rate"
 msgstr "Umbuchungskurs"
@@ -23031,6 +23216,10 @@ msgstr "Umbuchung an {0}"
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Transfer to {name}"
 msgstr "Umbuchung an {name}"
+
+#: src/features/transactions/ui/ConvertToTransferDialog.tsx
+msgid "Transfer to account"
+msgstr "Umbuchung auf Konto"
 
 #. placeholder {0}: account.Name
 #. placeholder {0}: accountById(String(line.transferAccountId))?.Name ?? ''
@@ -23139,10 +23328,6 @@ msgstr "Testphase bis {0}"
 msgid "Trial User"
 msgstr "Testnutzer"
 
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "Trial Users"
-#~ msgstr "Testnutzer"
-
 #: src/pages/onboarding/steps/StartModeStep.tsx
 msgid "Try a demo budget"
 msgstr "Demo-Budget ausprobieren"
@@ -23187,6 +23372,10 @@ msgstr "Versuche zu sagen: „Ich habe heute 20 $ für Kaffee ausgegeben“ oder
 #: src/pages/onboarding/OnboardingFlow.tsx
 msgid "Try the demo →"
 msgstr "Demo ausprobieren →"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Turn on fingerprint unlock"
+msgstr "Entsperren per Fingerabdruck aktivieren"
 
 #. placeholder {0}: change.transactionId
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
@@ -23380,6 +23569,7 @@ msgstr "Nicht kategorisiert"
 
 #: src/features/analytics/ui/SpendingBreakdownContent.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/features/transactions/ui/TransactionsToolbar.tsx
 #: src/pages/analytics/analytics-model.ts
 #: src/shared/lib/search-query-parser.ts
 #: src/widgets/dashboard/AtAGlance.tsx
@@ -23392,6 +23582,7 @@ msgstr "Ohne Kategorie ({uncategorizedCount})"
 
 #: src/features/page-guides/ui/guide-content.tsx
 #: src/features/transactions/ui/ClearedToggle.tsx
+#: src/features/transactions/ui/TransactionsToolbar.tsx
 #: src/shared/lib/search-query-parser.ts
 msgid "Uncleared"
 msgstr "Nicht gebucht"
@@ -23440,8 +23631,8 @@ msgstr "{0} unterfinanziert — Details"
 msgid "Underfunded by {0}"
 msgstr "Um {0} unterfinanziert"
 
-#: src/features/budget-planning/ui/SearchAndFilterControls.tsx
-msgid "Underfunded Goals"
+#: src/features/budget-views/ui/condition-labels.ts
+msgid "Underfunded goals"
 msgstr "Unterfinanzierte Ziele"
 
 #: src/app/system/GlobalUndoHotkeys.tsx
@@ -23560,12 +23751,27 @@ msgid "Unlink"
 msgstr "Trennen"
 
 #: src/app/startup/screens.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
 msgid "Unlock"
 msgstr "Entsperren"
+
+#: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
+msgid "Unlock Budgero"
+msgstr "Budgero entsperren"
+
+#: src/pages/settings/SecurityPage.tsx
+msgid "Unlock Budgero with your master password first, then try again."
+msgstr "Entsperre Budgero zuerst mit deinem Master-Passwort und versuche es dann erneut."
 
 #: src/app/startup/screens.tsx
 msgid "Unlock to decrypt your budget data (offline mode)"
 msgstr "Entsperren, um deine Budgetdaten zu entschlüsseln (Offline-Modus)"
+
+#: src/app/startup/screens.tsx
+#: src/features/app-lock/AppLockOverlay.tsx
+msgid "Unlock with fingerprint"
+msgstr "Mit Fingerabdruck entsperren"
 
 #: src/features/transactions/ui/form/AccountSelect.tsx
 msgid "Unnamed account"
@@ -23851,6 +24057,11 @@ msgstr "Verwende mindestens 8 Zeichen."
 msgid "Use at most {MAX_NAME_LENGTH} characters."
 msgstr "Nutze höchstens {MAX_NAME_LENGTH} Zeichen."
 
+#: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
+msgid "Use master password"
+msgstr "Master-Passwort verwenden"
+
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 msgid "Use positive/negative percentages to scale the amount."
 msgstr "Verwende positive/negative Prozentwerte, um den Betrag zu skalieren."
@@ -23863,9 +24074,10 @@ msgstr "Vorschlag verwenden"
 msgid "Use the cleared balance as the actual balance"
 msgstr "Gebuchten Saldo als tatsächlichen Saldo verwenden"
 
-#: src/features/transactions/api/useTransferConversion.tsx
-msgid "Use the existing transaction"
-msgstr "Vorhandene Transaktion verwenden"
+#: src/app/startup/hooks.ts
+#: src/features/app-lock/AppLockOverlay.tsx
+msgid "Use your fingerprint in place of the master password"
+msgstr "Verwende deinen Fingerabdruck statt des Master-Passworts"
 
 #: src/pages/auth/AuthPage.tsx
 msgid "Use your phone, tablet, or computer"
@@ -23900,10 +24112,6 @@ msgstr "Benutzerdaten zurückgesetzt"
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "User deleted"
 msgstr "Benutzer gelöscht"
-
-#: src/pages/admin/AdminDashboard.tsx
-#~ msgid "User Distribution"
-#~ msgstr "Benutzerverteilung"
 
 #: src/pages/admin/admin-users/user-details/OverviewTab.tsx
 msgid "User ID"
@@ -23979,17 +24187,9 @@ msgstr "Wertänderung"
 msgid "Value change details"
 msgstr "Details zur Wertänderung"
 
-#: src/pages/accounts/components/ValueChangeStat.tsx
-msgid "Value changes are journaled once per day — history builds up as rates move."
-msgstr "Wertänderungen werden einmal täglich protokolliert – der Verlauf entsteht, sobald sich Kurse ändern."
-
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
 msgid "Value date (when the money moved)"
 msgstr "Wertstellungsdatum (wann das Geld bewegt wurde)"
-
-#: src/features/transactions/ui/MobileTransactionList.tsx
-msgid "var(--mobile-bottom-nav-height, 96px)"
-msgstr "var(--mobile-bottom-nav-height, 96px)"
 
 #: src/entities/account/model/accountTypes.ts
 msgid "Vehicles, collectibles, and other valuable assets"
@@ -24336,10 +24536,6 @@ msgstr "Willkommen zurück in deinem Budget."
 msgid "Welcome to Budgero"
 msgstr "Willkommen bei Budgero"
 
-#: src/features/subscription/ui/SubscriptionSuccess.tsx
-#~ msgid "Welcome to Budgero!"
-#~ msgstr "Willkommen bei Budgero!"
-
 #: src/pages/onboarding/steps/StartModeStep.tsx
 msgid "Welcome to Budgero."
 msgstr "Willkommen bei Budgero."
@@ -24347,6 +24543,10 @@ msgstr "Willkommen bei Budgero."
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "What a rule does"
 msgstr "Was eine Regel macht"
+
+#: src/features/budgeting/ui/ReadyToAssignHelpPopover.tsx
+msgid "What are currency rate changes?"
+msgstr "Was sind Wechselkursänderungen?"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "What debt accounts owe, as a positive amount."
@@ -24444,6 +24644,10 @@ msgstr "Wenn du Transaktionen aller Konten anzeigst, werden Beträge aus Gründe
 msgid "When you add a transaction for a payee you've used before, the category pre-fills with whatever you chose last time, marked with an amber ring. An autofill rule always wins over this, and it never touches imports or a category you've already picked."
 msgstr "Wenn du eine Transaktion für einen Empfänger anlegst, den du schon einmal verwendet hast, wird die Kategorie mit deiner letzten Auswahl vorbelegt und mit einem bernsteinfarbenen Ring markiert. Eine Autofill-Regel hat immer Vorrang und greift nie bei Importen oder einer bereits gewählten Kategorie."
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "When you move money between currencies, what arrives is rarely worth the same as what you sent."
+msgstr "Wenn du Geld zwischen Währungen umbuchst, kommt selten genau der gleiche Wert an, den du gesendet hast."
+
 #: src/pages/onboarding/steps/WhereHeardStep.tsx
 msgid "Where did you hear about Budgero? (optional)"
 msgstr "Wie hast du von Budgero erfahren? (optional)"
@@ -24493,6 +24697,10 @@ msgstr "Woher diese Schulden stammen"
 msgid "Where Total and Average go"
 msgstr "Position von Gesamt und Durchschnitt"
 
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Where you see it"
+msgstr "Wo du es siehst"
+
 #: src/pages/settings/components/PrivacySettingsCard.tsx
 msgid "Whether it worked, with our own error code. Crash reports contain the error type and code location, never the message."
 msgstr "Ob es geklappt hat, mit unserem eigenen Fehlercode. Absturzberichte enthalten den Fehlertyp und die Stelle im Code, nie die Meldung."
@@ -24528,6 +24736,14 @@ msgstr "Warum brauche ich ein Master-Passwort?"
 #: src/features/transactions/ui/form/DuplicateTransactionHint.tsx
 msgid "Why is this flagged?"
 msgstr "Warum wird das markiert?"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Why it happens"
+msgstr "Warum das passiert"
+
+#: src/pages/accounts/components/ExchangeRateChangeRow.tsx
+msgid "Why?"
+msgstr "Warum?"
 
 #: src/pages/custom-dashboards/components/BuiltinWidget.tsx
 msgid "Wider: {name}"
@@ -24666,6 +24882,10 @@ msgstr "Arbeitsbereiche & Freigabe"
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Workspaces hold budgets"
 msgstr "Arbeitsbereiche enthalten Budgets"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "Worth today"
+msgstr "Heute wert"
 
 #: src/features/transactions/ui/TransactionColumnsMenu.tsx
 msgid "Wrap long memos"
@@ -24999,10 +25219,6 @@ msgstr "Du kannst Budgero jederzeit über dein Browser-Menü installieren"
 msgid "You can leave this page. Progress shows here."
 msgstr "Du kannst diese Seite verlassen. Der Fortschritt wird hier angezeigt."
 
-#: src/features/subscription/ui/SubscriptionSuccess.tsx
-#~ msgid "You can manage your subscription anytime from your account settings."
-#~ msgstr "Du kannst dein Abonnement jederzeit in deinen Kontoeinstellungen verwalten."
-
 #: src/pages/onboarding/steps/YnabImportStep.tsx
 msgid "You can still import from YNAB later as a new budget."
 msgstr "Du kannst YNAB später trotzdem als neues Budget importieren."
@@ -25080,6 +25296,26 @@ msgstr "Du hast jetzt Zugriff auf den freigegebenen Budget-Bereich."
 #: src/features/first-steps/ui/GoalWalkthroughHost.tsx
 msgid "You pick one in the goal form, and can change it later."
 msgstr "Die Art wählst du im Zielformular und kannst sie später ändern."
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "You receive"
+msgstr "Du erhältst"
+
+#: src/entities/currency/ui/ExchangeDifferenceExplainer.tsx
+msgid "You send"
+msgstr "Du sendest"
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "You send {sent}, worth {sentValue} today. You receive {received}, worth {receivedValue} today."
+msgstr "Du sendest {sent}, heute {sentValue} wert. Du erhältst {received}, heute {receivedValue} wert."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "You send {sent}, worth {sentValue} today. You receive {received}."
+msgstr "Du sendest {sent}, heute {sentValue} wert. Du erhältst {received}."
+
+#: src/entities/currency/ui/ExchangeDifferenceNote.tsx
+msgid "You send {sent}. You receive {received}, worth {receivedValue} today."
+msgstr "Du sendest {sent}. Du erhältst {received}, heute {receivedValue} wert."
 
 #. placeholder {0}: formatPercent(Math.abs(rate * 100))
 #: src/pages/analytics/insights.ts
@@ -25273,6 +25509,10 @@ msgstr "Deine Anmeldedaten verifizieren deine Identität bei unserem Server. Dei
 msgid "Your master password changed on another device. Enter the new password to continue."
 msgstr "Dein Master-Passwort wurde auf einem anderen Gerät geändert. Gib das neue Passwort ein, um fortzufahren."
 
+#: src/app/startup/hooks.ts
+msgid "Your master password changed, so fingerprint unlock was turned off. Enter the new master password."
+msgstr "Dein Master-Passwort wurde geändert, daher wurde das Entsperren per Fingerabdruck deaktiviert. Gib das neue Master-Passwort ein."
+
 #: src/app/startup/screens.tsx
 msgid "Your master password encrypts all your financial data before it ever leaves your device. We never see or store it, only you can unlock your budgets. Even if our servers were compromised, your data stays completely private."
 msgstr "Dein Master-Passwort verschlüsselt alle deine Finanzdaten, bevor sie dein Gerät verlassen. Wir sehen oder speichern es nie – nur du kannst deine Budgets entsperren. Selbst wenn unsere Server kompromittiert würden, bleiben deine Daten vollständig privat."
@@ -25369,17 +25609,9 @@ msgstr "Dein Abonnement wurde gekündigt. Du hast bis zum Ende der Abrechnungspe
 msgid "Your subscription has been resumed successfully."
 msgstr "Dein Abonnement wurde erfolgreich reaktiviert."
 
-#: src/features/subscription/api/useSubscription.ts
-#~ msgid "Your subscription is active. Thank you!"
-#~ msgstr "Dein Abonnement ist aktiv. Danke!"
-
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
 msgid "Your subscription is active. Your support keeps Budgero independent and private."
 msgstr "Dein Abonnement ist aktiv. Deine Unterstützung hält Budgero unabhängig und privat."
-
-#: src/features/subscription/ui/SubscriptionSuccess.tsx
-#~ msgid "Your subscription is now active. You have full access to all features of Budgero. Start managing your finances with confidence!"
-#~ msgstr "Dein Abonnement ist jetzt aktiv. Du hast vollen Zugriff auf alle Funktionen von Budgero. Verwalte deine Finanzen mit Zuversicht!"
 
 #: src/features/subscription/api/useSubscription.ts
 msgid "Your subscription plan has been updated successfully."

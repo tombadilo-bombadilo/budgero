@@ -37,6 +37,9 @@
 //                   debt account" raises RTA by the money that left the card's
 //                   debt); a pair with both legs <= M nets to 0. The new debt stays
 //                   unfunded (CC Payment untouched), like opening card debt.
+//                   "Nets to 0" is checked, not assumed (transferPair below): each
+//                   leg is booked at its own budget value, so a pair whose legs
+//                   differ in value would otherwise be explained away.
 //   cardToOffBudget card -> off-budget (non-debt) transfer: RTA drops by the full
 //                   amount, cash only by the cash part: + credit part (negative)
 //   offBudgetDebt   non-credit leg of a Transfers-category transfer to/from an
@@ -98,6 +101,13 @@
 //   splitTransferOffBudget a split line transferring to or from an off-budget account
 //                      (the line on the on-budget side, or the mirror row when the
 //                      split parent is off budget) never moves RTA: -amount
+//
+// Transfer pairs (always a violation, never a tolerated deviation):
+//   transferPair    a two-leg transfer between on-budget accounts whose legs differ
+//                   in budget value (two currencies, or two dates of one foreign
+//                   currency): cash moved by the difference and no envelope did.
+//                   Reported once, in the month of the later leg: residual = value
+//                   received - value sent.
 //
 // Returns { violations: [{ month, residual, terms }], known: [{ month, key, amount }] }.
 
@@ -651,6 +661,29 @@ export function checkCashConservation(side, budgetId, months, reads, opts = {}) 
       violations.push({ month: m, residual, E, X, terms, unlisted });
     }
   }
+  // ---- transfer pairs ---------------------------------------------------------
+  // Both legs of a transfer between on-budget accounts are worth the same in the
+  // budget currency (services/transactions/transfer-balance.ts).
+  for (const pair of rows(
+    `SELECT t.TransferID AS transferId, MAX(SUBSTR(t.Date, 1, 7)) AS month,
+            SUM(t.InflowConverted) - SUM(t.OutflowConverted) AS gap
+       FROM transactions t JOIN accounts a ON a.ID = t.AccountID
+      WHERE t.BudgetID = ? AND t.TransferID IS NOT NULL AND t.TransferID != ''
+        AND t.TransferID NOT GLOB 'split_transfer_*'
+      GROUP BY t.TransferID
+     HAVING COUNT(*) = 2 AND MIN(a.OnBudget) = 1
+        AND SUM(t.InflowConverted) != SUM(t.OutflowConverted)`,
+    budgetId
+  )) {
+    if (pair.month > lastMonth) continue;
+    violations.push({
+      month: pair.month,
+      residual: pair.gap,
+      terms: {},
+      transferPair: pair.transferId,
+    });
+  }
+
   return { violations, known: knownHits };
 }
 

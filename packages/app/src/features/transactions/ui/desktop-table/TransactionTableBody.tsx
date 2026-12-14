@@ -104,40 +104,31 @@ export const TransactionTableBody = React.memo(function TransactionTableBody({
 }: TransactionTableBodyProps) {
   const lastSelectedIndexRef = useRef<number | null>(null);
   const shiftPressedRef = useRef(false);
-  const additiveSelectionPressedRef = useRef(false);
 
-  const handleCheckboxPointerDown = useCallback(
-    (e: { shiftKey: boolean; metaKey?: boolean; ctrlKey?: boolean }) => {
-      shiftPressedRef.current = e.shiftKey;
-      additiveSelectionPressedRef.current = Boolean(e.metaKey || e.ctrlKey);
-    },
-    []
-  );
+  const handleCheckboxPointerDown = useCallback((e: { shiftKey: boolean }) => {
+    shiftPressedRef.current = e.shiftKey;
+  }, []);
 
   const handleCheckboxChange = useCallback(
     (transaction: GetTransactionsByAccountRow, rowIndex: number, shouldSelect: boolean) => {
       const idStr = transaction.ID.toString();
       const isShift = shiftPressedRef.current;
-      const isAdditive = additiveSelectionPressedRef.current;
       shiftPressedRef.current = false;
-      additiveSelectionPressedRef.current = false;
 
-      const shouldReplaceSelection = shouldSelect && !isShift && !isAdditive;
-      const shouldReplaceWithRange = isShift && !isAdditive && shouldSelect;
+      // A checkbox only toggles its own row (or a shift range); it never clears
+      // rows ticked before.
 
       if (isShift && lastSelectedIndexRef.current !== null) {
         const start = Math.min(lastSelectedIndexRef.current, rowIndex);
         const end = Math.max(lastSelectedIndexRef.current, rowIndex);
         const rangeIds = selectionTransactions.slice(start, end + 1).map((t) => t.ID.toString());
-        onSelectionChange(idStr, shouldSelect, rangeIds, shouldReplaceWithRange);
+        onSelectionChange(idStr, shouldSelect, rangeIds, false);
       } else {
-        onSelectionChange(idStr, shouldSelect, undefined, shouldReplaceSelection);
+        onSelectionChange(idStr, shouldSelect, undefined, false);
       }
 
       if (shouldSelect) {
         lastSelectedIndexRef.current = rowIndex;
-      } else if (shouldReplaceSelection) {
-        lastSelectedIndexRef.current = null;
       }
     },
     [selectionTransactions, onSelectionChange]

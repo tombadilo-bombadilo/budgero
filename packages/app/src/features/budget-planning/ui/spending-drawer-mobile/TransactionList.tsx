@@ -1,14 +1,12 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { memo, useMemo } from 'react';
 import { parseISO } from 'date-fns';
-import { formatDate as format } from '@shared/lib/date-format';
-import { Card, CardContent } from '@shared/ui/card';
 import { Button } from '@shared/ui/button';
 import { ChevronLeft, ChevronRight, ArrowUpRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@shared/lib/utils';
 import { SwipeRow } from '@shared/ui/SwipeRow';
 import { formatMilli, sumMilli, type MilliUnits } from '@shared/lib/currency/milli';
-import { getTodayISO, groupTransactionsByDateKey } from '@shared/lib/date-utils';
+import { formatShortDate, getTodayISO, groupTransactionsByDateKey } from '@shared/lib/date-utils';
 import { Badge } from '@shared/ui/badge';
 import { getTransactionSignedAmount } from './spending-drawer.utils';
 import type { TransactionListProps, Transaction } from './types';
@@ -45,36 +43,36 @@ export const TransactionList = memo(function TransactionList({
 
   if (loading) {
     return (
-      <div className="text-center py-8">
+      <div className="py-8 text-center text-sm text-muted-foreground">
         <Trans>Loading transactions...</Trans>
       </div>
     );
   }
 
   return (
-    <div className="max-w-full">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-medium">
+    <div className="max-w-full space-y-2">
+      <div className="flex items-center justify-between px-0.5">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           <Trans>Transactions</Trans>
         </h3>
-        <div className="text-xs text-muted-foreground">
+        <div className="text-xs text-muted-foreground tabular-nums">
           <Trans>{transactions.length} total</Trans>
         </div>
       </div>
 
       {transactions.length === 0 ? (
-        <div className="text-center py-8 text-muted-foreground text-sm">
+        <div className="rounded-xl border border-border/60 bg-card py-8 text-center text-sm text-muted-foreground">
           <Trans>No transactions found for this category.</Trans>
         </div>
       ) : (
         <div className="max-w-full">
-          <div className="space-y-4 max-w-full">
+          <div className="overflow-hidden rounded-xl border border-border/60 bg-card">
             {groupedTransactions.map(({ key: dateKey, transactions: dateTransactions }) => {
               const isCollapsed = collapsedDates.has(dateKey);
               const totalAmount = sumMilli(dateTransactions.map(getTransactionSignedAmount));
 
               return (
-                <DateCard
+                <DateGroup
                   key={dateKey}
                   dateKey={dateKey}
                   isCollapsed={isCollapsed}
@@ -100,7 +98,7 @@ export const TransactionList = memo(function TransactionList({
   );
 });
 
-interface DateCardProps {
+interface DateGroupProps {
   dateKey: string;
   isCollapsed: boolean;
   dateTransactions: Transaction[];
@@ -112,7 +110,7 @@ interface DateCardProps {
   onDelete: (transaction: Transaction) => void;
 }
 
-const DateCard = memo(function DateCard({
+const DateGroup = memo(function DateGroup({
   dateKey,
   isCollapsed,
   dateTransactions,
@@ -122,64 +120,74 @@ const DateCard = memo(function DateCard({
   onTransactionClick,
   onRecategorize,
   onDelete,
-}: DateCardProps) {
-  return (
-    <Card className="max-w-full">
-      <CardContent className="p-3 max-w-full">
-        {/* Date Header with collapse toggle */}
-        <button
-          onClick={onToggleCollapse}
-          className="w-full flex items-center justify-between hover:bg-muted/20 rounded-md p-1 -m-1 transition-colors"
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="text-xs font-medium text-muted-foreground uppercase tracking whitespace-nowrap">
-              {format(parseISO(dateKey), 'EEE, MMM d')}
-            </div>
-            {dateKey > getTodayISO() && (
-              <Badge variant="outline" className="h-4 px-1 py-0 text-[0.625rem] font-normal">
-                <Trans>Upcoming</Trans>
-              </Badge>
-            )}
-            {isCollapsed && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground min-w-0">
-                <span className="flex-shrink-0">-</span>
-                <span className="truncate">
-                  <Trans>
-                    {dateTransactions.length} transaction
-                    {dateTransactions.length !== 1 ? 's' : ''}
-                  </Trans>
-                </span>
-                <span className="flex-shrink-0">-</span>
-                <span className="font-mono font-medium whitespace-nowrap">
-                  {formatMilli(globalLocalizer, totalAmount)}
-                </span>
-              </div>
-            )}
-          </div>
-          {isCollapsed ? (
-            <ChevronDown className="h-3 w-3 text-muted-foreground" />
-          ) : (
-            <ChevronUp className="h-3 w-3 text-muted-foreground" />
-          )}
-        </button>
+}: DateGroupProps) {
+  const displayDate = formatShortDate(parseISO(dateKey), {
+    hideCurrentYear: true,
+    weekday: 'long',
+  });
 
-        {/* Transactions for this date - only show when not collapsed */}
-        {!isCollapsed && (
-          <div className="space-y-1 mt-2 max-w-full">
-            {dateTransactions.map((transaction, index) => (
-              <TransactionRow
-                key={getTransactionKey(transaction, index)}
-                transaction={transaction}
-                globalLocalizer={globalLocalizer}
-                onClick={() => onTransactionClick(transaction)}
-                onRecategorize={() => onRecategorize(transaction)}
-                onDelete={() => onDelete(transaction)}
-              />
-            ))}
-          </div>
-        )}
-      </CardContent>
-    </Card>
+  return (
+    <div className="max-w-full">
+      {/* Tinted date header matching MobileTransactionList */}
+      <button
+        type="button"
+        onClick={onToggleCollapse}
+        className="flex w-full items-center justify-between gap-2 border-b border-border/50 bg-primary/[0.055] px-3 py-2 text-left transition-colors hover:bg-primary/[0.09]"
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="text-[0.6875rem] font-semibold uppercase tracking-wide whitespace-nowrap">
+            {displayDate}
+          </span>
+          {dateKey > getTodayISO() && (
+            <Badge variant="outline" className="h-4 px-1 py-0 text-[0.625rem] font-normal">
+              <Trans>Upcoming</Trans>
+            </Badge>
+          )}
+          {isCollapsed && (
+            <div className="flex min-w-0 items-center gap-1.5 text-[0.6875rem] text-muted-foreground">
+              <span className="truncate">
+                <Trans>
+                  {dateTransactions.length} transaction
+                  {dateTransactions.length !== 1 ? 's' : ''}
+                </Trans>
+              </span>
+              <span aria-hidden>·</span>
+              <span className="font-mono font-medium tabular-nums whitespace-nowrap">
+                {formatMilli(globalLocalizer, totalAmount)}
+              </span>
+            </div>
+          )}
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-1.5">
+          {!isCollapsed && (
+            <span className="text-[0.625rem] font-medium uppercase tracking-wider text-muted-foreground">
+              <Trans>Amount</Trans>
+            </span>
+          )}
+          {isCollapsed ? (
+            <ChevronDown className="size-3.5 text-muted-foreground" />
+          ) : (
+            <ChevronUp className="size-3.5 text-muted-foreground" />
+          )}
+        </span>
+      </button>
+
+      {/* Transactions for this date - divided rows matching MobileTransactionList */}
+      {!isCollapsed && (
+        <div className="divide-y divide-border/30 border-b border-border/30 last:border-b-0">
+          {dateTransactions.map((transaction, index) => (
+            <TransactionRow
+              key={getTransactionKey(transaction, index)}
+              transaction={transaction}
+              globalLocalizer={globalLocalizer}
+              onClick={() => onTransactionClick(transaction)}
+              onRecategorize={() => onRecategorize(transaction)}
+              onDelete={() => onDelete(transaction)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 });
 
@@ -209,24 +217,26 @@ const TransactionRow = memo(function TransactionRow({
       onRightAction={onDelete}
       ignoreVerticalSwipes
     >
-      <div className="flex items-center justify-between py-2 px-2 rounded-md hover:bg-muted/40 cursor-pointer transition-colors group max-w-full overflow-hidden">
-        <div className="flex-1 min-w-0 pr-2">
-          <div className="block max-w-[10rem] sm:max-w-[14rem] md:max-w-[18rem] lg:max-w-[22rem] text-[0.6875rem] leading-tight text-current truncate">
+      <div className="group flex w-full cursor-pointer items-center justify-between gap-2.5 bg-card px-3 py-2.5 transition-colors hover:bg-muted/40">
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[0.8125rem] font-medium leading-snug text-foreground">
             {transaction.Memo || t`No memo`}
           </div>
-          <div className="text-xs text-muted-foreground truncate">{transaction.Account}</div>
+          <div className="truncate text-[0.6875rem] text-muted-foreground">
+            {transaction.Account}
+          </div>
         </div>
-        <div className="flex items-center gap-1 flex-shrink-0">
+        <div className="flex shrink-0 items-center gap-1">
           <div
             className={cn(
-              'text-sm font-mono font-medium text-right whitespace-nowrap',
-              signedAmount > 0 && 'text-green-600 dark:text-green-400',
-              signedAmount < 0 && 'text-red-600 dark:text-red-300'
+              'text-[0.8125rem] font-mono font-semibold tabular-nums text-right whitespace-nowrap',
+              signedAmount > 0 && 'text-emerald-600 dark:text-emerald-400',
+              signedAmount < 0 && 'text-red-600 dark:text-red-400'
             )}
           >
             {formatMilli(globalLocalizer, signedAmount)}
           </div>
-          <ArrowUpRight className="h-3 w-3 text-muted-foreground group-hover:text-foreground transition-colors" />
+          <ArrowUpRight className="size-3.5 text-muted-foreground/70 transition-colors group-hover:text-foreground" />
         </div>
       </div>
     </SwipeRow>
@@ -247,7 +257,7 @@ const Pagination = memo(function Pagination({ page, totalPages, onPageChange }: 
   }, [totalPages, page]);
 
   return (
-    <div className="flex justify-between items-center mt-4 px-2">
+    <div className="mt-3 flex items-center justify-between px-1">
       <Button
         variant="outline"
         size="sm"
@@ -267,7 +277,7 @@ const Pagination = memo(function Pagination({ page, totalPages, onPageChange }: 
             key={i}
             onClick={() => onPageChange(i)}
             className={cn(
-              'w-8 h-8 rounded text-xs transition-colors',
+              'h-8 w-8 rounded-md text-xs transition-colors',
               i === page
                 ? 'bg-primary text-primary-foreground'
                 : 'text-muted-foreground hover:bg-muted'

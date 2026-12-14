@@ -10,9 +10,9 @@ import {
 import { formatDate as format } from '@shared/lib/date-format';
 import {
   useOnBudgetBalance,
-  useOnBudgetBalanceByDates,
   useSpendingByDatesByCategories,
 } from '@features/analytics/api/useAnalyticsQueries';
+import { useCashBalanceSeries } from '@features/analytics/api/useCashBalanceSeries';
 import { useTotalAssignedForBudgetPace } from '@entities/budget/api/useMonthlyBudget';
 import { formatDateISO } from '@shared/lib/date-utils';
 
@@ -48,7 +48,7 @@ export function useDashboardMetrics(
 
   const { data: totalBalance = 0 } = useOnBudgetBalance(budgetId);
 
-  const { data: balanceData } = useOnBudgetBalanceByDates(startDateISO, endDateISO, budgetId);
+  const { data: balanceData } = useCashBalanceSeries(startDateISO, endDateISO, budgetId);
 
   const { data: spendingData } = useSpendingByDatesByCategories(startDateISO, endDateISO, budgetId);
 
@@ -62,7 +62,7 @@ export function useDashboardMetrics(
     };
   }, [startDate, endDate]);
 
-  const { data: previousBalanceData } = useOnBudgetBalanceByDates(
+  const { data: previousBalanceData } = useCashBalanceSeries(
     previousPeriod?.startDate ? formatDateISO(previousPeriod.startDate) : '',
     previousPeriod?.endDate ? formatDateISO(previousPeriod.endDate) : '',
     budgetId

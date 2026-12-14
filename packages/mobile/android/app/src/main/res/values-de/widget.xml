@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_add_transaction_description">Eine Schaltfläche, die eine neue Buchung in Budgero öffnet</string>
+</resources>

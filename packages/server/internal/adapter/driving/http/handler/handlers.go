@@ -11,7 +11,9 @@ import (
 	"sync/atomic"
 	"time"
 
+	clerkadapter "budgero-server/internal/adapter/driven/clerk"
 	"budgero-server/internal/adapter/driven/creem"
+	"budgero-server/internal/adapter/driven/google"
 	"budgero-server/internal/adapter/driven/lemonsqueezy"
 	"budgero-server/internal/adapter/driving/http/bankrelay"
 	"budgero-server/internal/adapter/driving/http/middleware"
@@ -76,6 +78,8 @@ type Handlers struct {
 	pairingLimiter       *middleware.IPLimiter
 	providerSync         providerSyncState
 	startedAt            time.Time
+	googleVerifier       googleTokenVerifier
+	ticketIssuer         signInTicketIssuer
 }
 
 // NewHandlers creates a new Handlers instance.
@@ -116,7 +120,16 @@ func NewHandlers(services *application.Services, syncHub *synchub.Hub, opts Opti
 		telemetry = opts.Telemetry
 	}
 
+	var googleVerifier googleTokenVerifier
+	var ticketIssuer signInTicketIssuer
+	if !opts.SelfHost && opts.Config != nil && opts.Config.Auth.GoogleSignInClientID != "" {
+		googleVerifier = google.NewIDTokenVerifier(opts.Config.Auth.GoogleSignInClientID)
+		ticketIssuer = clerkadapter.NewTicketIssuer(opts.Config)
+	}
+
 	return &Handlers{
+		googleVerifier:       googleVerifier,
+		ticketIssuer:         ticketIssuer,
 		telemetry:            telemetry,
 		bankRelay:            bankRelay,
 		cfg:                  opts.Config,
@@ -608,6 +621,10 @@ func (s *SubscriptionService) HandleWebhook(c echo.Context) error {
 		log.Info().Str("event", event.Meta.EventName).Msg("Unhandled webhook event type")
 	}
 
+	if errors.Is(err, errDeletedUser) {
+		log.Info().Str("event", event.Meta.EventName).Str("subscription_id", event.Data.ID).Msg("Webhook: ended subscription of a deleted user, ignored")
+		err = nil
+	}
 	if errors.Is(err, errOtherProvider) {
 		log.Info().
 			Str("event", event.Meta.EventName).
@@ -720,6 +737,10 @@ func (s *SubscriptionService) webhookUserID(ctx context.Context, event *lemonsqu
 	if s.users != nil {
 		user, err := s.users.GetByID(ctx, userID)
 		if err != nil {
+			if errors.Is(err, domain.ErrUserNotFound) &&
+				subscriptionEnded(lemonsqueezy.MapLemonSqueezyStatus(event.Data.Attributes.Status)) {
+				return "", errDeletedUser
+			}
 			return "", fmt.Errorf("webhook user %s: %w", userID, err)
 		}
 		// The user moved to Creem: late events for the old Lemon Squeezy

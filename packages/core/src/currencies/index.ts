@@ -139,6 +139,19 @@ export function decimalToScaled(value: number, code: string): number {
 /** Convert an integer amount between two currencies' storage scales:
  * round(amount × rate × toScale/fromScale). The single sanctioned
  * cross-scale money×rate boundary. */
+/**
+ * A stored amount rounded to the currency's smallest displayed unit (cents for
+ * USD, whole yen for JPY); crypto amounts are already in their own units.
+ * Market valuations use it, so an exchange gain or loss and the Ready to Assign
+ * change it causes show the same cents.
+ */
+export function roundToMinorUnit(amount: number, currency: string): number {
+  const info = getCurrencyInfo(currency);
+  if (info.kind !== 'fiat') return amount;
+  const step = info.scale / 10 ** info.displayDecimals;
+  return step > 1 ? Math.round(amount / step) * step : amount;
+}
+
 export function convertScaled(
   amount: number,
   rate: number,

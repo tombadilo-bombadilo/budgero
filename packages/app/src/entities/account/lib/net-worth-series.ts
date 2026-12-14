@@ -1,8 +1,7 @@
 import type { Account, BalanceHistoryRow } from '@budgero/core/browser';
 import {
-  eachDayOfInterval,
   eachMonthOfInterval,
-  isAfter,
+  startOfDay,
   isBefore,
   parseISO,
   startOfMonth,
@@ -10,26 +9,35 @@ import {
 } from 'date-fns';
 import { formatDate as format } from '@shared/lib/date-format';
 import { LIABILITY_ACCOUNT_TYPES } from '@entities/account/model/accountTypes';
+import { groupTransactionsByAccount, type HistoryTransaction } from '@entities/account/lib/history';
+import { valueAtMonthEnd, type MonthEndRates } from '@entities/currency/lib/month-end-rates';
 import {
-  computeDailyBalances,
-  groupTransactionsByAccount,
-  type HistoryTransaction,
-} from '@entities/account/lib/history';
+  valueDailyBalances,
+  type DailyValuation,
+  type ValuedLedgerRow,
+} from '@entities/account/lib/valued-balances';
 
 // The two account-page series (daily net worth, monthly asset/liability mix).
 // The math is unchanged from when the hooks folded every transaction of the
 // budget; they now feed it per-day / per-month aggregates of the same rows
 // (`getBalanceHistoryRows`), which give the same sums on every date.
 
-export type HistoryLedgerRow = HistoryTransaction & { AccountId: number };
+export type HistoryLedgerRow = HistoryTransaction & {
+  AccountId: number;
+  /** Net in the account's own currency (monthly asset history only). */
+  NativeNet?: number;
+};
 
-type SeriesAccount = Pick<Account, 'ID' | 'Type' | 'BalanceNative' | 'BalanceConverted'>;
+type SeriesAccount = Pick<Account, 'ID' | 'Type' | 'BalanceNative' | 'BalanceConverted'> &
+  Partial<Pick<Account, 'Currency'>>;
 
 export interface NetWorthPoint {
   date: string;
   netWorth: number;
   totalAssets: number;
   totalLiabilities: number;
+  /** Value per account Type (liabilities as absolute values). */
+  byType?: Record<string, number>;
 }
 
 /** All amounts are integer milliunits (sums of stored transaction amounts). */
@@ -79,14 +87,34 @@ export function balanceRowsToLedger(rows: BalanceHistoryRow[]): HistoryLedgerRow
     Date: row.Date,
     InflowConverted: row.Net,
     OutflowConverted: 0,
+    NativeNet: row.NetNative,
   }));
+}
+
+/** The yyyy-MM keys of the monthly asset window (oldest first). */
+export function monthlyAssetMonthKeys(months: number, now = new Date()): string[] {
+  return eachMonthOfInterval({ start: subMonths(startOfMonth(now), months - 1), end: now }).map(
+    (month) => format(month, 'yyyy-MM')
+  );
+}
+
+/**
+ * `now` minus `periodMonths`. Whole months step by calendar month; a
+ * fraction (1W = 7/30) steps by days, since setMonth drops fractions and
+ * turned one week into a month.
+ */
+export function periodStart(periodMonths: number, now = new Date()): Date {
+  const start = new Date(now);
+  const whole = Math.trunc(periodMonths);
+  if (whole > 0) start.setMonth(start.getMonth() - whole);
+  const days = Math.round((periodMonths - whole) * 30);
+  if (days > 0) start.setDate(start.getDate() - days);
+  return start;
 }
 
 /** First day (yyyy-MM-dd) of the daily net-worth window for `periodMonths`. */
 export function netWorthWindowStart(periodMonths: number, now = new Date()): string {
-  const startDate = new Date(now);
-  startDate.setMonth(startDate.getMonth() - periodMonths);
-  return format(startDate, 'yyyy-MM-dd');
+  return format(periodStart(periodMonths, now), 'yyyy-MM-dd');
 }
 
 /** First day (yyyy-MM-dd) of the monthly asset window for `months`. */
@@ -95,105 +123,80 @@ export function monthlyAssetWindowStart(months: number, now = new Date()): strin
 }
 
 /**
- * Daily net worth over the last `periodMonths` months: each account's balance
- * on each day (today: its stored balance), liabilities as absolute values.
+ * Daily net worth over the last `periodMonths` months, each account valued
+ * by `valueDailyBalances` (booked balance plus rate changes; foreign and
+ * crypto accounts at the day's rate where known). Liabilities are absolute.
  */
 export function buildNetWorthHistory(
   accounts: SeriesAccount[],
   allTransactions: HistoryLedgerRow[],
-  periodMonths: number
+  revaluations: RevaluationLedgerRow[],
+  periodMonths: number,
+  valuation?: DailyValuation
 ): NetWorthPoint[] {
   const endDate = new Date();
-  const startDate = new Date();
-  startDate.setMonth(startDate.getMonth() - periodMonths);
+  const startDate = periodStart(periodMonths, endDate);
 
-  const transactionsByAccount = groupTransactionsByAccount(allTransactions);
+  const rows: ValuedLedgerRow[] = allTransactions.map((tx) => {
+    const net = (tx.InflowConverted || 0) - (tx.OutflowConverted || 0);
+    return { AccountId: tx.AccountId, Date: tx.Date, Net: net, NetNative: tx.NativeNet ?? net };
+  });
+  const { dates, byAccount } = valueDailyBalances(
+    accounts,
+    rows,
+    revaluations,
+    startOfDay(startDate),
+    startOfDay(endDate),
+    valuation
+  );
 
-  const accountHistories = new Map<number, { date: string; balance: number }[]>();
-
-  for (const account of accounts) {
-    const accountTransactions = transactionsByAccount.get(account.ID) || [];
-
-    const sortedTransactions = [...accountTransactions].sort(
-      (a, b) => new Date(a.Date).getTime() - new Date(b.Date).getTime()
-    );
-
-    const earliestTxDate =
-      sortedTransactions.length > 0 ? parseISO(sortedTransactions[0].Date) : endDate;
-
-    // Only calculate history from the start of our period OR the first transaction, whichever is later
-    const accountStartDate = isAfter(startDate, earliestTxDate) ? startDate : earliestTxDate;
-
-    // If the account has no transactions in our time period, skip it or use current balance only for today
-    if (isAfter(accountStartDate, endDate) || sortedTransactions.length === 0) {
-      // Account has no transactions in our period - only show current balance for today if it exists
-      if (account.BalanceNative !== null && account.BalanceNative !== undefined) {
-        accountHistories.set(account.ID, [
-          {
-            date: format(endDate, 'yyyy-MM-dd'),
-            balance: account.BalanceConverted ?? account.BalanceNative ?? 0,
-          },
-        ]);
-      }
-      continue;
-    }
-
-    accountHistories.set(
-      account.ID,
-      computeDailyBalances(sortedTransactions, accountStartDate, endDate)
-    );
-  }
-
-  const dates = eachDayOfInterval({ start: startDate, end: endDate });
-
-  const netWorthHistory: NetWorthPoint[] = dates.map((date) => {
-    const dateStr = format(date, 'yyyy-MM-dd');
+  const points: NetWorthPoint[] = dates.map((date, index) => {
     let totalAssets = 0;
     let totalLiabilities = 0;
-
+    const byType: Record<string, number> = {};
     for (const account of accounts) {
-      const accountHistory = accountHistories.get(account.ID);
-      const balancePoint = accountHistory?.find((point) => point.date === dateStr);
-
-      if (balancePoint) {
-        const currentAccountBalance = account.BalanceConverted ?? account.BalanceNative ?? 0;
-        const calculatedBalance = balancePoint.balance;
-
-        // If this is today's date, use the account's converted balance
-        // Otherwise use the calculated historical balance (which may need conversion applied)
-        const isToday = dateStr === format(new Date(), 'yyyy-MM-dd');
-        const balance = isToday ? currentAccountBalance : calculatedBalance;
-
-        const isLiability = LIABILITY_ACCOUNT_TYPES.has(account.Type || '');
-
-        if (isLiability) {
-          totalLiabilities += Math.abs(balance);
-        } else {
-          totalAssets += balance;
-        }
+      const balance = byAccount.get(account.ID)?.[index] ?? 0;
+      const type = account.Type || '';
+      if (LIABILITY_ACCOUNT_TYPES.has(type)) {
+        totalLiabilities += Math.abs(balance);
+        byType[type] = (byType[type] ?? 0) + Math.abs(balance);
+      } else {
+        totalAssets += balance;
+        byType[type] = (byType[type] ?? 0) + balance;
       }
     }
-
     return {
-      date: dateStr,
+      date,
       netWorth: totalAssets - totalLiabilities,
       totalAssets,
       totalLiabilities,
+      byType,
     };
   });
 
-  return netWorthHistory.filter((point) => point.totalAssets > 0 || point.totalLiabilities > 0);
+  return points.filter((point) => point.totalAssets > 0 || point.totalLiabilities > 0);
+}
+
+/** Closing-rate valuation of foreign-currency and crypto accounts. */
+export interface MonthlyAssetValuation {
+  budgetCurrency: string;
+  rates: MonthEndRates;
+  /** yyyy-MM of today: this month uses today's balance. */
+  currentMonth: string;
 }
 
 /**
  * Month-end balances by asset/liability class for the last `months` months,
- * with the revaluation journal applied on the day each row landed.
+ * with the revaluation journal applied on the day each row landed. With a
+ * `valuation`, a foreign-currency or crypto account is worth its own-currency
+ * balance at the month's closing rate where one is known.
  */
 export function buildMonthlyAssetHistory(
   accounts: SeriesAccount[],
   allTransactions: HistoryLedgerRow[],
   revaluations: RevaluationLedgerRow[],
-  months: number
+  months: number,
+  valuation?: MonthlyAssetValuation
 ): MonthlyAssetPoint[] {
   const endDate = new Date();
   const startDate = subMonths(startOfMonth(endDate), months - 1);
@@ -208,6 +211,8 @@ export function buildMonthlyAssetHistory(
     if (list) list.push(row);
     else revaluationsByAccount.set(row.AccountID, [row]);
   }
+
+  const accountById = new Map(accounts.map((account) => [account.ID, account]));
 
   const getAccountBalanceAtEndOfMonth = (accountId: number, monthEnd: Date): number => {
     const accountTransactions = transactionsByAccount.get(accountId) || [];
@@ -224,7 +229,22 @@ export function buildMonthlyAssetHistory(
       .filter((row) => !isBefore(monthEnd, parseISO(row.Date)))
       .reduce((acc, row) => acc + row.DeltaConverted, 0);
 
-    return flows + revalued;
+    const book = flows + revalued;
+    const account = accountById.get(accountId);
+    const currency = account?.Currency;
+    if (!valuation || !currency || currency === valuation.budgetCurrency) return book;
+    const native = accountTransactions
+      .filter((tx) => !isBefore(monthEnd, parseISO(tx.Date)))
+      .reduce((acc, tx) => acc + (tx.NativeNet ?? 0), 0);
+    return valueAtMonthEnd({
+      book,
+      native,
+      foreignCurrency: currency,
+      budgetCurrency: valuation.budgetCurrency,
+      monthKey: format(monthEnd, 'yyyy-MM'),
+      currentMonth: valuation.currentMonth,
+      rates: valuation.rates,
+    });
   };
 
   const monthlyData: MonthlyAssetPoint[] = monthDates.map((monthDate) => {

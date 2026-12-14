@@ -5,7 +5,7 @@ import {
   RecurringOccurrenceActions,
 } from '@features/transactions/ui/RecurringOccurrenceActions';
 import React from 'react';
-import { Card, CardContent } from '@shared/ui/card';
+import { cn } from '@shared/lib/utils';
 import { Badge } from '@shared/ui/badge';
 import type { GetTransactionsByAccountRow } from '@budgero/core/browser';
 import { useUiStore } from '@shared/store/useUiStore';
@@ -136,11 +136,8 @@ export const MobileTransactionCard = React.memo(function MobileTransactionCard({
     const isOutflow = outflowValue > 0;
     const amountValue = isOutflow ? outflowValue : inflowValue;
     return (
-      <Card
-        id={`transaction-${transaction.ID}`}
-        className="mb-1.5 max-w-full overflow-hidden border-primary/20 bg-primary/5"
-      >
-        <CardContent className="px-3 py-2 sm:px-4 sm:py-3 max-w-full overflow-hidden">
+      <div id={`transaction-${transaction.ID}`} className="border-b border-border/50 bg-primary/5">
+        <div className="px-3 py-3">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0 space-y-0.5">
               <div className="flex items-center gap-1.5">
@@ -188,69 +185,61 @@ export const MobileTransactionCard = React.memo(function MobileTransactionCard({
               ) : null}
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     );
   }
 
-  const cardClassName = isPoppedOut
-    ? `gap-0 rounded-none border-0 bg-transparent dark:bg-transparent ring-0 shadow-none backdrop-blur-none py-0 max-w-full overflow-hidden${
-        isCurrentlyPending ? ' opacity-70' : ''
-      }`
-    : `mb-1.5 transition-all duration-200 ${
-        isCurrentlyPending ? 'opacity-70' : ''
-      } ${hasUnsafeMoney ? 'border-destructive/50 bg-destructive/5 ring-1 ring-destructive/20' : ''} max-w-full overflow-hidden`;
-  const cardContentClassName = isPoppedOut
-    ? 'p-0 max-w-full overflow-hidden'
-    : 'px-3 py-2 sm:px-4 sm:py-3 max-w-full overflow-hidden';
-
-  // When popped out (rendered flush inside a modal) drop the Card wrapper entirely. Themes
-  // style [data-slot='card'] directly (e.g. paper's dashed border), and that selector outranks
-  // the border-0/bg-transparent utilities — so the only reliable way to shed the chrome is to
-  // not be a card. Plain divs keep the same layout while escaping those theme rules.
-  const CardWrapper = (isPoppedOut ? 'div' : Card) as React.ElementType;
-  const CardContentWrapper = (isPoppedOut ? 'div' : CardContent) as React.ElementType;
-
   return (
-    <CardWrapper id={`transaction-${transaction.ID}`} className={cardClassName}>
-      <CardContentWrapper className={cardContentClassName}>
-        {/* Main Row - Always Visible */}
-        <div className="flex items-center gap-2">
-          <TransactionCardHeader
+    <div
+      id={`transaction-${transaction.ID}`}
+      className={cn(
+        'max-w-full overflow-hidden motion-safe:transition-colors',
+        !isPoppedOut && 'border-b border-border/50 px-3 py-2.5',
+        !isPoppedOut && isSelected && 'bg-primary/10',
+        !isPoppedOut && hasUnsafeMoney && 'bg-destructive/5 ring-1 ring-inset ring-destructive/30',
+        isCurrentlyPending && 'opacity-70'
+      )}
+    >
+      {/* Main Row - Always Visible */}
+      <div className="flex items-center gap-2">
+        <TransactionCardHeader
+          transaction={transaction}
+          isSelected={isSelected}
+          groupedByDate={!isPoppedOut}
+          hideSelection={hideSelection}
+          isFutureTransaction={isFutureTransaction}
+          displayCategoryOverride={displayCategoryOverride}
+          accountLocalizer={accountLocalizer}
+          onSelectionChange={onSelectionChange}
+        />
+
+        <div className="flex min-w-0 max-w-[55%] items-center gap-1">
+          <TransactionCardAmounts
             transaction={transaction}
-            isSelected={isSelected}
-            hideSelection={hideSelection}
-            isFutureTransaction={isFutureTransaction}
-            displayCategoryOverride={displayCategoryOverride}
+            currentFormatter={currentFormatter}
             accountLocalizer={accountLocalizer}
-            onSelectionChange={onSelectionChange}
+            globalLocalizer={globalLocalizer}
+            transactionCurrencyDisplay={transactionCurrencyDisplay}
+            getPrimaryInflow={getPrimaryInflow}
+            getPrimaryOutflow={getPrimaryOutflow}
+            getSecondaryInflow={getSecondaryInflow}
+            getSecondaryOutflow={getSecondaryOutflow}
+            hideRunningBalance={hideRunningBalance}
+            hideSecondaryAmounts={hideSecondaryAmounts}
+            splits={splits}
+            splitTotal={parentSplitTarget}
           />
 
-          <div className="flex items-center gap-1 flex-shrink-0">
-            <TransactionCardAmounts
-              transaction={transaction}
-              currentFormatter={currentFormatter}
-              accountLocalizer={accountLocalizer}
-              globalLocalizer={globalLocalizer}
-              transactionCurrencyDisplay={transactionCurrencyDisplay}
-              getPrimaryInflow={getPrimaryInflow}
-              getPrimaryOutflow={getPrimaryOutflow}
-              getSecondaryInflow={getSecondaryInflow}
-              getSecondaryOutflow={getSecondaryOutflow}
-              hideRunningBalance={hideRunningBalance}
-              hideSecondaryAmounts={hideSecondaryAmounts}
-              splits={splits}
-              splitTotal={parentSplitTarget}
-            />
-
-            {!isPoppedOut && (
-              <TransactionCardActions isExpanded={isExpanded} onToggleExpanded={toggleExpanded} />
-            )}
-          </div>
+          {!isPoppedOut && (
+            <TransactionCardActions isExpanded={isExpanded} onToggleExpanded={toggleExpanded} />
+          )}
         </div>
+      </div>
 
-        {/* Expanded Details Section */}
-        {isExpanded && (
+      {/* Expanded Details Section */}
+      {isExpanded && (
+        <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 duration-200">
           <TransactionCardDetails
             transaction={transaction}
             budgetId={budgetId}
@@ -289,8 +278,8 @@ export const MobileTransactionCard = React.memo(function MobileTransactionCard({
             splitCategoryMode={splitCategoryMode}
             splitSaveHint={splitSaveHint}
           />
-        )}
-      </CardContentWrapper>
-    </CardWrapper>
+        </div>
+      )}
+    </div>
   );
 });

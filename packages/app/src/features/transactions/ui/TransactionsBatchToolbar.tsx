@@ -14,6 +14,7 @@ import {
   RefreshCw,
   CircleCheck,
   Copy,
+  ArrowLeftRight,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -51,6 +52,8 @@ import { getLocalOrManualRate, saveManualRate } from '@entities/currency/lib/cur
 import { getTodayISO } from '@shared/lib/date-utils';
 import { toastError } from '@shared/lib/errors';
 import { splitExistingSelection } from '@features/transactions/lib/selection';
+import { useTransferConversionActions } from '@features/transactions/api/transfer-conversion-context';
+import { getTransferToolbarAction } from '@features/transactions/lib/transfer-conversion';
 
 interface TransactionsBatchToolbarProps {
   selectedRowIds: number[];
@@ -104,6 +107,18 @@ export function TransactionsBatchToolbar({
   const singleSelectedTransaction =
     selectedTransactions.length === 1 ? selectedTransactions[0] : null;
   const canCreateRecurring = Boolean(onCreateRecurring && singleSelectedTransaction);
+  const transferActions = useTransferConversionActions();
+  const transferAction = React.useMemo(
+    () =>
+      transferActions
+        ? getTransferToolbarAction({
+            selectedTransactions,
+            accounts: accountsData,
+            fallbackAccountId: selectedAccount?.ID,
+          })
+        : null,
+    [accountsData, selectedAccount?.ID, selectedTransactions, transferActions]
+  );
 
   const hasUncategorized = selectedTransactions.some((t) => !t.CategoryID || t.CategoryID === 0);
   const uncategorizedCount = selectedTransactions.filter(
@@ -247,7 +262,7 @@ export function TransactionsBatchToolbar({
   }
 
   return (
-    <div className="flex items-center justify-between w-full">
+    <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 sm:flex sm:items-center sm:justify-between sm:gap-3">
       {showRatePrompt && pendingRatePair && selectedBudget && (
         <ManualRatePrompt
           from={pendingRatePair.from}
@@ -262,20 +277,64 @@ export function TransactionsBatchToolbar({
           }}
         />
       )}
-      <div className="flex items-center gap-2">
-        <span className="text-sm font-medium">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+        <span className="whitespace-nowrap text-sm font-medium tabular-nums">
           <Trans>{numSelected} selected</Trans>
         </span>
         {hasUncategorized && (
-          <div className="flex items-center gap-1 text-destructive">
-            <AlertCircle className="h-3 w-3" />
+          <div className="flex items-center gap-1 whitespace-nowrap text-destructive">
+            <AlertCircle className="h-3 w-3 shrink-0" />
             <span className="text-xs">
               <Trans>{uncategorizedCount} uncategorized</Trans>
             </span>
           </div>
         )}
       </div>
-      <div className="flex items-center gap-2">
+
+      {/* Clear Selection — top-right on mobile, far-right on desktop */}
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={clearSelection}
+        className="h-7 shrink-0 px-2 text-xs text-muted-foreground hover:text-foreground sm:order-3 sm:h-8"
+      >
+        <Trans>Clear</Trans>
+      </Button>
+
+      <div className="col-span-2 flex flex-wrap items-center gap-1.5 border-t border-border/50 pt-2 sm:order-2 sm:ml-auto sm:flex-nowrap sm:justify-end sm:gap-2 sm:border-t-0 sm:pt-0">
+        {transferActions && transferAction?.kind === 'pair' && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 px-2.5 text-xs"
+            onClick={() =>
+              void transferActions.requestLinkPair(
+                transferAction.primaryId,
+                transferAction.secondaryId,
+                { onSuccess: clearSelection }
+              )
+            }
+          >
+            <ArrowLeftRight className="h-3 w-3" />
+            <Trans>Link transfer</Trans>
+          </Button>
+        )}
+        {transferActions && transferAction?.kind === 'single' && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 px-2"
+            aria-label={t`Convert to transfer`}
+            title={t`Convert to transfer`}
+            onClick={() =>
+              void transferActions.requestConversion(transferAction.transactionId, undefined, {
+                onSuccess: clearSelection,
+              })
+            }
+          >
+            <ArrowLeftRight className="h-3 w-3" />
+          </Button>
+        )}
         {canCreateRecurring && singleSelectedTransaction && (
           <Button
             variant="outline"
@@ -476,18 +535,13 @@ export function TransactionsBatchToolbar({
           size="sm"
           onClick={handleDelete}
           disabled={working || isDeleting}
-          className="h-8 px-2"
+          className="ml-auto h-8 px-2 sm:ml-0"
         >
           {isDeleting ? (
             <Loader2 className="h-3 w-3 animate-spin" />
           ) : (
             <Trash2 className="h-3 w-3" />
           )}
-        </Button>
-
-        {/* Clear Selection */}
-        <Button variant="ghost" size="sm" onClick={clearSelection} className="h-8 px-2 text-xs">
-          <Trans>Clear</Trans>
         </Button>
       </div>
     </div>

@@ -443,7 +443,7 @@ export function useInlineTransactionEntryPreference() {
   };
 }
 
-/** Denser register rows. Off by default. */
+/** Denser desktop table rows (unified across Transactions and Planning). On by default. */
 export function useCompactTransactionRows() {
   const runtime = useRuntime();
   const runtimeInitialized = useRuntimeInitialized();
@@ -453,7 +453,7 @@ export function useCompactTransactionRows() {
     queryKey: ['compactTransactionRows', spaceId ?? 'global'],
     queryFn: async () => {
       const services = runtime.services() as ServicesWithUserMeta;
-      return (await services?.userMeta?.getCompactTransactionRows?.()) ?? false;
+      return (await services?.userMeta?.getCompactTransactionRows?.()) ?? true;
     },
     enabled: runtimeInitialized,
     staleTime: 1000 * 60 * 5,
@@ -462,30 +462,43 @@ export function useCompactTransactionRows() {
   });
 }
 
-/** Query + mutation pair for compact register rows. */
+/** Query + mutation pair for unified compact desktop table rows (Transactions + Planning). */
 export function useCompactTransactionRowsPreference() {
   const runtime = useRuntime();
   const spaceId = useActiveSpaceId();
   const queryClient = useQueryClient();
-  const queryKey = ['compactTransactionRows', spaceId ?? 'global'] as const;
-  const { data: compactTransactionRows = false, ...queryRest } = useCompactTransactionRows();
+  const scope = spaceId ?? 'global';
+  const txQueryKey = ['compactTransactionRows', scope] as const;
+  const budgetQueryKey = ['compactBudgetRows', scope] as const;
+  const { data: compactTransactionRows = true, ...queryRest } = useCompactTransactionRows();
 
-  const updateMutation = useMutation<void, Error, boolean, { previous: boolean | undefined }>({
+  const updateMutation = useMutation<
+    void,
+    Error,
+    boolean,
+    { previousTx: boolean | undefined; previousBudget: boolean | undefined }
+  >({
     mutationFn: async (value: boolean) => {
       await executeSpaceMutation<void>(runtime, {
         op: 'userPreferences.setCompactTransactionRows',
         payload: { value },
-        meta: { label: 'Update compact transaction rows setting' },
+        meta: { label: 'Update compact table rows setting' },
       });
     },
     onMutate: async (value) => {
-      await queryClient.cancelQueries({ queryKey });
-      const previous = queryClient.getQueryData<boolean>(queryKey);
-      queryClient.setQueryData(queryKey, value);
-      return { previous };
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: txQueryKey }),
+        queryClient.cancelQueries({ queryKey: budgetQueryKey }),
+      ]);
+      const previousTx = queryClient.getQueryData<boolean>(txQueryKey);
+      const previousBudget = queryClient.getQueryData<boolean>(budgetQueryKey);
+      queryClient.setQueryData(txQueryKey, value);
+      queryClient.setQueryData(budgetQueryKey, value);
+      return { previousTx, previousBudget };
     },
     onError: (_error, _value, context) => {
-      queryClient.setQueryData(queryKey, context?.previous ?? false);
+      queryClient.setQueryData(txQueryKey, context?.previousTx ?? true);
+      queryClient.setQueryData(budgetQueryKey, context?.previousBudget ?? true);
     },
   });
 
@@ -497,7 +510,7 @@ export function useCompactTransactionRowsPreference() {
   };
 }
 
-/** Denser desktop budget table rows. Off by default. */
+/** Denser desktop table rows (unified across Planning and Transactions). On by default. */
 export function useCompactBudgetRows() {
   const runtime = useRuntime();
   const runtimeInitialized = useRuntimeInitialized();
@@ -507,7 +520,7 @@ export function useCompactBudgetRows() {
     queryKey: ['compactBudgetRows', spaceId ?? 'global'],
     queryFn: async () => {
       const services = runtime.services() as ServicesWithUserMeta;
-      return (await services?.userMeta?.getCompactBudgetRows?.()) ?? false;
+      return (await services?.userMeta?.getCompactBudgetRows?.()) ?? true;
     },
     enabled: runtimeInitialized,
     staleTime: 1000 * 60 * 5,
@@ -516,38 +529,16 @@ export function useCompactBudgetRows() {
   });
 }
 
-/** Query + mutation pair for compact budget table rows. */
+/** Query + mutation pair for unified compact desktop table rows (alias for Planning callers). */
 export function useCompactBudgetRowsPreference() {
-  const runtime = useRuntime();
-  const spaceId = useActiveSpaceId();
-  const queryClient = useQueryClient();
-  const queryKey = ['compactBudgetRows', spaceId ?? 'global'] as const;
-  const { data: compactBudgetRows = false, ...queryRest } = useCompactBudgetRows();
-
-  const updateMutation = useMutation<void, Error, boolean, { previous: boolean | undefined }>({
-    mutationFn: async (value: boolean) => {
-      await executeSpaceMutation<void>(runtime, {
-        op: 'userPreferences.setCompactBudgetRows',
-        payload: { value },
-        meta: { label: 'Update compact budget rows setting' },
-      });
-    },
-    onMutate: async (value) => {
-      await queryClient.cancelQueries({ queryKey });
-      const previous = queryClient.getQueryData<boolean>(queryKey);
-      queryClient.setQueryData(queryKey, value);
-      return { previous };
-    },
-    onError: (_error, _value, context) => {
-      queryClient.setQueryData(queryKey, context?.previous ?? false);
-    },
-  });
+  const { compactTransactionRows, isLoading, updateCompactTransactionRows, isUpdating } =
+    useCompactTransactionRowsPreference();
 
   return {
-    compactBudgetRows,
-    isLoading: queryRest.isLoading,
-    updateCompactBudgetRows: updateMutation.mutate,
-    isUpdating: updateMutation.isPending,
+    compactBudgetRows: compactTransactionRows,
+    isLoading,
+    updateCompactBudgetRows: updateCompactTransactionRows,
+    isUpdating,
   };
 }
 

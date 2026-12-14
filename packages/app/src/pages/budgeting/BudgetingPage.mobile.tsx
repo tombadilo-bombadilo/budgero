@@ -31,11 +31,11 @@ export function BudgetingPageMobile() {
   const currentMonth = useUiStore((state) => state.currentMonth);
   const setCurrentMonth = useUiStore((state) => state.setCurrentMonth);
   const selectedCategories = useUiStore((state) => state.selectedCategories);
-  const compactMobileLayout = useUiStore((state) => state.compactMobileLayout);
   const showHiddenCategories = useUiStore((state) => state.showHiddenCategories);
   const setShowHiddenCategories = useUiStore((state) => state.setShowHiddenCategories);
 
   const [contextOpen, setContextOpen] = useState(false);
+  const [reorderMode, setReorderMode] = useState(false);
   // The goal walkthrough's card sits where the Context button floats; the
   // button steps aside while the walkthrough runs and comes back after.
   const walkthroughOpen = useGoalWalkthrough().step !== 'closed';
@@ -89,7 +89,7 @@ export function BudgetingPageMobile() {
     selectedCategories.length > 0 ? t`Context (${selectedCategories.length})` : t`View context`;
 
   return (
-    <div className="flex h-[calc(100dvh-6rem)] flex-col p-4">
+    <div className="flex h-[calc(100dvh-6rem)] flex-col px-2 py-2">
       <FirstStepsCard
         className="mb-3 shrink-0"
         budgetId={budgetId}
@@ -111,14 +111,17 @@ export function BudgetingPageMobile() {
       />
       <Card className="flex-1 min-h-0 overflow-hidden py-0">
         <CardContent className="h-full px-0 overflow-hidden">
-          {/* Bottom room: the last card scrolls clear of the floating View context button. */}
-          <div className="h-full overflow-y-auto pb-36">
+          {/* Bottom room: the last row scrolls clear of the floating View context button. */}
+          <div data-budget-scroll-container className="h-full overflow-y-auto pb-36">
             <BudgetTable
+              layoutVariant="mobile-table"
               rawRows={budgetData || []}
               goals={goalsData || []}
               globalLocalizer={globalLocalizer}
               budgetId={budgetId}
-              enableLongPressSelection
+              disableDragAndReorder={!reorderMode}
+              disableSwipe={reorderMode}
+              enableLongPressSelection={!reorderMode}
               onSelectionChange={handleSelectionChange}
               focusCategoryId={focusCategoryId}
               onHideCategory={(item) => hideCategory(item.categoryId)}
@@ -140,46 +143,39 @@ export function BudgetingPageMobile() {
                     controls={controls}
                     hideCollapseButton={false}
                     showFilter
+                    showAddCategoryGroupButton
+                    reorderMode={reorderMode}
+                    onToggleReorderMode={() => setReorderMode((active) => !active)}
                     hideResetOrder
-                    compact={compactMobileLayout}
-                    stackedHeader={!compactMobileLayout}
+                    stackedHeader
                     showHiddenCategories={showHiddenCategories}
                     onToggleHiddenCategories={() => setShowHiddenCategories(!showHiddenCategories)}
                     hasHiddenCategories={hasHiddenCategories}
                     extraContent={
-                      <div
-                        className={cn(
-                          'flex items-center',
-                          !compactMobileLayout && 'w-full justify-between'
-                        )}
-                      >
+                      <div className="flex w-full items-center justify-between">
                         <Button
                           variant="ghost"
                           size="icon"
-                          className={cn('h-8 w-8 shrink-0', compactMobileLayout && 'h-6 w-6')}
+                          className="size-9 shrink-0"
+                          aria-label={t`Previous month`}
                           onClick={() => navigateMonth('prev')}
                         >
-                          <ChevronLeft
-                            className={cn('h-4 w-4', compactMobileLayout && 'h-3.5 w-3.5')}
-                          />
+                          <ChevronLeft className="size-4" />
                         </Button>
                         <MonthPickerPopover
                           value={currentMonth}
                           onChange={setCurrentMonth}
                           labelFormat="MMM yyyy"
-                          triggerClassName={cn(
-                            compactMobileLayout ? 'text-xs px-0.5' : 'justify-center text-sm'
-                          )}
+                          triggerClassName="justify-center text-sm font-semibold"
                         />
                         <Button
                           variant="ghost"
                           size="icon"
-                          className={cn('h-8 w-8 shrink-0', compactMobileLayout && 'h-6 w-6')}
+                          className="size-9 shrink-0"
+                          aria-label={t`Next month`}
                           onClick={() => navigateMonth('next')}
                         >
-                          <ChevronRight
-                            className={cn('h-4 w-4', compactMobileLayout && 'h-3.5 w-3.5')}
-                          />
+                          <ChevronRight className="size-4" />
                         </Button>
                       </div>
                     }
@@ -191,7 +187,7 @@ export function BudgetingPageMobile() {
         </CardContent>
       </Card>
 
-      {!walkthroughOpen && (
+      {!walkthroughOpen && !reorderMode && (
         <Button
           variant="default"
           size="lg"

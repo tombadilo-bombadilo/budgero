@@ -107,8 +107,12 @@ interface TransactionsTableProps {
   onLoadMoreTransactions?: () => Promise<unknown>;
   /** Extra action buttons rendered in the toolbar row (replaces "Transactions" heading) */
   headerActions?: React.ReactNode;
+  /** Hide the desktop top action row when the page's header card hosts Reconcile. */
+  hideDesktopActionsRow?: boolean;
   /** initialData is still loading (an empty list isn't an empty register yet). */
   dataLoading?: boolean;
+  /** Pre-activate the uncategorized quick filter on mount (e.g. from a deep link). */
+  initialShowOnlyUncategorized?: boolean;
 }
 
 export function TransactionsTable({
@@ -130,17 +134,26 @@ export function TransactionsTable({
   isLoadingMoreTransactions = false,
   onLoadMoreTransactions,
   headerActions,
+  hideDesktopActionsRow = false,
   dataLoading = false,
+  initialShowOnlyUncategorized = false,
 }: TransactionsTableProps) {
   const { t, i18n } = useLingui();
 
   const isMobile = useIsMobile();
   // Pagination state (search state lives in useTransactionSearch, below)
-  const [showOnlyUncategorized, setShowOnlyUncategorized] = React.useState(false);
+  const [showOnlyUncategorized, setShowOnlyUncategorized] = React.useState(
+    initialShowOnlyUncategorized
+  );
+  React.useEffect(() => {
+    if (initialShowOnlyUncategorized) {
+      setShowOnlyUncategorized(true);
+    }
+  }, [initialShowOnlyUncategorized]);
   const [showOnlyUncleared, setShowOnlyUncleared] = React.useState(false);
   const toggleUncleared = React.useCallback(() => setShowOnlyUncleared((v) => !v), []);
   const toggleUncategorized = React.useCallback(() => setShowOnlyUncategorized((v) => !v), []);
-  useQuickFilterShortcuts(hideAccountColumn, toggleUncleared, toggleUncategorized);
+  useQuickFilterShortcuts(true, toggleUncleared, toggleUncategorized);
   const [page, setPage] = React.useState(0);
 
   // Page size with localStorage persistence so the user's preference sticks
@@ -262,9 +275,14 @@ export function TransactionsTable({
   const transferConversionActions = React.useMemo(
     () => ({
       requestConversion: transferConversion.requestConversion,
+      requestLinkPair: transferConversion.requestLinkPair,
       requestUnlink: transferConversion.requestUnlink,
     }),
-    [transferConversion.requestConversion, transferConversion.requestUnlink]
+    [
+      transferConversion.requestConversion,
+      transferConversion.requestLinkPair,
+      transferConversion.requestUnlink,
+    ]
   );
 
   // Currency display helper - use the correct formatter AND values
@@ -565,10 +583,11 @@ export function TransactionsTable({
 
   return (
     <TransferConversionProvider value={transferConversionActions}>
-      <div className="space-y-2 sm:space-y-4 px-3 sm:px-0">
+      <div className="space-y-2 md:space-y-4 px-3 md:px-0">
         <Dialog open={openDialog} onOpenChange={setOpenDialog}>
           <TransactionsToolbar
             headerActions={headerActions}
+            hideDesktopActionsRow={hideDesktopActionsRow}
             addTransactionPending={addTransactionMutation.isPending}
             onInlineAdd={inlineEntry ? openInlineAdd : undefined}
             searchQuery={searchQuery}
@@ -607,7 +626,6 @@ export function TransactionsTable({
                 showAccountOption={!hideAccountColumn}
               />
             }
-            hideAccountColumn={hideAccountColumn}
             uncategorizedCount={uncategorizedCount}
             showOnlyUncategorized={showOnlyUncategorized}
             setShowOnlyUncategorized={setShowOnlyUncategorized}
@@ -736,8 +754,8 @@ export function TransactionsTable({
 
         {/* Batch Toolbar - Centered with max width like dashboard */}
         {numSelected > 0 && (
-          <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[min(720px,90vw)]">
-            <div className="px-4 py-3 bg-background/95 backdrop-blur border border-border/50 shadow-lg rounded-xl">
+          <div className="fixed bottom-[calc(var(--mobile-bottom-nav-height,4.5rem)+0.5rem)] md:bottom-8 left-1/2 -translate-x-1/2 z-40 w-[min(720px,calc(100vw-1rem))]">
+            <div className="px-3 py-2.5 sm:px-4 sm:py-3 bg-background/95 backdrop-blur border border-border/50 shadow-lg rounded-xl">
               <TransactionsBatchToolbar
                 selectedRowIds={selectedRowIds}
                 clearSelection={() => setRowSelection({})}

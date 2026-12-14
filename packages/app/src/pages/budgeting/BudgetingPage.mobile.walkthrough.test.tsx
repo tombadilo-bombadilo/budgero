@@ -24,7 +24,6 @@ vi.mock('@shared/store/useUiStore', () => ({
       currentMonth: '2026-11',
       setCurrentMonth: () => {},
       selectedCategories: [{ ID: 11 }],
-      compactMobileLayout: false,
       showHiddenCategories: false,
       setShowHiddenCategories: () => {},
     }),

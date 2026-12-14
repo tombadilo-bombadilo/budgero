@@ -1,3 +1,4 @@
+import { haptic } from '@shared/lib/haptics';
 import { Trans } from '@lingui/react/macro';
 /**
  * Transaction Type Selector Component
@@ -60,7 +61,7 @@ export function TransactionTypeSelector({
       if (idx < TAB_ORDER.length - 1) {
         const next = TAB_ORDER[idx + 1];
         onChange(next);
-        if (navigator.vibrate) navigator.vibrate(8);
+        haptic('selection');
       }
     },
     onSwipedRight: () => {
@@ -68,7 +69,7 @@ export function TransactionTypeSelector({
       if (idx > 0) {
         const prev = TAB_ORDER[idx - 1];
         onChange(prev);
-        if (navigator.vibrate) navigator.vibrate(8);
+        haptic('selection');
       }
     },
     preventScrollOnSwipe: true,

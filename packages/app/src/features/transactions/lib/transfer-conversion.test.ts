@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Account } from '@budgero/core/browser';
+import type {
+  Account,
+  GetTransactionsByAccountRow,
+  TransferLinkCandidate,
+} from '@budgero/core/browser';
 import {
   buildConvertToTransferArgs,
   buildPairCandidateQuery,
@@ -9,6 +13,8 @@ import {
   getConversionBlocker,
   getRevertBlocker,
   getTransactionFlow,
+  getTransferToolbarAction,
+  rankTransferLinkCandidates,
   stripTransferMemo,
   type ConvertibleTransaction,
 } from './transfer-conversion';
@@ -381,6 +387,30 @@ describe('buildRevertToTransactionArgs', () => {
     ).toBe(0);
   });
 
+  it('keeps a rate override within one currency, and drops it between two', () => {
+    const euroA = { ...checking, ID: 5, Name: 'Euro A', Currency: 'EUR' } as typeof checking;
+    const euroB = { ...checking, ID: 6, Name: 'Euro B', Currency: 'EUR' } as typeof checking;
+    const pinned = { ...survivor, ExchangeRate: 2.5, ExchangeRateOverride: true };
+    // EUR -> EUR: the user's own rate for this row.
+    expect(
+      buildRevertToTransactionArgs({
+        survivor: pinned,
+        ownAccount: euroA,
+        partnerAccount: euroB,
+        transfersCategoryId: 9,
+      }).exchangeRateOverride
+    ).toBe(2.5);
+    // EUR -> USD: the rate came from the two transfer amounts; the plain row is valued at market.
+    expect(
+      buildRevertToTransactionArgs({
+        survivor: pinned,
+        ownAccount: euroA,
+        partnerAccount: checking,
+        transfersCategoryId: 9,
+      }).exchangeRateOverride
+    ).toBeNull();
+  });
+
   it('works out the generated memo direction for an inflow leg', () => {
     const args = buildRevertToTransactionArgs({
       survivor: { ...income, TransferID: 'tr-1', Memo: 'Savings → Checking: Rent' },
@@ -532,6 +562,57 @@ describe('pairing with an existing transaction in the other account', () => {
     expect(args.source.memo).toBe('Checking → Savings: From checking');
   });
 
+  it('keeps each stored row its own memo when linking', () => {
+    const args = buildConvertToTransferArgs({
+      transaction: expense,
+      ownAccount: checking,
+      counterpart: savings,
+      categories,
+      transferId: 'tr-1',
+      pairWith: { transaction: arrival },
+    });
+    expect(args.source.memo).toBe('Checking → Savings: Rent');
+    expect(args.destination.memo).toBe('Checking → Savings: From checking');
+  });
+
+  it('pins the budget rate so a linked cross-currency pair is neutral in the budget currency', () => {
+    const received = { ...arrival, AccountID: 4, InflowNative: 9_000, InflowConverted: 9_760 };
+    const args = buildConvertToTransferArgs({
+      transaction: { ...expense, OutflowNative: 10_000, OutflowConverted: 10_000 },
+      ownAccount: checking,
+      counterpart: euro,
+      categories,
+      transferId: 'tr-1',
+      budgetCurrency: 'USD',
+      pairWith: { transaction: received },
+    });
+    expect(args.source.exchangeRateOverride).toBeNull();
+    // 9.00 EUR × rate = 10.00 USD
+    expect(args.destination.exchangeRateOverride).toBeCloseTo(10 / 9, 6);
+  });
+
+  it('leaves a row with its own rate override alone when linking across currencies', () => {
+    const received = {
+      ...arrival,
+      AccountID: 4,
+      InflowNative: 9_000,
+      InflowConverted: 9_900,
+      ExchangeRate: 1.1,
+      ExchangeRateOverride: true,
+    };
+    const args = buildConvertToTransferArgs({
+      transaction: { ...expense, OutflowNative: 10_000, OutflowConverted: 10_000 },
+      ownAccount: checking,
+      counterpart: euro,
+      categories,
+      transferId: 'tr-1',
+      budgetCurrency: 'USD',
+      pairWith: { transaction: received },
+    });
+    expect(args.source.exchangeRateOverride).toBeNull();
+    expect(args.destination.exchangeRateOverride).toBe(1.1);
+  });
+
   it('refuses a row that flows the same way or sits in another account', () => {
     const build = (pair: ConvertibleTransaction) => () =>
       buildConvertToTransferArgs({
@@ -547,5 +628,191 @@ describe('pairing with an existing transaction in the other account', () => {
     expect(
       build({ ...arrival, InflowNative: 0, InflowConverted: 0, OutflowNative: 12_000 })
     ).toThrow();
+  });
+
+  it('allows pairing cross-currency transactions without a fetched counterpartAmount', () => {
+    const received = { ...arrival, AccountID: 4, InflowNative: 10_870, InflowConverted: 12_000 };
+    const args = buildConvertToTransferArgs({
+      transaction: expense,
+      ownAccount: checking,
+      counterpart: euro,
+      categories,
+      transferId: 'tr-1',
+      counterpartAmount: null,
+      pairWith: { transaction: received },
+    });
+
+    expect(args.source.outflow).toBe(12_000);
+    expect(args.destination.inflow).toBe(10_870);
+  });
+
+  it('preserves the on-budget paired row category when initiated from an off-budget account', () => {
+    const offBudgetOutflow = { ...expense, AccountID: 3, CategoryID: 10 };
+    const onBudgetInflow = { ...arrival, AccountID: 1, CategoryID: 5 };
+    const args = buildConvertToTransferArgs({
+      transaction: offBudgetOutflow,
+      category: 'Uncategorized',
+      ownAccount: brokerage,
+      counterpart: checking,
+      categories,
+      transferId: 'tr-1',
+      counterpartAmount: 12_000,
+      pairWith: { transaction: onBudgetInflow, category: 'Groceries' },
+    });
+
+    expect(args.source.categoryId).toBe(9); // Brokerage (off-budget) gets Transfers
+    expect(args.destination.categoryId).toBe(5); // Checking (on-budget) keeps Groceries
+  });
+});
+
+describe('rankTransferLinkCandidates', () => {
+  const candidate = (id: number, date: string, amountNative: number): TransferLinkCandidate => ({
+    ID: id,
+    Date: date,
+    Payee: `Row ${id}`,
+    Memo: '',
+    Category: 'Uncategorized',
+    AmountNative: amountNative,
+    Cleared: true,
+  });
+
+  it('marks same-currency candidates within dayWindow as suggested and orders nearest first', () => {
+    const ranked = rankTransferLinkCandidates({
+      candidates: [
+        candidate(1, '2026-09-20', 12_000), // 18 days away -> not suggested
+        candidate(2, '2026-09-05', 12_000), // 3 days away -> suggested
+        candidate(3, '2026-09-02', 12_000), // 0 days away -> suggested (first)
+      ],
+      referenceDate: '2026-09-02',
+      sameCurrency: true,
+      expectedAmount: 12_000,
+      settings: { toleranceBps: 100, dayWindow: 7 },
+    });
+
+    expect(ranked.map((c) => [c.ID, c.isSuggested, c.dayDistance])).toEqual([
+      [3, true, 0],
+      [2, true, 3],
+      [1, false, 18],
+    ]);
+  });
+
+  it('ranks cross-currency candidates within tolerance and window as suggested', () => {
+    const ranked = rankTransferLinkCandidates({
+      candidates: [
+        candidate(1, '2026-09-02', 9_000), // same day, far from expected 11_000 -> not suggested
+        candidate(2, '2026-09-04', 10_850), // 2 days away, within 3% of 11_000 -> suggested
+        candidate(3, '2026-09-03', 10_950), // 1 day away, within 3% of 11_000 -> suggested (first)
+      ],
+      referenceDate: '2026-09-02',
+      sameCurrency: false,
+      expectedAmount: 11_000,
+      settings: { toleranceBps: 100, dayWindow: 7 },
+    });
+
+    expect(ranked.map((c) => [c.ID, c.isSuggested])).toEqual([
+      [3, true],
+      [2, true],
+      [1, false],
+    ]);
+  });
+});
+
+describe('getTransferToolbarAction', () => {
+  const row = (
+    id: number,
+    accountId: number,
+    amounts: { inflow?: number; outflow?: number },
+    extra: Partial<GetTransactionsByAccountRow> = {}
+  ) =>
+    ({
+      ID: id,
+      AccountID: accountId,
+      Date: '2026-09-02',
+      CategoryID: 5,
+      Category: 'Groceries',
+      Memo: '',
+      Reconciled: false,
+      InflowNative: amounts.inflow ?? 0,
+      InflowConverted: amounts.inflow ?? 0,
+      OutflowNative: amounts.outflow ?? 0,
+      OutflowConverted: amounts.outflow ?? 0,
+      ...extra,
+    }) as GetTransactionsByAccountRow;
+
+  const accounts = [checking, savings, euro];
+
+  it('returns single for one eligible plain row when another active account exists', () => {
+    expect(
+      getTransferToolbarAction({
+        selectedTransactions: [row(1, 1, { outflow: 5_000 })],
+        accounts,
+      })
+    ).toEqual({ kind: 'single', transactionId: 1 });
+
+    expect(
+      getTransferToolbarAction({
+        selectedTransactions: [row(1, 1, { outflow: 5_000 })],
+        accounts: [checking],
+      })
+    ).toBeNull();
+  });
+
+  it('returns pair with outflow first for two compatible rows in different accounts', () => {
+    const outRow = row(10, 1, { outflow: 5_000 });
+    const inRow = row(11, 2, { inflow: 5_000 });
+
+    expect(
+      getTransferToolbarAction({
+        selectedTransactions: [inRow, outRow],
+        accounts,
+      })
+    ).toEqual({ kind: 'pair', primaryId: 10, secondaryId: 11 });
+  });
+
+  it('rejects same-currency pairs with mismatched amounts but allows cross-currency pairs', () => {
+    const outRow = row(10, 1, { outflow: 5_000 });
+    const mismatchedSameCurrency = row(11, 2, { inflow: 4_500 });
+    const crossCurrency = row(12, 4, { inflow: 4_500 });
+
+    expect(
+      getTransferToolbarAction({
+        selectedTransactions: [outRow, mismatchedSameCurrency],
+        accounts,
+      })
+    ).toBeNull();
+
+    expect(
+      getTransferToolbarAction({
+        selectedTransactions: [outRow, crossCurrency],
+        accounts,
+      })
+    ).toEqual({ kind: 'pair', primaryId: 10, secondaryId: 12 });
+  });
+
+  it('rejects same-account, same-direction, reconciled, split, or already-transfer selections', () => {
+    expect(
+      getTransferToolbarAction({
+        selectedTransactions: [row(1, 1, { outflow: 5_000 }), row(2, 1, { inflow: 5_000 })],
+        accounts,
+      })
+    ).toBeNull();
+    expect(
+      getTransferToolbarAction({
+        selectedTransactions: [row(1, 1, { outflow: 5_000 }), row(2, 2, { outflow: 5_000 })],
+        accounts,
+      })
+    ).toBeNull();
+    expect(
+      getTransferToolbarAction({
+        selectedTransactions: [row(1, 1, { outflow: 5_000 }, { TransferID: 'tr-1' })],
+        accounts,
+      })
+    ).toBeNull();
+    expect(
+      getTransferToolbarAction({
+        selectedTransactions: [row(1, 1, { outflow: 5_000 }, { Reconciled: true })],
+        accounts,
+      })
+    ).toBeNull();
   });
 });

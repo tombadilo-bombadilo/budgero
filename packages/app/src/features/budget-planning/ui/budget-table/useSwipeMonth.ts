@@ -4,6 +4,7 @@
  * Handles swipe gestures to change the current month.
  */
 
+import { haptic } from '@shared/lib/haptics';
 import { useState, useEffect } from 'react';
 import { useSwipeable } from 'react-swipeable';
 import { addMonths, format as formatDate, parse as parseDate } from 'date-fns';
@@ -29,7 +30,7 @@ export function useSwipeMonth({
       const base = parseDate(`${currentMonth}-01`, 'yyyy-MM-dd', new Date());
       const next = addMonths(base, delta);
       setCurrentMonth(formatDate(next, 'yyyy-MM'));
-      if (navigator.vibrate) navigator.vibrate(10);
+      haptic('selection');
     } catch {
       // no-op
     }

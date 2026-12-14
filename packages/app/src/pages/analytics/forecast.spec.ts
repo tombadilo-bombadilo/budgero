@@ -56,6 +56,12 @@ describe('linearForecast', () => {
     }
   });
 
+  it('reports no trend for a perfectly flat series', () => {
+    const fit = linearForecast([5_000, 5_000, 5_000, 5_000, 5_000, 5_000], 3);
+    expect(fit?.pValue).toBe(1);
+    expect(fit?.rSquared).toBe(0);
+  });
+
   it('reports an insignificant slope for flat noise', () => {
     const values = [100.2, 99.8, 100.1, 99.9, 100.05, 99.95, 100.1, 99.9];
     const fit = linearForecast(values, 1)!;

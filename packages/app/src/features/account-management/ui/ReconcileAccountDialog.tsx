@@ -157,11 +157,21 @@ export function ReconcileAccountDialog({ account, budgetId }: ReconcileAccountDi
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-2">
-          <Trans>
-            <Calculator className="h-4 w-4" />
-            Reconcile
-          </Trans>
+        <Button
+          variant="outline"
+          size={isMobile ? 'icon' : 'sm'}
+          className="gap-2"
+          aria-label={isMobile ? t`Reconcile Account` : undefined}
+          title={t`Reconcile Account`}
+        >
+          {isMobile ? (
+            <Calculator className="size-4" />
+          ) : (
+            <Trans>
+              <Calculator className="h-4 w-4" />
+              Reconcile
+            </Trans>
+          )}
         </Button>
       </DialogTrigger>
       <DialogContent

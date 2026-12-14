@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_add_transaction">Añadir transacción</string>
+    <string name="shortcut_budget">Presupuesto</string>
+    <string name="shortcut_accounts">Cuentas</string>
+</resources>

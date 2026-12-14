@@ -51,7 +51,7 @@ export function DesktopBudgetTableView({
   isUpdatingGroup = false,
   isDeletingGroup = false,
 }: DesktopBudgetTableViewProps) {
-  const { data: compact = false } = useCompactBudgetRows();
+  const { data: compact = true } = useCompactBudgetRows();
   const showTarget = useUiStore((state) => state.showBudgetTargetColumn);
   const filteredData = useMemo(
     () =>

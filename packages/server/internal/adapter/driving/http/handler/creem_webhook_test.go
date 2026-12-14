@@ -150,6 +150,23 @@ func TestCreemWebhook_UnknownUserRetries(t *testing.T) {
 	requireHTTPStatus(t, err, http.StatusInternalServerError)
 }
 
+// The cancel sent while deleting an account triggers events for a user who is
+// gone by the time they arrive. They must not be retried.
+func TestWebhooks_EndedSubscriptionOfDeletedUserAcknowledged(t *testing.T) {
+	h, e, _, fake := setupCreemWebhook(t)
+	sub := creemSub("sub_x", "missing-user", "scheduled_cancel", "")
+	fake.set("sub_x", sub)
+	if rec, err := deliverCreem(h, e, creemEvent("subscription.scheduled_cancel", sub)); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("Creem event should be acknowledged: err=%v", err)
+	}
+
+	ls := `{"meta":{"event_name":"subscription_cancelled","custom_data":{"user_id":"missing-user"}},` +
+		`"data":{"id":"123","type":"subscriptions","attributes":{"status":"cancelled","customer_id":42,"variant_id":7}}}`
+	if rec, err := deliverWebhook(h, e, ls, signWebhook(ls)); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("LS event should be acknowledged: err=%v", err)
+	}
+}
+
 // After a user moves to Creem, late Lemon Squeezy events are ignored.
 func TestLemonSqueezyWebhook_IgnoredForCreemUser(t *testing.T) {
 	h, e, tc, fake := setupCreemWebhook(t)

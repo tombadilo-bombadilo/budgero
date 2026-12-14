@@ -3,7 +3,7 @@ import React from 'react';
 import { Button } from '@shared/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
 import DateRangePicker from '@shared/ui/date-range-picker';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, ChevronDown } from 'lucide-react';
 import type { DateRange } from 'react-day-picker';
 
 export interface AccountDateRangeControlsProps {
@@ -32,17 +32,12 @@ export const AccountDateRangeControls = React.memo(function AccountDateRangeCont
       <Popover open={open} onOpenChange={onOpenChange}>
         <PopoverTrigger asChild>
           <Button
-            variant="outline"
-            className="w-full justify-between gap-2 text-sm font-medium"
-            size="sm"
+            variant="ghost"
+            className="h-auto min-h-9 w-full justify-between gap-2 rounded-none border-t border-border/50 bg-muted/40 text-xs font-medium text-muted-foreground"
           >
-            <span className="flex items-center gap-2">
-              <CalendarDays className="h-4 w-4" />
-              <span className="truncate">{periodLabel}</span>
-            </span>
-            <span className="text-muted-foreground text-xs">
-              <Trans>Adjust</Trans>
-            </span>
+            <CalendarDays className="size-3.5" />
+            <span className="flex-1 whitespace-normal text-left">{periodLabel}</span>
+            <ChevronDown className="size-3.5" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-full p-4" align="start">
@@ -55,7 +50,10 @@ export const AccountDateRangeControls = React.memo(function AccountDateRangeCont
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
-        <Button variant="outline" className="w-auto justify-between gap-2 text-sm font-medium">
+        <Button
+          variant="outline"
+          className="w-auto justify-between gap-2 rounded-xl border-border/60 bg-card text-sm font-medium hover:bg-muted/40"
+        >
           <span className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4" />
             <span className="hidden lg:inline">{periodLabel}</span>

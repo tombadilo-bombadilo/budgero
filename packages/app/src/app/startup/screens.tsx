@@ -40,6 +40,7 @@ import {
   Circle,
   ArrowRightLeft,
   Users,
+  Fingerprint,
 } from 'lucide-react';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
 import { getErrorMessage } from '@shared/lib/errors';
@@ -392,6 +393,18 @@ export function MasterPasswordRequiredScreen({
             </Alert>
           ) : null}
           <MasterPasswordForm snapshot={snapshot} />
+          {snapshot.biometricEnabled ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={snapshot.isBiometricPending}
+              onClick={() => void snapshot.unlockWithBiometric()}
+            >
+              <Fingerprint className="mr-2 h-4 w-4" />
+              <Trans>Unlock with fingerprint</Trans>
+            </Button>
+          ) : null}
           <MasterPasswordResetDialog snapshot={snapshot} />
         </CardContent>
       </Card>

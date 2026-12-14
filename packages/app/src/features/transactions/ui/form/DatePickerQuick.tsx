@@ -161,7 +161,7 @@ export function DatePickerQuick({
                   onBlur={commitDraft}
                   onKeyDown={handleKeyDown}
                   className={cn(
-                    'h-8 sm:h-10 pr-10 bg-background',
+                    'h-8 sm:h-10 pr-9 sm:pr-10 bg-background',
                     invalid && 'border-destructive focus-visible:ring-destructive'
                   )}
                   data-testid="transaction-date-input"
@@ -200,7 +200,7 @@ export function DatePickerQuick({
               onValueChange={onTimeChange}
               aria-label={t`Time (optional)`}
               title={t`Time (optional)`}
-              className="h-8 w-28 shrink-0 sm:h-10"
+              className="h-8 w-20 shrink-0 sm:h-10 sm:w-28"
             />
           )}
         </div>

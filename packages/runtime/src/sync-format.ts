@@ -35,6 +35,12 @@
  * budget's (goals.TargetCurrency, migration 083). Goal creates and edits that
  * set such a currency, restores of such a goal, and undo data that carries
  * the column ask for it per call; no new op codes.
+ * Format 9 (app v1.27): both legs of a transfer are worth the same in the
+ * budget currency: one leg anchors the value and the other takes it at the
+ * rate the two amounts imply (core transfer-balance.ts). Calls that value a
+ * leg of a transfer with a foreign-currency leg (new transfers, transfer rate
+ * and amount edits, edits of one leg, rules, custom rates, currency changes)
+ * ask for it per call; no new op codes.
  *
  * Each outgoing mutation is stamped with the LOWEST format that can express
  * it ({@link mutationFormatVersion}): ops every format-2 build knows stay
@@ -59,7 +65,7 @@
 export const MILLIUNIT_FORMAT_VERSION = 2;
 
 /** Highest mutation format this build reads (and the highest it writes). */
-export const MUTATION_FORMAT_VERSION = 8;
+export const MUTATION_FORMAT_VERSION = 9;
 
 /** Format of mutations whose op codes every milliunit build knows. */
 export const BASE_MUTATION_FORMAT_VERSION = MILLIUNIT_FORMAT_VERSION;

@@ -26,10 +26,6 @@ export function UserPreferencesSync() {
   const setClassicFont = useUiStore((state) => state.setClassicFont);
   const desktopBudgetLayout = useUiStore((state) => state.desktopBudgetLayout);
   const setDesktopBudgetLayout = useUiStore((state) => state.setDesktopBudgetLayout);
-  const compactMobileLayout = useUiStore((state) => state.compactMobileLayout);
-  const setCompactMobileLayout = useUiStore((state) => state.setCompactMobileLayout);
-  const mobileBudgetLayout = useUiStore((state) => state.mobileBudgetLayout);
-  const setMobileBudgetLayout = useUiStore((state) => state.setMobileBudgetLayout);
 
   const pendingPatchRef = useRef<UserPreferencesPatch>({});
   const flushTimerRef = useRef<number | null>(null);
@@ -113,19 +109,6 @@ export function UserPreferencesSync() {
       ) {
         setDesktopBudgetLayout(prefs.desktop_budget_layout);
       }
-      if (
-        !('compact_mobile_layout' in pending) &&
-        compactMobileLayout !== prefs.compact_mobile_layout
-      ) {
-        setCompactMobileLayout(prefs.compact_mobile_layout);
-      }
-      if (
-        !('mobile_budget_layout' in pending) &&
-        mobileBudgetLayout !== prefs.mobile_budget_layout
-      ) {
-        setMobileBudgetLayout(prefs.mobile_budget_layout);
-      }
-
       // Apply master password storage setting from server. The actual password
       // is never stored server-side — only the mode + duration live there.
       if (prefs.master_password_storage_mode === 'session') {
@@ -139,16 +122,12 @@ export function UserPreferencesSync() {
     });
   }, [
     classicFont,
-    compactMobileLayout,
     desktopBudgetLayout,
     homePage,
-    mobileBudgetLayout,
     profile?.preferences,
     setClassicFont,
-    setCompactMobileLayout,
     setDesktopBudgetLayout,
     setHomePage,
-    setMobileBudgetLayout,
     setTheme,
     setThemeId,
     theme,

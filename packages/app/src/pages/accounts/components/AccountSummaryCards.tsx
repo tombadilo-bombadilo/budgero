@@ -1,6 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import React from 'react';
-import { Card, CardContent } from '@shared/ui/card';
 import { ArrowUpRight, ArrowDownRight, CheckCircle2 } from 'lucide-react';
 import { PayoffSimulator } from '@features/debt/ui/PayoffSimulator';
 import { formatSafeMilli } from '@shared/lib/currency/milli';
@@ -17,6 +16,8 @@ export interface AccountSummaryCardsProps {
   formatter: Intl.NumberFormat;
   /** Rate-driven value-change stat (foreign-currency accounts only). */
   valueChangeSlot?: React.ReactNode;
+  /** Primary register actions (e.g. Reconcile, Add Transaction) aligned to the right. */
+  actionsSlot?: React.ReactNode;
 }
 
 export const AccountSummaryCards = React.memo(function AccountSummaryCards({
@@ -27,17 +28,18 @@ export const AccountSummaryCards = React.memo(function AccountSummaryCards({
   balanceAccountToday,
   formatter,
   valueChangeSlot,
+  actionsSlot,
 }: AccountSummaryCardsProps) {
   const { t } = useLingui();
 
   return (
-    <div className="space-y-3 mb-4">
-      <div className="flex items-center gap-6 flex-wrap">
+    <section className="overflow-hidden rounded-xl border border-border/60 bg-card">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 tabular-nums">
         <div>
           <span className="text-xs text-muted-foreground">
             <Trans>Balance</Trans>
           </span>
-          <p className="text-base font-bold tabular-nums text-foreground">
+          <p className="text-lg font-bold tracking-tight text-foreground">
             {formatSafeMilli(formatter, displayBalanceToday)}
           </p>
         </div>
@@ -46,12 +48,12 @@ export const AccountSummaryCards = React.memo(function AccountSummaryCards({
           <span className="text-xs text-muted-foreground">
             <Trans>Cleared</Trans>
           </span>
-          <p className="text-base font-medium tabular-nums text-muted-foreground">
+          <p className="text-sm font-medium leading-7 text-muted-foreground">
             {formatSafeMilli(formatter, displayClearedBalance)}
           </p>
         </div>
 
-        <div className="w-px h-8 bg-border" />
+        <div className="h-8 w-px bg-border/60" />
 
         <FlowStat
           icon={ArrowUpRight}
@@ -71,21 +73,25 @@ export const AccountSummaryCards = React.memo(function AccountSummaryCards({
 
         {valueChangeSlot && (
           <>
-            <div className="w-px h-8 bg-border" />
+            <div className="h-8 w-px bg-border/60" />
             {valueChangeSlot}
           </>
+        )}
+
+        {actionsSlot && (
+          <div className="ml-auto flex shrink-0 items-center gap-2">{actionsSlot}</div>
         )}
       </div>
 
       {displayLiabilityInfo && (
-        <Card className="gap-0 py-0">
+        <div className="border-t border-border/50 bg-muted/20">
           {balanceAccountToday > 0 ? (
-            <CardContent className="flex items-start gap-2 px-3 py-2">
-              <div className="mt-0.5 text-success">
-                <CheckCircle2 className="w-4 h-4" />
+            <div className="flex items-start gap-2.5 px-4 py-2.5">
+              <div className="mt-0.5 shrink-0 text-success">
+                <CheckCircle2 className="size-4" />
               </div>
               <div>
-                <div className="text-sm font-medium text-success">
+                <div className="text-sm font-semibold text-success">
                   <Trans>Paid off - congratulations!</Trans>
                 </div>
                 <div className="text-xs text-muted-foreground">
@@ -94,9 +100,9 @@ export const AccountSummaryCards = React.memo(function AccountSummaryCards({
                   </Trans>
                 </div>
               </div>
-            </CardContent>
+            </div>
           ) : (
-            // The row button owns the padding so the whole card surface opens the plan.
+            // The row button owns the padding so the whole strip opens the plan.
             <PayoffSimulator
               outstanding={displayLiabilityInfo.outstanding}
               apr={displayLiabilityInfo.apr}
@@ -105,11 +111,11 @@ export const AccountSummaryCards = React.memo(function AccountSummaryCards({
               minPayment={displayLiabilityInfo.minPayment}
               formatter={formatter}
               initial={displayLiabilityInfo.minPayment}
-              className="rounded-[inherit] px-3 py-2"
+              className="rounded-none px-4 py-2.5"
             />
           )}
-        </Card>
+        </div>
       )}
-    </div>
+    </section>
   );
 });

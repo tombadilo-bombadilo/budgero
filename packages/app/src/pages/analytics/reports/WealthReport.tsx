@@ -35,6 +35,7 @@ import { LedgerTable } from '../components/LedgerTable';
 import { InsightStrip, LegendChips } from '../components/panels';
 import { reportMeta } from '../report-questions';
 import { wealthAnswer } from '../report-answers';
+import { useNetWorthValuation } from '../useNetWorthValuation';
 
 type WealthMode = 'assets-debt' | 'change' | 'forecast' | 'by-type';
 
@@ -71,6 +72,8 @@ export function WealthReport({ data, months, accountIds }: WealthReportProps) {
   const palette = usePalette();
   const money = useMoneyFormatters();
 
+  const { valuation, isLoading: ratesLoading } = useNetWorthValuation(data, months);
+
   const { points, runway } = useMemo(() => {
     const accountSet = accountIds.length ? new Set(accountIds) : null;
     const accounts = accountSet
@@ -79,18 +82,19 @@ export function WealthReport({ data, months, accountIds }: WealthReportProps) {
     const txns = accountSet
       ? data.allTxns.filter((txn) => accountSet.has(txn.accountId))
       : data.allTxns;
-    const series = buildNetWorthSeries(accounts, txns, months);
+    const series = buildNetWorthSeries(accounts, txns, months, valuation);
 
     const spendable = accountSet ? accounts : data.accounts.filter((account) => account.onBudget);
     const spendableIds = new Set(spendable.map((account) => account.id));
     const balances = buildNetWorthSeries(
       spendable,
       data.allTxns.filter((txn) => spendableIds.has(txn.accountId)),
-      months
+      months,
+      valuation
     );
     const flows = buildMonthlyFlow(data.txns, months, spendableIds);
     return { points: series, runway: buildRunway(balances, flows, MAX_RUNWAY_PROJECTION) };
-  }, [data.accounts, data.allTxns, data.txns, months, accountIds]);
+  }, [data.accounts, data.allTxns, data.txns, months, accountIds, valuation]);
 
   const forecast = useMemo(
     () =>
@@ -391,7 +395,7 @@ export function WealthReport({ data, months, accountIds }: WealthReportProps) {
           <EChart option={option} ariaLabel={t`Wealth over time`} />
         )
       }
-      isLoading={data.isLoading}
+      isLoading={data.isLoading || ratesLoading}
       isEmpty={isEmpty}
       emptyText={t`No account activity in this period.`}
       figures={

@@ -10,6 +10,7 @@ interface Props {
   budgetId: number;
   categoryIds: number[];
   priority: number | null;
+  compact?: boolean;
 }
 
 export function FundingPriorityEditor(props: Props) {
@@ -32,6 +33,7 @@ function PriorityEditor({
   budgetId,
   categoryIds,
   priority,
+  compact = false,
   settings,
 }: Props & {
   settings: ReturnType<typeof useGoalFundingSettings>;
@@ -56,10 +58,24 @@ function PriorityEditor({
       setError(cause instanceof Error ? cause.message : t`Could not change funding priority.`);
     }
   };
+  const applyButton =
+    settings.CategoryPriorityMode === 'numeric' ? (
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className={compact ? 'h-7 px-2 text-xs' : undefined}
+        disabled={!settings.isReady || mutation.isPending || !categoryIds.length}
+        onClick={() => void save(value)}
+      >
+        {mutation.isPending ? t`Saving…` : t`Apply priority`}
+      </Button>
+    ) : null;
+
   return (
     <div
       role="presentation"
-      className="space-y-2 min-w-0"
+      className={compact ? 'space-y-1 min-w-0' : 'space-y-2 min-w-0'}
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
     >
@@ -67,22 +83,14 @@ function PriorityEditor({
         value={value}
         mode={settings.CategoryPriorityMode}
         disabled={!settings.isReady || mutation.isPending}
+        compact={compact}
+        trailing={compact ? applyButton : undefined}
         onChange={(next) => {
           setValue(next);
           if (settings.CategoryPriorityMode === 'five-levels') void save(next);
         }}
       />
-      {settings.CategoryPriorityMode === 'numeric' && (
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={!settings.isReady || mutation.isPending || !categoryIds.length}
-          onClick={() => void save(value)}
-        >
-          {mutation.isPending ? t`Saving…` : t`Apply priority`}
-        </Button>
-      )}
+      {!compact && applyButton}
       {error && (
         <p role="alert" className="text-xs text-destructive">
           {error}

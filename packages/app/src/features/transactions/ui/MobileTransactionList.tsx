@@ -123,7 +123,7 @@ export const MobileTransactionList = React.memo(function MobileTransactionList({
   const effectiveBudgetId = budgetId || selectedBudget?.ID || 0;
   const isCompactFooter = footerSize === 'compact';
   const containerClasses = cn('space-y-0', stickyFooter && isCompactFooter && 'pb-6');
-  const mobileBottomNavHeight = t`var(--mobile-bottom-nav-height, 96px)`;
+  const mobileBottomNavHeight = 'var(--mobile-bottom-nav-height, 96px)';
 
   const resolveAccountIdForTransaction = (tx: GetTransactionsByAccountRow) => {
     const name = tx.Account;
@@ -190,8 +190,8 @@ export const MobileTransactionList = React.memo(function MobileTransactionList({
 
   return (
     <div className={containerClasses}>
-      {/* Grouped Transaction Cards */}
-      <div className="space-y-3 min-h-[400px]">
+      {/* Transaction register */}
+      <div className="overflow-hidden rounded-xl border border-border/60 bg-card">
         {groupedTransactions.map(({ key, date, transactions }) => {
           const displayDate = date
             ? formatShortDate(date, { hideCurrentYear: true, weekday: 'long' })
@@ -200,10 +200,13 @@ export const MobileTransactionList = React.memo(function MobileTransactionList({
           return (
             <div key={key} className="space-y-0">
               {/* Date Header */}
-              <div className="bg-background/95 backdrop-blur-sm -mx-3 px-3 py-1.5 mb-1.5">
-                <h3 className="text-xs font-medium text-foreground/80 tracking-wide">
+              <div className="flex items-center justify-between gap-2 border-b border-border/50 bg-primary/[0.055] px-3 py-2">
+                <h3 className="text-[0.6875rem] font-semibold uppercase tracking-wide">
                   {displayDate}
                 </h3>
+                <span className="text-[0.625rem] font-medium uppercase tracking-wider text-muted-foreground pr-9">
+                  <Trans>Amount</Trans>
+                </span>
               </div>
 
               {/* Transactions for this date */}

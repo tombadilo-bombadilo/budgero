@@ -19,12 +19,10 @@ import {
 } from '@entities/recurring/api/useRecurringTransactions';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useUiStore } from '@shared/store/useUiStore';
-import { Badge } from '@shared/ui/badge';
-import { Wallet, ArrowUpRight, ArrowDownRight, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Wallet, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { TooltipProvider } from '@shared/ui/tooltip';
 import { PayoffSimulator } from '@features/debt/ui/PayoffSimulator';
 import { RecurringTransactionEditor } from '@features/recurring/ui/RecurringTransactionEditor';
-import { getAccountTypeDefinition } from '@entities/account/model/accountTypes';
 import { formatDateISO } from '@shared/lib/date-utils';
 import { formatSafeMilli } from '@shared/lib/currency/milli';
 import { useFormatMaskedAmount } from '@shared/lib/privacy/useMaskedLocalizer';
@@ -50,11 +48,15 @@ import {
   showsDebtDetails,
 } from './account-page.utils';
 import { AccountHeader } from './components/AccountHeader';
-import { FlowStat } from './components/FlowStat';
+import { MobileRegisterSummary } from './components/MobileRegisterSummary';
 import { ValueChangeStat } from './components/ValueChangeStat';
+import { ExchangeRateChangeRow } from './components/ExchangeRateChangeRow';
 import { AccountSummaryCards } from './components/AccountSummaryCards';
 import { AccountDateRangeControls } from './components/AccountDateRangeControls';
 import { AccountTransactionsSection } from './components/AccountTransactionsSection';
+
+/** Rates to read, not to compute with: six decimals at most. */
+const formatRateForDisplay = (rate: number) => formatExchangeRate(rate, 6);
 
 export default function AccountPage() {
   const { t } = useLingui();
@@ -91,11 +93,6 @@ export default function AccountPage() {
     () => accounts.find((acc) => acc.ID === numericId) || null,
     [accounts, numericId]
   );
-
-  const accountTypeDef = selectedAccount
-    ? getAccountTypeDefinition(selectedAccount.Type || '')
-    : null;
-  const AccountIcon = accountTypeDef?.icon || Wallet;
 
   const [isRegisterFilterActive, setIsRegisterFilterActive] = useState(false);
   const registerRange = useMemo(() => {
@@ -353,130 +350,86 @@ export default function AccountPage() {
     <TooltipProvider>
       <div className="flex-1 bg-muted/30 sm:bg-background">
         {/* Mobile Header */}
-        <div className="sm:hidden px-3 pt-3 pb-1 space-y-2">
+        <div className="md:hidden px-3 py-3 space-y-3">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-              <AccountGlyph
-                type={selectedAccount?.Type}
-                currency={selectedAccount?.Currency}
-                className="w-4 h-4"
-              />
-            </div>
+            <AccountGlyph
+              type={selectedAccount?.Type}
+              currency={selectedAccount?.Currency}
+              variant="chip"
+              className="size-9 rounded-xl"
+            />
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-base font-bold text-foreground truncate">
-                  {selectedAccount?.Name}
-                </h1>
-                {selectedAccount && (
-                  <EditAccountDialog
-                    budgetId={selectedBudget?.ID || 0}
-                    selectedAccount={selectedAccount}
-                  />
-                )}
-                {selectedAccount && (
-                  <BankSyncButton
-                    budgetId={selectedAccount.BudgetID}
-                    accountId={selectedAccount.ID}
-                    currency={selectedAccount.Currency}
-                  />
-                )}
-                <Badge variant="secondary" className="text-[0.625rem] px-1.5 py-0 shrink-0">
-                  <AccountTypeLabel type={selectedAccount?.Type} />
-                </Badge>
-              </div>
-              <p className="text-[0.625rem] text-muted-foreground truncate">
-                {selectedAccount?.Currency}
+              <h1 className="truncate text-base font-semibold">{selectedAccount?.Name}</h1>
+              <p className="text-[0.6875rem] text-muted-foreground">
+                <AccountTypeLabel type={selectedAccount?.Type} />
                 {' · '}
-                {mobilePageStats
-                  ? t`Page ${mobilePageStats.pageNumber + 1}/${mobilePageStats.totalPages}`
-                  : `${transactionStats.recentCount} txns`}
+                {selectedAccount?.Currency}
                 {selectedAccount?.ReconciledAt && (
-                  <span>
-                    <Trans>
-                      {' '}
-                      · Reconciled {new Date(selectedAccount.ReconciledAt).toLocaleDateString()}
-                    </Trans>
-                  </span>
+                  <Trans>
+                    {' '}
+                    · Reconciled {new Date(selectedAccount.ReconciledAt).toLocaleDateString()}
+                  </Trans>
                 )}
               </p>
             </div>
+            {selectedAccount && (
+              <EditAccountDialog
+                budgetId={selectedBudget?.ID || 0}
+                selectedAccount={selectedAccount}
+              />
+            )}
+            {selectedAccount && (
+              <BankSyncButton
+                budgetId={selectedAccount.BudgetID}
+                accountId={selectedAccount.ID}
+                currency={selectedAccount.Currency}
+              />
+            )}
           </div>
-
-          <div>
-            <AccountDateRangeControls
-              dateRange={dateRange}
-              periodLabel={periodLabel}
-              open={isMobileDatePickerOpen}
-              onOpenChange={setIsMobileDatePickerOpen}
-              onDateRangeChange={handleDateRangeChange}
-              variant="mobile"
-            />
-          </div>
-
-          <div className="flex items-center gap-4 flex-wrap">
-            <div>
-              <span className="text-[0.625rem] text-muted-foreground">
-                <Trans>Balance</Trans>
-              </span>
-              <p className="text-sm font-bold tabular-nums text-foreground">
-                {formatMilliAmount(displayBalanceToday)}
-              </p>
-            </div>
-            <div>
-              <span className="text-[0.625rem] text-muted-foreground">
-                <Trans>Cleared</Trans>
-              </span>
-              <p className="text-sm font-medium tabular-nums text-muted-foreground">
-                {formatMilliAmount(displayClearedBalance)}
-              </p>
-            </div>
-            <div className="w-px h-6 bg-border" />
-            <FlowStat
-              icon={ArrowUpRight}
-              label={t`Inflow`}
-              value={formatMilliAmount(transactionStats.totalInflow)}
-              color="success"
-              size="sm"
-            />
-            <FlowStat
-              icon={ArrowDownRight}
-              label={t`Outflow`}
-              value={formatMilliAmount(transactionStats.totalOutflow)}
-              color="destructive"
-              size="sm"
-            />
-            {revaluationSummary &&
+          <MobileRegisterSummary
+            balances={{
+              current: formatMilliAmount(displayBalanceToday),
+              cleared: formatMilliAmount(displayClearedBalance),
+            }}
+            inflow={formatMilliAmount(transactionStats.totalInflow)}
+            outflow={formatMilliAmount(transactionStats.totalOutflow)}
+            dateRange={dateRange}
+            periodLabel={periodLabel}
+            open={isMobileDatePickerOpen}
+            onOpenChange={setIsMobileDatePickerOpen}
+            onDateRangeChange={handleDateRangeChange}
+            valueChangeSlot={
+              revaluationSummary &&
               revaluationSummary.total !== 0 &&
               selectedAccount &&
-              selectedBudget && (
-                <>
-                  <div className="w-px h-6 bg-border" />
-                  <ValueChangeStat
-                    accountId={selectedAccount.ID}
-                    summary={revaluationSummary}
-                    onBudget={Boolean(selectedAccount.OnBudget)}
-                    formatBudgetMilliAmount={formatBudgetMilliAmount}
-                    formatRate={formatExchangeRate}
-                    accountCurrency={selectedAccount.Currency}
-                    budgetCurrency={selectedBudget.DisplayCurrency}
-                    size="sm"
-                  />
-                </>
-              )}
-          </div>
+              selectedBudget ? (
+                <ValueChangeStat
+                  accountId={selectedAccount.ID}
+                  summary={revaluationSummary}
+                  onBudget={Boolean(selectedAccount.OnBudget)}
+                  formatBudgetMilliAmount={formatBudgetMilliAmount}
+                  formatRate={formatRateForDisplay}
+                  accountCurrency={selectedAccount.Currency}
+                  budgetCurrency={selectedBudget.DisplayCurrency}
+                  size="sm"
+                  variant="row"
+                />
+              ) : null
+            }
+          />
 
           {displayLiabilityInfo && (
-            <div>
+            <div className="overflow-hidden rounded-xl border border-border/60 bg-card">
               {balanceAccountToday > 0 ? (
-                <div className="flex items-start gap-2">
-                  <div className="mt-0.5 text-success">
-                    <CheckCircle2 className="w-4 h-4" />
+                <div className="flex items-start gap-2.5 px-3 py-2.5">
+                  <div className="mt-0.5 shrink-0 text-success">
+                    <CheckCircle2 className="size-4" />
                   </div>
-                  <div>
-                    <div className="text-xs font-medium text-success">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-success">
                       <Trans>Paid off!</Trans>
                     </div>
-                    <div className="text-[0.625rem] text-muted-foreground">
+                    <div className="text-[0.6875rem] text-muted-foreground">
                       <Trans>This liability has a positive balance.</Trans>
                     </div>
                   </div>
@@ -490,7 +443,7 @@ export default function AccountPage() {
                   minPayment={displayLiabilityInfo.minPayment}
                   formatter={maskedFormatter}
                   initial={displayLiabilityInfo.minPayment}
-                  className="-mx-2 w-auto px-2 py-1.5"
+                  className="rounded-[inherit] px-3 py-2.5"
                 />
               )}
             </div>
@@ -498,14 +451,13 @@ export default function AccountPage() {
         </div>
 
         {/* Desktop Header */}
-        <div className="hidden sm:block px-6 pt-4 pb-2">
-          <div className="flex items-center justify-between mb-3">
+        <div className="hidden md:block px-6 pt-4 pb-3 space-y-3">
+          <div className="flex items-center justify-between gap-4">
             <AccountHeader
               accountName={selectedAccount?.Name || ''}
               accountType={selectedAccount?.Type || ''}
               accountCurrency={selectedAccount?.Currency || ''}
               reconciledAt={selectedAccount?.ReconciledAt}
-              AccountIcon={AccountIcon}
             />
             <div className="flex items-center gap-2">
               <AccountDateRangeControls
@@ -548,10 +500,18 @@ export default function AccountPage() {
                   summary={revaluationSummary}
                   onBudget={Boolean(selectedAccount.OnBudget)}
                   formatBudgetMilliAmount={formatBudgetMilliAmount}
-                  formatRate={formatExchangeRate}
+                  formatRate={formatRateForDisplay}
                   accountCurrency={selectedAccount.Currency}
                   budgetCurrency={selectedBudget.DisplayCurrency}
                   size="md"
+                />
+              ) : null
+            }
+            actionsSlot={
+              selectedAccount ? (
+                <ReconcileAccountDialog
+                  account={selectedAccount}
+                  budgetId={selectedBudget?.ID || 0}
                 />
               ) : null
             }
@@ -559,7 +519,7 @@ export default function AccountPage() {
         </div>
 
         {hasMoneyIntegrityIssue && (
-          <div className="px-3 pb-3 sm:px-6">
+          <div className="px-3 pb-3 md:px-6">
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>
@@ -577,8 +537,23 @@ export default function AccountPage() {
           </div>
         )}
 
+        {selectedAccount &&
+          selectedBudget &&
+          selectedAccount.Currency !== selectedBudget.DisplayCurrency && (
+            <div className="px-3 pb-3 md:px-6">
+              <ExchangeRateChangeRow
+                accountId={selectedAccount.ID}
+                summary={revaluationSummary}
+                onBudget={Boolean(selectedAccount.OnBudget)}
+                formatBudgetMilliAmount={formatBudgetMilliAmount}
+                accountCurrency={selectedAccount.Currency}
+                budgetCurrency={selectedBudget.DisplayCurrency}
+              />
+            </div>
+          )}
+
         {/* Transactions Section */}
-        <div className="flex-1 sm:px-6 space-y-6">
+        <div className="flex-1 md:px-6 space-y-6">
           <AccountTransactionsSection
             isTransactionsLoading={isTransactionsLoading}
             transactionsData={registerRows}
@@ -605,6 +580,7 @@ export default function AccountPage() {
                 />
               )
             }
+            hideDesktopActionsRow
           />
         </div>
       </div>

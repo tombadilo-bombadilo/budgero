@@ -1,4 +1,5 @@
 import { MasterPasswordManager } from '@shared/lib/crypto';
+import { clearBiometricSecret } from '@shared/lib/native/capacitor';
 
 import type { QueryClient } from '@tanstack/react-query';
 import { wipeLocalBudgetCopies } from '@shared/lib/local-copies';
@@ -85,6 +86,7 @@ async function resetLocalState(
   queryClient: QueryClient
 ): Promise<void> {
   MasterPasswordManager.clear();
+  void clearBiometricSecret();
 
   clearWebStorage();
   clearCookies();

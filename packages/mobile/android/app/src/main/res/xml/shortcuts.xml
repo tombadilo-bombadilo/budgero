@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press on the app icon. Each shortcut carries a startup intent that
+     ShortcutActivity passes to MainActivity, where AppShellPlugin hands it to the
+     web app. The last one is shown nearest the icon. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="change_server"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_server"
+        android:shortcutShortLabel="@string/shortcut_server">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.budgero.mobile"
+            android:targetClass="app.budgero.mobile.ShortcutActivity">
+            <extra android:name="budgero_intent" android:value="change-server" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_accounts"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_accounts"
+        android:shortcutShortLabel="@string/shortcut_accounts">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.budgero.mobile"
+            android:targetClass="app.budgero.mobile.ShortcutActivity">
+            <extra android:name="budgero_intent" android:value="open-accounts" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_budget"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_budget"
+        android:shortcutShortLabel="@string/shortcut_budget">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.budgero.mobile"
+            android:targetClass="app.budgero.mobile.ShortcutActivity">
+            <extra android:name="budgero_intent" android:value="open-budget" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_transaction"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutShortLabel="@string/shortcut_add_transaction">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.budgero.mobile"
+            android:targetClass="app.budgero.mobile.ShortcutActivity">
+            <extra android:name="budgero_intent" android:value="new-transaction" />
+        </intent>
+    </shortcut>
+</shortcuts>

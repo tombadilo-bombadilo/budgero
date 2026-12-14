@@ -4,6 +4,9 @@ import { subDays } from 'date-fns';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shared/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shared/ui/tabs';
 import { useUiStore } from '@shared/store/useUiStore';
+import { isCryptoCurrency } from '@budgero/core/browser';
+import { useActiveAccounts } from '@entities/account/api/useActiveAccounts';
+import { isLiabilityType } from '@entities/account/model/accountTypes';
 import { useDashboardMetrics } from '@features/analytics/api/useDashboardMetrics';
 import { SpendingBreakdownContent } from '@features/analytics/ui/SpendingBreakdownContent';
 import { SpendingOverviewContent } from '@features/analytics/ui/SpendingOverviewContent';
@@ -51,12 +54,29 @@ function usePeriodMetrics() {
 }
 
 function CashBalanceCard() {
-  const { metrics, formatAmount, formatMilliAmount, platform } = usePeriodMetrics();
+  const { budgetId, metrics, formatAmount, formatMilliAmount, platform } = usePeriodMetrics();
+  const { data: activeAccounts = [] } = useActiveAccounts(budgetId);
   const { totalBalance, balanceChartData, balanceTrend } = metrics;
+  const hasOnBudgetCrypto = useMemo(
+    () =>
+      activeAccounts.some(
+        (account) =>
+          Boolean(account.OnBudget) &&
+          !isLiabilityType(account.Type || '') &&
+          (account.Type?.toLowerCase() === 'crypto' ||
+            (Boolean(account.Currency) && isCryptoCurrency(account.Currency)))
+      ),
+    [activeAccounts]
+  );
   // Charts render decimal currency units; convert milliunits at the mapping.
   const balanceChartDecimal = useMemo(
     () => balanceChartData.map((p) => ({ ...p, balance: toDecimal(asMilli(p.balance)) })),
     [balanceChartData]
+  );
+  const subtitle = hasOnBudgetCrypto ? (
+    <Trans>checking, savings, cash & crypto</Trans>
+  ) : (
+    <Trans>checking, savings & cash</Trans>
   );
 
   if (platform === 'mobile') {
@@ -70,9 +90,7 @@ function CashBalanceCard() {
         <CardContent>
           <div className="text-center mb-4 text-muted-foreground">
             <div className="text-2xl font-medium">{formatMilliAmount(totalBalance)}</div>
-            <div className="text-sm opacity-70">
-              <Trans>checking, savings & cash</Trans>
-            </div>
+            <div className="text-sm opacity-70">{subtitle}</div>
             {balanceTrend.change !== 0 && (
               <TrendIndicator
                 change={balanceTrend.change}
@@ -104,9 +122,7 @@ function CashBalanceCard() {
             <div className="text-4xl font-semibold text-foreground tabular-nums">
               {formatMilliAmount(totalBalance)}
             </div>
-            <div className="text-sm text-muted-foreground mt-1">
-              <Trans>checking, savings & cash</Trans>
-            </div>
+            <div className="text-sm text-muted-foreground mt-1">{subtitle}</div>
             {balanceTrend.change !== 0 && (
               <TrendIndicator
                 change={balanceTrend.change}

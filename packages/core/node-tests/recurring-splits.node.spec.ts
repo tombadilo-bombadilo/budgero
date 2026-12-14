@@ -429,7 +429,16 @@ describe('split lines follow category and account changes', () => {
     await c.s.recurring.updateRecurringTransaction(c.template.id, { active: true });
 
     c.s.categories.restoreDeletedCategories(JSON.parse(JSON.stringify(journal)));
-    expect(dumpDb(c.db)).toEqual(before);
+    // Pausing and resuming the template above stamps its UpdatedAt with the
+    // current second, so leave that one field out of the comparison.
+    const withoutTemplateStamp = (dump: Record<string, unknown[]>) => ({
+      ...dump,
+      recurring_transactions: dump.recurring_transactions.map((row) => ({
+        ...(row as Record<string, unknown>),
+        UpdatedAt: undefined,
+      })),
+    });
+    expect(withoutTemplateStamp(dumpDb(c.db))).toEqual(withoutTemplateStamp(before));
   });
 
   it('two devices replaying the same delete write the same lines', async () => {

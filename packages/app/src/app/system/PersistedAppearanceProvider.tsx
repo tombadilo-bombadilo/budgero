@@ -16,7 +16,7 @@ export function PersistedAppearanceProvider({ children }: { children: ReactNode 
   const { data: dialogBackgroundBlur = true } = useDialogBackgroundBlur();
   const { data: hideZeroAmounts = false } = useHideZeroAmounts();
   const { data: inlineTransactionEntry = false } = useInlineTransactionEntry();
-  const { data: compactRows = false } = useCompactTransactionRows();
+  const { data: compactRows = true } = useCompactTransactionRows();
   const { data: sameDayOrder = 'newest' } = useSameDayTransactionOrder();
   const { data: showTime = false } = useShowTransactionTime();
   const registerDisplay = useMemo(

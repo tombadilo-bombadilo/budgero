@@ -198,6 +198,11 @@ function createMasterPasswordSnapshot(
     isResetting: false,
     resetError: null,
     passwordChangedRemotely: false,
+    biometricEnabled: false,
+    isBiometricPending: false,
+    unlockWithBiometric: async () => {
+      /* no-op */
+    },
     ...overrides,
   };
 }

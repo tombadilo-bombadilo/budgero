@@ -16,7 +16,7 @@ const config = {
   config: {
     protocol_version: 'v1.0.0',
     scanner_version: 'v1.9.0',
-    go_version: 'go1.26.11',
+    go_version: 'go1.26.12',
     scan_level: 'symbol',
   },
 };

@@ -412,6 +412,102 @@ export class LegacyReplayService {
       .some((leg) => Boolean(leg.Reconciled));
   }
 
+  // ---- Format 9: both legs of a transfer are worth the same in the budget
+  // currency (transactions/transfer-balance.ts). Builds before it value each
+  // leg at its own rate, so a write that values a leg of a transfer with a
+  // foreign-currency leg ends differently there.
+
+  /** Any of these rows is a leg of a two-leg transfer that has a foreign-currency leg. */
+  transferValueFollows(transactionIds: readonly unknown[]): boolean {
+    const ids = validIds(transactionIds);
+    for (let index = 0; index < ids.length; index += CHUNK) {
+      const chunk = ids.slice(index, index + CHUNK);
+      const found = getRow<{ Found: number }>(
+        this.db,
+        `SELECT 1 AS Found
+           FROM transactions t
+           JOIN transactions x ON x.TransferID = t.TransferID
+           JOIN accounts xa ON xa.ID = x.AccountID
+           JOIN budgets b ON b.ID = x.BudgetID
+          WHERE t.ID IN (${placeholders(chunk)})
+            AND COALESCE(t.TransferID, '') != ''
+            AND t.TransferID NOT GLOB 'split_transfer_*'
+            AND xa.Currency != b.DisplayCurrency
+          LIMIT 1`,
+        ...chunk
+      );
+      if (found) return true;
+    }
+    return false;
+  }
+
+  /** The transfer with this key has a foreign-currency leg (a new leg joins it). */
+  transferKeyValueFollows(transferId: unknown): boolean {
+    if (typeof transferId !== 'string' || !transferId) return false;
+    if (transferId.startsWith('split_transfer_')) return false;
+    return Boolean(
+      getRow<{ Found: number }>(
+        this.db,
+        `SELECT 1 AS Found
+           FROM transactions x
+           JOIN accounts xa ON xa.ID = x.AccountID
+           JOIN budgets b ON b.ID = x.BudgetID
+          WHERE x.TransferID = ? AND xa.Currency != b.DisplayCurrency
+          LIMIT 1`,
+        transferId
+      )
+    );
+  }
+
+  /** Any of these accounts is in another currency than its budget. */
+  hasForeignAccount(accountIds: readonly unknown[]): boolean {
+    const ids = validIds(accountIds);
+    if (ids.length === 0) return false;
+    return Boolean(
+      getRow<{ Found: number }>(
+        this.db,
+        `SELECT 1 AS Found
+           FROM accounts a JOIN budgets b ON b.ID = a.BudgetID
+          WHERE a.ID IN (${placeholders(ids)}) AND a.Currency != b.DisplayCurrency
+          LIMIT 1`,
+        ...ids
+      )
+    );
+  }
+
+  /** The budget has a two-leg transfer (a pending or stored one) next to a foreign-currency account. */
+  budgetHasForeignTransfers(budgetId: number): boolean {
+    return Boolean(
+      getRow<{ Found: number }>(
+        this.db,
+        `SELECT 1 AS Found
+           FROM transactions t
+           JOIN accounts a ON a.ID = t.AccountID
+           JOIN budgets b ON b.ID = t.BudgetID
+          WHERE t.BudgetID = ?
+            AND COALESCE(t.TransferID, '') != ''
+            AND t.TransferID NOT GLOB 'split_transfer_*'
+            AND a.Currency != b.DisplayCurrency
+          LIMIT 1`,
+        Number(budgetId)
+      )
+    );
+  }
+
+  /** The account holds a leg of a two-leg transfer. */
+  accountHasTransfers(accountId: number): boolean {
+    return Boolean(
+      getRow<{ Found: number }>(
+        this.db,
+        `SELECT 1 AS Found FROM transactions
+          WHERE AccountID = ? AND COALESCE(TransferID, '') != ''
+            AND TransferID NOT GLOB 'split_transfer_*'
+          LIMIT 1`,
+        Number(accountId)
+      )
+    );
+  }
+
   /** Liability start edits now unlock a reconciled start row whose amount changes. */
   accountHasReconciledRows(accountId: number): boolean {
     return Boolean(

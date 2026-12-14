@@ -1,3 +1,4 @@
+import { haptic } from '@shared/lib/haptics';
 import { useLingui } from '@lingui/react/macro';
 import React, { useState, memo, useRef, useCallback, useEffect } from 'react';
 import { useSwipeable } from 'react-swipeable';
@@ -157,9 +158,7 @@ export const SwipeRow = memo(function SwipeRow({
         } else {
           onRightAction?.();
         }
-        if (typeof navigator !== 'undefined' && navigator.vibrate) {
-          navigator.vibrate(10);
-        }
+        haptic('medium');
       }
 
       suppressClickUntilRef.current = Date.now() + 150;

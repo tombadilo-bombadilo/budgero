@@ -5,7 +5,7 @@ import { Button } from '@shared/ui/button';
 import { cn } from '@shared/lib/utils';
 import { buttonizeProps } from '@shared/lib/a11y';
 import { maskFormattedIfEnabled } from '@shared/lib/privacy/mask-numbers';
-import { triggerHapticFeedback } from '@shared/lib/haptics';
+import { haptic } from '@shared/lib/haptics';
 import { useUiStore } from '@shared/store/useUiStore';
 
 export interface CalculatorSheetProps {
@@ -44,7 +44,7 @@ export function CalculatorSheet({
   const decimalButton = decimalSep || '.';
 
   const handleButtonClick = (item: { label: React.ReactNode; value?: string; action?: string }) => {
-    triggerHapticFeedback(10);
+    haptic('light');
     setMobileError(null);
 
     if (item.action === 'clear') {

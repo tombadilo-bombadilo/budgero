@@ -12,6 +12,7 @@
  * converts with the same numbers (and without network) instead of fetching its
  * own, possibly different, rates.
  */
+import { balanceTransferPairs } from '../transactions/transfer-balance.js';
 import type { DatabaseAdapter } from '../../database/index.js';
 import { allRows, getRow, run } from '../../database/sql.js';
 import { convertScaled } from '../../currencies/index.js';
@@ -372,6 +373,9 @@ export function applyBudgetCurrencyChange(
   for (const account of foreignAccountDates(db, budgetId, toCurrency)) {
     reconvertAccount(db, account.accountId, account.currency, toCurrency, book);
   }
+  // Every row was valued again at market rates: transfers keep one budget
+  // value on both legs.
+  balanceTransferPairs(db, { budgetId });
 
   // Assignments are monthly buckets; anchor the conversion mid-month.
   const assignments = allRows<{ CategoryID: number; Amount: number; Month: string }>(

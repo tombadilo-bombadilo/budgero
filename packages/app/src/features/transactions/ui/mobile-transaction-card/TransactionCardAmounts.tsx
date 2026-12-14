@@ -1,6 +1,5 @@
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import type { GetTransactionsByAccountRow, TransactionSplit } from '@budgero/core/browser';
 import { useUiStore } from '@shared/store/useUiStore';
 import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
@@ -62,21 +61,15 @@ export const TransactionCardAmounts = React.memo(function TransactionCardAmounts
       : getPrimaryOutflow(transaction);
 
   return (
-    <div className="text-right">
+    <div className="min-w-0 text-right tabular-nums [overflow-wrap:anywhere]">
       {/* Primary amount display */}
-      <div className="text-xs font-mono font-semibold inline-flex items-center justify-end gap-1 min-[1900px]:text-sm">
+      <div className="text-[0.8125rem] font-semibold min-[1900px]:text-sm">
         {primaryInflow > 0 ? (
-          <>
-            <ArrowDownRight className="h-3 w-3 text-success" />
-            <span className="text-success">+{formatAmount(currentFormatter, primaryInflow)}</span>
-          </>
+          <span className="text-success">+{formatAmount(currentFormatter, primaryInflow)}</span>
         ) : primaryOutflow > 0 ? (
-          <>
-            <ArrowUpRight className="h-3 w-3 text-destructive" />
-            <span className="text-destructive">
-              -{formatAmount(currentFormatter, primaryOutflow)}
-            </span>
-          </>
+          <span className="text-destructive">
+            -{formatAmount(currentFormatter, primaryOutflow)}
+          </span>
         ) : (
           <span className="text-muted-foreground">{formatAmount(currentFormatter, 0)}</span>
         )}
@@ -93,7 +86,7 @@ export const TransactionCardAmounts = React.memo(function TransactionCardAmounts
             accountLocalizer={accountLocalizer}
             globalLocalizer={globalLocalizer}
             approxPrefix="≈ +"
-            className="text-xs text-muted-foreground font-mono"
+            className="text-[0.6875rem] text-muted-foreground"
           />
           <SecondaryAmount
             amount={transaction.OutflowConverted}
@@ -103,13 +96,13 @@ export const TransactionCardAmounts = React.memo(function TransactionCardAmounts
             accountLocalizer={accountLocalizer}
             globalLocalizer={globalLocalizer}
             approxPrefix="≈ -"
-            className="text-xs text-muted-foreground font-mono"
+            className="text-[0.6875rem] text-muted-foreground"
           />
         </>
       )}
 
       {!hideRunningBalance && balanceValue !== null && (
-        <div className="text-xs text-muted-foreground font-mono">
+        <div className="text-[0.6875rem] text-muted-foreground">
           <Trans>Balance: {formatAmount(currentFormatter, balanceValue)}</Trans>
         </div>
       )}

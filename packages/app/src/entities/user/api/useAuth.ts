@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useApiClient } from '@shared/hooks/useApiClient';
 import { useOptionalClerkAuth } from '@shared/hooks/useOptionalClerkAuth';
 import { MasterPasswordManager } from '@shared/lib/crypto';
+import { clearBiometricSecret } from '@shared/lib/native/capacitor';
+import { cancelAllNativeReminders } from '@shared/lib/native/reminders';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
 import { getRuntime } from '@shared/runtime/global';
 import { getConnectivityService } from '@shared/runtime/connectivity-service';
@@ -232,6 +234,8 @@ export function useLogout() {
         } catch (error) {
           console.error('Failed to clear master password cache:', error);
         }
+        void clearBiometricSecret();
+        await cancelAllNativeReminders();
 
         try {
           localStorage.removeItem('master_password_status');

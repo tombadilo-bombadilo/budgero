@@ -20,17 +20,17 @@ import type { CSSProperties } from 'react';
 export const OPAQUE_CARD_SURFACE =
   'bg-card dark:bg-background dark:bg-[linear-gradient(rgb(255_255_255/0.06),rgb(255_255_255/0.06))]';
 
-export const MOBILE_TABLE_GRID = 'grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 items-center';
+export const MOBILE_TABLE_GRID = 'grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-2 items-center';
 
 // before: the label, styled like the header; after: the widest amount,
 // styled like the boldest amount cell (group totals).
 const SIZER_LINES =
-  'before:block before:h-0 before:overflow-hidden before:invisible before:whitespace-nowrap before:text-[0.5625rem] before:font-medium before:uppercase before:tracking-wider after:block after:h-0 after:overflow-hidden after:invisible after:whitespace-nowrap after:text-[0.6875rem] after:font-semibold after:normal-case after:tracking-normal after:tabular-nums';
+  'before:block before:h-0 before:overflow-hidden before:invisible before:whitespace-nowrap before:text-[0.625rem] before:font-medium before:uppercase before:tracking-wider after:block after:h-0 after:overflow-hidden after:invisible after:whitespace-nowrap after:text-xs after:font-semibold after:normal-case after:tracking-normal after:tabular-nums';
 
 export const MOBILE_TABLE_ALLOCATED_CELL = `${SIZER_LINES} before:content-[var(--budget-col-allocated-label)] after:content-[var(--budget-col-allocated-value)]`;
 
 // Category rows show an info icon after the available amount: reserve it.
-export const MOBILE_TABLE_AVAILABLE_CELL = `${SIZER_LINES} before:content-[var(--budget-col-available-label)] after:content-[var(--budget-col-available-value)] after:pr-3.5`;
+export const MOBILE_TABLE_AVAILABLE_CELL = `${SIZER_LINES} before:content-[var(--budget-col-available-label)] before:pr-3.5 after:content-[var(--budget-col-available-value)] after:pr-3.5`;
 
 const cssString = (value: string) => JSON.stringify(value);
 

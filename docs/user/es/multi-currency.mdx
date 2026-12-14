@@ -85,6 +85,25 @@ Esta es la herramienta para: compras con tarjeta en el extranjero (los bancos a�
 
 **Líneas de división que transfieren.** Una línea de división cuyo beneficiario es **Transfer: &lt;cuenta&gt;** mueve esa parte de la transacción a la otra cuenta. Entre cuentas dentro del presupuesto su categoría siempre es Transferencias. Una línea hacia una cuenta fuera del presupuesto puede conservar una categoría (por ejemplo, el pago de una hipoteca) o ninguna, y entonces el dinero sale de Por asignar. Cuando la otra cuenta usa otra moneda, la línea pregunta cuánto se **recibió** allí (o cuánto se **envió desde** allí, en un ingreso), prellenado con el tipo del día: ese importe llega a la otra cuenta tal como lo introduces y se mantiene si después cambias la transacción.
 
+## Ganancias y pérdidas por cambio
+
+Mover dinero entre dos monedas casi nunca sale exacto. El banco aplica su propio tipo de cambio, a menudo con una comisión incluida, así que lo que llega suele valer un poco menos que lo que salió. Budgero te muestra esa diferencia en lugar de ocultarla.
+
+**Antes de guardar.** Cuando una transferencia tiene dos importes escritos (en el formulario, en el diálogo **Tipo de cambio de la transferencia** o al [vincular dos transacciones existentes](/docs/accounts)), Budgero los compara al tipo de cambio de mercado de hoy y te dice el resultado: *Envías 25,00 USD. Recibes 10,00 EUR, que hoy valen 10,84 USD. Pérdida por cambio: 14,16 USD.* Si las dos cuentas están en tu presupuesto, también indica que Por asignar baja (o sube) en ese importe.
+
+**Cómo se cuenta.**
+
+1. Los dos importes se guardan exactamente como aparecen en tus extractos.
+2. Dentro de la transferencia, los dos lados cuentan con el mismo valor en la moneda de tu presupuesto. Una transferencia nunca crea ni quita dinero por sí sola, así que Por asignar y el dinero de tus cuentas siempre coinciden.
+3. Justo después de guardar, la cuenta en moneda extranjera se valora al tipo de cambio de mercado de hoy. La diferencia entre lo que pagaste y lo que el dinero vale ahora es tu ganancia o pérdida por cambio.
+
+**Dónde se ve.**
+
+- En la cuenta en moneda extranjera, como una fila de solo lectura **Variación del tipo de cambio** encima de las transacciones. No es una transacción: el saldo en la moneda de la cuenta no ha cambiado. Haz clic en ella para ver las últimas variaciones y una explicación.
+- En el desglose de **Por asignar**, como **Variaciones del tipo de cambio**. Ahí solo cuentan las cuentas dentro del presupuesto; una cuenta de seguimiento cambia tu patrimonio neto.
+
+Budgero guarda un número así por cuenta y día. Incluye la ganancia o pérdida por cambio de las transferencias de ese día junto con el movimiento normal del tipo de cambio de ese día sobre el dinero que tienes en esa moneda. Si corriges o eliminas la transferencia, el número se corrige al instante.
+
 ## Tipos de cambio manuales: presupuestar sin fuente de tipos de cambio
 
 Los tipos de cambio manuales son tipos fijos que introduces tú mismo, que se usan cuando no hay tipos obtenidos automáticamente — [sin conexión](/docs/offline), o en una instancia [autoalojada](/docs/self-hosting-guide) que no has conectado a una API de tipos de cambio. Configúralos una vez para los pares que uses y multidivisa sigue funcionando sin red alguna; siempre puedes ajustar transacciones individuales con sustituciones más tarde.

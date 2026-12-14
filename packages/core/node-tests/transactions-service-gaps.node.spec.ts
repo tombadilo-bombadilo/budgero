@@ -252,12 +252,14 @@ describe('transfer partner sync with rates', () => {
       null,
       1.2
     );
+    // The leg with the user's rate sets the transfer's budget value; the other
+    // leg takes it (both legs are the same 100 EUR).
     expect(amounts(s, sent)).toEqual({
       inNative: 0,
       outNative: 100_000,
       inConv: 0,
-      outConv: 110_000,
-      rate: 1.1,
+      outConv: 120_000,
+      rate: 1.2,
       override: false,
     });
     expect(amounts(s, received)).toEqual({
@@ -279,28 +281,25 @@ describe('transfer partner sync with rates', () => {
       'Move'
     );
 
+    // 50 EUR sent is 50 EUR received, worth 60 USD at the user's rate on both legs.
     expect(amounts(s, sent)).toEqual({
       inNative: 0,
       outNative: 50_000,
       inConv: 0,
-      outConv: 55_000,
-      rate: 1.1,
+      outConv: 60_000,
+      rate: 1.2,
       override: false,
     });
-    // characterization: looks wrong, see report. The partner mirrors the sent
-    // leg's budget amount (55.00 USD) and divides it by its own manual rate, so
-    // a same-currency EUR -> EUR transfer ends with 50.00 EUR sent but 45.833
-    // EUR received.
     expect(amounts(s, received)).toEqual({
-      inNative: 45_833,
+      inNative: 50_000,
       outNative: 0,
-      inConv: 55_000,
+      inConv: 60_000,
       outConv: 0,
       rate: 1.2,
       override: true,
     });
-    expect(balances(s, a.ID)).toEqual({ native: -50_000, converted: -55_000 });
-    expect(balances(s, b.ID)).toEqual({ native: 45_833, converted: 55_000 });
+    expect(balances(s, a.ID)).toEqual({ native: -50_000, converted: -60_000 });
+    expect(balances(s, b.ID)).toEqual({ native: 50_000, converted: 60_000 });
   });
 
   it('a cross-currency sent leg edit scales a received leg with a pinned rate', async () => {
@@ -345,15 +344,16 @@ describe('transfer partner sync with rates', () => {
       'Out'
     );
 
+    // 200 EUR * 35.1M / 23.4M = 300 EUR, valued at the leg's own 1.3 rate; the
+    // sent leg is worth the same (390 USD), not its market value (351 USD).
     expect(amounts(s, sent)).toEqual({
       inNative: 0,
       outNative: 35_100_000,
       inConv: 0,
-      outConv: 351_000,
-      rate: 0.01,
+      outConv: 390_000,
+      rate: 390 / 35_100,
       override: false,
     });
-    // 200 EUR * 35.1M / 23.4M = 300 EUR, valued at the leg's own 1.3 rate.
     expect(amounts(s, received)).toEqual({
       inNative: 300_000,
       outNative: 0,

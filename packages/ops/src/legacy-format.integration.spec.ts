@@ -858,11 +858,19 @@ describe('format 6: reconciled amount edits and cross-currency transfer legs (v1
       await services.accounts.createAccount('Euro', budgetId, 'checking', 'EUR', asMilli(0))
     ).ID;
     const cross = await addTransfer('cross', euro, 800);
-    // The sent leg now scales the received leg (format 7); the received leg
-    // keeps the sent amount as in v1.21.5 (format 6 for the kept partner).
-    expect(await edit(cross.source)).toBe(7);
-    expect(await edit(cross.destination, 'InflowNative')).toBe(6);
-    expect(await edit(cross.source, 'ExchangeRate')).toBe(6);
+    // The sent leg scales the received leg (format 7) and the received leg
+    // keeps the sent amount (format 6); from format 9 both legs then share one
+    // budget value, so every amount or rate edit of such a leg asks for 9.
+    expect(await edit(cross.source)).toBe(9);
+    expect(await edit(cross.destination, 'InflowNative')).toBe(9);
+    expect(await edit(cross.source, 'ExchangeRate')).toBe(9);
+    expect(
+      await sentFormat('transactions.updateColumn', {
+        id: cross.source,
+        columnName: 'Memo',
+        newValue: 'x',
+      })
+    ).toBe(2);
     expect(
       await sentFormat('transactions.restoreAmounts', {
         id: cross.source,
@@ -875,10 +883,10 @@ describe('format 6: reconciled amount edits and cross-currency transfer legs (v1
           ExchangeRateOverride: false,
         },
       })
-    ).toBe(7);
+    ).toBe(9);
   });
 
-  it('rules.execute: a cross-currency sent leg among the matched rows (format 7)', async () => {
+  it('rules.execute: a leg of a cross-currency transfer among the matched rows (format 9)', async () => {
     await services.currency.saveRate('EUR', 'USD', 1.25, '2026-09-10', budgetId);
     const euro = (
       await services.accounts.createAccount('Euro', budgetId, 'checking', 'EUR', asMilli(0))
@@ -892,11 +900,14 @@ describe('format 6: reconciled amount edits and cross-currency transfer legs (v1
     const cross = await addTransfer('fx-rule', euro, 800);
     const only = (ids: number[]) =>
       sentFormat('rules.execute', { ruleId: memoRule.id, options: { transactionIds: ids } });
-    expect(await only([cross.destination])).toBe(2);
-    expect(await only([cross.source])).toBe(7);
+    // Any rule rewrites the amounts of the rows it matches: the pair is valued again.
+    expect(await only([cross.destination])).toBe(9);
+    expect(await only([cross.source])).toBe(9);
+    const plain = await addRow(checking, 1000);
+    expect(await only([plain])).toBe(2);
   });
 
-  it('transactions.updateTransferRate and custom rates: only with a reconciled leg', async () => {
+  it('transactions.updateTransferRate and custom rates: a cross-currency transfer (format 9)', async () => {
     await services.currency.saveRate('EUR', 'USD', 1.25, '2026-09-10', budgetId);
     const euro = (
       await services.accounts.createAccount('Euro', budgetId, 'checking', 'EUR', asMilli(0))
@@ -911,11 +922,12 @@ describe('format 6: reconciled amount edits and cross-currency transfer legs (v1
       endDate: null,
       budgetId,
     };
-    expect(await sentFormat('transactions.updateTransferRate', rate)).toBe(2);
-    expect(await sentFormat('currency.customRates.add', customRate)).toBe(2);
+    // Format 6 for a reconciled leg; format 9 since both legs share one budget value.
+    expect(await sentFormat('transactions.updateTransferRate', rate)).toBe(9);
+    expect(await sentFormat('currency.customRates.add', customRate)).toBe(9);
     lock(destination);
-    expect(await sentFormat('transactions.updateTransferRate', rate)).toBe(6);
-    expect(await sentFormat('currency.customRates.add', customRate)).toBe(6);
+    expect(await sentFormat('transactions.updateTransferRate', rate)).toBe(9);
+    expect(await sentFormat('currency.customRates.add', customRate)).toBe(9);
   });
 
   it('transactions.saveSplits: a reconciled parent', async () => {

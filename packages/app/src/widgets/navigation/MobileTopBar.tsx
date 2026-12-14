@@ -76,17 +76,17 @@ export function MobileTopBar() {
       {/* Top Bar */}
       <div
         ref={topBarRef}
-        className="sticky top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center px-4 py-3 border-b bg-card relative"
+        className="sticky top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center border-b bg-card px-4 py-3 relative"
         data-mobile-top-bar
       >
         {/* Left: Budget selector and sync status */}
-        <div className="flex items-center gap-2 justify-start">
+        <div className="flex items-center justify-start gap-2">
           {/* Budget Selector with full management functionality */}
           <DropdownMenu open={budgetDropdownOpen} onOpenChange={setBudgetDropdownOpen}>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="h-10 w-10 rounded-full p-0">
                 {selectedBudget ? (
-                  <div className="flex aspect-square h-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                  <div className="flex h-8 aspect-square items-center justify-center rounded-full bg-primary text-primary-foreground">
                     {getBudgetIcon(selectedBudget.BadgeIcon) || <Wallet className="h-4 w-4" />}
                   </div>
                 ) : (

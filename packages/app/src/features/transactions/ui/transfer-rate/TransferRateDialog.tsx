@@ -8,7 +8,9 @@ import {
   useUpdateTransferAmounts,
   useUpdateTransferRate,
 } from '@entities/transaction/api/useTransactions';
+import { useAccounts } from '@entities/account/api/useAccounts';
 import { formatNativeAmount } from '@entities/currency/lib/currency-utils';
+import { ExchangeDifferenceNote } from '@entities/currency/ui/ExchangeDifferenceNote';
 import {
   formatExchangeRate,
   isUnusualExchangeRateChange,
@@ -23,6 +25,8 @@ import { ConfirmDialog } from '@shared/ui/confirm-dialog';
 import { Input } from '@shared/ui/input';
 import { Label } from '@shared/ui/label';
 import { Spinner } from '@shared/ui/spinner';
+import { useRefreshTransferMemos } from '@features/transactions/api/useRefreshTransferMemos';
+import { runUndoGroup } from '@shared/mutations/UndoStore';
 import { calculateImpliedTransferRate } from '../add-transaction/add-transaction.utils';
 import { confirmReconciledEdit } from '../reconciled-edit/reconciled-edit-confirm';
 
@@ -54,6 +58,13 @@ export function TransferRateDialog({ transferId, compact = false }: TransferRate
   const { data: details, isLoading } = useTransferRateDetails(open ? transferId : null);
   const updateRate = useUpdateTransferRate();
   const updateAmounts = useUpdateTransferAmounts();
+  const refreshTransferMemos = useRefreshTransferMemos();
+
+  const { data: accounts } = useAccounts(details?.budgetId ?? 0, open && Boolean(details));
+  const isOnBudget = (accountId: number | undefined) =>
+    Boolean(accounts?.find((account) => account.ID === accountId)?.OnBudget);
+  const bothOnBudget =
+    isOnBudget(details?.source.accountId) && isOnBudget(details?.destination.accountId);
 
   const dirty = rateDirty || amounts !== null;
   React.useEffect(() => {
@@ -138,18 +149,27 @@ export function TransferRateDialog({ transferId, compact = false }: TransferRate
       keepOpen.current = true;
       return;
     }
+    // The change and the memo note it rewrites are one undo step.
+    const legs = [details.source, details.destination] as const;
+    const refreshMemos = () => refreshTransferMemos(legs[0], legs[1]);
     if (amounts) {
-      await updateAmounts.mutateAsync({
-        transferId,
-        sentAmount: amounts.sent,
-        receivedAmount: amounts.received,
+      await runUndoGroup(t`Transfer amounts updated`, async () => {
+        await updateAmounts.mutateAsync({
+          transferId,
+          sentAmount: amounts.sent,
+          receivedAmount: amounts.received,
+        });
+        await refreshMemos();
       });
       toast.success(t`Transfer amounts updated`, {
         description: `${formatNativeAmount(amounts.sent, details.source.currency)} ${details.source.currency} → ${formatNativeAmount(amounts.received, details.destination.currency)} ${details.destination.currency}`,
       });
       return;
     }
-    await updateRate.mutateAsync({ transferId, rate: parsedRate });
+    await runUndoGroup(t`Transfer rate updated`, async () => {
+      await updateRate.mutateAsync({ transferId, rate: parsedRate });
+      await refreshMemos();
+    });
     toast.success(t`Transfer rate updated`, {
       description: `1 ${details.source.currency} = ${formatExchangeRate(parsedRate)} ${details.destination.currency}`,
     });
@@ -247,6 +267,16 @@ export function TransferRateDialog({ transferId, compact = false }: TransferRate
               </div>
             </div>
 
+            {isCrossCurrency && amountsValid && (
+              <ExchangeDifferenceNote
+                sentAmount={sentAmount}
+                receivedAmount={receivedAmount}
+                sourceCurrency={details.source.currency}
+                destinationCurrency={details.destination.currency}
+                readyToAssign={bothOnBudget ? 'counts' : undefined}
+              />
+            )}
+
             <div className="space-y-1.5">
               <Label htmlFor={`transfer-rate-${transferId}`}>
                 <Trans>1 {details.source.currency} equals</Trans>
@@ -297,6 +327,12 @@ export function TransferRateDialog({ transferId, compact = false }: TransferRate
                   ? '1'
                   : formatExchangeRate(details.destination.budgetRate)}{' '}
                 {details.budgetCurrency}
+              </p>
+              <p className="pt-1">
+                <Trans>
+                  Both sides of a transfer count as the same value in your budget, so one of these
+                  rates follows from the two amounts.
+                </Trans>
               </p>
               {details.transferRateOverride && (
                 <p className="pt-1 text-primary">

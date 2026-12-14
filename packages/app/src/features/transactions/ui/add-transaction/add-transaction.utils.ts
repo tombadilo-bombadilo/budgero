@@ -8,7 +8,7 @@ import { t } from '@lingui/core/macro';
 import { format } from 'date-fns';
 import { scaledToDecimal } from '@budgero/core/browser';
 
-import { formatNativeAmount } from '@entities/currency/lib/currency-utils';
+import { transferAmountsSuffix } from '@features/transactions/lib/transfer-amounts-memo';
 import type { TransactionType } from '@features/transactions/api/useTransactionForm';
 
 export interface TransferRateOverrides {
@@ -273,7 +273,7 @@ export function formatTransferMemo(params: {
   let transferMemo = `${fromAccountName} → ${toAccountName}${memo ? `: ${memo}` : ''}`;
 
   if (needsConversion) {
-    transferMemo += ` (${formatNativeAmount(amount, fromCurrency)} ${fromCurrency} → ${formatNativeAmount(convertedAmount, toCurrency)} ${toCurrency})`;
+    transferMemo += transferAmountsSuffix(amount, fromCurrency, convertedAmount, toCurrency);
   }
 
   return transferMemo;

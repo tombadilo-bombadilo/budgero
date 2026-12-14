@@ -1,0 +1,3 @@
+# The root .gitignore drops anything named "main" (the Go binary); keep the
+# Android source set.
+!android/app/src/main/

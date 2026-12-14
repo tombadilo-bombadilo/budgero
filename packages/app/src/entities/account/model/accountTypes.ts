@@ -1,20 +1,21 @@
 import { msg } from '@lingui/core/macro';
 import type { MessageDescriptor } from '@lingui/core';
-import {
-  Wallet,
-  PiggyBank,
-  Coins,
-  CreditCard,
-  Landmark,
-  Home,
-  Building2,
-  Package,
-  TrendingUp,
-  Briefcase,
-  Bitcoin,
-  type LucideIcon,
-} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { AccountTypeEnum } from '@budgero/core/browser';
+
+import {
+  CheckingIcon,
+  SavingsIcon,
+  CashIcon,
+  CreditIcon,
+  LoanIcon,
+  MortgageIcon,
+  RealEstateIcon,
+  OtherAssetIcon,
+  InvestmentIcon,
+  RetirementIcon,
+  CryptoAccountIcon,
+} from './accountIcons';
 
 // The canonical vocabulary lives in core (it owns what accounts.Type means);
 // this module layers UI metadata (icons, colors, copy) on top of it.
@@ -35,7 +36,7 @@ export const ACCOUNT_TYPES: Record<AccountTypeEnum, AccountTypeDefinition> = {
     category: 'asset',
     budgetType: 'always-on',
     color: 'var(--color-account-checking)',
-    icon: Wallet,
+    icon: CheckingIcon,
     description: msg`Primary spending account for everyday transactions`,
   },
   [AccountTypeEnum.SAVINGS]: {
@@ -43,7 +44,7 @@ export const ACCOUNT_TYPES: Record<AccountTypeEnum, AccountTypeDefinition> = {
     category: 'asset',
     budgetType: 'always-on',
     color: 'var(--color-account-savings)',
-    icon: PiggyBank,
+    icon: SavingsIcon,
     description: msg`Savings account for storing money and earning interest`,
   },
   [AccountTypeEnum.CASH]: {
@@ -51,7 +52,7 @@ export const ACCOUNT_TYPES: Record<AccountTypeEnum, AccountTypeDefinition> = {
     category: 'asset',
     budgetType: 'always-on',
     color: 'var(--color-account-cash)',
-    icon: Coins,
+    icon: CashIcon,
     description: msg`Physical cash and petty cash funds`,
   },
   [AccountTypeEnum.CREDIT]: {
@@ -59,7 +60,7 @@ export const ACCOUNT_TYPES: Record<AccountTypeEnum, AccountTypeDefinition> = {
     category: 'liability',
     budgetType: 'flexible',
     color: 'var(--color-account-credit)',
-    icon: CreditCard,
+    icon: CreditIcon,
     description: msg`Credit cards and revolving credit accounts`,
   },
   [AccountTypeEnum.LOAN]: {
@@ -67,7 +68,7 @@ export const ACCOUNT_TYPES: Record<AccountTypeEnum, AccountTypeDefinition> = {
     category: 'liability',
     budgetType: 'flexible',
     color: 'var(--color-account-loan)',
-    icon: Landmark,
+    icon: LoanIcon,
     description: msg`Personal loans, auto loans, and installment debt`,
   },
   [AccountTypeEnum.MORTGAGE]: {
@@ -75,7 +76,7 @@ export const ACCOUNT_TYPES: Record<AccountTypeEnum, AccountTypeDefinition> = {
     category: 'liability',
     budgetType: 'always-off',
     color: 'var(--color-account-mortgage)',
-    icon: Home,
+    icon: MortgageIcon,
     description: msg`Home mortgage and real estate loans`,
   },
   [AccountTypeEnum.REAL_ESTATE]: {
@@ -83,7 +84,7 @@ export const ACCOUNT_TYPES: Record<AccountTypeEnum, AccountTypeDefinition> = {
     category: 'asset',
     budgetType: 'always-off',
     color: 'var(--color-account-real-estate)',
-    icon: Building2,
+    icon: RealEstateIcon,
     description: msg`Property investments and real estate holdings`,
   },
   [AccountTypeEnum.OTHER_ASSET]: {
@@ -91,7 +92,7 @@ export const ACCOUNT_TYPES: Record<AccountTypeEnum, AccountTypeDefinition> = {
     category: 'asset',
     budgetType: 'always-off',
     color: 'var(--color-account-other-asset)',
-    icon: Package,
+    icon: OtherAssetIcon,
     description: msg`Vehicles, collectibles, and other valuable assets`,
   },
   [AccountTypeEnum.INVESTMENT]: {
@@ -99,7 +100,7 @@ export const ACCOUNT_TYPES: Record<AccountTypeEnum, AccountTypeDefinition> = {
     category: 'asset',
     budgetType: 'always-off',
     color: 'var(--color-account-investment)',
-    icon: TrendingUp,
+    icon: InvestmentIcon,
     description: msg`Brokerage accounts, stocks, bonds, and mutual funds`,
   },
   [AccountTypeEnum.RETIREMENT]: {
@@ -107,7 +108,7 @@ export const ACCOUNT_TYPES: Record<AccountTypeEnum, AccountTypeDefinition> = {
     category: 'asset',
     budgetType: 'always-off',
     color: 'var(--color-account-retirement)',
-    icon: Briefcase,
+    icon: RetirementIcon,
     description: msg`401(k), IRA, pension, and other retirement accounts`,
   },
   [AccountTypeEnum.CRYPTO]: {
@@ -115,7 +116,7 @@ export const ACCOUNT_TYPES: Record<AccountTypeEnum, AccountTypeDefinition> = {
     category: 'asset',
     budgetType: 'flexible',
     color: 'var(--color-account-investment)',
-    icon: Bitcoin,
+    icon: CryptoAccountIcon,
     description: msg`Wallets and exchange balances held in cryptocurrency`,
   },
 };

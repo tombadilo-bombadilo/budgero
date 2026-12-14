@@ -31,6 +31,7 @@ import {
   type CategoryFinancials,
   type GoalProgress,
   GoalCalculations,
+  GoalType,
   getCycleMonths,
 } from '@budgero/core/browser';
 import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
@@ -109,8 +110,10 @@ interface BreakdownItemsListProps {
   items: GoalProgress['breakdown']['items'];
   values?: GoalProgress['breakdown']['values'];
   formatter: Intl.NumberFormat;
-  /** Full-view variant: larger rows, muted labels, descriptions as hover hints. */
+  /** Full-view variant: muted labels, descriptions as hover hints. */
   showDescriptions?: boolean;
+  /** Smaller text scale when embedded inside an expanded category row. */
+  compact?: boolean;
 }
 
 function BreakdownItemsList({
@@ -118,6 +121,7 @@ function BreakdownItemsList({
   values,
   formatter,
   showDescriptions = false,
+  compact = false,
 }: BreakdownItemsListProps) {
   return (
     <div className="space-y-1">
@@ -140,7 +144,13 @@ function BreakdownItemsList({
         return showDescriptions ? (
           // Card variant: label and value on one line. The helper text is a
           // hover hint, not a second line under every row.
-          <div key={idx} className="flex items-baseline justify-between gap-3 text-sm">
+          <div
+            key={idx}
+            className={cn(
+              'flex items-baseline justify-between gap-3',
+              compact ? 'text-xs' : 'text-sm'
+            )}
+          >
             <span
               className="min-w-0 text-muted-foreground"
               title={
@@ -297,7 +307,7 @@ export function GoalCard({
     return (
       <div
         className={cn(
-          'rounded-md border border-dashed border-border/40 dark:border-white/10 bg-muted/10 dark:bg-white/[0.03] px-2.5 py-1.5 text-xs flex items-center justify-between',
+          'rounded-xl border border-dashed border-border/70 dark:border-white/15 bg-card/80 dark:bg-white/[0.04] px-3 py-2 text-xs flex items-center justify-between',
           highlightCreate && 'ring-2 ring-primary/40',
           className
         )}
@@ -363,7 +373,7 @@ export function GoalCard({
     return (
       <div
         className={cn(
-          'rounded-md border border-border/40 bg-muted/20 px-2.5 py-2 text-xs text-muted-foreground dark:border-white/10 dark:bg-white/[0.06]',
+          'rounded-xl border border-border/70 bg-card px-3 py-2.5 text-xs text-muted-foreground shadow-xs dark:border-white/10 dark:bg-white/[0.06]',
           className
         )}
       >
@@ -448,21 +458,27 @@ export function GoalCard({
     targetDisplay?.rateSource === 'missing' || targetDisplay?.rateSource === 'stale';
 
   return (
-    <div className={className}>
+    <div
+      className={cn(
+        embedded &&
+          'rounded-xl border border-border/70 bg-card p-2.5 shadow-xs dark:border-white/10 dark:bg-white/[0.04]',
+        className
+      )}
+    >
       {/* Title row. The category name is not repeated: the panel or row
           around the card already names it. min-w-0 + wrapping: in a narrow
           panel (or a long translation) the title must wrap instead of pushing
           the buttons out of view. */}
-      <div className={cn('flex items-start justify-between gap-2', embedded ? 'pb-2' : 'pb-3')}>
+      <div className={cn('flex items-start justify-between gap-2', embedded ? 'pb-1.5' : 'pb-3')}>
         <CardTitle
           className={cn(
             'flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 break-words',
-            embedded ? 'text-sm' : 'text-base'
+            embedded ? 'text-xs font-semibold' : 'text-base'
           )}
         >
           {/* Icon and label wrap as one unit: the icon never sits alone on a line. */}
-          <span className="flex min-w-0 items-start gap-2">
-            <span className="mt-[0.15em] shrink-0">{getGoalTypeIcon()}</span>
+          <span className="flex min-w-0 items-start gap-1.5">
+            <span className="mt-[0.1em] shrink-0">{getGoalTypeIcon()}</span>
             <span className={cn('min-w-0', embedded && 'truncate')}>{getGoalTypeLabel()}</span>
           </span>
           {cadenceLabel && (
@@ -500,7 +516,7 @@ export function GoalCard({
         </div>
       </div>
 
-      <div className={embedded ? 'space-y-3' : 'space-y-4'}>
+      <div className={embedded ? 'space-y-2.5' : 'space-y-4'}>
         {/* Headline: how far along, against what. */}
         <div className="space-y-1.5" data-testid="goal-card-headline">
           <div className="flex items-baseline justify-between gap-3">
@@ -509,19 +525,25 @@ export function GoalCard({
               formatter={(v) => formatter.format(toDecimal(roundMilli(v)))}
               className={cn(
                 'min-w-0 font-mono font-semibold tabular-nums',
-                embedded ? 'text-sm' : 'text-lg'
+                embedded ? 'text-[0.8125rem]' : 'text-lg'
               )}
             />
             <AnimatedNumber
               value={headline.percentage}
               formatter={(v) => `${Math.round(v)}%`}
               rounding="integer"
-              className="shrink-0 text-sm font-medium tabular-nums text-muted-foreground"
+              className={cn(
+                'shrink-0 font-medium tabular-nums text-muted-foreground',
+                embedded ? 'text-xs' : 'text-sm'
+              )}
             />
           </div>
           <Progress value={headline.percentage} className="h-1.5" aria-label={t`Goal progress`} />
           <div
-            className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground"
+            className={cn(
+              'flex flex-wrap items-center gap-x-1 text-muted-foreground',
+              embedded ? 'text-[0.6875rem]' : 'text-xs'
+            )}
             data-testid="goal-card-target"
           >
             {targetDisplay?.currency ? (
@@ -548,6 +570,13 @@ export function GoalCard({
                 <Trans>of {formatMilli(formatter, goal.Target)}</Trans>
               </span>
             )}
+            {goal.Type === GoalType.MONTHLY &&
+              headline.amount !== Math.max(0, finances.available) && (
+                <span className="text-muted-foreground/80">
+                  {' · '}
+                  <Trans>funded before spending</Trans>
+                </span>
+              )}
           </div>
           {currencyWarning && (
             <p
@@ -562,7 +591,11 @@ export function GoalCard({
 
         {/* The one thing to do (or the good news). */}
         <div
-          className={cn('rounded-md px-3 py-2 text-sm', getStatusColor(progress.status))}
+          className={cn(
+            'rounded-md',
+            embedded ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-sm',
+            getStatusColor(progress.status)
+          )}
           data-testid="goal-card-status"
         >
           <div className="flex items-start gap-2">
@@ -596,9 +629,15 @@ export function GoalCard({
               values={progress.breakdown.values}
               formatter={formatter}
               showDescriptions
+              compact={embedded}
             />
             {timeMetrics?.targetDate && (
-              <div className="flex items-baseline justify-between gap-3 text-sm">
+              <div
+                className={cn(
+                  'flex items-baseline justify-between gap-3',
+                  embedded ? 'text-xs' : 'text-sm'
+                )}
+              >
                 <span className="text-muted-foreground">
                   <Trans>Target Date</Trans>
                 </span>
@@ -606,7 +645,12 @@ export function GoalCard({
               </div>
             )}
             {timeMetrics?.monthsRemaining !== undefined && (
-              <div className="flex items-baseline justify-between gap-3 text-sm">
+              <div
+                className={cn(
+                  'flex items-baseline justify-between gap-3',
+                  embedded ? 'text-xs' : 'text-sm'
+                )}
+              >
                 <span className="text-muted-foreground">
                   <Trans>Months Remaining</Trans>
                 </span>
