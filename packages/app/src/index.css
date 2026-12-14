@@ -994,6 +994,13 @@
    Base layer & layout
    ═══════════════════════════════════════════════ */
 
+/* Room at the end of a scrolling page. The bottom navigation sets its measured
+   height only while it is on screen, so this fits every width, text size and
+   gesture bar. Unlayered on purpose: it wins over p-* and sm:p-* utilities. */
+.page-bottom {
+  padding-bottom: calc(var(--mobile-bottom-nav-height, 0px) + 1.5rem);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

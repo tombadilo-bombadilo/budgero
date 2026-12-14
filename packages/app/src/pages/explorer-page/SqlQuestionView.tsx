@@ -178,7 +178,7 @@ export function SqlQuestionView({
         </SheetContent>
       </Sheet>
 
-      <div className="min-w-0 flex-1 space-y-4 p-4 pb-24 sm:p-6 md:pb-6">
+      <div className="min-w-0 flex-1 space-y-4 p-4 page-bottom sm:p-6">
         <QuestionHeader
           title={title}
           subtitle={

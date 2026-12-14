@@ -170,7 +170,7 @@ export function DirectoryManagerPage<
 
   if (!budgetId) {
     return (
-      <div className="container max-w-3xl mx-auto p-4 sm:p-6 pb-20 sm:pb-6">
+      <div className="container max-w-3xl mx-auto p-4 sm:p-6 page-bottom">
         <Card>
           <CardHeader>
             <CardTitle>{config.pageTitle}</CardTitle>
@@ -182,7 +182,7 @@ export function DirectoryManagerPage<
   }
 
   return (
-    <div className="container max-w-4xl mx-auto p-4 sm:p-6 pb-20 sm:pb-6 space-y-6">
+    <div className="container max-w-4xl mx-auto p-4 sm:p-6 page-bottom space-y-6">
       {config.header}
 
       <Card>

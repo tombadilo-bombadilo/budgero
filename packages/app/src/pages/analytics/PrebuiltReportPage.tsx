@@ -60,7 +60,7 @@ function PrebuiltReport({ report }: { report: ReportKey }) {
   const asQuestion = prebuiltQuestion(report, state.selections);
 
   return (
-    <div className="w-full space-y-4 p-4 pb-24 sm:p-6 md:pb-6">
+    <div className="w-full space-y-4 p-4 page-bottom sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="space-y-1">
           <BackToReports />
