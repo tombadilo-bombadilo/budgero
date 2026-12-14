@@ -52,6 +52,12 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: 'fixed',
+        title: 'Budgero starts offline after the first sign-in',
+        description:
+          'After a fresh install you had to open Budgero online twice before it could start without a connection. Once is enough now. Budgero also no longer asks you to sign in again when you are only offline.',
+      },
+      {
+        type: 'fixed',
         title: 'Correct yearly saving when you change plan',
         description:
           'The plan change window showed a fixed 17% saving for the yearly plan. It now calculates the saving from the current prices.',
