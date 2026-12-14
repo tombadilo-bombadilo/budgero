@@ -40,6 +40,12 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: 'fixed',
+        title: 'Self-hosted: removing admin rights works at once',
+        description:
+          'On self-hosted servers, a user whose admin rights were removed kept admin access until their login expired (24 hours by default). The server now checks the role on every request. We recommend this update if you share a self-hosted server. If you removed an admin before, check the user list for accounts you do not know.',
+      },
+      {
+        type: 'fixed',
         title: 'Nothing hides behind the bottom bar',
         description:
           'On phones and foldables, the end of some pages was covered by the bottom navigation. Every page now scrolls fully into view.',
