@@ -52,7 +52,7 @@ export default function AccessKeysPage() {
   });
 
   return (
-    <div className="container max-w-3xl mx-auto p-4 sm:p-6 space-y-6 pb-24 sm:pb-6">
+    <div className="container max-w-3xl mx-auto p-4 sm:p-6 space-y-6 page-bottom">
       <SettingsPageHeader
         title={t`Access keys`}
         description={t`Connect the Budgero command line tool or an AI assistant (MCP) to your budget.`}

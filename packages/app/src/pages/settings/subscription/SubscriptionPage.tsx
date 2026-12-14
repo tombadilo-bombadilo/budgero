@@ -20,7 +20,7 @@ export default function SubscriptionPage() {
 
   if (requiresOnline) {
     return (
-      <div className="container max-w-5xl mx-auto p-6 pb-24 md:pb-6">
+      <div className="container max-w-5xl mx-auto p-6 page-bottom">
         <Alert variant="default" className="border border-dashed">
           <WifiOff className="h-4 w-4" />
           <AlertTitle>
@@ -39,7 +39,7 @@ export default function SubscriptionPage() {
 
   if (userLoading) {
     return (
-      <div className="container max-w-4xl mx-auto p-6 pb-24 md:pb-6">
+      <div className="container max-w-4xl mx-auto p-6 page-bottom">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-gray-200 rounded w-1/3" />
           <div className="h-32 bg-gray-200 rounded" />
@@ -52,7 +52,7 @@ export default function SubscriptionPage() {
   if (!user) return null;
 
   return (
-    <div className="container max-w-4xl mx-auto p-6 pb-24 md:pb-6 space-y-8">
+    <div className="container max-w-4xl mx-auto p-6 page-bottom space-y-8">
       <SettingsPageHeader
         title={t`Subscription`}
         description={t`Manage your Budgero subscription and billing preferences`}

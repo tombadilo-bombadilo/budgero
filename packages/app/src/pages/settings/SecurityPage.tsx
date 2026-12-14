@@ -435,7 +435,7 @@ export default function SecurityPage() {
     setShowConfirmPassword(false);
   };
   return (
-    <div className="container max-w-4xl mx-auto p-4 sm:p-6 pb-20 sm:pb-6 space-y-6 sm:space-y-8">
+    <div className="container max-w-4xl mx-auto p-4 sm:p-6 page-bottom space-y-6 sm:space-y-8">
       <SettingsPageHeader
         title={t`Security & Privacy`}
         description={t`Manage your security settings and privacy preferences`}

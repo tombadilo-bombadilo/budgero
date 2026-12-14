@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+// Release signing: BUDGERO_ANDROID_SIGNING points to a properties file outside
+// the repo (storeFile, storePassword, keyAlias, keyPassword). Without it the
+// release build is unsigned.
+def signingFile = System.getenv('BUDGERO_ANDROID_SIGNING')
+def signingProps = new Properties()
+if (signingFile) {
+    file(signingFile).withInputStream { signingProps.load(it) }
+}
+
 android {
     namespace = "app.budgero.mobile"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +16,8 @@ android {
         applicationId "app.budgero.mobile"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 9
-        versionName "1.27.1"
+        versionCode 12
+        versionName "1.27.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +25,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (signingFile) {
+            release {
+                storeFile file(signingProps['storeFile'])
+                storePassword signingProps['storePassword']
+                keyAlias signingProps['keyAlias']
+                keyPassword signingProps['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            if (signingFile) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

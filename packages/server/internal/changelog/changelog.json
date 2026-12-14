@@ -1,9 +1,58 @@
 [
   {
+    "version": "v1.27.2",
+    "date": "December 14, 2026",
+    "summary": "Delete your account from Settings, and the Android app gets ready for Google Play.",
+    "isLatest": true,
+    "items": [
+      {
+        "type": "new",
+        "title": "Delete your account in Settings",
+        "description": "Settings, Account now shows what is deleted and takes you to account deletion. Deleting your account also cancels your subscription, so you are not charged again."
+      },
+      {
+        "type": "improved",
+        "title": "Android app ready for Google Play",
+        "description": "The Android app no longer shows web prices or the web checkout. If you subscribed on the website, sign in and everything works as before."
+      },
+      {
+        "type": "fixed",
+        "title": "Self-hosted: removing admin rights works at once",
+        "description": "On self-hosted servers, a user whose admin rights were removed kept admin access until their login expired (24 hours by default). The server now checks the role on every request. We recommend this update if you share a self-hosted server. If you removed an admin before, check the user list for accounts you do not know."
+      },
+      {
+        "type": "fixed",
+        "title": "Nothing hides behind the bottom bar",
+        "description": "On phones and foldables, the end of some pages was covered by the bottom navigation. Every page now scrolls fully into view."
+      },
+      {
+        "type": "fixed",
+        "title": "Android app reconnects after a lost connection",
+        "description": "The buttons on the \"Can't reach Budgero\" screen did nothing. They work now, and the app also reconnects by itself when you are back online. The screen also shows after 15 seconds when the first page gets no answer, not after minutes. This needs the new version of the app."
+      },
+      {
+        "type": "fixed",
+        "title": "Budgero starts offline after the first sign-in",
+        "description": "After a fresh install you had to open Budgero online twice before it could start without a connection. Once is enough now. Budgero also no longer asks you to sign in again when you are only offline."
+      },
+      {
+        "type": "fixed",
+        "title": "Fast start on a bad connection",
+        "description": "With a connection that carries nothing (weak signal, a Wi-Fi login page), Budgero could take a minute or more to open and showed \"Reconnect to verify your session\" on the way. It now opens your local budget in a few seconds and syncs when the server answers again."
+      },
+      {
+        "type": "fixed",
+        "title": "Correct yearly saving when you change plan",
+        "description": "The plan change window showed a fixed 17% saving for the yearly plan. It now calculates the saving from the current prices."
+      }
+    ],
+    "acknowledgements": []
+  },
+  {
     "version": "v1.27.1",
     "date": "December 12, 2026",
     "summary": "One redesigned table layout on phones for Budget, Transactions and Accounts, and a dashboard summary with numbers you can act on.",
-    "isLatest": true,
+    "isLatest": false,
     "items": [
       {
         "type": "new",

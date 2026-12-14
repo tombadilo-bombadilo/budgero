@@ -397,12 +397,6 @@ export function RecurringTransactionsSection() {
         {renderTemplates()}
       </section>
 
-      <div
-        aria-hidden="true"
-        className="sm:hidden"
-        style={{ height: 'var(--mobile-bottom-nav-height, 96px)' }}
-      />
-
       <RecurringTransactionEditor
         open={editorOpen}
         mode={editorMode}

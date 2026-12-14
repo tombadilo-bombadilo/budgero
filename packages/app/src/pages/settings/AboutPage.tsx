@@ -56,7 +56,7 @@ export default function AboutPage() {
   ];
 
   return (
-    <div className="container max-w-3xl mx-auto p-4 sm:p-6 space-y-6 pb-24 sm:pb-6">
+    <div className="container max-w-3xl mx-auto p-4 sm:p-6 space-y-6 page-bottom">
       <SettingsPageHeader
         title={t`About Budgero`}
         description={t`A quick overview of this Budgero installation, including version and useful links.`}

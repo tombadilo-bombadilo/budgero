@@ -316,7 +316,7 @@ export default function AccountsPage() {
   };
 
   return (
-    <div className="flex-1 bg-muted/30 px-3 py-3 pb-24 space-y-3 sm:bg-background md:px-6 md:pt-4 md:pb-6 md:space-y-4">
+    <div className="flex-1 bg-muted/30 px-3 py-3 page-bottom space-y-3 sm:bg-background md:px-6 md:pt-4 md:space-y-4">
       {/* Header — matches transaction pages */}
       <div className="flex items-center justify-between gap-2 md:gap-4">
         <div className="flex min-w-0 items-center gap-2.5 md:gap-3">

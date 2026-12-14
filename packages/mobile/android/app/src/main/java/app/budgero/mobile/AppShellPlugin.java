@@ -2,7 +2,11 @@ package app.budgero.mobile;
 
 import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
+import android.webkit.WebView;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -25,10 +29,20 @@ public class AppShellPlugin extends Plugin {
     /** Shortcut that the shell handles itself: it opens the "Server" dialog. */
     private static final String INTENT_CHANGE_SERVER = "change-server";
 
+    private static final String OFFLINE_ACTIONS = "/app-shell/";
+
+    /**
+     * Longest wait for the first answer of the server at app start. A phone can
+     * report a connection that carries nothing; the page load then hangs for
+     * minutes before Android reports an error.
+     */
+    private static final long FIRST_ANSWER_TIMEOUT_MS = 15_000;
+
     private String pendingIntent;
 
     @Override
     public void load() {
+        new Handler(Looper.getMainLooper()).postDelayed(this::showOfflinePageIfStuck, FIRST_ANSWER_TIMEOUT_MS);
         pendingIntent = readIntent(getActivity().getIntent());
         if (INTENT_CHANGE_SERVER.equals(pendingIntent)) {
             pendingIntent = null;
@@ -49,6 +63,37 @@ public class AppShellPlugin extends Plugin {
         event.put("intent", value);
         // Kept until the web app listens (it may still be loading).
         notifyListeners("shortcut", event, true);
+    }
+
+    /**
+     * Shows the offline page when the first page load has got no answer yet:
+     * the WebView then still holds its empty start document.
+     */
+    private void showOfflinePageIfStuck() {
+        if (getActivity() == null || getActivity().isFinishing() || getActivity().isDestroyed()) return;
+        WebView web = getBridge().getWebView();
+        String errorUrl = getBridge().getErrorUrl();
+        if (web == null || errorUrl == null) return;
+        web.evaluateJavascript("location.protocol", protocol -> {
+            if (protocol != null && protocol.contains("http")) return;
+            web.stopLoading();
+            web.loadUrl(errorUrl);
+        });
+    }
+
+    /**
+     * The buttons of the offline page (www/offline.html). That page has no
+     * Capacitor bridge, so they are links on the app's local host.
+     */
+    @Override
+    public Boolean shouldOverrideLoad(Uri url) {
+        String path = url.getPath();
+        if (path == null || !path.startsWith(OFFLINE_ACTIONS)) return null;
+        String page = getBridge().getWebView().getUrl();
+        if (!getBridge().getHost().equals(url.getHost()) || !getBridge().getErrorUrl().equals(page)) return null;
+        if (path.equals(OFFLINE_ACTIONS + "restart")) ServerPicker.restart(getActivity());
+        else if (path.equals(OFFLINE_ACTIONS + "change-server")) ServerPicker.show(getActivity());
+        return true;
     }
 
     /** Returns the shortcut that opened the app, once. */
@@ -97,13 +142,6 @@ public class AppShellPlugin extends Plugin {
             ServerPicker.show(getActivity());
             call.resolve();
         });
-    }
-
-    /** Loads the web app again from the start (used by the offline page). */
-    @PluginMethod
-    public void restart(PluginCall call) {
-        call.resolve();
-        getActivity().runOnUiThread(() -> ServerPicker.restart(getActivity()));
     }
 
     private static String readIntent(Intent intent) {

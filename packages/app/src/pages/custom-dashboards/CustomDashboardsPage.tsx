@@ -295,8 +295,8 @@ function CustomDashboardsView({ isMobile }: { isMobile: boolean }) {
     <div
       className={
         isEditMode
-          ? 'space-y-4 px-4 py-6 pb-[calc(var(--mobile-bottom-nav-height,96px)+5rem)] sm:pb-8 md:px-8'
-          : 'space-y-4 px-4 py-6 pb-[calc(var(--mobile-bottom-nav-height,96px)+1.5rem)] sm:pb-8 md:px-8'
+          ? 'space-y-4 px-4 py-6 pb-[calc(var(--mobile-bottom-nav-height,0px)+5rem)] md:px-8'
+          : 'space-y-4 page-bottom px-4 py-6 md:px-8'
       }
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
