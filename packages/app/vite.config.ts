@@ -243,7 +243,9 @@ export default defineConfig(({ mode, isPreview }) => {
       manifest,
       workbox: {
         // Keep install/update lightweight. Large WASM assets are cached on-demand.
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        // The local database engine is the exception: without it no budget opens
+        // offline, so it is installed with the app.
+        globPatterns: ['**/*.{js,css,html,ico,png,svg}', 'sql.js/sql-wasm.wasm'],
         // Screenshots are only for install UX and do not need offline precache.
         globIgnores: ['**/screenshots/*', '**/*_original.png'],
         maximumFileSizeToCacheInBytes: 50 * 1024 * 1024,
@@ -261,6 +263,9 @@ export default defineConfig(({ mode, isPreview }) => {
             handler: 'CacheFirst',
             options: {
               cacheName: 'wasm-runtime-assets',
+              // A proxy that adds "Vary: Origin" must not hide the cached file:
+              // preloads send an Origin header and later fetches do not.
+              matchOptions: { ignoreVary: true },
               expiration: {
                 maxEntries: 10,
                 maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
