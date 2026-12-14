@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { useServiceWorkerUpdate } from '@shared/pwa/ServiceWorkerUpdateProvider';
 import { SettingsPageHeader } from '@pages/settings/SettingsPageHeader';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
+import { isNativeApp } from '@shared/lib/native/capacitor';
 import { GITHUB_REPO_URL, GITHUB_SPONSORS_URL } from '@shared/lib/project-links';
 
 import packageJson from '../../../package.json?json';
@@ -102,14 +103,19 @@ export default function AboutPage() {
               <p className="font-medium text-foreground">
                 <Trans>Website</Trans>
               </p>
-              <a
-                href="https://budgero.app"
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary hover:underline"
-              >
-                https://budgero.app
-              </a>
+              {isNativeApp() ? (
+                // The home page sells the web subscription: no link in the Android app.
+                <span>https://budgero.app</span>
+              ) : (
+                <a
+                  href="https://budgero.app"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  https://budgero.app
+                </a>
+              )}
             </div>
             {repoLink && (
               <div>
@@ -205,7 +211,7 @@ export default function AboutPage() {
                 <Trans>Star Budgero on GitHub</Trans>
               </a>
             </div>
-            {IS_SELF_HOSTABLE_BUILD && (
+            {IS_SELF_HOSTABLE_BUILD && !isNativeApp() && (
               <div>
                 <p className="font-medium text-foreground">
                   <Trans>Support Development</Trans>

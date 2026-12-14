@@ -52,6 +52,8 @@ export interface User {
     | 'lifetime';
   subscription_id?: string;
   customer_id?: string;
+  /** Who bills the subscription; empty or missing for old Lemon Squeezy users. */
+  payment_provider?: 'lemonsqueezy' | 'creem' | 'googleplay' | '';
   variant_id?: string;
   subscription_ends_at?: string;
   trial_ends_at?: string;

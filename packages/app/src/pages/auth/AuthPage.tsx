@@ -14,7 +14,7 @@ import { Helmet } from 'react-helmet-async';
 import type { User } from '@shared/model/auth';
 import { sendSignupViewedToUmami } from '@shared/lib/analytics/umami';
 import { trackSignupViewed } from '@shared/lib/analytics/analytics';
-import { hasNativeGoogleSignIn } from '@shared/lib/native/capacitor';
+import { hasNativeGoogleSignIn, isNativeApp } from '@shared/lib/native/capacitor';
 import { NativeGoogleSignIn } from './NativeGoogleSignIn';
 import { ServerSelector } from './ServerSelector';
 
@@ -62,6 +62,17 @@ export default function AuthPage() {
   return <CloudAuthPage isSignup={searchParams.get('mode') === 'signup'} />;
 }
 
+const logoClass = 'mx-auto flex max-w-5xl items-center gap-2 text-lg font-bold';
+
+function BudgeroLogo() {
+  return (
+    <Trans>
+      <img src="/logo_64.png" alt="" className="h-9 w-9 rounded-lg" />
+      Budgero
+    </Trans>
+  );
+}
+
 function CloudAuthPage({ isSignup }: { isSignup: boolean }) {
   const { t } = useLingui();
 
@@ -75,8 +86,9 @@ function CloudAuthPage({ isSignup }: { isSignup: boolean }) {
   const metaDescription = isSignup
     ? t`Try private budgeting with Budgero Cloud free for 35 days. No credit card required. Then ${monthly}/month or ${yearly}/year, tax included.`
     : t`Sign in to your Budgero Cloud account and unlock your private budget.`;
-  const nativeApp = hasNativeGoogleSignIn();
-  const appearance = nativeApp ? CLERK_APPEARANCE_NATIVE : CLERK_APPEARANCE;
+  const nativeApp = isNativeApp();
+  const nativeGoogle = hasNativeGoogleSignIn();
+  const appearance = nativeGoogle ? CLERK_APPEARANCE_NATIVE : CLERK_APPEARANCE;
   const alternateQuery = new URLSearchParams(searchParams);
   alternateQuery.set('mode', isSignup ? 'signin' : 'signup');
 
@@ -98,15 +110,16 @@ function CloudAuthPage({ isSignup }: { isSignup: boolean }) {
         <meta name="twitter:description" content={metaDescription} />
       </Helmet>
       <div className="min-h-svh bg-background px-4 py-5 sm:px-8 sm:py-8">
-        <a
-          href="https://budgero.app/"
-          className="mx-auto flex max-w-5xl items-center gap-2 text-lg font-bold"
-        >
-          <Trans>
-            <img src="/logo_64.png" alt="" className="h-9 w-9 rounded-lg" />
-            Budgero
-          </Trans>
-        </a>
+        {nativeApp ? (
+          // The Android app must not lead to the web prices and checkout.
+          <div className={logoClass}>
+            <BudgeroLogo />
+          </div>
+        ) : (
+          <a href="https://budgero.app/" className={logoClass}>
+            <BudgeroLogo />
+          </a>
+        )}
         <ServerSelector server={t`Budgero Cloud`} className="mx-auto mt-4 max-w-sm" />
         <main
           className={`mx-auto flex min-h-[calc(100svh-9rem)] max-w-5xl flex-col justify-center gap-6 py-6 sm:gap-8 sm:py-8 ${isSignup ? 'lg:flex-row lg:items-center lg:gap-20' : 'items-center'}`}
@@ -132,11 +145,13 @@ function CloudAuthPage({ isSignup }: { isSignup: boolean }) {
                 <p className="mt-4 text-sm font-medium">
                   <Trans>No credit card required.</Trans>
                 </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  <Trans>
-                    Then {monthly}/month or {yearly}/year, tax included.
-                  </Trans>
-                </p>
+                {!nativeApp && (
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    <Trans>
+                      Then {monthly}/month or {yearly}/year, tax included.
+                    </Trans>
+                  </p>
+                )}
                 <ul className="mt-7 hidden space-y-4 text-sm lg:block">
                   {[
                     t`Start fresh or bring your YNAB budget`,
@@ -160,7 +175,7 @@ function CloudAuthPage({ isSignup }: { isSignup: boolean }) {
             )}
           </div>
           <div className="mx-auto w-full max-w-sm shrink-0 space-y-5 lg:mx-0">
-            {nativeApp && <NativeGoogleSignIn next={searchParams.get('next')} />}
+            {nativeGoogle && <NativeGoogleSignIn next={searchParams.get('next')} />}
             {isSignup ? (
               <SignUp
                 signInUrl={`/auth?${alternateQuery}`}
@@ -197,16 +212,17 @@ function CloudAuthPage({ isSignup }: { isSignup: boolean }) {
 
 // Product, pricing and legal pages live on the marketing site. Linking them
 // here keeps them one click away for anyone who lands on the app first,
-// including payment-provider reviewers checking the domain.
+// including payment-provider reviewers checking the domain. `web` links are
+// about buying on the web and stay out of the Android app.
 function AuthFooter() {
   const { t } = useLingui();
   const links = [
-    { href: 'https://budgero.app/#pricing', label: t`Pricing` },
+    { href: 'https://budgero.app/#pricing', label: t`Pricing`, web: true },
     { href: 'https://budgero.app/terms', label: t`Terms of Service` },
     { href: 'https://budgero.app/privacy', label: t`Privacy Policy` },
-    { href: 'https://budgero.app/refund-policy', label: t`Refund Policy` },
+    { href: 'https://budgero.app/refund-policy', label: t`Refund Policy`, web: true },
     { href: 'mailto:hello@budgero.app', label: t`Contact` },
-  ];
+  ].filter((link) => !link.web || !isNativeApp());
   return (
     <footer className="mx-auto max-w-5xl pb-6 text-center text-xs text-muted-foreground">
       <nav aria-label={t`Legal`} className="flex flex-wrap justify-center gap-x-4 gap-y-2">

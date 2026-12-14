@@ -25,6 +25,10 @@ vi.mock('@features/subscription/api/useSubscription', () => {
   };
 });
 
+vi.mock('@features/subscription/api/usePlayBilling', () => ({
+  usePlayBilling: () => ({ inApp: false, plans: [], purchase: {}, manage: {} }),
+}));
+
 const { useSubscriptionViewModel } = await import('./useSubscriptionViewModel');
 
 async function cancelWith(reason: 'other' | 'too_expensive', note?: string) {

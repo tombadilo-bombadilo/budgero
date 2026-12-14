@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"budgero-server/internal/adapter/driven/creem"
+	"budgero-server/internal/adapter/driven/googleplay"
 	"budgero-server/internal/adapter/driven/lemonsqueezy"
 	"budgero-server/internal/adapter/driven/sqlite/sqlc"
 	"budgero-server/internal/config"
@@ -22,7 +23,7 @@ type AdminService struct {
 	queries      *sqlc.Queries
 	cfg          *config.Config
 	lsClient     *lemonsqueezy.Client
-	// providers holds the configured managed providers (Creem) by name.
+	// providers holds the configured managed providers (Creem, Google Play) by name.
 	providers map[string]external.PaymentProvider
 }
 
@@ -47,6 +48,12 @@ func NewAdminService(adminRepo repository.AdminRepository, extras ...interface{}
 	svc.providers = map[string]external.PaymentProvider{}
 	if svc.cfg != nil && svc.cfg.Creem.Enabled() {
 		svc.providers[domain.PaymentProviderCreem] = creem.NewPaymentProvider(creem.NewClientWithConfig(svc.cfg), svc.cfg.Server.AppURL)
+	}
+	if svc.cfg != nil && svc.cfg.GooglePlay.Enabled() {
+		// A bad key is already logged by the subscription service.
+		if client, err := googleplay.NewClient(&svc.cfg.GooglePlay); err == nil {
+			svc.providers[domain.PaymentProviderGooglePlay] = googleplay.NewPaymentProvider(client)
+		}
 	}
 	return svc
 }

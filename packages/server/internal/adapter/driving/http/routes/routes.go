@@ -44,6 +44,7 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	if !opts.SelfHost {
 		api.POST("/webhooks/lemonsqueezy", h.HandleLemonSqueezyWebhook)
 		api.POST("/webhooks/creem", h.HandleCreemWebhook)
+		api.POST("/webhooks/googleplay", h.HandleGooglePlayWebhook)
 		// Mobile app: Google ID token in, Clerk sign-in ticket out.
 		api.POST("/auth/native/google", h.NativeGoogleSignIn)
 		// One-tap answer links from the day-2 / trial-ending emails (token in
@@ -111,6 +112,9 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 		authOnly.POST("/subscription/resume", h.ResumeSubscription)
 		authOnly.POST("/subscription/update", h.UpdateSubscriptionPlan)
 		authOnly.GET("/subscription/invoices", h.GetSubscriptionInvoices)
+		// Android app: what to sell, and the purchase made in the app.
+		authOnly.GET("/subscription/googleplay", h.GetGooglePlayConfig)
+		authOnly.POST("/subscription/googleplay/verify", h.VerifyGooglePlayPurchase)
 	} else {
 		log.Info().Msg("Self-host mode: skipping subscription management routes")
 	}

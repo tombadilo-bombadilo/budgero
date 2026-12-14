@@ -253,6 +253,11 @@
     },
     {
       "file": "src/features/admin/model/admin-users.ts",
+      "text": "Google Play",
+      "reason": "Payment provider brand name shown in the admin; brand names are not translated."
+    },
+    {
+      "file": "src/features/admin/model/admin-users.ts",
       "text": "Lemon Squeezy",
       "reason": "Payment provider brand name shown in the admin; brand names are not translated."
     },

@@ -14,9 +14,10 @@ interface InvoicesTableProps {
 }
 
 export const InvoicesTable = React.memo(function InvoicesTable({ vm }: InvoicesTableProps) {
-  const { invoices, invoicesLoading, billingPortalAvailable } = vm;
+  const { invoices, invoicesLoading, billingPortalAvailable, billedByGooglePlay, inApp } = vm;
 
-  if (!billingPortalAvailable) return null;
+  // Google Play emails its receipts.
+  if (!billingPortalAvailable || billedByGooglePlay) return null;
 
   return (
     <Card>
@@ -49,9 +50,11 @@ export const InvoicesTable = React.memo(function InvoicesTable({ vm }: InvoicesT
                 <TableHead>
                   <Trans>Amount</Trans>
                 </TableHead>
-                <TableHead className="text-right">
-                  <Trans>Actions</Trans>
-                </TableHead>
+                {!inApp && (
+                  <TableHead className="text-right">
+                    <Trans>Actions</Trans>
+                  </TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -64,20 +67,22 @@ export const InvoicesTable = React.memo(function InvoicesTable({ vm }: InvoicesT
                     </Badge>
                   </TableCell>
                   <TableCell>{invoice.total_formatted}</TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() =>
-                        invoice.invoice_url
-                          ? window.open(invoice.invoice_url, '_blank')
-                          : // Creem keeps invoices in its customer portal.
-                            void vm.handleManageSubscription()
-                      }
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                    </Button>
-                  </TableCell>
+                  {!inApp && (
+                    <TableCell className="text-right">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          invoice.invoice_url
+                            ? window.open(invoice.invoice_url, '_blank')
+                            : // Creem keeps invoices in its customer portal.
+                              void vm.handleManageSubscription()
+                        }
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                      </Button>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>

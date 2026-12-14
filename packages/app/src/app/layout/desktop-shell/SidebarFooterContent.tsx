@@ -4,6 +4,7 @@ import { Heart, LogOut } from 'lucide-react';
 import { SidebarMenu, SidebarMenuItem, SidebarSeparator } from '@shared/ui/sidebar';
 import { Button } from '@shared/ui/button';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
+import { isNativeApp } from '@shared/lib/native/capacitor';
 import { GITHUB_SPONSORS_URL } from '@shared/lib/project-links';
 
 interface SidebarFooterContentProps {
@@ -22,7 +23,8 @@ export const SidebarFooterContent = React.memo(function SidebarFooterContent({
     <>
       <SidebarSeparator />
       <SidebarMenu>
-        {IS_SELF_HOSTABLE_BUILD && (
+        {/* Google Play does not allow donation links in the Android app. */}
+        {IS_SELF_HOSTABLE_BUILD && !isNativeApp() && (
           <SidebarMenuItem className="flex justify-center">
             <Button asChild variant="ghost" className="text-sm text-muted-foreground gap-2">
               <a href={GITHUB_SPONSORS_URL} target="_blank" rel="noopener noreferrer">

@@ -70,6 +70,35 @@ interface HapticsPlugin {
   selectionEnd(): Promise<void>;
 }
 
+export interface PlayPlan {
+  /** Base plan in Play Console. */
+  id: string;
+  priceMicros: number;
+  currency: string;
+  priceFormatted: string;
+  /** ISO 8601 billing period, e.g. P1M. */
+  period: string;
+}
+
+interface PlayPurchase {
+  purchaseToken: string;
+  /** Not paid yet (e.g. cash payment). */
+  pending: boolean;
+  productIds: string[];
+}
+
+interface PlayBillingPlugin {
+  getPlans(options: { productId: string }): Promise<{ plans: PlayPlan[] }>;
+  purchase(options: {
+    productId: string;
+    planId: string;
+    accountId: string;
+    oldPurchaseToken?: string;
+  }): Promise<PlayPurchase>;
+  getPurchases(): Promise<{ purchases: PlayPurchase[] }>;
+  openSubscriptions(options: { productId?: string }): Promise<void>;
+}
+
 interface CapacitorGlobal {
   isNativePlatform?: () => boolean;
   Plugins?: {
@@ -79,6 +108,7 @@ interface CapacitorGlobal {
     SystemBars?: SystemBarsPlugin;
     LocalNotifications?: LocalNotificationsPlugin;
     Haptics?: HapticsPlugin;
+    PlayBilling?: PlayBillingPlugin;
   };
 }
 
@@ -281,4 +311,20 @@ export function nativeNotifications(): LocalNotificationsPlugin | undefined {
 /** The phone's vibration motor, if in the app. */
 export function nativeHaptics(): HapticsPlugin | undefined {
   return isNativeApp() ? capacitor()?.Plugins?.Haptics : undefined;
+}
+
+/* ------------------------------------------------------------------ */
+/* Google Play subscriptions                                           */
+/* ------------------------------------------------------------------ */
+
+/** Google Play purchases, if in an app version that has them. */
+export function playBilling(): PlayBillingPlugin | undefined {
+  return isNativeApp() ? capacitor()?.Plugins?.PlayBilling : undefined;
+}
+
+/** Opens the Play store page where the user manages the subscription. */
+export async function openPlaySubscriptions(productId?: string): Promise<void> {
+  const billing = playBilling();
+  if (!billing) throw new Error('Google Play is not available');
+  await billing.openSubscriptions({ productId });
 }
