@@ -1,9 +1,33 @@
 [
   {
+    "version": "v1.27.2",
+    "date": "December 14, 2026",
+    "summary": "Delete your account from Settings, and the Android app gets ready for Google Play.",
+    "isLatest": true,
+    "items": [
+      {
+        "type": "new",
+        "title": "Delete your account in Settings",
+        "description": "Settings, Account now shows what is deleted and takes you to account deletion. Deleting your account also cancels your subscription, so you are not charged again."
+      },
+      {
+        "type": "improved",
+        "title": "Android app ready for Google Play",
+        "description": "The Android app no longer shows web prices or the web checkout. If you subscribed on the website, sign in and everything works as before."
+      },
+      {
+        "type": "fixed",
+        "title": "Correct yearly saving when you change plan",
+        "description": "The plan change window showed a fixed 17% saving for the yearly plan. It now calculates the saving from the current prices."
+      }
+    ],
+    "acknowledgements": []
+  },
+  {
     "version": "v1.27.1",
     "date": "December 12, 2026",
     "summary": "One redesigned table layout on phones for Budget, Transactions and Accounts, and a dashboard summary with numbers you can act on.",
-    "isLatest": true,
+    "isLatest": false,
     "items": [
       {
         "type": "new",

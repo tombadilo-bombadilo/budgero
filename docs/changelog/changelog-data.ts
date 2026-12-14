@@ -21,11 +21,36 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.27.2',
+    date: 'December 14, 2026',
+    summary: 'Delete your account from Settings, and the Android app gets ready for Google Play.',
+    isLatest: true,
+    items: [
+      {
+        type: 'new',
+        title: 'Delete your account in Settings',
+        description:
+          'Settings, Account now shows what is deleted and takes you to account deletion. Deleting your account also cancels your subscription, so you are not charged again.',
+      },
+      {
+        type: 'improved',
+        title: 'Android app ready for Google Play',
+        description:
+          'The Android app no longer shows web prices or the web checkout. If you subscribed on the website, sign in and everything works as before.',
+      },
+      {
+        type: 'fixed',
+        title: 'Correct yearly saving when you change plan',
+        description:
+          'The plan change window showed a fixed 17% saving for the yearly plan. It now calculates the saving from the current prices.',
+      },
+    ],
+  },
+  {
     version: 'v1.27.1',
     date: 'December 12, 2026',
     summary:
       'One redesigned table layout on phones for Budget, Transactions and Accounts, and a dashboard summary with numbers you can act on.',
-    isLatest: true,
     items: [
       {
         type: 'new',
@@ -86,8 +111,7 @@ export const changelogEntries: ChangelogEntry[] = [
       {
         type: 'new',
         title: 'Saved searches',
-        description:
-          'Save a transaction search and open it again from under the search box.',
+        description: 'Save a transaction search and open it again from under the search box.',
       },
       {
         type: 'new',
@@ -99,11 +123,11 @@ export const changelogEntries: ChangelogEntry[] = [
         type: 'fixed',
         title: 'Net worth history with foreign currency and crypto',
         description:
-          'Net worth history now values each month at that month\'s exchange rate instead of today\'s, and crypto amounts are no longer far too large. The Accounts chart, account sparklines and the dashboard cash balance use the same rule, so the numbers agree everywhere.',
+          "Net worth history now values each month at that month's exchange rate instead of today's, and crypto amounts are no longer far too large. The Accounts chart, account sparklines and the dashboard cash balance use the same rule, so the numbers agree everywhere.",
       },
       {
         type: 'fixed',
-        title: 'Reports that use today\'s date',
+        title: "Reports that use today's date",
         description:
           'Explorer presets and custom SQL widgets that use CURRENT_DATE or today() load again.',
       },
@@ -117,7 +141,7 @@ export const changelogEntries: ChangelogEntry[] = [
         type: 'fixed',
         title: 'Smaller fixes',
         description:
-          'Ticking a row checkbox keeps the rows you ticked before; the full date fits the add form on phones; a transfer\'s memo follows a rate change; exchange notes use your number format; the 1W range on Accounts shows one week.',
+          "Ticking a row checkbox keeps the rows you ticked before; the full date fits the add form on phones; a transfer's memo follows a rate change; exchange notes use your number format; the 1W range on Accounts shows one week.",
       },
       {
         type: 'fixed',
@@ -144,7 +168,7 @@ export const changelogEntries: ChangelogEntry[] = [
     version: 'v1.26.1',
     date: 'December 10, 2026',
     summary:
-      'PDF imports work again, the browser runs only Budgero\'s own code, and self-hosted servers load nothing from other sites.',
+      "PDF imports work again, the browser runs only Budgero's own code, and self-hosted servers load nothing from other sites.",
     items: [
       {
         type: 'fixed',
@@ -168,7 +192,7 @@ export const changelogEntries: ChangelogEntry[] = [
         type: 'improved',
         title: 'Stronger browser security',
         description:
-          'Your budget is only ever decrypted in your browser, so Budgero now tells the browser to run only Budgero\'s own code: no inline scripts, no code from other sites, and AI chat replies no longer load images. Self-hosted servers load nothing from other sites at all.',
+          "Your budget is only ever decrypted in your browser, so Budgero now tells the browser to run only Budgero's own code: no inline scripts, no code from other sites, and AI chat replies no longer load images. Self-hosted servers load nothing from other sites at all.",
       },
       {
         type: 'improved',
@@ -218,7 +242,8 @@ export const changelogEntries: ChangelogEntry[] = [
   {
     version: 'v1.25.2',
     date: 'December 8, 2026',
-    summary: 'Search transactions and find duplicates from the command line and from AI assistants.',
+    summary:
+      'Search transactions and find duplicates from the command line and from AI assistants.',
     items: [
       {
         type: 'improved',
@@ -648,7 +673,7 @@ export const changelogEntries: ChangelogEntry[] = [
         type: 'new',
         title: 'Space-separated number format',
         description:
-          "You can now choose the \"1 000.35\" number format (spaces for thousands and a dot for decimals) as a budget's number format when you create or edit a budget.",
+          'You can now choose the "1 000.35" number format (spaces for thousands and a dot for decimals) as a budget\'s number format when you create or edit a budget.',
       },
       {
         type: 'improved',
@@ -924,7 +949,8 @@ export const changelogEntries: ChangelogEntry[] = [
   {
     version: 'v1.21.1',
     date: 'November 13, 2026',
-    summary: 'Two layout fixes on phones: the goal form buttons fit, and the spending total shows in full.',
+    summary:
+      'Two layout fixes on phones: the goal form buttons fit, and the spending total shows in full.',
     items: [
       {
         type: 'fixed',
@@ -1021,7 +1047,8 @@ export const changelogEntries: ChangelogEntry[] = [
       {
         type: 'fixed',
         title: 'Firefox private windows',
-        description: 'In a Firefox private window, Budgero keeps its local copy in the browser’s other storage instead of failing to save it.',
+        description:
+          'In a Firefox private window, Budgero keeps its local copy in the browser’s other storage instead of failing to save it.',
       },
       {
         type: 'fixed',
@@ -1046,7 +1073,8 @@ export const changelogEntries: ChangelogEntry[] = [
   {
     version: 'v1.20.8',
     date: 'November 2, 2026',
-    summary: 'Fixes for new budgets: the first account is always created, and reloading during setup works.',
+    summary:
+      'Fixes for new budgets: the first account is always created, and reloading during setup works.',
     items: [
       {
         type: 'fixed',
@@ -1057,12 +1085,14 @@ export const changelogEntries: ChangelogEntry[] = [
       {
         type: 'fixed',
         title: 'Blank page when reloading setup',
-        description: 'Reloading the page or opening a link during setup showed a blank page instead of the app.',
+        description:
+          'Reloading the page or opening a link during setup showed a blank page instead of the app.',
       },
       {
         type: 'fixed',
         title: 'Keyboard shortcut error',
-        description: 'Some keyboard events, such as from autofill, could trigger an error in the shortcut handlers.',
+        description:
+          'Some keyboard events, such as from autofill, could trigger an error in the shortcut handlers.',
       },
     ],
   },
@@ -1125,8 +1155,7 @@ export const changelogEntries: ChangelogEntry[] = [
   {
     version: 'v1.20.6',
     date: 'October 31, 2026',
-    summary:
-      'Fixes a sync problem that could duplicate the categories created during onboarding.',
+    summary: 'Fixes a sync problem that could duplicate the categories created during onboarding.',
     items: [
       {
         type: 'fixed',
