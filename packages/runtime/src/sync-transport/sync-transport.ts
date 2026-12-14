@@ -101,6 +101,10 @@ const AUTH_RETRY_MAX_MS = 5 * 60_000;
  */
 const AUTH_STUCK_REPORT_MS = 2 * 60_000;
 
+function isDeviceOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
 function isPageHidden(): boolean {
   return typeof document !== 'undefined' && document.visibilityState === 'hidden';
 }
@@ -467,7 +471,8 @@ export class SyncTransport {
       // tab). The server would refuse the handshake, so don't open one:
       // wait for a fresh token with backoff, or for visible/online/auth
       // changes to retry sooner.
-      this.noteAuthFailure(SYNC_SESSION_EXPIRED, 'no auth token');
+      // Offline there is never a token and nothing is wrong with the session.
+      if (!isDeviceOffline()) this.noteAuthFailure(SYNC_SESSION_EXPIRED, 'no auth token');
       this.scheduleReconnect();
       return;
     }
