@@ -204,6 +204,8 @@ export function deriveSetupOnline(
   state: SetupOnlineConnectivity | null | undefined
 ): boolean | null {
   if (!state || !state.lastChecked) return null;
+  // The probe just failed to reach the server: no second 3 s check needed.
+  if (!state.apiReachable) return false;
   if (!state.selfHostable && !state.clerkToken) {
     return null;
   }

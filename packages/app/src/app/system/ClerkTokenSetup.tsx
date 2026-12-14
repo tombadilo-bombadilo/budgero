@@ -3,6 +3,7 @@ import { useEffect, useCallback, useRef } from 'react';
 import { noteTokenMiss, setGlobalTokenGetter } from '@shared/lib/clerk-token-manager';
 import { getConnectivityService } from '@shared/runtime/connectivity-service';
 import { getRuntime } from '@shared/runtime/global';
+import { isServerKnownUnreachable } from '@shared/runtime/server-reachability';
 
 /** Extended Clerk instance with optional internal methods */
 interface ClerkWithInternalMethods {
@@ -35,7 +36,9 @@ export function ClerkTokenSetup({ children }: { children: React.ReactNode }) {
       // No API health check here: a slow /health (a big upload on the same
       // link) used to make this return null, and the request then went out
       // without a token and got a 401 (lost onboarding and heartbeat writes).
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      // The recovery path (ensureClerkReady) runs after the server answered
+      // again; every other caller must not wait for Clerk on a dead connection.
+      if (!options?.ensureClerkReady && isServerKnownUnreachable()) {
         noteTokenMiss('offline');
         return null;
       }

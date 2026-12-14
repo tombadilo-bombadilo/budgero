@@ -1,3 +1,4 @@
+import { isServerKnownUnreachable } from '@shared/runtime/server-reachability';
 import type {
   BudgetSpaceSummary,
   BudgetSpaceMember,
@@ -109,6 +110,16 @@ class ApiClient {
     buildConfig: (signal: AbortSignal, token: string | null) => RequestInit
   ): Promise<Response> {
     const url = `${this.baseUrl}${endpoint}`;
+
+    // The server did not answer the last probe: fail now, so the caller falls
+    // back to the local copy at once and not after the token and request
+    // timeouts (startup took a minute on a connection that carries nothing).
+    if (isServerKnownUnreachable()) {
+      const error = new ApiError('Network error: server unreachable', 0);
+      error.route = apiRouteOf(endpoint);
+      error.sentToken = false;
+      throw error;
+    }
 
     const token = await resolveToken();
     const tagged = (error: ApiError): ApiError => {
