@@ -159,6 +159,18 @@ describe('SyncTransport auth and visibility handling', () => {
     transport.destroy();
   });
 
+  it('does not blame the session while the server does not answer', async () => {
+    const getToken = vi.fn(async (): Promise<string | null> => null);
+    const checkApiHealth = vi.fn(async () => false);
+    const { transport, statuses } = createTransport({ getToken, checkApiHealth });
+
+    await transport.connect();
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(getToken.mock.calls.length).toBeGreaterThan(3);
+    expect(statuses).not.toContain(SYNC_SESSION_EXPIRED_MESSAGE);
+    transport.destroy();
+  });
+
   describe('error reports for a missing session', () => {
     const warnings = (log: ReturnType<typeof vi.fn>) =>
       log.mock.calls.filter(([level]) => level === 'warn' || level === 'error');
