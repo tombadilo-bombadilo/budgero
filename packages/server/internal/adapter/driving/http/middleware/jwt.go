@@ -22,10 +22,10 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-// SelfHostClaims represents JWT claims for self-hosted auth.
+// SelfHostClaims represents JWT claims for self-hosted auth. Roles are not in
+// the token: they can change while it is valid, so they are read per request.
 type SelfHostClaims struct {
 	jwt.RegisteredClaims
-	IsAdmin bool `json:"is_admin"`
 	// TokenVersion is the credential's token version at issue time. A
 	// password change bumps the stored version, which signs out every token
 	// issued before it. Tokens from before versioning carry 0.
@@ -229,7 +229,6 @@ func selfHostJWTMiddleware(tokenVersions SelfHostTokenVersions) echo.MiddlewareF
 				return err
 			}
 			c.Set("user_id", claims.Subject)
-			c.Set("selfhost_admin", claims.IsAdmin)
 			return next(c)
 		}
 	}
@@ -278,7 +277,7 @@ func ValidateSelfHostToken(ctx context.Context, tokenString string, tokenVersion
 
 // GenerateSelfHostToken creates a JWT for self-hosted authentication, bound
 // to the credential's current token version.
-func GenerateSelfHostToken(userID string, isAdmin bool, tokenVersion int64) (string, error) {
+func GenerateSelfHostToken(userID string, tokenVersion int64) (string, error) {
 	if len(selfHostSecret) == 0 {
 		return "", fmt.Errorf("self-host secret not initialized")
 	}
@@ -296,7 +295,6 @@ func GenerateSelfHostToken(userID string, isAdmin bool, tokenVersion int64) (str
 			NotBefore: jwt.NewNumericDate(now.Add(-1 * time.Minute)),
 			ExpiresAt: jwt.NewNumericDate(now.Add(selfHostTTL)),
 		},
-		IsAdmin:      isAdmin,
 		TokenVersion: tokenVersion,
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)

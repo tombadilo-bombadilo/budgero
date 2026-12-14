@@ -132,7 +132,7 @@ func TestSelfHostLegacyTokenValidUntilPasswordChange(t *testing.T) {
 	if err := testkit.SeedCredentialWithPassword(t, queries, userID, "Password123", false); err != nil {
 		t.Fatalf("SeedCredentialWithPassword() error = %v", err)
 	}
-	legacy, err := middleware.GenerateSelfHostToken(userID, false, 0)
+	legacy, err := middleware.GenerateSelfHostToken(userID, 0)
 	if err != nil {
 		t.Fatalf("GenerateSelfHostToken() error = %v", err)
 	}
