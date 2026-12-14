@@ -2,6 +2,7 @@ package app.budgero.mobile;
 
 import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.view.View;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -24,6 +25,8 @@ public class AppShellPlugin extends Plugin {
 
     /** Shortcut that the shell handles itself: it opens the "Server" dialog. */
     private static final String INTENT_CHANGE_SERVER = "change-server";
+
+    private static final String OFFLINE_ACTIONS = "/app-shell/";
 
     private String pendingIntent;
 
@@ -49,6 +52,21 @@ public class AppShellPlugin extends Plugin {
         event.put("intent", value);
         // Kept until the web app listens (it may still be loading).
         notifyListeners("shortcut", event, true);
+    }
+
+    /**
+     * The buttons of the offline page (www/offline.html). That page has no
+     * Capacitor bridge, so they are links on the app's local host.
+     */
+    @Override
+    public Boolean shouldOverrideLoad(Uri url) {
+        String path = url.getPath();
+        if (path == null || !path.startsWith(OFFLINE_ACTIONS)) return null;
+        String page = getBridge().getWebView().getUrl();
+        if (!getBridge().getHost().equals(url.getHost()) || !getBridge().getErrorUrl().equals(page)) return null;
+        if (path.equals(OFFLINE_ACTIONS + "restart")) ServerPicker.restart(getActivity());
+        else if (path.equals(OFFLINE_ACTIONS + "change-server")) ServerPicker.show(getActivity());
+        return true;
     }
 
     /** Returns the shortcut that opened the app, once. */
@@ -97,13 +115,6 @@ public class AppShellPlugin extends Plugin {
             ServerPicker.show(getActivity());
             call.resolve();
         });
-    }
-
-    /** Loads the web app again from the start (used by the offline page). */
-    @PluginMethod
-    public void restart(PluginCall call) {
-        call.resolve();
-        getActivity().runOnUiThread(() -> ServerPicker.restart(getActivity()));
     }
 
     private static String readIntent(Intent intent) {
