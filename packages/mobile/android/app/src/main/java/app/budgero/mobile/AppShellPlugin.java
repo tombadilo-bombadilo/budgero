@@ -3,7 +3,10 @@ package app.budgero.mobile;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
+import android.webkit.WebView;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -28,10 +31,18 @@ public class AppShellPlugin extends Plugin {
 
     private static final String OFFLINE_ACTIONS = "/app-shell/";
 
+    /**
+     * Longest wait for the first answer of the server at app start. A phone can
+     * report a connection that carries nothing; the page load then hangs for
+     * minutes before Android reports an error.
+     */
+    private static final long FIRST_ANSWER_TIMEOUT_MS = 15_000;
+
     private String pendingIntent;
 
     @Override
     public void load() {
+        new Handler(Looper.getMainLooper()).postDelayed(this::showOfflinePageIfStuck, FIRST_ANSWER_TIMEOUT_MS);
         pendingIntent = readIntent(getActivity().getIntent());
         if (INTENT_CHANGE_SERVER.equals(pendingIntent)) {
             pendingIntent = null;
@@ -52,6 +63,22 @@ public class AppShellPlugin extends Plugin {
         event.put("intent", value);
         // Kept until the web app listens (it may still be loading).
         notifyListeners("shortcut", event, true);
+    }
+
+    /**
+     * Shows the offline page when the first page load has got no answer yet:
+     * the WebView then still holds its empty start document.
+     */
+    private void showOfflinePageIfStuck() {
+        if (getActivity() == null || getActivity().isFinishing() || getActivity().isDestroyed()) return;
+        WebView web = getBridge().getWebView();
+        String errorUrl = getBridge().getErrorUrl();
+        if (web == null || errorUrl == null) return;
+        web.evaluateJavascript("location.protocol", protocol -> {
+            if (protocol != null && protocol.contains("http")) return;
+            web.stopLoading();
+            web.loadUrl(errorUrl);
+        });
     }
 
     /**
