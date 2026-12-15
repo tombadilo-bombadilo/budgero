@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
-import { useLingui } from '@lingui/react/macro';
 import { toast } from 'sonner';
 import { setStorageFullHandler } from '@shared/lib/analytics/error-capture';
+import { storageFullDescription, storageFullTitle } from '@shared/lib/storage-full-message';
 
 const TOAST_ID = 'storage-full';
 
@@ -24,19 +24,19 @@ export async function requestPersistentStorage(): Promise<boolean> {
 /**
  * When the browser runs out of storage for Budgero, local saves fail. Tell
  * the user what happened and what to do, once, and keep the message up until
- * they close it.
+ * they close it. The text is read when the notice shows, so it follows the
+ * current language.
  */
 export function useStorageFullNotice(): void {
-  const { t } = useLingui();
   useEffect(() => {
     void requestPersistentStorage();
     setStorageFullHandler(() => {
-      toast.error(t`Your browser is out of storage space for Budgero`, {
+      toast.error(storageFullTitle(), {
         id: TOAST_ID,
         duration: Infinity,
-        description: t`Recent changes could not be saved on this device. Free up disk space, or remove other websites' data in your browser settings, then reload Budgero.`,
+        description: storageFullDescription(),
       });
     });
     return () => setStorageFullHandler(null);
-  }, [t]);
+  }, []);
 }

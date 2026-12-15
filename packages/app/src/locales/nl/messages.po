@@ -5366,6 +5366,10 @@ msgstr "Budgero Cloud"
 msgid "Budgero Cloud at a glance: people, money and engagement"
 msgstr "Budgero Cloud in één oogopslag: mensen, omzet en betrokkenheid"
 
+#: src/shared/lib/storage-full-message.ts
+msgid "Budgero could not save recent changes on this device. Keep this tab open, free up disk space or remove other websites' data in your browser settings, then reload Budgero. To keep a copy of your budget, download a backup in Settings > Data Management."
+msgstr "Budgero kon recente wijzigingen niet op dit apparaat opslaan. Houd dit tabblad open, maak schijfruimte vrij of verwijder gegevens van andere websites in je browserinstellingen en laad Budgero daarna opnieuw. Download een back-up via Opties > Gegevensbeheer om een kopie van je budget te bewaren."
+
 #: src/app/startup/screens.tsx
 msgid "Budgero couldn't finish starting"
 msgstr "Budgero kon niet volledig opstarten"
@@ -17919,8 +17923,8 @@ msgid "Recent App Activity Snapshot"
 msgstr "Recente app-activiteit momentopname"
 
 #: src/app/storage-full.ts
-msgid "Recent changes could not be saved on this device. Free up disk space, or remove other websites' data in your browser settings, then reload Budgero."
-msgstr "Recente wijzigingen konden niet op dit apparaat worden opgeslagen. Maak schijfruimte vrij of verwijder gegevens van andere websites in je browserinstellingen en laad Budgero daarna opnieuw."
+#~ msgid "Recent changes could not be saved on this device. Free up disk space, or remove other websites' data in your browser settings, then reload Budgero."
+#~ msgstr "Recente wijzigingen konden niet op dit apparaat worden opgeslagen. Maak schijfruimte vrij of verwijder gegevens van andere websites in je browserinstellingen en laad Budgero daarna opnieuw."
 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Recent Signups"
@@ -25637,8 +25641,8 @@ msgid "Your browser does not support the automatic install prompt. You can still
 msgstr "Je browser ondersteunt de automatische installatieprompt niet. Je kunt nog steeds een handmatige installatie proberen:"
 
 #: src/app/storage-full.ts
-msgid "Your browser is out of storage space for Budgero"
-msgstr "Je browser heeft geen opslagruimte meer voor Budgero"
+#~ msgid "Your browser is out of storage space for Budgero"
+#~ msgstr "Je browser heeft geen opslagruimte meer voor Budgero"
 
 #: src/app/startup/screens.tsx
 #: src/pages/JoinWorkspacePage.tsx
@@ -25696,6 +25700,14 @@ msgstr "Jouw gegevens verlaten dit apparaat"
 #: src/features/account-management/ui/AddAccountDialog.tsx
 msgid "Your desired payoff date, used for planning."
 msgstr "Jouw gewenste afbetaaldatum, gebruikt voor planning."
+
+#: src/shared/lib/storage-full-message.ts
+msgid "Your device is out of storage space"
+msgstr "Je apparaat heeft geen opslagruimte meer"
+
+#: src/shared/lib/storage-full-message.ts
+msgid "Your device is out of storage space, so this could not be saved. Free up disk space, then try again."
+msgstr "Je apparaat heeft geen opslagruimte meer, dus dit kon niet worden opgeslagen. Maak schijfruimte vrij en probeer het opnieuw."
 
 #: src/app/startup/screens.tsx
 msgid "Your encrypted data is permanently lost. You can reset your master password to start fresh, but all previous budgets and history will be wiped. Choose something strong and store it safely, a password manager is a great option."
