@@ -142,10 +142,15 @@ export function TransferRateDialog({ transferId, compact = false }: TransferRate
   const handleConfirm = async () => {
     if (!details || !validRate) return;
     // A reconciled side whose amount the save changes asks first (it becomes uncleared).
-    const unlocks =
-      (details.source.reconciled && sentAmount !== details.source.amount) ||
-      (details.destination.reconciled && receivedAmount !== details.destination.amount);
-    if (unlocks && !(await confirmReconciledEdit('transfer'))) {
+    const unlocked = [
+      ...(details.source.reconciled && sentAmount !== details.source.amount
+        ? [details.source.transactionId]
+        : []),
+      ...(details.destination.reconciled && receivedAmount !== details.destination.amount
+        ? [details.destination.transactionId]
+        : []),
+    ];
+    if (unlocked.length && !(await confirmReconciledEdit('transfer', unlocked))) {
       keepOpen.current = true;
       return;
     }

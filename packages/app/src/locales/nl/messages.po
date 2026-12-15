@@ -1583,6 +1583,10 @@ msgstr "{name} heeft deze maand {amount} nodig, financier het nu."
 msgid "{name} starts with “{first}”"
 msgstr "{name} begint met ‘{first}’"
 
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "{name} was reconciled on {reconciledAt}. This changes the balance you reconciled, so you'll need to reconcile {name} again."
+msgstr "{name} is afgestemd op {reconciledAt}. Hiermee wijzig je het saldo dat je hebt afgestemd, dus je moet {name} opnieuw afstemmen."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "{name}: {first} to under {second}"
 msgstr "{name}: {first} tot onder {second}"
@@ -3669,6 +3673,10 @@ msgstr "Voeg eerst een rekening in een andere valuta (of crypto) toe."
 #: src/pages/onboarding/steps/AccountsStep.tsx
 msgid "Add another account"
 msgstr "Nog een rekening toevoegen"
+
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "Add anyway"
+msgstr "Toch toevoegen"
 
 #: src/features/bank-sync/ui/BankReviewDialog.tsx
 msgid "Add as new"
@@ -6103,6 +6111,10 @@ msgstr "Wachtwoord wijzigen"
 msgid "Change Plan"
 msgstr "Plan wijzigen"
 
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "Change reconciled balances?"
+msgstr "Afgestemde saldi wijzigen?"
+
 #: src/pages/auth/ServerSelector.tsx
 msgid "Change server"
 msgstr "Server wijzigen"
@@ -6122,6 +6134,10 @@ msgstr "Het hoofdwachtwoord wijzigen"
 #: src/pages/settings/SecurityPage.tsx
 msgid "Change the password that unlocks your data. Your data stays encrypted, and your other devices will ask for the new password. Sign-in password, email and 2FA are managed in your Clerk profile."
 msgstr "Wijzig het wachtwoord waarmee je je gegevens ontgrendelt. Je gegevens blijven versleuteld, en je andere apparaten vragen om het nieuwe wachtwoord. Inlogwachtwoord, e-mail en 2FA beheer je in je Clerk-profiel."
+
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "Change the reconciled balance of {name}?"
+msgstr "Afgestemd saldo van {name} wijzigen?"
 
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "Change type"
@@ -8442,6 +8458,10 @@ msgstr "<0>{0}</0> verwijderen? Dit verwijdert alle widgets erop."
 #: src/pages/settings/AccountSettingsPage.tsx
 msgid "Delete account"
 msgstr "Account verwijderen"
+
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "Delete anyway"
+msgstr "Toch verwijderen"
 
 #: src/features/budget-management/ui/DeleteBudgetButton.tsx
 msgid "Delete Budget"
@@ -17910,6 +17930,11 @@ msgstr "Stem af en toe af"
 msgid "Reconciled"
 msgstr "Afgestemd"
 
+#: src/pages/accounts/AccountPage.tsx
+#: src/pages/accounts/components/AccountHeader.tsx
+msgid "Reconciled balance changed, reconcile again"
+msgstr "Afgestemd saldo gewijzigd, stem opnieuw af"
+
 #: src/features/transactions/ui/StatusIndicatorPopover.tsx
 msgid "Reconciled transaction"
 msgstr "Afgestemde transactie"
@@ -19137,6 +19162,10 @@ msgstr "Opslaan en sluiten"
 #: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
 msgid "Save and mark uncleared"
 msgstr "Opslaan en als niet bevestigd markeren"
+
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "Save anyway"
+msgstr "Toch opslaan"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Save by a date"
@@ -22483,6 +22512,14 @@ msgstr "Deze wijziging zorgt voor een negatief Beschikbaar in toekomstige maande
 #: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
 msgid "This changes an amount that is already reconciled. Saving marks it as uncleared, so you'll need to reconcile the account again."
 msgstr "Hiermee wijzig je een bedrag dat al is afgestemd. Als je opslaat, wordt het als niet bevestigd gemarkeerd en moet je de rekening opnieuw afstemmen."
+
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "This changes the reconciled balance of {name}, so you'll need to reconcile it again."
+msgstr "Hiermee wijzig je het afgestemde saldo van {name}, dus je moet de rekening opnieuw afstemmen."
+
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "This changes the reconciled balance of {names}, so you'll need to reconcile them again."
+msgstr "Hiermee wijzig je het afgestemde saldo van {names}, dus je moet deze rekeningen opnieuw afstemmen."
 
 #. placeholder {0}: inUse.length > 0 && ( <Trans> {' '} {inUse.length === 1 ? 'One of them is' : `${inUse.length} of them are`} still in use, affecting {affected.toLocaleString()}{' '} {affected === 1 ? 'transaction' : 'transactions'}. </Trans> )
 #: src/pages/settings/PayeesPage.tsx
