@@ -275,6 +275,11 @@
       "file": "src/features/transactions/ui/MobileTransactionList.tsx",
       "text": "var(--mobile-bottom-nav-height, 96px)",
       "reason": "CSS custom property fallback value for bottom spacing, not user-visible copy."
+    },
+    {
+      "file": "src/shared/ui/toaster-placement.ts",
+      "text": "calc(env(safe-area-inset-top, 0px) + 16px)",
+      "reason": "CSS length for the toast offset, not user-visible copy."
     }
   ]
 }
