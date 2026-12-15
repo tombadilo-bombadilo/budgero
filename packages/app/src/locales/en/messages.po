@@ -1569,6 +1569,10 @@ msgstr "{name} needs {amount} this month, now fund it."
 msgid "{name} starts with “{first}”"
 msgstr "{name} starts with “{first}”"
 
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "{name} was reconciled on {reconciledAt}. This changes the balance you reconciled, so you'll need to reconcile {name} again."
+msgstr "{name} was reconciled on {reconciledAt}. This changes the balance you reconciled, so you'll need to reconcile {name} again."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "{name}: {first} to under {second}"
 msgstr "{name}: {first} to under {second}"
@@ -3652,6 +3656,10 @@ msgstr "Add an account in another currency (or crypto) first."
 #: src/pages/onboarding/steps/AccountsStep.tsx
 msgid "Add another account"
 msgstr "Add another account"
+
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "Add anyway"
+msgstr "Add anyway"
 
 #: src/features/bank-sync/ui/BankReviewDialog.tsx
 msgid "Add as new"
@@ -6083,6 +6091,10 @@ msgstr "Change Password"
 msgid "Change Plan"
 msgstr "Change Plan"
 
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "Change reconciled balances?"
+msgstr "Change reconciled balances?"
+
 #: src/pages/auth/ServerSelector.tsx
 msgid "Change server"
 msgstr "Change server"
@@ -6102,6 +6114,10 @@ msgstr "Change the master password"
 #: src/pages/settings/SecurityPage.tsx
 msgid "Change the password that unlocks your data. Your data stays encrypted, and your other devices will ask for the new password. Sign-in password, email and 2FA are managed in your Clerk profile."
 msgstr "Change the password that unlocks your data. Your data stays encrypted, and your other devices will ask for the new password. Sign-in password, email and 2FA are managed in your Clerk profile."
+
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "Change the reconciled balance of {name}?"
+msgstr "Change the reconciled balance of {name}?"
 
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "Change type"
@@ -8417,6 +8433,10 @@ msgstr "Delete <0>{0}</0>? This removes all widgets on it."
 #: src/pages/settings/AccountSettingsPage.tsx
 msgid "Delete account"
 msgstr "Delete account"
+
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "Delete anyway"
+msgstr "Delete anyway"
 
 #: src/features/budget-management/ui/DeleteBudgetButton.tsx
 msgid "Delete Budget"
@@ -17874,6 +17894,11 @@ msgstr "Reconcile now and then"
 msgid "Reconciled"
 msgstr "Reconciled"
 
+#: src/pages/accounts/AccountPage.tsx
+#: src/pages/accounts/components/AccountHeader.tsx
+msgid "Reconciled balance changed, reconcile again"
+msgstr "Reconciled balance changed, reconcile again"
+
 #: src/features/transactions/ui/StatusIndicatorPopover.tsx
 msgid "Reconciled transaction"
 msgstr "Reconciled transaction"
@@ -19101,6 +19126,10 @@ msgstr "Save and close"
 #: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
 msgid "Save and mark uncleared"
 msgstr "Save and mark uncleared"
+
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "Save anyway"
+msgstr "Save anyway"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Save by a date"
@@ -22447,6 +22476,14 @@ msgstr "This change will cause negative Available in future months for this cate
 #: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
 msgid "This changes an amount that is already reconciled. Saving marks it as uncleared, so you'll need to reconcile the account again."
 msgstr "This changes an amount that is already reconciled. Saving marks it as uncleared, so you'll need to reconcile the account again."
+
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "This changes the reconciled balance of {name}, so you'll need to reconcile it again."
+msgstr "This changes the reconciled balance of {name}, so you'll need to reconcile it again."
+
+#: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
+msgid "This changes the reconciled balance of {names}, so you'll need to reconcile them again."
+msgstr "This changes the reconciled balance of {names}, so you'll need to reconcile them again."
 
 #. placeholder {0}: inUse.length > 0 && ( <Trans> {' '} {inUse.length === 1 ? 'One of them is' : `${inUse.length} of them are`} still in use, affecting {affected.toLocaleString()}{' '} {affected === 1 ? 'transaction' : 'transactions'}. </Trans> )
 #: src/pages/settings/PayeesPage.tsx
