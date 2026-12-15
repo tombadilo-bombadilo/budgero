@@ -5,6 +5,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useParams } from 'react-router-dom';
 import { EditAccountDialog } from '@features/account-management/ui/EditAccountDialog';
 import { ReconcileAccountDialog } from '@features/account-management/ui/ReconcileAccountDialog';
+import { useReconcileStale } from '@features/transactions/ui/reconciled-edit';
 import { useCategories } from '@entities/category/api/useCategories';
 import { useRevaluationSummary } from '@entities/currency/api/useRevaluationSummary';
 import { useAccounts } from '@entities/account/api/useAccounts';
@@ -93,6 +94,8 @@ export default function AccountPage() {
     () => accounts.find((acc) => acc.ID === numericId) || null,
     [accounts, numericId]
   );
+  // An edit changed the reconciled balance since the last reconcile.
+  const reconcileStale = useReconcileStale(selectedAccount);
 
   const [isRegisterFilterActive, setIsRegisterFilterActive] = useState(false);
   const registerRange = useMemo(() => {
@@ -370,6 +373,12 @@ export default function AccountPage() {
                     · Reconciled {new Date(selectedAccount.ReconciledAt).toLocaleDateString()}
                   </Trans>
                 )}
+                {reconcileStale && (
+                  <span className="text-amber-700 dark:text-amber-400">
+                    {' · '}
+                    <Trans>Reconciled balance changed, reconcile again</Trans>
+                  </span>
+                )}
               </p>
             </div>
             {selectedAccount && (
@@ -458,6 +467,7 @@ export default function AccountPage() {
               accountType={selectedAccount?.Type || ''}
               accountCurrency={selectedAccount?.Currency || ''}
               reconciledAt={selectedAccount?.ReconciledAt}
+              reconcileStale={reconcileStale}
             />
             <div className="flex items-center gap-2">
               <AccountDateRangeControls

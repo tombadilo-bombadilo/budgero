@@ -27,6 +27,7 @@ import { useLLMSettings } from '@features/ai/api/useLLMSettings';
 import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
 import { toastError } from '@shared/lib/errors';
 import { buttonizeProps } from '@shared/lib/a11y';
+import { confirmReconciledDelete } from '@features/transactions/ui/reconciled-edit';
 
 type UncategorizedTransactionsCardProps = {
   budgetId: number;
@@ -147,6 +148,10 @@ export function UncategorizedTransactionsCard({
   const handleDeleteTx = async () => {
     if (!quickViewTx) return;
     const accountId = resolveAccountIdForTx(quickViewTx);
+    const go = await confirmReconciledDelete([Number(quickViewTx.ID)], () =>
+      setConfirmDeleteOpen(false)
+    );
+    if (!go) return;
     try {
       await deleteTransaction.mutateAsync({
         transactionId: Number(quickViewTx.ID),

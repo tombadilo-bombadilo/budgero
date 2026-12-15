@@ -18,6 +18,7 @@ import {
 } from '@entities/transaction/api/useTransactions';
 import { useAccounts } from '@entities/account/api/useAccounts';
 import { useFormatMaskedMilli } from '@features/budget-planning/lib/useFormatMaskedMilli';
+import { confirmReconciledDelete } from '@features/transactions/ui/reconciled-edit';
 import { findCCAccountForCategory } from './category-row/cc-payment.utils';
 
 export interface CCPaymentActivityDialogProps {
@@ -108,12 +109,15 @@ export function CCPaymentActivityDialog({
                     className="h-7 w-7 shrink-0"
                     title={t`Delete payment`}
                     disabled={deleteTransaction.isPending}
-                    onClick={() =>
-                      deleteTransaction.mutate({
-                        transactionId: p.ID,
-                        accountId: ccAccount.ID,
-                      })
-                    }
+                    onClick={() => {
+                      void confirmReconciledDelete([p.ID]).then((go) => {
+                        if (!go) return;
+                        deleteTransaction.mutate({
+                          transactionId: p.ID,
+                          accountId: ccAccount.ID,
+                        });
+                      });
+                    }}
                   >
                     <Trash2 className="h-4 w-4 text-muted-foreground" />
                   </Button>

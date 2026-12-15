@@ -17,7 +17,7 @@ import {
   extractSplitFlows,
   receivedFromMirror,
 } from '../desktop-table/table-utils';
-import { confirmSplitSave } from '../reconciled-edit/reconciled-edit-confirm';
+import { confirmClearSplits, confirmSplitSave } from '../reconciled-edit/reconciled-edit-confirm';
 import { followEnteredReceived } from '../../lib/split-transfer';
 import {
   isOneSidedSplitLine,
@@ -197,6 +197,8 @@ export function useMobileTransactionCardState({
 
     if (editSplits.length === 0) {
       if (hasExistingSplits) {
+        // Removing the lines deletes their transfer mirrors: a reconciled one asks first.
+        if (!(await confirmClearSplits(getRuntime()?.services(), transaction.ID))) return;
         await clearSplits.mutateAsync({ transactionId: transaction.ID });
       }
       setEditTotal(null);
