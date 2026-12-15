@@ -70,7 +70,7 @@ export function StatusIndicatorPopover({
           <span className="sr-only">{srText}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent className={cn(contentWidth, 'text-sm')}>
+      <PopoverContent sheet={false} className={cn(contentWidth, 'text-sm')}>
         <p>{text}</p>
       </PopoverContent>
     </Popover>

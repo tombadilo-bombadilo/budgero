@@ -76,7 +76,7 @@ export function DuplicateTransactionHint({
               <Info className="h-3.5 w-3.5" />
             </button>
           </PopoverTrigger>
-          <PopoverContent className="w-72 text-xs">
+          <PopoverContent sheet={false} className="w-72 text-xs">
             <p className="text-muted-foreground">
               {settings.toleranceBps > 0
                 ? t`Banks often list a pending charge and the settled one on different dates. This flags transactions in the same account with a similar amount (within ${tolerance}) up to ${days} days apart.`

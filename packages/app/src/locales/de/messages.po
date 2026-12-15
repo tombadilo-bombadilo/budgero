@@ -3299,10 +3299,12 @@ msgstr "Zugriff bis:"
 
 #: src/features/account-management/ui/ReconcileAccountDialog.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/features/rules/ui/rule-editor/RuleAccountSelect.tsx
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 #: src/features/rules/ui/rule-editor/RuleConditionRow.tsx
 #: src/features/rules/ui/RuleSummary.tsx
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
+#: src/features/transactions/ui/form/AccountSelect.tsx
 #: src/features/transactions/ui/MobileTransactionSortControl.tsx
 #: src/features/transactions/ui/TransactionsToolbar.tsx
 msgid "Account"
@@ -3413,6 +3415,7 @@ msgstr "Konto: {shown}"
 #: src/features/transactions/ui/form/AccountSelect.tsx
 #: src/pages/accounts/AccountsPage.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
+#: src/pages/analytics/components/AnalyticsFilterBar.tsx
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
 #: src/pages/onboarding/steps/DoneStep.tsx
 #: src/pages/settings/push-api/IdReferencePanel.tsx
@@ -5885,6 +5888,7 @@ msgid "Catch-up"
 msgstr "Nachholen"
 
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
+#: src/pages/analytics/components/AnalyticsFilterBar.tsx
 #: src/pages/analytics/reports/FlowReport.tsx
 #: src/pages/analytics/reports/SpendingReport.tsx
 #: src/pages/settings/push-api/IdReferencePanel.tsx
@@ -5927,6 +5931,7 @@ msgstr "Kategorisiert"
 #: src/features/budget-planning/ui/category-row/CCUnderfundedDetails.tsx
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetTableView.tsx
 #: src/features/budget-planning/ui/DraggableBudgetTable.tsx
+#: src/features/category-management/ui/SearchableCategorySelect.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
@@ -6678,6 +6683,7 @@ msgstr "Kletterhalle"
 #: src/features/rules/ui/rule-editor/RuleEditorDialog.tsx
 #: src/features/rules/ui/RuleRunOverlay.tsx
 #: src/pages/admin/sql-explorer/AdminSqlExplorer.tsx
+#: src/shared/ui/bottom-sheet.tsx
 #: src/shared/ui/dialog.tsx
 #: src/shared/ui/sheet.tsx
 msgid "Close"
@@ -8160,15 +8166,21 @@ msgstr "Datenbankstatistiken"
 #: src/features/ai/ui/receipt-scanner/LineItemsTable.tsx
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
 #: src/features/debt/ui/PayoffPlanSheet.tsx
+#: src/features/goal-management/ui/GoalForm.tsx
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/features/transactions/ui/add-transaction/RecurringOptionsSection.tsx
+#: src/features/transactions/ui/cells/DatePickerCell.tsx
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
 #: src/features/transactions/ui/form/DatePickerQuick.tsx
 #: src/features/transactions/ui/MobileTransactionSortControl.tsx
 #: src/pages/admin/admin-users/user-details/BillingTab.tsx
+#: src/pages/settings/CurrencySettingsPage.tsx
 #: src/pages/settings/subscription/InvoicesTable.tsx
 #: src/pages/settlement/components/SettlementProgressCard.tsx
 #: src/pages/settlement/components/SettleUpDialog.tsx
+#: src/pages/warranties/components/WarrantyFormDialog.tsx
+#: src/shared/ui/DatePickerButton.tsx
 msgid "Date"
 msgstr "Datum"
 
@@ -8180,6 +8192,8 @@ msgstr "Datumsformat"
 msgid "DATE FORMAT"
 msgstr "DATUMSFORMAT"
 
+#: src/pages/accounts/components/AccountDateRangeControls.tsx
+#: src/pages/analytics/components/AnalyticsFilterBar.tsx
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
 #: src/pages/settings/components/DuplicateHintSettingsCard.tsx
 msgid "Date range"
@@ -8627,6 +8641,7 @@ msgstr "Ziele"
 #: src/features/reports/ui/notebook/QueryErrorMessage.tsx
 #: src/pages/admin/admin-users/UsersTable.tsx
 #: src/pages/settings/AuditLogPage.tsx
+#: src/shared/ui/bottom-sheet.tsx
 msgid "Details"
 msgstr "Details"
 
@@ -12517,6 +12532,7 @@ msgstr "Tastenkürzel"
 msgid "Know what you can spend. Keep your budget private. Create your account to start your free trial."
 msgstr "Wisse, was du ausgeben kannst. Halte dein Budget privat. Erstelle dein Konto und starte deinen kostenlosen Testzeitraum."
 
+#: src/features/labels/ui/LabelCombobox.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
@@ -13650,6 +13666,10 @@ msgstr "Mobil"
 msgid "Mode"
 msgstr "Modus"
 
+#: src/pages/settings/ai/ModelSelectionSection.tsx
+msgid "Model"
+msgstr "Modell"
+
 #. placeholder {0}: llmSettings.TextModel
 #: src/features/ai/ui/AICategorizeDialog.tsx
 msgid "Model: {0}"
@@ -13722,6 +13742,7 @@ msgstr "Monochromer Budget-Arbeitsbereich mit Pergament-Canvas und roten/grünen
 #: src/pages/analytics/reports/ScenarioReport.tsx
 #: src/pages/analytics/reports/WealthReport.tsx
 #: src/pages/settlement/components/SettlementPeriodPicker.tsx
+#: src/shared/ui/MonthPickerPopover.tsx
 msgid "Month"
 msgstr "Monat"
 
@@ -16457,6 +16478,7 @@ msgstr "Zahlen"
 
 #: src/features/ai/ui/receipt-scanner/LineItemsTable.tsx
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
+#: src/features/payees/ui/PayeeCombobox.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 #: src/features/rules/ui/rule-editor/RuleConditionRow.tsx
@@ -23140,6 +23162,7 @@ msgstr "Verfolgt den tatsächlichen Saldo – Ausgaben verringern den Fortschrit
 msgid "Tracks total assignments — spending does not affect progress"
 msgstr "Verfolgt die gesamten Zuweisungen – Ausgaben beeinflussen den Fortschritt nicht"
 
+#: src/pages/warranties/components/WarrantyFormDialog.tsx
 #: src/pages/warranties/components/WarrantyTable.tsx
 msgid "Transaction"
 msgstr "Transaktion"
@@ -24333,6 +24356,10 @@ msgstr "Kontext anzeigen"
 #: src/pages/admin/admin-users/UserTableRow.tsx
 msgid "View Details"
 msgstr "Details anzeigen"
+
+#: src/features/transactions/ui/TransactionsToolbar.tsx
+msgid "View options"
+msgstr "Ansichtsoptionen"
 
 #: src/features/transactions/ui/desktop-table/TransactionRow.tsx
 msgid "View splits"

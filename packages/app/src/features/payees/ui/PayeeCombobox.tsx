@@ -176,6 +176,8 @@ export function PayeeCombobox({
         </Button>
       </PopoverTrigger>
       <PopoverContent
+        sheet="list"
+        sheetTitle={t`Payee`}
         className={cn('p-0 max-h-[50dvh] overflow-hidden', popoverContentClassName)}
         align="start"
         onOpenAutoFocus={entry.onOpenAutoFocus}

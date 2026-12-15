@@ -143,7 +143,12 @@ export function WarrantyFormDialog({
                     {expiresAtDate ? format(expiresAtDate, 'PP') : t`Select`}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start" modal>
+                <PopoverContent
+                  sheetTitle={<Trans>Date</Trans>}
+                  className="w-auto p-0"
+                  align="start"
+                  modal
+                >
                   <MonthYearCalendar
                     selected={expiresAtDate ?? undefined}
                     onSelect={onDateSelect}
@@ -232,7 +237,12 @@ export function WarrantyFormDialog({
                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+              <PopoverContent
+                sheet="list"
+                sheetTitle={t`Transaction`}
+                className="w-[var(--radix-popover-trigger-width)] p-0"
+                align="start"
+              >
                 <Command loop>
                   <CommandInput placeholder={t`Search transactions...`} />
                   <CommandList>
