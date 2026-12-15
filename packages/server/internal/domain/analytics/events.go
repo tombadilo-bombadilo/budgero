@@ -1,12 +1,16 @@
 // Package analytics is the typed registry of server-side product analytics
 // events. Every event and every property value is built here from fixed
-// enums or buckets, so callers cannot attach free text, names, amounts,
-// dates or IDs: the enum types have unexported fields and can only be
-// obtained through the values declared in this package.
+// enums or buckets, so callers cannot attach free text, names, dates or IDs:
+// the enum types have unexported fields and can only be obtained through the
+// values declared in this package. The one amount is a subscription's price
+// (Price), which is Budgero's revenue, never budget data.
 package analytics
 
 import (
 	"errors"
+	"fmt"
+	"strconv"
+	"strings"
 
 	"budgero-server/internal/domain"
 )
@@ -45,8 +49,9 @@ func (e Event) Valid() bool { return e.name != "" }
 // distinct_id and PostHog's own $lib / $geoip_disable.
 var Registry = map[string][]string{
 	"user_signed_up":        {},
-	"subscription_started":  {"plan"},
-	"subscription_renewed":  {"plan"},
+	"checkout_started":      {"plan", "provider"},
+	"subscription_started":  {"plan", "amount", "currency"},
+	"subscription_renewed":  {"plan", "amount", "currency"},
 	"subscription_canceled": {"plan"},
 	"push_token_created":    {},
 	"push_token_revoked":    {},
@@ -104,14 +109,84 @@ func PlanFromInterval(interval string) Plan {
 // UserSignedUp fires when a local user row is first created.
 func UserSignedUp() Event { return newEvent("user_signed_up", nil) }
 
-// SubscriptionStarted fires on the LemonSqueezy subscription_created webhook.
-func SubscriptionStarted(p Plan) Event {
-	return newEvent("subscription_started", map[string]string{"plan": p.v})
+// BillingProvider is the payment provider of a checkout.
+type BillingProvider struct{ v string }
+
+// BillingProvider values.
+var (
+	BillingProviderCreem        = BillingProvider{"creem"}
+	BillingProviderLemonSqueezy = BillingProvider{"lemonsqueezy"}
+	BillingProviderGooglePlay   = BillingProvider{"googleplay"}
+	BillingProviderOther        = BillingProvider{"other"}
+)
+
+// BillingProviderFrom maps a domain.PaymentProvider* name to a BillingProvider.
+func BillingProviderFrom(name string) BillingProvider {
+	switch name {
+	case domain.PaymentProviderCreem:
+		return BillingProviderCreem
+	case domain.PaymentProviderLemonSqueezy:
+		return BillingProviderLemonSqueezy
+	case domain.PaymentProviderGooglePlay:
+		return BillingProviderGooglePlay
+	}
+	return BillingProviderOther
 }
 
-// SubscriptionRenewed fires on a renewal payment (subscription_payment_success, billing_reason=renewal).
-func SubscriptionRenewed(p Plan) Event {
-	return newEvent("subscription_renewed", map[string]string{"plan": p.v})
+// Price is what a subscription payment earned, before the provider's fee and
+// without tax. The zero value means "not known" and adds no properties.
+type Price struct {
+	amount   string
+	currency string
+}
+
+// zeroDecimalCurrencies have no minor unit (ISO 4217 exponent 0).
+var zeroDecimalCurrencies = map[string]bool{
+	"BIF": true, "CLP": true, "DJF": true, "GNF": true, "ISK": true, "JPY": true, "KMF": true, "KRW": true,
+	"PYG": true, "RWF": true, "UGX": true, "VND": true, "VUV": true, "XAF": true, "XOF": true, "XPF": true,
+}
+
+// PriceOf builds a Price from an amount in the currency's minor unit (cents)
+// and an ISO 4217 code. A negative amount or a malformed code gives the zero
+// Price.
+func PriceOf(minor int, currency string) Price {
+	code := strings.ToUpper(strings.TrimSpace(currency))
+	if minor < 0 || len(code) != 3 || strings.Trim(code, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") != "" {
+		return Price{}
+	}
+	if zeroDecimalCurrencies[code] {
+		return Price{amount: strconv.Itoa(minor), currency: code}
+	}
+	return Price{amount: fmt.Sprintf("%d.%02d", minor/100, minor%100), currency: code}
+}
+
+// Known reports whether the price carries an amount.
+func (p Price) Known() bool { return p.amount != "" }
+
+func planEvent(name string, p Plan, price Price) Event {
+	props := map[string]string{"plan": p.v}
+	if price.Known() {
+		props["amount"] = price.amount
+		props["currency"] = price.currency
+	}
+	return newEvent(name, props)
+}
+
+// CheckoutStarted fires when the server creates a checkout for a plan.
+func CheckoutStarted(p Plan, provider BillingProvider) Event {
+	return newEvent("checkout_started", map[string]string{"plan": p.v, "provider": provider.v})
+}
+
+// SubscriptionStarted fires once per new subscription, when it first becomes
+// active. price is the first payment when the provider reported it.
+func SubscriptionStarted(p Plan, price Price) Event {
+	return planEvent("subscription_started", p, price)
+}
+
+// SubscriptionRenewed fires on a renewal payment. price is that payment when
+// the provider reported it.
+func SubscriptionRenewed(p Plan, price Price) Event {
+	return planEvent("subscription_renewed", p, price)
 }
 
 // SubscriptionCanceled fires on the subscription_cancelled webhook.

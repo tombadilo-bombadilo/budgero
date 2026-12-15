@@ -23,8 +23,9 @@ func keys(m map[string]string) []string {
 func TestEventsUseOnlyRegisteredProps(t *testing.T) {
 	events := []analytics.Event{
 		analytics.UserSignedUp(),
-		analytics.SubscriptionStarted(analytics.PlanMonthly),
-		analytics.SubscriptionRenewed(analytics.PlanYearly),
+		analytics.CheckoutStarted(analytics.PlanMonthly, analytics.BillingProviderCreem),
+		analytics.SubscriptionStarted(analytics.PlanMonthly, analytics.PriceOf(400, "usd")),
+		analytics.SubscriptionRenewed(analytics.PlanYearly, analytics.Price{}),
 		analytics.SubscriptionCanceled(analytics.PlanUnknown),
 		analytics.PushTokenCreated(),
 		analytics.PushTokenRevoked(),
@@ -71,6 +72,46 @@ func TestEventsUseOnlyRegisteredProps(t *testing.T) {
 	}
 	if (analytics.Event{}).Valid() {
 		t.Error("zero event must be invalid")
+	}
+}
+
+func TestPriceOf(t *testing.T) {
+	cases := []struct {
+		minor    int
+		currency string
+		amount   string
+		code     string
+	}{
+		{3500, "USD", "35.00", "USD"},
+		{405, "eur", "4.05", "EUR"},
+		{0, "USD", "0.00", "USD"},
+		{1500, "JPY", "1500", "JPY"},
+		{-1, "USD", "", ""},
+		{100, "", "", ""},
+		{100, "US", "", ""},
+		{100, "U$D", "", ""},
+	}
+	for _, c := range cases {
+		props := analytics.SubscriptionStarted(analytics.PlanMonthly, analytics.PriceOf(c.minor, c.currency)).Properties()
+		if props["amount"] != c.amount || props["currency"] != c.code {
+			t.Errorf("PriceOf(%d, %q) = %q %q, want %q %q", c.minor, c.currency, props["amount"], props["currency"], c.amount, c.code)
+		}
+		if _, ok := props["amount"]; ok != (c.amount != "") {
+			t.Errorf("PriceOf(%d, %q): amount present = %v", c.minor, c.currency, ok)
+		}
+	}
+	if got := keys(analytics.SubscriptionRenewed(analytics.PlanYearly, analytics.Price{}).Properties()); fmt.Sprint(got) != "[plan]" {
+		t.Errorf("unknown price keys = %v", got)
+	}
+}
+
+func TestCheckoutStarted(t *testing.T) {
+	cases := map[string]string{"creem": "creem", "lemonsqueezy": "lemonsqueezy", "googleplay": "googleplay", "paddle": "other"}
+	for name, want := range cases {
+		props := analytics.CheckoutStarted(analytics.PlanYearly, analytics.BillingProviderFrom(name)).Properties()
+		if props["provider"] != want || props["plan"] != "yearly" || len(props) != 2 {
+			t.Errorf("CheckoutStarted(%q) = %v", name, props)
+		}
 	}
 }
 

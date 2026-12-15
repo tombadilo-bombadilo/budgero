@@ -116,6 +116,24 @@ type Subscription struct {
 	CanceledAt             *time.Time             `json:"canceled_at"`
 	CreatedAt              time.Time              `json:"created_at"`
 	Metadata               map[string]interface{} `json:"metadata"`
+	// LastTransaction is the latest paid transaction. subscription.paid
+	// carries the payment just made; the API carries it too.
+	LastTransaction transactionRef `json:"last_transaction"`
+}
+
+// transactionRef is an expanded transaction, or nothing. Any other shape
+// (an ID, null) is ignored rather than failing the whole subscription.
+type transactionRef struct{ *Transaction }
+
+func (r *transactionRef) UnmarshalJSON(b []byte) error {
+	if len(b) == 0 || b[0] != '{' {
+		return nil
+	}
+	var t Transaction
+	if err := json.Unmarshal(b, &t); err == nil {
+		r.Transaction = &t
+	}
+	return nil
 }
 
 // UserID returns metadata.user_id, or "".
@@ -212,6 +230,10 @@ type Transaction struct {
 	CreatedAt      millis `json:"created_at"`
 	Mode           string `json:"mode"`
 }
+
+// Net returns what the transaction earned without tax, in minor units
+// (amount_paid includes the tax and is after discounts).
+func (t *Transaction) Net() int { return t.AmountPaid - t.TaxAmount }
 
 // Event is a webhook delivery envelope.
 type Event struct {

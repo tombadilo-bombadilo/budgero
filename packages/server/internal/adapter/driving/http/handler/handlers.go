@@ -378,12 +378,40 @@ func (s *SubscriptionService) CreateCheckoutWith(provider, userID, userEmail, va
 		return nil, errors.New("subscriptions are not enabled")
 	}
 	if m := s.manager(provider); m != nil {
-		return m.CreateCheckout(userID, userEmail, variantID)
+		co, err := m.CreateCheckout(userID, userEmail, variantID)
+		if err == nil && !m.IsSandbox() {
+			s.trackCheckout(userID, provider, variantID)
+		}
+		return co, err
 	}
 	if provider != domain.PaymentProviderLemonSqueezy {
 		return nil, errProviderNotConfigured
 	}
-	return s.ls.CreateCheckout(userID, userEmail, variantID)
+	co, err := s.ls.CreateCheckout(userID, userEmail, variantID)
+	if err == nil {
+		s.trackCheckout(userID, provider, variantID)
+	}
+	return co, err
+}
+
+// trackCheckout records checkout_started. The plan comes from the plan
+// cache (the plans page has just filled it).
+func (s *SubscriptionService) trackCheckout(userID, provider, variantID string) {
+	if s.analytics == nil || !s.analytics.Enabled() {
+		return
+	}
+	plan := analytics.PlanUnknown
+	if provider == domain.PaymentProviderLemonSqueezy {
+		plan = s.planFor(variantID, "")
+	} else if variants, err := s.GetVariants(provider); err == nil {
+		for _, v := range variants {
+			if v.ID == variantID {
+				plan = analytics.PlanFromInterval(v.Interval)
+				break
+			}
+		}
+	}
+	s.analytics.Track(userID, analytics.CheckoutStarted(plan, analytics.BillingProviderFrom(provider)))
 }
 
 // AvailableProviders lists the configured checkout providers (dev picker).
@@ -665,7 +693,7 @@ func (s *SubscriptionService) trackWebhook(event *lemonsqueezy.WebhookEvent) {
 	plan := s.planFor(fmt.Sprintf("%d", event.Data.Attributes.VariantID), event.Data.Attributes.VariantName)
 	switch event.Meta.EventName {
 	case "subscription_created":
-		s.analytics.Track(userID, analytics.SubscriptionStarted(plan))
+		s.analytics.Track(userID, analytics.SubscriptionStarted(plan, analytics.Price{}))
 	case "subscription_cancelled":
 		s.analytics.Track(userID, analytics.SubscriptionCanceled(plan))
 	}
@@ -693,7 +721,11 @@ func (s *SubscriptionService) trackRenewal(ctx context.Context, event *lemonsque
 	if user.VariantID != nil {
 		variantID = *user.VariantID
 	}
-	s.analytics.Track(userID, analytics.SubscriptionRenewed(s.planFor(variantID, "")))
+	price := analytics.Price{}
+	if a := event.Data.Attributes; a.Currency != "" {
+		price = analytics.PriceOf(a.Total-a.Tax, a.Currency)
+	}
+	s.analytics.Track(userID, analytics.SubscriptionRenewed(s.planFor(variantID, ""), price))
 }
 
 // planFor resolves a variant's billing interval from the warm product cache

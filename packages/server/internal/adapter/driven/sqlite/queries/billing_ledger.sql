@@ -65,3 +65,8 @@ SELECT id, name, email,
        payment_provider, is_blocked
 FROM users
 WHERE email NOT LIKE '%@clerk.user';
+
+-- name: ClaimSubscriptionStart :execrows
+-- Records that a subscription's start was tracked; 0 rows means it was
+-- recorded before.
+INSERT OR IGNORE INTO subscription_starts (provider, subscription_id, created_at) VALUES (?, ?, ?);

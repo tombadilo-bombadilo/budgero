@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"budgero-server/internal/domain"
+	"budgero-server/internal/port/driven/external"
 )
 
 func mustSub(t *testing.T, raw string) *Subscription {
@@ -87,5 +88,30 @@ func TestTransactionToInvoice(t *testing.T) {
 	txn.RefundedAmount = 400
 	if inv = transactionToInvoice(&txn); !inv.Refunded || inv.Status != invoiceRefunded {
 		t.Errorf("refund not mapped: %+v", inv)
+	}
+}
+
+func TestSnapshotOf_LastPayment(t *testing.T) {
+	cases := map[string]*external.PaymentAmount{
+		// Tax-exclusive: amount_paid includes the tax.
+		`{"id":"sub_1","status":"active","last_transaction":{"amount":3500,"amount_paid":4200,"tax_amount":700,"currency":"USD"}}`: {NetCents: 3500, Currency: "USD"},
+		// A discount lowers what was paid.
+		`{"id":"sub_1","status":"active","last_transaction":{"amount":3500,"amount_paid":2800,"tax_amount":0,"discount_amount":700,"currency":"USD"}}`: {NetCents: 2800, Currency: "USD"},
+		// Nothing paid yet (trial).
+		`{"id":"sub_1","status":"trialing","last_transaction":{"amount":3500,"amount_paid":0,"discount_amount":3500,"currency":"USD"}}`: {NetCents: 0, Currency: "USD"},
+		// No transaction, or only its ID: unknown, and the event still decodes.
+		`{"id":"sub_1","status":"active"}`:                             nil,
+		`{"id":"sub_1","status":"active","last_transaction":null}`:     nil,
+		`{"id":"sub_1","status":"active","last_transaction":"tran_1"}`: nil,
+	}
+	for body, want := range cases {
+		var sub Subscription
+		if err := json.Unmarshal([]byte(body), &sub); err != nil {
+			t.Fatalf("%s: %v", body, err)
+		}
+		got := SnapshotOf(&sub).LastPayment
+		if (got == nil) != (want == nil) || (got != nil && *got != *want) {
+			t.Errorf("%s: LastPayment = %+v, want %+v", body, got, want)
+		}
 	}
 }

@@ -164,6 +164,16 @@ type SubscriptionSnapshot struct {
 	// Test marks a test purchase at a provider without a separate test mode
 	// (Google Play): no analytics for it.
 	Test bool
+	// LastPayment is the subscription's latest payment when the provider
+	// reports it (for analytics), or nil.
+	LastPayment *PaymentAmount
+}
+
+// PaymentAmount is what a payment earned: tax excluded, in the currency's
+// minor unit.
+type PaymentAmount struct {
+	NetCents int
+	Currency string
 }
 
 // SubscriptionManager is a provider whose subscription state Budgero mirrors:

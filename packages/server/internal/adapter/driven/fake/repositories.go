@@ -254,6 +254,7 @@ func (r *UserRepository) RepairDanglingPrimarySpaceIDs(ctx context.Context) erro
 type EntitlementRepository struct {
 	mu       sync.RWMutex
 	userRepo *UserRepository
+	starts   map[string]bool
 }
 
 // NewEntitlementRepository creates a new fake entitlement repository.
@@ -269,6 +270,23 @@ func (r *EntitlementRepository) MarkUserSubscribedIfFirstTime(ctx context.Contex
 	_ = userID
 	_ = at
 	return nil
+}
+
+// ClaimSubscriptionStart reports true the first time per subscription.
+func (r *EntitlementRepository) ClaimSubscriptionStart(ctx context.Context, provider, subscriptionID string, at time.Time) (bool, error) {
+	_ = ctx
+	_ = at
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.starts == nil {
+		r.starts = map[string]bool{}
+	}
+	key := provider + "\x00" + subscriptionID
+	if r.starts[key] {
+		return false, nil
+	}
+	r.starts[key] = true
+	return true, nil
 }
 
 // UpdateSubscription updates the subscription details for a user.

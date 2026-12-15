@@ -182,6 +182,10 @@ type WebhookEvent struct {
 			// BillingReason is set on subscription invoice events
 			// (subscription_payment_success): "initial", "renewal", "updated".
 			BillingReason string `json:"billing_reason"`
+			// Invoice amounts (subscription_payment_success), in cents.
+			Currency string `json:"currency"`
+			Total    int    `json:"total"`
+			Tax      int    `json:"tax"`
 		} `json:"attributes"`
 	} `json:"data"`
 }
