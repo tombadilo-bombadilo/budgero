@@ -5,6 +5,7 @@ import type { GetMonthlyBudgetRow, Goal } from '@budgero/core/browser';
 import { calculateUnderfundedGoals } from '@features/budget-planning/ui/assign-dropdown/assign-dropdown.utils';
 import { GoalTypesVisual, GuideProgress } from '@features/page-guides';
 import { cn } from '@shared/lib/utils';
+import { useFloatingPanel } from '@shared/lib/floating-panels';
 import { useUiStore } from '@shared/store/useUiStore';
 import { Button } from '@shared/ui/button';
 import {
@@ -145,6 +146,10 @@ export function GoalWalkthroughHost({
       window.removeEventListener('resize', place);
     };
   }, [selector]);
+
+  // At the bottom of the screen (phone bar, or the desktop card without an
+  // anchor) it would sit under the chat bubble.
+  useFloatingPanel(open && (variant === 'bar' || !style));
 
   if (!open) return null;
 

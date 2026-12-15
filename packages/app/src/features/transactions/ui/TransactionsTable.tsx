@@ -42,6 +42,7 @@ import { MobileTransactionList } from '@features/transactions/ui/MobileTransacti
 import { DesktopTransactionTable } from '@features/transactions/ui/desktop-table';
 import { useUiStore } from '@shared/store/useUiStore';
 import { useIsMobile } from '@shared/hooks/useIsMobile';
+import { useFloatingPanel } from '@shared/lib/floating-panels';
 import { useLabels } from '@entities/label/api/useLabels';
 import { useAccounts } from '@entities/account/api/useAccounts';
 import { useCategoryGroups } from '@entities/category/api/useCategories';
@@ -560,6 +561,8 @@ export function TransactionsTable({
   useDuplicateShortcut(selectedRowIds, rawData);
 
   const numSelected = selectedRowIds.length;
+  // The batch toolbar sits at the bottom: keep the chat bubble off it.
+  useFloatingPanel(numSelected > 0);
 
   // Inline entry (Appearance setting): the register's Add Transaction button,
   // Ctrl/⌘+Alt+T and the header button open a row at the top instead of the dialog.
