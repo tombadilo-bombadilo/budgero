@@ -361,7 +361,7 @@ function AppContentBase({ topSlot }: { topSlot?: React.ReactNode }) {
       <SyncedPreferencesSync />
       <UndatedTransactionsCheck />
       <ThemeColorController />
-      <SonnerToaster position="bottom-right" />
+      <SonnerToaster />
       {/* SW update prompts handled via ServiceWorkerUpdateProvider */}
       <GlobalUndoHotkeys />
       <AppRouter />
