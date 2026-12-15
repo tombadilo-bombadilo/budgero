@@ -1,7 +1,12 @@
 import { useEffect } from 'react';
 import { useProfile } from '@entities/user/api/useAuth';
 import { setSyncedPreferencesUser, useSyncedPreference } from '@shared/lib/synced-state';
-import { budgetTargetColumnPreference, languagePreference } from './personal-preferences';
+import {
+  budgetTargetColumnPreference,
+  dateFormatPreference,
+  languagePreference,
+  timeZonePreference,
+} from './personal-preferences';
 
 /**
  * Personal preferences that follow the user through the open workspace's
@@ -20,5 +25,7 @@ export function SyncedPreferencesSync() {
 
   useSyncedPreference(userId, languagePreference);
   useSyncedPreference(userId, budgetTargetColumnPreference);
+  useSyncedPreference(userId, dateFormatPreference);
+  useSyncedPreference(userId, timeZonePreference);
   return null;
 }
