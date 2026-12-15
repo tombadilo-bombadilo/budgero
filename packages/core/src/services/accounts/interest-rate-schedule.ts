@@ -23,7 +23,6 @@
  */
 
 import { getLocalDateString } from '../../utils/date.js';
-import { clock } from '../../utils/clock.js';
 
 export const INTEREST_RATE_SCHEDULE_KEY = 'interest_rate_schedule';
 export const INTEREST_RATE_SYNCED_KEY = 'interest_rate_annual_synced';
@@ -98,7 +97,7 @@ export function normalizeRateSchedule(entries: readonly unknown[]): InterestRate
  */
 export function readRateSchedule(
   md: Record<string, unknown>,
-  today: string = getLocalDateString(clock.date())
+  today: string = getLocalDateString()
 ): InterestRateEntry[] {
   const legacy = readLegacyRate(md);
   const raw = md[INTEREST_RATE_SCHEDULE_KEY];
@@ -143,7 +142,7 @@ export function rateOn(schedule: readonly InterestRateEntry[], date: string): nu
  */
 export function nextRateChange(
   schedule: readonly InterestRateEntry[],
-  today: string = getLocalDateString(clock.date())
+  today: string = getLocalDateString()
 ): InterestRateEntry | undefined {
   let previous = rateOn(schedule, today);
   for (const entry of schedule) {
@@ -185,7 +184,7 @@ export type MonthlyRateFn = (monthIndex: number) => number;
  */
 export function monthlyRateFn(
   schedule: readonly InterestRateEntry[],
-  today: string = getLocalDateString(clock.date())
+  today: string = getLocalDateString()
 ): MonthlyRateFn {
   const cache = new Map<number, number>();
   return (i: number) => {
@@ -306,7 +305,7 @@ export function rateSchedulesEqual(
 export function writeRateSchedule(
   md: Record<string, unknown>,
   entries: readonly InterestRateEntry[],
-  today: string = getLocalDateString(clock.date())
+  today: string = getLocalDateString()
 ): Record<string, unknown> {
   const next: Record<string, unknown> = { ...md };
   const schedule = normalizeRateSchedule(entries);

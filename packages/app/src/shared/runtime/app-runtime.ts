@@ -46,6 +46,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { SyncStatus } from '@shared/lib/utils';
 import { MutationRouter } from '@shared/runtime/mutation-router';
 import { createRuntimeDeps } from '@shared/runtime/runtime-bridge';
+import { installTodayTimeZone } from '@shared/runtime/today-time-zone';
 import { runInUndoGroup } from '@shared/mutations/UndoStore';
 import {
   asPushedArgs,
@@ -118,6 +119,7 @@ export class AppRuntime {
   private capturedQueryClient: QueryClientLike | undefined;
 
   constructor() {
+    installTodayTimeZone();
     const deps = createRuntimeDeps();
 
     // Late-bound deps: these need ServiceManager and QueryClient

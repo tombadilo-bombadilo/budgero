@@ -32,6 +32,7 @@ import { cn } from '@shared/lib/utils';
 import type { RecurringTransaction, RecurringOccurrenceWithTemplate } from '@budgero/core/browser';
 import { formatDueLabel } from '@shared/lib/date-utils';
 import { frequencyLabel } from '@features/transactions/ui/add-transaction/recurring-form';
+import { formatDateKey } from '@shared/lib/date-format';
 import { formatRecurringAmount } from './format-recurring-amount';
 import { RecurringKindBadge } from './RecurringKindBadge';
 import { RecurringOccurrenceRow } from './RecurringOccurrenceRow';
@@ -43,7 +44,7 @@ function frequencyLabelFor(schedule: RecurringTransaction['schedule']): string {
 function endLabelFor(schedule: RecurringTransaction['schedule']): string | null {
   const count = schedule.occurrenceCount ?? null;
   const countLabel = count ? `after ${count} ${count === 1 ? 'occurrence' : 'occurrences'}` : null;
-  const dateLabel = schedule.endDate ? `on ${schedule.endDate}` : null;
+  const dateLabel = schedule.endDate ? `on ${formatDateKey(schedule.endDate)}` : null;
   if (countLabel && dateLabel) return t`Ends ${countLabel} or ${dateLabel}`;
   if (countLabel) return t`Ends ${countLabel}`;
   if (dateLabel) return t`Ends ${dateLabel}`;
@@ -122,7 +123,7 @@ export function RecurringTemplateCard({
   const destination =
     template.toAccountId != null ? (toAccountName ?? t`Unknown account`) : categoryName;
   const toggleLabel = template.active ? t`Pause` : t`Resume`;
-  const { startDate } = template.schedule;
+  const startDate = formatDateKey(template.schedule.startDate);
 
   return (
     <Collapsible open={expanded} onOpenChange={setExpanded} className="relative">

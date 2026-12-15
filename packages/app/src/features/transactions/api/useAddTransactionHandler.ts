@@ -13,6 +13,7 @@ import {
 } from '@entities/transaction/api/useTransactions';
 import { useCategories } from '@entities/category/api/useCategories';
 import type { TransactionEntry } from '@shared/lib/analytics/events';
+import { getTodayISO } from '@shared/lib/date-utils';
 
 interface UseAddTransactionHandlerOptions {
   onDialogClose: () => void;
@@ -84,7 +85,7 @@ export function useAddTransactionHandler({
       }
       const transactionDate = date
         ? date.toLocaleDateString('en-CA') // -> "2025-09-26"
-        : new Date().toLocaleDateString('en-CA');
+        : getTodayISO();
       const id = await addTransactionMutation.mutateAsync({
         inflow,
         outflow,
@@ -114,7 +115,7 @@ export function useAddTransactionHandler({
     async (request: AddTransferRequest): Promise<AddTransferResult> => {
       const transactionDate = request.date
         ? request.date.toLocaleDateString('en-CA')
-        : new Date().toLocaleDateString('en-CA');
+        : getTodayISO();
       const budgetId = selectedBudget?.ID || selectedAccount?.BudgetID || 0;
 
       const result = await addTransferMutation.mutateAsync({

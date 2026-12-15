@@ -25,6 +25,7 @@ import { Input } from '@shared/ui/input';
 import { Label } from '@shared/ui/label';
 import { RadioGroup, RadioGroupItem } from '@shared/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
+import { getWrittenDateLocaleTag } from '@shared/lib/date-format';
 import {
   canSettlePerItem,
   recordableLines,
@@ -77,9 +78,9 @@ export function SettleUpDialog({
   busy,
   onSubmit,
 }: SettleUpDialogProps) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const fieldId = useId();
-  const dateFormat = new Intl.DateTimeFormat(i18n.locale, { dateStyle: 'medium' });
+  const dateFormat = new Intl.DateTimeFormat(getWrittenDateLocaleTag(), { dateStyle: 'medium' });
   const memos = {
     all: t`Household settlement`,
     rest: t`Shared expenses`,

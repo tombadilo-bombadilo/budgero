@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import type { ChatConversation } from '@budgero/core/browser';
 import { normalizeUtcString } from '@shared/lib/date-utils';
 import { getLocaleTag } from '@shared/i18n';
+import { formatPlainDate } from '@shared/lib/date-format';
 
 /**
  * Tailwind `prose` classes shared by every rendered-markdown chat bubble
@@ -86,7 +87,7 @@ export function formatRelativeTime(dateStr: string): string {
   if (diffMins < 60) return t`${diffMins}m ago`;
   if (diffHours < 24) return t`${diffHours}h ago`;
   if (diffDays < 7) return t`${diffDays}d ago`;
-  return date.toLocaleDateString();
+  return formatPlainDate(date);
 }
 
 /**

@@ -22,6 +22,7 @@ import { cn } from '@shared/lib/utils';
 import { Button } from '@shared/ui/button';
 import { Calendar } from '@shared/ui/calendar';
 import { PRESET_LABELS, type PresetKey } from '@shared/ui/date-range-presets';
+import { today as todayInZone } from '@shared/lib/date-preferences';
 
 const FUTURE_PRESETS: ReadonlySet<PresetKey> = new Set(['next30Days', 'next3Months']);
 
@@ -93,7 +94,7 @@ export function DateRangePicker({
   const { t } = useLingui();
   const monthLabels = Array.from({ length: 12 }, (_, i) => format(new Date(2000, i, 1), 'MMM'));
 
-  const today = useMemo(() => new Date(), []);
+  const today = useMemo(() => todayInZone(), []);
   const presets = useMemo(() => createPresets(today), [today]);
 
   // Derive date from controlled value prop - no sync effect needed

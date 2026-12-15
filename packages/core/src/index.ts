@@ -13,4 +13,10 @@ export {
   type BudgetSnapshotOptions,
 } from './services/monthly-budgets/snapshot/store.js';
 export { clock, runAtClock, setClock } from './utils/clock.js';
+export {
+  dateStringInTimeZone,
+  getTodayDateString,
+  getTodayTimeZone,
+  setTodayTimeZone,
+} from './utils/date.js';
 export { normalizeTimeOfDay, parseTimeOfDay, timeFromIsoDateTime } from './utils/time-of-day.js';

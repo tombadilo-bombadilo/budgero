@@ -3,6 +3,7 @@ import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { AlertTriangle, CalendarClock } from 'lucide-react';
 import { AccountGlyph } from '@entities/account/ui/AccountGlyph';
+import { formatPlainDate } from '@shared/lib/date-format';
 
 export interface AccountHeaderProps {
   accountName: string;
@@ -42,7 +43,7 @@ export const AccountHeader = React.memo(function AccountHeader({
               <span className="inline-flex items-center gap-1">
                 <Trans>
                   <CalendarClock className="size-3" />
-                  Reconciled {new Date(reconciledAt).toLocaleDateString()}
+                  Reconciled {formatPlainDate(new Date(reconciledAt))}
                 </Trans>
               </span>
               {reconcileStale && (

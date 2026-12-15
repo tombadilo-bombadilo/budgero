@@ -16,6 +16,7 @@ import { Button } from '@shared/ui/button';
 import { getKeyboardShortcutLabels } from '@shared/lib/keyboard-shortcuts';
 import { formatNativeAmount } from '@entities/currency/lib/currency-utils';
 import { TYPE_SHORTCUT_DIGITS } from '@features/transactions/lib/quick-entry-shortcuts';
+import { getWrittenDateLocaleTag } from '@shared/lib/date-format';
 import type { SavedTransactionSummary } from './useAddTransactionForm';
 
 interface TransactionFormActionsProps {
@@ -44,7 +45,7 @@ export const TransactionFormActions = React.memo(function TransactionFormActions
   lastSaved = null,
   currencyCode = '',
 }: TransactionFormActionsProps) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const shortcuts = getKeyboardShortcutLabels();
   const saveShortcut = shortcuts.mod('Enter');
   const saveAnotherShortcut = shortcuts.modShift('Enter');
@@ -55,9 +56,10 @@ export const TransactionFormActions = React.memo(function TransactionFormActions
         lastSaved.category,
         lastSaved.payee,
         lastSaved.date
-          ? new Intl.DateTimeFormat(i18n.locale, { day: 'numeric', month: 'short' }).format(
-              lastSaved.date
-            )
+          ? new Intl.DateTimeFormat(getWrittenDateLocaleTag(), {
+              day: 'numeric',
+              month: 'short',
+            }).format(lastSaved.date)
           : '',
       ]
         .filter(Boolean)

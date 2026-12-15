@@ -365,6 +365,12 @@ export {
 
 // Clock seam (tests move "today")
 export { clock, runAtClock, setClock } from './utils/clock.js';
+export {
+  dateStringInTimeZone,
+  getTodayDateString,
+  getTodayTimeZone,
+  setTodayTimeZone,
+} from './utils/date.js';
 
 // Optional transaction time of day ('HH:MM', local, no time zone)
 export { normalizeTimeOfDay, parseTimeOfDay, timeFromIsoDateTime } from './utils/time-of-day.js';

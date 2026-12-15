@@ -33,6 +33,7 @@ import { useThemePreset } from '@shared/contexts/ThemePresetContext';
 import { cn } from '@shared/lib/utils';
 import { AccountOrderCard } from '@features/account-management/ui/AccountOrderCard';
 import { SettingsPageHeader } from '@pages/settings/SettingsPageHeader';
+import { DateTimeSettingsCard } from '@pages/settings/components/DateTimeSettingsCard';
 import {
   useDialogBackgroundBlurPreference,
   useHideZeroAmountsPreference,
@@ -191,6 +192,8 @@ export default function AppearancePage() {
           </div>
         </CardContent>
       </Card>
+
+      <DateTimeSettingsCard />
 
       <Card>
         <CardHeader>

@@ -16,6 +16,8 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@shared/
 import { MonthYearCalendar } from '@shared/ui/MonthYearCalendar';
 import { FOCUS_DIRECTION, focusAdjacentField } from '@shared/lib/focus-navigation';
 import { cn } from '@shared/lib/utils';
+import { formatNumericDate, getWrittenDateLocaleTag } from '@shared/lib/date-format';
+import { chosenDateFieldOrder, today, useDatePreferences } from '@shared/lib/date-preferences';
 import {
   dateFieldOrder,
   formatTypedDate,
@@ -52,16 +54,18 @@ export function DatePickerQuick({
   const rowRef = useRef<HTMLDivElement | null>(null);
   // What is being typed; null while the field shows the date itself.
   const [draft, setDraft] = useState<string | null>(null);
+  // Re-render when the date format or time zone changes.
+  useDatePreferences();
 
   const context = {
-    today: new Date(),
-    order: dateFieldOrder(i18n.locale),
+    today: today(),
+    order: chosenDateFieldOrder() ?? dateFieldOrder(i18n.locale),
     keywords: { today: t`Today`, yesterday: t`Yesterday`, tomorrow: t`Tomorrow` },
   };
   const typed = draft === null ? null : parseTypedDate(draft, context);
   const invalid = draft !== null && draft.trim() !== '' && typed === null;
   const preview = typed ?? value;
-  const longDate = new Intl.DateTimeFormat(i18n.locale, {
+  const longDate = new Intl.DateTimeFormat(getWrittenDateLocaleTag(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -129,12 +133,12 @@ export function DatePickerQuick({
   );
 
   const setDateRelative = (days: number) => {
-    setDate(shiftDays(value ?? new Date(), days));
+    setDate(shiftDays(value ?? today(), days));
     onOpenChange(false);
   };
 
   const setDateToday = () => {
-    setDate(new Date());
+    setDate(today());
     onOpenChange(false);
   };
 
@@ -154,8 +158,15 @@ export function DatePickerQuick({
                   aria-label={t`Date`}
                   aria-invalid={invalid || undefined}
                   aria-describedby={hintId}
-                  value={draft ?? (value ? formatTypedDate(value, i18n.locale) : '')}
-                  placeholder={formatTypedDate(context.today, i18n.locale)}
+                  value={
+                    draft ??
+                    (value
+                      ? formatNumericDate(value, (d) => formatTypedDate(new Date(d), i18n.locale))
+                      : '')
+                  }
+                  placeholder={formatNumericDate(context.today, (d) =>
+                    formatTypedDate(new Date(d), i18n.locale)
+                  )}
                   onChange={(event) => setDraft(event.target.value)}
                   onFocus={(event) => event.currentTarget.select()}
                   onBlur={commitDraft}

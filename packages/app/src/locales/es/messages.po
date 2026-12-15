@@ -23,7 +23,7 @@ msgstr " · Ya vinculada"
 msgid " · Closed"
 msgstr " · Cerrada"
 
-#. placeholder {0}: new Date(selectedAccount.ReconciledAt).toLocaleDateString()
+#. placeholder {0}: formatPlainDate(new Date(selectedAccount.ReconciledAt))
 #: src/pages/accounts/AccountPage.tsx
 msgid " · Reconciled {0}"
 msgstr " · Conciliado {0}"
@@ -2179,6 +2179,10 @@ msgstr "<0/>Esquema de base de datos"
 msgid "<0/>Database size"
 msgstr "<0/>Tamaño de la base de datos"
 
+#: src/pages/settings/components/DateTimeSettingsCard.tsx
+msgid "<0/>Date and time zone"
+msgstr "<0/>Fecha y zona horaria"
+
 #: src/features/budget-management/ui/create-budget-form/YnabDateOrderChoice.tsx
 msgid "<0/>Day first (DD/MM/YYYY): 09/01 is January 9"
 msgstr "<0/>Día primero (DD/MM/AAAA): 09/01 es el 9 de enero"
@@ -2463,7 +2467,7 @@ msgstr "<0/>Conciliar"
 msgid "<0/>Reconcile Account"
 msgstr "<0/>Conciliar cuenta"
 
-#. placeholder {0}: new Date(reconciledAt).toLocaleDateString()
+#. placeholder {0}: formatPlainDate(new Date(reconciledAt))
 #: src/pages/accounts/components/AccountHeader.tsx
 msgid "<0/>Reconciled {0}"
 msgstr "<0/>Conciliado {0}"
@@ -4768,12 +4772,27 @@ msgid "Autofill"
 msgstr "Autocompletar"
 
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
+#: src/pages/settings/components/DateTimeSettingsCard.tsx
 msgid "Automatic"
 msgstr "Automático"
+
+#: src/pages/settings/components/DateTimeSettingsCard.tsx
+msgctxt "date format"
+msgid "Automatic ({autoExample})"
+msgstr "Automático ({autoExample})"
+
+#: src/pages/settings/components/DateTimeSettingsCard.tsx
+msgid "Automatic ({deviceZone})"
+msgstr "Automática ({deviceZone})"
 
 #: src/features/reports/ui/notebook/viz/ChartSettings.tsx
 msgid "Automatic (own axis when units differ)"
 msgstr "Automático (eje propio si las unidades difieren)"
+
+#: src/pages/settings/components/DateTimeSettingsCard.tsx
+msgctxt "time zone"
+msgid "Automatic (this device)"
+msgstr "Automática (este dispositivo)"
 
 #: src/pages/settings/ai/AISettingsPage.tsx
 msgid "Automatically categorize uncategorized transactions using AI analysis of payee names and memos."
@@ -6412,6 +6431,10 @@ msgstr "Elegir columnas y ajuste de notas"
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Choose Customize to add, move, resize or remove cards; Reset to default in the ⋯ menu brings the original back. To open Budgero on another page, change Default Home in Settings → Appearance."
 msgstr "Elige «Personalizar» para añadir, mover, cambiar de tamaño o quitar tarjetas; «Restablecer predeterminada» en el menú ⋯ recupera el original. Para abrir Budgero en otra página, cambia «Inicio predeterminado» en Ajustes → Apariencia."
+
+#: src/pages/settings/components/DateTimeSettingsCard.tsx
+msgid "Choose how dates look and which time zone decides what “today” is"
+msgstr "Elige cómo se ven las fechas y qué zona horaria decide qué día es «hoy»"
 
 #: src/features/account-management/ui/AccountCurrencyChangeDialog.tsx
 msgid "Choose how existing amounts in {accountName} should be handled when changing from {oldCurrency} to {newCurrency}."
@@ -8213,6 +8236,10 @@ msgstr "Estadísticas de la base de datos"
 msgid "Date"
 msgstr "Fecha"
 
+#: src/pages/settings/components/DateTimeSettingsCard.tsx
+msgid "Date format"
+msgstr "Formato de fecha"
+
 #: src/features/import/ui/steps/configure/FormattingTab.tsx
 msgid "Date Format"
 msgstr "Formato de fecha"
@@ -8337,6 +8364,10 @@ msgstr "La deuda aumentó en {0} durante el período."
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Debts"
 msgstr "Deudas"
+
+#: src/pages/settings/components/DateTimeSettingsCard.tsx
+msgid "Decides today’s date for new transactions, the current month and what is due. In this time zone today is {todayLabel}. Dates you entered never move."
+msgstr "Decide la fecha de hoy para las transacciones nuevas, el mes actual y lo que vence. En esta zona horaria hoy es {todayLabel}. Las fechas que introdujiste nunca se mueven."
 
 #: src/pages/onboarding/steps/YnabImportStep.tsx
 msgid "Decimal comma (1.234,567)"
@@ -15215,6 +15246,10 @@ msgstr "No se han detectado filas de tabla en el PDF."
 msgid "No table structure detected in PDF. The file has text but the parser couldn't find a consistent table layout. If the statement is available as CSV, that usually works better."
 msgstr "No se ha detectado una estructura de tabla en el PDF. El archivo tiene texto, pero no se ha encontrado un diseño de tabla coherente. Si el extracto está disponible en CSV, suele funcionar mejor."
 
+#: src/pages/settings/components/DateTimeSettingsCard.tsx
+msgid "No time zone found."
+msgstr "No se encontró ninguna zona horaria."
+
 #: src/pages/onboarding/steps/YnabImportStep.tsx
 msgid "No token or export at hand?"
 msgstr "¿No tienes a mano un token ni una exportación?"
@@ -19574,6 +19609,10 @@ msgstr "Buscar tablas, vistas, columnas..."
 msgid "Search the full list — Budgero supports {0} currencies."
 msgstr "Busca en la lista completa — Budgero admite {0} monedas."
 
+#: src/pages/settings/components/DateTimeSettingsCard.tsx
+msgid "Search time zones"
+msgstr "Buscar zonas horarias"
+
 #: src/features/transactions/ui/TransactionsToolbar.tsx
 msgid "Search transactions"
 msgstr "Buscar transacciones"
@@ -22921,6 +22960,10 @@ msgstr "Tiempo restante:"
 msgid "Time Series"
 msgstr "Serie temporal"
 
+#: src/pages/settings/components/DateTimeSettingsCard.tsx
+msgid "Time zone"
+msgstr "Zona horaria"
+
 #: src/pages/settings/ai/AISettingsPage.tsx
 msgid "Tiny"
 msgstr "Diminuto"
@@ -23238,7 +23281,7 @@ msgstr "Fecha de la transacción"
 msgid "Transaction deleted"
 msgstr "Transacción eliminada"
 
-#. placeholder {0}: parseISO(selectedTransaction.Date).toLocaleDateString()
+#. placeholder {0}: formatPlainDate(parseISO(selectedTransaction.Date))
 #: src/widgets/command-palette/CommandPalette.tsx
 msgid "Transaction from {0}"
 msgstr "Transacción de {0}"
@@ -24246,6 +24289,10 @@ msgstr "Usa tu teléfono, tableta u ordenador"
 msgid "Used"
 msgstr "Usado"
 
+#: src/pages/settings/components/DateTimeSettingsCard.tsx
+msgid "Used for dates in lists and when you type a date. Automatic follows the display language."
+msgstr "Se usa para las fechas de las listas y al escribir una fecha. Automático sigue el idioma de visualización."
+
 #: src/pages/onboarding/steps/YnabImportStep.tsx
 msgid "Used for this import only"
 msgstr "Se usa solo para esta importación"
@@ -24588,12 +24635,12 @@ msgstr "Te hemos cambiado al nuevo espacio de trabajo automáticamente."
 msgid "We were unable to collect your subscription payment. Update your billing details in the billing portal below to restore access."
 msgstr "No pudimos cobrar el pago de tu suscripción. Actualiza tus datos de facturación en el portal de facturación de abajo para recuperar el acceso."
 
-#. placeholder {0}: occurrence.dueDate
+#. placeholder {0}: formatDateKey(occurrence.dueDate)
 #: src/pages/settings/recurring/components/RecurringOccurrenceRow.tsx
 msgid "We will create the transaction dated {0} and run continuous rules automatically."
 msgstr "Crearemos la transacción con fecha {0} y ejecutaremos las reglas continuas automáticamente."
 
-#. placeholder {0}: occurrence.dueDate
+#. placeholder {0}: formatDateKey(occurrence.dueDate)
 #: src/pages/settings/recurring/components/RecurringOccurrenceRow.tsx
 msgid "We will create the transaction dated today ({today}) instead of {0} and run continuous rules automatically."
 msgstr "Crearemos la transacción con fecha de hoy ({today}) en lugar de {0} y aplicaremos las reglas continuas automáticamente."
