@@ -75,32 +75,70 @@ export async function sendNotification(
 
     // Android Chrome (and installed PWAs) refuse `new Notification()` with a
     // TypeError ("Illegal constructor. Use ServiceWorkerRegistration.
-    // showNotification() instead"), so prefer the service worker. The
-    // constructor stays as the fallback for desktop pages without one.
+    // showNotification() instead"), so prefer the service worker. Right after
+    // a page load the worker may not be registered yet, so wait for it.
     const registration = await getServiceWorkerRegistration();
     if (registration) {
       await registration.showNotification(title, webOptions);
       return true;
     }
 
-    new Notification(title, webOptions);
-    return true;
+    return showPageNotification(title, webOptions);
   } catch (error) {
     console.warn('[Notifications] Failed to send notification', error);
     return false;
   }
 }
 
+/** How long to wait for a service worker that is still starting. */
+export const SERVICE_WORKER_READY_TIMEOUT_MS = 3000;
+
+/**
+ * The page-level constructor is the fallback for desktop pages without a
+ * service worker. Browsers that only allow worker notifications (Android
+ * Chrome) throw a TypeError: that is expected, not an error to report.
+ */
+function showPageNotification(title: string, options: NotificationOptions): boolean {
+  try {
+    new Notification(title, options);
+    return true;
+  } catch (error) {
+    if (error instanceof TypeError) return false;
+    throw error;
+  }
+}
+
+function usableRegistration(
+  registration: ServiceWorkerRegistration | undefined | null
+): ServiceWorkerRegistration | undefined {
+  return registration && typeof registration.showNotification === 'function'
+    ? registration
+    : undefined;
+}
+
 async function getServiceWorkerRegistration(): Promise<ServiceWorkerRegistration | undefined> {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
     return undefined;
   }
+  const container = navigator.serviceWorker;
   try {
-    const registration = await navigator.serviceWorker.getRegistration();
-    return registration && typeof registration.showNotification === 'function'
-      ? registration
-      : undefined;
+    const registration = usableRegistration(await container.getRegistration());
+    if (registration) return registration;
   } catch {
-    return undefined;
+    // Fall through to `ready`.
+  }
+  if (!container.ready) return undefined;
+
+  // `ready` never settles on a page without a worker, so cap the wait.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => resolve(undefined), SERVICE_WORKER_READY_TIMEOUT_MS);
+  });
+  try {
+    return usableRegistration(
+      await Promise.race([container.ready.catch(() => undefined), timeout])
+    );
+  } finally {
+    clearTimeout(timer);
   }
 }
