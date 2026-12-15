@@ -199,6 +199,11 @@ type EntitlementService interface {
 	// renewals don't bump it.
 	MarkSubscribedIfFirstTime(ctx context.Context, userID string, at time.Time) error
 
+	// ClaimSubscriptionStart reports true the first time it is called for a
+	// provider subscription, so subscription_started is sent once whatever
+	// the webhook order, retries or concurrency.
+	ClaimSubscriptionStart(ctx context.Context, provider, subscriptionID string, at time.Time) (bool, error)
+
 	// UpdateStatus updates just the subscription status and dates.
 	UpdateStatus(ctx context.Context, userID, status string, endsAt, currentPeriodEnd *time.Time) error
 

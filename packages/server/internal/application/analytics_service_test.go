@@ -37,7 +37,7 @@ func TestAnalytics_EventsCarryOnlyAllowedProps(t *testing.T) {
 	sender := &fake.AnalyticsSender{}
 	svc := application.NewAnalyticsService(sender, users, application.AnalyticsOptions{})
 
-	svc.Track("u1", analytics.SubscriptionStarted(analytics.PlanYearly))
+	svc.Track("u1", analytics.SubscriptionStarted(analytics.PlanYearly, analytics.Price{}))
 	svc.Track("u1", analytics.InviteRedeemFailed(analytics.InviteErrExpired))
 	svc.Track("u1", analytics.MemberLeft())
 	svc.Track("", analytics.MemberLeft()) // no user: dropped

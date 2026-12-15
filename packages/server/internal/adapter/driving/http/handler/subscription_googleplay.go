@@ -274,6 +274,7 @@ func (h *Handlers) HandleGooglePlayWebhook(c echo.Context) error {
 		return webhookResult(c, nil, "Google Play", "other_app", push.Message.MessageID)
 	}
 	token, kind := note.purchase()
+	log.Info().Str("provider", "googleplay").Int("type", kind).Str("event_id", push.Message.MessageID).Msg("Webhook: received")
 	if token == "" {
 		log.Info().Str("event_id", push.Message.MessageID).Msg("Google Play webhook: no subscription in the event, ignored")
 		return webhookResult(c, nil, "Google Play", "other", push.Message.MessageID)
@@ -297,7 +298,7 @@ func (s *SubscriptionService) handleGoogleNotification(ctx context.Context, toke
 		return nil
 	}
 	if err == nil && kind == googleNotificationRenewed && !p.Test && s.analytics != nil && s.analytics.Enabled() {
-		s.analytics.Track(p.UserID, analytics.SubscriptionRenewed(analytics.PlanFromInterval(p.Interval)))
+		s.analytics.Track(p.UserID, analytics.SubscriptionRenewed(analytics.PlanFromInterval(p.Interval), analytics.Price{}))
 	}
 	return err
 }

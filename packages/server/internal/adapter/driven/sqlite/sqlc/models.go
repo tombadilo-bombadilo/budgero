@@ -238,6 +238,12 @@ type SpaceBlobHistory struct {
 	ReplacedAt           time.Time `json:"replaced_at"`
 }
 
+type SubscriptionStart struct {
+	Provider       string    `json:"provider"`
+	SubscriptionID string    `json:"subscription_id"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
 type UpdatePing struct {
 	Day        string    `json:"day"`
 	Version    string    `json:"version"`

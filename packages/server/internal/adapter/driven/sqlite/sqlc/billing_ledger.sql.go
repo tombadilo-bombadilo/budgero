@@ -8,7 +8,28 @@ package sqlc
 import (
 	"context"
 	"database/sql"
+	"time"
 )
+
+const claimSubscriptionStart = `-- name: ClaimSubscriptionStart :execrows
+INSERT OR IGNORE INTO subscription_starts (provider, subscription_id, created_at) VALUES (?, ?, ?)
+`
+
+type ClaimSubscriptionStartParams struct {
+	Provider       string    `json:"provider"`
+	SubscriptionID string    `json:"subscription_id"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
+// Records that a subscription's start was tracked; 0 rows means it was
+// recorded before.
+func (q *Queries) ClaimSubscriptionStart(ctx context.Context, arg ClaimSubscriptionStartParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, claimSubscriptionStart, arg.Provider, arg.SubscriptionID, arg.CreatedAt)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
 
 const listBillingPayments = `-- name: ListBillingPayments :many
 SELECT provider, provider_id, subscription_id, user_id, kind, billing_reason,
