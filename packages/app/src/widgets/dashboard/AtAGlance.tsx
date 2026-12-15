@@ -470,7 +470,7 @@ export function AtAGlance() {
                             <Info className="h-3 w-3" />
                           </button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-64 text-xs" modal>
+                        <PopoverContent sheet={false} className="w-64 text-xs" modal>
                           <Trans>
                             Percentage of on-budget income not spent this month: (Income -
                             Outflows)/Income.
@@ -508,7 +508,7 @@ export function AtAGlance() {
                           <Info className="h-3 w-3" />
                         </button>
                       </PopoverTrigger>
-                      <PopoverContent className="w-64 text-xs" modal>
+                      <PopoverContent sheet={false} className="w-64 text-xs" modal>
                         {usesTrailingAvg ? (
                           <Trans>
                             Months your active on-budget liquid balance covers based on your 3-month

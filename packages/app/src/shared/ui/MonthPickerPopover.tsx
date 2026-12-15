@@ -92,7 +92,7 @@ export default function MonthPickerPopover({
           <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align={align} className="w-64 p-3">
+      <PopoverContent sheetTitle={<Trans>Month</Trans>} align={align} className="w-64 p-3">
         {/* Year stepper */}
         <div className="mb-2 flex items-center justify-between">
           <Button

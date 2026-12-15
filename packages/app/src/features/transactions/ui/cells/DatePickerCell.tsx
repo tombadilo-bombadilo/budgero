@@ -1,4 +1,4 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import * as React from 'react';
 import { parseISO } from 'date-fns';
 import { formatDate as format } from '@shared/lib/date-format';
@@ -62,7 +62,7 @@ export function DatePickerCell({
           {date ? format(date, 'yyyy-MM-dd') : t`Pick a date`}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start" modal>
+      <PopoverContent sheetTitle={<Trans>Date</Trans>} className="w-auto p-0" align="start" modal>
         <MonthYearCalendar
           selected={date ?? undefined}
           onSelect={handleSelect}

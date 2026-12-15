@@ -206,7 +206,7 @@ function DateField({
             <span className="truncate">{value ? format(value, 'PPP') : emptyLabel}</span>
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
+        <PopoverContent sheetTitle={<Trans>Date</Trans>} className="w-auto p-0" align="start">
           <div>
             <MonthYearCalendar
               selected={value || undefined}

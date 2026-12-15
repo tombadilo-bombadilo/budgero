@@ -109,7 +109,12 @@ export const RecurringOptionsSection = React.memo(function RecurringOptionsSecti
                 {selectedEndDate ? format(selectedEndDate, 'PPP') : t`Pick a date`}
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start" modal>
+            <PopoverContent
+              sheetTitle={<Trans>Date</Trans>}
+              className="w-auto p-0"
+              align="start"
+              modal
+            >
               <MonthYearCalendar
                 selected={selectedEndDate ?? undefined}
                 onSelect={(date) => {

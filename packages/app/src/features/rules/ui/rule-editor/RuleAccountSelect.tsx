@@ -44,6 +44,8 @@ export function RuleAccountSelect({
         </Button>
       </PopoverTrigger>
       <PopoverContent
+        sheet="list"
+        sheetTitle={t`Account`}
         className="w-[var(--radix-popover-trigger-width)] min-w-[220px] p-0"
         align="start"
       >

@@ -143,6 +143,8 @@ export function LabelCombobox({
       </PopoverTrigger>
 
       <PopoverContent
+        sheet="list"
+        sheetTitle={t`Label`}
         className={cn('w-[300px] p-0', popoverContentClassName)}
         align="start"
         onOpenAutoFocus={entry.onOpenAutoFocus}

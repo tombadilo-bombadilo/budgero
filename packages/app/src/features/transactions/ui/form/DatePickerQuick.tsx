@@ -183,6 +183,7 @@ export function DatePickerQuick({
               </div>
             </PopoverAnchor>
             <PopoverContent
+              sheetTitle={<Trans>Date</Trans>}
               className="w-auto p-0"
               align="start"
               modal

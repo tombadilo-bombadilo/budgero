@@ -353,7 +353,7 @@ export function PayoffPlanSheet({
                           <Info className="h-3.5 w-3.5" />
                         </button>
                       </PopoverTrigger>
-                      <PopoverContent className="w-64 text-xs">
+                      <PopoverContent sheet={false} className="w-64 text-xs">
                         <Trans>Added to every monthly payment throughout the plan.</Trans>
                       </PopoverContent>
                     </Popover>
@@ -386,7 +386,7 @@ export function PayoffPlanSheet({
                           <Info className="h-3.5 w-3.5" />
                         </button>
                       </PopoverTrigger>
-                      <PopoverContent className="w-64 text-xs">
+                      <PopoverContent sheet={false} className="w-64 text-xs">
                         <Trans>Applied only in the first month of the schedule.</Trans>
                       </PopoverContent>
                     </Popover>

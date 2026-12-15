@@ -4,9 +4,39 @@ import * as React from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 
 import { cn } from '@shared/lib/utils';
+import { useSheetPickers } from '@shared/hooks/useSheetPickers';
+import { BottomSheet, type BottomSheetVariant } from '@shared/ui/bottom-sheet';
 
-function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
-  return <PopoverPrimitive.Root data-slot="popover" {...props} />;
+interface PopoverOpenState {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}
+
+/** Lets PopoverContent open the same popover as a bottom sheet on phones. */
+const PopoverOpenContext = React.createContext<PopoverOpenState | null>(null);
+
+function Popover({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof PopoverPrimitive.Root>) {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const controlled = openProp !== undefined;
+  const open = controlled ? openProp : uncontrolledOpen;
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      if (!controlled) setUncontrolledOpen(next);
+      onOpenChange?.(next);
+    },
+    [controlled, onOpenChange]
+  );
+  const state = React.useMemo(() => ({ open, setOpen }), [open, setOpen]);
+  return (
+    <PopoverOpenContext.Provider value={state}>
+      <PopoverPrimitive.Root data-slot="popover" open={open} onOpenChange={setOpen} {...props} />
+    </PopoverOpenContext.Provider>
+  );
 }
 
 function PopoverTrigger({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
@@ -15,6 +45,17 @@ function PopoverTrigger({ ...props }: React.ComponentProps<typeof PopoverPrimiti
 
 type PopoverContentProps = React.ComponentProps<typeof PopoverPrimitive.Content> & {
   modal?: boolean;
+  /**
+   * How the popover opens on phones and short touch screens: as a bottom
+   * sheet that sits above the on-screen keyboard. `list` for pickers (fixed
+   * height, no keyboard until the search box is tapped), `auto` for the rest,
+   * `false` to stay a popover.
+   */
+  sheet?: BottomSheetVariant | false;
+  /** Title at the top of the sheet. */
+  sheetTitle?: React.ReactNode;
+  /** Accessible name of a sheet without a title. */
+  sheetLabel?: string;
 };
 
 function PopoverContent({
@@ -22,8 +63,44 @@ function PopoverContent({
   align = 'center',
   sideOffset = 4,
   modal: _modal,
+  sheet = 'auto',
+  sheetTitle,
+  sheetLabel,
+  children,
   ...props
 }: PopoverContentProps) {
+  const sheets = useSheetPickers();
+  const openState = React.useContext(PopoverOpenContext);
+  if (sheets && sheet !== false && openState) {
+    const {
+      ref,
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      onEscapeKeyDown,
+      onPointerDownOutside,
+      onInteractOutside,
+      onFocusOutside,
+    } = props;
+    return (
+      <BottomSheet
+        ref={ref}
+        open={openState.open}
+        onOpenChange={openState.setOpen}
+        variant={sheet}
+        title={sheetTitle}
+        label={sheetLabel}
+        className={className}
+        onOpenAutoFocus={onOpenAutoFocus}
+        onCloseAutoFocus={onCloseAutoFocus}
+        onEscapeKeyDown={onEscapeKeyDown}
+        onPointerDownOutside={onPointerDownOutside}
+        onInteractOutside={onInteractOutside}
+        onFocusOutside={onFocusOutside}
+      >
+        {children}
+      </BottomSheet>
+    );
+  }
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
@@ -35,7 +112,9 @@ function PopoverContent({
           className
         )}
         {...props}
-      />
+      >
+        {children}
+      </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>
   );
 }

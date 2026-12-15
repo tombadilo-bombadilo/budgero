@@ -177,7 +177,7 @@ export function SelectTypeFirstButton({
           {children}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-3" side="top">
+      <PopoverContent sheet={false} className="w-auto p-3" side="top">
         <p className="text-sm">
           <Trans>Please select an account type first</Trans>
         </p>

@@ -139,6 +139,8 @@ export function ExchangeRateCell({
         </PopoverAnchor>
         {error && (
           <PopoverContent
+            // An error shown while typing in the cell: never a sheet (it would take the focus).
+            sheet={false}
             id={errorId}
             side="bottom"
             align="end"

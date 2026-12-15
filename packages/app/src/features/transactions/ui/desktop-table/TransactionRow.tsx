@@ -254,7 +254,7 @@ export const TransactionRow = React.memo(function TransactionRow({
                 {displayValue}
               </button>
             </PopoverTrigger>
-            <PopoverContent className="w-60 text-sm">
+            <PopoverContent sheet={false} className="w-60 text-sm">
               <p>
                 <Trans>
                   This is the total of the split lines. To change it, click{' '}

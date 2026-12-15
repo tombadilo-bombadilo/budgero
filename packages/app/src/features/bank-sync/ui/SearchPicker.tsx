@@ -71,7 +71,12 @@ export function SearchPicker({
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[--radix-popover-trigger-width] min-w-64 p-0" align="start">
+      <PopoverContent
+        sheet="list"
+        sheetTitle={ariaLabel}
+        className="w-[--radix-popover-trigger-width] min-w-64 p-0"
+        align="start"
+      >
         <Command>
           <CommandInput placeholder={searchPlaceholder} />
           <CommandList>

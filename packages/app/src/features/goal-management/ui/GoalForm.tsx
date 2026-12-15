@@ -618,7 +618,11 @@ export function GoalForm({
                     {format(targetDate, 'PPP')}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0 max-h-[70vh] overflow-y-auto" modal>
+                <PopoverContent
+                  sheetTitle={<Trans>Date</Trans>}
+                  className="w-auto p-0 max-h-[70vh] overflow-y-auto"
+                  modal
+                >
                   <MonthYearCalendar
                     selected={targetDate}
                     onSelect={(date) => {
@@ -733,7 +737,11 @@ export function GoalForm({
                         {format(periodStart, 'PPP')}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0 max-h-[70vh] overflow-y-auto" modal>
+                    <PopoverContent
+                      sheetTitle={<Trans>Date</Trans>}
+                      className="w-auto p-0 max-h-[70vh] overflow-y-auto"
+                      modal
+                    >
                       <MonthYearCalendar
                         selected={periodStart}
                         onSelect={(date) => {

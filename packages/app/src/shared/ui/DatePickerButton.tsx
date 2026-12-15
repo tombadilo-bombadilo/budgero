@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { parseISO } from 'date-fns';
 import { formatDate as format } from '@shared/lib/date-format';
 import { Calendar as CalendarIcon } from 'lucide-react';
@@ -35,7 +36,13 @@ export function DatePickerButton({
           {value ? format(parseISO(value), 'PPP') : placeholder}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start" sideOffset={8} modal>
+      <PopoverContent
+        sheetTitle={<Trans>Date</Trans>}
+        className="w-auto p-0"
+        align="start"
+        sideOffset={8}
+        modal
+      >
         <MonthYearCalendar
           selected={value ? parseISO(value) : undefined}
           onSelect={(d) => onChange(d ? format(d, 'yyyy-MM-dd') : '')}

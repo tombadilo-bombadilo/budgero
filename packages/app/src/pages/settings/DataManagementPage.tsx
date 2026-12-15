@@ -446,7 +446,7 @@ export default function DataManagementPage() {
                         </Button>
                       </span>
                     </PopoverTrigger>
-                    <PopoverContent align="start" className="text-sm max-w-xs">
+                    <PopoverContent sheet={false} align="start" className="text-sm max-w-xs">
                       {activeSpace ? (
                         <Trans>
                           Shared collaborators can’t export workspace data. Ask the workspace owner
@@ -557,7 +557,7 @@ export default function DataManagementPage() {
                     </Button>
                   </span>
                 </PopoverTrigger>
-                <PopoverContent align="start" className="text-sm max-w-xs">
+                <PopoverContent sheet={false} align="start" className="text-sm max-w-xs">
                   {!activeSpace
                     ? t`No workspace is open. Open your budget first, then restore into it from here.`
                     : !isOwner
