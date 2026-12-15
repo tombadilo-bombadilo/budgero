@@ -1,10 +1,56 @@
 import { clock } from './clock.js';
 import { ValidationError } from '../types/index.js';
 
+/** IANA zone that decides what "today" is; null = the device's zone. */
+let todayTimeZone: string | null = null;
+
+function isKnownTimeZone(zone: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Pick the time zone "today" is read in (the user's setting), or null for the
+ * device's own. Only "today" moves: dates passed in are never shifted. An
+ * unknown zone falls back to the device's.
+ */
+export function setTodayTimeZone(zone: string | null): void {
+  todayTimeZone = zone && isKnownTimeZone(zone) ? zone : null;
+}
+
+export function getTodayTimeZone(): string | null {
+  return todayTimeZone;
+}
+
+/** Calendar day (YYYY-MM-DD) of the instant `now` in `zone`. */
+export function dateStringInTimeZone(now: Date, zone: string): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: zone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  return `${get('year').padStart(4, '0')}-${get('month')}-${get('day')}`;
+}
+
+/** Today's date (YYYY-MM-DD) in the chosen time zone, or the device's. */
+export function getTodayDateString(now: Date = clock.date()): string {
+  if (todayTimeZone) return dateStringInTimeZone(now, todayTimeZone);
+  return getLocalDateString(now);
+}
+
 /**
  * Converts a Date to a YYYY-MM-DD string using local time (no timezone drift).
+ * Without a date it returns today, read in the chosen time zone
+ * ({@link getTodayDateString}).
  */
-export function getLocalDateString(date: Date = clock.date()): string {
+export function getLocalDateString(date?: Date): string {
+  if (!date) return getTodayDateString();
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
