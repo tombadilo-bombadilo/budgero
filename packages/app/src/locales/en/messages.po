@@ -5767,6 +5767,7 @@ msgstr "Canadian Dollar"
 #: src/pages/settlement/components/SettlementTermsDialog.tsx
 #: src/pages/settlement/components/SettleUpDialog.tsx
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
+#: src/shared/lib/native/biometric-unlock.ts
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -6928,7 +6929,7 @@ msgstr "CONFIRM PASSWORD"
 msgid "Confirm retro run"
 msgstr "Confirm retro run"
 
-#: src/pages/settings/SecurityPage.tsx
+#: src/shared/lib/native/biometric-unlock.ts
 msgid "Confirm with your fingerprint"
 msgstr "Confirm with your fingerprint"
 
@@ -7387,7 +7388,7 @@ msgstr "Could not save the query."
 msgid "Could not start sending"
 msgstr "Could not start sending"
 
-#: src/pages/settings/SecurityPage.tsx
+#: src/shared/lib/native/biometric-unlock.ts
 msgid "Could not turn on fingerprint unlock"
 msgstr "Could not turn on fingerprint unlock"
 
@@ -10588,7 +10589,7 @@ msgstr "Fingerprint unlock is not available"
 msgid "Fingerprint unlock is off"
 msgstr "Fingerprint unlock is off"
 
-#: src/pages/settings/SecurityPage.tsx
+#: src/shared/lib/native/biometric-unlock.ts
 msgid "Fingerprint unlock is on"
 msgstr "Fingerprint unlock is on"
 
@@ -15368,6 +15369,10 @@ msgstr "Not imported: its account is set to “Don’t import”."
 msgid "Not in Clerk"
 msgstr "Not in Clerk"
 
+#: src/features/app-lock/BiometricOfferDialog.tsx
+msgid "Not now"
+msgstr "Not now"
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Not paused and still has occurrences to come."
 msgstr "Not paused and still has occurrences to come."
@@ -15856,6 +15861,10 @@ msgstr "Open Budgero tomorrow and record yesterday’s spending."
 #: src/pages/settings/SecurityPage.tsx
 msgid "Open Budgero with your fingerprint in place of the master password. The password is kept on this phone, encrypted with a key that only your fingerprint can use."
 msgstr "Open Budgero with your fingerprint in place of the master password. The password is kept on this phone, encrypted with a key that only your fingerprint can use."
+
+#: src/features/app-lock/BiometricOfferDialog.tsx
+msgid "Open Budgero with your fingerprint in place of the master password. You can change this later in Settings → Security."
+msgstr "Open Budgero with your fingerprint in place of the master password. You can change this later in Settings → Security."
 
 #: src/features/transactions/ui/form/DatePickerQuick.tsx
 msgid "Open calendar"
@@ -23449,7 +23458,7 @@ msgstr "Try saying \"I spent $20 on coffee today\" or \"What's my biggest expens
 msgid "Try the demo →"
 msgstr "Try the demo →"
 
-#: src/pages/settings/SecurityPage.tsx
+#: src/shared/lib/native/biometric-unlock.ts
 msgid "Turn on fingerprint unlock"
 msgstr "Turn on fingerprint unlock"
 
@@ -23836,7 +23845,7 @@ msgstr "Unlock"
 msgid "Unlock Budgero"
 msgstr "Unlock Budgero"
 
-#: src/pages/settings/SecurityPage.tsx
+#: src/shared/lib/native/biometric-unlock.ts
 msgid "Unlock Budgero with your master password first, then try again."
 msgstr "Unlock Budgero with your master password first, then try again."
 
@@ -24132,6 +24141,14 @@ msgstr "Use at least 8 characters."
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 msgid "Use at most {MAX_NAME_LENGTH} characters."
 msgstr "Use at most {MAX_NAME_LENGTH} characters."
+
+#: src/features/app-lock/BiometricOfferDialog.tsx
+msgid "Use fingerprint"
+msgstr "Use fingerprint"
+
+#: src/features/app-lock/BiometricOfferDialog.tsx
+msgid "Use fingerprint to unlock?"
+msgstr "Use fingerprint to unlock?"
 
 #: src/app/startup/hooks.ts
 #: src/features/app-lock/AppLockOverlay.tsx
