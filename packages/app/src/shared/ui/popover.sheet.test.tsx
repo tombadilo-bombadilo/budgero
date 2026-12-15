@@ -50,11 +50,20 @@ describe('PopoverContent on phones', () => {
     expect(sheet).toHaveFocus();
   });
 
-  it('focuses the first field of other sheets, as a popover does', async () => {
-    render(<Picker />);
+  it('does not focus a text field in other sheets either (no keyboard until tapped)', async () => {
+    render(
+      <Popover>
+        <PopoverTrigger>Open</PopoverTrigger>
+        <PopoverContent sheetTitle="Rename">
+          <input aria-label="Name" />
+          <button type="button">Save</button>
+        </PopoverContent>
+      </Popover>
+    );
     await userEvent.click(screen.getByText('Open'));
-    await screen.findByRole('dialog', { name: 'Payee' });
-    expect(screen.getByPlaceholderText('Search')).toHaveFocus();
+    await screen.findByRole('dialog', { name: 'Rename' });
+    expect(screen.getByLabelText('Name')).not.toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
   });
 
   it('closes from its close button', async () => {

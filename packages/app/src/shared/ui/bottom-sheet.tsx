@@ -11,8 +11,8 @@ import { useVisualViewportVars } from '@shared/hooks/useVisualViewportVars';
  * `list`: a picker (search box and a long list). The sheet keeps one height
  * while you type, and the search box is not focused on open, so the keyboard
  * only opens when you tap it.
- * `auto`: anything else. The sheet is as tall as its content and focuses its
- * first field as a popover would.
+ * `auto`: anything else. The sheet is as tall as its content. It focuses its
+ * first control that is not a text field, so the keyboard waits for a tap.
  */
 export type BottomSheetVariant = 'list' | 'auto';
 
@@ -43,6 +43,16 @@ export interface BottomSheetProps extends DismissProps {
 const FOCUSABLE =
   'input:not([disabled]):not([type=hidden]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
 
+function opensKeyboard(el: HTMLElement): boolean {
+  if (el instanceof HTMLTextAreaElement) return true;
+  if (el instanceof HTMLInputElement) {
+    return !['button', 'checkbox', 'radio', 'range', 'submit', 'reset', 'color', 'file'].includes(
+      el.type
+    );
+  }
+  return el.isContentEditable === true;
+}
+
 const SHEET_FOLLOW =
   'transition-[top,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
 
@@ -52,7 +62,7 @@ const LIST_BODY =
 
 /** Touch-sized rows and a 16px search box (smaller text makes iOS zoom in). */
 const TOUCH_ROWS =
-  '[&_[cmdk-item]]:min-h-11 [&_[cmdk-item]]:text-base [&_[cmdk-input]]:text-base [&_[data-slot=command-input-wrapper]]:h-12';
+  '[&_.rdp-root]:mx-auto [&_[cmdk-item]]:min-h-11 [&_[cmdk-item]]:text-base [&_[cmdk-input]]:text-base [&_[data-slot=command-input-wrapper]]:h-12';
 
 /**
  * A sheet fixed to the bottom of the visible screen. It sits above the
@@ -89,10 +99,14 @@ export function BottomSheet({
     onOpenAutoFocus?.(event);
     if (event.defaultPrevented) return;
     event.preventDefault();
-    // Lists: no keyboard until the search box is tapped. Others: the first
-    // field of the body, as the popover did (not the close button).
+    // The keyboard only opens when a text field is tapped: focus the first
+    // control that is not a text field (not the close button), else the sheet.
     const first =
-      variant === 'list' ? null : bodyRef.current?.querySelector<HTMLElement>(FOCUSABLE);
+      variant === 'list'
+        ? null
+        : Array.from(bodyRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).find(
+            (el) => !opensKeyboard(el)
+          );
     (first ?? panelRef.current)?.focus({ preventScroll: true });
   };
 
@@ -124,7 +138,8 @@ export function BottomSheet({
               'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom duration-200',
               'pb-[var(--vv-safe-bottom,env(safe-area-inset-bottom,0px))]',
               variant === 'list'
-                ? 'h-[calc(var(--vv-height,100dvh)*0.85)]'
+                ? // With the keyboard open the list gets every row it can.
+                  'h-[calc(var(--vv-height,100dvh)*0.85)] [:root[data-keyboard-open]_&]:h-[calc(var(--vv-height,100dvh)-0.5rem)]'
                 : 'max-h-[calc(var(--vv-height,100dvh)*0.9)]',
               SHEET_FOLLOW
             )}

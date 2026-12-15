@@ -4,6 +4,8 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 
 import { cn } from '@shared/lib/utils';
 import { closeKeyboardThen, isTextFieldFocused } from '@shared/lib/keyboard-settle';
+import { useBackToClose } from '@shared/hooks/useBackToClose';
+import { useSheetPickers } from '@shared/hooks/useSheetPickers';
 
 /** Lets the trigger open the select itself (after the on-screen keyboard has closed). */
 const SelectOpenContext = React.createContext<((open: boolean) => void) | null>(null);
@@ -24,6 +26,9 @@ function Select({
     },
     [controlled, onOpenChange]
   );
+  // Phones: Back closes the open list (and only the list).
+  const sheets = useSheetPickers();
+  useBackToClose(sheets && open, () => setOpen(false));
   return (
     <SelectOpenContext.Provider value={setOpen}>
       <SelectPrimitive.Root data-slot="select" open={open} onOpenChange={setOpen} {...props} />
