@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLogout } from '@entities/user/api/useAuth';
 import { MasterPasswordManager } from '@shared/lib/crypto';
 import { haptic } from '@shared/lib/haptics';
+import { requestBiometricOffer } from '@shared/lib/native/biometric-unlock';
 import { markAppHidden, markAppUnlocked, shouldAutoLock } from '@shared/lib/native/auto-lock';
 import {
   getBiometricStatus,
@@ -114,8 +115,10 @@ function AppLock() {
     setBusy(true);
     setError('');
     try {
-      if (await isMasterPassword(password)) unlock();
-      else {
+      if (await isMasterPassword(password)) {
+        unlock();
+        requestBiometricOffer();
+      } else {
         haptic('error');
         setError(t`Invalid master password - please try again`);
       }

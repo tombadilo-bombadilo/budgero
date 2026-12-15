@@ -13,7 +13,7 @@ interface GoogleSignInPlugin {
   signIn(): Promise<{ idToken: string }>;
 }
 
-interface PromptTexts {
+export interface PromptTexts {
   title: string;
   subtitle?: string;
   cancel: string;
