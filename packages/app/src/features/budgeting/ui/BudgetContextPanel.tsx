@@ -38,7 +38,7 @@ import {
   endOfMonth,
   eachDayOfInterval,
   differenceInDays,
-  endOfToday,
+  endOfDay,
   isSameMonth,
   parseISO,
 } from 'date-fns';
@@ -331,7 +331,7 @@ export function BudgetContextPanel({
     const startDate = startOfMonth(monthDate);
     const monthEnd = endOfMonth(monthDate);
     const current = today();
-    const actualEndDate = isSameMonth(current, monthDate) ? endOfToday() : monthEnd;
+    const actualEndDate = isSameMonth(current, monthDate) ? endOfDay(current) : monthEnd;
 
     const totalDaysInMonth = differenceInDays(monthEnd, startDate) + 1;
     const dailyBudgetPace = (monthlyGoal as number) / totalDaysInMonth;

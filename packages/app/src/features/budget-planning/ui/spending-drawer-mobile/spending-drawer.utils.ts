@@ -4,7 +4,6 @@ import {
   startOfMonth,
   endOfMonth,
   endOfDay,
-  endOfToday,
   isSameMonth,
   parseISO,
 } from 'date-fns';
@@ -82,7 +81,7 @@ export function calculateCumulativeData(
   const actualEndDate = isSameMonth(today(), startDate)
     ? latestKey > getTodayISO()
       ? endOfDay(parseISO(latestKey))
-      : endOfToday()
+      : endOfDay(today())
     : monthEnd;
 
   const shouldShowBudgetPace = monthlyGoal && !excludeFromBudgetPace;
