@@ -5320,6 +5320,10 @@ msgstr "Budgero Cloud"
 msgid "Budgero Cloud at a glance: people, money and engagement"
 msgstr "Budgero Cloud en un coup d’œil : utilisateurs, revenus et engagement"
 
+#: src/shared/lib/storage-full-message.ts
+msgid "Budgero could not save recent changes on this device. Keep this tab open, free up disk space or remove other websites' data in your browser settings, then reload Budgero. To keep a copy of your budget, download a backup in Settings > Data Management."
+msgstr "Budgero n’a pas pu enregistrer les dernières modifications sur cet appareil. Gardez cet onglet ouvert, libérez de l’espace disque ou supprimez les données d’autres sites dans les paramètres du navigateur, puis rechargez Budgero. Pour garder une copie de votre budget, téléchargez une sauvegarde dans Réglages > Gestion des données."
+
 #: src/app/startup/screens.tsx
 msgid "Budgero couldn't finish starting"
 msgstr "Budgero n'a pas pu terminer son démarrage"
@@ -17826,8 +17830,8 @@ msgid "Recent App Activity Snapshot"
 msgstr "Aperçu de l'activité récente de l'application"
 
 #: src/app/storage-full.ts
-msgid "Recent changes could not be saved on this device. Free up disk space, or remove other websites' data in your browser settings, then reload Budgero."
-msgstr "Les dernières modifications n’ont pas pu être enregistrées sur cet appareil. Libérez de l’espace disque ou supprimez les données d’autres sites dans les paramètres du navigateur, puis rechargez Budgero."
+#~ msgid "Recent changes could not be saved on this device. Free up disk space, or remove other websites' data in your browser settings, then reload Budgero."
+#~ msgstr "Les dernières modifications n’ont pas pu être enregistrées sur cet appareil. Libérez de l’espace disque ou supprimez les données d’autres sites dans les paramètres du navigateur, puis rechargez Budgero."
 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Recent Signups"
@@ -25503,8 +25507,8 @@ msgid "Your browser does not support the automatic install prompt. You can still
 msgstr "Votre navigateur ne prend pas en charge l'invite d'installation automatique. Vous pouvez toujours essayer une installation manuelle :"
 
 #: src/app/storage-full.ts
-msgid "Your browser is out of storage space for Budgero"
-msgstr "Votre navigateur n’a plus d’espace de stockage pour Budgero"
+#~ msgid "Your browser is out of storage space for Budgero"
+#~ msgstr "Votre navigateur n’a plus d’espace de stockage pour Budgero"
 
 #: src/app/startup/screens.tsx
 #: src/pages/JoinWorkspacePage.tsx
@@ -25562,6 +25566,14 @@ msgstr "Vos données quittent cet appareil"
 #: src/features/account-management/ui/AddAccountDialog.tsx
 msgid "Your desired payoff date, used for planning."
 msgstr "Votre date de remboursement souhaitée, utilisée pour la planification."
+
+#: src/shared/lib/storage-full-message.ts
+msgid "Your device is out of storage space"
+msgstr "Votre appareil n’a plus d’espace de stockage"
+
+#: src/shared/lib/storage-full-message.ts
+msgid "Your device is out of storage space, so this could not be saved. Free up disk space, then try again."
+msgstr "Votre appareil n’a plus d’espace de stockage, cet élément n’a donc pas pu être enregistré. Libérez de l’espace disque, puis réessayez."
 
 #: src/app/startup/screens.tsx
 msgid "Your encrypted data is permanently lost. You can reset your master password to start fresh, but all previous budgets and history will be wiped. Choose something strong and store it safely, a password manager is a great option."
