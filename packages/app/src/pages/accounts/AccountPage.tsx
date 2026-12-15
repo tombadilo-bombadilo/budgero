@@ -34,6 +34,7 @@ import { hasUnsafeTransactionMoney } from '@entities/transaction/lib/money-integ
 import { formatExchangeRate } from '@entities/currency/lib/exchange-rate-format';
 import { AccountGlyph } from '@entities/account/ui/AccountGlyph';
 import { BankSyncButton } from '@features/bank-sync';
+import { formatPlainDate } from '@shared/lib/date-format';
 import { useAccountDateRange } from './hooks/useAccountDateRange';
 import { useAccountMetrics } from './hooks/useAccountMetrics';
 import { useJumpToTransaction } from './hooks/useJumpToTransaction';
@@ -367,7 +368,7 @@ export default function AccountPage() {
                 {selectedAccount?.ReconciledAt && (
                   <Trans>
                     {' '}
-                    · Reconciled {new Date(selectedAccount.ReconciledAt).toLocaleDateString()}
+                    · Reconciled {formatPlainDate(new Date(selectedAccount.ReconciledAt))}
                   </Trans>
                 )}
               </p>

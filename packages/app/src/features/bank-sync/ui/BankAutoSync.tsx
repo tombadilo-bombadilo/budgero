@@ -7,7 +7,7 @@ import { useProfile } from '@entities/user/api/useAuth';
 import { userScope, useSyncedState, type SyncedStateMergePatch } from '@shared/lib/synced-state';
 import { useRuntime } from '@shared/runtime/runtime-provider';
 import { useUiStore } from '@shared/store/useUiStore';
-import { formatDateISO } from '@shared/lib/date-utils';
+import { getTodayISO } from '@shared/lib/date-utils';
 import { invalidateAfterBankSync, useBankConnections, useBankLinks } from '../api/useBankSync';
 import { isSyncDue, runBankSync } from '../model/run-bank-sync';
 import { isSessionExpired, sessionExpiresSoon } from '../lib/provider';
@@ -43,7 +43,7 @@ function cacheReminders(shown: ShownOn): void {
 function remindExpiringSessions(connection: BankConnection, synced: ShownOn): ShownOn {
   const config = parseEnableBankingConfig(connection);
   if (!config) return {};
-  const today = formatDateISO(new Date());
+  const today = getTodayISO();
   const shown = readCachedReminders();
   const reminded: ShownOn = {};
   for (const session of config.sessions) {

@@ -12,6 +12,7 @@ import { cn } from '@shared/lib/utils';
 import { Badge } from '@shared/ui/badge';
 import { Card, CardContent } from '@shared/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@shared/ui/table';
+import { getWrittenDateLocaleTag } from '@shared/lib/date-format';
 import { PROGRESS_STATUS_LABELS } from '../settlement-messages';
 
 interface SettlementProgressCardProps {
@@ -51,9 +52,9 @@ export function SettlementProgressCard({
   categoryName,
   money,
 }: SettlementProgressCardProps) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const [showMonths, setShowMonths] = useState(false);
-  const dateFormat = new Intl.DateTimeFormat(i18n.locale, { dateStyle: 'medium' });
+  const dateFormat = new Intl.DateTimeFormat(getWrittenDateLocaleTag(), { dateStyle: 'medium' });
   const nameOf = (id: string) => names.get(id) ?? id;
   const lastMonth = progress.months.at(-1);
   const partlyMonth = progress.months.find(

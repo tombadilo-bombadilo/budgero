@@ -4,6 +4,7 @@ import { subDays, subMonths, startOfYear, endOfDay } from 'date-fns';
 import { DateRange } from 'react-day-picker';
 import { Tabs, TabsList, TabsTrigger } from '@shared/ui/tabs';
 import { cn } from '@shared/lib/utils';
+import { today as todayInZone } from '@shared/lib/date-preferences';
 
 type PeriodType = '1W' | '1M' | '3M' | 'YTD';
 
@@ -21,7 +22,7 @@ export function PeriodTabs({ value, onChange, defaultPeriod = '1M', className }:
   const hasInitializedRef = useRef(false);
 
   const getPeriodDateRange = useCallback((period: PeriodType): DateRange => {
-    const today = endOfDay(new Date());
+    const today = endOfDay(todayInZone());
 
     switch (period) {
       case '1W':

@@ -77,6 +77,7 @@ import { extractDateKey } from '@shared/lib/date-utils';
 import { calculateDailyAllowance } from '@shared/lib/budget-pacing';
 import { toastError } from '@shared/lib/errors';
 import { useAllowOverAssignment } from '@shared/hooks/useUserPreferences';
+import { today } from '@shared/lib/date-preferences';
 
 interface BudgetContextPanelProps {
   budgetId: number;
@@ -329,7 +330,7 @@ export function BudgetContextPanel({
     const monthDate = parse(`${currentMonth}-01`, 'yyyy-MM-dd', new Date());
     const startDate = startOfMonth(monthDate);
     const monthEnd = endOfMonth(monthDate);
-    const current = new Date();
+    const current = today();
     const actualEndDate = isSameMonth(current, monthDate) ? endOfToday() : monthEnd;
 
     const totalDaysInMonth = differenceInDays(monthEnd, startDate) + 1;

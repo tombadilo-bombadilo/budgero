@@ -10,6 +10,7 @@ import { MonthYearCalendar } from '@shared/ui/MonthYearCalendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
 import { Switch } from '@shared/ui/switch';
+import { today } from '@shared/lib/date-preferences';
 import {
   frequencyOptionsFor,
   type RecurringEndMode,
@@ -39,7 +40,7 @@ export const RecurringOptionsSection = React.memo(function RecurringOptionsSecti
     const [year, month, day] = settings.endDate.split('-').map(Number);
     return year && month && day ? new Date(year, month - 1, day) : null;
   }, [settings.endDate]);
-  const minEndDate = firstOccurrence ?? new Date();
+  const minEndDate = firstOccurrence ?? today();
 
   const update = <K extends keyof RecurringFormSettings>(key: K, value: RecurringFormSettings[K]) =>
     onChange({ ...settings, [key]: value });

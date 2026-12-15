@@ -2,6 +2,7 @@ import { DropdownNavProps, DropdownProps, type Matcher } from 'react-day-picker'
 
 import { Calendar } from '@shared/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
+import { today } from '@shared/lib/date-preferences';
 
 interface MonthYearCalendarProps {
   selected?: Date | undefined;
@@ -44,7 +45,7 @@ export function MonthYearCalendar({
         month_caption: 'mx-0',
       }}
       captionLayout="dropdown"
-      defaultMonth={defaultMonth || selected || new Date()}
+      defaultMonth={defaultMonth || selected || today()}
       startMonth={startMonth}
       endMonth={endMonth}
       disabled={disabled}

@@ -13,6 +13,7 @@ import {
 } from '@shared/ui/alert-dialog';
 import type { RecurringOccurrenceWithTemplate } from '@budgero/core/browser';
 import { formatDueLabel, getTodayISO } from '@shared/lib/date-utils';
+import { formatDateKey } from '@shared/lib/date-format';
 
 interface RecurringOccurrenceRowProps {
   occurrence: RecurringOccurrenceWithTemplate;
@@ -43,7 +44,7 @@ export function RecurringOccurrenceRow({
   return (
     <li className="flex items-center justify-between gap-3 py-1.5 pl-10 pr-3">
       <div className="flex min-w-0 items-baseline gap-2">
-        <span className="text-sm tabular-nums">{occurrence.dueDate}</span>
+        <span className="text-sm tabular-nums">{formatDateKey(occurrence.dueDate)}</span>
         <span className="truncate text-xs text-muted-foreground">
           {formatDueLabel(occurrence.dueDate)}
         </span>
@@ -68,8 +69,8 @@ export function RecurringOccurrenceRow({
               </AlertDialogTitle>
               <AlertDialogDescription>
                 <Trans>
-                  We will create the transaction dated {occurrence.dueDate} and run continuous rules
-                  automatically.
+                  We will create the transaction dated {formatDateKey(occurrence.dueDate)} and run
+                  continuous rules automatically.
                 </Trans>
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -102,8 +103,8 @@ export function RecurringOccurrenceRow({
                 </AlertDialogTitle>
                 <AlertDialogDescription>
                   <Trans>
-                    We will create the transaction dated today ({today}) instead of{' '}
-                    {occurrence.dueDate} and run continuous rules automatically.
+                    We will create the transaction dated today ({formatDateKey(today)}) instead of{' '}
+                    {formatDateKey(occurrence.dueDate)} and run continuous rules automatically.
                   </Trans>
                 </AlertDialogDescription>
               </AlertDialogHeader>

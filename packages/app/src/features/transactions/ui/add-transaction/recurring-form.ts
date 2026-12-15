@@ -3,6 +3,7 @@ import { msg, t, plural } from '@lingui/core/macro';
 import { format } from 'date-fns';
 import type { MilliUnits, RecurringSchedule, RecurringSplitLine } from '@budgero/core/browser';
 import type { TransactionFormInitialValues } from '@features/transactions/api/useTransactionForm';
+import { today } from '@shared/lib/date-preferences';
 import type { SplitLine } from '../form';
 import { newSplitLine } from '../form/split-lines';
 
@@ -107,7 +108,7 @@ export function recurringInitialToTransactionValues(
   if (!initial) return undefined;
   return {
     transactionType: initial.toAccountId != null ? 'transfer' : (initial.direction ?? 'outflow'),
-    transactionDate: dateKeyToLocalDate(initial.schedule?.startDate) ?? new Date(),
+    transactionDate: dateKeyToLocalDate(initial.schedule?.startDate) ?? today(),
     selectedCategory: initial.categoryName ?? '',
     selectedCategoryId: initial.categoryName ? (initial.categoryId ?? null) : null,
     memo: initial.memo ?? '',
@@ -142,7 +143,7 @@ export function buildRecurringSchedule(
   const [unit, countRaw] = settings.frequency.split(':');
   const occurrenceCount = Math.trunc(Number(settings.occurrenceCount));
   return {
-    startDate: format(firstOccurrence ?? new Date(), 'yyyy-MM-dd'),
+    startDate: format(firstOccurrence ?? today(), 'yyyy-MM-dd'),
     intervalUnit: (unit as RecurringSchedule['intervalUnit']) || 'month',
     intervalCount: Math.max(1, Number(countRaw || '1')),
     endDate: settings.endMode === 'date' && settings.endDate ? settings.endDate : null,

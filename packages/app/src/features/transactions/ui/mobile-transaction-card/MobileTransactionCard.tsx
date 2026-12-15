@@ -12,6 +12,7 @@ import { useUiStore } from '@shared/store/useUiStore';
 import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
 import { hasReadOnlyTransferCategory } from '@features/transactions/lib/transfer-category';
 import { hasUnsafeTransactionMoney } from '@entities/transaction/lib/money-integrity';
+import { formatDateKey } from '@shared/lib/date-format';
 import { useMobileTransactionCardState } from './useMobileTransactionCardState';
 import { TransactionCardHeader } from './TransactionCardHeader';
 import { TransactionCardAmounts } from './TransactionCardAmounts';
@@ -162,7 +163,7 @@ export const MobileTransactionCard = React.memo(function MobileTransactionCard({
                 )}
               </div>
               <div className="truncate text-[0.6875rem] text-muted-foreground">
-                {transaction.Date} ·{' '}
+                {formatDateKey(transaction.Date)} ·{' '}
                 {transaction.Category === 'Split' ? <Trans>Split</Trans> : transaction.Category}
               </div>
             </div>

@@ -18,6 +18,7 @@ import {
   TEXT_SIZE_STORAGE_KEY,
   type TextSize,
 } from '@shared/lib/text-size/text-size';
+import { today } from '@shared/lib/date-preferences';
 
 export function buildCurrencyLocalizer(
   currency: string,
@@ -347,7 +348,7 @@ export const useUiStore = create<UiState>((set) => ({
     persistUserPreferencesPatch({ home_page: page });
     set({ homePage: page });
   },
-  currentMonth: getMonthKey(new Date()),
+  currentMonth: getMonthKey(today()),
   setCurrentMonth: (month) => set({ currentMonth: month }),
 
   selectedTransactionId: null,
