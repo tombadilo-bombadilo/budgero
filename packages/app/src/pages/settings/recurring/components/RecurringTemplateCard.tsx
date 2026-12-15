@@ -31,32 +31,13 @@ import {
 import { cn } from '@shared/lib/utils';
 import type { RecurringTransaction, RecurringOccurrenceWithTemplate } from '@budgero/core/browser';
 import { formatDueLabel } from '@shared/lib/date-utils';
+import { frequencyLabel } from '@features/transactions/ui/add-transaction/recurring-form';
 import { formatRecurringAmount } from './format-recurring-amount';
 import { RecurringKindBadge } from './RecurringKindBadge';
 import { RecurringOccurrenceRow } from './RecurringOccurrenceRow';
 
 function frequencyLabelFor(schedule: RecurringTransaction['schedule']): string {
-  const key = `${schedule.intervalUnit}:${schedule.intervalCount ?? 1}`;
-  switch (key) {
-    case 'day:1':
-      return t`Daily`;
-    case 'week:1':
-      return t`Weekly`;
-    case 'week:2':
-      return t`Every 2 weeks`;
-    case 'month:1':
-      return t`Monthly`;
-    case 'month:2':
-      return t`Every 2 months`;
-    case 'month:3':
-      return t`Quarterly`;
-    case 'month:6':
-      return t`Every 6 months`;
-    case 'year:1':
-      return t`Yearly`;
-    default:
-      return t`Custom cadence`;
-  }
+  return frequencyLabel(`${schedule.intervalUnit}:${schedule.intervalCount ?? 1}`);
 }
 
 function endLabelFor(schedule: RecurringTransaction['schedule']): string | null {

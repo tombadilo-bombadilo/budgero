@@ -1148,6 +1148,10 @@ msgstr "{count, plural, one {# transaction} other {# transactions}}"
 msgid "{count, plural, one {Daily} other {Every # days}}"
 msgstr "{count, plural, one {Daily} other {Every # days}}"
 
+#: src/features/transactions/ui/add-transaction/recurring-form.ts
+msgid "{count, plural, one {day} other {days}}"
+msgstr "{count, plural, one {day} other {days}}"
+
 #: src/pages/settings/PayeesPage.tsx
 msgid "{count, plural, one {Delete # payee} other {Delete # payees}}"
 msgstr "{count, plural, one {Delete # payee} other {Delete # payees}}"
@@ -1168,13 +1172,25 @@ msgstr "{count, plural, one {Every # week} other {Every # weeks}}"
 msgid "{count, plural, one {Every # year} other {Every # years}}"
 msgstr "{count, plural, one {Every # year} other {Every # years}}"
 
+#: src/features/transactions/ui/add-transaction/recurring-form.ts
+msgid "{count, plural, one {month} other {months}}"
+msgstr "{count, plural, one {month} other {months}}"
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "{count, plural, one {Monthly} other {Every # months}}"
 msgstr "{count, plural, one {Monthly} other {Every # months}}"
 
+#: src/features/transactions/ui/add-transaction/recurring-form.ts
+msgid "{count, plural, one {week} other {weeks}}"
+msgstr "{count, plural, one {week} other {weeks}}"
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "{count, plural, one {Weekly} other {Every # weeks}}"
 msgstr "{count, plural, one {Weekly} other {Every # weeks}}"
+
+#: src/features/transactions/ui/add-transaction/recurring-form.ts
+msgid "{count, plural, one {year} other {years}}"
+msgstr "{count, plural, one {year} other {years}}"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "{count, plural, one {Yearly} other {Every # years}}"
@@ -7932,12 +7948,9 @@ msgid "Currently Available"
 msgstr "Currently Available"
 
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
+#: src/features/transactions/ui/add-transaction/recurring-form.ts
 msgid "Custom"
 msgstr "Custom"
-
-#: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
-msgid "Custom cadence"
-msgstr "Custom cadence"
 
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
 msgid "Custom column"
@@ -8017,7 +8030,6 @@ msgstr "Cycling"
 #: src/features/budget-planning/ui/spending-drawer-mobile/SpendingChart.tsx
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
 #: src/pages/admin/StickinessAnalyticsSection.tsx
-#: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "Daily"
 msgstr "Daily"
 
@@ -9661,17 +9673,14 @@ msgid "Events & Tickets"
 msgstr "Events & Tickets"
 
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
-#: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "Every 2 months"
 msgstr "Every 2 months"
 
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
-#: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "Every 2 weeks"
 msgstr "Every 2 weeks"
 
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
-#: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "Every 6 months"
 msgstr "Every 6 months"
 
@@ -12454,10 +12463,6 @@ msgstr "Jump to today"
 msgid "Just {monthlyPrice}/month"
 msgstr "Just {monthlyPrice}/month"
 
-#: src/pages/settings/subscription/PlanChangeDialog.tsx
-#~ msgid "Just ${monthlyPrice}/month"
-#~ msgstr "Just ${monthlyPrice}/month"
-
 #: src/pages/settings/AuditLogPage.tsx
 msgid "just now"
 msgstr "just now"
@@ -13773,7 +13778,6 @@ msgstr "monthly"
 #: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/settings/BudgetSettingsPage.tsx
-#: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 #: src/pages/settings/subscription/PlanSelection.tsx
 msgid "Monthly"
 msgstr "Monthly"
@@ -15570,6 +15574,10 @@ msgstr "Number of transactions"
 #: src/features/account-management/ui/DevSeedTransactionsButton.tsx
 msgid "Number of transactions to seed"
 msgstr "Number of transactions to seed"
+
+#: src/features/transactions/ui/add-transaction/RecurringOptionsSection.tsx
+msgid "Number of units between occurrences"
+msgstr "Number of units between occurrences"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Number with trend"
@@ -17501,7 +17509,6 @@ msgid "quarterly"
 msgstr "quarterly"
 
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
-#: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "Quarterly"
 msgstr "Quarterly"
 
@@ -18413,6 +18420,10 @@ msgstr "Reorder categories"
 msgid "Reorder how accounts appear in the sidebar and the mobile navigation. On-budget and off-budget accounts are ordered separately."
 msgstr "Reorder how accounts appear in the sidebar and the mobile navigation. On-budget and off-budget accounts are ordered separately."
 
+#: src/features/transactions/ui/add-transaction/RecurringOptionsSection.tsx
+msgid "Repeat every"
+msgstr "Repeat every"
+
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "Repeat every N months"
 msgstr "Repeat every N months"
@@ -19094,10 +19105,6 @@ msgstr "Save {yearlySavingsPercent}%"
 #: src/features/reports/ui/SaveReportDialog.tsx
 msgid "Save & Pin"
 msgstr "Save & Pin"
-
-#: src/pages/settings/subscription/PlanChangeDialog.tsx
-#~ msgid "Save 17%"
-#~ msgstr "Save 17%"
 
 #: src/pages/custom-dashboards/components/AddToDashboardDialog.tsx
 msgid "Save a question under Reports first."
@@ -23799,6 +23806,7 @@ msgid "Ungrouped"
 msgstr "Ungrouped"
 
 #: src/features/reports/ui/notebook/FilterEditor.tsx
+#: src/features/transactions/ui/add-transaction/RecurringOptionsSection.tsx
 msgid "Unit"
 msgstr "Unit"
 
@@ -24619,7 +24627,6 @@ msgstr "Week of {day}"
 
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
 #: src/pages/admin/StickinessAnalyticsSection.tsx
-#: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "Weekly"
 msgstr "Weekly"
 
@@ -25038,7 +25045,6 @@ msgstr "yearly"
 #: src/features/subscription/lib/play-billing.ts
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
 #: src/pages/admin/RevenueSection.tsx
-#: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 #: src/pages/settings/subscription/PlanSelection.tsx
 msgid "Yearly"
 msgstr "Yearly"
