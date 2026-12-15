@@ -4,6 +4,8 @@ import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.CookieManager;
+import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -28,6 +30,28 @@ public class MainActivity extends BridgeActivity {
         cookies.setAcceptCookie(true);
         cookies.setAcceptThirdPartyCookies(bridge.getWebView(), true);
         keepContentBelowStatusBar();
+        backGoesBackInTheApp();
+    }
+
+    /**
+     * Back goes back inside the web app (closes an open sheet or menu, returns
+     * to the previous page) and only leaves the app on the first page. Without
+     * this, Back always closed the app.
+     */
+    private void backGoesBackInTheApp() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView webView = bridge != null ? bridge.getWebView() : null;
+                if (webView != null && webView.canGoBack()) {
+                    webView.goBack();
+                    return;
+                }
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
+            }
+        });
     }
 
     /**
