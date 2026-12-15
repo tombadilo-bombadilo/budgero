@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useProfile } from '@entities/user/api/useAuth';
 import { useActiveSpace } from '@shared/runtime/runtime-provider';
 import { useQueryClient } from '@tanstack/react-query';
+import { isNativeApp } from '@shared/lib/native/capacitor';
 
 import BackupReminderDialog from '@app/system/BackupReminderDialog';
 import type { User } from '@shared/model/auth';
@@ -32,6 +33,9 @@ export function BackupReminderManager() {
   }, [profile?.last_user_db_backup]);
 
   const needsBackup = useMemo(() => {
+    // The Android app cannot save a backup file the same way; backups are
+    // made from the web app or the CLI, so no reminder there.
+    if (isNativeApp()) return false;
     if (!profileReady || !isOwner || backupCompleted || isRecoveryRoute(location.pathname)) {
       return false;
     }

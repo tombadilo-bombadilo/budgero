@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useUndoStore } from '@shared/mutations/UndoStore';
 import { toastError } from '@shared/lib/errors';
 import { cn } from '@shared/lib/utils';
+import { useFloatingPanel } from '@shared/lib/floating-panels';
 import { Button } from '@shared/ui/button';
 
 interface DashboardEditBarProps {
@@ -26,6 +27,8 @@ export function DashboardEditBar({ isMobile, onAdd, onDone, onCancel }: Dashboar
   const undo = useUndoStore((s) => s.undo);
   const redo = useUndoStore((s) => s.redo);
   const [cancelling, setCancelling] = useState(false);
+  // On a phone the bar is fixed at the bottom, where the chat bubble floats.
+  useFloatingPanel(isMobile);
 
   const cancel = async () => {
     setCancelling(true);

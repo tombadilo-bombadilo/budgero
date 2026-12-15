@@ -22,6 +22,7 @@ import {
 import { BUDGET_SPACES_QUERY_KEY } from '@features/budget-sharing/lib/workspaces/queries';
 import { toast } from 'sonner';
 import { noteStartupPrompt } from '@shared/lib/analytics/startup-timing';
+import { BiometricOfferDialog } from '@features/app-lock/BiometricOfferDialog';
 import { readLoadedAccountData } from './account-data';
 import BackupReminderManager from './BackupReminderManager';
 import { bypassesStartupGuards, isDecryptionFailure, isSecureContextFailure } from './policy';
@@ -552,6 +553,7 @@ export default function StartupController() {
       {machineState.resolution.state === 'ready' ? (
         <>
           <BackupReminderManager />
+          <BiometricOfferDialog />
           <StartupSyncStatus phase={syncPhase} message={syncMessage} />
         </>
       ) : null}
