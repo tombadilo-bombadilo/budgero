@@ -95,10 +95,9 @@ export function DateTimeSettingsCard() {
     saveSyncedPreference(TIME_ZONE_PREFERENCE_KEY, value);
   };
 
+  const deviceZone = zoneLabel(device, now);
   const zoneTitle =
-    timeZone === AUTO_TIME_ZONE
-      ? t`Automatic (${zoneLabel(device, now)})`
-      : zoneLabel(timeZone, now);
+    timeZone === AUTO_TIME_ZONE ? t`Automatic (${deviceZone})` : zoneLabel(timeZone, now);
 
   return (
     <Card>

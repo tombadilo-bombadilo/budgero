@@ -39,7 +39,9 @@ export function RecurringOccurrenceRow({
 }: RecurringOccurrenceRowProps) {
   const { template } = occurrence;
   const busy = isProcessing || isFetching;
-  const today = getTodayISO();
+  const todayKey = getTodayISO();
+  // Shown in the chosen date format; the key itself is what gets posted.
+  const today = formatDateKey(todayKey);
 
   return (
     <li className="flex items-center justify-between gap-3 py-1.5 pl-10 pr-3">
@@ -84,7 +86,7 @@ export function RecurringOccurrenceRow({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        {occurrence.dueDate !== today && (
+        {occurrence.dueDate !== todayKey && (
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button
@@ -103,7 +105,7 @@ export function RecurringOccurrenceRow({
                 </AlertDialogTitle>
                 <AlertDialogDescription>
                   <Trans>
-                    We will create the transaction dated today ({formatDateKey(today)}) instead of{' '}
+                    We will create the transaction dated today ({today}) instead of{' '}
                     {formatDateKey(occurrence.dueDate)} and run continuous rules automatically.
                   </Trans>
                 </AlertDialogDescription>
@@ -112,7 +114,7 @@ export function RecurringOccurrenceRow({
                 <AlertDialogCancel>
                   <Trans>Cancel</Trans>
                 </AlertDialogCancel>
-                <AlertDialogAction onClick={() => onPostNow(today)}>
+                <AlertDialogAction onClick={() => onPostNow(todayKey)}>
                   <Trans>Post now</Trans>
                 </AlertDialogAction>
               </AlertDialogFooter>
