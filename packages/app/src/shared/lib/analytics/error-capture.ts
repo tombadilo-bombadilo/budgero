@@ -541,6 +541,8 @@ export function isAwayFailure(code: unknown, now = Date.now()): boolean {
 }
 
 let storageFullHandler: (() => void) | null = null;
+/** A storage-full error was already reported during this page load. */
+let storageFullReported = false;
 
 /**
  * Called when a captured error means the browser's storage for Budgero is
@@ -551,11 +553,49 @@ export function setStorageFullHandler(handler: (() => void) | null): void {
   storageFullHandler = handler;
 }
 
+/**
+ * The browser refused a write because the device or Budgero's storage is
+ * full: QuotaExceededError anywhere in the cause chain (runtime code wraps
+ * it, e.g. "offline queue key could not be stored").
+ */
+export function isStorageFullError(error: unknown): boolean {
+  return causeChain(error).some((e) => toErrorCode(e) === 'quota_exceeded');
+}
+
+/** Show the storage-full notice (if the app registered one). Never throws. */
+export function notifyStorageFull(): void {
+  try {
+    storageFullHandler?.();
+  } catch {
+    /* the notice is best effort */
+  }
+}
+
+/**
+ * Storage-full is the user's device, not a bug: every write fails the same
+ * way until space is freed, and one save fails in several layers (offline
+ * queue, local database, sync cursor). Report it once per page load, as a
+ * warning, so error tracking still sees it; drop the rest, including the
+ * storage errors that follow from it.
+ */
+function storageFullReport(error: unknown, options: CaptureOptions): 'first' | 'drop' | null {
+  if (isStorageFullError(error)) {
+    notifyStorageFull();
+    if (storageFullReported) return 'drop';
+    storageFullReported = true;
+    return 'first';
+  }
+  if (storageFullReported) {
+    const code = options.code ?? toErrorCode(error, options.area ?? 'app');
+    if (code === 'storage_error' || code === 'quota_exceeded') return 'drop';
+  }
+  return null;
+}
+
 export function captureAppError(error: unknown, options: CaptureOptions = {}): void {
   try {
-    if (storageFullHandler && causeChain(error).some((e) => toErrorCode(e) === 'quota_exceeded')) {
-      storageFullHandler();
-    }
+    const storageFull = storageFullReport(error, options);
+    if (storageFull === 'drop') return;
     if (error && typeof error === 'object') {
       if (seen.has(error)) return;
       seen.add(error);
@@ -570,7 +610,9 @@ export function captureAppError(error: unknown, options: CaptureOptions = {}): v
       ...options,
       handled: options.handled ?? true,
       source: options.source ?? 'manual',
+      ...(storageFull ? { code: 'quota_exceeded' as const } : {}),
     });
+    if (storageFull) props.$exception_level = 'warning';
     if (isAwayFailure(props.error_code, now)) return;
     if (isRepeat(props, now)) return;
     captureScrubbedException(props);
@@ -727,6 +769,7 @@ export function installConsoleCapture(): void {
 
 /** Test-only: reset module state. */
 export function __resetErrorCaptureForTests(): void {
+  storageFullReported = false;
   windowStart = 0;
   windowCount = 0;
   recent.clear();

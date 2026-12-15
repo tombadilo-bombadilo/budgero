@@ -51,10 +51,15 @@ async function generateDeviceKey(): Promise<CryptoKey> {
 /**
  * Load the device key, creating it on first use. Races between tabs resolve
  * to a single winner via add(); the loser re-reads the stored key.
+ *
+ * Null when no key can be had. With `throwStoreErrors`, a key that could not
+ * be stored rejects with the store's own error instead, so a caller can tell
+ * "the browser is out of storage" (QuotaExceededError) from "no key".
  */
 export async function getOrCreateDeviceKey(
   store: IndexedDBStore | null,
-  recordKey = MASTER_PASSWORD_DEVICE_KEY_RECORD_KEY
+  recordKey = MASTER_PASSWORD_DEVICE_KEY_RECORD_KEY,
+  options: { throwStoreErrors?: boolean } = {}
 ): Promise<CryptoKey | null> {
   if (!store) return null;
 
@@ -71,9 +76,11 @@ export async function getOrCreateDeviceKey(
   try {
     await store.add(recordKey, generated);
     return generated;
-  } catch {
+  } catch (error) {
     const winner = await store.get(recordKey).catch(() => null);
-    return isCryptoKeyLike(winner) ? winner : null;
+    if (isCryptoKeyLike(winner)) return winner;
+    if (options.throwStoreErrors) throw error;
+    return null;
   }
 }
 
