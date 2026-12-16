@@ -22,9 +22,9 @@ export type ChangelogEntry = {
 export const changelogEntries: ChangelogEntry[] = [
   {
     version: 'v1.28.0',
-    date: 'December 15, 2026',
+    date: 'December 16, 2026',
     summary:
-      'Pick your date format and time zone, repeat on any schedule, and a smoother app on phones.',
+      'A smoother app on phones: every popup is a swipeable panel. Plus date format and time zone settings, and repeats on any schedule.',
     isLatest: true,
     items: [
       {
@@ -47,9 +47,33 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: 'improved',
-        title: 'Pickers made for phones',
+        title: 'Swipeable panels on phones',
         description:
-          'On phones, pickers and menus open as bottom sheets that stay above the keyboard, and the Back button closes them.',
+          'On phones, every popup, picker and form opens as a panel from the bottom. Swipe it down, tap outside or press Back to close it. Forms like Add transaction use the full screen height, and the panel moves up above the number pad so you can see what you type.',
+      },
+      {
+        type: 'improved',
+        title: 'No keyboard until you tap a field',
+        description:
+          'Opening a panel or picking a category, payee or account no longer opens the keyboard on its own. It opens when you tap a text field.',
+      },
+      {
+        type: 'new',
+        title: 'Create labels while you add a transaction',
+        description:
+          'Type a name in the label picker to create a new label, pick its colour, and it is added to the transaction at once.',
+      },
+      {
+        type: 'improved',
+        title: 'Clearer Paper theme',
+        description:
+          'Fields, cards and dividers in the Paper theme have clearer borders, so inputs are easy to tell apart. The look stays the same.',
+      },
+      {
+        type: 'improved',
+        title: 'Smoother keyboard in the Android app',
+        description:
+          'The screen no longer flashes black or jumps when the keyboard opens; panels move up with the keyboard. Some of this needs the new version of the app.',
       },
       {
         type: 'improved',
