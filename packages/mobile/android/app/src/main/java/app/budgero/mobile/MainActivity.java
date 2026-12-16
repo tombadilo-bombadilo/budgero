@@ -69,6 +69,8 @@ public class MainActivity extends BridgeActivity {
         int initial = night ? 0xFF0A0A0A : 0xFFFFFFFF;
         content.setBackgroundColor(initial);
         getWindow().getDecorView().setBackgroundColor(initial);
+        WebView webView = bridge != null ? bridge.getWebView() : null;
+        if (webView != null) webView.setBackgroundColor(initial);
         ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
             int types = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
             Insets bars = insets.getInsets(types);

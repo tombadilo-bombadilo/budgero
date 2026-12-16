@@ -58,6 +58,7 @@
 
 /* ─── Budgero Classic (default) — Light ─── */
 :root {
+  color-scheme: light;
   --font-fira-code:
     'Poppins', 'Fira Code', 'Fira Code Variable', ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -117,6 +118,7 @@
 
 /* ─── Budgero Classic (default) — Dark ─── */
 .dark {
+  color-scheme: dark;
   --background: oklch(0.141 0.005 285.823);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.21 0.006 285.885);
@@ -238,6 +240,7 @@
 
 /* ─── Phosphor — base (dark only, duplicated for both modes) ─── */
 :root[data-theme='phosphor'] {
+  color-scheme: dark;
   --background: oklch(0.13 0 0);
   --foreground: oklch(0.75 0.2 145);
   --card: oklch(0.16 0.005 145);
@@ -299,6 +302,7 @@
 
 :root.dark[data-theme='phosphor'],
 .dark[data-theme='phosphor'] {
+  color-scheme: dark;
   --background: oklch(0.13 0 0);
   --foreground: oklch(0.75 0.2 145);
   --card: oklch(0.16 0.005 145);
@@ -360,6 +364,7 @@
 
 /* ─── Mesa — base (light only, duplicated for both modes) ─── */
 :root[data-theme='mesa'] {
+  color-scheme: light;
   --background: oklch(0.95 0.02 75);
   --foreground: oklch(0.3 0.04 40);
   --card: oklch(0.97 0.015 80);
@@ -420,6 +425,7 @@
 
 :root.dark[data-theme='mesa'],
 .dark[data-theme='mesa'] {
+  color-scheme: light;
   --background: oklch(0.95 0.02 75);
   --foreground: oklch(0.3 0.04 40);
   --card: oklch(0.97 0.015 80);
@@ -480,6 +486,7 @@
 
 /* ─── Obsidian — base (dark only, duplicated for both modes) ─── */
 :root[data-theme='obsidian'] {
+  color-scheme: dark;
   --background: oklch(0.15 0.01 270);
   --foreground: oklch(0.9 0.01 75);
   --card: oklch(0.19 0.012 270);
@@ -540,6 +547,7 @@
 
 :root.dark[data-theme='obsidian'],
 .dark[data-theme='obsidian'] {
+  color-scheme: dark;
   --background: oklch(0.15 0.01 270);
   --foreground: oklch(0.9 0.01 75);
   --card: oklch(0.19 0.012 270);
@@ -603,6 +611,7 @@
 :root[data-theme='paper'],
 :root.dark[data-theme='paper'],
 .dark[data-theme='paper'] {
+  color-scheme: light;
   --background: #fbf7eb;
   --foreground: #141414;
   --card: #fffdf8;
@@ -734,7 +743,8 @@
 
 /* ─── Mesa: warm desert gradient background ─── */
 [data-theme='mesa'] body {
-  background: linear-gradient(
+  background-color: var(--background);
+  background-image: linear-gradient(
     175deg,
     oklch(0.95 0.02 75) 0%,
     oklch(0.93 0.03 65) 50%,
@@ -769,7 +779,8 @@
 
 /* ─── Paper: editorial parchment background + hard-border cards ─── */
 [data-theme='paper'] body {
-  background:
+  background-color: var(--background);
+  background-image:
     linear-gradient(180deg, #fbf7eb 0%, #f6f1e3 100%),
     radial-gradient(circle at 14% 12%, rgb(255 255 255 / 0.5), transparent 32%);
 }
@@ -941,6 +952,10 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  html {
+    background-color: var(--background);
   }
 
   body {

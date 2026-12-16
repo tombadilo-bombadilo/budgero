@@ -62,6 +62,9 @@ describe('Dialog on phones', () => {
     expect(panel).toHaveAttribute('data-vaul-drawer');
     // The outer panel must not scroll the handle away when a field is revealed.
     expect(panel).toHaveClass('overflow-clip');
+    // OS keyboard resizes must snap without a height/top transition that flashes the backdrop.
+    expect(panel.className).not.toContain('transition-[top,height,padding]');
+    expect(panel.parentElement?.className).toContain('transition-[padding-bottom]');
     expect(screen.getByLabelText('Account name')).not.toHaveFocus();
     expect(panel).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();

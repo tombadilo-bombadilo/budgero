@@ -39,8 +39,9 @@ export interface BottomSheetPanelProps extends ContentProps {
 
 export type BottomSheetProps = BottomSheetPanelProps;
 
-const SHEET_FOLLOW =
-  'transition-[top,height,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
+/** Smoothly lift a sheet above the in-app number pad without lagging behind OS keyboard resizes. */
+const PAD_FOLLOW =
+  'transition-[padding-bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
 
 /** Body classes that undo popover sizing and make lists fill the sheet. */
 const LIST_BODY =
@@ -138,7 +139,7 @@ export function BottomSheetPanel({
         className={cn(
           'pointer-events-none fixed inset-x-0 z-50 flex flex-col justify-end',
           'top-[var(--vv-top,0px)] h-[var(--vv-height,100dvh)] pb-[var(--calculator-sheet-height,0px)]',
-          SHEET_FOLLOW
+          PAD_FOLLOW
         )}
       >
         <DrawerPrimitive.Content
@@ -151,17 +152,19 @@ export function BottomSheetPanel({
           {...contentProps}
           className={cn(
             SHEET_SURFACE,
-            'pointer-events-auto relative mx-auto flex w-full flex-col overflow-clip outline-none sm:max-w-lg',
+            'pointer-events-auto relative mx-auto flex min-h-0 w-full flex-col overflow-clip outline-none sm:max-w-lg',
             'pb-[var(--vv-safe-bottom,env(safe-area-inset-bottom,0px))]',
             // Room left = the visible screen less the number pad when it is open
-            // (it sits on top of sheets, like the keyboard).
+            // (it sits on top of sheets, like the keyboard). Percentage heights
+            // track the wrapper's content box so OS keyboard resizes snap in the
+            // same frame without flashing the backdrop or overriding Vaul's swipe
+            // transform transition.
             fullHeight
               ? 'h-full max-h-full pt-[env(safe-area-inset-top,0px)]'
               : variant === 'list'
                 ? // With the keyboard open the list gets every row it can.
-                  'h-[calc((var(--vv-height,100dvh)-var(--calculator-sheet-height,0px))*0.85)] [:root[data-keyboard-open]_&]:h-[calc(var(--vv-height,100dvh)-var(--calculator-sheet-height,0px)-0.5rem)]'
-                : 'max-h-[calc((var(--vv-height,100dvh)-var(--calculator-sheet-height,0px))*0.92)]',
-            SHEET_FOLLOW
+                  'h-[85%] [:root[data-keyboard-open]_&]:h-[calc(100%-0.5rem)]'
+                : 'max-h-[92%]'
           )}
         >
           <div aria-hidden className={SHEET_HANDLE} />

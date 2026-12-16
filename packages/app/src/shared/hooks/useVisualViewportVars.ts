@@ -27,6 +27,9 @@ function start(): () => void {
   const root = document.documentElement;
   const vv = window.visualViewport;
   let frame = 0;
+  let lastHeight: number | null = null;
+  let lastTop: number | null = null;
+  let lastKeyboardOpen: boolean | null = null;
 
   const apply = () => {
     frame = 0;
@@ -39,27 +42,45 @@ function start(): () => void {
     }
     tallest = Math.max(tallest, height);
     const keyboardOpen = height < tallest * KEYBOARD_SHARE;
-    root.style.setProperty('--vv-height', `${height}px`);
-    root.style.setProperty('--vv-top', `${top}px`);
-    root.style.setProperty(
-      '--vv-safe-bottom',
-      keyboardOpen ? '0px' : 'env(safe-area-inset-bottom, 0px)'
-    );
-    root.toggleAttribute('data-keyboard-open', keyboardOpen);
+    if (height !== lastHeight) {
+      lastHeight = height;
+      root.style.setProperty('--vv-height', `${height}px`);
+    }
+    if (top !== lastTop) {
+      lastTop = top;
+      root.style.setProperty('--vv-top', `${top}px`);
+    }
+    if (keyboardOpen !== lastKeyboardOpen) {
+      lastKeyboardOpen = keyboardOpen;
+      root.style.setProperty(
+        '--vv-safe-bottom',
+        keyboardOpen ? '0px' : 'env(safe-area-inset-bottom, 0px)'
+      );
+      root.toggleAttribute('data-keyboard-open', keyboardOpen);
+    }
+  };
+  // Resize must apply before the next paint so sheets track the WebView/keyboard
+  // in the same frame instead of lagging behind by a frame.
+  const applyNow = () => {
+    if (frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    apply();
   };
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(apply);
   };
 
   apply();
-  vv?.addEventListener('resize', schedule);
+  vv?.addEventListener('resize', applyNow);
   vv?.addEventListener('scroll', schedule);
-  window.addEventListener('resize', schedule);
+  window.addEventListener('resize', applyNow);
   return () => {
     if (frame) cancelAnimationFrame(frame);
-    vv?.removeEventListener('resize', schedule);
+    vv?.removeEventListener('resize', applyNow);
     vv?.removeEventListener('scroll', schedule);
-    window.removeEventListener('resize', schedule);
+    window.removeEventListener('resize', applyNow);
     for (const name of ['--vv-height', '--vv-top', '--vv-safe-bottom']) {
       root.style.removeProperty(name);
     }
