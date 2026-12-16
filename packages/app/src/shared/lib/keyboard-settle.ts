@@ -1,3 +1,5 @@
+import { NATIVE_IME_CHANGE_EVENT } from '@shared/lib/native/ime-inset';
+
 /** Input types that do not open the on-screen keyboard. */
 const NO_KEYBOARD_INPUTS = new Set([
   'button',
@@ -52,8 +54,10 @@ export function closeKeyboardThen(next: () => void): void {
     clearTimeout(cap);
     vv?.removeEventListener('resize', onResize);
     window.removeEventListener('resize', onResize);
+    window.removeEventListener(NATIVE_IME_CHANGE_EVENT, onResize);
     next();
   }
   vv?.addEventListener('resize', onResize);
   window.addEventListener('resize', onResize);
+  window.addEventListener(NATIVE_IME_CHANGE_EVENT, onResize);
 }

@@ -26,6 +26,7 @@ import { YNABImportService } from '@budgero/core/browser';
 import { Check } from 'lucide-react';
 import { Button } from '@shared/ui/button';
 import { cn } from '@shared/lib/utils';
+import { getNativeImeInset, onNativeImeInsetChange } from '@shared/lib/native/ime-inset';
 import { useRuntime } from '@shared/runtime/runtime-provider';
 import { useLogout, useProfile, useUpdateOnboarding } from '@entities/user/api/useAuth';
 import { readPendingSpaceInvite } from '@features/budget-sharing/lib/pending-space-invite';
@@ -869,17 +870,23 @@ function useVisualViewportBox(): { top: number; height: number; width: number } 
     const vv = typeof window !== 'undefined' ? window.visualViewport : null;
     if (!vv) return;
     const update = () => {
-      setBox({ top: vv.offsetTop, height: vv.height, width: vv.width });
+      setBox({
+        top: vv.offsetTop,
+        height: Math.max(0, vv.height - getNativeImeInset()),
+        width: vv.width,
+      });
       // The keyboard opened or closed: the field being typed in stays visible.
       requestAnimationFrame(keepFocusInView);
     };
     const frame = requestAnimationFrame(update);
     vv.addEventListener('resize', update);
     vv.addEventListener('scroll', update);
+    const stopIme = onNativeImeInsetChange(update);
     return () => {
       cancelAnimationFrame(frame);
       vv.removeEventListener('resize', update);
       vv.removeEventListener('scroll', update);
+      stopIme();
     };
   }, []);
   return box;

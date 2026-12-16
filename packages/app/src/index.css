@@ -990,6 +990,7 @@
     position: relative;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    padding-bottom: var(--native-ime-height, 0px);
   }
 
   /* Fix iOS viewport height issues */

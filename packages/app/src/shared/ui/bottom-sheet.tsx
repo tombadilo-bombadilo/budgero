@@ -162,8 +162,9 @@ export function BottomSheetPanel({
             fullHeight
               ? 'h-full max-h-full pt-[env(safe-area-inset-top,0px)]'
               : variant === 'list'
-                ? // With the keyboard open the list gets every row it can.
-                  'h-[85%] [:root[data-keyboard-open]_&]:h-[calc(100%-0.5rem)]'
+                ? // Stay at 85% of the full screen when closed, then smoothly shrink
+                  // to fill all remaining room above the keyboard with zero jump.
+                  'h-[min(85lvh,calc(100%-0.5rem))]'
                 : 'max-h-[92%]'
           )}
         >
