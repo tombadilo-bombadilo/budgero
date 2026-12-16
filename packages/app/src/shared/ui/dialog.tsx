@@ -92,9 +92,11 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  fullHeightOnMobile,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  fullHeightOnMobile?: boolean;
 }) {
   const sheet = React.useContext(DialogSheetContext);
   if (sheet) {
@@ -103,6 +105,7 @@ function DialogContent({
     return (
       <BottomSheetPanel
         ref={ref}
+        fullHeight={fullHeightOnMobile}
         open={sheet.open}
         onOpenChange={sheet.setOpen}
         data-slot="dialog-content"

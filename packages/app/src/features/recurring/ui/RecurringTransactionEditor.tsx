@@ -57,7 +57,7 @@ export function RecurringTransactionEditor({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent onInteractOutside={(event) => event.preventDefault()}>
+      <DialogContent fullHeightOnMobile onInteractOutside={(event) => event.preventDefault()}>
         {open && (
           <AddTransactionForm
             budgetId={resolvedBudgetId}

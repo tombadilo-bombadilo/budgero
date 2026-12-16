@@ -11,6 +11,7 @@ import { haptic } from '@shared/lib/haptics';
 import { useUiStore } from '@shared/store/useUiStore';
 
 export interface CalculatorSheetProps {
+  fieldRef: React.RefObject<HTMLDivElement | null>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   mobileText: string;
@@ -35,30 +36,37 @@ const LIFT_MS = 320;
  * move up above the pad (as they do for the keyboard), and the field being
  * edited scrolls into view.
  */
-function usePublishPadHeight(open: boolean) {
+function usePublishPadHeight(open: boolean, fieldRef: CalculatorSheetProps['fieldRef']) {
   // A state ref: the pad mounts in a portal after the sheet opens.
   const [pad, setPad] = React.useState<HTMLDivElement | null>(null);
   React.useEffect(() => {
     if (!open || !pad) return;
     const root = document.documentElement;
-    const field = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const field = fieldRef.current;
     const publish = () => root.style.setProperty(HEIGHT_VAR, `${pad.offsetHeight}px`);
     publish();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(publish);
     observer?.observe(pad);
     const timer = window.setTimeout(() => {
-      if (field?.closest('[data-slot="bottom-sheet"]')) field.scrollIntoView({ block: 'nearest' });
+      const body = field?.closest<HTMLElement>('[data-sheet-body]');
+      if (!field || !body) return;
+      // Only scroll the form. scrollIntoView can also move the drag handle
+      // and the underlying page while the calculator is open.
+      const rect = field.getBoundingClientRect();
+      const viewport = body.getBoundingClientRect();
+      body.scrollTop += rect.top - viewport.top + (rect.height - viewport.height) / 2;
     }, LIFT_MS);
     return () => {
       window.clearTimeout(timer);
       observer?.disconnect();
       root.style.removeProperty(HEIGHT_VAR);
     };
-  }, [open, pad]);
+  }, [open, pad, fieldRef]);
   return setPad;
 }
 
 export function CalculatorSheet({
+  fieldRef,
   open,
   onOpenChange,
   mobileText,
@@ -76,7 +84,7 @@ export function CalculatorSheet({
   const { t } = useLingui();
 
   const decimalButton = decimalSep || '.';
-  const padRef = usePublishPadHeight(open);
+  const padRef = usePublishPadHeight(open, fieldRef);
 
   const handleButtonClick = (item: { label: React.ReactNode; value?: string; action?: string }) => {
     haptic('light');

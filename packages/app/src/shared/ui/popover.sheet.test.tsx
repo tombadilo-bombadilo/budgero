@@ -63,7 +63,7 @@ describe('PopoverContent on phones', () => {
     await userEvent.click(screen.getByText('Open'));
     await screen.findByRole('dialog', { name: 'Rename' });
     expect(screen.getByLabelText('Name')).not.toHaveFocus();
-    expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
+    expect(screen.getByRole('dialog', { name: 'Rename' })).toHaveFocus();
   });
 
   it('looks like the number pad: grab bar, no close button, closes on Escape', async () => {

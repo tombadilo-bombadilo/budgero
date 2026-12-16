@@ -638,6 +638,7 @@ export function TransactionsTable({
           />
 
           <DialogContent
+            fullHeightOnMobile
             onInteractOutside={(e) => e.preventDefault()}
             onEscapeKeyDown={addTransactionEscape.onEscapeKeyDown}
           >

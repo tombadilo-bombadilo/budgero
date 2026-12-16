@@ -658,6 +658,7 @@ export function CommandPalette() {
       {/* Add Transaction Dialog */}
       <Dialog open={showTransactionDialog} onOpenChange={setShowTransactionDialog}>
         <DialogContent
+          fullHeightOnMobile
           onInteractOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={addTransactionEscape.onEscapeKeyDown}
         >

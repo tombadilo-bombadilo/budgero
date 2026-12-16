@@ -80,7 +80,7 @@ export const RecurringOptionsSection = React.memo(function RecurringOptionsSecti
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label={t`Cadence`} className="space-y-2">
           <Select
             value={showCustom ? CUSTOM_FREQUENCY : settings.frequency}
@@ -93,7 +93,7 @@ export const RecurringOptionsSection = React.memo(function RecurringOptionsSecti
               update('frequency', value);
             }}
           >
-            <SelectTrigger data-testid="recurring-frequency-select">
+            <SelectTrigger className="w-full min-w-0" data-testid="recurring-frequency-select">
               <SelectValue placeholder={t`Select cadence`} />
             </SelectTrigger>
             <SelectContent>
@@ -111,7 +111,7 @@ export const RecurringOptionsSection = React.memo(function RecurringOptionsSecti
             value={settings.endMode}
             onValueChange={(value) => update('endMode', value as RecurringEndMode)}
           >
-            <SelectTrigger data-testid="recurring-end-mode-select">
+            <SelectTrigger className="w-full min-w-0" data-testid="recurring-end-mode-select">
               <SelectValue placeholder={t`Never`} />
             </SelectTrigger>
             <SelectContent>
@@ -161,7 +161,11 @@ export const RecurringOptionsSection = React.memo(function RecurringOptionsSecti
                 update('frequency', toFrequency(value as RecurringIntervalUnitValue, custom.count))
               }
             >
-              <SelectTrigger aria-label={t`Unit`} data-testid="recurring-custom-unit-select">
+              <SelectTrigger
+                className="w-full min-w-0"
+                aria-label={t`Unit`}
+                data-testid="recurring-custom-unit-select"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

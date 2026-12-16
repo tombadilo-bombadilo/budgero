@@ -61,6 +61,7 @@ describe('Dialog on phones', () => {
     expect(panel).toHaveAttribute('data-variant', 'auto');
     expect(panel).toHaveAttribute('data-vaul-drawer');
     expect(screen.getByLabelText('Account name')).not.toHaveFocus();
+    expect(panel).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   });
 

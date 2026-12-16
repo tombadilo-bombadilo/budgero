@@ -146,7 +146,7 @@ export function SplitEditor({
   };
 
   return (
-    <div className="space-y-1.5 sm:space-y-2">
+    <div className="max-md:mt-2.5 space-y-1.5 sm:space-y-2">
       <div className="flex items-center gap-2">
         <Split className="h-4 w-4 text-muted-foreground" />
         <Button

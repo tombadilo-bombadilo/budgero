@@ -371,7 +371,7 @@ export function MobileBottomNav() {
                     </span>
                   </div>
                 </DialogTrigger>
-                <DialogContent onInteractOutside={(e) => e.preventDefault()}>
+                <DialogContent fullHeightOnMobile onInteractOutside={(e) => e.preventDefault()}>
                   <AddTransactionForm
                     onAddTransaction={handleAddTransaction}
                     onAddTransfer={handleAddTransfer}

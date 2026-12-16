@@ -1308,3 +1308,59 @@
     transform: translateX(100%);
   }
 }
+
+/* The title stays below the drag handle as the long form scrolls. */
+[data-sheet-body] [data-transaction-form] > [data-slot='dialog-header'] {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--background);
+  padding: 1.25rem 0 1rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+
+[data-sheet-body]
+  [data-transaction-form]
+  :is(
+    [data-calculator-field] > :is(button, [role='button']),
+    [data-slot='input'],
+    [data-slot='select-trigger']
+  ) {
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+}
+
+[data-sheet-body] [data-transaction-form] [data-calculator-field] {
+  min-height: 2.75rem;
+}
+
+/* Paper uses the same colour for --input and --background. Define the
+   outline separately so fields remain visible on cream panels. */
+[data-theme='paper']
+  [data-sheet-body]
+  :is(
+    [data-slot='input'],
+    [data-slot='textarea'],
+    button[role='combobox'],
+    [data-calculator-field] > :is(button, [role='button']),
+    [data-slot='select-trigger']
+  ):not([aria-invalid='true'], .border-destructive) {
+  border: 1px solid #aaa496;
+  background-color: var(--card);
+  box-shadow: 0 2px 2px rgb(66 50 25 / 7%);
+}
+
+[data-theme='paper']
+  [data-sheet-body]
+  :is(
+    [data-slot='input'],
+    [data-slot='textarea'],
+    button[role='combobox'],
+    [data-calculator-field] > :is(button, [role='button']),
+    [data-slot='select-trigger']
+  ):is(:focus-visible, [aria-expanded='true']) {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgb(148 163 184 / 36%);
+}
