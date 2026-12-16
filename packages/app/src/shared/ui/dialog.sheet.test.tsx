@@ -82,6 +82,7 @@ describe('Dialog on phones', () => {
       await userEvent.click(screen.getByText('Add account'));
       const input = await screen.findByLabelText('Account name');
       const body = input.closest<HTMLElement>('[data-sheet-body]')!;
+      input.setPointerCapture = vi.fn(); // jsdom lacks pointer capture used by Vaul.
       await userEvent.click(input);
       vi.spyOn(body, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 20, 360, 300));
       vi.spyOn(input, 'getBoundingClientRect').mockReturnValue(new DOMRect(16, 400, 328, 44));
