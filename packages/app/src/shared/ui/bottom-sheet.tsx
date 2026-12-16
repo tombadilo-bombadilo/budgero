@@ -3,6 +3,7 @@ import * as React from 'react';
 import { Drawer as DrawerPrimitive } from 'vaul';
 
 import { cn } from '@shared/lib/utils';
+import { opensKeyboard } from '@shared/lib/touch-focus-guard';
 import { useBackToClose } from '@shared/hooks/useBackToClose';
 import { useVisualViewportVars } from '@shared/hooks/useVisualViewportVars';
 
@@ -65,6 +66,25 @@ export const SHEET_EVENT_FENCE = {
   onPointerUp: stop,
   onPointerOut: stop,
 } as const;
+
+// The keyboard can shrink the sheet after the browser has already scrolled
+// to the tapped field. Observe the body through the whole resize animation.
+function followFocusedField(body: HTMLDivElement | null) {
+  if (!body || typeof ResizeObserver === 'undefined') return;
+  const observer = new ResizeObserver(() => {
+    const field = document.activeElement;
+    if (!opensKeyboard(field) || !body.contains(field)) return;
+    const bounds = body.getBoundingClientRect();
+    const input = field.getBoundingClientRect();
+    const header = body.querySelector('[data-transaction-form] > [data-slot="dialog-header"]');
+    const top = (header?.getBoundingClientRect().bottom ?? bounds.top) + 12;
+    const bottom = bounds.bottom - 12;
+    if (input.bottom > bottom) body.scrollTop += input.bottom - bottom;
+    else if (input.top < top && input.height <= bottom - top) body.scrollTop -= top - input.top;
+  });
+  observer.observe(body);
+  return () => observer.disconnect();
+}
 
 /**
  * The sheet itself: overlay, grab bar and body, inside a vaul drawer root
@@ -146,6 +166,7 @@ export function BottomSheetPanel({
           <div aria-hidden className={SHEET_HANDLE} />
           <SheetTitle title={title} label={label} />
           <div
+            ref={followFocusedField}
             data-sheet-body=""
             className={cn(
               'min-h-0 overflow-y-auto overscroll-contain p-4',
