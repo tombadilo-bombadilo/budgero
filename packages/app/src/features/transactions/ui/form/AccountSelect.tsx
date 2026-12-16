@@ -20,6 +20,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
 import { AutofillIndicator } from '@shared/ui/autofill-indicator';
 import { useComboboxKeyboardEntry } from '@shared/hooks/useComboboxKeyboardEntry';
 import { cn } from '@shared/lib/utils';
+import { TRANSACTION_FIELD_CLASS } from './transaction-field';
 
 import type { TransactionType } from './TransactionTypeSelector';
 
@@ -89,7 +90,8 @@ function AccountCombobox({
           disabled={disabled}
           onKeyDown={entry.onTriggerKeyDown}
           className={cn(
-            'h-8 w-full justify-between text-left font-normal sm:h-10',
+            'justify-between text-left',
+            TRANSACTION_FIELD_CLASS,
             !selectedAccount && 'text-muted-foreground'
           )}
           data-testid={testId}
@@ -167,7 +169,9 @@ export function FromAccountSelect({
     <div className="space-y-1.5 sm:space-y-2 w-full">
       <div className="flex items-center gap-2">
         {transactionType === 'transfer' ? (
-          <span className="text-destructive font-semibold text-lg leading-none">−</span>
+          <span className="text-destructive font-semibold text-lg leading-none w-4 text-center shrink-0">
+            −
+          </span>
         ) : (
           <div className="relative">
             <CreditCard className="h-4 w-4 text-muted-foreground" />
@@ -223,7 +227,9 @@ export function ToAccountSelect({
   return (
     <div className="space-y-2 w-full">
       <div className="flex items-center gap-2">
-        <span className="text-success font-semibold text-lg leading-none">+</span>
+        <span className="text-success font-semibold text-lg leading-none w-4 text-center shrink-0">
+          +
+        </span>
         <div className="min-w-0 flex-1">
           <AccountCombobox
             value={value}

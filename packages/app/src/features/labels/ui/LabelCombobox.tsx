@@ -22,6 +22,8 @@ export interface LabelComboboxProps {
   value: number | null | undefined;
   onChange: (next: number | null) => void;
   placeholder?: string;
+  /** The surrounding form supplies the icon and field surface. */
+  plainTrigger?: boolean;
   triggerClassName?: string;
   popoverContentClassName?: string;
   disabled?: boolean;
@@ -38,6 +40,7 @@ export function LabelCombobox({
   value,
   onChange,
   placeholder: placeholderProp,
+  plainTrigger = false,
   triggerClassName,
   popoverContentClassName,
   disabled = false,
@@ -101,12 +104,13 @@ export function LabelCombobox({
     [onChange, selectedId, entry]
   );
 
-  const triggerStyle = selectedLabel
-    ? {
-        backgroundColor: hexToRgba(selectedLabel.Color, 0.1),
-        borderColor: hexToRgba(selectedLabel.Color, 0.42),
-      }
-    : undefined;
+  const triggerStyle =
+    selectedLabel && !plainTrigger
+      ? {
+          backgroundColor: hexToRgba(selectedLabel.Color, 0.1),
+          borderColor: hexToRgba(selectedLabel.Color, 0.42),
+        }
+      : undefined;
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
@@ -133,7 +137,7 @@ export function LabelCombobox({
                 style={{ backgroundColor: selectedLabel.Color }}
                 aria-hidden
               />
-            ) : (
+            ) : plainTrigger ? null : (
               <Tag className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
             )}
             <span className="truncate">{selectedLabel?.Name ?? placeholder}</span>
