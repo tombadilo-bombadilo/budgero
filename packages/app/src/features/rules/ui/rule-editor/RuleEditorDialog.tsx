@@ -9,8 +9,7 @@ import {
 import { Button } from '@shared/ui/button';
 import { Alert, AlertDescription } from '@shared/ui/alert';
 import { X } from 'lucide-react';
-import { Sheet, SheetClose, SheetContent } from '@shared/ui/sheet';
-import { useIsMobile } from '@shared/hooks/useIsMobile';
+import { useSheetPickers } from '@shared/hooks/useSheetPickers';
 import type { TransactionRule, RuleCondition, RuleAction } from '@budgero/core/browser';
 import { useRuleEditorState } from './useRuleEditorState';
 import { RuleMetadataForm } from './RuleMetadataForm';
@@ -57,7 +56,7 @@ export function RuleEditorDialog({
     onSubmit,
   });
 
-  const isMobile = useIsMobile();
+  const isMobile = useSheetPickers();
 
   const formSections = (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 sm:gap-10 lg:max-w-5xl xl:max-w-6xl">
@@ -124,36 +123,20 @@ export function RuleEditorDialog({
 
   if (isMobile) {
     return (
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent
-          side="bottom"
-          className="flex h-[min(92dvh,720px)] max-h-[100dvh] w-full max-w-full flex-col overflow-hidden rounded-t-3xl border-0 bg-background pb-[calc(env(safe-area-inset-bottom,0px))] pt-3 shadow-2xl duration-200 [&>button:last-child]:hidden"
-        >
-          <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-muted" />
-          <div className="flex items-start justify-between gap-2 px-4 pb-4">
-            <div className="space-y-1">
-              <h2 className="text-left text-lg font-semibold">{state.dialogTitle}</h2>
-              <p className="text-left text-sm leading-relaxed text-muted-foreground">
-                {state.dialogDescription}
-              </p>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent fullHeightOnMobile className="px-4 pb-0">
+          <div className="mx-auto flex min-h-full w-full max-w-lg flex-col gap-5">
+            <div className="space-y-2 pt-5">
+              <DialogTitle className="text-center text-xl">{state.dialogTitle}</DialogTitle>
+              <DialogDescription>{state.dialogDescription}</DialogDescription>
             </div>
-            <SheetClose asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 rounded-full">
-                <X className="h-4 w-4" />
-                <span className="sr-only">
-                  <Trans>Close</Trans>
-                </span>
-              </Button>
-            </SheetClose>
-          </div>
-          {body}
-          <div className="border-t bg-background/95 px-4 pb-4 pt-4 backdrop-blur">
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            {formSections}
+            <div className="sticky bottom-0 z-10 mt-auto grid grid-cols-2 gap-2 border-t bg-background py-3 [&>button]:min-h-11 [&>button]:whitespace-normal">
               {footerButtons}
             </div>
           </div>
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
     );
   }
 

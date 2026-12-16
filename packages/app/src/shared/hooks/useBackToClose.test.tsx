@@ -24,6 +24,25 @@ describe('useBackToClose', () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps both menu and form open when Back dismisses a nested picker', () => {
+    window.history.replaceState({ idx: 2 }, '');
+    const menu = vi.fn();
+    const form = vi.fn();
+    const picker = vi.fn();
+    renderHook(() => useBackToClose(true, menu));
+    renderHook(() => useBackToClose(true, form));
+    const formState = window.history.state;
+    renderHook(() => useBackToClose(true, picker));
+    act(() => {
+      window.history.replaceState(formState, '');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    expect(picker).toHaveBeenCalledOnce();
+    expect(form).not.toHaveBeenCalled();
+    expect(menu).not.toHaveBeenCalled();
+    window.history.replaceState({ idx: 2 }, '');
+  });
+
   it('removes its entry when closed another way', () => {
     const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
     const { rerender } = renderHook(({ open }) => useBackToClose(open, () => {}), {

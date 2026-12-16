@@ -5774,6 +5774,7 @@ msgstr "Dollar canadien"
 #: src/features/currencies/ui/ManualRatePrompt.tsx
 #: src/features/goal-management/ui/GoalForm.tsx
 #: src/features/goal-management/ui/GoalSection.tsx
+#: src/features/labels/ui/LabelCombobox.tsx
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 #: src/features/reports/ui/notebook/HavingEditor.tsx
@@ -6743,7 +6744,6 @@ msgstr "Salle d’escalade"
 #: src/features/rules/ui/rule-editor/RuleEditorDialog.tsx
 #: src/features/rules/ui/RuleRunOverlay.tsx
 #: src/pages/admin/sql-explorer/AdminSqlExplorer.tsx
-#: src/shared/ui/bottom-sheet.tsx
 #: src/shared/ui/dialog.tsx
 #: src/shared/ui/sheet.tsx
 msgid "Close"
@@ -7302,6 +7302,10 @@ msgstr "Épicerie du coin"
 msgid "Correct a mislabeled account. For example, 10 {oldCurrency} becomes 10 {newCurrency}, and its value in the budget currency is recalculated."
 msgstr "Corriger un compte mal libellé. Par exemple, 10 {oldCurrency} deviennent 10 {newCurrency}, et leur valeur dans la devise du budget est recalculée."
 
+#: src/features/labels/ui/LabelCombobox.tsx
+msgid "Could not add label"
+msgstr "Impossible d’ajouter l’étiquette"
+
 #: src/pages/custom-dashboards/components/AddToDashboardDialog.tsx
 msgid "Could not add the question to the dashboard"
 msgstr "Impossible d’ajouter la question au tableau de bord"
@@ -7624,13 +7628,16 @@ msgid "Covering…"
 msgstr "Couverture…"
 
 #: src/features/category-management/ui/CreateCategoryDialog.tsx
+#: src/features/labels/ui/LabelCombobox.tsx
 #: src/pages/custom-dashboards/components/DashboardSwitcher.tsx
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "Create"
 msgstr "Créer"
 
+#. placeholder {0}: search.trim()
 #. placeholder {0}: searchTerm.trim()
 #: src/features/category-management/ui/SearchableCategorySelect.tsx
+#: src/features/labels/ui/LabelCombobox.tsx
 msgid "Create “{0}”"
 msgstr "Créer « {0} »"
 
@@ -7730,6 +7737,10 @@ msgstr "Créer un objectif"
 #: src/features/import/ui/steps/ConfigureStep.tsx
 msgid "Create Import Account"
 msgstr "Créer un compte importé"
+
+#: src/features/labels/ui/LabelCombobox.tsx
+msgid "Create label"
+msgstr "Créer une étiquette"
 
 #: src/pages/settings/LabelsPage.tsx
 msgid "Create labels with custom colors and reuse them across transactions."
@@ -9492,6 +9503,7 @@ msgstr "Saisir"
 msgid "Enter a category name."
 msgstr "Saisissez un nom de catégorie."
 
+#: src/features/labels/ui/LabelCombobox.tsx
 #: src/pages/settings/LabelsPage.tsx
 msgid "Enter a label name"
 msgstr "Saisir un nom d'étiquette"
@@ -12611,6 +12623,7 @@ msgstr "Étiquette (facultatif)"
 msgid "Label added"
 msgstr "Étiquette ajoutée"
 
+#: src/features/labels/ui/LabelCombobox.tsx
 #: src/pages/settings/LabelsPage.tsx
 msgid "Label color"
 msgstr "Couleur de l'étiquette"
@@ -14126,6 +14139,7 @@ msgstr "nom"
 
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
 #: src/features/budget-views/ui/BudgetViewDialog.tsx
+#: src/features/labels/ui/LabelCombobox.tsx
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 #: src/features/reports/ui/notebook/SaveQuestionDialog.tsx
 #: src/features/settings/directory-manager/DirectoryTable.tsx
@@ -19730,6 +19744,7 @@ msgstr "Génération de {0}/{1}…"
 msgid "Seeding {progress}/{count}…"
 msgstr "Initialisation {progress}/{count}…"
 
+#: src/features/labels/ui/LabelCombobox.tsx
 #: src/pages/settings/ai/AISettingsPage.tsx
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "Select"

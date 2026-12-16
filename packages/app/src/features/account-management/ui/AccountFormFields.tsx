@@ -1,5 +1,7 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Trans, useLingui } from '@lingui/react/macro';
+import { Check, ChevronsUpDown } from 'lucide-react';
+import { useSheetPickers } from '@shared/hooks/useSheetPickers';
 import { AccountTypeLabel } from '@entities/account/ui/AccountTypeLabel';
 import { getAccountTypesByBudgetType } from '@entities/account/model/accountTypes';
 import { Button } from '@shared/ui/button';
@@ -53,6 +55,51 @@ export function AccountTypeField({
   triggerTestId?: string;
 }) {
   const { t } = useLingui();
+  const sheets = useSheetPickers();
+  const [open, setOpen] = useState(false);
+  const types = getAccountTypesByBudgetType(onBudget ? 'on' : 'off');
+  if (sheets) {
+    return (
+      <Field label={t`Account Type`} htmlFor="accountType" className="space-y-1" hint={hint}>
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              id="accountType"
+              type="button"
+              variant="outline"
+              data-testid={triggerTestId}
+              className="h-11 w-full justify-between border-input font-normal"
+            >
+              {value ? (
+                <AccountTypeLabel type={value} />
+              ) : (
+                <span className="text-muted-foreground">{t`Select account type`}</span>
+              )}
+              <ChevronsUpDown className="size-4 opacity-50" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent sheetTitle={t`Account Type`} className="p-2">
+            {types.map((type) => (
+              <Button
+                key={type}
+                type="button"
+                variant="ghost"
+                aria-pressed={value === type}
+                className="h-12 w-full justify-between text-base font-normal"
+                onClick={() => {
+                  onValueChange(type);
+                  setOpen(false);
+                }}
+              >
+                <AccountTypeLabel type={type} />
+                {value === type && <Check className="size-4" />}
+              </Button>
+            ))}
+          </PopoverContent>
+        </Popover>
+      </Field>
+    );
+  }
   return (
     <Field label={t`Account Type`} htmlFor="accountType" className="space-y-1" hint={hint}>
       <Select value={value} onValueChange={onValueChange}>
@@ -60,7 +107,7 @@ export function AccountTypeField({
           <SelectValue placeholder={t`Select account type`} />
         </SelectTrigger>
         <SelectContent>
-          {getAccountTypesByBudgetType(onBudget ? 'on' : 'off').map((type) => (
+          {types.map((type) => (
             <SelectItem key={type} value={type}>
               <AccountTypeLabel type={type} />
             </SelectItem>

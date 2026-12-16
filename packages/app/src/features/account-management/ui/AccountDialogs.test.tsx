@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import type { Account } from '@budgero/core/browser';
@@ -100,6 +100,24 @@ describe('AddAccountDialog', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add Account' }));
     expect(screen.getByText('Please select an account type first')).toBeInTheDocument();
+  });
+
+  it('selects a type in a phone sheet without losing the account draft', async () => {
+    vi.stubGlobal('innerWidth', 390);
+    try {
+      await openDialog();
+      const name = screen.getByTestId('account-name-input');
+      fireEvent.change(name, { target: { value: 'Travel' } });
+      fireEvent.click(screen.getByTestId('account-type-select'));
+      const picker = await screen.findByRole('dialog', { name: 'Account Type' });
+      expect(picker).toHaveAttribute('data-vaul-drawer');
+      fireEvent.click(within(picker).getByRole('button', { name: 'Savings' }));
+      await waitFor(() => expect(picker).not.toBeInTheDocument());
+      expect(screen.getByTestId('account-name-input')).toHaveValue('Travel');
+      expect(screen.getByTestId('account-type-select')).toHaveTextContent('Savings');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('lists the on-budget account types', async () => {

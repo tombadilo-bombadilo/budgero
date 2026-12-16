@@ -1,6 +1,9 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import * as React from 'react';
-import { Check, ChevronsUpDown, Tag, X } from 'lucide-react';
+import { Check, ChevronsUpDown, Plus, Tag, X } from 'lucide-react';
+import { useAddLabel } from '@entities/label/api/label-directory';
+import { getErrorMessage } from '@shared/lib/errors';
+import { Input } from '@shared/ui/input';
 import { Button } from '@shared/ui/button';
 import {
   Command,
@@ -54,6 +57,7 @@ export function LabelCombobox({
   const placeholder = placeholderProp ?? t`No label`;
   const [open, setOpen] = React.useState(defaultOpen);
   const [search, setSearch] = React.useState('');
+  const [creating, setCreating] = React.useState(false);
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
   const entry = useComboboxKeyboardEntry({
     enabled: keyboardEntry,
@@ -88,6 +92,7 @@ export function LabelCombobox({
   const handleOpenChange = React.useCallback((nextOpen: boolean) => {
     setOpen(nextOpen);
     if (!nextOpen) {
+      setCreating(false);
       setSearch('');
     }
   }, []);
@@ -98,10 +103,9 @@ export function LabelCombobox({
         onChange(nextLabelId);
       }
       entry.onPicked();
-      setOpen(false);
-      setSearch('');
+      handleOpenChange(false);
     },
-    [onChange, selectedId, entry]
+    [onChange, selectedId, entry, handleOpenChange]
   );
 
   const triggerStyle =
@@ -147,87 +151,201 @@ export function LabelCombobox({
       </PopoverTrigger>
 
       <PopoverContent
-        sheet="list"
-        sheetTitle={t`Label`}
+        sheet={creating ? 'auto' : 'list'}
+        sheetTitle={creating ? t`Create label` : t`Label`}
         className={cn('w-[300px] p-0', popoverContentClassName)}
         align="start"
         onOpenAutoFocus={entry.onOpenAutoFocus}
         onCloseAutoFocus={entry.onCloseAutoFocus}
       >
-        <Command loop>
-          <CommandInput
-            placeholder={t`Search labels...`}
-            value={search}
-            onValueChange={setSearch}
-            onKeyDown={entry.onInputKeyDown}
-            disabled={disabled || isFetching}
+        {creating ? (
+          <NewLabel
+            budgetId={budgetId}
+            labels={labels}
+            initialName={search.trim()}
+            onSelect={handleSelect}
+            onCancel={() => setCreating(false)}
           />
-          <CommandList>
-            <CommandEmpty>
-              {normalizedSearch
-                ? t`No matching labels.`
-                : labels.length === 0
-                  ? t`No labels yet.`
-                  : t`Type to filter labels.`}
-            </CommandEmpty>
-
-            {allowClear && (
-              <CommandGroup heading={t`Actions`}>
-                <CommandItem
-                  value="__clear_label__"
-                  onSelect={() => handleSelect(null)}
-                  className="flex items-center gap-2 text-foreground data-[selected=true]:bg-muted/80 data-[selected=true]:text-foreground"
+        ) : (
+          <Command loop>
+            <CommandInput
+              placeholder={t`Search labels...`}
+              value={search}
+              onValueChange={setSearch}
+              onKeyDown={entry.onInputKeyDown}
+              disabled={disabled || isFetching}
+            />
+            {budgetId > 0 &&
+              !labels.some((label) => label.Name.toLowerCase() === normalizedSearch) && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-11 w-full shrink-0 justify-start px-3 text-primary"
+                  onClick={() => setCreating(true)}
                 >
-                  <X className="h-4 w-4" />
-                  <span>
-                    <Trans>Clear label</Trans>
+                  <Plus className="size-4" />
+                  <span className="truncate">
+                    {normalizedSearch ? t`Create “${search.trim()}”` : t`Create label`}
                   </span>
-                  <Check
-                    className={cn(
-                      'ml-auto h-4 w-4',
-                      selectedId === null ? 'opacity-100' : 'opacity-0'
-                    )}
-                  />
-                </CommandItem>
-              </CommandGroup>
-            )}
+                </Button>
+              )}
+            <CommandList>
+              <CommandEmpty>
+                {normalizedSearch
+                  ? t`No matching labels.`
+                  : labels.length === 0
+                    ? t`No labels yet.`
+                    : t`Type to filter labels.`}
+              </CommandEmpty>
 
-            <CommandGroup heading={t`Labels`}>
-              {filteredLabels.map((label) => (
-                <CommandItem
-                  key={label.ID}
-                  value={`${label.Name} ${label.Color}`}
-                  onSelect={() => handleSelect(label.ID)}
-                  className="flex items-center gap-2 text-foreground data-[selected=true]:bg-muted/80 data-[selected=true]:text-foreground"
-                  style={
-                    selectedId === label.ID
-                      ? {
-                          backgroundColor: hexToRgba(label.Color, 0.12),
-                          boxShadow: `inset 2px 0 0 ${hexToRgba(label.Color, 0.9)}`,
-                        }
-                      : undefined
-                  }
-                >
-                  <span
-                    className="h-2.5 w-2.5 rounded-full border border-white/60 shrink-0"
-                    style={{ backgroundColor: label.Color }}
-                    aria-hidden
-                  />
-                  <span className="truncate flex-1">{label.Name}</span>
-                  {label.UsageCount > 0 && (
-                    <span className="text-[0.6875rem] text-muted-foreground tabular-nums">
-                      {label.UsageCount}
+              {allowClear && (
+                <CommandGroup heading={t`Actions`}>
+                  <CommandItem
+                    value="__clear_label__"
+                    onSelect={() => handleSelect(null)}
+                    className="flex items-center gap-2 text-foreground data-[selected=true]:bg-muted/80 data-[selected=true]:text-foreground"
+                  >
+                    <X className="h-4 w-4" />
+                    <span>
+                      <Trans>Clear label</Trans>
                     </span>
-                  )}
-                  <Check
-                    className={cn('h-4 w-4', selectedId === label.ID ? 'opacity-100' : 'opacity-0')}
-                  />
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
+                    <Check
+                      className={cn(
+                        'ml-auto h-4 w-4',
+                        selectedId === null ? 'opacity-100' : 'opacity-0'
+                      )}
+                    />
+                  </CommandItem>
+                </CommandGroup>
+              )}
+
+              <CommandGroup heading={t`Labels`}>
+                {filteredLabels.map((label) => (
+                  <CommandItem
+                    key={label.ID}
+                    value={`${label.Name} ${label.Color}`}
+                    onSelect={() => handleSelect(label.ID)}
+                    className="flex items-center gap-2 text-foreground data-[selected=true]:bg-muted/80 data-[selected=true]:text-foreground"
+                    style={
+                      selectedId === label.ID
+                        ? {
+                            backgroundColor: hexToRgba(label.Color, 0.12),
+                            boxShadow: `inset 2px 0 0 ${hexToRgba(label.Color, 0.9)}`,
+                          }
+                        : undefined
+                    }
+                  >
+                    <span
+                      className="h-2.5 w-2.5 rounded-full border border-white/60 shrink-0"
+                      style={{ backgroundColor: label.Color }}
+                      aria-hidden
+                    />
+                    <span className="truncate flex-1">{label.Name}</span>
+                    {label.UsageCount > 0 && (
+                      <span className="text-[0.6875rem] text-muted-foreground tabular-nums">
+                        {label.UsageCount}
+                      </span>
+                    )}
+                    <Check
+                      className={cn(
+                        'h-4 w-4',
+                        selectedId === label.ID ? 'opacity-100' : 'opacity-0'
+                      )}
+                    />
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        )}
       </PopoverContent>
     </Popover>
+  );
+}
+
+// Render inside the current picker so the transaction stays mounted and a
+// mobile user never has to dismiss a second sheet to get back to the form.
+function NewLabel({
+  budgetId,
+  labels,
+  initialName,
+  onSelect,
+  onCancel,
+}: {
+  budgetId: number;
+  labels: LabelListItem[];
+  initialName: string;
+  onSelect: (id: number) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useLingui();
+  const add = useAddLabel();
+  const [name, setName] = React.useState(initialName);
+  const [color, setColor] = React.useState('#6b7280');
+  const trimmed = name.trim();
+  const existing = labels.find((label) => label.Name.toLowerCase() === trimmed.toLowerCase());
+  function save() {
+    if (!trimmed || add.isPending) return;
+    if (existing) {
+      onSelect(existing.ID);
+      return;
+    }
+    add.mutate(
+      { budgetId, name: trimmed, color: color.toUpperCase() },
+      { onSuccess: (id) => onSelect(id) }
+    );
+  }
+  return (
+    <div className="space-y-4 p-4">
+      <div className="flex gap-2">
+        <Input
+          type="color"
+          className="size-11 shrink-0 cursor-pointer p-1"
+          aria-label={t`Label color`}
+          value={existing?.Color ?? color}
+          disabled={!!existing || add.isPending}
+          onChange={(event) => setColor(event.target.value)}
+        />
+        <Input
+          className="h-11"
+          aria-label={t`Name`}
+          placeholder={t`Enter a label name`}
+          value={name}
+          disabled={add.isPending}
+          onChange={(event) => setName(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              event.stopPropagation();
+              save();
+            }
+          }}
+        />
+      </div>
+      {add.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {getErrorMessage(add.error, t`Could not add label`)}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 flex-1"
+          disabled={add.isPending}
+          onClick={onCancel}
+        >
+          <Trans>Cancel</Trans>
+        </Button>
+        <Button
+          type="button"
+          className="h-11 flex-1"
+          disabled={!trimmed || add.isPending}
+          onClick={save}
+        >
+          {existing ? t`Select` : t`Create`}
+        </Button>
+      </div>
+    </div>
   );
 }

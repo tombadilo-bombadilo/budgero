@@ -56,7 +56,8 @@ const BODY_RESET =
 
 /** Same surface and grab bar as the number pad, so every panel looks alike. */
 export const SHEET_SURFACE = 'bg-background text-foreground rounded-t-lg border-t';
-export const SHEET_HANDLE = 'bg-muted mx-auto mt-4 h-2 w-[100px] shrink-0 rounded-full';
+export const SHEET_HANDLE =
+  'bg-muted [[data-theme=paper]_&]:bg-primary mx-auto mt-4 h-2 w-[100px] shrink-0 rounded-full';
 
 /** React events bubble through portals: keep a drag in this sheet away from the sheet under it. */
 const stop = (event: React.SyntheticEvent) => event.stopPropagation();
