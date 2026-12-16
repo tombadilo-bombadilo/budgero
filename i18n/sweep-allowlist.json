@@ -295,6 +295,26 @@
       "file": "src/shared/ui/bottom-sheet.tsx",
       "text": "[&_.rdp-root]:mx-auto [&_[cmdk-item]]:min-h-11 [&_[cmdk-item]]:text-base [&_[cmdk-input]]:text-base [&_[data-slot=command-input-wrapper]]:h-12",
       "reason": "CSS selector or Tailwind classes for the bottom sheet, not user-visible copy."
+    },
+    {
+      "file": "src/shared/hooks/useVisualViewportVars.ts",
+      "text": "env(safe-area-inset-bottom, 0px)",
+      "reason": "CSS value, selector or Tailwind classes, not user-visible copy."
+    },
+    {
+      "file": "src/shared/hooks/useVisualViewportVars.ts",
+      "text": "max(0px, calc(env(safe-area-inset-bottom, 0px) - {…}px))",
+      "reason": "CSS value, selector or Tailwind classes, not user-visible copy."
+    },
+    {
+      "file": "src/shared/lib/touch-focus-guard.ts",
+      "text": "[role=\"dialog\"], [role=\"alertdialog\"]",
+      "reason": "CSS value, selector or Tailwind classes, not user-visible copy."
+    },
+    {
+      "file": "src/shared/ui/bottom-sheet.tsx",
+      "text": "bg-muted [[data-theme=paper]_&]:bg-primary mx-auto mt-4 h-2 w-[100px] shrink-0 rounded-full",
+      "reason": "CSS value, selector or Tailwind classes, not user-visible copy."
     }
   ]
 }
