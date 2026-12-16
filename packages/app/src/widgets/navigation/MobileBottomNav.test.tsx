@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, useLocation } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { BrowserRouter, MemoryRouter, useLocation } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MobileBottomNav } from './MobileBottomNav';
 
 const MOCK_ACCOUNTS = Array.from({ length: 6 }, (_, i) => ({
@@ -58,18 +58,18 @@ function LocationSpy() {
   );
 }
 
-describe('MobileBottomNav account search', () => {
-  beforeEach(() => {
-    window.matchMedia ??= vi.fn().mockImplementation((query: string) => ({
-      matches: false,
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-    }));
-  });
+beforeEach(() => {
+  window.matchMedia ??= vi.fn().mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+  }));
+});
 
+describe('MobileBottomNav account search', () => {
   it('closes the menu and requests search focus when navigating from another route', async () => {
     const user = userEvent.setup();
     render(
@@ -115,5 +115,48 @@ describe('MobileBottomNav account search', () => {
     expect(loc.pathname).toBe('/accounts');
     expect(loc.state).toEqual({ focusSearch: true });
     expect(loc.key).not.toBe(initialKey);
+  });
+});
+
+describe('phone navigation with browser history', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('does not send the browser back when selecting an account destination', async () => {
+    vi.stubGlobal('innerWidth', 390);
+    window.history.replaceState({ idx: 1 }, '', '/dashboard');
+    const back = vi.spyOn(window.history, 'back');
+    const user = userEvent.setup();
+    render(
+      <BrowserRouter>
+        <LocationSpy />
+        <MobileBottomNav />
+      </BrowserRouter>
+    );
+    await user.click(screen.getByTestId('mobile-nav-accounts-button'));
+    await user.click(await screen.findByTestId('mobile-nav-all-transactions'));
+    await waitFor(() =>
+      expect(screen.getByTestId('location-spy')).toHaveTextContent('/accounts/all')
+    );
+    expect(back).not.toHaveBeenCalled();
+    expect(window.location.pathname).toBe('/accounts/all');
+    expect(screen.queryByTestId('mobile-nav-all-transactions')).toBeNull();
+
+    // Back while a menu is open only dismisses it.
+    await user.pointer({
+      keys: '[TouchA]',
+      target: screen.getByTestId('mobile-nav-trigger-budgeting'),
+    });
+    expect(await screen.findByText('Planning')).toBeVisible();
+    window.history.back();
+    await waitFor(() => expect(screen.queryByText('Planning')).toBeNull());
+    expect(window.location.pathname).toBe('/accounts/all');
+
+    // One more Back should reach the previous page without a duplicate menu entry.
+    window.history.back();
+    await waitFor(() => expect(screen.getByTestId('location-spy')).toHaveTextContent('/dashboard'));
   });
 });
