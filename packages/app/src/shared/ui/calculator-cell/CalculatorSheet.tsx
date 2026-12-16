@@ -178,9 +178,9 @@ export function CalculatorSheet({
         {...SHEET_EVENT_FENCE}
         withOverlay={false}
         data-calculator-sheet="true"
-        className="w-full max-w-full mx-auto sm:max-w-md data-[vaul-drawer-direction=bottom]:max-h-[100dvh]"
+        className="w-full max-w-full pb-[env(safe-area-inset-bottom,0px)] sm:rounded-t-none data-[vaul-drawer-direction=bottom]:max-h-[100dvh]"
       >
-        <div className="p-2 space-y-2">
+        <div className="mx-auto w-full max-w-lg p-2 space-y-2">
           <div
             data-calculator-display="true"
             className="min-h-[2.5rem] px-3 py-2 rounded-lg border border-border/55 bg-card/80 flex items-center justify-between gap-2"

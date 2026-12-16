@@ -57,10 +57,10 @@ function AlertDialogSheetContent({
         data-slot="alert-dialog-content"
         className={cn(
           SHEET_SURFACE,
-          'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom fixed inset-x-0 bottom-0 z-50 mx-auto grid w-full gap-4 overflow-y-auto px-4 pt-0 pb-[calc(1rem+var(--vv-safe-bottom,env(safe-area-inset-bottom,0px)))] shadow-lg duration-200 outline-none sm:max-w-lg',
+          'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom fixed inset-x-0 bottom-0 z-50 mx-auto grid w-full gap-4 overflow-y-auto px-4 pt-0 pb-[calc(1rem+var(--vv-safe-bottom,env(safe-area-inset-bottom,0px)))] shadow-lg duration-200 outline-none',
           'max-h-[calc(var(--vv-height,100dvh)*0.92)]',
           className,
-          'top-auto left-0 right-0 max-w-none translate-x-0 translate-y-0 rounded-b-none border-x-0 border-b-0'
+          'top-auto left-0 right-0 max-w-none translate-x-0 translate-y-0 rounded-b-none border-x-0 border-b-0 sm:max-w-lg sm:border-x sm:shadow-xl'
         )}
         {...props}
       >
