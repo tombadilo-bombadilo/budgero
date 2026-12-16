@@ -130,7 +130,7 @@ export function BottomSheetPanel({
           {...contentProps}
           className={cn(
             SHEET_SURFACE,
-            'pointer-events-auto relative mx-auto flex w-full flex-col overflow-hidden outline-none sm:max-w-lg',
+            'pointer-events-auto relative mx-auto flex w-full flex-col overflow-clip outline-none sm:max-w-lg',
             'pb-[var(--vv-safe-bottom,env(safe-area-inset-bottom,0px))]',
             // Room left = the visible screen less the number pad when it is open
             // (it sits on top of sheets, like the keyboard).

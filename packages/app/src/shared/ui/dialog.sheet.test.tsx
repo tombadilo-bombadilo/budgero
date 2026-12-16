@@ -60,6 +60,8 @@ describe('Dialog on phones', () => {
     const panel = await screen.findByRole('dialog', { name: 'Add New Account' });
     expect(panel).toHaveAttribute('data-variant', 'auto');
     expect(panel).toHaveAttribute('data-vaul-drawer');
+    // The outer panel must not scroll the handle away when a field is revealed.
+    expect(panel).toHaveClass('overflow-clip');
     expect(screen.getByLabelText('Account name')).not.toHaveFocus();
     expect(panel).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
