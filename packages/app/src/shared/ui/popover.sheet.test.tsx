@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -66,11 +66,14 @@ describe('PopoverContent on phones', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
   });
 
-  it('closes from its close button', async () => {
+  it('looks like the number pad: grab bar, no close button, closes on Escape', async () => {
     render(<Picker sheet="list" />);
     await userEvent.click(screen.getByText('Open'));
-    await userEvent.click(await screen.findByRole('button', { name: 'Close' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    const sheet = await screen.findByRole('dialog', { name: 'Payee' });
+    expect(sheet).toHaveAttribute('data-vaul-drawer');
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('stays a popover when asked to', async () => {

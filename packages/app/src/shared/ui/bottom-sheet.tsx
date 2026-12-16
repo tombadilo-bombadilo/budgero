@@ -1,9 +1,9 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import * as React from 'react';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { XIcon } from 'lucide-react';
+import { Drawer as DrawerPrimitive } from 'vaul';
 
 import { cn } from '@shared/lib/utils';
+import { opensKeyboard } from '@shared/lib/touch-focus-guard';
 import { useBackToClose } from '@shared/hooks/useBackToClose';
 import { useVisualViewportVars } from '@shared/hooks/useVisualViewportVars';
 
@@ -11,50 +11,38 @@ import { useVisualViewportVars } from '@shared/hooks/useVisualViewportVars';
  * `list`: a picker (search box and a long list). The sheet keeps one height
  * while you type, and the search box is not focused on open, so the keyboard
  * only opens when you tap it.
- * `auto`: anything else. The sheet is as tall as its content. It focuses its
- * first control that is not a text field, so the keyboard waits for a tap.
+ * `auto`: anything else. The sheet is as tall as its content.
  */
 export type BottomSheetVariant = 'list' | 'auto';
 
-type DismissProps = Pick<
-  React.ComponentProps<typeof DialogPrimitive.Content>,
-  | 'onOpenAutoFocus'
-  | 'onCloseAutoFocus'
-  | 'onEscapeKeyDown'
-  | 'onPointerDownOutside'
-  | 'onInteractOutside'
-  | 'onFocusOutside'
+type ContentProps = Omit<
+  React.ComponentProps<typeof DrawerPrimitive.Content>,
+  'title' | 'children'
 >;
 
-export interface BottomSheetProps extends DismissProps {
+export interface BottomSheetPanelProps extends ContentProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   variant?: BottomSheetVariant;
   /** Shown at the top of the sheet; also its accessible name. */
   title?: React.ReactNode;
-  /** Accessible name when there is no visible title. */
+  /**
+   * Accessible name when there is no visible title. Leave both out when the
+   * children render their own Title (dialogs do).
+   */
   label?: string;
-  /** Classes for the body (the popover's own padding and layout). */
+  /** Classes for the body. */
   className?: string;
   children: React.ReactNode;
-  ref?: React.Ref<HTMLDivElement>;
 }
+
+export type BottomSheetProps = BottomSheetPanelProps;
 
 const FOCUSABLE =
   'input:not([disabled]):not([type=hidden]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
 
-function opensKeyboard(el: HTMLElement): boolean {
-  if (el instanceof HTMLTextAreaElement) return true;
-  if (el instanceof HTMLInputElement) {
-    return !['button', 'checkbox', 'radio', 'range', 'submit', 'reset', 'color', 'file'].includes(
-      el.type
-    );
-  }
-  return el.isContentEditable === true;
-}
-
 const SHEET_FOLLOW =
-  'transition-[top,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
+  'transition-[top,height,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
 
 /** Body classes that undo popover sizing and make lists fill the sheet. */
 const LIST_BODY =
@@ -64,12 +52,30 @@ const LIST_BODY =
 const TOUCH_ROWS =
   '[&_.rdp-root]:mx-auto [&_[cmdk-item]]:min-h-11 [&_[cmdk-item]]:text-base [&_[cmdk-input]]:text-base [&_[data-slot=command-input-wrapper]]:h-12';
 
+/** Popover and dialog sizing and chrome that do not apply inside the sheet. */
+const BODY_RESET =
+  'static w-full max-w-none sm:max-w-none md:max-w-none lg:max-w-none xl:max-w-none h-auto sm:h-auto max-h-none sm:max-h-none mx-0 translate-x-0 translate-y-0 rounded-none border-0 bg-transparent shadow-none backdrop-blur-none supports-[backdrop-filter]:bg-transparent';
+
+/** Same surface and grab bar as the number pad, so every panel looks alike. */
+export const SHEET_SURFACE = 'bg-background text-foreground rounded-t-lg border-t';
+export const SHEET_HANDLE = 'bg-muted mx-auto mt-4 h-2 w-[100px] shrink-0 rounded-full';
+
+/** React events bubble through portals: keep a drag in this sheet away from the sheet under it. */
+const stop = (event: React.SyntheticEvent) => event.stopPropagation();
+export const SHEET_EVENT_FENCE = {
+  onPointerDown: stop,
+  onPointerMove: stop,
+  onPointerUp: stop,
+  onPointerOut: stop,
+} as const;
+
 /**
- * A sheet fixed to the bottom of the visible screen. It sits above the
- * on-screen keyboard and follows it as it opens and closes, instead of a
- * popover that flips or slides under the keyboard. Back closes it.
+ * The sheet itself: overlay, grab bar and body, inside a vaul drawer root
+ * (BottomSheet, or Dialog on phones). It sits at the bottom of the visible
+ * screen, above the on-screen keyboard and the number pad, and follows them
+ * as they open and close. Swipe down, tap outside or Back closes it.
  */
-export function BottomSheet({
+export function BottomSheetPanel({
   open,
   onOpenChange,
   variant = 'auto',
@@ -79,9 +85,8 @@ export function BottomSheet({
   children,
   ref,
   onOpenAutoFocus,
-  ...dismissProps
-}: BottomSheetProps) {
-  const { t } = useLingui();
+  ...contentProps
+}: BottomSheetPanelProps) {
   useVisualViewportVars(open);
   useBackToClose(open, () => onOpenChange(false));
   const panelRef = React.useRef<HTMLDivElement | null>(null);
@@ -100,7 +105,7 @@ export function BottomSheet({
     if (event.defaultPrevented) return;
     event.preventDefault();
     // The keyboard only opens when a text field is tapped: focus the first
-    // control that is not a text field (not the close button), else the sheet.
+    // control that is not a text field, else the sheet.
     const first =
       variant === 'list'
         ? null
@@ -111,77 +116,92 @@ export function BottomSheet({
   };
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay
-          data-slot="bottom-sheet-overlay"
-          className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/40"
-        />
-        {/* The visible part of the screen; the sheet sits at its bottom. */}
-        <div
+    <DrawerPrimitive.Portal>
+      <DrawerPrimitive.Overlay
+        data-slot="bottom-sheet-overlay"
+        className="fixed inset-0 z-50 bg-black/40"
+      />
+      {/* The visible part of the screen; the sheet sits at its bottom. */}
+      <div
+        {...SHEET_EVENT_FENCE}
+        className={cn(
+          'pointer-events-none fixed inset-x-0 z-50 flex flex-col justify-end',
+          'top-[var(--vv-top,0px)] h-[var(--vv-height,100dvh)] pb-[var(--calculator-sheet-height,0px)]',
+          SHEET_FOLLOW
+        )}
+      >
+        <DrawerPrimitive.Content
+          ref={setPanelRef}
+          data-slot="bottom-sheet"
+          data-variant={variant}
+          tabIndex={-1}
+          aria-describedby={undefined}
+          onOpenAutoFocus={handleOpenAutoFocus}
+          {...contentProps}
           className={cn(
-            'pointer-events-none fixed inset-x-0 z-50 flex flex-col justify-end',
-            'top-[var(--vv-top,0px)] h-[var(--vv-height,100dvh)]',
+            SHEET_SURFACE,
+            'pointer-events-auto relative mx-auto flex w-full flex-col overflow-hidden outline-none sm:max-w-lg',
+            'pb-[var(--vv-safe-bottom,env(safe-area-inset-bottom,0px))]',
+            // Room left = the visible screen less the number pad when it is open
+            // (it sits on top of sheets, like the keyboard).
+            variant === 'list'
+              ? // With the keyboard open the list gets every row it can.
+                'h-[calc((var(--vv-height,100dvh)-var(--calculator-sheet-height,0px))*0.85)] [:root[data-keyboard-open]_&]:h-[calc(var(--vv-height,100dvh)-var(--calculator-sheet-height,0px)-0.5rem)]'
+              : 'max-h-[calc((var(--vv-height,100dvh)-var(--calculator-sheet-height,0px))*0.92)]',
             SHEET_FOLLOW
           )}
         >
-          <DialogPrimitive.Content
-            ref={setPanelRef}
-            data-slot="bottom-sheet"
-            data-variant={variant}
-            tabIndex={-1}
-            aria-describedby={undefined}
-            onOpenAutoFocus={handleOpenAutoFocus}
-            {...dismissProps}
+          <div aria-hidden className={SHEET_HANDLE} />
+          <SheetTitle title={title} label={label} />
+          <div
+            ref={bodyRef}
             className={cn(
-              'bg-popover text-popover-foreground pointer-events-auto relative mx-auto flex w-full flex-col overflow-hidden rounded-t-2xl border border-b-0 shadow-lg outline-none sm:max-w-lg',
-              'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom duration-200',
-              'pb-[var(--vv-safe-bottom,env(safe-area-inset-bottom,0px))]',
-              variant === 'list'
-                ? // With the keyboard open the list gets every row it can.
-                  'h-[calc(var(--vv-height,100dvh)*0.85)] [:root[data-keyboard-open]_&]:h-[calc(var(--vv-height,100dvh)-0.5rem)]'
-                : 'max-h-[calc(var(--vv-height,100dvh)*0.9)]',
-              SHEET_FOLLOW
+              'min-h-0 overflow-y-auto overscroll-contain p-4',
+              variant === 'list' ? LIST_BODY : 'flex-1',
+              TOUCH_ROWS,
+              className,
+              BODY_RESET,
+              variant === 'list' && 'overflow-hidden'
             )}
           >
-            <div className="flex shrink-0 items-center gap-2 px-4 pt-2">
-              <div
-                aria-hidden
-                className="bg-muted-foreground/30 absolute left-1/2 top-2 h-1 w-9 -translate-x-1/2 rounded-full"
-              />
-              {title ? (
-                <DialogPrimitive.Title className="mt-3 min-w-0 flex-1 truncate text-base font-semibold">
-                  {title}
-                </DialogPrimitive.Title>
-              ) : (
-                <DialogPrimitive.Title className="sr-only">
-                  {label ?? t`Details`}
-                </DialogPrimitive.Title>
-              )}
-              <DialogPrimitive.Close className="text-muted-foreground hover:text-foreground mt-3 ml-auto -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full">
-                <XIcon className="size-5" />
-                <span className="sr-only">
-                  <Trans>Close</Trans>
-                </span>
-              </DialogPrimitive.Close>
-            </div>
-            <div
-              ref={bodyRef}
-              className={cn(
-                'min-h-0 overflow-y-auto overscroll-contain p-4',
-                variant === 'list' ? LIST_BODY : 'flex-1',
-                TOUCH_ROWS,
-                className,
-                // Popover sizing and chrome do not apply inside the sheet.
-                'w-full max-w-none max-h-none rounded-none border-0 bg-transparent shadow-none backdrop-blur-none supports-[backdrop-filter]:bg-transparent',
-                variant === 'list' && 'overflow-hidden'
-              )}
-            >
-              {children}
-            </div>
-          </DialogPrimitive.Content>
-        </div>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+            {children}
+          </div>
+        </DrawerPrimitive.Content>
+      </div>
+    </DrawerPrimitive.Portal>
+  );
+}
+
+function SheetTitle({ title, label }: { title?: React.ReactNode; label?: string }) {
+  const { t } = useLingui();
+  if (title) {
+    return (
+      <DrawerPrimitive.Title className="min-w-0 truncate px-4 pt-3 text-center text-base font-semibold">
+        {title}
+      </DrawerPrimitive.Title>
+    );
+  }
+  if (label === undefined) return null;
+  return <DrawerPrimitive.Title className="sr-only">{label || t`Details`}</DrawerPrimitive.Title>;
+}
+
+/** Root options every sheet uses: the sheet follows the keyboard itself. */
+export const SHEET_ROOT_PROPS = { repositionInputs: false, noBodyStyles: true } as const;
+
+/**
+ * A picker or popover shown as a sheet fixed to the bottom of the visible
+ * screen, instead of a popover that flips or slides under the keyboard.
+ */
+export function BottomSheet({ open, onOpenChange, label, title, ...props }: BottomSheetProps) {
+  return (
+    <DrawerPrimitive.Root open={open} onOpenChange={onOpenChange} {...SHEET_ROOT_PROPS}>
+      <BottomSheetPanel
+        open={open}
+        onOpenChange={onOpenChange}
+        title={title}
+        label={title ? undefined : (label ?? '')}
+        {...props}
+      />
+    </DrawerPrimitive.Root>
   );
 }

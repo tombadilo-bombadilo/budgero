@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import AppRouter from '@/app/router';
 import { Toaster as SonnerToaster } from '@shared/ui/sonner';
+import { useTouchFocusGuard } from '@shared/lib/touch-focus-guard';
 import {
   MutationCache,
   QueryCache,
@@ -351,6 +352,7 @@ function CommonProviders({ children }: { children: React.ReactNode }) {
 function AppContentBase({ topSlot }: { topSlot?: React.ReactNode }) {
   useRefetchWhenServicesReady();
   useStorageFullNotice();
+  useTouchFocusGuard();
   const { isVisible, phase, hideOverlay } = useReconnectionOverlay();
   const currencyConversion = useUiStore((state) => state.currencyConversion);
 

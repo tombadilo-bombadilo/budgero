@@ -4,7 +4,10 @@ import * as React from 'react';
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
 
 import { cn } from '@shared/lib/utils';
+import { useSheetPickers } from '@shared/hooks/useSheetPickers';
+import { useVisualViewportVars } from '@shared/hooks/useVisualViewportVars';
 import { buttonVariants } from '@shared/ui/button';
+import { SHEET_HANDLE, SHEET_SURFACE } from '@shared/ui/bottom-sheet';
 
 function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
@@ -36,10 +39,44 @@ function AlertDialogOverlay({
   );
 }
 
+/**
+ * On phones a confirmation opens as a panel at the bottom of the screen, with
+ * the same look as the other panels. It asks for an answer, so a swipe does
+ * not close it.
+ */
+function AlertDialogSheetContent({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
+  useVisualViewportVars(true);
+  return (
+    <AlertDialogPortal>
+      <AlertDialogOverlay className="bg-black/40" />
+      <AlertDialogPrimitive.Content
+        data-slot="alert-dialog-content"
+        className={cn(
+          SHEET_SURFACE,
+          'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom fixed inset-x-0 bottom-0 z-50 mx-auto grid w-full gap-4 overflow-y-auto px-4 pt-0 pb-[calc(1rem+var(--vv-safe-bottom,env(safe-area-inset-bottom,0px)))] shadow-lg duration-200 outline-none sm:max-w-lg',
+          'max-h-[calc(var(--vv-height,100dvh)*0.92)]',
+          className,
+          'top-auto left-0 right-0 max-w-none translate-x-0 translate-y-0 rounded-b-none border-x-0 border-b-0'
+        )}
+        {...props}
+      >
+        <div aria-hidden className={SHEET_HANDLE} />
+        {children}
+      </AlertDialogPrimitive.Content>
+    </AlertDialogPortal>
+  );
+}
+
 function AlertDialogContent({
   className,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
+  const sheets = useSheetPickers();
+  if (sheets) return <AlertDialogSheetContent className={className} {...props} />;
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />

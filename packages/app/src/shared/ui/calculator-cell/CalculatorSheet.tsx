@@ -1,6 +1,8 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Delete } from 'lucide-react';
+import * as React from 'react';
 import { Drawer, DrawerContent } from '@shared/ui/drawer';
+import { SHEET_EVENT_FENCE } from '@shared/ui/bottom-sheet';
 import { Button } from '@shared/ui/button';
 import { cn } from '@shared/lib/utils';
 import { buttonizeProps } from '@shared/lib/a11y';
@@ -24,6 +26,38 @@ export interface CalculatorSheetProps {
   onClose: () => void;
 }
 
+const HEIGHT_VAR = '--calculator-sheet-height';
+/** Wait for the panel under the pad to move up before scrolling the field into view. */
+const LIFT_MS = 320;
+
+/**
+ * While the pad is open its height is published as a CSS variable: panels
+ * move up above the pad (as they do for the keyboard), and the field being
+ * edited scrolls into view.
+ */
+function usePublishPadHeight(open: boolean) {
+  // A state ref: the pad mounts in a portal after the sheet opens.
+  const [pad, setPad] = React.useState<HTMLDivElement | null>(null);
+  React.useEffect(() => {
+    if (!open || !pad) return;
+    const root = document.documentElement;
+    const field = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const publish = () => root.style.setProperty(HEIGHT_VAR, `${pad.offsetHeight}px`);
+    publish();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(publish);
+    observer?.observe(pad);
+    const timer = window.setTimeout(() => {
+      if (field?.closest('[data-slot="bottom-sheet"]')) field.scrollIntoView({ block: 'nearest' });
+    }, LIFT_MS);
+    return () => {
+      window.clearTimeout(timer);
+      observer?.disconnect();
+      root.style.removeProperty(HEIGHT_VAR);
+    };
+  }, [open, pad]);
+  return setPad;
+}
+
 export function CalculatorSheet({
   open,
   onOpenChange,
@@ -42,6 +76,7 @@ export function CalculatorSheet({
   const { t } = useLingui();
 
   const decimalButton = decimalSep || '.';
+  const padRef = usePublishPadHeight(open);
 
   const handleButtonClick = (item: { label: React.ReactNode; value?: string; action?: string }) => {
     haptic('light');
@@ -131,6 +166,8 @@ export function CalculatorSheet({
       modal={false}
     >
       <DrawerContent
+        ref={padRef}
+        {...SHEET_EVENT_FENCE}
         withOverlay={false}
         data-calculator-sheet="true"
         className="w-full max-w-full mx-auto sm:max-w-md data-[vaul-drawer-direction=bottom]:max-h-[100dvh]"
