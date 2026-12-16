@@ -67,6 +67,32 @@ describe('Dialog on phones', () => {
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   });
 
+  it('scrolls the form when the keyboard covers a tapped field', async () => {
+    const observers = new Map<Element, () => void>();
+    const OriginalObserver = globalThis.ResizeObserver;
+    class TestObserver extends OriginalObserver {
+      constructor(callback: ResizeObserverCallback) {
+        super(callback);
+        this.observe = (element) => observers.set(element, () => callback([], this));
+      }
+    }
+    vi.stubGlobal('ResizeObserver', TestObserver);
+    try {
+      render(<AddAccount />);
+      await userEvent.click(screen.getByText('Add account'));
+      const input = await screen.findByLabelText('Account name');
+      const body = input.closest<HTMLElement>('[data-sheet-body]')!;
+      await userEvent.click(input);
+      vi.spyOn(body, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 20, 360, 300));
+      vi.spyOn(input, 'getBoundingClientRect').mockReturnValue(new DOMRect(16, 400, 328, 44));
+      observers.get(body)?.();
+      expect(body.scrollTop).toBe(136);
+      expect(input).toHaveFocus();
+    } finally {
+      vi.stubGlobal('ResizeObserver', OriginalObserver);
+    }
+  });
+
   it('closes on Escape', async () => {
     render(<AddAccount />);
     await userEvent.click(screen.getByText('Add account'));
