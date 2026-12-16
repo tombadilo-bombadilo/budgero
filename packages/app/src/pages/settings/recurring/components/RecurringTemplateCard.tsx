@@ -31,38 +31,20 @@ import {
 import { cn } from '@shared/lib/utils';
 import type { RecurringTransaction, RecurringOccurrenceWithTemplate } from '@budgero/core/browser';
 import { formatDueLabel } from '@shared/lib/date-utils';
+import { frequencyLabel } from '@features/transactions/ui/add-transaction/recurring-form';
+import { formatDateKey } from '@shared/lib/date-format';
 import { formatRecurringAmount } from './format-recurring-amount';
 import { RecurringKindBadge } from './RecurringKindBadge';
 import { RecurringOccurrenceRow } from './RecurringOccurrenceRow';
 
 function frequencyLabelFor(schedule: RecurringTransaction['schedule']): string {
-  const key = `${schedule.intervalUnit}:${schedule.intervalCount ?? 1}`;
-  switch (key) {
-    case 'day:1':
-      return t`Daily`;
-    case 'week:1':
-      return t`Weekly`;
-    case 'week:2':
-      return t`Every 2 weeks`;
-    case 'month:1':
-      return t`Monthly`;
-    case 'month:2':
-      return t`Every 2 months`;
-    case 'month:3':
-      return t`Quarterly`;
-    case 'month:6':
-      return t`Every 6 months`;
-    case 'year:1':
-      return t`Yearly`;
-    default:
-      return t`Custom cadence`;
-  }
+  return frequencyLabel(`${schedule.intervalUnit}:${schedule.intervalCount ?? 1}`);
 }
 
 function endLabelFor(schedule: RecurringTransaction['schedule']): string | null {
   const count = schedule.occurrenceCount ?? null;
   const countLabel = count ? `after ${count} ${count === 1 ? 'occurrence' : 'occurrences'}` : null;
-  const dateLabel = schedule.endDate ? `on ${schedule.endDate}` : null;
+  const dateLabel = schedule.endDate ? `on ${formatDateKey(schedule.endDate)}` : null;
   if (countLabel && dateLabel) return t`Ends ${countLabel} or ${dateLabel}`;
   if (countLabel) return t`Ends ${countLabel}`;
   if (dateLabel) return t`Ends ${dateLabel}`;
@@ -141,7 +123,7 @@ export function RecurringTemplateCard({
   const destination =
     template.toAccountId != null ? (toAccountName ?? t`Unknown account`) : categoryName;
   const toggleLabel = template.active ? t`Pause` : t`Resume`;
-  const { startDate } = template.schedule;
+  const startDate = formatDateKey(template.schedule.startDate);
 
   return (
     <Collapsible open={expanded} onOpenChange={setExpanded} className="relative">

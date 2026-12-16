@@ -147,6 +147,20 @@ describe('CalculatorCell Mobile Behavior', () => {
     await flushFrames();
     expect(sheet()).toBeNull();
   });
+
+  it('spans full width on wide touch screens (foldables/tablets) like the OS keyboard', async () => {
+    vi.spyOn(useIsMobileModule, 'useIsMobile').mockReturnValue(true);
+
+    render(<CalculatorCell value={asMilli(85000)} onCommit={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button'));
+    await flushFrames();
+
+    const drawer = sheet();
+    expect(drawer).not.toBeNull();
+    expect(drawer!.className).toContain('w-full');
+    expect(drawer!.className).not.toContain('sm:max-w-md');
+    expect(drawer!.className).toContain('pb-[env(safe-area-inset-bottom,0px)]');
+  });
 });
 
 describe('CalculatorCell commitUnchanged', () => {

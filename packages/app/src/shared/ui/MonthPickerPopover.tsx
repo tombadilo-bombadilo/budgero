@@ -7,6 +7,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@shared/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
 import { cn } from '@shared/lib/utils';
+import { today } from '@shared/lib/date-preferences';
 
 interface MonthPickerPopoverProps {
   /** Selected month in YYYY-MM format. */
@@ -51,7 +52,7 @@ export default function MonthPickerPopover({
   const label = format(selectedDate, labelFormat);
   const fullLabel = format(selectedDate, 'MMMM yyyy');
 
-  const todayKey = format(new Date(), 'yyyy-MM');
+  const todayKey = format(today(), 'yyyy-MM');
 
   // The year currently shown in the grid. Tracks the selected year, and is
   // reset to it each time the popover opens so it never drifts after browsing.
@@ -92,7 +93,7 @@ export default function MonthPickerPopover({
           <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align={align} className="w-64 p-3">
+      <PopoverContent sheetTitle={<Trans>Month</Trans>} align={align} className="w-64 p-3">
         {/* Year stepper */}
         <div className="mb-2 flex items-center justify-between">
           <Button

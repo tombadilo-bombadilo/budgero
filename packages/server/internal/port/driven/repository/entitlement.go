@@ -17,6 +17,10 @@ type EntitlementRepository interface {
 	// renewals don't bump the timestamp.
 	MarkUserSubscribedIfFirstTime(ctx context.Context, userID string, at time.Time) error
 
+	// ClaimSubscriptionStart records that a provider subscription's start was
+	// tracked. It reports true only for the first call per subscription.
+	ClaimSubscriptionStart(ctx context.Context, provider, subscriptionID string, at time.Time) (bool, error)
+
 	// UpdateSubscriptionStatus updates just the subscription status and dates.
 	UpdateSubscriptionStatus(ctx context.Context, userID, status string, endsAt, currentPeriodEnd *time.Time) error
 

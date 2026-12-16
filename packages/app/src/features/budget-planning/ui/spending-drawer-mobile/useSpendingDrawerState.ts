@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { ZERO_MILLI } from '@shared/lib/currency/milli';
 import { calculateDailyAllowance } from '@shared/lib/budget-pacing';
 import { goalTargetInBudgetCurrency } from '@budgero/core/browser';
+import { confirmReconciledDelete } from '@features/transactions/ui/reconciled-edit';
 import {
   calculateCumulativeData,
   calculateGoalStatus,
@@ -152,6 +153,10 @@ export function useSpendingDrawerState(
   const handleDeleteTx = useCallback(async () => {
     if (!quickViewTx) return;
     const accountId = resolveAccountIdForTx(quickViewTx, accounts);
+    const go = await confirmReconciledDelete([Number(quickViewTx.ID || quickViewTx.id)], () =>
+      setConfirmDeleteOpen(false)
+    );
+    if (!go) return;
     try {
       await deleteTransaction.mutateAsync({
         transactionId: Number(quickViewTx.ID || quickViewTx.id),

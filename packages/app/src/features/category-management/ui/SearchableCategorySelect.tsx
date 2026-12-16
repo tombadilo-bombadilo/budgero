@@ -434,6 +434,8 @@ export function SearchableCategorySelect({
           </Button>
         </PopoverTrigger>
         <PopoverContent
+          sheet="list"
+          sheetTitle={t`Category`}
           ref={popoverContentRef}
           className={cn(
             'p-0 max-h-[50dvh] overflow-hidden',

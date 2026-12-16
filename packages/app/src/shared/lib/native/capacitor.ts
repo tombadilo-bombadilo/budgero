@@ -13,7 +13,7 @@ interface GoogleSignInPlugin {
   signIn(): Promise<{ idToken: string }>;
 }
 
-interface PromptTexts {
+export interface PromptTexts {
   title: string;
   subtitle?: string;
   cancel: string;
@@ -267,15 +267,33 @@ export function onNativeShortcut(handler: (intent: string) => void): () => void 
   };
 }
 
+let statusBarSeq = 0;
+
 /**
  * Paints the band behind the Android status bar in `color` (#rrggbb) and
  * picks dark or light status bar icons to match.
+ *
+ * Capacitor's SystemBars.setStyle() resets the window DecorView background back
+ * to the Android theme's windowBackground (dark in system night mode), which
+ * flashes behind the keyboard while it animates in. Apply the style first and
+ * paint the surface colour afterwards so the app colour always wins.
  */
 export function setNativeStatusBar(color: string, darkBackground: boolean): void {
   if (!isNativeApp()) return;
   const plugins = capacitor()?.Plugins;
-  void plugins?.AppShell?.setStatusBarColor({ color }).catch(() => {});
-  void plugins?.SystemBars?.setStyle({ style: darkBackground ? 'DARK' : 'LIGHT' }).catch(() => {});
+  const seq = ++statusBarSeq;
+  const applyColor = () => {
+    if (seq !== statusBarSeq) return;
+    void plugins?.AppShell?.setStatusBarColor({ color }).catch(() => {});
+  };
+  const styleCall = plugins?.SystemBars?.setStyle({ style: darkBackground ? 'DARK' : 'LIGHT' });
+  if (styleCall) {
+    void Promise.resolve(styleCall)
+      .catch(() => {})
+      .finally(applyColor);
+  } else {
+    applyColor();
+  }
 }
 
 /**

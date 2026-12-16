@@ -31,6 +31,15 @@ func (r *EntitlementRepository) MarkUserSubscribedIfFirstTime(ctx context.Contex
 	})
 }
 
+// ClaimSubscriptionStart inserts the subscription's start row; true when
+// this call inserted it.
+func (r *EntitlementRepository) ClaimSubscriptionStart(ctx context.Context, provider, subscriptionID string, at time.Time) (bool, error) {
+	n, err := r.queries.ClaimSubscriptionStart(ctx, sqlc.ClaimSubscriptionStartParams{
+		Provider: provider, SubscriptionID: subscriptionID, CreatedAt: at,
+	})
+	return n > 0, err
+}
+
 // UpdateSubscription updates subscription details for a user.
 func (r *EntitlementRepository) UpdateSubscription(ctx context.Context, userID string, update *domain.SubscriptionUpdate) error {
 	return r.queries.UpdateSubscription(ctx, sqlc.UpdateSubscriptionParams{

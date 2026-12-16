@@ -7,6 +7,7 @@ import { DayPicker } from 'react-day-picker';
 import { useWeekStartsOn } from '@shared/contexts/WeekStartsOnContext';
 import { cn } from '@shared/lib/utils';
 import { buttonVariants } from '@shared/ui/button';
+import { today as todayInZone, useDatePreferences } from '@shared/lib/date-preferences';
 
 function Calendar({
   className,
@@ -17,6 +18,8 @@ function Calendar({
 }: React.ComponentProps<typeof DayPicker>) {
   useLingui();
   const weekStartsOn = useWeekStartsOn();
+  // "Today" is read in the user's time zone setting.
+  useDatePreferences();
   const defaultClassNames = {
     months: 'relative flex flex-col sm:flex-row gap-4',
     month: 'w-full',
@@ -81,6 +84,7 @@ function Calendar({
     <DayPicker
       locale={getDateLocale()}
       weekStartsOn={weekStartsOn}
+      today={todayInZone()}
       showOutsideDays={showOutsideDays}
       className={cn('w-fit', className)}
       classNames={mergedClassNames}

@@ -157,6 +157,8 @@ const CurrencySelectorBody: React.FC<
           </Button>
         </PopoverTrigger>
         <PopoverContent
+          sheet="list"
+          sheetTitle={t`Currency`}
           className="p-0 w-[300px] max-h-[50dvh] overflow-hidden"
           align="start"
           sideOffset={6}

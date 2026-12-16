@@ -42,6 +42,7 @@ import { AnimatedNumber } from '@shared/ui/animated-number';
 import { GoalMessageFormatter } from '@features/goal-management/ui/GoalMessageFormatter';
 import { translateGoalText } from '@features/goal-management/lib/core-goal-text';
 import { useUiStore } from '@shared/store/useUiStore';
+import { formatPlainDate } from '@shared/lib/date-format';
 import { describeLocalizedGoalCycle } from '../lib/goal-cycle-label';
 import { describeGoalTarget } from '../lib/goal-currency';
 import { formatGoalText } from '../lib/format-goal-text';
@@ -641,7 +642,7 @@ export function GoalCard({
                 <span className="text-muted-foreground">
                   <Trans>Target Date</Trans>
                 </span>
-                <span>{timeMetrics.targetDate.toLocaleDateString()}</span>
+                <span>{formatPlainDate(timeMetrics.targetDate)}</span>
               </div>
             )}
             {timeMetrics?.monthsRemaining !== undefined && (

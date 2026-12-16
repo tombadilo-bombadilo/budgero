@@ -1,6 +1,19 @@
 import { activateLocale, i18n, LANGUAGE_PREFERENCE_KEY } from '@shared/i18n';
 import type { SyncedPreference } from '@shared/lib/synced-state';
 import {
+  DATE_FORMAT_PREFERENCE_KEY,
+  TIME_ZONE_PREFERENCE_KEY,
+  getDatePreferences,
+  hasStoredDateFormat,
+  hasStoredTimeZone,
+  isDateFormatPreference,
+  isTimeZonePreference,
+  setDateFormatPreference,
+  setTimeZonePreference,
+  type DateFormatPreference,
+  type TimeZonePreference,
+} from '@shared/lib/date-preferences';
+import {
   getStoredLocale,
   isSupportedLocale,
   type SupportedLocale,
@@ -39,4 +52,20 @@ export const budgetTargetColumnPreference: SyncedPreference<boolean> = {
   },
   isValid: (value): value is boolean => typeof value === 'boolean',
   apply: (show) => useUiStore.getState().setShowBudgetTargetColumn(show),
+};
+
+/** Explicit = the user picked a date format on this device (cached); else Automatic. */
+export const dateFormatPreference: SyncedPreference<DateFormatPreference> = {
+  key: DATE_FORMAT_PREFERENCE_KEY,
+  readLocal: () => ({ value: getDatePreferences().dateFormat, explicit: hasStoredDateFormat() }),
+  isValid: isDateFormatPreference,
+  apply: (value) => setDateFormatPreference(value),
+};
+
+/** Explicit = the user picked a time zone on this device (cached); else the device's. */
+export const timeZonePreference: SyncedPreference<TimeZonePreference> = {
+  key: TIME_ZONE_PREFERENCE_KEY,
+  readLocal: () => ({ value: getDatePreferences().timeZone, explicit: hasStoredTimeZone() }),
+  isValid: isTimeZonePreference,
+  apply: (value) => setTimeZonePreference(value),
 };

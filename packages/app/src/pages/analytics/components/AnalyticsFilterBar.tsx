@@ -1,4 +1,4 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { CalendarRange } from 'lucide-react';
@@ -93,7 +93,11 @@ export function AnalyticsFilterBar({ state, data, showCategoryFilters }: Analyti
                 : t`Pick range`}
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
+          <PopoverContent
+            sheetTitle={<Trans>Date range</Trans>}
+            className="w-auto p-0"
+            align="start"
+          >
             <DateRangePicker
               value={customRange}
               onChange={(range) =>
@@ -124,6 +128,7 @@ export function AnalyticsFilterBar({ state, data, showCategoryFilters }: Analyti
         contentClassName="w-[240px]"
         listClassName="max-h-[280px]"
         searchPlaceholder={t`Search accounts…`}
+        title={t`Accounts`}
         emptyText={t`No accounts found.`}
         allOptionLabel={t`All accounts`}
         allOptionValue="all-accounts"
@@ -148,6 +153,7 @@ export function AnalyticsFilterBar({ state, data, showCategoryFilters }: Analyti
             contentClassName="w-[260px]"
             listClassName="max-h-[280px]"
             searchPlaceholder={t`Search categories…`}
+            title={t`Categories`}
             emptyText={t`No categories found.`}
             allOptionLabel={t`All categories`}
             allOptionValue="all-categories"
@@ -169,6 +175,7 @@ export function AnalyticsFilterBar({ state, data, showCategoryFilters }: Analyti
             contentClassName="w-[240px]"
             listClassName="max-h-[280px]"
             searchPlaceholder={t`Search payees…`}
+            title={t`Payees`}
             emptyText={t`No payees found.`}
             allOptionLabel={t`All payees`}
             allOptionValue="all-payees"
@@ -190,6 +197,7 @@ export function AnalyticsFilterBar({ state, data, showCategoryFilters }: Analyti
             contentClassName="w-[220px]"
             listClassName="max-h-[280px]"
             searchPlaceholder={t`Search labels…`}
+            title={t`Labels`}
             emptyText={t`No labels found.`}
             allOptionLabel={t`All labels`}
             allOptionValue="all-labels"

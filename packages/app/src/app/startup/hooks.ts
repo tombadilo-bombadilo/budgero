@@ -1,4 +1,5 @@
 import { markAppUnlocked } from '@shared/lib/native/auto-lock';
+import { requestBiometricOffer } from '@shared/lib/native/biometric-unlock';
 import { useLingui } from '@lingui/react/macro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -817,6 +818,9 @@ export function useMasterPasswordStartupSnapshot(
         await authApi.setMasterPasswordStatus(true);
       }
       markAppUnlocked();
+      // Android app: offer fingerprint unlock once, so the password need not
+      // be typed every time.
+      requestBiometricOffer();
       setStatus('ready');
       setError('');
     } catch (submissionError) {

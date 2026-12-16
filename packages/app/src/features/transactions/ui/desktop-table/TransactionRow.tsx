@@ -43,6 +43,7 @@ import { hasTransferRate } from '@features/transactions/lib/split-transfer';
 import { TransactionLabelBadge } from '@features/transactions/ui/TransactionLabelBadge';
 import { validateTransactionExchangeRate } from '@features/transactions/lib/exchange-rate-validation';
 import { hasUnsafeTransactionMoney } from '@entities/transaction/lib/money-integrity';
+import { formatDateKey } from '@shared/lib/date-format';
 import type {
   TransactionEditableColumn,
   TransactionEditorDirectories,
@@ -254,7 +255,7 @@ export const TransactionRow = React.memo(function TransactionRow({
                 {displayValue}
               </button>
             </PopoverTrigger>
-            <PopoverContent className="w-60 text-sm">
+            <PopoverContent sheet={false} className="w-60 text-sm">
               <p>
                 <Trans>
                   This is the total of the split lines. To change it, click{' '}
@@ -342,7 +343,7 @@ export const TransactionRow = React.memo(function TransactionRow({
             <div className="flex items-center gap-1.5">
               <RecurringIndicator />
               <span className="whitespace-nowrap text-xs xl:text-sm text-muted-foreground">
-                {transaction.Date}
+                {formatDateKey(transaction.Date)}
               </span>
             </div>
             {transaction.Date < getTodayISO() && (
@@ -470,7 +471,7 @@ export const TransactionRow = React.memo(function TransactionRow({
         ) : showTime ? (
           <div className="flex min-w-0 flex-col items-start">
             <CellDisplayButton
-              value={transaction.Date}
+              value={formatDateKey(transaction.Date)}
               title={t`Edit date`}
               onClick={() => activateCell('date')}
               className={compact ? 'h-5' : 'h-7'}
@@ -488,7 +489,7 @@ export const TransactionRow = React.memo(function TransactionRow({
           </div>
         ) : (
           <CellDisplayButton
-            value={transaction.Date}
+            value={formatDateKey(transaction.Date)}
             title={t`Edit date`}
             onClick={() => activateCell('date')}
           />

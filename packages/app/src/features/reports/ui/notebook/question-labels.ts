@@ -29,6 +29,7 @@ import {
   type ValueKind,
   type VisualizationBlocker,
 } from '@features/reports/lib/question';
+import { getWrittenDateLocaleTag } from '@shared/lib/date-format';
 
 export function sourceLabel(source: QuestionSource): string {
   switch (source) {
@@ -667,7 +668,7 @@ export function formatBucketValue(
     case 'week': {
       const date = parseIsoDay(text);
       if (!date) return text;
-      const day = date.toLocaleDateString(locale, {
+      const day = date.toLocaleDateString(getWrittenDateLocaleTag(), {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
@@ -677,7 +678,11 @@ export function formatBucketValue(
     case 'day': {
       const date = parseIsoDay(text);
       return date
-        ? date.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
+        ? date.toLocaleDateString(getWrittenDateLocaleTag(), {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          })
         : text;
     }
   }

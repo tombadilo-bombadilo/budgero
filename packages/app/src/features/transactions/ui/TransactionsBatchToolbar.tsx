@@ -54,6 +54,8 @@ import { toastError } from '@shared/lib/errors';
 import { splitExistingSelection } from '@features/transactions/lib/selection';
 import { useTransferConversionActions } from '@features/transactions/api/transfer-conversion-context';
 import { getTransferToolbarAction } from '@features/transactions/lib/transfer-conversion';
+import { confirmReconciledChange } from './reconciled-edit/reconciled-edit-confirm';
+import { guardRow } from './reconciled-edit/reconcile-guard';
 
 interface TransactionsBatchToolbarProps {
   selectedRowIds: number[];
@@ -219,6 +221,16 @@ export function TransactionsBatchToolbar({
         toast.info(t`The selected transactions no longer exist. Nothing was changed.`);
         clearSelection();
         return;
+      }
+
+      // Moving reconciled rows (or rows dated before the target's last
+      // reconcile) changes a reconciled balance: ask first.
+      if (newAccountIdInt != -1) {
+        const changes = existing
+          .map((id) => guardRow(id))
+          .filter((row): row is NonNullable<typeof row> => row !== null)
+          .map((row) => ({ kind: 'account' as const, row, accountId: newAccountIdInt }));
+        if (!(await confirmReconciledChange(changes, 'edit'))) return;
       }
 
       // One op for the whole selection: one write, one sync op, one undo step.

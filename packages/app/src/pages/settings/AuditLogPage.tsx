@@ -46,6 +46,7 @@ import { formatUtcTimestamp, normalizeUtcString } from '@shared/lib/date-utils';
 import { getErrorMessage } from '@shared/lib/errors';
 import { InlineLoadingRow } from '@shared/ui/InlineLoadingRow';
 import { SettingsPageHeader } from '@pages/settings/SettingsPageHeader';
+import { formatPlainDate } from '@shared/lib/date-format';
 
 type PendingAction = { type: 'undo'; entry: ParsedMutationHistoryEntry } | { type: 'clear' } | null;
 
@@ -65,7 +66,7 @@ function formatRelativeTime(value: string): string {
   if (diffMins < 60) return t`${diffMins}m ago`;
   if (diffHours < 24) return t`${diffHours}h ago`;
   if (diffDays < 7) return t`${diffDays}d ago`;
-  return date.toLocaleDateString();
+  return formatPlainDate(date);
 }
 
 function PayloadPreview({ payload }: { payload: Record<string, unknown> }) {

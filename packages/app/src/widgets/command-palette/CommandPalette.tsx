@@ -63,6 +63,8 @@ import type {
   GetTransactionsByAccountRow,
 } from '@budgero/core/browser';
 import { formatMilli, toDecimal } from '@shared/lib/currency/milli';
+import { getTodayISO } from '@shared/lib/date-utils';
+import { formatPlainDate } from '@shared/lib/date-format';
 
 /** Extended transaction type with account display info and optional original currency values */
 interface SelectedTransactionData extends GetTransactionsByAccountRow {
@@ -340,9 +342,7 @@ export function CommandPalette() {
     exchangeRateOverride?: number | null,
     splits?: AddTransactionSplitLine[]
   ): Promise<number> => {
-    const transactionDate = date
-      ? date.toLocaleDateString('en-CA')
-      : new Date().toLocaleDateString('en-CA');
+    const transactionDate = date ? date.toLocaleDateString('en-CA') : getTodayISO();
 
     const id = await addTransactionMutation.mutateAsync({
       inflow,
@@ -364,9 +364,7 @@ export function CommandPalette() {
   };
 
   const handleAddTransfer = async (request: AddTransferRequest) => {
-    const transactionDate = request.date
-      ? request.date.toLocaleDateString('en-CA')
-      : new Date().toLocaleDateString('en-CA');
+    const transactionDate = request.date ? request.date.toLocaleDateString('en-CA') : getTodayISO();
 
     const result = await addTransferMutation.mutateAsync({
       budgetId,
@@ -623,7 +621,7 @@ export function CommandPalette() {
                   // Format the absolute value and add sign manually to ensure it's on the same line
                   const formattedAmount = formatMilli(globalLocalizer, rawAmount);
                   const amount = isPositive ? `+${formattedAmount}` : `-${formattedAmount}`;
-                  const date = parseISO(transaction.Date).toLocaleDateString();
+                  const date = formatPlainDate(parseISO(transaction.Date));
 
                   return (
                     <CommandItem
@@ -660,6 +658,7 @@ export function CommandPalette() {
       {/* Add Transaction Dialog */}
       <Dialog open={showTransactionDialog} onOpenChange={setShowTransactionDialog}>
         <DialogContent
+          fullHeightOnMobile
           onInteractOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={addTransactionEscape.onEscapeKeyDown}
         >
@@ -694,7 +693,7 @@ export function CommandPalette() {
             <div className="pt-3 pb-4">
               <div className="text-center text-xs text-muted-foreground">
                 <Trans>
-                  Transaction from {parseISO(selectedTransaction.Date).toLocaleDateString()}
+                  Transaction from {formatPlainDate(parseISO(selectedTransaction.Date))}
                 </Trans>
               </div>
             </div>

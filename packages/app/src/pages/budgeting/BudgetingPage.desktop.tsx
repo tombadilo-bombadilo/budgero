@@ -46,6 +46,7 @@ import { GoalWalkthroughHost } from '@features/first-steps/ui/GoalWalkthroughHos
 import { PLANNING_PANEL_DOCK_BREAKPOINT } from '@features/budget-planning/lib/layout-breakpoint';
 import { useIsMobile } from '@shared/hooks/useIsMobile';
 import { cn } from '@shared/lib/utils';
+import { today } from '@shared/lib/date-preferences';
 
 export function BudgetingPageDesktop() {
   const { t } = useLingui();
@@ -114,7 +115,7 @@ export function BudgetingPageDesktop() {
     multiMonthOpen && multiMonthAnchorOverride ? multiMonthAnchorOverride : currentMonth;
 
   const multiMonthSeries = useMemo(() => {
-    const fallback = currentMonth || format(new Date(), 'yyyy-MM');
+    const fallback = currentMonth || format(today(), 'yyyy-MM');
     const anchor = multiMonthAnchor || fallback;
     const baseDate = parse(`${anchor}-01`, 'yyyy-MM-dd', new Date());
     return Array.from({ length: 6 }, (_, idx) => format(addMonths(baseDate, idx), 'yyyy-MM'));

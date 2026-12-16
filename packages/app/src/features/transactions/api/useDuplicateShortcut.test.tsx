@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { GetTransactionsByAccountRow } from '@budgero/core/browser';
 import { useDuplicateShortcut } from './useDuplicateShortcut';
 
@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 describe('useDuplicateShortcut', () => {
-  it('Shift+D duplicates the selected rows, with a new ID per transfer', () => {
+  it('Shift+D duplicates the selected rows, with a new ID per transfer', async () => {
     render(
       <Harness
         ids={[1, 2, -3]}
@@ -33,9 +33,12 @@ describe('useDuplicateShortcut', () => {
       />
     );
     fireEvent.keyDown(window, { key: 'D', shiftKey: true });
-    expect(mutate).toHaveBeenCalledWith(
-      { ids: [1, 2], transferIds: { tr: 'new-transfer' } },
-      expect.any(Object)
+    // After the reconciled-balance check (nothing reconciled here, so no question).
+    await waitFor(() =>
+      expect(mutate).toHaveBeenCalledWith(
+        { ids: [1, 2], transferIds: { tr: 'new-transfer' } },
+        expect.any(Object)
+      )
     );
   });
 

@@ -3,11 +3,59 @@ import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { XIcon } from 'lucide-react';
 
+import { Drawer as DrawerPrimitive } from 'vaul';
+
 import { cn } from '@shared/lib/utils';
 import { useDialogBackgroundBlurEnabled } from '@shared/contexts/DialogBackgroundBlurContext';
+import { useSheetPickers } from '@shared/hooks/useSheetPickers';
+import { BottomSheetPanel, SHEET_ROOT_PROPS } from '@shared/ui/bottom-sheet';
 
-function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+interface DialogSheetState {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}
+
+/** Set when the dialog opens as a bottom sheet (phones and short touch screens). */
+const DialogSheetContext = React.createContext<DialogSheetState | null>(null);
+
+/**
+ * A dialog: centred on wide screens, a bottom sheet on phones (swipe down,
+ * tap outside or Back to close), like every other panel on the phone.
+ */
+function Dialog({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  modal,
+  children,
+}: React.ComponentProps<typeof DialogPrimitive.Root>) {
+  const sheets = useSheetPickers();
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const controlled = openProp !== undefined;
+  const open = controlled ? openProp : uncontrolledOpen;
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      if (!controlled) setUncontrolledOpen(next);
+      onOpenChange?.(next);
+    },
+    [controlled, onOpenChange]
+  );
+  const sheetState = React.useMemo(() => ({ open, setOpen }), [open, setOpen]);
+
+  if (sheets) {
+    return (
+      <DialogSheetContext.Provider value={sheetState}>
+        <DrawerPrimitive.Root open={open} onOpenChange={setOpen} {...SHEET_ROOT_PROPS}>
+          {children}
+        </DrawerPrimitive.Root>
+      </DialogSheetContext.Provider>
+    );
+  }
+  return (
+    <DialogPrimitive.Root data-slot="dialog" open={open} onOpenChange={setOpen} modal={modal}>
+      {children}
+    </DialogPrimitive.Root>
+  );
 }
 
 function DialogTrigger({ ...props }: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
@@ -44,10 +92,30 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  fullHeightOnMobile,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  fullHeightOnMobile?: boolean;
 }) {
+  const sheet = React.useContext(DialogSheetContext);
+  if (sheet) {
+    // Swipe down, tap outside or Back closes the sheet: no close button.
+    const { ref, ...contentProps } = props;
+    return (
+      <BottomSheetPanel
+        ref={ref}
+        fullHeight={fullHeightOnMobile}
+        open={sheet.open}
+        onOpenChange={sheet.setOpen}
+        data-slot="dialog-content"
+        className={cn('grid grid-cols-1 gap-4 p-4', className)}
+        {...contentProps}
+      >
+        {children}
+      </BottomSheetPanel>
+    );
+  }
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />

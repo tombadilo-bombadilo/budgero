@@ -5,6 +5,7 @@ import { LabelCombobox } from '@features/labels/ui/LabelCombobox';
 import { getLastUsedTransactionStorageKey } from '../../lib/last-used-storage';
 import { useAddTransactionForm } from './useAddTransactionForm';
 import { AddTransactionForm } from './AddTransactionForm';
+import { useReconciledEditConfirmStore } from '../reconciled-edit/reconciled-edit-confirm';
 import type { TransactionDetailsSection } from './TransactionDetailsSection';
 import type { TransactionSplitSection } from './TransactionSplitSection';
 
@@ -28,6 +29,27 @@ const fixtures = vi.hoisted(() => ({
 }));
 
 vi.mock('@shared/runtime/runtime-provider', () => ({ useActiveSpaceId: () => fixtures.spaceId }));
+// Off by default; the reconciled-account tests give account 41 a reconcile.
+const guard = vi.hoisted(() => ({ reconciledAt: null as string | null, merge: vi.fn() }));
+vi.mock('@shared/runtime/global', () => ({
+  getRuntime: () =>
+    guard.reconciledAt
+      ? {
+          services: () => ({
+            accounts: {
+              getAccount: (id: number) =>
+                id === 41
+                  ? { ID: 41, Name: 'Everyday', BudgetID: 4, ReconciledAt: guard.reconciledAt }
+                  : null,
+            },
+          }),
+        }
+      : null,
+}));
+vi.mock('@shared/lib/synced-state', () => ({
+  budgetScope: (id: number) => `budget:${id}`,
+  mergeSyncedState: guard.merge,
+}));
 vi.mock('@shared/hooks/useConnectivity', () => ({ useConnectivity: () => ({}) }));
 vi.mock('@entities/currency/lib/currency-utils', () => ({
   formatNativeAmount: (amount: number) => (amount / 1000).toFixed(2),
@@ -427,5 +449,68 @@ describe('add transaction keyboard entry', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Discard' }));
 
     expect(onCancel).toHaveBeenCalled();
+  });
+});
+
+describe('adding before the last reconcile', () => {
+  beforeEach(() => {
+    guard.reconciledAt = new Date('2026-06-10T12:00:00').toISOString();
+    guard.merge.mockReset().mockResolvedValue(true);
+    useReconciledEditConfirmStore.setState({ pending: null });
+  });
+  afterEach(() => {
+    guard.reconciledAt = null;
+  });
+
+  const fill = (form: ReturnType<typeof openForm>, date: Date) =>
+    act(() => {
+      form.result.current.form.setCategory('Groceries');
+      form.result.current.form.setAmount(asMilli(1000));
+      form.result.current.form.setDate(date);
+    });
+
+  it('asks first, naming the account; cancel adds nothing, confirm adds it', async () => {
+    const form = openForm(4, 41);
+    fill(form, new Date(2026, 5, 1));
+
+    let submit: Promise<void>;
+    act(() => {
+      submit = form.result.current.handleSubmit();
+    });
+    await vi.waitFor(() =>
+      expect(useReconciledEditConfirmStore.getState().pending).toMatchObject({
+        kind: 'history',
+        action: 'add',
+        accounts: [expect.objectContaining({ Name: 'Everyday' })],
+      })
+    );
+    await act(async () => {
+      useReconciledEditConfirmStore.getState().settle(false);
+      await submit;
+    });
+    expect(form.save).not.toHaveBeenCalled();
+
+    act(() => {
+      submit = form.result.current.handleSubmit();
+    });
+    await vi.waitFor(() => expect(useReconciledEditConfirmStore.getState().pending).not.toBeNull());
+    await act(async () => {
+      useReconciledEditConfirmStore.getState().settle(true);
+      await submit;
+    });
+    expect(form.save).toHaveBeenCalledTimes(1);
+    expect(guard.merge).toHaveBeenCalledWith('budget:4', 'reconcileStale', {
+      set: { '41': guard.reconciledAt },
+    });
+  });
+
+  it('adds without asking on or after the reconcile day', async () => {
+    const form = openForm(4, 41);
+    fill(form, new Date(2026, 5, 10));
+    await act(async () => {
+      await form.result.current.handleSubmit();
+    });
+    expect(useReconciledEditConfirmStore.getState().pending).toBeNull();
+    expect(form.save).toHaveBeenCalledTimes(1);
   });
 });

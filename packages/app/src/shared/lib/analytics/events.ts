@@ -419,6 +419,9 @@ export const SETTING_VALUES = {
   theme: ['default', 'phosphor', 'mesa', 'obsidian', 'paper'],
   language: ['en', 'de', 'fr', 'es', 'nl'],
   week_start: ['sunday', 'monday'],
+  date_format: ['auto', 'dmy', 'mdy', 'ymd', 'dmy_dot'],
+  /** Only whether a zone was picked: never the zone itself. */
+  time_zone: ['auto', 'custom'],
   same_day_order: ['newest', 'amount'],
   show_transaction_time: ['on', 'off'],
   hide_zero_amounts: ['on', 'off'],

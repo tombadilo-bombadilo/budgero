@@ -1,6 +1,8 @@
 import { t } from '@lingui/core/macro';
 import { parseISO, isValid, isAfter, endOfDay } from 'date-fns';
 import { getLocaleTag } from '@shared/i18n';
+import { getWrittenDateLocaleTag } from '@shared/lib/date-format';
+import { today, todayKey } from '@shared/lib/date-preferences';
 
 /**
  * Normalize any date-like value to a Date object.
@@ -80,7 +82,7 @@ export function formatDateISO(date: Date): string {
  */
 export function computePayoffDate(months: number | null): string | null {
   if (months === null) return null;
-  const d = new Date();
+  const d = today();
   d.setMonth(d.getMonth() + (months || 0));
   return formatDateISO(d);
 }
@@ -133,7 +135,7 @@ export function formatDateUtcISO(date: Date): string {
 
 /**
  * Get today's date as an ISO string (YYYY-MM-DD).
- * Uses local timezone, not UTC.
+ * Read in the user's time zone setting (the device's by default), not UTC.
  *
  * @returns Today's date in YYYY-MM-DD format
  *
@@ -141,13 +143,14 @@ export function formatDateUtcISO(date: Date): string {
  * getTodayISO() // '2024-01-15' (if today is Jan 15, 2024)
  */
 export function getTodayISO(): string {
-  return formatDateISO(new Date());
+  return todayKey();
 }
 
 /**
- * True when `value` falls strictly after the end of *today* (local time).
+ * True when `value` falls strictly after the end of *today* (in the user's
+ * time zone setting).
  *
- * Recomputes "today" on every call via `new Date()`, so it stays correct in
+ * Recomputes "today" on every call, so it stays correct in
  * long-lived sessions that cross midnight — unlike a cached
  * `endOfDay(new Date())` captured at module load or render time, which would
  * leave today's transactions wrongly flagged as future after midnight.
@@ -155,7 +158,7 @@ export function getTodayISO(): string {
 export function isFutureDate(value: unknown): boolean {
   const date = normalizeDate(value);
   if (!date) return false;
-  return isAfter(date, endOfDay(new Date()));
+  return isAfter(date, endOfDay(today()));
 }
 
 /**
@@ -313,8 +316,8 @@ export function formatShortDate(
   options: { hideCurrentYear?: boolean; weekday?: 'long' | 'short' } = {}
 ): string {
   const { hideCurrentYear = false, weekday } = options;
-  const showYear = !hideCurrentYear || date.getFullYear() !== new Date().getFullYear();
-  return date.toLocaleDateString(getLocaleTag(), {
+  const showYear = !hideCurrentYear || date.getFullYear() !== today().getFullYear();
+  return date.toLocaleDateString(getWrittenDateLocaleTag(), {
     ...(weekday ? { weekday } : {}),
     month: 'short',
     day: 'numeric',
@@ -330,7 +333,7 @@ export function formatShortDate(
  * occurrence due today reads as "18 hours ago" by the evening — this helper
  * compares calendar days instead. Falls back to the raw key when unparsable.
  */
-export function formatDueLabel(dateKey: string, now: Date = new Date()): string {
+export function formatDueLabel(dateKey: string, now: Date = today()): string {
   const due = parseDateKey(dateKey);
   if (!due) return dateKey;
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());

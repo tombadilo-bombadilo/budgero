@@ -477,6 +477,7 @@ function BudgetTransactionForm({
       onSubmit={onFormSubmit}
       onKeyDownCapture={handleKeyDown}
       className="min-w-0 max-w-lg w-full mx-auto px-1 sm:px-0"
+      data-transaction-form=""
       data-testid="add-transaction-form"
     >
       <ConfirmDialog

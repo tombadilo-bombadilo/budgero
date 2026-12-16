@@ -10,10 +10,19 @@ import { MonthYearCalendar } from '@shared/ui/MonthYearCalendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
 import { Switch } from '@shared/ui/switch';
+import { today } from '@shared/lib/date-preferences';
 import {
-  frequencyOptionsFor,
+  CUSTOM_FREQUENCY,
+  INTERVAL_UNITS,
+  MAX_INTERVAL_COUNT,
+  frequencyOptions as buildFrequencyOptions,
+  intervalUnitLabel,
+  isPresetFrequency,
+  parseFrequency,
+  toFrequency,
   type RecurringEndMode,
   type RecurringFormSettings,
+  type RecurringIntervalUnitValue,
 } from './recurring-form';
 
 interface RecurringOptionsSectionProps {
@@ -30,16 +39,26 @@ export const RecurringOptionsSection = React.memo(function RecurringOptionsSecti
   const { t } = useLingui();
 
   const [endDateOpen, setEndDateOpen] = React.useState(false);
-  const frequencyOptions = React.useMemo(
-    () => frequencyOptionsFor(settings.frequency),
-    [settings.frequency]
-  );
+  const frequencyOptions = React.useMemo(() => buildFrequencyOptions(), []);
+  // Custom stays open once picked, even if the numbers match a preset, so the
+  // row does not vanish while typing "2" on the way to "21".
+  const [customOpen, setCustomOpen] = React.useState(() => !isPresetFrequency(settings.frequency));
+  const showCustom = customOpen || !isPresetFrequency(settings.frequency);
+  const custom = parseFrequency(settings.frequency);
+  const [countText, setCountText] = React.useState(() => String(custom.count));
+  React.useEffect(() => {
+    // Keep the text in step when the cadence changes from outside the field
+    // (a preset pick, a template load); leave an in-progress empty field alone.
+    setCountText((current) =>
+      Math.trunc(Number(current)) === custom.count ? current : String(custom.count)
+    );
+  }, [custom.count]);
   const selectedEndDate = React.useMemo(() => {
     if (!settings.endDate) return null;
     const [year, month, day] = settings.endDate.split('-').map(Number);
     return year && month && day ? new Date(year, month - 1, day) : null;
   }, [settings.endDate]);
-  const minEndDate = firstOccurrence ?? new Date();
+  const minEndDate = firstOccurrence ?? today();
 
   const update = <K extends keyof RecurringFormSettings>(key: K, value: RecurringFormSettings[K]) =>
     onChange({ ...settings, [key]: value });
@@ -61,10 +80,20 @@ export const RecurringOptionsSection = React.memo(function RecurringOptionsSecti
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label={t`Cadence`} className="space-y-2">
-          <Select value={settings.frequency} onValueChange={(value) => update('frequency', value)}>
-            <SelectTrigger data-testid="recurring-frequency-select">
+          <Select
+            value={showCustom ? CUSTOM_FREQUENCY : settings.frequency}
+            onValueChange={(value) => {
+              if (value === CUSTOM_FREQUENCY) {
+                setCustomOpen(true);
+                return;
+              }
+              setCustomOpen(false);
+              update('frequency', value);
+            }}
+          >
+            <SelectTrigger className="w-full min-w-0" data-testid="recurring-frequency-select">
               <SelectValue placeholder={t`Select cadence`} />
             </SelectTrigger>
             <SelectContent>
@@ -82,7 +111,7 @@ export const RecurringOptionsSection = React.memo(function RecurringOptionsSecti
             value={settings.endMode}
             onValueChange={(value) => update('endMode', value as RecurringEndMode)}
           >
-            <SelectTrigger data-testid="recurring-end-mode-select">
+            <SelectTrigger className="w-full min-w-0" data-testid="recurring-end-mode-select">
               <SelectValue placeholder={t`Never`} />
             </SelectTrigger>
             <SelectContent>
@@ -100,6 +129,57 @@ export const RecurringOptionsSection = React.memo(function RecurringOptionsSecti
         </Field>
       </div>
 
+      {showCustom && (
+        <div className="space-y-2" data-testid="recurring-custom-cadence">
+          <Label htmlFor="recurring-custom-count">
+            <Trans>Repeat every</Trans>
+          </Label>
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              id="recurring-custom-count"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={MAX_INTERVAL_COUNT}
+              step={1}
+              value={countText}
+              onChange={(event) => {
+                const text = event.target.value;
+                setCountText(text);
+                const count = Math.trunc(Number(text));
+                if (Number.isFinite(count) && count >= 1) {
+                  update('frequency', toFrequency(custom.unit, count));
+                }
+              }}
+              onBlur={() => setCountText(String(custom.count))}
+              aria-label={t`Number of units between occurrences`}
+              data-testid="recurring-custom-count-input"
+            />
+            <Select
+              value={custom.unit}
+              onValueChange={(value) =>
+                update('frequency', toFrequency(value as RecurringIntervalUnitValue, custom.count))
+              }
+            >
+              <SelectTrigger
+                className="w-full min-w-0"
+                aria-label={t`Unit`}
+                data-testid="recurring-custom-unit-select"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {INTERVAL_UNITS.map((unit) => (
+                  <SelectItem key={unit} value={unit}>
+                    {intervalUnitLabel(unit, custom.count)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      )}
+
       {settings.endMode === 'date' && (
         <Field label={t`Last occurrence on or before`} className="space-y-2">
           <Popover open={endDateOpen} onOpenChange={setEndDateOpen}>
@@ -109,7 +189,12 @@ export const RecurringOptionsSection = React.memo(function RecurringOptionsSecti
                 {selectedEndDate ? format(selectedEndDate, 'PPP') : t`Pick a date`}
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start" modal>
+            <PopoverContent
+              sheetTitle={<Trans>Date</Trans>}
+              className="w-auto p-0"
+              align="start"
+              modal
+            >
               <MonthYearCalendar
                 selected={selectedEndDate ?? undefined}
                 onSelect={(date) => {

@@ -306,11 +306,16 @@ export class MasterPasswordStore {
   // re-prompt); a queue encrypted under it became unreadable at the next load
   // and its unsent mutations were silently dropped.
 
-  /** Encrypt under the offline queue's key into an `encq1:` token. Null when unavailable. */
+  /**
+   * Encrypt under the offline queue's key into an `encq1:` token. Null when
+   * unavailable; rejects with the store's error when the key could not be
+   * stored (e.g. QuotaExceededError: the device is out of space).
+   */
   async encryptStringForQueue(value: string): Promise<string | null> {
     const key = await getOrCreateDeviceKey(
       this.getIndexedDBStore(),
-      OFFLINE_QUEUE_DEVICE_KEY_RECORD_KEY
+      OFFLINE_QUEUE_DEVICE_KEY_RECORD_KEY,
+      { throwStoreErrors: true }
     );
     if (!key) return null;
     const record = await encryptWithDeviceKey(key, new TextEncoder().encode(value));

@@ -23,6 +23,7 @@ import type { TransactionType } from '@features/transactions/api/useTransactionF
 import type { MilliUnits } from '@shared/lib/currency/milli';
 import type { PayeeCategoryMemory } from '@budgero/core/browser';
 import { resolveCategoryId } from '@features/transactions/lib/category-selection';
+import { TRANSACTION_FIELD_CLASS } from '../form/transaction-field';
 import { shouldShowPayeeField } from './add-transaction.utils';
 import {
   TransactionTypeSelector,
@@ -311,7 +312,7 @@ export const TransactionDetailsSection = React.memo(function TransactionDetailsS
                 value={payee}
                 onChange={onPayeeChange}
                 placeholder={t`Select payee`}
-                triggerClassName="h-8 sm:h-10"
+                triggerClassName={TRANSACTION_FIELD_CLASS}
                 keyboardEntry
               />
             </div>
@@ -342,7 +343,7 @@ export const TransactionDetailsSection = React.memo(function TransactionDetailsS
                 selectedCategoryId={selectedCategoryId}
                 onCategorySelect={handleCategorySelect}
                 placeholder={categoriesLoading ? t`Loading categories...` : t`Select category`}
-                triggerClassName="w-full h-8 sm:h-10 bg-background border-input hover:bg-accent hover:text-accent-foreground transition-colors"
+                triggerClassName={TRANSACTION_FIELD_CLASS}
                 popoverContentClassName="w-[320px] max-w-[90vw]"
                 includeTransfers={transferInvolvesOffBudget}
                 keyboardEntry
@@ -376,7 +377,7 @@ export const TransactionDetailsSection = React.memo(function TransactionDetailsS
             value={memo}
             onChange={(e) => onMemoChange(e.target.value)}
             placeholder={isTransfer ? t`Add a note for this transfer...` : t`Add a description...`}
-            className="h-8 sm:h-10 bg-background border-input transition-colors focus:border-primary/50 focus:ring-primary/20"
+            className={TRANSACTION_FIELD_CLASS}
             data-testid="transaction-memo-input"
           />
         </div>
@@ -386,15 +387,16 @@ export const TransactionDetailsSection = React.memo(function TransactionDetailsS
       {showLabel && (
         <div className="space-y-1.5 sm:space-y-2" data-testid="transaction-label-field">
           <div className="flex items-center gap-2">
-            <Tags className="h-4 w-4 text-muted-foreground" />
+            <Tags className="shrink-0 h-4 w-4 text-muted-foreground" />
             <div className="min-w-0 flex-1">
               <LabelCombobox
                 budgetId={budgetId}
                 value={selectedLabelId}
                 onChange={onLabelChange}
                 placeholder={t`No label`}
+                plainTrigger
                 keyboardEntry
-                triggerClassName="h-8 sm:h-10 rounded-full border-border/70 bg-muted/20 hover:bg-muted/40"
+                triggerClassName={TRANSACTION_FIELD_CLASS}
               />
             </div>
           </div>

@@ -2,8 +2,11 @@ import { useEffect, useRef } from 'react';
 import { useTheme } from 'next-themes';
 import { Toaster as Sonner, ToasterProps, useSonner } from 'sonner';
 
+import { useIsMobile } from '@shared/hooks/useIsMobile';
 import { haptic } from '@shared/lib/haptics';
 import { isNativeApp } from '@shared/lib/native/capacitor';
+
+import { toasterPlacement } from './toaster-placement';
 
 /** Android app: a short vibration when a success or error toast appears. */
 function ToastHaptics() {
@@ -30,6 +33,7 @@ function ToastHaptics() {
 
 function Toaster({ ...props }: ToasterProps) {
   const { theme = 'system' } = useTheme();
+  const isPhone = useIsMobile();
 
   return (
     <>
@@ -44,6 +48,7 @@ function Toaster({ ...props }: ToasterProps) {
             '--normal-border': 'var(--border)',
           } as React.CSSProperties
         }
+        {...toasterPlacement(isPhone)}
         {...props}
       />
     </>

@@ -1651,7 +1651,7 @@ export class RecurringTransactionService {
 
   private mapTemplateRow(row: RecurringTransactionRow): RecurringTransaction {
     const schedule = safeParseJSON<RecurringSchedule>(row.ScheduleJSON, {
-      startDate: getLocalDateString(clock.date()),
+      startDate: getLocalDateString(),
       intervalUnit: 'month',
       intervalCount: DEFAULT_INTERVAL_COUNT,
     });

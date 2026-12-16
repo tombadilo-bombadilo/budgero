@@ -94,6 +94,35 @@ describe('RecurringTemplateCard', () => {
     expect(screen.getByText(/≈\s*-\$2,400\.00/)).toBeInTheDocument();
   });
 
+  it('names a custom cadence instead of "Custom cadence"', () => {
+    render(
+      <RecurringTemplateCard
+        template={{
+          ...template,
+          schedule: { startDate: '2026-12-01', intervalUnit: 'week', intervalCount: 4 },
+        }}
+        accountName="Checking"
+        categoryName="Bills"
+        occurrences={[]}
+        accountLocalizer={accountLocalizer}
+        isProcessing={false}
+        isTogglePending={false}
+        onToggleActive={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        processingOccurrenceId={null}
+        isMarkReadyPending={false}
+        isSkipPending={false}
+        isOccurrencesFetching={false}
+        onMarkReady={vi.fn()}
+        onSkip={vi.fn()}
+      />
+    );
+
+    expect(screen.getAllByText(/Every 4 weeks/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Custom cadence/)).not.toBeInTheDocument();
+  });
+
   it('truncates long memos and exposes the full text on hover', async () => {
     const user = userEvent.setup();
     render(

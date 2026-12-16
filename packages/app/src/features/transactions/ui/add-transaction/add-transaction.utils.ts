@@ -10,6 +10,7 @@ import { scaledToDecimal } from '@budgero/core/browser';
 
 import { transferAmountsSuffix } from '@features/transactions/lib/transfer-amounts-memo';
 import type { TransactionType } from '@features/transactions/api/useTransactionForm';
+import { today } from '@shared/lib/date-preferences';
 
 export interface TransferRateOverrides {
   sourceRateOverride: number | null;
@@ -283,14 +284,14 @@ export function formatTransferMemo(params: {
  * Gets the current month string for currency conversion
  */
 export function getCurrentMonth(date: Date | null): string {
-  return date ? format(date, 'yyyy-MM') : format(new Date(), 'yyyy-MM');
+  return date ? format(date, 'yyyy-MM') : format(today(), 'yyyy-MM');
 }
 
 /**
  * Gets the current date string for currency conversion lookups
  */
 export function getCurrentDate(date: Date | null): string {
-  return date ? format(date, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd');
+  return date ? format(date, 'yyyy-MM-dd') : format(today(), 'yyyy-MM-dd');
 }
 
 /**

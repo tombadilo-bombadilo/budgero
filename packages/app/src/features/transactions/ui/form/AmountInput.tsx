@@ -63,7 +63,7 @@ export function AmountInput({
         <Trans>Amount ({currencyCode})</Trans>
       </Label>
       <div className="flex items-center gap-2">
-        <div className="h-8 sm:h-10 w-8 flex items-center justify-center text-base sm:text-lg font-semibold">
+        <div className="h-8 sm:h-10 w-4 md:w-8 flex items-center justify-center text-base sm:text-lg font-semibold">
           {transactionType === 'transfer' ? (
             <ArrowDownUp className="h-4 w-4 text-primary" />
           ) : transactionType === 'inflow' ? (

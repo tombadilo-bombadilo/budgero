@@ -1,6 +1,7 @@
 package app.budgero.mobile;
 
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Handler;
@@ -39,6 +40,7 @@ public class AppShellPlugin extends Plugin {
     private static final long FIRST_ANSWER_TIMEOUT_MS = 15_000;
 
     private String pendingIntent;
+    private Integer lastSurfaceColor;
 
     @Override
     public void load() {
@@ -105,7 +107,7 @@ public class AppShellPlugin extends Plugin {
         call.resolve(result);
     }
 
-    /** Sets the colour of the band behind the status bar, e.g. "#ffffff". */
+    /** Sets the colour of the band behind the status bar and WebView surface, e.g. "#ffffff". */
     @PluginMethod
     public void setStatusBarColor(PluginCall call) {
         int color;
@@ -115,14 +117,30 @@ public class AppShellPlugin extends Plugin {
             call.reject("Invalid colour", "FAILED");
             return;
         }
+        lastSurfaceColor = color;
         getActivity().runOnUiThread(() -> {
-            View content = getActivity().findViewById(android.R.id.content);
-            if (content != null) content.setBackgroundColor(color);
-            // Old WebViews: Capacitor pads the window itself, and the bands show
-            // the window background.
-            getActivity().getWindow().getDecorView().setBackgroundColor(color);
+            applySurfaceColor(color);
             call.resolve();
         });
+    }
+
+    @Override
+    protected void handleOnConfigurationChanged(Configuration newConfig) {
+        super.handleOnConfigurationChanged(newConfig);
+        Integer color = lastSurfaceColor;
+        if (color == null || getActivity() == null) return;
+        // SystemBars resets DecorView to android.R.attr.windowBackground on
+        // config changes; post after it so the active web theme colour stays.
+        getActivity().getWindow().getDecorView().post(() -> applySurfaceColor(color));
+    }
+
+    private void applySurfaceColor(int color) {
+        if (getActivity() == null || getActivity().isFinishing() || getActivity().isDestroyed()) return;
+        View content = getActivity().findViewById(android.R.id.content);
+        if (content != null) content.setBackgroundColor(color);
+        getActivity().getWindow().getDecorView().setBackgroundColor(color);
+        WebView web = getBridge() != null ? getBridge().getWebView() : null;
+        if (web != null) web.setBackgroundColor(color);
     }
 
     /** The server in use: `selfHosted` and, if so, its `url`. */

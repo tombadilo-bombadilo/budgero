@@ -81,6 +81,12 @@ func (s *EntitlementService) MarkSubscribedIfFirstTime(ctx context.Context, user
 	return s.entitlementRepo.MarkUserSubscribedIfFirstTime(ctx, userID, at)
 }
 
+// ClaimSubscriptionStart reports true the first time it is called for a
+// provider subscription, so its start is tracked once.
+func (s *EntitlementService) ClaimSubscriptionStart(ctx context.Context, provider, subscriptionID string, at time.Time) (bool, error) {
+	return s.entitlementRepo.ClaimSubscriptionStart(ctx, provider, subscriptionID, at)
+}
+
 // UpdateStatus updates the subscription status and related timestamps.
 func (s *EntitlementService) UpdateStatus(ctx context.Context, userID, status string, endsAt, currentPeriodEnd *time.Time) error {
 	return s.entitlementRepo.UpdateSubscriptionStatus(ctx, userID, status, endsAt, currentPeriodEnd)

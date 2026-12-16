@@ -40,7 +40,7 @@ export const AccountDateRangeControls = React.memo(function AccountDateRangeCont
             <ChevronDown className="size-3.5" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-full p-4" align="start">
+        <PopoverContent sheetTitle={<Trans>Date range</Trans>} className="w-full p-4" align="start">
           <DateRangePicker value={dateRange} onChange={onDateRangeChange} className="w-full" />
         </PopoverContent>
       </Popover>
@@ -66,7 +66,7 @@ export const AccountDateRangeControls = React.memo(function AccountDateRangeCont
           </span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-full p-4" align="end">
+      <PopoverContent sheetTitle={<Trans>Date range</Trans>} className="w-full p-4" align="end">
         <DateRangePicker value={dateRange} onChange={onDateRangeChange} className="w-full" />
       </PopoverContent>
     </Popover>
