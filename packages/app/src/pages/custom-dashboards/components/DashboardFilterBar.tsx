@@ -224,7 +224,11 @@ function CustomRangePopover({
       <PopoverAnchor asChild>
         <div className="inline-flex">{children}</div>
       </PopoverAnchor>
-      <PopoverContent align="start" className="w-72 space-y-3 p-4">
+      <PopoverContent
+        sheetTitle={<Trans>Date range</Trans>}
+        align="start"
+        className="w-72 space-y-3 p-4"
+      >
         <CustomRangeForm
           initialFrom={initialFrom}
           initialTo={initialTo}
@@ -351,7 +355,7 @@ function MultiSelectFilter({
           <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 p-0">
+      <PopoverContent sheet="list" sheetTitle={label} align="start" className="w-64 p-0">
         <Command>
           <CommandInput placeholder={t`Search…`} />
           <CommandList>

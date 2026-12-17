@@ -25,6 +25,7 @@ import {
   hasReadOnlyTransferCategory,
   transferHasOffBudgetLeg,
 } from '@features/transactions/lib/transfer-category';
+import { confirmReconciledDelete } from '@features/transactions/ui/reconciled-edit';
 
 interface MobileTransactionListProps {
   transactions: GetTransactionsByAccountRow[];
@@ -381,6 +382,11 @@ export const MobileTransactionList = React.memo(function MobileTransactionList({
         onConfirm={async () => {
           if (!activeTransaction) return;
           const accountId = resolveAccountIdForTransaction(activeTransaction);
+          // A reconciled one asks first (this dialog closes for that question).
+          const go = await confirmReconciledDelete([Number(activeTransaction.ID)], () =>
+            setConfirmDeleteOpen(false)
+          );
+          if (!go) return;
           try {
             await deleteTransaction.mutateAsync({
               transactionId: Number(activeTransaction.ID),

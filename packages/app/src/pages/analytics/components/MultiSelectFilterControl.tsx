@@ -34,6 +34,8 @@ interface MultiSelectFilterControlProps<TItem> {
   isLoading: boolean;
   hasItems: boolean;
   buttonLabel: string;
+  /** Title of the sheet on phones (what is being filtered). */
+  title: string;
   triggerWidthClassName: string;
   contentClassName: string;
   listClassName: string;
@@ -57,6 +59,7 @@ export function MultiSelectFilterControl<TItem>({
   isLoading,
   hasItems,
   buttonLabel,
+  title,
   triggerWidthClassName,
   contentClassName,
   listClassName,
@@ -92,7 +95,12 @@ export function MultiSelectFilterControl<TItem>({
           <ChevronsUpDown className="h-4 w-4 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className={cn(contentClassName, 'p-0')} align="end">
+      <PopoverContent
+        sheet="list"
+        sheetTitle={title}
+        className={cn(contentClassName, 'p-0')}
+        align="end"
+      >
         <Command>
           <CommandInput placeholder={searchPlaceholder} />
           <CommandList className={listClassName}>

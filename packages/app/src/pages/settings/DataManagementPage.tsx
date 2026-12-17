@@ -280,7 +280,7 @@ export default function DataManagementPage() {
   };
 
   return (
-    <div className="container max-w-4xl mx-auto p-4 sm:p-6 pb-20 sm:pb-6 space-y-6 sm:space-y-8">
+    <div className="container max-w-4xl mx-auto p-4 sm:p-6 page-bottom space-y-6 sm:space-y-8">
       <SettingsPageHeader
         title={t`Data Management`}
         description={t`Export backups, restore snapshots, and manage your budget data`}
@@ -446,7 +446,7 @@ export default function DataManagementPage() {
                         </Button>
                       </span>
                     </PopoverTrigger>
-                    <PopoverContent align="start" className="text-sm max-w-xs">
+                    <PopoverContent sheet={false} align="start" className="text-sm max-w-xs">
                       {activeSpace ? (
                         <Trans>
                           Shared collaborators can’t export workspace data. Ask the workspace owner
@@ -557,7 +557,7 @@ export default function DataManagementPage() {
                     </Button>
                   </span>
                 </PopoverTrigger>
-                <PopoverContent align="start" className="text-sm max-w-xs">
+                <PopoverContent sheet={false} align="start" className="text-sm max-w-xs">
                   {!activeSpace
                     ? t`No workspace is open. Open your budget first, then restore into it from here.`
                     : !isOwner

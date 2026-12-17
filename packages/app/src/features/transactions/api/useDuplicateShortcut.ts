@@ -6,6 +6,8 @@ import type { GetTransactionsByAccountRow } from '@budgero/core/browser';
 import { useDuplicateTransactions } from '@entities/transaction/api/useTransactions';
 import { generateTransferId } from '@features/transactions/ui/add-transaction/add-transaction.utils';
 import { isTypingTarget } from './useClearedShortcut';
+import { confirmReconciledChange } from '../ui/reconciled-edit/reconciled-edit-confirm';
+import { deleteChanges, type ReconciledChange } from '../ui/reconciled-edit/reconcile-guard';
 
 /** Shift + this key duplicates the selected register rows. */
 export const DUPLICATE_SHORTCUT_KEY = 'D';
@@ -27,19 +29,30 @@ export function useDuplicateSelected() {
         const transferId = row.TransferID?.trim();
         if (transferId && !transferIds[transferId]) transferIds[transferId] = generateTransferId();
       }
-      duplicate.mutate(
-        { ids: sources.map((row) => row.ID), transferIds },
-        {
-          onSuccess: () =>
-            toast.success(
-              plural(sources.length, {
-                one: '# transaction duplicated',
-                other: '# transactions duplicated',
-              })
-            ),
-          onError: () => toast.error(errorMessage),
-        }
+      // Copies keep their dates (transfer legs and split mirrors are copied
+      // too): one dated before an account's last reconcile asks first.
+      const changes: ReconciledChange[] = deleteChanges(sources.map((row) => row.ID)).flatMap(
+        (change) =>
+          change.kind === 'remove'
+            ? [{ kind: 'add' as const, accountId: change.row.AccountID, date: change.row.Date }]
+            : []
       );
+      void confirmReconciledChange(changes, 'add').then((go) => {
+        if (!go) return;
+        duplicate.mutate(
+          { ids: sources.map((row) => row.ID), transferIds },
+          {
+            onSuccess: () =>
+              toast.success(
+                plural(sources.length, {
+                  one: '# transaction duplicated',
+                  other: '# transactions duplicated',
+                })
+              ),
+            onError: () => toast.error(errorMessage),
+          }
+        );
+      });
       return true;
     },
     [duplicate, errorMessage]

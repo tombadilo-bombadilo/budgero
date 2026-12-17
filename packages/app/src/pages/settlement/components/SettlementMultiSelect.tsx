@@ -14,6 +14,8 @@ interface SettlementMultiSelectProps {
   selectedIds: number[];
   onChange: (ids: number[]) => void;
   buttonLabel: string;
+  /** Title of the sheet on phones. */
+  title: string;
   searchPlaceholder: string;
   emptyText: string;
   /** Command value of the "none" entry; unique per control. */
@@ -30,6 +32,7 @@ export function SettlementMultiSelect({
   selectedIds,
   onChange,
   buttonLabel,
+  title,
   searchPlaceholder,
   emptyText,
   clearOptionValue,
@@ -46,6 +49,7 @@ export function SettlementMultiSelect({
       isLoading={false}
       hasItems={groups.some((group) => group.items.length > 0)}
       buttonLabel={buttonLabel}
+      title={title}
       triggerWidthClassName="w-full"
       contentClassName="w-[280px]"
       listClassName="max-h-[280px]"

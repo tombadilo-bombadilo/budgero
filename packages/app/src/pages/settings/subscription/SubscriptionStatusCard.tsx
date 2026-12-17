@@ -58,7 +58,6 @@ export const SubscriptionStatusCard = React.memo(function SubscriptionStatusCard
   const {
     user,
     subscriptionDetails,
-    plans,
     effectiveSubscriptionStatus,
     betaExpiresAt,
     daysLeftInBeta,
@@ -86,7 +85,10 @@ export const SubscriptionStatusCard = React.memo(function SubscriptionStatusCard
     handleResumeSubscription,
     cancelMutation,
     resumeMutation,
-    updatePlanMutation,
+    planChangePending,
+    canChangePlan,
+    inApp,
+    billedByGooglePlay,
   } = vm;
 
   if (!user) return null;
@@ -477,11 +479,11 @@ export const SubscriptionStatusCard = React.memo(function SubscriptionStatusCard
         <div className="flex flex-wrap gap-3 pt-2">
           {isActive && !isLifetime && (
             <>
-              {plans.length > 1 && (
+              {canChangePlan && (
                 <Button
                   variant="outline"
                   onClick={() => setShowPlanChangeDialog(true)}
-                  disabled={updatePlanMutation.isPending}
+                  disabled={planChangePending}
                 >
                   <Trans>
                     <ArrowUpDown className="w-4 h-4 mr-2" />
@@ -503,18 +505,23 @@ export const SubscriptionStatusCard = React.memo(function SubscriptionStatusCard
             </>
           )}
 
-          {userIsCancelled && cancelledEndDate && new Date() < cancelledEndDate && (
-            <Button
-              onClick={handleResumeSubscription}
-              disabled={resumeMutation.isPending}
-              loading={resumeMutation.isPending}
-            >
-              <Trans>
-                <RefreshCw className="w-4 h-4 mr-2" />
-                Resume Subscription
-              </Trans>
-            </Button>
-          )}
+          {/* Google Play subscriptions resume in the Play store; web ones on the web. */}
+          {!inApp &&
+            !billedByGooglePlay &&
+            userIsCancelled &&
+            cancelledEndDate &&
+            new Date() < cancelledEndDate && (
+              <Button
+                onClick={handleResumeSubscription}
+                disabled={resumeMutation.isPending}
+                loading={resumeMutation.isPending}
+              >
+                <Trans>
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  Resume Subscription
+                </Trans>
+              </Button>
+            )}
         </div>
       </CardContent>
     </Card>

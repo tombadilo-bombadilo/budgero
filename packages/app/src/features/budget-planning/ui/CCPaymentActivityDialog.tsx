@@ -18,6 +18,8 @@ import {
 } from '@entities/transaction/api/useTransactions';
 import { useAccounts } from '@entities/account/api/useAccounts';
 import { useFormatMaskedMilli } from '@features/budget-planning/lib/useFormatMaskedMilli';
+import { confirmReconciledDelete } from '@features/transactions/ui/reconciled-edit';
+import { formatDateKey } from '@shared/lib/date-format';
 import { findCCAccountForCategory } from './category-row/cc-payment.utils';
 
 export interface CCPaymentActivityDialogProps {
@@ -94,7 +96,7 @@ export function CCPaymentActivityDialog({
                   className="flex items-start gap-3 rounded-md border border-border bg-card p-3"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium tabular-nums">{p.Date}</div>
+                    <div className="text-sm font-medium tabular-nums">{formatDateKey(p.Date)}</div>
                     <div className="mt-0.5 line-clamp-2 break-words text-xs text-muted-foreground">
                       {p.Memo || t`Transfer`}
                     </div>
@@ -108,12 +110,15 @@ export function CCPaymentActivityDialog({
                     className="h-7 w-7 shrink-0"
                     title={t`Delete payment`}
                     disabled={deleteTransaction.isPending}
-                    onClick={() =>
-                      deleteTransaction.mutate({
-                        transactionId: p.ID,
-                        accountId: ccAccount.ID,
-                      })
-                    }
+                    onClick={() => {
+                      void confirmReconciledDelete([p.ID]).then((go) => {
+                        if (!go) return;
+                        deleteTransaction.mutate({
+                          transactionId: p.ID,
+                          accountId: ccAccount.ID,
+                        });
+                      });
+                    }}
                   >
                     <Trash2 className="h-4 w-4 text-muted-foreground" />
                   </Button>

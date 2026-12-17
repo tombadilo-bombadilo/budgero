@@ -1,5 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation, Link, type LinkProps } from 'react-router-dom';
+import { useSheetPickers } from '@shared/hooks/useSheetPickers';
 import { cn } from '@shared/lib/utils';
 import {
   CreditCard,
@@ -48,6 +49,18 @@ import { NAV_MAIN_TOOLS, NAV_REPORTS, settingsGroupsFor } from '@shared/model/na
 
 const SETTINGS_GROUPS = settingsGroupsFor(IS_SELF_HOSTABLE_BUILD);
 
+// Radix selects synchronously, before Link navigates. Closing here would call
+// history.back() for the menu and undo the navigation. Replace its temporary
+// entry and let the location.key effect close the menu after the route changes.
+function NavMenuLink(props: LinkProps) {
+  const sheets = useSheetPickers();
+  return (
+    <DropdownMenuItem asChild onSelect={(event) => event.preventDefault()}>
+      <Link {...props} replace={sheets} />
+    </DropdownMenuItem>
+  );
+}
+
 export function MobileBottomNav() {
   const { t } = useLingui();
 
@@ -65,7 +78,6 @@ export function MobileBottomNav() {
   });
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const skipCloseAutoFocusRef = useRef(false);
-  const closeDropdown = () => setOpenDropdown(null);
   const navRef = useRef<HTMLElement | null>(null);
   const [openSettingsSections, setOpenSettingsSections] = useState<Record<string, boolean>>({
     budget: true,
@@ -304,28 +316,26 @@ export function MobileBottomNav() {
     // (icon resolution moved into AccountGlyph)
     const uncategorizedCount = uncategorizedData?.byAccount[account.ID]?.count || 0;
     return (
-      <DropdownMenuItem key={account.ID} asChild onSelect={closeDropdown}>
-        <Link
-          to={`${accountsPath}/${account.ID}`}
-          onClick={closeDropdown}
-          className="flex items-center justify-between gap-2 w-full"
-        >
-          <span className="flex min-w-0 flex-1 items-center gap-2">
-            <AccountGlyph
-              type={account.Type}
-              currency={account.Currency}
-              variant="chip"
-              className="size-6"
-            />
-            <span className="truncate">{account.Name}</span>
-          </span>
-          {uncategorizedCount > 0 && (
-            <Badge variant="destructive" className="h-4 shrink-0 px-1 text-[0.625rem]">
-              {uncategorizedCount}
-            </Badge>
-          )}
-        </Link>
-      </DropdownMenuItem>
+      <NavMenuLink
+        key={account.ID}
+        to={`${accountsPath}/${account.ID}`}
+        className="flex items-center justify-between gap-2 w-full"
+      >
+        <span className="flex min-w-0 flex-1 items-center gap-2">
+          <AccountGlyph
+            type={account.Type}
+            currency={account.Currency}
+            variant="chip"
+            className="size-6"
+          />
+          <span className="truncate">{account.Name}</span>
+        </span>
+        {uncategorizedCount > 0 && (
+          <Badge variant="destructive" className="h-4 shrink-0 px-1 text-[0.625rem]">
+            {uncategorizedCount}
+          </Badge>
+        )}
+      </NavMenuLink>
     );
   };
 
@@ -361,7 +371,7 @@ export function MobileBottomNav() {
                     </span>
                   </div>
                 </DialogTrigger>
-                <DialogContent onInteractOutside={(e) => e.preventDefault()}>
+                <DialogContent fullHeightOnMobile onInteractOutside={(e) => e.preventDefault()}>
                   <AddTransactionForm
                     onAddTransaction={handleAddTransaction}
                     onAddTransfer={handleAddTransfer}
@@ -384,17 +394,15 @@ export function MobileBottomNav() {
                 {renderTrigger(item, { testId: item.id })}
                 <DropdownMenuContent align="center" className="w-[200px] mb-4">
                   {item.options.map((option) => (
-                    <DropdownMenuItem key={option.path} asChild onSelect={closeDropdown}>
-                      <Link
-                        to={option.path}
-                        onClick={closeDropdown}
-                        className="flex items-center gap-2"
-                        data-testid={`mobile-nav-${option.title.toLowerCase().replace(/\s+/g, '-')}`}
-                      >
-                        <option.icon className="h-4 w-4" />
-                        {option.title}
-                      </Link>
-                    </DropdownMenuItem>
+                    <NavMenuLink
+                      key={option.path}
+                      to={option.path}
+                      className="flex items-center gap-2"
+                      data-testid={`mobile-nav-${option.title.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      <option.icon className="h-4 w-4" />
+                      {option.title}
+                    </NavMenuLink>
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -430,16 +438,14 @@ export function MobileBottomNav() {
                         </CollapsibleTrigger>
                         <CollapsibleContent className="space-y-0.5">
                           {group.items.map((link) => (
-                            <DropdownMenuItem key={link.to} asChild onSelect={closeDropdown}>
-                              <Link
-                                to={link.to}
-                                onClick={closeDropdown}
-                                className="flex items-center gap-2"
-                              >
-                                <link.icon className="h-4 w-4" />
-                                {t(link.label)}
-                              </Link>
-                            </DropdownMenuItem>
+                            <NavMenuLink
+                              key={link.to}
+                              to={link.to}
+                              className="flex items-center gap-2"
+                            >
+                              <link.icon className="h-4 w-4" />
+                              {t(link.label)}
+                            </NavMenuLink>
                           ))}
                         </CollapsibleContent>
                         <DropdownMenuSeparator className="my-1" />
@@ -475,16 +481,10 @@ export function MobileBottomNav() {
                   {renderTrigger(item)}
                   <DropdownMenuContent align="center" className="w-[200px] mb-4">
                     {NAV_REPORTS.map((link) => (
-                      <DropdownMenuItem key={link.to} asChild onSelect={closeDropdown}>
-                        <Link
-                          to={link.to}
-                          onClick={closeDropdown}
-                          className="flex items-center gap-2"
-                        >
-                          <link.icon className="h-4 w-4" />
-                          {t(link.label)}
-                        </Link>
-                      </DropdownMenuItem>
+                      <NavMenuLink key={link.to} to={link.to} className="flex items-center gap-2">
+                        <link.icon className="h-4 w-4" />
+                        {t(link.label)}
+                      </NavMenuLink>
                     ))}
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -519,44 +519,32 @@ export function MobileBottomNav() {
                     }
                   }}
                 >
-                  <DropdownMenuItem asChild onSelect={closeDropdown}>
-                    <Link
-                      to={accountsPath}
-                      onClick={closeDropdown}
-                      className="flex items-center gap-2 font-medium"
-                      data-testid="mobile-nav-all-accounts"
-                    >
-                      <Trans>
-                        <Wallet className="h-4 w-4" />
-                        All Accounts
-                      </Trans>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild onSelect={closeDropdown}>
-                    <Link
-                      to="/accounts/all"
-                      onClick={closeDropdown}
-                      className="flex items-center gap-2"
-                      data-testid="mobile-nav-all-transactions"
-                    >
-                      <Trans>
-                        <List className="h-4 w-4" />
-                        All Transactions
-                      </Trans>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild onSelect={closeDropdown}>
-                    <Link
-                      to="/warranties"
-                      onClick={closeDropdown}
-                      className="flex items-center gap-2"
-                    >
-                      <Trans>
-                        <ShieldCheck className="h-4 w-4" />
-                        Warranties
-                      </Trans>
-                    </Link>
-                  </DropdownMenuItem>
+                  <NavMenuLink
+                    to={accountsPath}
+                    className="flex items-center gap-2 font-medium"
+                    data-testid="mobile-nav-all-accounts"
+                  >
+                    <Trans>
+                      <Wallet className="h-4 w-4" />
+                      All Accounts
+                    </Trans>
+                  </NavMenuLink>
+                  <NavMenuLink
+                    to="/accounts/all"
+                    className="flex items-center gap-2"
+                    data-testid="mobile-nav-all-transactions"
+                  >
+                    <Trans>
+                      <List className="h-4 w-4" />
+                      All Transactions
+                    </Trans>
+                  </NavMenuLink>
+                  <NavMenuLink to="/warranties" className="flex items-center gap-2">
+                    <Trans>
+                      <ShieldCheck className="h-4 w-4" />
+                      Warranties
+                    </Trans>
+                  </NavMenuLink>
                   {(onBudgetAccounts.length > 0 || offBudgetAccounts.length > 0) && (
                     <DropdownMenuSeparator />
                   )}
@@ -580,29 +568,20 @@ export function MobileBottomNav() {
                     </>
                   )}
                   {accountsTruncated && (
-                    <DropdownMenuItem
-                      asChild
-                      onSelect={() => {
+                    <NavMenuLink
+                      to={accountsPath}
+                      state={{ focusSearch: true }}
+                      onClick={() => {
                         skipCloseAutoFocusRef.current = true;
-                        closeDropdown();
                       }}
+                      className="flex items-center gap-2 font-medium text-muted-foreground"
+                      data-testid="mobile-nav-search-accounts"
                     >
-                      <Link
-                        to={accountsPath}
-                        state={{ focusSearch: true }}
-                        onClick={() => {
-                          skipCloseAutoFocusRef.current = true;
-                          closeDropdown();
-                        }}
-                        className="flex items-center gap-2 font-medium text-muted-foreground"
-                        data-testid="mobile-nav-search-accounts"
-                      >
-                        <Trans>
-                          <Search className="h-4 w-4" />
-                          Search all {totalAccountsCount} accounts
-                        </Trans>
-                      </Link>
-                    </DropdownMenuItem>
+                      <Trans>
+                        <Search className="h-4 w-4" />
+                        Search all {totalAccountsCount} accounts
+                      </Trans>
+                    </NavMenuLink>
                   )}
                   {(onBudgetAccounts.length > 0 || offBudgetAccounts.length > 0) && (
                     <DropdownMenuSeparator />

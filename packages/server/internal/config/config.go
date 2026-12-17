@@ -18,6 +18,7 @@ type Config struct {
 	Database     DatabaseConfig
 	LemonSqueezy LemonSqueezyConfig
 	Creem        CreemConfig
+	GooglePlay   GooglePlayConfig
 	Billing      BillingConfig
 	Features     FeatureConfig
 	RateLimit    RateLimitConfig
@@ -186,6 +187,31 @@ func (c *CreemConfig) Enabled() bool { return c.APIKey != "" }
 
 // IsTest reports whether the key is a test-mode key.
 func (c *CreemConfig) IsTest() bool { return strings.HasPrefix(c.APIKey, "creem_test_") }
+
+// GooglePlayConfig contains the settings for subscriptions bought in the
+// Android app.
+type GooglePlayConfig struct {
+	// ServiceAccountJSON is the key file of a Google Cloud service account that
+	// is invited in Play Console. Empty turns Google Play purchases off.
+	ServiceAccountJSON string `env:"GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"`
+	PackageName        string `env:"GOOGLE_PLAY_PACKAGE_NAME" envDefault:"app.budgero.mobile"`
+	ProductID          string `env:"GOOGLE_PLAY_PRODUCT_ID" envDefault:"budgero_cloud"`
+	// PushAudience and PushServiceAccount identify the Pub/Sub push
+	// subscription that delivers real-time developer notifications. Without
+	// both, the webhook is off and the hourly sync picks up changes.
+	PushAudience       string `env:"GOOGLE_PLAY_PUSH_AUDIENCE"`
+	PushServiceAccount string `env:"GOOGLE_PLAY_PUSH_SERVICE_ACCOUNT"`
+	// APIBaseURL overrides the Google API host (tests).
+	APIBaseURL string `env:"GOOGLE_PLAY_API_BASE_URL"`
+}
+
+// Enabled reports whether Google Play purchases are configured.
+func (c *GooglePlayConfig) Enabled() bool { return c.ServiceAccountJSON != "" }
+
+// WebhookEnabled reports whether Pub/Sub pushes can be verified.
+func (c *GooglePlayConfig) WebhookEnabled() bool {
+	return c.PushAudience != "" && c.PushServiceAccount != ""
+}
 
 // BillingConfig picks the provider for new checkouts.
 type BillingConfig struct {

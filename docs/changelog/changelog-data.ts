@@ -21,11 +21,168 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.28.0',
+    date: 'December 16, 2026',
+    summary:
+      'A smoother app on phones: every popup is a swipeable panel. Plus date format and time zone settings, and repeats on any schedule.',
+    isLatest: true,
+    items: [
+      {
+        type: 'new',
+        title: 'Date format and time zone',
+        description:
+          'Settings, Appearance has a new Date and time zone card. Show dates as DD/MM/YYYY, MM/DD/YYYY, YYYY-MM-DD or DD.MM.YYYY, and typed dates follow the same order. Pick a time zone to decide what "today" is, for example for new transactions and due recurring items. Automatic keeps today\'s behaviour.',
+      },
+      {
+        type: 'new',
+        title: 'Repeat on any schedule',
+        description:
+          'Recurring transactions have a Custom choice: every 4 weeks, every 10 days, every 18 months, or any other count of days, weeks, months or years.',
+      },
+      {
+        type: 'improved',
+        title: 'Ask before changing a reconciled balance',
+        description:
+          "Adding, deleting, re-dating or moving a transaction that changes an account's reconciled balance now asks first. If you go ahead, the account shows that it needs to be reconciled again.",
+      },
+      {
+        type: 'improved',
+        title: 'Swipeable panels on phones',
+        description:
+          'On phones, every popup, picker and form opens as a panel from the bottom. Swipe it down, tap outside or press Back to close it. Forms like Add transaction use the full screen height, and the panel moves up above the number pad so you can see what you type.',
+      },
+      {
+        type: 'improved',
+        title: 'No keyboard until you tap a field',
+        description:
+          'Opening a panel or picking a category, payee or account no longer opens the keyboard on its own. It opens when you tap a text field.',
+      },
+      {
+        type: 'new',
+        title: 'Create labels while you add a transaction',
+        description:
+          'Type a name in the label picker to create a new label, pick its colour, and it is added to the transaction at once.',
+      },
+      {
+        type: 'improved',
+        title: 'Clearer Paper theme',
+        description:
+          'Fields, cards and dividers in the Paper theme have clearer borders, so inputs are easy to tell apart. The look stays the same.',
+      },
+      {
+        type: 'improved',
+        title: 'Smoother keyboard in the Android app',
+        description:
+          'The screen no longer flashes black or jumps when the keyboard opens; panels move up with the keyboard. Some of this needs the new version of the app.',
+      },
+      {
+        type: 'improved',
+        title: 'Fingerprint unlock offer',
+        description:
+          'After you unlock the Android app with your master password, it offers to turn on fingerprint unlock. Choose Not now and it never asks again.',
+      },
+      {
+        type: 'improved',
+        title: 'Toasts at the top on phones',
+        description:
+          'Messages now show at the top of the screen on phones, so they no longer cover buttons at the bottom.',
+      },
+      {
+        type: 'fixed',
+        title: 'Android Back button',
+        description:
+          'Back now goes back inside the Android app instead of closing it. This needs the new version of the app.',
+      },
+      {
+        type: 'fixed',
+        title: 'Chat button no longer covers actions',
+        description:
+          'The AI chat button hides while a selection bar, sheet or dialog is open, so Delete and other actions are always reachable.',
+      },
+      {
+        type: 'fixed',
+        title: 'No backup reminder in the Android app',
+        description: 'The "Back up your data" reminder no longer shows in the Android app.',
+      },
+      {
+        type: 'fixed',
+        title: 'Bill reminders on Android Chrome',
+        description: 'Recurring reminders failed to show in Chrome on Android. They show now.',
+      },
+      {
+        type: 'fixed',
+        title: 'Clear message when browser storage is full',
+        description:
+          'When the browser has no space left, every save now shows the same clear message with what to do, instead of a technical error.',
+      },
+      {
+        type: 'fixed',
+        title: 'Missing translations',
+        description:
+          'A few labels around backups and changing the budget currency showed broken text in German, Spanish, French and Dutch.',
+      },
+    ],
+  },
+  {
+    version: 'v1.27.2',
+    date: 'December 14, 2026',
+    summary: 'Delete your account from Settings, and the Android app gets ready for Google Play.',
+    items: [
+      {
+        type: 'new',
+        title: 'Delete your account in Settings',
+        description:
+          'Settings, Account now shows what is deleted and takes you to account deletion. Deleting your account also cancels your subscription, so you are not charged again.',
+      },
+      {
+        type: 'improved',
+        title: 'Android app ready for Google Play',
+        description:
+          'The Android app no longer shows web prices or the web checkout. If you subscribed on the website, sign in and everything works as before.',
+      },
+      {
+        type: 'fixed',
+        title: 'Self-hosted: removing admin rights works at once',
+        description:
+          'On self-hosted servers, a user whose admin rights were removed kept admin access until their login expired (24 hours by default). The server now checks the role on every request. We recommend this update if you share a self-hosted server. If you removed an admin before, check the user list for accounts you do not know. Thanks to Nuryudi BREAKDOWN (GitHub: bakayaroww) for reporting it.',
+      },
+      {
+        type: 'fixed',
+        title: 'Nothing hides behind the bottom bar',
+        description:
+          'On phones and foldables, the end of some pages was covered by the bottom navigation. Every page now scrolls fully into view.',
+      },
+      {
+        type: 'fixed',
+        title: 'Android app reconnects after a lost connection',
+        description:
+          'The buttons on the "Can\'t reach Budgero" screen did nothing. They work now, and the app also reconnects by itself when you are back online. The screen also shows after 15 seconds when the first page gets no answer, not after minutes. This needs the new version of the app.',
+      },
+      {
+        type: 'fixed',
+        title: 'Budgero starts offline after the first sign-in',
+        description:
+          'After a fresh install you had to open Budgero online twice before it could start without a connection. Once is enough now. Budgero also no longer asks you to sign in again when you are only offline.',
+      },
+      {
+        type: 'fixed',
+        title: 'Fast start on a bad connection',
+        description:
+          'With a connection that carries nothing (weak signal, a Wi-Fi login page), Budgero could take a minute or more to open and showed "Reconnect to verify your session" on the way. It now opens your local budget in a few seconds and syncs when the server answers again.',
+      },
+      {
+        type: 'fixed',
+        title: 'Correct yearly saving when you change plan',
+        description:
+          'The plan change window showed a fixed 17% saving for the yearly plan. It now calculates the saving from the current prices.',
+      },
+    ],
+  },
+  {
     version: 'v1.27.1',
     date: 'December 12, 2026',
     summary:
       'One redesigned table layout on phones for Budget, Transactions and Accounts, and a dashboard summary with numbers you can act on.',
-    isLatest: true,
     items: [
       {
         type: 'new',
@@ -86,8 +243,7 @@ export const changelogEntries: ChangelogEntry[] = [
       {
         type: 'new',
         title: 'Saved searches',
-        description:
-          'Save a transaction search and open it again from under the search box.',
+        description: 'Save a transaction search and open it again from under the search box.',
       },
       {
         type: 'new',
@@ -99,11 +255,11 @@ export const changelogEntries: ChangelogEntry[] = [
         type: 'fixed',
         title: 'Net worth history with foreign currency and crypto',
         description:
-          'Net worth history now values each month at that month\'s exchange rate instead of today\'s, and crypto amounts are no longer far too large. The Accounts chart, account sparklines and the dashboard cash balance use the same rule, so the numbers agree everywhere.',
+          "Net worth history now values each month at that month's exchange rate instead of today's, and crypto amounts are no longer far too large. The Accounts chart, account sparklines and the dashboard cash balance use the same rule, so the numbers agree everywhere.",
       },
       {
         type: 'fixed',
-        title: 'Reports that use today\'s date',
+        title: "Reports that use today's date",
         description:
           'Explorer presets and custom SQL widgets that use CURRENT_DATE or today() load again.',
       },
@@ -117,7 +273,7 @@ export const changelogEntries: ChangelogEntry[] = [
         type: 'fixed',
         title: 'Smaller fixes',
         description:
-          'Ticking a row checkbox keeps the rows you ticked before; the full date fits the add form on phones; a transfer\'s memo follows a rate change; exchange notes use your number format; the 1W range on Accounts shows one week.',
+          "Ticking a row checkbox keeps the rows you ticked before; the full date fits the add form on phones; a transfer's memo follows a rate change; exchange notes use your number format; the 1W range on Accounts shows one week.",
       },
       {
         type: 'fixed',
@@ -144,7 +300,7 @@ export const changelogEntries: ChangelogEntry[] = [
     version: 'v1.26.1',
     date: 'December 10, 2026',
     summary:
-      'PDF imports work again, the browser runs only Budgero\'s own code, and self-hosted servers load nothing from other sites.',
+      "PDF imports work again, the browser runs only Budgero's own code, and self-hosted servers load nothing from other sites.",
     items: [
       {
         type: 'fixed',
@@ -168,7 +324,7 @@ export const changelogEntries: ChangelogEntry[] = [
         type: 'improved',
         title: 'Stronger browser security',
         description:
-          'Your budget is only ever decrypted in your browser, so Budgero now tells the browser to run only Budgero\'s own code: no inline scripts, no code from other sites, and AI chat replies no longer load images. Self-hosted servers load nothing from other sites at all.',
+          "Your budget is only ever decrypted in your browser, so Budgero now tells the browser to run only Budgero's own code: no inline scripts, no code from other sites, and AI chat replies no longer load images. Self-hosted servers load nothing from other sites at all.",
       },
       {
         type: 'improved',
@@ -218,7 +374,8 @@ export const changelogEntries: ChangelogEntry[] = [
   {
     version: 'v1.25.2',
     date: 'December 8, 2026',
-    summary: 'Search transactions and find duplicates from the command line and from AI assistants.',
+    summary:
+      'Search transactions and find duplicates from the command line and from AI assistants.',
     items: [
       {
         type: 'improved',
@@ -648,7 +805,7 @@ export const changelogEntries: ChangelogEntry[] = [
         type: 'new',
         title: 'Space-separated number format',
         description:
-          "You can now choose the \"1 000.35\" number format (spaces for thousands and a dot for decimals) as a budget's number format when you create or edit a budget.",
+          'You can now choose the "1 000.35" number format (spaces for thousands and a dot for decimals) as a budget\'s number format when you create or edit a budget.',
       },
       {
         type: 'improved',
@@ -924,7 +1081,8 @@ export const changelogEntries: ChangelogEntry[] = [
   {
     version: 'v1.21.1',
     date: 'November 13, 2026',
-    summary: 'Two layout fixes on phones: the goal form buttons fit, and the spending total shows in full.',
+    summary:
+      'Two layout fixes on phones: the goal form buttons fit, and the spending total shows in full.',
     items: [
       {
         type: 'fixed',
@@ -1021,7 +1179,8 @@ export const changelogEntries: ChangelogEntry[] = [
       {
         type: 'fixed',
         title: 'Firefox private windows',
-        description: 'In a Firefox private window, Budgero keeps its local copy in the browser’s other storage instead of failing to save it.',
+        description:
+          'In a Firefox private window, Budgero keeps its local copy in the browser’s other storage instead of failing to save it.',
       },
       {
         type: 'fixed',
@@ -1046,7 +1205,8 @@ export const changelogEntries: ChangelogEntry[] = [
   {
     version: 'v1.20.8',
     date: 'November 2, 2026',
-    summary: 'Fixes for new budgets: the first account is always created, and reloading during setup works.',
+    summary:
+      'Fixes for new budgets: the first account is always created, and reloading during setup works.',
     items: [
       {
         type: 'fixed',
@@ -1057,12 +1217,14 @@ export const changelogEntries: ChangelogEntry[] = [
       {
         type: 'fixed',
         title: 'Blank page when reloading setup',
-        description: 'Reloading the page or opening a link during setup showed a blank page instead of the app.',
+        description:
+          'Reloading the page or opening a link during setup showed a blank page instead of the app.',
       },
       {
         type: 'fixed',
         title: 'Keyboard shortcut error',
-        description: 'Some keyboard events, such as from autofill, could trigger an error in the shortcut handlers.',
+        description:
+          'Some keyboard events, such as from autofill, could trigger an error in the shortcut handlers.',
       },
     ],
   },
@@ -1125,8 +1287,7 @@ export const changelogEntries: ChangelogEntry[] = [
   {
     version: 'v1.20.6',
     date: 'October 31, 2026',
-    summary:
-      'Fixes a sync problem that could duplicate the categories created during onboarding.',
+    summary: 'Fixes a sync problem that could duplicate the categories created during onboarding.',
     items: [
       {
         type: 'fixed',

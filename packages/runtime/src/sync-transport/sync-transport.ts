@@ -88,6 +88,9 @@ const NACK_CODES = new Set(['invalid', 'format_too_new', 'storage_error', 'inter
 /** Consecutive auth failures before the app is told the session is gone. */
 const AUTH_FAILURES_BEFORE_SURFACING = 3;
 
+/** How long sync must stay without a session before the app is told. */
+const AUTH_SURFACE_AFTER_MS = 20_000;
+
 const AUTH_RETRY_BASE_MS = 2_000;
 
 const AUTH_RETRY_MAX_MS = 5 * 60_000;
@@ -100,6 +103,10 @@ const AUTH_RETRY_MAX_MS = 5 * 60_000;
  * own (retryNow on auth change, backoff), so they are only logged.
  */
 const AUTH_STUCK_REPORT_MS = 2 * 60_000;
+
+function isDeviceOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
 
 function isPageHidden(): boolean {
   return typeof document !== 'undefined' && document.visibilityState === 'hidden';
@@ -467,7 +474,26 @@ export class SyncTransport {
       // tab). The server would refuse the handshake, so don't open one:
       // wait for a fresh token with backoff, or for visible/online/auth
       // changes to retry sooner.
-      this.noteAuthFailure(SYNC_SESSION_EXPIRED, 'no auth token');
+      // Without a connection there is never a token and nothing is wrong with
+      // the session. That includes a connection that carries nothing: the
+      // device says it is online, but the server does not answer.
+      let serverDown = isDeviceOffline();
+      if (!serverDown) {
+        try {
+          serverDown = (await this.deps.checkApiHealth?.()) === false;
+        } catch {
+          serverDown = true;
+        }
+        if (
+          this.destroyed ||
+          this.suspended ||
+          this.syncDisabled ||
+          generation !== this.connectionGeneration
+        ) {
+          return;
+        }
+      }
+      if (!serverDown) this.noteAuthFailure(SYNC_SESSION_EXPIRED, 'no auth token');
       this.scheduleReconnect();
       return;
     }
@@ -863,8 +889,11 @@ export class SyncTransport {
       });
     }
     // Only tell someone who can see it; a hidden tab finds out on return.
+    // And only when it lasts: right after a connection comes back the sign-in
+    // library needs a few seconds before it can hand out a token.
     if (
       this.authFailures >= AUTH_FAILURES_BEFORE_SURFACING &&
+      waitedMs >= AUTH_SURFACE_AFTER_MS &&
       this.authErrorShown?.code !== error.code &&
       visible
     ) {

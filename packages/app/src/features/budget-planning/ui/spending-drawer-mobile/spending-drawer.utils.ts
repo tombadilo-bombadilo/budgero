@@ -4,7 +4,6 @@ import {
   startOfMonth,
   endOfMonth,
   endOfDay,
-  endOfToday,
   isSameMonth,
   parseISO,
 } from 'date-fns';
@@ -13,6 +12,7 @@ import type { GetTransactionsByAccountRow } from '@budgero/core/browser';
 import { extractDateKey, getTodayISO } from '@shared/lib/date-utils';
 import { asMilli, toDecimal, ZERO_MILLI, type MilliUnits } from '@shared/lib/currency/milli';
 import { roundMilli } from '@shared/lib/currency/round-amount';
+import { today } from '@shared/lib/date-preferences';
 import type { Transaction, CumulativeDataPoint, GoalStatus } from './types';
 
 /**
@@ -78,10 +78,10 @@ export function calculateCumulativeData(
     (latest, tx) => (extractDateKey(tx.Date) > latest ? extractDateKey(tx.Date) : latest),
     ''
   );
-  const actualEndDate = isSameMonth(new Date(), startDate)
+  const actualEndDate = isSameMonth(today(), startDate)
     ? latestKey > getTodayISO()
       ? endOfDay(parseISO(latestKey))
-      : endOfToday()
+      : endOfDay(today())
     : monthEnd;
 
   const shouldShowBudgetPace = monthlyGoal && !excludeFromBudgetPace;

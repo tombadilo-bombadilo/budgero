@@ -4,7 +4,7 @@
 // - CalculatorCellDecimal: plain decimal numbers, for dimensionless values
 //   that need more precision (exchange rates, percentages).
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   fromDecimal,
   getCurrencyScale,
@@ -92,6 +92,7 @@ export function CalculatorCellDecimal({
 
   const { isEditing } = state;
   const { isMobile } = state;
+  const fieldRef = useRef<HTMLDivElement>(null);
 
   // Surface the live evaluated value to the parent as the user types.
   useEffect(() => {
@@ -100,7 +101,12 @@ export function CalculatorCellDecimal({
 
   if (isMobile) {
     return (
-      <div className={cn('w-full', className)} data-testid={testId}>
+      <div
+        ref={fieldRef}
+        data-calculator-field=""
+        className={cn('w-full', className)}
+        data-testid={testId}
+      >
         <MobileTrigger
           value={decimalValue}
           inputText={state.inputText}
@@ -123,6 +129,7 @@ export function CalculatorCellDecimal({
           onEditingChange={onEditingChange}
         />
         <CalculatorSheet
+          fieldRef={fieldRef}
           open={state.mobileOpen}
           onOpenChange={(open) => {
             if (!open) state.closeMobile();

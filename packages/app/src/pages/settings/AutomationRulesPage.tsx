@@ -275,7 +275,7 @@ export default function AutomationRulesPage() {
   };
 
   return (
-    <div className="space-y-4 p-4 sm:p-6">
+    <div className="page-bottom space-y-4 p-4 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-lg font-semibold">

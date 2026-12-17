@@ -289,6 +289,7 @@ export function SettlementTermsDialog({
                 <Trans>Income categories</Trans>
               </Label>
               <SettlementMultiSelect
+                title={t`Income categories`}
                 groups={categoryGroups}
                 selectedIds={draft.incomeCategoryIds}
                 onChange={(ids) => update({ incomeCategoryIds: ids })}
@@ -306,6 +307,7 @@ export function SettlementTermsDialog({
                 <Trans>Shared expense categories</Trans>
               </Label>
               <SettlementMultiSelect
+                title={t`Shared expense categories`}
                 groups={categoryGroups}
                 selectedIds={draft.expenseCategoryIds}
                 onChange={(ids) => update({ expenseCategoryIds: ids })}
@@ -412,6 +414,7 @@ function ParticipantRow({
           <Trans>Personal accounts</Trans>
         </Label>
         <SettlementMultiSelect
+          title={t`Personal accounts`}
           groups={accountGroups}
           selectedIds={participant.accountIds}
           onChange={(accountIds) => onChange({ accountIds })}
@@ -457,6 +460,7 @@ function ParticipantRow({
           <Trans>Personal categories</Trans>
         </Label>
         <SettlementMultiSelect
+          title={t`Personal categories`}
           groups={categoryGroups}
           selectedIds={personalCategoryIds}
           onChange={(ids) => onChange({ personalCategoryIds: ids })}

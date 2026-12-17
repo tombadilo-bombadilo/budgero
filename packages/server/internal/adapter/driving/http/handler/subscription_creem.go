@@ -58,6 +58,9 @@ func (s *SubscriptionService) HandleCreemWebhook(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, "Invalid event format")
 	}
 
+	// Event type and ID only: the payload holds personal data.
+	log.Info().Str("provider", "creem").Str("event", event.EventType).Str("event_id", event.ID).Msg("Webhook: received")
+
 	ctx := c.Request().Context()
 	switch {
 	case event.EventType == "checkout.completed":
@@ -81,7 +84,9 @@ func (s *SubscriptionService) HandleCreemWebhook(c echo.Context) error {
 			break
 		}
 		snap := creem.SnapshotOf(&sub)
-		err = s.applyWebhookSubscription(ctx, s.creem, snap, event.EventType == "subscription.active")
+		// Any event can be the first one to show a new subscription live:
+		// Creem may deliver subscription.paid before subscription.active.
+		err = s.applyWebhookSubscription(ctx, s.creem, snap, true)
 		if err == nil && event.EventType == "subscription.paid" {
 			s.trackCreemRenewal(&sub, snap)
 		}
@@ -102,5 +107,5 @@ func (s *SubscriptionService) trackCreemRenewal(sub *creem.Subscription, snap *e
 	if sub.CurrentPeriodStartDate == nil || !sub.CurrentPeriodStartDate.After(sub.CreatedAt.Add(time.Hour)) {
 		return
 	}
-	s.analytics.Track(snap.UserID, analytics.SubscriptionRenewed(analytics.PlanFromInterval(snap.Interval)))
+	s.analytics.Track(snap.UserID, analytics.SubscriptionRenewed(analytics.PlanFromInterval(snap.Interval), priceOf(snap.LastPayment)))
 }

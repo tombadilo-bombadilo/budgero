@@ -1,13 +1,14 @@
 {
   "name": "@budgero/mobile",
-  "version": "1.27.1",
+  "version": "1.28.0",
   "license": "AGPL-3.0-only",
   "description": "Native Android shell for Budgero (Capacitor)",
   "private": true,
   "type": "module",
   "scripts": {
     "sync": "cap sync android",
-    "apk:debug": "cap sync android && cd android && ./gradlew assembleDebug"
+    "apk:debug": "cap sync android && cd android && ./gradlew assembleDebug",
+    "aab:release": "cap sync android && cd android && ./gradlew bundleRelease"
   },
   "dependencies": {
     "@capacitor/android": "8.6.2",

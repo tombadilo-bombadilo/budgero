@@ -79,7 +79,7 @@ export function computeLiabilityInfo(
     originalDebt !== undefined ? Math.max(0, originalDebt - outstanding) : undefined;
   // Rates can change over time (interest_rate_schedule); every projection
   // below starts today, so month i uses the rate in effect i months from now.
-  const today = getLocalDateString(clock.date());
+  const today = getLocalDateString();
   const aprSchedule = readRateSchedule(md, today);
   const apr = aprSchedule.length > 0 ? rateOn(aprSchedule, today) : undefined;
   const nextAprChange = nextRateChange(aprSchedule, today);

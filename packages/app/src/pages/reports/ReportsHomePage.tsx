@@ -35,6 +35,7 @@ import {
 import { Input } from '@shared/ui/input';
 import { Skeleton } from '@shared/ui/skeleton';
 import { cn } from '@shared/lib/utils';
+import { getWrittenDateLocaleTag } from '@shared/lib/date-format';
 import { collectionOf } from './collections';
 import { questionExamples } from './question-examples';
 import type { QuestionRouteState } from './question/useOpenSavedQuestion';
@@ -73,7 +74,7 @@ function matches(query: string, ...texts: (string | undefined)[]) {
  * user's saved questions (grouped into collections), side by side.
  */
 export default function ReportsHomePage() {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const searchId = useId();
   const [search, setSearch] = useState('');
   const [collection, setCollection] = useState(ALL);
@@ -131,7 +132,11 @@ export default function ReportsHomePage() {
     const date = new Date(iso);
     return Number.isNaN(date.getTime())
       ? ''
-      : date.toLocaleDateString(i18n.locale, { day: 'numeric', month: 'short', year: 'numeric' });
+      : date.toLocaleDateString(getWrittenDateLocaleTag(), {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
   };
 
   const collectionFilters = [
@@ -337,7 +342,7 @@ export default function ReportsHomePage() {
   );
 
   return (
-    <div className="w-full space-y-8 p-4 pb-24 sm:p-6 md:pb-6">
+    <div className="w-full space-y-8 p-4 page-bottom sm:p-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">

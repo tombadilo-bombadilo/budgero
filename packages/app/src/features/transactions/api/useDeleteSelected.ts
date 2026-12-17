@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useDeleteTransactions } from '@entities/transaction/api/useTransactions';
 import { latestUndoId, useUndoStore } from '@shared/mutations/UndoStore';
 import { toastError } from '@shared/lib/errors';
+import { confirmReconciledDelete } from '../ui/reconciled-edit/reconciled-edit-confirm';
 
 /** Deletes transactions with a toast that offers Undo. Shared by the batch toolbar and Delete key. */
 export function useDeleteSelected() {
@@ -15,6 +16,8 @@ export function useDeleteSelected() {
   const deleteRows = useCallback(
     async (ids: number[], onDeleted?: () => void) => {
       if (!ids.length || deleteTransactions.isPending) return;
+      // Deleting a reconciled transaction changes the reconciled balance: ask first.
+      if (!(await confirmReconciledDelete(ids))) return;
       try {
         const before = latestUndoId();
         await deleteTransactions.mutateAsync({ transactionIds: ids });

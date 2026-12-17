@@ -26,7 +26,7 @@ export default function PushApiPage() {
 
   if (isLoadingStatus) {
     return (
-      <div className="container max-w-3xl mx-auto p-4 sm:p-6 space-y-6 pb-24 sm:pb-6">
+      <div className="container max-w-3xl mx-auto p-4 sm:p-6 space-y-6 page-bottom">
         <CenteredLoader variant="icon" className="py-12" />
       </div>
     );
@@ -34,7 +34,7 @@ export default function PushApiPage() {
 
   if (statusError) {
     return (
-      <div className="container max-w-3xl mx-auto p-4 sm:p-6 space-y-6 pb-24 sm:pb-6">
+      <div className="container max-w-3xl mx-auto p-4 sm:p-6 space-y-6 page-bottom">
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription>
@@ -46,7 +46,7 @@ export default function PushApiPage() {
   }
 
   return (
-    <div className="container max-w-3xl mx-auto p-4 sm:p-6 space-y-6 pb-24 sm:pb-6">
+    <div className="container max-w-3xl mx-auto p-4 sm:p-6 space-y-6 page-bottom">
       <SettingsPageHeader
         title={t`Push API`}
         description={t`Send transactions to Budgero from external services using the Push API.`}

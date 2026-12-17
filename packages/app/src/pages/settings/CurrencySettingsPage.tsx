@@ -206,7 +206,7 @@ function DateField({
             <span className="truncate">{value ? format(value, 'PPP') : emptyLabel}</span>
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
+        <PopoverContent sheetTitle={<Trans>Date</Trans>} className="w-auto p-0" align="start">
           <div>
             <MonthYearCalendar
               selected={value || undefined}
@@ -557,7 +557,7 @@ export default function CurrencySettingsPage() {
   const isSaving = addMutation.isPending || updateMutation.isPending;
 
   return (
-    <div className="container max-w-4xl mx-auto p-4 sm:p-6 pb-20 sm:pb-6 space-y-6 sm:space-y-8">
+    <div className="container max-w-4xl mx-auto p-4 sm:p-6 page-bottom space-y-6 sm:space-y-8">
       <SettingsPageHeader
         title={t`Currencies`}
         description={t`Manage custom exchange rates for your budget. Custom rates take priority over automatically fetched rates for transactions and account balances within the specified date range.`}

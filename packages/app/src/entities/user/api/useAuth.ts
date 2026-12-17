@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { clearCachesForSignOut } from '@shared/lib/storage/sign-out-caches';
 import { clearLocalStorageForSignOut } from '@shared/lib/storage/sign-out-preserved';
 import { useEffect, useState } from 'react';
 import { useApiClient } from '@shared/hooks/useApiClient';
@@ -278,8 +279,7 @@ export function useLogout() {
       // 4. Clear service worker caches
       if ('caches' in window) {
         try {
-          const cacheNames = await caches.keys();
-          await Promise.all(cacheNames.map((cacheName) => caches.delete(cacheName)));
+          await clearCachesForSignOut();
         } catch (error) {
           console.error('Failed to clear service worker caches:', error);
         }

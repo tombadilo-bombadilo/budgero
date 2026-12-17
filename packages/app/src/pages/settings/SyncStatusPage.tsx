@@ -14,7 +14,7 @@ import { Badge } from '@shared/ui/badge';
 export default function SyncStatusPage() {
   const { t } = useLingui();
   return (
-    <div className="container max-w-4xl mx-auto p-4 sm:p-6 pb-20 sm:pb-6 space-y-4">
+    <div className="container max-w-4xl mx-auto p-4 sm:p-6 page-bottom space-y-4">
       <SettingsPageHeader
         title={t`Sync status`}
         description={t`How this device's data compares to the server, and what is still syncing.`}

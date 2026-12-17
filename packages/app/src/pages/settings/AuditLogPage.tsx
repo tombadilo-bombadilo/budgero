@@ -46,6 +46,7 @@ import { formatUtcTimestamp, normalizeUtcString } from '@shared/lib/date-utils';
 import { getErrorMessage } from '@shared/lib/errors';
 import { InlineLoadingRow } from '@shared/ui/InlineLoadingRow';
 import { SettingsPageHeader } from '@pages/settings/SettingsPageHeader';
+import { formatPlainDate } from '@shared/lib/date-format';
 
 type PendingAction = { type: 'undo'; entry: ParsedMutationHistoryEntry } | { type: 'clear' } | null;
 
@@ -65,7 +66,7 @@ function formatRelativeTime(value: string): string {
   if (diffMins < 60) return t`${diffMins}m ago`;
   if (diffHours < 24) return t`${diffHours}h ago`;
   if (diffDays < 7) return t`${diffDays}d ago`;
-  return date.toLocaleDateString();
+  return formatPlainDate(date);
 }
 
 function PayloadPreview({ payload }: { payload: Record<string, unknown> }) {
@@ -183,7 +184,7 @@ export default function AuditLogPage() {
   const disableActions = undoMutation.isPending || clearMutation.isPending;
 
   return (
-    <div className="container max-w-6xl mx-auto p-4 sm:p-6 pb-20 sm:pb-6 space-y-6 sm:space-y-8">
+    <div className="container max-w-6xl mx-auto p-4 sm:p-6 page-bottom space-y-6 sm:space-y-8">
       <SettingsPageHeader
         title={t`Audit Log`}
         description={t`View all changes made to your budget with the ability to undo recent actions.`}

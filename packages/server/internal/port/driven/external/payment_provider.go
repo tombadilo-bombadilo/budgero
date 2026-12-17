@@ -100,7 +100,7 @@ type Checkout struct {
 }
 
 // PaymentProvider defines methods for payment provider integrations
-// (Lemon Squeezy, Creem).
+// (Lemon Squeezy, Creem, Google Play).
 type PaymentProvider interface {
 	// Name returns the provider stored in users.payment_provider.
 	Name() string
@@ -147,7 +147,7 @@ type PaymentProvider interface {
 type SubscriptionSnapshot struct {
 	ID         string
 	CustomerID string
-	// VariantID is the plan: a Creem product.
+	// VariantID is the plan: a Creem product or a Google Play base plan.
 	VariantID string
 	// UserID is the Budgero user from the checkout's custom data, or "".
 	UserID string
@@ -161,6 +161,19 @@ type SubscriptionSnapshot struct {
 	CurrentPeriodEnd *time.Time
 	// TrialEndsAt is set for provider-side trials only (Budgero trials are app-side).
 	TrialEndsAt *time.Time
+	// Test marks a test purchase at a provider without a separate test mode
+	// (Google Play): no analytics for it.
+	Test bool
+	// LastPayment is the subscription's latest payment when the provider
+	// reports it (for analytics), or nil.
+	LastPayment *PaymentAmount
+}
+
+// PaymentAmount is what a payment earned: tax excluded, in the currency's
+// minor unit.
+type PaymentAmount struct {
+	NetCents int
+	Currency string
 }
 
 // SubscriptionManager is a provider whose subscription state Budgero mirrors:

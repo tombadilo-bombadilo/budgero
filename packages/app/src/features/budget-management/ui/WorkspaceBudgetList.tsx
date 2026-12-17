@@ -259,10 +259,9 @@ export function WorkspaceBudgetList({
         {activeSpace?.role === 'owner' && (
           <div
             className={cn(rowBaseClass, rowHoverClass, 'ml-4 text-muted-foreground')}
-            {...buttonizeProps(() => {
-              onCreateBudget();
-              onItemSelected?.();
-            })}
+            // As with Edit, the dialog closes the menu when finished. Closing
+            // it now would send Back to the wizard as it opens on phones.
+            {...buttonizeProps(onCreateBudget)}
           >
             <span className="flex items-center gap-2">
               <Trans>

@@ -298,7 +298,7 @@ export default function WarrantiesPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-4 pb-24 md:p-6 md:pb-6 max-w-6xl mx-auto">
+    <div className="flex flex-col gap-6 p-4 page-bottom md:p-6 max-w-6xl mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">

@@ -4,6 +4,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shar
 import { Button } from '@shared/ui/button';
 import { Separator } from '@shared/ui/separator';
 import { Badge } from '@shared/ui/badge';
+import { Spinner } from '@shared/ui/spinner';
+import { formatPlanAmount } from '@features/subscription/lib/play-billing';
 import { cn } from '@shared/lib/utils';
 import { CreditCard, ExternalLink } from 'lucide-react';
 import type { SubscriptionViewModel } from '@pages/settings/subscription/useSubscriptionViewModel';
@@ -17,12 +19,14 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
 
   const {
     plans,
+    plansLoading,
+    purchasesOffered,
+    yearlySavingsPercent,
+    inApp,
     billingPortalAvailable,
     canStartSubscription,
-    handleManageSubscription,
-    portalMutation,
     handleStartSubscription,
-    checkoutMutation,
+    checkoutPending,
   } = vm;
 
   const orderedPlans = [...plans].sort((a, b) => {
@@ -30,7 +34,6 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
     if (a.interval !== 'year' && b.interval === 'year') return 1;
     return a.price - b.price;
   });
-  const monthlyPlan = plans.find((plan) => plan.interval === 'month');
 
   if (!canStartSubscription && !billingPortalAvailable) {
     return null;
@@ -49,7 +52,15 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {plans.length === 0 ? (
+            {plansLoading ? (
+              <div className="flex justify-center py-6">
+                <Spinner size="md" className="text-gray-400" />
+              </div>
+            ) : !purchasesOffered ? (
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                <Trans>Subscriptions are not available in this version of the app yet.</Trans>
+              </p>
+            ) : plans.length === 0 ? (
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 <Trans>Plans are not available right now. Please try again in a moment.</Trans>
               </p>
@@ -65,12 +76,9 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
                         : null;
                   const monthlyEquivalent =
                     monthsCovered && monthsCovered > 0 ? plan.price / 100 / monthsCovered : null;
-                  const yearlyMonthlyEquivalent = isYearly
-                    ? (monthlyEquivalent?.toFixed(2) ?? null)
-                    : null;
-                  const yearlySavingsPercent =
-                    isYearly && monthlyPlan
-                      ? Math.max(0, Math.round((1 - plan.price / (monthlyPlan.price * 12)) * 100))
+                  const yearlyMonthlyEquivalent =
+                    isYearly && monthlyEquivalent !== null
+                      ? formatPlanAmount(monthlyEquivalent, plan.currency)
                       : null;
                   return (
                     <div
@@ -106,9 +114,9 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
                         {isYearly && yearlyMonthlyEquivalent ? (
                           <>
                             <span className="font-medium text-foreground">
-                              ${yearlyMonthlyEquivalent}/month
+                              {yearlyMonthlyEquivalent}/month
                             </span>
-                            {yearlySavingsPercent && yearlySavingsPercent > 0 ? (
+                            {yearlySavingsPercent > 0 ? (
                               <Trans> · save {yearlySavingsPercent}% vs. monthly</Trans>
                             ) : null}
                           </>
@@ -122,11 +130,11 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
                       <Button
                         className="w-full"
                         variant={isYearly ? 'default' : 'outline'}
-                        disabled={checkoutMutation.isPending}
-                        loading={checkoutMutation.isPending}
+                        disabled={checkoutPending}
+                        loading={checkoutPending}
                         onClick={() => handleStartSubscription(plan.id)}
                       >
-                        {checkoutMutation.isPending
+                        {checkoutPending
                           ? t`Opening checkout...`
                           : isYearly
                             ? t`Start yearly plan`
@@ -137,68 +145,146 @@ export const PlanSelection = React.memo(function PlanSelection({ vm }: PlanSelec
                 })}
               </div>
             )}
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {billingPortalAvailable ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Trans>
-                <CreditCard className="w-5 h-5" />
-                Billing Management
-              </Trans>
-            </CardTitle>
-            <CardDescription>
-              <Trans>Update payment methods, download invoices, or manage billing details</Trans>
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-sm text-gray-600 dark:text-gray-400">
-              <Trans>
-                Payment methods, invoice downloads, and billing info updates are handled in your
-                billing portal. Click below to generate a secure, pre-signed session.
-                <Button
-                  onClick={handleManageSubscription}
-                  disabled={portalMutation.isPending}
-                  loading={portalMutation.isPending}
-                  variant="outline"
-                  className="mt-2 flex items-center gap-2"
-                >
-                  {portalMutation.isPending ? (
-                    t`Preparing portal...`
-                  ) : (
-                    <>
-                      <ExternalLink className="w-4 h-4" />
-                      Open billing portal
-                    </>
-                  )}
-                </Button>
-              </Trans>
-            </div>
-
-            <Separator />
-
-            <div className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
-              <p className="font-medium text-gray-900 dark:text-white">
-                <Trans>In the billing portal, you can:</Trans>
+            {inApp && plans.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                <Trans>
+                  Google Play charges your account now and renews the plan automatically until you
+                  cancel. You can cancel here or in Google Play at any time.
+                </Trans>
               </p>
-              <ul className="list-disc list-inside space-y-1 ml-4">
-                <li>
-                  <Trans>Update payment methods and billing information</Trans>
-                </li>
-                <li>
-                  <Trans>Download invoices and payment history</Trans>
-                </li>
-                <li>
-                  <Trans>Update billing address and tax information</Trans>
-                </li>
-              </ul>
-            </div>
+            )}
           </CardContent>
         </Card>
       ) : null}
+
+      {billingPortalAvailable ? <BillingManagement vm={vm} /> : null}
     </div>
   );
 });
+
+function BillingManagement({ vm }: PlanSelectionProps) {
+  const { t } = useLingui();
+  const { inApp, billedByGooglePlay, isExpired, handleManageSubscription, managePending } = vm;
+
+  // Bought on the web: the Android app only says so. Google does not allow
+  // links to another payment page here.
+  if (inApp && !billedByGooglePlay) {
+    if (isExpired) return null;
+    return (
+      <Card>
+        <BillingHeader />
+        <CardContent>
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            <Trans>
+              You did not subscribe in this app, so Google Play does not manage your subscription.
+              You can change your plan or payment method where you subscribed.
+            </Trans>
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (billedByGooglePlay) {
+    return (
+      <Card>
+        <BillingHeader />
+        <CardContent className="space-y-3 text-sm text-gray-600 dark:text-gray-400">
+          <p>
+            <Trans>
+              You subscribed through Google Play. Google Play handles your payment method, receipts
+              and renewals.
+            </Trans>
+          </p>
+          {!inApp && (
+            <p>
+              <Trans>To change your plan, use the Budgero app on your Android phone.</Trans>
+            </p>
+          )}
+          <Button
+            onClick={handleManageSubscription}
+            disabled={managePending}
+            loading={managePending}
+            variant="outline"
+            className="flex items-center gap-2"
+          >
+            <ExternalLink className="w-4 h-4" />
+            {t`Manage in Google Play`}
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Trans>
+            <CreditCard className="w-5 h-5" />
+            Billing Management
+          </Trans>
+        </CardTitle>
+        <CardDescription>
+          <Trans>Update payment methods, download invoices, or manage billing details</Trans>
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="text-sm text-gray-600 dark:text-gray-400">
+          <Trans>
+            Payment methods, invoice downloads, and billing info updates are handled in your billing
+            portal. Click below to generate a secure, pre-signed session.
+            <Button
+              onClick={handleManageSubscription}
+              disabled={managePending}
+              loading={managePending}
+              variant="outline"
+              className="mt-2 flex items-center gap-2"
+            >
+              {managePending ? (
+                t`Preparing portal...`
+              ) : (
+                <>
+                  <ExternalLink className="w-4 h-4" />
+                  Open billing portal
+                </>
+              )}
+            </Button>
+          </Trans>
+        </div>
+
+        <Separator />
+
+        <div className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
+          <p className="font-medium text-gray-900 dark:text-white">
+            <Trans>In the billing portal, you can:</Trans>
+          </p>
+          <ul className="list-disc list-inside space-y-1 ml-4">
+            <li>
+              <Trans>Update payment methods and billing information</Trans>
+            </li>
+            <li>
+              <Trans>Download invoices and payment history</Trans>
+            </li>
+            <li>
+              <Trans>Update billing address and tax information</Trans>
+            </li>
+          </ul>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function BillingHeader() {
+  return (
+    <CardHeader>
+      <CardTitle className="flex items-center gap-2">
+        <Trans>
+          <CreditCard className="w-5 h-5" />
+          Billing Management
+        </Trans>
+      </CardTitle>
+    </CardHeader>
+  );
+}

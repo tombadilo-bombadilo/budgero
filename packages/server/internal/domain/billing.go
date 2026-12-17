@@ -23,6 +23,7 @@ const (
 const (
 	PaymentProviderLemonSqueezy = "lemonsqueezy"
 	PaymentProviderCreem        = "creem"
+	PaymentProviderGooglePlay   = "googleplay"
 )
 
 // NormalizeSubscriptionStatus returns a canonical lowercase status string.

@@ -75,12 +75,16 @@ export function ThemeColorController() {
     const fallbackColor = theme === 'dark' ? FALLBACK_DARK : FALLBACK_LIGHT;
     const surfaceColor = resolveSurfaceColor(fallbackColor);
     const rgb = parseRgbColor(surfaceColor);
+    // Keep <html> and theme-color opaque so WebView resizes never expose a dark canvas.
+    const opaqueSurface = rgb
+      ? `rgb(${Math.round(rgb.r)}, ${Math.round(rgb.g)}, ${Math.round(rgb.b)})`
+      : surfaceColor;
     const isDark = rgb ? relativeLuminance(rgb) < DARK_LUMINANCE_THRESHOLD : theme === 'dark';
     const statusBarStyle = isDark ? 'black' : 'default';
 
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', surfaceColor);
+      metaThemeColor.setAttribute('content', opaqueSurface);
     }
 
     const appleStatusMeta = document.querySelector(
@@ -92,7 +96,7 @@ export function ThemeColorController() {
 
     const htmlElement = document.documentElement;
     if (htmlElement) {
-      htmlElement.style.backgroundColor = surfaceColor;
+      htmlElement.style.backgroundColor = opaqueSurface;
     }
   }, [resolvedTheme, themeId]);
 

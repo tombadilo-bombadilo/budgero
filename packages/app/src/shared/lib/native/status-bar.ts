@@ -24,6 +24,9 @@ function toRgba(color: string): [number, number, number, number] | null {
   return [r, g, b, a];
 }
 
+/** Near-opaque surfaces (like Paper's 96% top bar) still determine the edge colour. */
+const OPAQUE_ALPHA = 240;
+
 /** Colour of whatever the page shows at its top edge. */
 function topColor(): [number, number, number] | null {
   const chain: Element[] = [];
@@ -32,9 +35,13 @@ function topColor(): [number, number, number] | null {
     chain.push(element);
     element = element.parentElement;
   }
+  if (document.body && !chain.includes(document.body)) chain.push(document.body);
+  if (document.documentElement && !chain.includes(document.documentElement)) {
+    chain.push(document.documentElement);
+  }
   for (const candidate of chain) {
     const rgba = toRgba(getComputedStyle(candidate).backgroundColor);
-    if (rgba && rgba[3] > 250) return [rgba[0], rgba[1], rgba[2]];
+    if (rgba && rgba[3] >= OPAQUE_ALPHA) return [rgba[0], rgba[1], rgba[2]];
   }
   return null;
 }
@@ -60,11 +67,11 @@ export function installNativeStatusBarSync(): () => void {
     if (timer === undefined) timer = window.setTimeout(apply, 150);
   };
 
-  // Theme changes flip a class on <html>; page changes add or remove the bar.
+  // Theme changes flip a class or data-theme on <html>; page changes add or remove the bar.
   const observer = new MutationObserver(queue);
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['class', 'style'],
+    attributeFilter: ['class', 'style', 'data-theme'],
   });
   observer.observe(document.body, { childList: true, subtree: true });
   apply();

@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { Trans } from '@lingui/react/macro';
 import { UserProfile } from '@clerk/clerk-react';
-import { useIsMobile } from '@shared/hooks/useIsMobile';
 import { useConnectivity } from '@shared/hooks/useConnectivity';
 import { Alert, AlertDescription, AlertTitle } from '@shared/ui/alert';
 import { Button } from '@shared/ui/button';
@@ -12,14 +11,13 @@ const CLERK_SECURITY_HASH = '#/security';
 
 export default function AccountSettingsPage() {
   const profileRef = useRef<HTMLDivElement>(null);
-  const isMobile = useIsMobile();
   const connectivity = useConnectivity();
   const isConnectivityReady = connectivity.lastChecked > 0;
   const requiresOnline =
     isConnectivityReady && (!connectivity.apiReachable || !connectivity.clerkToken);
   if (requiresOnline) {
     return (
-      <div className={`container max-w-4xl mx-auto p-4 sm:p-6 ${isMobile ? 'pb-1' : 'pb-6'}`}>
+      <div className="page-bottom container max-w-4xl mx-auto p-4 sm:p-6">
         <Alert variant="default" className="border border-dashed">
           <WifiOff className="h-4 w-4" />
           <AlertTitle>
@@ -36,7 +34,7 @@ export default function AccountSettingsPage() {
     );
   }
   return (
-    <div className={`container max-w-4xl mx-auto p-4 sm:p-6 ${isMobile ? 'pb-1' : 'pb-6'}`}>
+    <div className="page-bottom container max-w-4xl mx-auto p-4 sm:p-6">
       <div ref={profileRef}>
         <UserProfile
           routing="hash"

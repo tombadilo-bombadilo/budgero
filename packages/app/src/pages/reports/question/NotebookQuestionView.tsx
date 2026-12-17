@@ -220,7 +220,7 @@ export function NotebookQuestionView({
   );
 
   return (
-    <div ref={rootRef} className="w-full space-y-4 p-4 pb-24 sm:p-6 md:pb-6">
+    <div ref={rootRef} className="w-full space-y-4 p-4 page-bottom sm:p-6">
       <QuestionHeader
         title={title}
         onRename={setName}

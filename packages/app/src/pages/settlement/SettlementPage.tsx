@@ -340,7 +340,7 @@ export default function SettlementPage() {
   );
 
   return (
-    <div className="flex flex-col gap-6 p-4 pb-24 md:p-6 md:pb-6 max-w-6xl mx-auto">
+    <div className="flex flex-col gap-6 p-4 page-bottom md:p-6 max-w-6xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Scale className="h-6 w-6" aria-hidden />

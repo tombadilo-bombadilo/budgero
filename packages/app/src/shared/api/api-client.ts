@@ -1,3 +1,4 @@
+import { isServerKnownUnreachable } from '@shared/runtime/server-reachability';
 import type {
   BudgetSpaceSummary,
   BudgetSpaceMember,
@@ -109,6 +110,16 @@ class ApiClient {
     buildConfig: (signal: AbortSignal, token: string | null) => RequestInit
   ): Promise<Response> {
     const url = `${this.baseUrl}${endpoint}`;
+
+    // The server did not answer the last probe: fail now, so the caller falls
+    // back to the local copy at once and not after the token and request
+    // timeouts (startup took a minute on a connection that carries nothing).
+    if (isServerKnownUnreachable()) {
+      const error = new ApiError('Network error: server unreachable', 0);
+      error.route = apiRouteOf(endpoint);
+      error.sentToken = false;
+      throw error;
+    }
 
     const token = await resolveToken();
     const tagged = (error: ApiError): ApiError => {
@@ -299,7 +310,7 @@ export const authApi = {
   }) => apiClient.post('/profile/onboarding', payload),
 };
 
-export type PaymentProvider = 'lemonsqueezy' | 'creem';
+export type PaymentProvider = 'lemonsqueezy' | 'creem' | 'googleplay';
 
 /** Why the user cancelled, from the cancel dialog. */
 export interface CancelSubscriptionBody {
@@ -343,6 +354,14 @@ export const subscriptionApi = {
     }>('/subscription/checkout', {
       variant_id: variantId,
       ...(provider ? { provider } : {}),
+    }),
+  /** Android app: what to sell in Google Play. 404 = purchases are off. */
+  getGooglePlayConfig: () =>
+    apiClient.get<{ product_id: string; account_id: string }>('/subscription/googleplay'),
+  /** Checks a purchase made in the Android app and activates it. */
+  verifyGooglePlayPurchase: (purchaseToken: string) =>
+    apiClient.post<{ status: string }>('/subscription/googleplay/verify', {
+      purchase_token: purchaseToken,
     }),
   getCustomerPortal: () => apiClient.get<{ url: string }>('/subscription/portal'),
   /** The body is optional: the server stores reason and note after a successful cancel. */

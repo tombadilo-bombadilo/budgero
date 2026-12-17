@@ -1,4 +1,5 @@
 import { markAppUnlocked } from '@shared/lib/native/auto-lock';
+import { requestBiometricOffer } from '@shared/lib/native/biometric-unlock';
 import { useLingui } from '@lingui/react/macro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -334,10 +335,14 @@ export function useAuthStartupSnapshot(): AuthStartupSnapshot {
     };
   }
 
-  const canProceedOffline =
-    offlineAllowed === true &&
-    (connectivity === 'offline' ||
-      (typeof navigator !== 'undefined' && navigator.onLine === false));
+  // Read the live probe result too: `connectivity` is sampled on a timer and
+  // can lag behind it, which showed "Reconnect to verify your session" for a
+  // moment before the unlock screen.
+  const offlineNow =
+    connectivity === 'offline' ||
+    !snapshotOnline() ||
+    (typeof navigator !== 'undefined' && navigator.onLine === false);
+  const canProceedOffline = offlineAllowed === true && offlineNow;
 
   if (sessionExpired && isSignedIn) {
     return {
@@ -358,7 +363,8 @@ export function useAuthStartupSnapshot(): AuthStartupSnapshot {
   }
 
   if (!isLoaded) {
-    if (authLoadTimeout && !snapshotOnline()) {
+    // The offline pass is still being checked: wait for it.
+    if (authLoadTimeout && !snapshotOnline() && offlineAllowed !== null) {
       return {
         status: 'error',
         user,
@@ -812,6 +818,9 @@ export function useMasterPasswordStartupSnapshot(
         await authApi.setMasterPasswordStatus(true);
       }
       markAppUnlocked();
+      // Android app: offer fingerprint unlock once, so the password need not
+      // be typed every time.
+      requestBiometricOffer();
       setStatus('ready');
       setError('');
     } catch (submissionError) {

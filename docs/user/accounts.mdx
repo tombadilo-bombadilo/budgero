@@ -126,6 +126,8 @@ Every transaction has a status. New transactions you enter start **uncleared**; 
 
 Changing the amount of a reconciled transaction asks first, then marks it uncleared so it shows up again in your next reconciliation.
 
+Other edits that would change a reconciled balance ask first too: deleting a reconciled transaction, moving it to another account or past the reconciliation day, and adding (or moving) a transaction to a day before the last reconciliation. Budgero never removes the reconciliation adjustment on its own. If you go ahead, the account header shows **Reconciled balance changed, reconcile again** until you reconcile the account again.
+
 Reconciled transactions are your verified history; the stamp tells you how fresh that verification is. Weekly reconciliation takes about two minutes per account. Monthly works too. "Never" is how manual budgets die — see [Ready to Assign](/docs/ready-to-assign) for how unreconciled drift shows up in your numbers.
 
 ## Closing an account

@@ -69,7 +69,7 @@ func newKeyEnv(t *testing.T, selfHost bool) *keyEnv {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if env.login, err = middleware.GenerateSelfHostToken(env.userID, false, version); err != nil {
+		if env.login, err = middleware.GenerateSelfHostToken(env.userID, version); err != nil {
 			t.Fatal(err)
 		}
 	}

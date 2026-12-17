@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import type { MessageDescriptor } from '@lingui/core';
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { CalendarRange, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { DateRange } from 'react-day-picker';
 import { formatDateISO, formatShortDate, parseDateKey } from '@shared/lib/date-utils';
@@ -88,7 +88,7 @@ export function SettlementPeriodPicker({ period, onChange }: SettlementPeriodPic
               {from && to ? `${formatShortDate(from)} – ${formatShortDate(to)}` : t`Pick range`}
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
+          <PopoverContent sheetTitle={<Trans>Period</Trans>} className="w-auto p-0" align="start">
             <DateRangePicker
               value={customRange}
               onChange={(range) =>

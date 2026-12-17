@@ -11,6 +11,7 @@ import {
 import { Button } from '@shared/ui/button';
 import { Badge } from '@shared/ui/badge';
 import { CheckCircle } from 'lucide-react';
+import { formatPlanAmount } from '@features/subscription/lib/play-billing';
 import { buttonizeProps } from '@shared/lib/a11y';
 import type { SubscriptionViewModel } from '@pages/settings/subscription/useSubscriptionViewModel';
 
@@ -29,7 +30,9 @@ export const PlanChangeDialog = React.memo(function PlanChangeDialog({
     selectedPlan,
     setSelectedPlan,
     handlePlanChange,
-    updatePlanMutation,
+    planChangePending,
+    yearlySavingsPercent,
+    inApp,
   } = vm;
 
   return (
@@ -40,19 +43,27 @@ export const PlanChangeDialog = React.memo(function PlanChangeDialog({
             <Trans>Change Subscription Plan</Trans>
           </DialogTitle>
           <DialogDescription>
-            <Trans>
-              Select a new plan. The change will take effect immediately and you'll be charged or
-              credited the difference.
-            </Trans>
+            {inApp ? (
+              <Trans>
+                Select a new plan. The change takes effect immediately and the time you already paid
+                for is credited. Google Play shows the details before you confirm.
+              </Trans>
+            ) : (
+              <Trans>
+                Select a new plan. The change will take effect immediately and you'll be charged or
+                credited the difference.
+              </Trans>
+            )}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3 py-4">
           {plans.map((plan) => {
             const isCurrentPlan = user?.variant_id === plan.id;
-            const price = (plan.price / 100).toFixed(2);
             const isYearly = plan.interval === 'year';
-            const monthlyPrice = isYearly ? (plan.price / 100 / 12).toFixed(2) : null;
+            const monthlyPrice = isYearly
+              ? formatPlanAmount(plan.price / 100 / 12, plan.currency)
+              : null;
 
             return (
               <div
@@ -69,10 +80,10 @@ export const PlanChangeDialog = React.memo(function PlanChangeDialog({
                 })}
                 aria-disabled={isCurrentPlan}
               >
-                {isYearly && !isCurrentPlan && (
+                {isYearly && !isCurrentPlan && yearlySavingsPercent > 0 && (
                   <div className="absolute -top-3 left-4">
                     <span className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-sm">
-                      <Trans>Save 17%</Trans>
+                      <Trans>Save {yearlySavingsPercent}%</Trans>
                     </span>
                   </div>
                 )}
@@ -89,13 +100,15 @@ export const PlanChangeDialog = React.memo(function PlanChangeDialog({
                     </div>
 
                     <div className="flex items-baseline gap-1">
-                      <span className="text-3xl font-bold">${price}</span>
+                      <span className="text-3xl font-bold">
+                        {formatPlanAmount(plan.price / 100, plan.currency)}
+                      </span>
                       <span className="text-gray-500 dark:text-gray-400">/{plan.interval}</span>
                     </div>
 
                     {monthlyPrice && (
                       <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                        <Trans>Just ${monthlyPrice}/month</Trans>
+                        <Trans>Just {monthlyPrice}/month</Trans>
                       </p>
                     )}
                   </div>
@@ -126,8 +139,8 @@ export const PlanChangeDialog = React.memo(function PlanChangeDialog({
           </Button>
           <Button
             onClick={handlePlanChange}
-            disabled={!selectedPlan || updatePlanMutation.isPending}
-            loading={updatePlanMutation.isPending}
+            disabled={!selectedPlan || planChangePending}
+            loading={planChangePending}
             className="bg-blue-600 hover:bg-blue-700"
           >
             <Trans>Change Plan</Trans>

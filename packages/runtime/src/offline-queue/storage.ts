@@ -124,13 +124,24 @@ export class IndexedDBQueueStorage implements QueueStorage {
       return this.store.delete(spaceId);
     }
 
-    const token = await masterPasswordStore.encryptStringForQueue(JSON.stringify(queue));
+    let token: string | null;
+    try {
+      token = await masterPasswordStore.encryptStringForQueue(JSON.stringify(queue));
+    } catch (cause) {
+      // The queue key could not be stored. Keep the browser's error as the
+      // cause: a QuotaExceededError there means the device is out of space.
+      throw new Error('Offline queue key could not be stored; mutation was not persisted', {
+        cause,
+      });
+    }
     if (!token) {
       // Never claim durability when encryption was unavailable. Callers keep
       // their in-memory queue, but can now surface/retry the failed persist.
       throw new Error('Offline queue encryption unavailable; mutation was not persisted');
     }
 
+    // A failed write rejects with the browser's own error (QuotaExceededError
+    // when the device is out of space).
     return this.store.put(spaceId, token);
   }
 

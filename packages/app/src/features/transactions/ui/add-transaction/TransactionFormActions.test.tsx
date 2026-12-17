@@ -39,3 +39,24 @@ describe('TransactionFormActions submit colour', () => {
     }
   });
 });
+
+describe('TransactionFormActions dismissal', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('keeps Cancel accessible without a visible button row on a phone', () => {
+    vi.stubGlobal('innerWidth', 390);
+    const onCancel = vi.fn();
+    renderActions({ onCancel });
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    expect(cancel.parentElement).toHaveClass('sr-only', 'focus-within:not-sr-only');
+    cancel.click();
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: 'Quick Add' })).toBeVisible();
+  });
+
+  it('keeps the Cancel row on desktop', () => {
+    vi.stubGlobal('innerWidth', 1200);
+    renderActions({});
+    expect(screen.getByRole('button', { name: 'Cancel' }).parentElement).not.toHaveClass('sr-only');
+  });
+});

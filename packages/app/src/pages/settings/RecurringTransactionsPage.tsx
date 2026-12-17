@@ -3,7 +3,7 @@ import { RecurringTransactionsSection } from '@pages/settings/recurring/Recurrin
 
 export default function RecurringTransactionsPage() {
   return (
-    <div className="space-y-6 px-4 pb-16 pt-4 sm:px-6 sm:pb-20 sm:pt-6 lg:px-8">
+    <div className="space-y-6 page-bottom px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight">
           <Trans>Recurring Transactions</Trans>

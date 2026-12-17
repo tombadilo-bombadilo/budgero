@@ -58,6 +58,8 @@ import {
   type TransactionField,
 } from './add-transaction.utils';
 import type { TransactionType } from '../form/TransactionTypeSelector';
+import { confirmReconciledChange } from '../reconciled-edit/reconciled-edit-confirm';
+import { addChanges } from '../reconciled-edit/reconcile-guard';
 
 export interface UseAddTransactionFormOptions {
   budgetId: number;
@@ -613,6 +615,17 @@ export function useAddTransactionForm({
         return;
       }
 
+      // A transaction dated before an account's last reconcile changes that
+      // account's reconciled history: ask first.
+      const reconciledChanges = addChanges({
+        date: form.transactionDate,
+        accountId: parseInt(form.selectedFromAccount),
+        transferAccountId: form.isTransfer ? parseInt(form.selectedToAccount) : null,
+        splitTransferAccountIds:
+          !form.isTransfer && isSplit ? splitLines.map((line) => line.transferAccountId) : [],
+      });
+      if (!(await confirmReconciledChange(reconciledChanges, 'add'))) return;
+
       const { inflow, outflow } = convertAmountToFlow(form.amount, form.transactionType);
       // Names aren't unique, so the picked ID is what gets saved; the payee
       // memory's ID covers a name it filled in.
@@ -890,6 +903,7 @@ export function useAddTransactionForm({
       t,
       form,
       isSplit,
+      splitLines,
       needsBudgetConversion,
       accounts,
       categories,

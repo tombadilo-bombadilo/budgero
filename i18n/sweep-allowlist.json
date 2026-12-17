@@ -9,7 +9,7 @@
     {
       "file": "src/features/ai/lib/tools/query-transactions.ts",
       "text": "*",
-      "reason": "LLM tool schema \u2014 consumed by the model, not shown to users"
+      "reason": "LLM tool schema — consumed by the model, not shown to users"
     },
     {
       "file": "src/features/ai/lib/tools/tool-registry.ts",
@@ -49,7 +49,7 @@
     {
       "file": "src/features/ai/lib/prompts.ts",
       "text": "*",
-      "reason": "LLM system prompts \u2014 instruct the model to answer in the user's language"
+      "reason": "LLM system prompts — instruct the model to answer in the user's language"
     },
     {
       "file": "src/features/account-management/ui/DevSeedAccountsButton.tsx",
@@ -59,12 +59,12 @@
     {
       "file": "src/shared/lib/whisper/whisper.worker.ts",
       "text": "*",
-      "reason": "worker thread has no i18n instance; needs status-code refactor \u2014 tracked follow-up"
+      "reason": "worker thread has no i18n instance; needs status-code refactor — tracked follow-up"
     },
     {
       "file": "src/app/startup/StartupController.tsx",
       "text": "No accepted budget spaces available for this account",
-      "reason": "Error.message sentinel compared for control flow \u2014 locale-stable by design"
+      "reason": "Error.message sentinel compared for control flow — locale-stable by design"
     },
     {
       "file": "src/features/category-management/api/useHideCategory.ts",
@@ -74,12 +74,12 @@
     {
       "file": "src/pages/admin/sql-explorer/sql-explorer.utils.ts",
       "text": "*",
-      "reason": "SQL dry-run scaffolding \u2014 queries, not copy"
+      "reason": "SQL dry-run scaffolding — queries, not copy"
     },
     {
       "file": "src/shared/lib/sql/duckdb-reporting-engine.ts",
       "text": "*",
-      "reason": "SQL builder \u2014 queries, not copy"
+      "reason": "SQL builder — queries, not copy"
     },
     {
       "file": "src/shared/ui/sql-code-mirror-editor.tsx",
@@ -89,7 +89,7 @@
     {
       "file": "src/shared/hooks/useUserPreferences.ts",
       "text": "*",
-      "reason": "mutation audit meta labels are stored in the DB \u2014 locale-stable like sibling op slugs"
+      "reason": "mutation audit meta labels are stored in the DB — locale-stable like sibling op slugs"
     },
     {
       "file": "src/shared/ui/sql-code-mirror-editor.tsx",
@@ -103,17 +103,17 @@
     },
     {
       "file": "src/shared/lib/keyboard-shortcuts.ts",
-      "text": "Ctrl/\u2318 {\u2026}",
-      "reason": "Keyboard key-name label (Ctrl/\u2318 + key); key names are locale-stable, not translatable copy."
+      "text": "Ctrl/⌘ {…}",
+      "reason": "Keyboard key-name label (Ctrl/⌘ + key); key names are locale-stable, not translatable copy."
     },
     {
       "file": "src/shared/lib/keyboard-shortcuts.ts",
-      "text": "Ctrl+{\u2026}",
-      "reason": "Keyboard key-name label (Ctrl/\u2318 + key); key names are locale-stable, not translatable copy."
+      "text": "Ctrl+{…}",
+      "reason": "Keyboard key-name label (Ctrl/⌘ + key); key names are locale-stable, not translatable copy."
     },
     {
       "file": "src/shared/lib/keyboard-shortcuts.ts",
-      "text": "Shift+{\u2026}",
+      "text": "Shift+{…}",
       "reason": "Keyboard key-name label (Shift + key); key names are locale-stable, not translatable copy."
     },
     {
@@ -153,12 +153,12 @@
     },
     {
       "file": "src/features/budget-planning/ui/mobile-table-columns.ts",
-      "text": "{\u2026} before:content-[var(--budget-col-allocated-label)] after:content-[var(--budget-col-allocated-value)]",
+      "text": "{…} before:content-[var(--budget-col-allocated-label)] after:content-[var(--budget-col-allocated-value)]",
       "reason": "Tailwind CSS classes for the mobile budget table, not user-visible copy."
     },
     {
       "file": "src/features/budget-planning/ui/mobile-table-columns.ts",
-      "text": "{\u2026} before:content-[var(--budget-col-available-label)] before:pr-3.5 after:content-[var(--budget-col-available-value)] after:pr-3.5",
+      "text": "{…} before:content-[var(--budget-col-available-label)] before:pr-3.5 after:content-[var(--budget-col-available-value)] after:pr-3.5",
       "reason": "Tailwind CSS classes for the mobile budget table, not user-visible copy."
     },
     {
@@ -178,12 +178,12 @@
     },
     {
       "file": "src/features/page-guides/ui/guide-visuals.tsx",
-      "text": "DE89 3704 \u2022\u2022\u2022\u2022 3000",
+      "text": "DE89 3704 •••• 3000",
       "reason": "Sample masked IBAN in the guide picture; account numbers are not translated."
     },
     {
       "file": "src/features/page-guides/ui/guide-visuals.tsx",
-      "text": "Lidl \u2192",
+      "text": "Lidl →",
       "reason": "Sample payee (a store brand) in the guide picture, the same in every language; the category after the arrow is translated."
     },
     {
@@ -193,12 +193,12 @@
     },
     {
       "file": "src/shared/lib/sql/sql-limit.ts",
-      "text": "SELECT COUNT(*) as count FROM ({\u2026}) as subquery",
+      "text": "SELECT COUNT(*) as count FROM ({…}) as subquery",
       "reason": "SQL, not user-visible copy."
     },
     {
       "file": "src/shared/lib/synced-state/synced-state.ts",
-      "text": "Synced state: {\u2026}",
+      "text": "Synced state: {…}",
       "reason": "Mutation meta label for error reports and analytics; these writes skip undo and history only stores the op, so users never see it."
     },
     {
@@ -253,6 +253,11 @@
     },
     {
       "file": "src/features/admin/model/admin-users.ts",
+      "text": "Google Play",
+      "reason": "Payment provider brand name shown in the admin; brand names are not translated."
+    },
+    {
+      "file": "src/features/admin/model/admin-users.ts",
       "text": "Lemon Squeezy",
       "reason": "Payment provider brand name shown in the admin; brand names are not translated."
     },
@@ -270,6 +275,46 @@
       "file": "src/features/transactions/ui/MobileTransactionList.tsx",
       "text": "var(--mobile-bottom-nav-height, 96px)",
       "reason": "CSS custom property fallback value for bottom spacing, not user-visible copy."
+    },
+    {
+      "file": "src/shared/ui/toaster-placement.ts",
+      "text": "calc(env(safe-area-inset-top, 0px) + 16px)",
+      "reason": "CSS length for the toast offset, not user-visible copy."
+    },
+    {
+      "file": "src/shared/ui/bottom-sheet.tsx",
+      "text": "input:not([disabled]):not([type=hidden]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [href], [tabindex]:not([tabindex=\"-1\"])",
+      "reason": "CSS selector or Tailwind classes for the bottom sheet, not user-visible copy."
+    },
+    {
+      "file": "src/shared/ui/bottom-sheet.tsx",
+      "text": "transition-[padding-bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+      "reason": "CSS selector or Tailwind classes for the bottom sheet, not user-visible copy."
+    },
+    {
+      "file": "src/shared/ui/bottom-sheet.tsx",
+      "text": "[&_.rdp-root]:mx-auto [&_[cmdk-item]]:min-h-11 [&_[cmdk-item]]:text-base [&_[cmdk-input]]:text-base [&_[data-slot=command-input-wrapper]]:h-12",
+      "reason": "CSS selector or Tailwind classes for the bottom sheet, not user-visible copy."
+    },
+    {
+      "file": "src/shared/hooks/useVisualViewportVars.ts",
+      "text": "env(safe-area-inset-bottom, 0px)",
+      "reason": "CSS value, selector or Tailwind classes, not user-visible copy."
+    },
+    {
+      "file": "src/shared/hooks/useVisualViewportVars.ts",
+      "text": "max(0px, calc(env(safe-area-inset-bottom, 0px) - {…}px))",
+      "reason": "CSS value, selector or Tailwind classes, not user-visible copy."
+    },
+    {
+      "file": "src/shared/lib/touch-focus-guard.ts",
+      "text": "[role=\"dialog\"], [role=\"alertdialog\"]",
+      "reason": "CSS value, selector or Tailwind classes, not user-visible copy."
+    },
+    {
+      "file": "src/shared/ui/bottom-sheet.tsx",
+      "text": "bg-muted [[data-theme=paper]_&]:bg-primary mx-auto mt-4 h-2 w-[100px] shrink-0 rounded-full",
+      "reason": "CSS value, selector or Tailwind classes, not user-visible copy."
     }
   ]
 }

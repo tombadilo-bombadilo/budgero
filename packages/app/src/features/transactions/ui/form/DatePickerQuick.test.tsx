@@ -102,3 +102,19 @@ it('shows an optional time input only when the caller handles a time', () => {
   fireEvent.change(input, { target: { value: '14:30' } });
   expect(onTimeChange).toHaveBeenCalledWith('14:30');
 });
+
+it('shows and reads dates in the chosen date format', async () => {
+  const { setDateFormatPreference } = await import('@shared/lib/date-preferences');
+  setDateFormatPreference('dd/MM/yyyy');
+  try {
+    const { onChange, input } = renderPicker();
+    expect(input).toHaveValue('16/09/2026');
+    expect(screen.getByText('Wednesday, 16 September 2026')).toBeInTheDocument();
+
+    await userEvent.clear(input);
+    await userEvent.type(input, '01/02/2026{Enter}');
+    expect(dayOf(onChange.mock.calls[0][0])).toEqual([2026, 2, 1]);
+  } finally {
+    setDateFormatPreference('auto');
+  }
+});

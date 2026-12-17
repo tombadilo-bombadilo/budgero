@@ -1,14 +1,17 @@
 import { AccountTypeLabel } from '@entities/account/ui/AccountTypeLabel';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { CalendarClock } from 'lucide-react';
+import { AlertTriangle, CalendarClock } from 'lucide-react';
 import { AccountGlyph } from '@entities/account/ui/AccountGlyph';
+import { formatPlainDate } from '@shared/lib/date-format';
 
 export interface AccountHeaderProps {
   accountName: string;
   accountType: string;
   accountCurrency: string;
   reconciledAt: string | null | undefined;
+  /** An edit changed the reconciled balance since that reconcile. */
+  reconcileStale?: boolean;
 }
 
 export const AccountHeader = React.memo(function AccountHeader({
@@ -16,6 +19,7 @@ export const AccountHeader = React.memo(function AccountHeader({
   accountType,
   accountCurrency,
   reconciledAt,
+  reconcileStale = false,
 }: AccountHeaderProps) {
   return (
     <div className="flex min-w-0 items-center gap-3">
@@ -39,9 +43,15 @@ export const AccountHeader = React.memo(function AccountHeader({
               <span className="inline-flex items-center gap-1">
                 <Trans>
                   <CalendarClock className="size-3" />
-                  Reconciled {new Date(reconciledAt).toLocaleDateString()}
+                  Reconciled {formatPlainDate(new Date(reconciledAt))}
                 </Trans>
               </span>
+              {reconcileStale && (
+                <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
+                  <AlertTriangle className="size-3" aria-hidden />
+                  <Trans>Reconciled balance changed, reconcile again</Trans>
+                </span>
+              )}
             </>
           )}
         </div>

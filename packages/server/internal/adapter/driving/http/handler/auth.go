@@ -500,7 +500,7 @@ func (h *Handlers) SelfHostRegister(c echo.Context) error {
 		return internalErr("failed to finalize registration", err)
 	}
 
-	token, err := h.issueSelfHostToken(ctx, user.ID, isAdmin)
+	token, err := h.issueSelfHostToken(ctx, user.ID)
 	if err != nil {
 		return internalErr("failed to issue token", err)
 	}
@@ -524,7 +524,7 @@ func (h *Handlers) SelfHostLogin(c echo.Context) error {
 	if err != nil {
 		return echo.NewHTTPError(http.StatusUnauthorized, "invalid credentials")
 	}
-	token, err := h.issueSelfHostToken(ctx, user.ID, isAdmin)
+	token, err := h.issueSelfHostToken(ctx, user.ID)
 	if err != nil {
 		return internalErr("failed to issue token", err)
 	}
@@ -568,7 +568,7 @@ func (h *Handlers) SelfHostUpdatePassword(c echo.Context) error {
 	if h.syncHub != nil {
 		h.syncHub.CloseAllUserClients(userID, synchub.CloseReasonSessionRevoked)
 	}
-	token, err := h.issueSelfHostToken(ctx, userID, isAdmin)
+	token, err := h.issueSelfHostToken(ctx, userID)
 	if err != nil {
 		return internalErr("failed to issue token", err)
 	}
@@ -577,12 +577,12 @@ func (h *Handlers) SelfHostUpdatePassword(c echo.Context) error {
 
 // issueSelfHostToken signs a self-host token bound to the user's current
 // token version, so it stops working at their next password change.
-func (h *Handlers) issueSelfHostToken(ctx context.Context, userID string, isAdmin bool) (string, error) {
+func (h *Handlers) issueSelfHostToken(ctx context.Context, userID string) (string, error) {
 	version, err := h.services.Credential.TokenVersion(ctx, userID)
 	if err != nil {
 		return "", err
 	}
-	return middleware.GenerateSelfHostToken(userID, isAdmin, version)
+	return middleware.GenerateSelfHostToken(userID, version)
 }
 
 func (h *Handlers) checkIsAdmin(ctx context.Context, user *domain.User) bool {
@@ -679,6 +679,9 @@ func (h *Handlers) buildServiceUserResponse(ctx context.Context, user *domain.Us
 	}
 	if user.SubscriptionID != nil {
 		payload["subscription_id"] = *user.SubscriptionID
+	}
+	if user.PaymentProvider != "" {
+		payload["payment_provider"] = user.PaymentProvider
 	}
 	if user.CustomerID != nil {
 		payload["customer_id"] = *user.CustomerID

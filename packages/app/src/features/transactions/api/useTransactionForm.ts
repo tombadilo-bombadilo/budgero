@@ -7,6 +7,7 @@
 
 import { useReducer, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { MilliUnits } from '@shared/lib/currency/milli';
+import { today } from '@shared/lib/date-preferences';
 
 export type TransactionType = 'inflow' | 'outflow' | 'transfer';
 
@@ -162,7 +163,7 @@ const createInitialState = ({
   transactionDate:
     initialValues && 'transactionDate' in initialValues
       ? (initialValues.transactionDate ?? null)
-      : new Date(),
+      : today(),
   transactionTime: initialValues?.transactionTime ?? '',
   selectedCategory: initialValues?.selectedCategory ?? '',
   selectedCategoryId: initialValues?.selectedCategoryId ?? null,

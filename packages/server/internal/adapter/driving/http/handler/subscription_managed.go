@@ -22,7 +22,7 @@ import (
 // provider (BILLING_CHECKOUT_PROVIDER, else Creem when configured, else
 // Lemon Squeezy).
 //
-// Creem is a "managed" provider (external.SubscriptionManager):
+// Creem and Google Play are "managed" providers (external.SubscriptionManager):
 // after every action and webhook Budgero re-reads the subscription and writes
 // its current state to the users row.
 
@@ -190,6 +190,9 @@ func (s *SubscriptionService) SyncManagedUser(ctx context.Context, userID, provi
 	if err != nil {
 		return err
 	}
+	if provider == domain.PaymentProviderGooglePlay {
+		return s.syncGooglePlayUser(ctx, user, subscriptionID)
+	}
 	snap, err := m.Snapshot(ctx, subscriptionID)
 	if err != nil {
 		return err
@@ -255,8 +258,9 @@ func (s *SubscriptionService) webhookUser(ctx context.Context, userID, customerI
 // applyWebhookSubscription is the shared webhook path for managed providers.
 // payload is the subscription as the event carried it; the provider is asked
 // for its current state, because Creem does not guarantee event
-// order. created marks a new-subscription event (for analytics).
-func (s *SubscriptionService) applyWebhookSubscription(ctx context.Context, m external.SubscriptionManager, payload *external.SubscriptionSnapshot, created bool) error {
+// order. mayStart is false for events that cannot start a subscription (for
+// analytics).
+func (s *SubscriptionService) applyWebhookSubscription(ctx context.Context, m external.SubscriptionManager, payload *external.SubscriptionSnapshot, mayStart bool) error {
 	if payload.ID == "" {
 		return errors.New("subscription event without id")
 	}
@@ -270,11 +274,21 @@ func (s *SubscriptionService) applyWebhookSubscription(ctx context.Context, m ex
 		if fresh.Interval == "" {
 			fresh.Interval = payload.Interval
 		}
+		if fresh.LastPayment == nil {
+			fresh.LastPayment = payload.LastPayment
+		}
 		current = fresh
 	} else {
 		log.Warn().Err(err).Str("provider", m.Name()).Str("subscription_id", payload.ID).Msg("Webhook: re-read failed, using payload")
 	}
 
+	return s.applySubscription(ctx, m, current, mayStart)
+}
+
+// applySubscription stores a managed provider's current subscription state on
+// its user and records the analytics. mayStart is false when the event cannot
+// be a new subscription (a Google Play plan change).
+func (s *SubscriptionService) applySubscription(ctx context.Context, m external.SubscriptionManager, current *external.SubscriptionSnapshot, mayStart bool) error {
 	user, err := s.webhookUser(ctx, current.UserID, current.CustomerID)
 	if err != nil {
 		if errors.Is(err, domain.ErrUserNotFound) && subscriptionEnded(current.Status) {
@@ -313,16 +327,45 @@ func (s *SubscriptionService) applyWebhookSubscription(ctx context.Context, m ex
 		}
 	}
 
-	if s.analytics != nil && s.analytics.Enabled() && !m.IsSandbox() {
+	if s.analytics != nil && s.analytics.Enabled() && !m.IsSandbox() && !current.Test {
 		plan := analytics.PlanFromInterval(current.Interval)
+		live := current.Status == domain.SubscriptionActive || current.Status == domain.SubscriptionTrialing
 		switch {
-		case created && (!sameSub || (prevStatus != domain.SubscriptionActive && prevStatus != domain.SubscriptionTrialing)):
-			s.analytics.Track(user.ID, analytics.SubscriptionStarted(plan))
+		case mayStart && live:
+			if err := s.trackStart(ctx, m.Name(), user.ID, current, plan); err != nil {
+				// The state is stored; the provider's retry re-applies it
+				// (idempotent) and sends the start.
+				return err
+			}
 		case current.Status == domain.SubscriptionCancelled && (!sameSub || prevStatus != domain.SubscriptionCancelled):
 			s.analytics.Track(user.ID, analytics.SubscriptionCanceled(plan))
 		}
 	}
 	return nil
+}
+
+// trackStart sends subscription_started the first time a subscription is
+// seen live. Providers send several events per checkout in any order (Creem:
+// checkout.completed, subscription.active, subscription.paid) and retry them,
+// so the stored claim (subscription_starts), not the event type or the
+// user's previous state, decides.
+func (s *SubscriptionService) trackStart(ctx context.Context, provider, userID string, snap *external.SubscriptionSnapshot, plan analytics.Plan) error {
+	first, err := s.entitlements.ClaimSubscriptionStart(ctx, provider, snap.ID, time.Now().UTC())
+	if err != nil {
+		return fmt.Errorf("claim subscription start: %w", err)
+	}
+	if first {
+		s.analytics.Track(userID, analytics.SubscriptionStarted(plan, priceOf(snap.LastPayment)))
+	}
+	return nil
+}
+
+// priceOf converts a provider payment to an analytics price (zero when unknown).
+func priceOf(p *external.PaymentAmount) analytics.Price {
+	if p == nil {
+		return analytics.Price{}
+	}
+	return analytics.PriceOf(p.NetCents, p.Currency)
 }
 
 // webhookResult acknowledges a processed (or deliberately ignored) event and

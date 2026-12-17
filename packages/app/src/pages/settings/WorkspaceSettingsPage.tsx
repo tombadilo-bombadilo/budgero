@@ -344,7 +344,7 @@ export default function WorkspaceSettingsPage() {
   );
 
   return (
-    <div className="container max-w-5xl mx-auto p-4 sm:p-6 pb-24 sm:pb-12 space-y-6 sm:space-y-8">
+    <div className="container max-w-5xl mx-auto p-4 sm:p-6 page-bottom space-y-6 sm:space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">
           <Trans>Workspaces & Sharing</Trans>

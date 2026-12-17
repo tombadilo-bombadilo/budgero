@@ -286,7 +286,7 @@ export function HomeDashboard({ isMobile }: { isMobile: boolean }) {
         className={
           isEditMode
             ? 'space-y-4 p-4 pb-[calc(var(--mobile-bottom-nav-height,96px)+5rem)]'
-            : 'space-y-4 p-4 pb-20'
+            : 'page-bottom space-y-4 p-4'
         }
       >
         {/* The way into edit mode sits where a phone user looks first. */}

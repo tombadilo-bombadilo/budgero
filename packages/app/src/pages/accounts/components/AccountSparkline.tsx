@@ -17,7 +17,7 @@ import {
   useChartPalette,
 } from '@shared/lib/charts/echarts-chrome';
 import { asMilli, toDecimal } from '@shared/lib/currency/milli';
-import { getLocaleTag } from '@shared/i18n';
+import { getWrittenDateLocaleTag } from '@shared/lib/date-format';
 
 interface AccountSparklineProps {
   accountId: number;
@@ -46,7 +46,7 @@ export function AccountSparkline({
     // Chart values are decimal currency units.
     const points = sparklineData.map((point) => ({
       value: toDecimal(asMilli(point.balance)),
-      date: parseISO(point.date).toLocaleDateString(getLocaleTag(), {
+      date: parseISO(point.date).toLocaleDateString(getWrittenDateLocaleTag(), {
         month: 'short',
         day: 'numeric',
       }),

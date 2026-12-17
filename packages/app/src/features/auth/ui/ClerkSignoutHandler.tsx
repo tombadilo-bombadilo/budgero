@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useAuth } from '@clerk/clerk-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { resetAnalytics } from '@shared/lib/analytics/analytics';
+import { clearCachesForSignOut } from '@shared/lib/storage/sign-out-caches';
 import { clearLocalStorageForSignOut } from '@shared/lib/storage/sign-out-preserved';
 import { wipeLocalBudgetCopies } from '@shared/lib/local-copies';
 import {
@@ -154,23 +155,15 @@ async function runStorageCleanup() {
     console.warn('[runStorageCleanup] IndexedDB clear failed:', e);
   }
 
-  // 4. Clear caches
+  // 4. Clear caches. The app's own files and the service worker stay, or the
+  // app could not start offline.
   try {
-    const cacheNames = await caches.keys();
-    await Promise.all(cacheNames.map((n) => caches.delete(n)));
+    await clearCachesForSignOut();
   } catch (e) {
     console.warn('[runStorageCleanup] Caches clear failed:', e);
   }
 
-  // 5. Unregister service workers
-  try {
-    const regs = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(regs.map((r) => r.unregister()));
-  } catch (e) {
-    console.warn('[runStorageCleanup] SW unregister failed:', e);
-  }
-
-  // 6. Clear app-specific global store
+  // 5. Clear app-specific global store
   try {
     if (typeof window !== 'undefined') {
       window.__BUDGERO_APP_STORE__ = undefined;

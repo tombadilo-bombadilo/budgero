@@ -17,13 +17,14 @@ export interface User {
   current_period_end?: string;
   customer_id?: string;
   variant_id?: string;
-  payment_provider?: 'lemonsqueezy' | 'creem' | '';
+  payment_provider?: 'lemonsqueezy' | 'creem' | 'googleplay' | '';
   is_master_password_set?: boolean;
 }
 
 /** Display name of a payment provider (brand names, not translated). */
 export function paymentProviderName(provider?: string): string {
   if (provider === 'creem') return 'Creem';
+  if (provider === 'googleplay') return 'Google Play';
   if (provider === 'lemonsqueezy') return 'Lemon Squeezy';
   return '';
 }

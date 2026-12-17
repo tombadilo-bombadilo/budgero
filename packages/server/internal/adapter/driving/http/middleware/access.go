@@ -299,7 +299,7 @@ func AdminMiddleware(cfg *config.Config, userService driving.UserService, creden
 			// Check admin status
 			var isAdmin bool
 			if cfg.Auth.SelfHostable {
-				isAdmin = IsSelfHostAdminFromContext(c) || credentialService.IsAdmin(ctx, userID)
+				isAdmin = credentialService.IsAdmin(ctx, userID)
 			} else {
 				isAdmin = cfg.IsAdmin(user.Email)
 			}

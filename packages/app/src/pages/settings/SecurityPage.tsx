@@ -24,9 +24,9 @@ import {
   getBiometricStatus,
   hasBiometricVault,
   isNativeApp,
-  storeBiometricSecret,
   type BiometricStatus,
 } from '@shared/lib/native/capacitor';
+import { turnOnFingerprintUnlock } from '@shared/lib/native/biometric-unlock';
 import {
   AUTO_LOCK_DELAYS,
   getAutoLockDelay,
@@ -86,22 +86,8 @@ function BiometricUnlockSetting() {
         toast.success(t`Fingerprint unlock is off`);
         return;
       }
-      const password = await MasterPasswordManager.get();
-      if (!password) {
-        toast.error(t`Unlock Budgero with your master password first, then try again.`);
-        return;
-      }
-      const result = await storeBiometricSecret(password, {
-        title: t`Turn on fingerprint unlock`,
-        subtitle: t`Confirm with your fingerprint`,
-        cancel: t`Cancel`,
-      });
-      if (result.kind === 'ok') {
-        setStatus({ ...status, enabled: true });
-        toast.success(t`Fingerprint unlock is on`);
-      } else if (result.kind !== 'canceled') {
-        toast.error(t`Could not turn on fingerprint unlock`);
-      }
+      const result = await turnOnFingerprintUnlock();
+      if (result === 'ok') setStatus({ ...status, enabled: true });
     } finally {
       setBusy(false);
     }
@@ -435,7 +421,7 @@ export default function SecurityPage() {
     setShowConfirmPassword(false);
   };
   return (
-    <div className="container max-w-4xl mx-auto p-4 sm:p-6 pb-20 sm:pb-6 space-y-6 sm:space-y-8">
+    <div className="container max-w-4xl mx-auto p-4 sm:p-6 page-bottom space-y-6 sm:space-y-8">
       <SettingsPageHeader
         title={t`Security & Privacy`}
         description={t`Manage your security settings and privacy preferences`}

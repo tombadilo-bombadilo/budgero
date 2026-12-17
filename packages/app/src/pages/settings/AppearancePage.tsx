@@ -33,6 +33,7 @@ import { useThemePreset } from '@shared/contexts/ThemePresetContext';
 import { cn } from '@shared/lib/utils';
 import { AccountOrderCard } from '@features/account-management/ui/AccountOrderCard';
 import { SettingsPageHeader } from '@pages/settings/SettingsPageHeader';
+import { DateTimeSettingsCard } from '@pages/settings/components/DateTimeSettingsCard';
 import {
   useDialogBackgroundBlurPreference,
   useHideZeroAmountsPreference,
@@ -157,7 +158,7 @@ export default function AppearancePage() {
     (option) => option.id === classicFont
   )?.sampleFamily;
   return (
-    <div className="container max-w-4xl mx-auto p-4 sm:p-6 pb-20 sm:pb-6 space-y-6 sm:space-y-8">
+    <div className="container max-w-4xl mx-auto p-4 sm:p-6 page-bottom space-y-6 sm:space-y-8">
       <SettingsPageHeader
         title={t`Appearance`}
         description={t`Customize how Budgero looks on your device`}
@@ -191,6 +192,8 @@ export default function AppearancePage() {
           </div>
         </CardContent>
       </Card>
+
+      <DateTimeSettingsCard />
 
       <Card>
         <CardHeader>

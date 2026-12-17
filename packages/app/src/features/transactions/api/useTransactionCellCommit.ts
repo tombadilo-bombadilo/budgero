@@ -5,9 +5,15 @@ import { getRuntime } from '@shared/runtime/global';
 import { useUpdateTransactionColumn } from '@entities/transaction/api/useTransactions';
 import { type TransactionColumnName as DbTransactionColumn } from '@entities/transaction/api/mutations';
 import {
-  columnEditUnlocksReconciled,
+  confirmReconciledChange,
   confirmReconciledEdit,
+  reconciledRowsUnlockedByColumnEdit,
 } from '../ui/reconciled-edit/reconciled-edit-confirm';
+import {
+  guardRow,
+  reconciledAccountsChanged,
+  type ReconciledChange,
+} from '../ui/reconciled-edit/reconcile-guard';
 
 export interface CellCommitOptions {
   accountId: number;
@@ -124,14 +130,45 @@ function computeCellCommit(
   };
 }
 
-/** Whether this commit changes a reconciled row's bank amount (so the user is asked first). */
-function unlocksReconciled(transactionId: number, result: CellCommitResult): boolean {
+/** Reconciled rows whose bank amount this commit changes (the user is asked first). */
+function unlockedReconciledRows(transactionId: number, result: CellCommitResult): number[] {
   try {
     const services = getRuntime()?.services();
-    return columnEditUnlocksReconciled(services, transactionId, result.column, result.value);
+    return reconciledRowsUnlockedByColumnEdit(services, transactionId, result.column, result.value);
   } catch {
-    return false; // no runtime yet: nothing to check against
+    return []; // no runtime yet: nothing to check against
   }
+}
+
+/** A date or account change, as a reconcile-guard change (null for other columns). */
+export function historyChange(
+  transactionId: number,
+  result: Pick<CellCommitResult, 'column' | 'value'>
+): ReconciledChange | null {
+  if (result.column !== 'Date' && result.column !== 'AccountID') return null;
+  const row = guardRow(transactionId);
+  if (!row) return null;
+  return result.column === 'Date'
+    ? { kind: 'date', row, date: String(result.value) }
+    : { kind: 'account', row, accountId: Number(result.value) };
+}
+
+/**
+ * The question this commit needs before it is saved, or null: an amount that
+ * unlocks a reconciled row, or a date / account change that alters a
+ * reconciled balance. Resolves true when the commit should go ahead.
+ */
+function reconciledQuestion(
+  transactionId: number,
+  result: CellCommitResult
+): (() => Promise<boolean>) | null {
+  const unlocked = unlockedReconciledRows(transactionId, result);
+  if (unlocked.length) return () => confirmReconciledEdit('row', unlocked);
+  const change = historyChange(transactionId, result);
+  if (change && reconciledAccountsChanged([change]).length) {
+    return () => confirmReconciledChange([change], 'edit');
+  }
+  return null;
 }
 
 export function useTransactionCellCommit() {
@@ -140,7 +177,9 @@ export function useTransactionCellCommit() {
   /**
    * Commit a cell edit. Returns the optimistic patch, or null when nothing is
    * saved yet: an edit that would unlock a reconciled row first asks
-   * (confirmReconciledEdit) and is saved only if the user goes ahead.
+   * (confirmReconciledEdit), as does a date or account change that alters a
+   * reconciled balance (confirmReconciledChange); it is saved only if the
+   * user goes ahead.
    */
   function mutate(
     transactionId: number,
@@ -166,8 +205,9 @@ export function useTransactionCellCommit() {
           : undefined
       );
 
-    if (unlocksReconciled(transactionId, result)) {
-      void confirmReconciledEdit('row').then((confirmed) => {
+    const ask = reconciledQuestion(transactionId, result);
+    if (ask) {
+      void ask().then((confirmed) => {
         if (confirmed) save();
       });
       return null;
@@ -184,7 +224,8 @@ export function useTransactionCellCommit() {
   ): Promise<void> {
     const result = computeCellCommit(columnId, newVal, options);
     if (!result) return;
-    if (unlocksReconciled(transactionId, result) && !(await confirmReconciledEdit('row'))) return;
+    const ask = reconciledQuestion(transactionId, result);
+    if (ask && !(await ask())) return;
 
     await updateColumn.mutateAsync({
       transactionId,

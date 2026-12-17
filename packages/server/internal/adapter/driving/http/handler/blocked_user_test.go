@@ -60,7 +60,7 @@ func TestWebSocketHandler_SelfHostBlockedTokenRejected(t *testing.T) {
 	if err := testkit.SeedCredentialWithPassword(t, tc.Queries, userID, "Password123", false); err != nil {
 		t.Fatalf("SeedCredentialWithPassword() error = %v", err)
 	}
-	token, err := middleware.GenerateSelfHostToken(userID, false, 0)
+	token, err := middleware.GenerateSelfHostToken(userID, 0)
 	if err != nil {
 		t.Fatalf("GenerateSelfHostToken() error = %v", err)
 	}

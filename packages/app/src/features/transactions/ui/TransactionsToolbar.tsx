@@ -325,6 +325,7 @@ export function TransactionsToolbar({
                 </Button>
               </PopoverTrigger>
               <PopoverContent
+                sheetTitle={<Trans>View options</Trans>}
                 align="end"
                 collisionPadding={12}
                 className="max-h-[var(--radix-popover-content-available-height)] w-80 max-w-[calc(100vw-1.5rem)] space-y-3 overflow-y-auto bg-popover"
@@ -428,7 +429,7 @@ export function TransactionsToolbar({
                     </Trans>
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-64 text-sm">
+                <PopoverContent sheet={false} className="w-64 text-sm">
                   <p>
                     <Trans>
                       When viewing transactions from all accounts, amounts are always shown in your

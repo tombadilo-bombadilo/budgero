@@ -311,7 +311,7 @@ func SnapshotOf(sub *Subscription) *external.SubscriptionSnapshot {
 	if sub.Product.Product != nil {
 		interval, _ = sub.Product.Product.Interval()
 	}
-	return &external.SubscriptionSnapshot{
+	snap := &external.SubscriptionSnapshot{
 		ID:               sub.ID,
 		CustomerID:       sub.Customer.ID,
 		VariantID:        sub.Product.ID,
@@ -322,6 +322,10 @@ func SnapshotOf(sub *Subscription) *external.SubscriptionSnapshot {
 		CurrentPeriodEnd: st.CurrentPeriodEnd,
 		TrialEndsAt:      st.TrialEndsAt,
 	}
+	if t := sub.LastTransaction.Transaction; t != nil && t.Currency != "" {
+		snap.LastPayment = &external.PaymentAmount{NetCents: t.Net(), Currency: t.Currency}
+	}
+	return snap
 }
 
 // planName is the plan label: "Monthly"/"Yearly" from the billing period.

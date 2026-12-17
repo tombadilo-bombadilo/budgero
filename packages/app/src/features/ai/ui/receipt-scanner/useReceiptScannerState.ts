@@ -8,6 +8,7 @@ import { useLLMSettings } from '@features/ai/api/useLLMSettings';
 import { extractTransactionsFromImage, type AIClientConfig } from '@features/ai/lib/client';
 import { fromDecimal, ZERO_MILLI } from '@shared/lib/currency/milli';
 import { getErrorMessage } from '@shared/lib/errors';
+import { confirmReconciledChange } from '@features/transactions/ui/reconciled-edit';
 import {
   type ScanStep,
   type ExtractedTransaction,
@@ -161,6 +162,14 @@ export function useReceiptScannerState({
       toast.error(t`Please select an account`);
       return;
     }
+
+    // A receipt dated before the account's last reconcile changes its reconciled history.
+    const reconciled = toImport.map((row) => ({
+      kind: 'add' as const,
+      accountId: selectedAccountId,
+      date: row.date,
+    }));
+    if (!(await confirmReconciledChange(reconciled, 'add'))) return;
 
     setStep('importing');
     setProgress(0);
