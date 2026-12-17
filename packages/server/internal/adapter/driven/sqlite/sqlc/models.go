@@ -161,8 +161,6 @@ type MutationLog struct {
 	SpaceID          string         `json:"space_id"`
 	UserID           string         `json:"user_id"`
 	Version          int64          `json:"version"`
-	Op               sql.NullString `json:"op"`
-	Args             sql.NullString `json:"args"`
 	EncryptedPayload sql.NullString `json:"encrypted_payload"`
 	Timestamp        time.Time      `json:"timestamp"`
 	BaseVersion      int64          `json:"base_version"`

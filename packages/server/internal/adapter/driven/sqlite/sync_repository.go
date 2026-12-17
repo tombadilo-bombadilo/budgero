@@ -49,7 +49,6 @@ func (r *SyncRepository) ListMutationsBefore(ctx context.Context, spaceID string
 			BaseVersion:      row.BaseVersion,
 			Timestamp:        row.Timestamp,
 			EncryptedPayload: row.EncryptedPayload.String,
-			Op:               row.Op.String,
 		})
 	}
 	return entries, nil

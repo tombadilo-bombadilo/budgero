@@ -121,9 +121,9 @@ func TestReadPump_CatchUpRequest_RespondsViaWritePump(t *testing.T) {
 	}
 	for _, id := range []string{"mut-1", "mut-2"} {
 		if _, err := ml.AppendMutation("space-catchup", "user-1", &websocket.MutationMessage{
-			ID:        id,
-			Op:        "noop",
-			Timestamp: time.Now(),
+			ID:               id,
+			EncryptedPayload: "enc-noop",
+			Timestamp:        time.Now(),
 		}); err != nil {
 			t.Fatalf("AppendMutation(%s) error = %v", id, err)
 		}

@@ -24,9 +24,9 @@ func (q *Queries) CountUserMutations(ctx context.Context, userID string) (int64,
 
 const createMutation = `-- name: CreateMutation :exec
 INSERT INTO mutation_log (
-    id, space_id, user_id, version, op, args,
+    id, space_id, user_id, version,
     encrypted_payload, timestamp, base_version, created_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))
 `
 
 type CreateMutationParams struct {
@@ -34,8 +34,6 @@ type CreateMutationParams struct {
 	SpaceID          string         `json:"space_id"`
 	UserID           string         `json:"user_id"`
 	Version          int64          `json:"version"`
-	Op               sql.NullString `json:"op"`
-	Args             sql.NullString `json:"args"`
 	EncryptedPayload sql.NullString `json:"encrypted_payload"`
 	Timestamp        time.Time      `json:"timestamp"`
 	BaseVersion      int64          `json:"base_version"`
@@ -47,8 +45,6 @@ func (q *Queries) CreateMutation(ctx context.Context, arg CreateMutationParams) 
 		arg.SpaceID,
 		arg.UserID,
 		arg.Version,
-		arg.Op,
-		arg.Args,
 		arg.EncryptedPayload,
 		arg.Timestamp,
 		arg.BaseVersion,
@@ -57,7 +53,7 @@ func (q *Queries) CreateMutation(ctx context.Context, arg CreateMutationParams) 
 }
 
 const getLastUserMutation = `-- name: GetLastUserMutation :one
-SELECT id, space_id, user_id, version, op, args, encrypted_payload, timestamp, base_version, created_at
+SELECT id, space_id, user_id, version, encrypted_payload, timestamp, base_version, created_at
 FROM mutation_log
 WHERE user_id = ?
 ORDER BY timestamp DESC, version DESC
@@ -72,8 +68,6 @@ func (q *Queries) GetLastUserMutation(ctx context.Context, userID string) (Mutat
 		&i.SpaceID,
 		&i.UserID,
 		&i.Version,
-		&i.Op,
-		&i.Args,
 		&i.EncryptedPayload,
 		&i.Timestamp,
 		&i.BaseVersion,
@@ -96,7 +90,7 @@ func (q *Queries) GetLatestMutationVersion(ctx context.Context, spaceID string) 
 }
 
 const listMutationsBefore = `-- name: ListMutationsBefore :many
-SELECT id, user_id, version, op, args, encrypted_payload, timestamp, base_version
+SELECT id, user_id, version, encrypted_payload, timestamp, base_version
 FROM mutation_log
 WHERE space_id = ? AND version < ?
 ORDER BY version DESC
@@ -113,8 +107,6 @@ type ListMutationsBeforeRow struct {
 	ID               string         `json:"id"`
 	UserID           string         `json:"user_id"`
 	Version          int64          `json:"version"`
-	Op               sql.NullString `json:"op"`
-	Args             sql.NullString `json:"args"`
 	EncryptedPayload sql.NullString `json:"encrypted_payload"`
 	Timestamp        time.Time      `json:"timestamp"`
 	BaseVersion      int64          `json:"base_version"`
@@ -133,8 +125,6 @@ func (q *Queries) ListMutationsBefore(ctx context.Context, arg ListMutationsBefo
 			&i.ID,
 			&i.UserID,
 			&i.Version,
-			&i.Op,
-			&i.Args,
 			&i.EncryptedPayload,
 			&i.Timestamp,
 			&i.BaseVersion,

@@ -132,8 +132,7 @@ export function OverviewTab({
               {details?.mutations.lastMutation ? (
                 <div className="mt-3 space-y-2 text-sm">
                   <div className="font-medium">
-                    {details.mutations.lastMutation.op || t`Mutation`} v
-                    {details.mutations.lastMutation.version}
+                    {t`Mutation`} v{details.mutations.lastMutation.version}
                   </div>
                   <div className="text-muted-foreground">
                     <Trans>Space {details.mutations.lastMutation.spaceId}</Trans>

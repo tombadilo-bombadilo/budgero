@@ -268,10 +268,10 @@ func TestAdminRepository_UserMutationQueries(t *testing.T) {
 
 	firstDay := time.Date(2026, 3, 13, 8, 0, 0, 0, time.UTC)
 	secondDay := time.Date(2026, 3, 14, 9, 30, 0, 0, time.UTC)
-	if _, err := sqlDB.ExecContext(ctx, "UPDATE mutation_log SET timestamp = ?, op = ? WHERE id = ?", firstDay, "transactions.add", firstID); err != nil {
+	if _, err := sqlDB.ExecContext(ctx, "UPDATE mutation_log SET timestamp = ? WHERE id = ?", firstDay, firstID); err != nil {
 		t.Fatalf("failed to update first mutation: %v", err)
 	}
-	if _, err := sqlDB.ExecContext(ctx, "UPDATE mutation_log SET timestamp = ?, op = ? WHERE id = ?", secondDay, "transactions.add", secondID); err != nil {
+	if _, err := sqlDB.ExecContext(ctx, "UPDATE mutation_log SET timestamp = ? WHERE id = ?", secondDay, secondID); err != nil {
 		t.Fatalf("failed to update second mutation: %v", err)
 	}
 

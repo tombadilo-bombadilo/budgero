@@ -133,9 +133,9 @@ func TestHub_ConcurrentBroadcastsResetAndChurn(t *testing.T) {
 			for j := 0; j < 100; j++ {
 				hub.NotifyDatabaseUpdate(spaceID, "broadcaster", int64(j), "hash", false)
 				_ = hub.HandleMutation(spaceID, "broadcaster", &websocket.MutationMessage{
-					ID:        fmt.Sprintf("mut-%d-%d", worker, j),
-					Op:        "noop",
-					Timestamp: time.Now(),
+					ID:               fmt.Sprintf("mut-%d-%d", worker, j),
+					EncryptedPayload: "enc-noop",
+					Timestamp:        time.Now(),
 				}, nil)
 			}
 		}(worker)
@@ -201,9 +201,9 @@ func TestHub_ResetSpace_ClosesConnectedClients(t *testing.T) {
 	awaitRegistered(t, hub, spaceID, client)
 
 	if err := hub.HandleMutation(spaceID, "user-1", &websocket.MutationMessage{
-		ID:        "mut-reset-1",
-		Op:        "noop",
-		Timestamp: time.Now(),
+		ID:               "mut-reset-1",
+		EncryptedPayload: "enc-noop",
+		Timestamp:        time.Now(),
 	}, nil); err != nil {
 		t.Fatalf("HandleMutation() error = %v", err)
 	}
