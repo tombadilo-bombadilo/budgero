@@ -1,9 +1,28 @@
 [
   {
+    "version": "v1.28.1",
+    "date": "December 18, 2026",
+    "summary": "Two fixes for the app on phones.",
+    "isLatest": true,
+    "items": [
+      {
+        "type": "fixed",
+        "title": "Category picker width when editing",
+        "description": "Changing the category of an existing transaction on a phone opened the category list at half the screen width. It now fills the panel, as it does in Add Transaction."
+      },
+      {
+        "type": "fixed",
+        "title": "Status bar colour in the Android app",
+        "description": "Opening a menu or panel, for example from the bottom bar, no longer changes the colour of the strip behind the status bar. It now stays matched to the dimmed top bar."
+      }
+    ],
+    "acknowledgements": []
+  },
+  {
     "version": "v1.28.0",
     "date": "December 16, 2026",
     "summary": "A smoother app on phones: every popup is a swipeable panel. Plus date format and time zone settings, and repeats on any schedule.",
-    "isLatest": true,
+    "isLatest": false,
     "items": [
       {
         "type": "new",
