@@ -4,6 +4,7 @@ import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useParams } from 'react-router-dom';
 import { EditAccountDialog } from '@features/account-management/ui/EditAccountDialog';
+import { AccountNote } from '@features/account-management/ui/AccountNote';
 import { ReconcileAccountDialog } from '@features/account-management/ui/ReconcileAccountDialog';
 import { useReconcileStale } from '@features/transactions/ui/reconciled-edit';
 import { useCategories } from '@entities/category/api/useCategories';
@@ -458,6 +459,14 @@ export default function AccountPage() {
               )}
             </div>
           )}
+
+          {selectedAccount && (
+            <AccountNote
+              key={selectedAccount.ID}
+              account={selectedAccount}
+              budgetId={selectedBudget?.ID || 0}
+            />
+          )}
         </div>
 
         {/* Desktop Header */}
@@ -527,6 +536,13 @@ export default function AccountPage() {
               ) : null
             }
           />
+          {selectedAccount && (
+            <AccountNote
+              key={selectedAccount.ID}
+              account={selectedAccount}
+              budgetId={selectedBudget?.ID || 0}
+            />
+          )}
         </div>
 
         {hasMoneyIntegrityIssue && (

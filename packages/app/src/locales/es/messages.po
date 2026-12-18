@@ -3389,6 +3389,10 @@ msgstr "Nombre de la cuenta"
 msgid "Account not found"
 msgstr "Cuenta no encontrada"
 
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "Account note"
+msgstr "Nota de la cuenta"
+
 #. placeholder {0}: isInflow ? 'Added' : 'Removed'
 #. placeholder {1}: formatMilli(accountLocalizer, adjustmentAmount)
 #: src/features/account-management/ui/ReconcileAccountDialog.tsx
@@ -3775,6 +3779,10 @@ msgstr "Añade nuevos beneficiarios, renombra los existentes o elimínalos de tu
 #: src/features/transactions/ui/add-transaction/TransactionFormHeader.tsx
 msgid "Add New Transaction"
 msgstr "Añadir una transacción"
+
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "Add note"
+msgstr "Añadir nota"
 
 #: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "Add participant"
@@ -5761,6 +5769,7 @@ msgstr "Dólar canadiense"
 
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 #: src/app/startup/screens.tsx
+#: src/features/account-management/ui/AccountNote.tsx
 #: src/features/account-management/ui/ArchiveAccountDialog.tsx
 #: src/features/account-management/ui/EditAccountDialog.tsx
 #: src/features/account-management/ui/ReconcileAccountDialog.tsx
@@ -7458,6 +7467,10 @@ msgstr "No se ha podido guardar el primer día de la semana"
 #: src/features/chat/ui/chat-panel/useChatPanelState.ts
 msgid "Could not save the message"
 msgstr "No se pudo guardar el mensaje"
+
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "Could not save the note"
+msgstr "No se pudo guardar la nota"
 
 #: src/pages/admin/sql-explorer/useSqlExplorerState.ts
 msgid "Could not save the query."
@@ -9203,6 +9216,10 @@ msgstr "Editar cuenta"
 msgid "Edit Account"
 msgstr "Editar cuenta"
 
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "Edit account note"
+msgstr "Editar la nota de la cuenta"
+
 #: src/features/rules/ui/rule-editor/useRuleEditorState.ts
 msgid "Edit automation rule"
 msgstr "Editar regla de automatización"
@@ -10807,6 +10824,10 @@ msgstr "Para tarjetas de crédito, introduce el importe que debes actualmente: l
 #: src/features/debt/ui/PayoffPlanSheet.tsx
 msgid "For credit cards, this approximates a fixed payment schedule. Actual card minimums typically decline as balance drops."
 msgstr "Para tarjetas de crédito, esto aproxima un calendario de pagos fijos. Los mínimos reales de la tarjeta suelen disminuir a medida que baja el saldo."
+
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "For example: account number, what this account is for, who uses it"
+msgstr "Por ejemplo: número de cuenta, para qué es la cuenta, quién la usa"
 
 #: src/pages/settings/ai/ModelSelectionSection.tsx
 msgid "For receipt/image scanning"
@@ -15521,6 +15542,14 @@ msgstr "Sin usar todavía"
 msgid "Note"
 msgstr "Nota"
 
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "Note removed"
+msgstr "Nota eliminada"
+
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "Note saved"
+msgstr "Nota guardada"
+
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "Notes"
 msgstr "Notas"
@@ -17192,6 +17221,7 @@ msgstr "Especifica una fecha de inicio."
 msgid "Please try again in a moment."
 msgstr "Vuelve a intentarlo dentro de un momento."
 
+#: src/features/account-management/ui/AccountNote.tsx
 #: src/features/budget-planning/ui/budget-table/useCategoryOperations.ts
 #: src/features/goal-management/ui/GoalSection.tsx
 #: src/features/transactions/api/useDeleteSelected.ts
@@ -19276,6 +19306,10 @@ msgstr "Guardar presupuesto importado"
 #: src/pages/settings/components/IncomeCategoriesCard.tsx
 msgid "Save name"
 msgstr "Guardar nombre"
+
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "Save note"
+msgstr "Guardar nota"
 
 #: src/features/reports/ui/notebook/SaveQuestionDialog.tsx
 #: src/features/reports/ui/SaveReportDialog.tsx
