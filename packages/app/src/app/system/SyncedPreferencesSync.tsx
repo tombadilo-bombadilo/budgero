@@ -4,6 +4,7 @@ import { setSyncedPreferencesUser, useSyncedPreference } from '@shared/lib/synce
 import {
   budgetTargetColumnPreference,
   dateFormatPreference,
+  keypadLayoutPreference,
   languagePreference,
   timeZonePreference,
 } from './personal-preferences';
@@ -27,5 +28,6 @@ export function SyncedPreferencesSync() {
   useSyncedPreference(userId, budgetTargetColumnPreference);
   useSyncedPreference(userId, dateFormatPreference);
   useSyncedPreference(userId, timeZonePreference);
+  useSyncedPreference(userId, keypadLayoutPreference);
   return null;
 }

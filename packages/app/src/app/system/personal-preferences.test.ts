@@ -2,6 +2,7 @@ import { useUiStore } from '@shared/store/useUiStore';
 import {
   budgetTargetColumnPreference,
   dateFormatPreference,
+  keypadLayoutPreference,
   languagePreference,
   timeZonePreference,
 } from './personal-preferences';
@@ -62,4 +63,19 @@ it('syncs date format and time zone only when picked on this device', async () =
   expect(dateFormatPreference.isValid('dd-mm')).toBe(false);
   expect(timeZonePreference.isValid('Nowhere/Land')).toBe(false);
   setTimeZonePreference('auto');
+});
+
+it('caches a synced keypad layout and treats only a stored one as explicit', () => {
+  useUiStore.setState({ keypadLayout: 'calculator' });
+  expect(keypadLayoutPreference.readLocal()).toEqual({ value: 'calculator', explicit: false });
+  expect(keypadLayoutPreference.isValid('phone')).toBe(true);
+  expect(keypadLayoutPreference.isValid('dial')).toBe(false);
+
+  void keypadLayoutPreference.apply('phone');
+  expect(useUiStore.getState().keypadLayout).toBe('phone');
+  expect(localStorage.getItem('budgero:keypad-layout')).toBe('phone');
+  expect(keypadLayoutPreference.readLocal()).toEqual({ value: 'phone', explicit: true });
+  // Applying a synced value never writes it back up.
+  expect(saved).toHaveLength(0);
+  useUiStore.setState({ keypadLayout: 'calculator' });
 });

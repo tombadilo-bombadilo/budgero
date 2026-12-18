@@ -2415,6 +2415,10 @@ msgstr "<0/>Próximo vencimiento {dueLabel}"
 msgid "<0/>No workspace selected."
 msgstr "<0/>Ningún espacio de trabajo seleccionado."
 
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "<0/>Number pad"
+msgstr "<0/>Teclado numérico"
+
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "<0/>Open imported budget"
 msgstr "<0/>Abrir el presupuesto importado"
@@ -5729,6 +5733,14 @@ msgstr "Calculando contrapartida…"
 #: src/pages/settings/DataManagementPage.tsx
 msgid "Calculating…"
 msgstr "Calculando…"
+
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "Calculator (7 8 9 on top)"
+msgstr "Calculadora (7 8 9 arriba)"
+
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "Calculators put 7 8 9 on the top row; phones put 1 2 3 there."
+msgstr "Las calculadoras ponen 7 8 9 en la fila superior; los teléfonos ponen 1 2 3."
 
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/reports/ui/notebook/viz/CalendarHeatmapView.tsx
@@ -15655,6 +15667,10 @@ msgstr "Número de transacciones que generar"
 msgid "Number of units between occurrences"
 msgstr "Número de unidades entre repeticiones"
 
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "Number order"
+msgstr "Orden de los números"
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Number with trend"
 msgstr "Número con tendencia"
@@ -16810,6 +16826,10 @@ msgstr "Cuidado de mascotas"
 #: src/features/budget-management/model/icon-options.ts
 msgid "Pets"
 msgstr "Mascotas"
+
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "Phone (1 2 3 on top)"
+msgstr "Teléfono (1 2 3 arriba)"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Phone & internet"
@@ -22238,6 +22258,10 @@ msgstr "La otra persona abre el enlace, inicia sesión con su propia cuenta y su
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "The owner creates invites, renames or deletes the workspace and can remove members; members budget alongside. Deleting a workspace removes its data for everyone and can’t be undone."
 msgstr "El propietario crea invitaciones, renombra o elimina el espacio de trabajo y puede quitar miembros; los miembros presupuestan junto a él. Eliminar un espacio de trabajo borra sus datos para todos y no se puede deshacer."
+
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "The pad that opens when you type an amount on a phone"
+msgstr "El teclado que se abre al escribir un importe en el teléfono"
 
 #: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
 msgid "The paired transfer transaction could not be loaded."

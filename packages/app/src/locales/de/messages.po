@@ -2415,6 +2415,10 @@ msgstr "<0/>Nächst fällig {dueLabel}"
 msgid "<0/>No workspace selected."
 msgstr "<0/>Kein Arbeitsbereich ausgewählt."
 
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "<0/>Number pad"
+msgstr "<0/>Ziffernblock"
+
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "<0/>Open imported budget"
 msgstr "<0/>Importiertes Budget öffnen"
@@ -5729,6 +5733,14 @@ msgstr "Passende Gegenseite wird berechnet…"
 #: src/pages/settings/DataManagementPage.tsx
 msgid "Calculating…"
 msgstr "Berechnen…"
+
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "Calculator (7 8 9 on top)"
+msgstr "Taschenrechner (7 8 9 oben)"
+
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "Calculators put 7 8 9 on the top row; phones put 1 2 3 there."
+msgstr "Taschenrechner haben 7 8 9 in der obersten Reihe, Telefone 1 2 3."
 
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/reports/ui/notebook/viz/CalendarHeatmapView.tsx
@@ -15655,6 +15667,10 @@ msgstr "Anzahl der zu erzeugenden Transaktionen"
 msgid "Number of units between occurrences"
 msgstr "Anzahl der Einheiten zwischen den Wiederholungen"
 
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "Number order"
+msgstr "Reihenfolge der Ziffern"
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Number with trend"
 msgstr "Zahl mit Trend"
@@ -16810,6 +16826,10 @@ msgstr "Haustierpflege"
 #: src/features/budget-management/model/icon-options.ts
 msgid "Pets"
 msgstr "Haustiere"
+
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "Phone (1 2 3 on top)"
+msgstr "Telefon (1 2 3 oben)"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Phone & internet"
@@ -22238,6 +22258,10 @@ msgstr "Die andere Person öffnet den Link, meldet sich mit ihrem eigenen Konto 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "The owner creates invites, renames or deletes the workspace and can remove members; members budget alongside. Deleting a workspace removes its data for everyone and can’t be undone."
 msgstr "Der Besitzer erstellt Einladungen, benennt den Arbeitsbereich um oder löscht ihn und kann Mitglieder entfernen; Mitglieder budgetieren mit. Das Löschen eines Arbeitsbereichs entfernt seine Daten für alle und lässt sich nicht rückgängig machen."
+
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "The pad that opens when you type an amount on a phone"
+msgstr "Der Ziffernblock, der sich auf dem Telefon bei der Eingabe eines Betrags öffnet"
 
 #: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
 msgid "The paired transfer transaction could not be loaded."

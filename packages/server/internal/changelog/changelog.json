@@ -2,9 +2,14 @@
   {
     "version": "v1.28.1",
     "date": "December 18, 2026",
-    "summary": "Two fixes for the app on phones.",
+    "summary": "Choose the number pad layout on phones, plus two fixes for the phone app.",
     "isLatest": true,
     "items": [
+      {
+        "type": "new",
+        "title": "Number pad layout",
+        "description": "Settings, Appearance has a new Number pad card. Keep the calculator layout with 7 8 9 on top, or switch to the phone layout with 1 2 3 on top. The choice follows you to your other devices."
+      },
       {
         "type": "fixed",
         "title": "Category picker width when editing",
