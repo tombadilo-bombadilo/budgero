@@ -34,6 +34,7 @@ import { cn } from '@shared/lib/utils';
 import { AccountOrderCard } from '@features/account-management/ui/AccountOrderCard';
 import { SettingsPageHeader } from '@pages/settings/SettingsPageHeader';
 import { DateTimeSettingsCard } from '@pages/settings/components/DateTimeSettingsCard';
+import { KeypadLayoutSettingsCard } from '@pages/settings/components/KeypadLayoutSettingsCard';
 import {
   useDialogBackgroundBlurPreference,
   useHideZeroAmountsPreference,
@@ -194,6 +195,8 @@ export default function AppearancePage() {
       </Card>
 
       <DateTimeSettingsCard />
+
+      <KeypadLayoutSettingsCard />
 
       <Card>
         <CardHeader>

@@ -50,6 +50,22 @@ describe('PopoverContent on phones', () => {
     expect(sheet).toHaveFocus();
   });
 
+  it('fills the sheet width even when the picker pins its popover width', async () => {
+    render(
+      <Popover>
+        <PopoverTrigger>Open</PopoverTrigger>
+        <PopoverContent sheet="list" sheetTitle="Category" className="!w-[280px] !min-w-[280px]">
+          <p>Body</p>
+        </PopoverContent>
+      </Popover>
+    );
+    await userEvent.click(screen.getByText('Open'));
+    const body = (await screen.findByText('Body')).closest('[data-sheet-body]');
+    expect(body).toHaveClass('!w-full', '!min-w-0');
+    expect(body).not.toHaveClass('!w-[280px]');
+    expect(body).not.toHaveClass('!min-w-[280px]');
+  });
+
   it('does not focus a text field in other sheets either (no keyboard until tapped)', async () => {
     render(
       <Popover>
