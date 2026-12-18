@@ -24,26 +24,52 @@ function toRgba(color: string): [number, number, number, number] | null {
   return [r, g, b, a];
 }
 
-/** Near-opaque surfaces (like Paper's 96% top bar) still determine the edge colour. */
+/** Near-opaque surfaces (like Paper's 96% top bar) count as fully opaque. */
 const OPAQUE_ALPHA = 240;
 
-/** Colour of whatever the page shows at its top edge. */
+/** Everything painted at the top edge, front to back. */
+function stackAtTop(): Element[] {
+  const x = Math.floor(window.innerWidth / 2);
+  let stack: Element[] = [];
+  if (typeof document.elementsFromPoint === 'function') {
+    stack = document.elementsFromPoint(x, 1);
+  } else {
+    let element = document.elementFromPoint(x, 1);
+    while (element) {
+      stack.push(element);
+      element = element.parentElement;
+    }
+  }
+  if (document.body && !stack.includes(document.body)) stack.push(document.body);
+  if (document.documentElement && !stack.includes(document.documentElement)) {
+    stack.push(document.documentElement);
+  }
+  return stack;
+}
+
+/**
+ * Colour of whatever the page shows at its top edge. A see-through layer (the
+ * dimmed backdrop behind a sheet or dialog) is blended over what lies under it,
+ * so the band matches the dimmed top bar instead of jumping to the page colour.
+ */
 function topColor(): [number, number, number] | null {
-  const chain: Element[] = [];
-  let element = document.elementFromPoint(Math.floor(window.innerWidth / 2), 1);
-  while (element) {
-    chain.push(element);
-    element = element.parentElement;
-  }
-  if (document.body && !chain.includes(document.body)) chain.push(document.body);
-  if (document.documentElement && !chain.includes(document.documentElement)) {
-    chain.push(document.documentElement);
-  }
-  for (const candidate of chain) {
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let coverage = 0;
+  for (const candidate of stackAtTop()) {
     const rgba = toRgba(getComputedStyle(candidate).backgroundColor);
-    if (rgba && rgba[3] >= OPAQUE_ALPHA) return [rgba[0], rgba[1], rgba[2]];
+    if (!rgba || rgba[3] === 0) continue;
+    const alpha = rgba[3] >= OPAQUE_ALPHA ? 1 : rgba[3] / 255;
+    const weight = (1 - coverage) * alpha;
+    r += weight * rgba[0];
+    g += weight * rgba[1];
+    b += weight * rgba[2];
+    coverage += weight;
+    if (coverage >= 0.999) break;
   }
-  return null;
+  if (coverage < 0.999) return null;
+  return [Math.round(r), Math.round(g), Math.round(b)];
 }
 
 /** Starts the sync. Returns a function that stops it. No-op on the web. */
