@@ -198,6 +198,22 @@ describe('installNativeStatusBarSync', () => {
       // 40% black over rgb(40,40,40): 0.6 * 40 = 24 (alpha 102/255 from the canvas).
       expect(setStatusBarColor).toHaveBeenLastCalledWith({ color: '#181818' });
 
+      // A modal menu sets pointer-events: none on <body>, which hides the page
+      // from hit testing; the probe must still see the top bar.
+      overlay.remove();
+      document.body.style.pointerEvents = 'none';
+      document.elementsFromPoint = vi.fn(() =>
+        document.body.style.pointerEvents === 'none'
+          ? [document.documentElement]
+          : [bar, document.body]
+      );
+      document.documentElement.style.backgroundColor = 'rgb(250, 250, 250)';
+      document.documentElement.setAttribute('data-theme', 'menu-open');
+      await vi.advanceTimersByTimeAsync(200);
+      expect(setStatusBarColor).toHaveBeenLastCalledWith({ color: '#282828' });
+      expect(document.body.style.pointerEvents).toBe('none');
+      document.body.style.pointerEvents = '';
+
       // Backdrop gone: the top bar colour again.
       overlay.remove();
       document.elementsFromPoint = vi.fn(() => [bar, document.body]);

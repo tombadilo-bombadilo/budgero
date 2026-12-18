@@ -32,7 +32,17 @@ function stackAtTop(): Element[] {
   const x = Math.floor(window.innerWidth / 2);
   let stack: Element[] = [];
   if (typeof document.elementsFromPoint === 'function') {
-    stack = document.elementsFromPoint(x, 1);
+    // Modal menus and sheets set pointer-events: none on <body>, which hides the
+    // page (and its top bar) from hit testing. Lift it for this one synchronous
+    // probe; nothing is painted or dispatched in between.
+    const { body } = document;
+    const previous = body?.style.pointerEvents ?? '';
+    if (body) body.style.pointerEvents = 'auto';
+    try {
+      stack = document.elementsFromPoint(x, 1);
+    } finally {
+      if (body) body.style.pointerEvents = previous;
+    }
   } else {
     let element = document.elementFromPoint(x, 1);
     while (element) {
