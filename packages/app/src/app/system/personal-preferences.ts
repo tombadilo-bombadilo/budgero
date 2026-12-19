@@ -21,7 +21,11 @@ import {
 import {
   BUDGET_TARGET_COLUMN_KEY,
   BUDGET_TARGET_COLUMN_PREFERENCE,
+  KEYPAD_LAYOUT_KEY,
+  KEYPAD_LAYOUT_PREFERENCE,
+  isKeypadLayout,
   useUiStore,
+  type KeypadLayout,
 } from '@shared/store/useUiStore';
 
 /** Explicit = the user picked it in settings (stored); otherwise the browser's language. */
@@ -68,4 +72,20 @@ export const timeZonePreference: SyncedPreference<TimeZonePreference> = {
   readLocal: () => ({ value: getDatePreferences().timeZone, explicit: hasStoredTimeZone() }),
   isValid: isTimeZonePreference,
   apply: (value) => setTimeZonePreference(value),
+};
+
+/** Explicit = the user picked a number pad layout on this device (cached); else calculator. */
+export const keypadLayoutPreference: SyncedPreference<KeypadLayout> = {
+  key: KEYPAD_LAYOUT_PREFERENCE,
+  readLocal: () => {
+    let explicit = false;
+    try {
+      explicit = localStorage.getItem(KEYPAD_LAYOUT_KEY) !== null;
+    } catch {
+      /* storage blocked: treat as default */
+    }
+    return { value: useUiStore.getState().keypadLayout, explicit };
+  },
+  isValid: isKeypadLayout,
+  apply: (layout) => useUiStore.getState().setKeypadLayout(layout),
 };

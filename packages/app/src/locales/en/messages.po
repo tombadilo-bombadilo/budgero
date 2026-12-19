@@ -2417,6 +2417,10 @@ msgstr "<0/>Next due {dueLabel}"
 msgid "<0/>No workspace selected."
 msgstr "<0/>No workspace selected."
 
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "<0/>Number pad"
+msgstr "<0/>Number pad"
+
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "<0/>Open imported budget"
 msgstr "<0/>Open imported budget"
@@ -5731,6 +5735,14 @@ msgstr "Calculating matching leg…"
 #: src/pages/settings/DataManagementPage.tsx
 msgid "Calculating…"
 msgstr "Calculating…"
+
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "Calculator (7 8 9 on top)"
+msgstr "Calculator (7 8 9 on top)"
+
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "Calculators put 7 8 9 on the top row; phones put 1 2 3 there."
+msgstr "Calculators put 7 8 9 on the top row; phones put 1 2 3 there."
 
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/reports/ui/notebook/viz/CalendarHeatmapView.tsx
@@ -15657,6 +15669,10 @@ msgstr "Number of transactions to seed"
 msgid "Number of units between occurrences"
 msgstr "Number of units between occurrences"
 
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "Number order"
+msgstr "Number order"
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Number with trend"
 msgstr "Number with trend"
@@ -16812,6 +16828,10 @@ msgstr "Pet Care"
 #: src/features/budget-management/model/icon-options.ts
 msgid "Pets"
 msgstr "Pets"
+
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "Phone (1 2 3 on top)"
+msgstr "Phone (1 2 3 on top)"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Phone & internet"
@@ -22240,6 +22260,10 @@ msgstr "The other person opens the link, signs in with their own account and the
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "The owner creates invites, renames or deletes the workspace and can remove members; members budget alongside. Deleting a workspace removes its data for everyone and can’t be undone."
 msgstr "The owner creates invites, renames or deletes the workspace and can remove members; members budget alongside. Deleting a workspace removes its data for everyone and can’t be undone."
+
+#: src/pages/settings/components/KeypadLayoutSettingsCard.tsx
+msgid "The pad that opens when you type an amount on a phone"
+msgstr "The pad that opens when you type an amount on a phone"
 
 #: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
 msgid "The paired transfer transaction could not be loaded."

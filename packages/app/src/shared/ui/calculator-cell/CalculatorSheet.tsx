@@ -27,6 +27,16 @@ export interface CalculatorSheetProps {
   onClose: () => void;
 }
 
+interface PadKey {
+  label: React.ReactNode;
+  value?: string;
+  action?: string;
+  key: string;
+  type: string;
+  colSpan?: number;
+  className?: string;
+}
+
 const HEIGHT_VAR = '--calculator-sheet-height';
 /** Wait for the panel under the pad to move up before scrolling the field into view. */
 const LIFT_MS = 320;
@@ -82,6 +92,7 @@ export function CalculatorSheet({
   onClose,
 }: CalculatorSheetProps) {
   const { t } = useLingui();
+  const keypadLayout = useUiStore((state) => state.keypadLayout);
 
   const decimalButton = decimalSep || '.';
   const padRef = usePublishPadHeight(open, fieldRef);
@@ -130,7 +141,18 @@ export function CalculatorSheet({
     }
   };
 
-  const buttons = [
+  const digit = (d: string): PadKey => ({ label: d, value: d, key: d, type: 'number' });
+  const calculatorRows = [
+    ['7', '8', '9'],
+    ['4', '5', '6'],
+    ['1', '2', '3'],
+  ];
+  // Phone layout: 1 2 3 on top, like a phone dial pad.
+  const numberRows = (
+    keypadLayout === 'phone' ? [...calculatorRows].reverse() : calculatorRows
+  ).map((row) => row.map(digit));
+
+  const buttons: PadKey[] = [
     { label: 'C', action: 'clear', key: 'clear', type: 'utility' },
     { label: String.fromCharCode(247), value: '/', key: 'divide', type: 'operator' },
     { label: String.fromCharCode(215), value: '*', key: 'multiply', type: 'operator' },
@@ -140,17 +162,11 @@ export function CalculatorSheet({
       key: 'backspace',
       type: 'utility',
     },
-    { label: '7', value: '7', key: '7', type: 'number' },
-    { label: '8', value: '8', key: '8', type: 'number' },
-    { label: '9', value: '9', key: '9', type: 'number' },
+    ...numberRows[0],
     { label: '-', value: '-', key: 'minus', type: 'operator' },
-    { label: '4', value: '4', key: '4', type: 'number' },
-    { label: '5', value: '5', key: '5', type: 'number' },
-    { label: '6', value: '6', key: '6', type: 'number' },
+    ...numberRows[1],
     { label: '+', value: '+', key: 'plus', type: 'operator' },
-    { label: '1', value: '1', key: '1', type: 'number' },
-    { label: '2', value: '2', key: '2', type: 'number' },
-    { label: '3', value: '3', key: '3', type: 'number' },
+    ...numberRows[2],
     { label: String.fromCharCode(177), action: 'toggle-sign', key: 'toggle-sign', type: 'utility' },
     { label: '0', value: '0', key: '0', type: 'number' },
     { label: decimalButton, value: decimalButton, key: 'dot', type: 'number' },

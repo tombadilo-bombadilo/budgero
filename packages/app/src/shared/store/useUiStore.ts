@@ -104,6 +104,15 @@ export const SIDEBAR_PINNED_STORAGE_KEY = 'budgero:sidebar-pinned';
  */
 export const BUDGET_TARGET_COLUMN_KEY = 'budgero:budget-target-column';
 export const BUDGET_TARGET_COLUMN_PREFERENCE = 'budgetTargetColumn';
+/**
+ * Number pad layout on phones, cached from the synced `keypadLayout` preference:
+ * 'calculator' puts 7 8 9 on top (default), 'phone' puts 1 2 3 on top.
+ */
+export type KeypadLayout = 'calculator' | 'phone';
+export const KEYPAD_LAYOUT_KEY = 'budgero:keypad-layout';
+export const KEYPAD_LAYOUT_PREFERENCE = 'keypadLayout';
+export const isKeypadLayout = (value: unknown): value is KeypadLayout =>
+  value === 'calculator' || value === 'phone';
 /** Planning side panel beside the table: '1' shown (default), '0' hidden. Per device. */
 const PLANNING_PANEL_KEY = 'budgero:planning-panel-open';
 
@@ -252,6 +261,9 @@ interface UiState {
   setShowHiddenCategories: (show: boolean) => void;
 
   // Goal target column on the desktop planning table (synced per user)
+  keypadLayout: KeypadLayout;
+  /** Applies a layout on this device (cache only; the caller saves the synced preference). */
+  setKeypadLayout: (layout: KeypadLayout) => void;
   showBudgetTargetColumn: boolean;
   toggleBudgetTargetColumn: () => void;
   /** Applies the synced value: cache only, no write back. */
@@ -467,6 +479,16 @@ export const useUiStore = create<UiState>((set) => ({
 
   showHiddenCategories: false,
   setShowHiddenCategories: (show) => set({ showHiddenCategories: show }),
+
+  keypadLayout: readStoredPref<KeypadLayout>(
+    KEYPAD_LAYOUT_KEY,
+    (stored) => (isKeypadLayout(stored) ? stored : undefined),
+    'calculator'
+  ),
+  setKeypadLayout: (layout) => {
+    writeStoredPref(KEYPAD_LAYOUT_KEY, layout);
+    set({ keypadLayout: layout });
+  },
 
   showBudgetTargetColumn: readStoredPref(
     BUDGET_TARGET_COLUMN_KEY,

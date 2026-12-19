@@ -51,9 +51,13 @@ const LIST_BODY =
 const TOUCH_ROWS =
   '[&_.rdp-root]:mx-auto [&_[cmdk-item]]:min-h-11 [&_[cmdk-item]]:text-base [&_[cmdk-input]]:text-base [&_[data-slot=command-input-wrapper]]:h-12';
 
-/** Popover and dialog sizing and chrome that do not apply inside the sheet. */
+/**
+ * Popover and dialog sizing and chrome that do not apply inside the sheet. Width
+ * is forced: some pickers pin their popover width with !w-[…] (a table cell's
+ * category picker), which would otherwise leave the sheet half empty.
+ */
 const BODY_RESET =
-  'static w-full max-w-none sm:max-w-none md:max-w-none lg:max-w-none xl:max-w-none h-auto sm:h-auto max-h-none sm:max-h-none mx-0 translate-x-0 translate-y-0 rounded-none border-0 bg-transparent shadow-none backdrop-blur-none supports-[backdrop-filter]:bg-transparent';
+  'static !w-full !min-w-0 !max-w-none max-w-none sm:max-w-none md:max-w-none lg:max-w-none xl:max-w-none h-auto sm:h-auto max-h-none sm:max-h-none mx-0 translate-x-0 translate-y-0 rounded-none border-0 bg-transparent shadow-none backdrop-blur-none supports-[backdrop-filter]:bg-transparent';
 
 /** Same surface and grab bar as the number pad, so every panel looks alike. */
 export const SHEET_SURFACE = 'bg-background text-foreground rounded-t-lg border-t';
