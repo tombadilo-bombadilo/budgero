@@ -407,7 +407,7 @@ export const TransactionRow = React.memo(function TransactionRow({
         {showBalanceColumn && (
           <TableCell className="text-right font-mono text-xs">{renderBalanceCell()}</TableCell>
         )}
-        <TableCell>
+        <TableCell className="px-1">
           <div className="flex items-center justify-center gap-2">
             {transaction.OccurrenceID ? (
               <RecurringOccurrenceActions
@@ -731,20 +731,26 @@ export const TransactionRow = React.memo(function TransactionRow({
       )}
 
       {/* Status */}
-      <TableCell>
-        <div className="flex items-center justify-center gap-2">
-          {transaction.RecurringTransactionID !== undefined && <RecurringIndicator />}
-          {transaction.Reconciled == true ? (
-            <StatusIndicatorPopover status="reconciled" />
-          ) : (
-            transaction.Cleared !== undefined && (
-              <ClearedToggle
-                transactionId={transaction.ID}
-                cleared={Boolean(transaction.Cleared)}
-              />
-            )
-          )}
-          {isFutureTransaction && <StatusIndicatorPopover status="future" />}
+      <TableCell className="px-1">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
+          <div className="flex justify-end">
+            {transaction.RecurringTransactionID !== undefined && <RecurringIndicator />}
+          </div>
+          <div className="flex justify-center">
+            {transaction.Reconciled == true ? (
+              <StatusIndicatorPopover status="reconciled" />
+            ) : (
+              transaction.Cleared !== undefined && (
+                <ClearedToggle
+                  transactionId={transaction.ID}
+                  cleared={Boolean(transaction.Cleared)}
+                />
+              )
+            )}
+          </div>
+          <div className="flex justify-start">
+            {isFutureTransaction && <StatusIndicatorPopover status="future" />}
+          </div>
         </div>
       </TableCell>
     </TableRow>

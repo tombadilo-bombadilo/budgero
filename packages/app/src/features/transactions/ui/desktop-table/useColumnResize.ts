@@ -27,7 +27,7 @@ const DEFAULT_WIDTHS: ColumnWidths = {
   outflow: 100,
   exchangeRate: 90,
   balance: 110,
-  status: 90,
+  status: 100,
 };
 
 const MIN_WIDTHS: ColumnWidths = {
