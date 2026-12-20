@@ -36,6 +36,7 @@ import {
 } from '@features/import/model/types';
 import {
   detectColumnMapping,
+  decodeImportText,
   parseDelimitedText,
   createImportNameMaps,
   resolveImportCategoryId,
@@ -328,7 +329,8 @@ export function useImportDialogState(): ImportDialogState {
     let cancelled = false;
     void (async () => {
       try {
-        const text = await file.text();
+        const buffer = await file.arrayBuffer();
+        const { text } = decodeImportText(buffer);
         const { headers, rows } = parseDelimitedText(text, importConfig.skipRows);
         if (cancelled) return;
         setParsedData((prev) =>

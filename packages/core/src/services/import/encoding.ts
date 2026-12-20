@@ -58,6 +58,20 @@ export function decodeImportText(buffer: ArrayBuffer | Uint8Array): DecodeResult
     };
   }
 
+  // Step 1b — BOM-less UTF-16 (ASCII-heavy text like CSVs has NUL bytes in
+  // one byte lane and none in the other; valid UTF-8/Windows-1252 won't).
+  const bomlessUtf16 = detectBomlessUtf16(bytes);
+  if (bomlessUtf16) {
+    try {
+      return {
+        text: new TextDecoder(bomlessUtf16, { fatal: true }).decode(bytes),
+        encoding: bomlessUtf16,
+      };
+    } catch {
+      // Invalid UTF-16 sequence (e.g. lone surrogate) — fall through.
+    }
+  }
+
   // Step 2 — peek as ASCII to find an in-file declaration. The sniff
   // window is intentionally bounded (the declaration is always near the
   // top), and we use `fatal: false` so non-ASCII bytes in the body don't
@@ -96,6 +110,21 @@ export function decodeImportText(buffer: ArrayBuffer | Uint8Array): DecodeResult
       declared,
     };
   }
+}
+
+function detectBomlessUtf16(bytes: Uint8Array): 'utf-16le' | 'utf-16be' | undefined {
+  if (bytes.length < 4 || bytes.length % 2 !== 0) return undefined;
+  const sampleEnd = Math.min(ASCII_PEEK_BYTES, bytes.length);
+  const pairs = Math.floor(sampleEnd / 2);
+  let evenNulls = 0;
+  let oddNulls = 0;
+  for (let i = 0; i < pairs * 2; i += 2) {
+    if (bytes[i] === 0) evenNulls++;
+    if (bytes[i + 1] === 0) oddNulls++;
+  }
+  if (oddNulls / pairs >= 0.3 && evenNulls === 0) return 'utf-16le';
+  if (evenNulls / pairs >= 0.3 && oddNulls === 0) return 'utf-16be';
+  return undefined;
 }
 
 function detectDeclaredEncoding(peek: string): string | undefined {

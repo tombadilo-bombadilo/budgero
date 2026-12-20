@@ -180,7 +180,8 @@ export async function parseImportFile(
     };
   }
 
-  const text = await file.text();
+  const buffer = await file.arrayBuffer();
+  const { text } = decodeImportText(buffer);
   const { headers, rows } = parseDelimitedText(text, skipRows);
 
   return {
