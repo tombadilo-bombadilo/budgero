@@ -111,3 +111,29 @@ describe('buildTargetReport', () => {
     });
   });
 });
+
+describe('paused months', () => {
+  const finances = { available: 100_000, assigned: 100_000, activity: 0 };
+  const paused = goal(GoalType.MONTHLY, 100_000, { PausedMonths: ['2026-09'] });
+  const month = (monthKey: string) => ({
+    monthKey,
+    rows: [row(1, 'Bills', { assigned: 100_000, ...monthTarget(paused, monthKey, finances) })],
+  });
+
+  it('have no target; the months around them do', () => {
+    expect(monthTarget(paused, '2026-09', finances)).toEqual({ target: null, funded: 0 });
+    expect(monthTarget(paused, '2026-10', finances)).toEqual({ target: 100_000, funded: 100_000 });
+  });
+
+  it('are not counted as months with a target, met or missed', () => {
+    const report = buildTargetReport([month('2026-08'), month('2026-09'), month('2026-10')]);
+    expect(report.groups[0].rows[0]).toMatchObject({
+      monthsWithTarget: 2,
+      monthsMet: 2,
+      target: 200_000,
+      funded: 200_000,
+      assigned: 300_000,
+    });
+    expect(buildTargetReport([month('2026-09')]).total.target).toBeNull();
+  });
+});

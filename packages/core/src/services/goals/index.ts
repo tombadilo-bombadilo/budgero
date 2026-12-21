@@ -20,6 +20,7 @@ import {
   effectiveFromForStartDate,
   goalEffectiveFrom,
   goalEffectiveTo,
+  isGoalMonth,
   planGoalTimeframeChange,
   resolveGoalForMonth,
   resolveGoalsForMonth,
@@ -62,6 +63,7 @@ export {
   goalTargetCurrency,
   goalTargetInBudgetCurrency,
   goalInBudgetCurrency,
+  isGoalPaused,
   type GoalRateSource,
 } from './types.js';
 
@@ -197,6 +199,63 @@ export class GoalService {
     });
   }
 
+  /** Adds the fields computed on read: converted targets and paused months. */
+  private withComputedFields(goals: Goal[]): Goal[] {
+    const converted = this.withBudgetCurrencyTargets(goals);
+    const [first] = converted;
+    if (!first) return converted;
+    const single = converted.every((goal) => goal.CategoryID === first.CategoryID);
+    const paused = this.queries.getPausedMonths(single ? first.CategoryID : undefined);
+    if (paused.size === 0) return converted;
+    return converted.map((goal) => {
+      const months = paused.get(goal.CategoryID);
+      return months ? { ...goal, PausedMonths: months } : goal;
+    });
+  }
+
+  /**
+   * Pauses the goal for one month, or resumes it; other months, the target
+   * and assigned money stay as they are. Setting the state it already has
+   * changes nothing.
+   *
+   * The pause goes to the timeframe that applies in `month`. That is
+   * `goalId`, unless another device moved the month to another timeframe of
+   * the category in the meantime: either order then ends in the same rows
+   * (see movePauses).
+   */
+  setGoalPaused(goalId: number, month: string, paused: boolean): void {
+    if (!isGoalMonth(month)) {
+      throw new ValidationError('The month to pause the goal in must be YYYY-MM', 'Period');
+    }
+    const named = this.queries.getGoalRow(goalId);
+    const goal = named
+      ? resolveGoalForMonth(this.queries.getTimeframes(named.CategoryID), month)
+      : null;
+    if (!goal) {
+      if (!paused) return;
+      throw new NotFoundError(`Goal ${goalId} does not apply in ${month}`);
+    }
+    if (paused) this.queries.addPause(goal.ID, month);
+    else this.queries.removePause(goal.ID, month);
+  }
+
+  /**
+   * After a change to a category's timeframes: a month keeps its pause when
+   * another timeframe now applies in it (editing a paused goal "from this
+   * month" adds a timeframe), and loses it when no goal does any more.
+   */
+  private movePauses(categoryId: number): void {
+    const pauses = this.queries.getPauses(categoryId);
+    if (pauses.length === 0) return;
+    const chain = this.queries.getTimeframes(categoryId);
+    for (const pause of pauses) {
+      const goal = resolveGoalForMonth(chain, pause.Period);
+      if (goal?.ID === pause.GoalID) continue;
+      this.queries.removePause(pause.GoalID, pause.Period);
+      if (goal) this.queries.addPause(goal.ID, pause.Period);
+    }
+  }
+
   /**
    * Distinct foreign target currencies of the goals and their budget, for
    * callers that want fresh rates before reading (see the app's useGoals).
@@ -249,24 +308,28 @@ export class GoalService {
       throw new ValidationError(`Category ${categoryId} already has a goal starting in ${from}`);
     }
     const currency = this.normalizeTargetCurrency(categoryId, targetCurrency);
-    return this.queries.createGoal(
-      goalType,
-      categoryId,
-      target,
-      startDate,
-      targetDate,
-      purpose,
-      recurring,
-      normalizeCycleMonths(recurring, cycleMonths, null),
-      from,
-      to,
-      currency
-    );
+    return atomically(this.db, () => {
+      const id = this.queries.createGoal(
+        goalType,
+        categoryId,
+        target,
+        startDate,
+        targetDate,
+        purpose,
+        recurring,
+        normalizeCycleMonths(recurring, cycleMonths, null),
+        from,
+        to,
+        currency
+      );
+      this.movePauses(categoryId);
+      return id;
+    });
   }
 
   /** Every timeframe of a category's goal, in chain order. */
   getGoalTimeframes(categoryId: number): Goal[] {
-    return this.withBudgetCurrencyTargets(this.queries.getTimeframes(categoryId));
+    return this.withComputedFields(this.queries.getTimeframes(categoryId));
   }
 
   /**
@@ -278,19 +341,19 @@ export class GoalService {
     if (!goal) {
       throw new NotFoundError(`Goal for category ${categoryId} not found`);
     }
-    return this.withBudgetCurrencyTargets([goal])[0];
+    return this.withComputedFields([goal])[0];
   }
 
   /** GetGoalsByCategoryIDs - These categories' goals that apply in `month` (default: this month). */
   getGoalsByCategoryIDs(categoryIds: number[], month: string = currentMonth()): Goal[] {
-    return this.withBudgetCurrencyTargets(
+    return this.withComputedFields(
       resolveGoalsForMonth(this.queries.getTimeframesForCategories(categoryIds), month)
     );
   }
 
   /** Every category's goal that applies in `month` (YYYY-MM). */
   getGoalsForMonth(month: string): Goal[] {
-    return this.withBudgetCurrencyTargets(resolveGoalsForMonth(this.queries.getAllGoals(), month));
+    return this.withComputedFields(resolveGoalsForMonth(this.queries.getAllGoals(), month));
   }
 
   /**
@@ -401,9 +464,10 @@ export class GoalService {
           effectiveTo: to ?? null,
           targetCurrency: currency,
         });
+        this.movePauses(categoryId);
         return plan.overwrite;
       }
-      return this.queries.createGoal(
+      const id = this.queries.createGoal(
         fields.type,
         categoryId,
         fields.target,
@@ -416,6 +480,8 @@ export class GoalService {
         to ?? null,
         currency
       );
+      this.movePauses(categoryId);
+      return id;
     });
   }
 
@@ -435,6 +501,7 @@ export class GoalService {
       for (const bounds of plan.bounds) {
         this.queries.setTimeframeBounds(bounds.id, bounds.from, bounds.to);
       }
+      this.movePauses(categoryId);
     });
   }
 
@@ -443,7 +510,7 @@ export class GoalService {
    * getGoalsForMonth (or resolveGoalsForMonth) for the goals of a month.
    */
   getAllGoals(): Goal[] {
-    return this.withBudgetCurrencyTargets(this.queries.getAllGoals());
+    return this.withComputedFields(this.queries.getAllGoals());
   }
 
   /**

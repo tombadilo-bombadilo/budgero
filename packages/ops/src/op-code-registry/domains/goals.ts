@@ -94,7 +94,7 @@ const GOAL_INVALIDATIONS: string[][] = [
  * start month that isn't the StartDate's) ask for mutation format 7 (see
  * legacy-format.ts). goals.setFrom and goals.endFrom are format 7. A target
  * in another currency (`targetCurrency`) asks for format 8: older builds
- * would store the amount as budget currency.
+ * would store the amount as budget currency. goals.setPaused is format 10.
  */
 export const goalOps = {
   'goals.create': {
@@ -185,6 +185,19 @@ export const goalOps = {
       executeJournaled(args, context, () =>
         S().goals.endGoalFrom(args.categoryId as number, args.month as string)
       ),
+    invalidates: GOAL_INVALIDATIONS,
+    undo: journaledUndo(),
+  },
+
+  /** Pauses the goal for `month` only, or resumes it. No change when it already is. */
+  'goals.setPaused': {
+    execute: async (args, context) => {
+      if (typeof args.paused !== 'boolean') throw new Error('"paused" must be true or false.');
+      const { paused } = args;
+      return executeJournaled(args, context, () =>
+        S().goals.setGoalPaused(args.goalId as number, args.month as string, paused)
+      );
+    },
     invalidates: GOAL_INVALIDATIONS,
     undo: journaledUndo(),
   },

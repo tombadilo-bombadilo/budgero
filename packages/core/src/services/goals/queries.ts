@@ -125,6 +125,52 @@ export class GoalQueries {
     if (to !== undefined) run(this.db, 'UPDATE goals SET EffectiveTo = ? WHERE ID = ?', to, id);
   }
 
+  /** The paused months of every category's goal, or of one category's (sorted). */
+  getPausedMonths(categoryId?: number): Map<number, string[]> {
+    const byCategory = new Map<number, string[]>();
+    const rows = allRows<{ CategoryID: number; Period: string }>(
+      this.db,
+      `SELECT DISTINCT g.CategoryID, p.Period FROM goal_pauses p JOIN goals g ON g.ID = p.GoalID
+       ${categoryId === undefined ? '' : 'WHERE g.CategoryID = ?'}
+       ORDER BY p.Period`,
+      ...(categoryId === undefined ? [] : [categoryId])
+    );
+    for (const row of rows) {
+      const months = byCategory.get(row.CategoryID);
+      if (months) months.push(row.Period);
+      else byCategory.set(row.CategoryID, [row.Period]);
+    }
+    return byCategory;
+  }
+
+  /** Pause rows of a category's goal timeframes. */
+  getPauses(categoryId: number): { GoalID: number; Period: string }[] {
+    return allRows<{ GoalID: number; Period: string }>(
+      this.db,
+      `SELECT p.GoalID, p.Period FROM goal_pauses p JOIN goals g ON g.ID = p.GoalID
+       WHERE g.CategoryID = ? ORDER BY p.Period, p.GoalID`,
+      categoryId
+    );
+  }
+
+  addPause(goalId: number, period: string): void {
+    run(
+      this.db,
+      'INSERT OR IGNORE INTO goal_pauses (ID, GoalID, Period) VALUES (?, ?, ?)',
+      `${goalId}:${period}`,
+      goalId,
+      period
+    );
+  }
+
+  removePause(goalId: number, period: string): void {
+    run(this.db, 'DELETE FROM goal_pauses WHERE GoalID = ? AND Period = ?', goalId, period);
+  }
+
+  getGoalRow(id: number): Goal | undefined {
+    return allRows<Goal>(this.db, 'SELECT * FROM goals WHERE ID = ?', id)[0];
+  }
+
   /**
    * GetAllGoals - Every goal row: all timeframes of every category.
    */

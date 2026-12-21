@@ -7,6 +7,7 @@ import {
   isValidCycleMonths,
   GOAL_CYCLE_MONTHS_ERROR,
   goalInBudgetCurrency,
+  isGoalPaused,
 } from './types.js';
 import { getLocalDateString, parseDateOnlyLocal } from '../../utils/date.js';
 import { MILLIS_PER_CENT } from '../../money/index.js';
@@ -174,6 +175,10 @@ export class GoalCalculations {
 
     if (!goal) {
       return this.getEmptyProgress();
+    }
+    // A paused month has no need, status or progress, whoever asks.
+    if (isGoalPaused(goal, currentMonth)) {
+      return this.getEmptyProgress('Goal paused');
     }
 
     // Every goal type works in the budget currency: a goal in another
@@ -444,7 +449,8 @@ export class GoalCalculations {
     const historicalStats = this.calculateHistoricalStats(
       finances.historicalAssignments,
       monthlyTarget,
-      goal.StartDate
+      goal.StartDate,
+      goal.PausedMonths
     );
 
     // For MONTHLY_SAVINGS, we track the cumulative balance
@@ -1127,7 +1133,9 @@ export class GoalCalculations {
   private static calculateHistoricalStats(
     historicalAssignments: MonthlyAssignment[] | undefined,
     monthlyTarget: number,
-    startDate: string
+    startDate: string,
+    /** Months left out: neither missed nor met, and no break in a streak. */
+    pausedMonths: readonly string[] = []
   ): {
     monthsTracked: number;
     successfulMonths: number;
@@ -1148,7 +1156,7 @@ export class GoalCalculations {
     }
 
     const relevantAssignments = historicalAssignments
-      .filter((a) => a.month >= startDate)
+      .filter((a) => a.month >= startDate && !pausedMonths.includes(a.month))
       .sort((a, b) => a.month.localeCompare(b.month));
 
     if (relevantAssignments.length === 0) {

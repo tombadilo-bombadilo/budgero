@@ -13,7 +13,7 @@ import { useCategories } from '@entities/category/api/useCategories';
 import { toast } from 'sonner';
 import { ZERO_MILLI } from '@shared/lib/currency/milli';
 import { calculateDailyAllowance } from '@shared/lib/budget-pacing';
-import { goalTargetInBudgetCurrency } from '@budgero/core/browser';
+import { goalTargetInBudgetCurrency, isGoalPaused } from '@budgero/core/browser';
 import { confirmReconciledDelete } from '@features/transactions/ui/reconciled-edit';
 import {
   calculateCumulativeData,
@@ -46,8 +46,12 @@ export function useSpendingDrawerState(
     currentMonth
   );
 
+  // A goal paused this month sets no pace or allowance.
   const monthlyGoalRow = goalsData?.find(
-    (g) => g.CategoryID === selectedCategory?.id && g.Type === 'monthly'
+    (g) =>
+      g.CategoryID === selectedCategory?.id &&
+      g.Type === 'monthly' &&
+      !isGoalPaused(g, currentMonth)
   );
   // In the budget currency (a goal can be set in another one).
   const monthlyGoal = monthlyGoalRow ? goalTargetInBudgetCurrency(monthlyGoalRow) : undefined;

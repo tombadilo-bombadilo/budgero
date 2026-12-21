@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { useBatchUpsertAssignments } from '@entities/budget/api/useMonthlyBudget';
 import { useGoalFundingSettings } from '@entities/budget/api/useGoalFundingSettings';
 import { useGoals, useCycleFinancialsForGoals } from '@entities/goal/api/useGoals';
-import { resolveGoalsForMonth, type GetMonthlyBudgetRow, type Goal } from '@budgero/core/browser';
+import { activeGoalsForMonth, type GetMonthlyBudgetRow, type Goal } from '@budgero/core/browser';
 import { asMilli, formatMilli, type MilliUnits } from '@shared/lib/currency/milli';
 import {
   calculateUnderfundedGoals,
@@ -65,7 +65,7 @@ export function useAssignDropdownState({
   allowOverAssignment = false,
 }: UseAssignDropdownStateProps): UseAssignDropdownStateReturn {
   const goals = useMemo(
-    () => resolveGoalsForMonth(goalRows, currentMonth),
+    () => activeGoalsForMonth(goalRows, currentMonth),
     [goalRows, currentMonth]
   );
   const { t } = useLingui();

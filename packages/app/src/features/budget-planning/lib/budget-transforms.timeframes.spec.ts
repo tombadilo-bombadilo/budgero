@@ -87,3 +87,35 @@ describe('underfunded / overfunded use the goal of the month', () => {
     expect(calculateUnderfundedGoals(ended, [row('2020-06', 0)], 'USD', '2020-06')).toEqual([]);
   });
 });
+
+describe('a goal paused for one month', () => {
+  const paused = [{ ...timeframe(1, '2020-01', 200_000), PausedMonths: ['2020-05'] }];
+  const categoryRow = (month: string, assigned = 0) =>
+    transformBudgetRows([row(month, assigned)], paused, month).find((entry) => !entry.isGroup);
+
+  it('has no goal state in that month, only the paused flag', () => {
+    expect(categoryRow('2020-05')).toMatchObject({
+      goal: undefined,
+      goalProgress: undefined,
+      goalStatus: 'none',
+      goalPaused: true,
+    });
+  });
+
+  it.each(['2020-04', '2020-06'])('%s keeps the goal', (month) => {
+    expect(categoryRow(month)).toMatchObject({ goalStatus: 'offtrack', goalPaused: false });
+    expect(categoryRow(month)?.goal?.Target).toBe(200_000);
+  });
+
+  it('is neither funded nor reduced in that month', () => {
+    const month = '2020-05';
+    expect(calculateUnderfundedGoals(paused, [row(month, 0)], 'USD', month)).toEqual([]);
+    expect(calculateOverfundedCategories(paused, [row(month, 500_000)], 'USD', month)).toEqual([]);
+    expect(calculateUnderfundedGoals(paused, [row('2020-06', 0)], 'USD', '2020-06')).toHaveLength(
+      1
+    );
+    expect(
+      calculateOverfundedCategories(paused, [row('2020-06', 500_000)], 'USD', '2020-06')
+    ).toHaveLength(1);
+  });
+});

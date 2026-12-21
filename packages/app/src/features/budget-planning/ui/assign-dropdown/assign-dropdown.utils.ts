@@ -1,6 +1,6 @@
 import {
   GoalCalculations,
-  resolveGoalsForMonth,
+  activeGoalsForMonth,
   type CategoryFinancials,
   GetMonthlyBudgetRow,
   GoalPurpose,
@@ -90,8 +90,9 @@ export function calculateUnderfundedGoals(
   currentMonth: string,
   cycleFinancials?: CycleFinancialsMap
 ): UnderfundedGoal[] {
-  // Every timeframe may be passed in: only the goals of currentMonth count.
-  return resolveGoalsForMonth(goals, currentMonth)
+  // Every timeframe may be passed in: only the active goals of currentMonth
+  // count (a goal paused for the month is left alone).
+  return activeGoalsForMonth(goals, currentMonth)
     .map((goal) => {
       const row = budgetData.find((r) => r.CategoryID === goal.CategoryID);
       if (!row) return null;
@@ -153,8 +154,9 @@ export function calculateOverfundedCategories(
   currentMonth: string,
   cycleFinancials?: CycleFinancialsMap
 ): OverfundedCategory[] {
-  // Every timeframe may be passed in: only the goals of currentMonth count.
-  return resolveGoalsForMonth(goals, currentMonth)
+  // Every timeframe may be passed in: only the active goals of currentMonth
+  // count (a goal paused for the month is left alone).
+  return activeGoalsForMonth(goals, currentMonth)
     .map((goal) => {
       const row = budgetData.find((r) => r.CategoryID === goal.CategoryID);
       if (!row) return null;

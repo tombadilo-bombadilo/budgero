@@ -51,7 +51,11 @@ import {
   prepareUnderfundedAssignments,
   prepareOverspentAssignments,
 } from '@features/budget-planning/ui/assign-dropdown/assign-dropdown.utils';
-import { goalTargetInBudgetCurrency, type GetMonthlyBudgetRow } from '@budgero/core/browser';
+import {
+  activeGoalsForMonth,
+  goalTargetInBudgetCurrency,
+  type GetMonthlyBudgetRow,
+} from '@budgero/core/browser';
 import { asMilli, sumMilli, ZERO_MILLI } from '@shared/lib/currency/milli';
 import { roundMilli } from '@shared/lib/currency/round-amount';
 import { GoalSection } from '@features/goal-management/ui/GoalSection';
@@ -210,16 +214,24 @@ export function BudgetContextPanel({
     currentMonth
   );
 
-  const categoryGoals = categoryGoalsQuery.data;
-  const monthlyGoalRow = categoryGoals?.find(
+  // A goal paused this month counts as no goal here: no pacing, daily
+  // allowance or quick actions. The goal card reads the goal itself.
+  const categoryGoals = useMemo(
+    () => activeGoalsForMonth(categoryGoalsQuery.data ?? [], currentMonth),
+    [categoryGoalsQuery.data, currentMonth]
+  );
+  const monthlyGoalRow = categoryGoals.find(
     (g) => g.CategoryID === selectedCategory?.categoryId && g.Type === 'monthly'
   );
   // In the budget currency (a goal can be set in another one).
   const monthlyGoal = monthlyGoalRow ? goalTargetInBudgetCurrency(monthlyGoalRow) : undefined;
 
-  // Every category's goal for this month, for the underfunded total in the Summary card.
+  // Every category's active goal for this month, for the underfunded total in the Summary card.
   const goalsQuery = useGoalsForMonth(budgetId, currentMonth);
-  const allGoals = goalsQuery.data;
+  const allGoals = useMemo(
+    () => activeGoalsForMonth(goalsQuery.data, currentMonth),
+    [goalsQuery.data, currentMonth]
+  );
   const settings = useGoalFundingSettings(budgetId);
 
   // Yearly/target-date goals need assignment history for cycle-aware progress
@@ -284,7 +296,7 @@ export function BudgetContextPanel({
   // Goal-based quick actions for a single selected category. Reuses the same
   // underfunded/overfunded math as the assign dropdown so both surfaces agree.
   const goalQuickActions = useMemo(() => {
-    if (!selectedCategory || !categoryGoals || categoryGoals.length === 0) return null;
+    if (!selectedCategory || categoryGoals.length === 0) return null;
     const currencyCode = globalLocalizer.resolvedOptions().currency ?? 'USD';
     const rowData = [
       {

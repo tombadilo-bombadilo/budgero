@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import {
   GoalCalculations,
   goalsByCategoryForMonth,
+  isGoalPaused,
   type GetMonthlyBudgetRow,
   type FundingSource,
   type DebtSource,
@@ -45,7 +46,10 @@ export interface BudgetRow {
   fundingPriority?: number;
   categoryGroupId?: number;
   goalStatus?: 'funded' | 'offtrack' | 'none';
+  /** The goal active this month; undefined when there is none or it is paused. */
   goal?: Goal;
+  /** The category has a goal, paused for this month: the row shows a label, no goal state. */
+  goalPaused?: boolean;
   /**
    * Cycle-aware progress for the row's goal (computed with the assignment
    * history the yearly/target-date calculators need). Row consumers should
@@ -157,7 +161,9 @@ export function transformBudgetRows(
         return;
       }
 
-      const goal = goalMap.get(item.CategoryID);
+      const monthGoal = goalMap.get(item.CategoryID);
+      const goalPaused = monthGoal ? isGoalPaused(monthGoal, currentMonth) : false;
+      const goal = goalPaused ? undefined : monthGoal;
       const { status: goalStatus, progress: goalProgress } = computeGoalStatus(
         item,
         goal,
@@ -179,6 +185,7 @@ export function transformBudgetRows(
         fundingPriority: item.FundingPriority ?? 3,
         categoryGroupId: item.CategoryGroupID,
         goal,
+        goalPaused,
         goalStatus,
         goalProgress,
         fundingBreakdown: item.fundingBreakdown,

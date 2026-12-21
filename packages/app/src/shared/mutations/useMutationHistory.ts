@@ -263,6 +263,7 @@ export function formatOpCode(op: string): string {
     'goals.delete': 'Delete Goal',
     'goals.setFrom': 'Update Goal',
     'goals.endFrom': 'End Goal',
+    'goals.setPaused': 'Pause or Resume Goal',
     'rules.create': 'Create Rule',
     'rules.update': 'Update Rule',
     'rules.delete': 'Delete Rule',

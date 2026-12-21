@@ -5,6 +5,7 @@ import { transformBudgetRows } from '@features/budget-planning/lib/budget-transf
 import { GetMonthlyBudgetRow, Goal } from '@budgero/core/browser';
 import {
   GoalCalculations,
+  isGoalPaused,
   resolveGoalsForMonth,
   type CategoryFinancials,
 } from '@budgero/core/browser';
@@ -208,6 +209,7 @@ export function useBudgetTableState({
     ): boolean => {
       const goal = goals?.find((g) => g.CategoryID === row.categoryId);
       if (!goal || !goal.Target || goal.Target <= 0) return false;
+      if (isGoalPaused(goal, currentMonth)) return false;
       const cycle = cycleFinancials?.[goal.CategoryID];
       const finances: CategoryFinancials = {
         available: row.available || 0,

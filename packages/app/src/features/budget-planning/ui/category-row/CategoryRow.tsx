@@ -49,6 +49,7 @@ export function CategoryRow({
     activity: item.activity,
     goal: item.goal ?? null,
     goalProgress: item.goalProgress ?? null,
+    goalPaused: item.goalPaused,
     globalLocalizer,
     currentMonth,
     onMoveMoney,

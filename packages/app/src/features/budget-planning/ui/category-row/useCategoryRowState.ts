@@ -17,6 +17,8 @@ export interface UseCategoryRowStateParams {
   goal: Goal | null;
   /** Cycle-aware progress from the row transform, when available. */
   goalProgress?: GoalProgress | null;
+  /** The category has a goal, paused this month (so `goal` is null). */
+  goalPaused?: boolean;
   globalLocalizer: Intl.NumberFormat;
   currentMonth: string;
   onMoveMoney?: (sourceCategoryId: number, amount: number, target: number | 'rta') => Promise<void>;
@@ -55,6 +57,7 @@ export function useCategoryRowState({
   activity,
   goal,
   goalProgress,
+  goalPaused = false,
   globalLocalizer,
   currentMonth,
   onMoveMoney,
@@ -79,7 +82,7 @@ export function useCategoryRowState({
   const highlightAssignmentCategoryId = useUiStore((state) => state.highlightAssignmentCategoryId);
   const highlightAllocated = highlightAssignmentCategoryId === categoryId;
   const highlightGoalCategoryId = useUiStore((state) => state.highlightGoalCategoryId);
-  const highlightGoalSection = !goal && highlightGoalCategoryId === categoryId;
+  const highlightGoalSection = !goal && !goalPaused && highlightGoalCategoryId === categoryId;
 
   const longPressTimerRef = useRef<number | null>(null);
   const longPressTriggeredRef = useRef(false);

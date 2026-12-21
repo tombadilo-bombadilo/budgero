@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { FormatTooNewError, normalizeMutationPayload, opCodeFormatVersion } from './sync-format';
+import {
+  FormatTooNewError,
+  MUTATION_FORMAT_VERSION,
+  normalizeMutationPayload,
+  opCodeFormatVersion,
+} from './sync-format';
 
 describe('transaction time (format 7)', () => {
   it('the time display preference is a format 7 op, so older builds stop with update required', () => {
@@ -10,8 +15,8 @@ describe('transaction time (format 7)', () => {
     expect(
       normalizeMutationPayload({ v: 7, op: 'transactions.add', args: { time: '14:30' } }).args
     ).toEqual({ time: '14:30' });
-    expect(() => normalizeMutationPayload({ v: 10, op: 'transactions.add', args: {} })).toThrow(
-      FormatTooNewError
-    );
+    expect(() =>
+      normalizeMutationPayload({ v: MUTATION_FORMAT_VERSION + 1, op: 'transactions.add', args: {} })
+    ).toThrow(FormatTooNewError);
   });
 });
