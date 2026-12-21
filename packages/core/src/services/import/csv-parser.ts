@@ -1,4 +1,5 @@
 import { YNABRegisterRow, YNABBudgetRow } from './types.js';
+import { decodeImportText } from './encoding.js';
 import { detectDelimiter, parseCSVRecords } from './parsing.js';
 
 import { createLogger } from '../../logger.js';
@@ -44,8 +45,7 @@ export class CSVParser {
   ): T[] {
     let csvString: string;
     if (data instanceof Uint8Array) {
-      const decoder = new TextDecoder('utf-8');
-      csvString = decoder.decode(data);
+      csvString = decodeImportText(data).text;
     } else {
       csvString = data;
     }
