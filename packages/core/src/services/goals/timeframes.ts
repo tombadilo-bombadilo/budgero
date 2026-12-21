@@ -12,7 +12,7 @@
  *    gaps are possible.
  */
 
-import type { Goal } from './types.js';
+import { isGoalPaused, type Goal } from './types.js';
 
 /** The month a goal without an EffectiveFrom (rows from older builds) starts in. */
 export const FALLBACK_EFFECTIVE_FROM = '1970-01';
@@ -113,6 +113,17 @@ export function resolveGoalsForMonth<T extends TimeframeFields & { CategoryID: n
     if (goal) resolved.push(goal);
   }
   return resolved;
+}
+
+/**
+ * resolveGoalsForMonth without the goals paused in `month`. Everything that
+ * funds, colours, counts or reports goals uses this; only the goal card and
+ * the "Paused" labels need the paused ones.
+ */
+export function activeGoalsForMonth<
+  T extends TimeframeFields & { CategoryID: number; PausedMonths?: string[] },
+>(goals: readonly T[], month: string): T[] {
+  return resolveGoalsForMonth(goals, month).filter((goal) => !isGoalPaused(goal, month));
 }
 
 /** Map of category ID → the goal that applies in `month`. */

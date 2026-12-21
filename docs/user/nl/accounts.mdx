@@ -95,6 +95,18 @@ Een overboeking voeg je toe door **Overboeking: &lt;rekening&gt;** als begunstig
 
 Wanneer je een bestaande transactie omzet in een overboeking — door de begunstigde te wijzigen naar **Overboeking: &lt;rekening&gt;** of door de transactie (of beide bijpassende transacties in Alle transacties) te selecteren via de selectiebalk — laat Budgero je kiezen tussen **een bestaande transactie koppelen** uit de doelrekening of **een nieuwe bijpassende transactie aanmaken**. Waarschijnlijke tegenboekingen (hetzelfde bedrag binnen het venster onder **Instellingen → Dubbele transacties**, of transacties in tegengestelde richting tussen valuta's) worden als eerste voorgesteld, en je kunt de doelrekening doorzoeken op elke geschikte transactie. Elke gekoppelde kant behoudt zijn eigen datum, status en bedrag, zodat beide rekeningen blijven kloppen met je bank. Tussen valuta's telt het bedrag dat je bank echt heeft geboekt. Om een overboeking weer los te maken, kies je **Omzetten naar gewone transactie** in het begunstigdeveld van een van beide kanten: beide kanten worden weer gewone transacties en er wordt niets verwijderd. Een regel die je bank heeft gemeld, gaat zo nooit verloren.
 
+### Meerdere transacties tegelijk omzetten
+
+Als je bank kaartbetalingen afrondt, of als een spaarplan elke week geld verplaatst, krijg je veel transacties die allemaal naar dezelfde rekening gaan. Selecteer ze in het overzicht, kies **Omzetten naar overboekingen** en kies de andere rekening één keer. Alle geselecteerde transacties moeten op dezelfde rekening staan. Het werkt voor uitgaand en inkomend geld.
+
+Er verandert niets totdat je bevestigt. Het voorbeeld laat zien wat er met elke transactie gebeurt:
+
+- **Koppelen**: de andere rekening heeft al precies één passende transactie. De twee worden gekoppeld en er wordt niets toegevoegd.
+- **Toevoegen**: er is geen passende transactie, dus Budgero voegt de andere kant toe als niet bevestigd. Zet **Ontbrekende transacties toevoegen** uit als je beide rekeningen importeert en alleen wilt koppelen.
+- **Overslaan**: de transactie blijft zoals ze is en het voorbeeld zegt waarom. Ze is bijvoorbeeld afgestemd, gesplitst of al een overboeking, of er is meer dan één mogelijke match. Overgeslagen transacties blijven geselecteerd, zodat je ze één voor één kunt omzetten.
+
+Een match heeft hetzelfde bedrag en een datum binnen het venster onder **Instellingen → Dubbele transacties**. Tussen valuta's mag het bedrag enkele procenten verschillen, omdat banken hun eigen koersen gebruiken. Het voorbeeld toont ook het saldo van beide rekeningen voor en na. Eén keer **Ongedaan maken** draait de hele groep terug.
+
 ## Tijdstip
 
 Een transactie kan naast de datum een optionele tijd hebben. Die blijft leeg tot je hem invult en verandert niets aan saldi, budgetten of maanden: die volgen alleen de datum.
@@ -117,7 +129,7 @@ Klik in een rekeningregister of in Alle transacties op een kolomkop om daarop te
 
 Afstemmen is de gewoonte die een budget betrouwbaar houdt, of je transacties nu zelf invoert of synchroniseert: bevestigen dat Budgero overeenkomt met je bank.
 
-Elke transactie heeft een status. Nieuwe transacties die je invoert beginnen als **niet bevestigd**; tik op de **C** in het register zodra de transactie bij je bank verschijnt, dan wordt ze **bevestigd**. Imports uit bankbestanden komen al bevestigd binnen, en dat geldt ook voor verwerkte transacties uit [banksync](/docs/bank-sync-enable-banking). De rekeningkop toont je **bevestigde** saldo naast het totale saldo — het bevestigde saldo is wat je bank zou moeten tonen.
+Elke transactie heeft een status. Nieuwe transacties die je invoert beginnen als **niet bevestigd**, tenzij je ze in het formulier of in de statuskolom van de nieuwe rij als **bevestigd** markeert; tik op de **C** in het register zodra de transactie bij je bank verschijnt, dan wordt ze **bevestigd**. Transacties op een **contante** rekening zijn meteen bevestigd, omdat geen bank ze hoeft te bevestigen; je kunt dat uitzetten. Imports uit bankbestanden komen al bevestigd binnen, en dat geldt ook voor verwerkte transacties uit [banksync](/docs/bank-sync-enable-banking). De rekeningkop toont je **bevestigde** saldo naast het totale saldo — het bevestigde saldo is wat je bank zou moeten tonen.
 
 1. Open de rekening en markeer de transacties die je bank al heeft geboekt als bevestigd.
 2. Klik op **Afstemmen** en voer het saldo in dat je bank toont. Budgero vergelijkt het met het bevestigde saldo.

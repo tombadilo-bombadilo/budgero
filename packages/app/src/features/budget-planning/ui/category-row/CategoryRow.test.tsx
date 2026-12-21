@@ -149,3 +149,18 @@ describe('CategoryRow', () => {
     expect(screen.getByText('$75.00')).toBeInTheDocument();
   });
 });
+
+describe('CategoryRow with a goal paused this month', () => {
+  it('shows a neutral Paused label instead of the progress bar and percentage', () => {
+    renderRow({ item: { ...baseRow, goalPaused: true, goalStatus: 'none' } });
+    expect(screen.getByTestId('goal-paused-label')).toHaveTextContent('Paused');
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.queryByText(/%$/)).toBeNull();
+  });
+
+  it('shows no label while the goal is active', () => {
+    renderRow({ item: goalRow });
+    expect(screen.queryByTestId('goal-paused-label')).toBeNull();
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+  });
+});

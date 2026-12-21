@@ -28,6 +28,8 @@ export interface AddTransferRequest {
   transferId: string;
   memo: string;
   labelId: number | null;
+  /** Save both legs as cleared (a leg in a Cash account always is). */
+  cleared?: boolean;
   source: {
     categoryId: number;
     payee: string;
@@ -75,7 +77,8 @@ export function useAddTransactionHandler({
       exchangeRateOverride?: number | null,
       splits?: AddTransactionSplitLine[],
       /** Optional time of day ('HH:MM'); '' or omitted for none. */
-      time?: string
+      time?: string,
+      cleared?: boolean
     ): Promise<number> => {
       // Don't perform optimistic update - let React Query handle the data flow
       // This prevents the data from getting out of sync
@@ -99,6 +102,7 @@ export function useAddTransactionHandler({
         payee,
         transferId,
         exchangeRateOverride,
+        ...(cleared === undefined ? {} : { cleared }),
         ...(splits ? { splits } : {}),
       });
 
@@ -129,6 +133,7 @@ export function useAddTransactionHandler({
           labelId: request.labelId,
           date: transactionDate,
           ...(request.time ? { time: request.time } : {}),
+          ...(request.cleared ? { cleared: true } : {}),
           memo: request.memo,
           payee: request.source.payee,
           exchangeRateOverride: request.source.exchangeRateOverride,
@@ -141,6 +146,7 @@ export function useAddTransactionHandler({
           labelId: request.labelId,
           date: transactionDate,
           ...(request.time ? { time: request.time } : {}),
+          ...(request.cleared ? { cleared: true } : {}),
           memo: request.memo,
           payee: request.destination.payee,
           exchangeRateOverride: request.destination.exchangeRateOverride,

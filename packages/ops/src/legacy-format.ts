@@ -92,6 +92,23 @@ const carriesGoalTimeframeColumns = (args: Args): boolean =>
  */
 const GOAL_CURRENCIES = 8;
 
+/**
+ * Format 10: the first format v1.28 builds reject. Undo data with rows of
+ * goal_pauses (migration 086): their restores refuse an unknown table.
+ */
+const GOAL_PAUSES = 10;
+
+/** Set on calls that clear their new rows in Cash accounts (see cash-cleared.ts). */
+export const CLEAR_CASH_ARG = 'clearCash';
+
+/** Format 10 as well: older builds would leave those rows uncleared. */
+const CASH_CLEARED = 10;
+
+const carriesGoalPauses = (args: Args): boolean =>
+  Boolean(args.journal) &&
+  typeof args.journal === 'object' &&
+  JSON.stringify(args.journal).includes('"table":"goal_pauses"');
+
 /** Goal ops whose `targetCurrency` arg sets the target's currency. */
 const GOAL_CURRENCY_OPS = new Set(['goals.create', 'goals.update', 'goals.setFrom']);
 
@@ -854,12 +871,16 @@ export function withLegacyFormat(op: string, args: Args): Args {
   const timeRule = TIME_FORMAT_RULES[op];
   const transferValueRule = TRANSFER_VALUE_RULES[op] as TransferValueRule | undefined;
   const goalCurrency = needsGoalCurrencyFormat(op, rest);
+  const goalPauses = carriesGoalPauses(rest);
+  const clearCash = rest[CLEAR_CASH_ARG] === true;
   if (
     !rule &&
     !timeRule &&
     !transferValueRule &&
     !carriesGoalTimeframeColumns(rest) &&
-    !goalCurrency
+    !goalCurrency &&
+    !goalPauses &&
+    !clearCash
   ) {
     return Array.isArray(rest.ops) || REQUIRES_FORMAT_ARG in args ? rest : args;
   }
@@ -872,6 +893,8 @@ export function withLegacyFormat(op: string, args: Args): Args {
   let wanted = needed === true ? NEWER_THAN_V1_18 : typeof needed === 'number' ? needed : 0;
   if (carriesGoalTimeframeColumns(rest)) wanted = Math.max(wanted, GOAL_TIMEFRAMES);
   if (goalCurrency) wanted = Math.max(wanted, GOAL_CURRENCIES);
+  if (goalPauses) wanted = Math.max(wanted, GOAL_PAUSES);
+  if (clearCash) wanted = Math.max(wanted, CASH_CLEARED);
   try {
     if (timeRule?.(rest)) wanted = Math.max(wanted, NEWER_THAN_V1_22);
   } catch {

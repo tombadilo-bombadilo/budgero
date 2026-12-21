@@ -11,6 +11,7 @@ import {
   type RowJournal,
   type UpdateRecurringTransactionInput,
 } from '@budgero/core/browser';
+import { clearCashRows, withClearCash } from '../cash-cleared';
 import {
   S,
   captureCategoryMark,
@@ -258,8 +259,19 @@ export const recurringOps = {
     // every device's legs carry the same one (later edits are keyed by it).
     // The payee to post (the template's name, #127) travels with the op too:
     // ops logged before that have none and must keep replaying without one.
-    prepare: (args) => {
-      const options = (args.options ?? {}) as MarkOccurrenceReadyOptions;
+    prepare: (input) => {
+      const options = (input.options ?? {}) as MarkOccurrenceReadyOptions;
+      const args = withClearCash(input, () => {
+        const recurring = S().recurring!;
+        const { template } = recurring.getOccurrenceWithTemplate(
+          recurring.resolveOccurrenceId(options)
+        );
+        return [
+          template.accountId,
+          template.toAccountId,
+          ...(template.splits ?? []).map((line) => line.transferAccountId),
+        ];
+      });
       const payee = options.payee === undefined ? templatePayee(options) : undefined;
       if (options.transferId && !payee) return args;
       return {
@@ -272,7 +284,15 @@ export const recurringOps = {
       };
     },
     execute: async (args) => {
-      return await S().recurring!.markOccurrenceReady(args.options as MarkOccurrenceReadyOptions);
+      const ready = await S().recurring!.markOccurrenceReady(
+        args.options as MarkOccurrenceReadyOptions
+      );
+      clearCashRows(args, () => [
+        ready.transactionId,
+        ready.destinationTransactionId,
+        ...(ready.mirrorTransactionIds ?? []),
+      ]);
+      return ready;
     },
     invalidates: [
       ...RECURRING_OCCURRENCE_INVALIDATIONS,

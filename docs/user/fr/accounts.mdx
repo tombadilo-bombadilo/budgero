@@ -95,6 +95,18 @@ Pour ajouter un virement, choisissez **Virement : &lt;compte&gt;** comme bénéf
 
 Lorsque vous convertissez une transaction existante en virement — en changeant son bénéficiaire en **Virement : &lt;compte&gt;** ou en la sélectionnant (ou en sélectionnant les deux transactions correspondantes dans Toutes les transactions) depuis la barre de sélection — Budgero vous laisse choisir entre **lier une transaction existante** dans le compte cible ou **créer une nouvelle transaction correspondante**. Les contreparties probables (même montant dans la fenêtre définie sous **Paramètres → Transactions en double**, ou opérations de sens opposé entre devises) sont suggérées en premier, et vous pouvez rechercher dans le compte cible toute transaction éligible. Chaque côté lié conserve sa propre date, son état et son montant, afin que les deux comptes correspondent toujours à votre banque. Entre devises, le montant reçu est celui que votre banque a réellement comptabilisé. Pour défaire un virement, choisissez **Convertir en transaction normale** dans le champ bénéficiaire de l'un des deux côtés : les deux côtés redeviennent des transactions normales et rien n'est supprimé, donc une ligne transmise par votre banque n'est jamais perdue.
 
+### Convertir plusieurs transactions à la fois
+
+Si votre banque arrondit les achats par carte, ou si un plan d'épargne déplace de l'argent chaque semaine, vous vous retrouvez avec de nombreuses transactions vers le même compte. Sélectionnez-les dans le registre, choisissez **Convertir en virements** et indiquez l'autre compte une seule fois. Toutes les transactions sélectionnées doivent être dans le même compte. Cela fonctionne pour les sorties comme pour les entrées d'argent.
+
+Rien ne change avant votre confirmation. L'aperçu montre ce qui arrive à chaque transaction :
+
+- **Lier** : l'autre compte contient déjà exactement une transaction correspondante. Les deux sont liées et rien n'est ajouté.
+- **Ajouter** : il n'y a pas de correspondance, Budgero ajoute donc l'autre côté comme non pointé. Désactivez **Ajouter les transactions manquantes** si les deux comptes sont importés et que vous voulez seulement lier.
+- **Ignorer** : la transaction reste telle quelle et l'aperçu indique pourquoi. Par exemple, elle est rapprochée, ventilée ou déjà un virement, ou il y a plusieurs correspondances possibles. Les transactions ignorées restent sélectionnées, afin que vous puissiez les convertir une par une.
+
+Une correspondance a le même montant et une date dans la fenêtre définie sous **Paramètres → Transactions en double**. Entre devises, le montant peut différer de quelques pour cent, car les banques utilisent leurs propres taux. L'aperçu montre aussi le solde des deux comptes avant et après. Un seul **Annuler** annule tout le lot.
+
 ## Heure
 
 Une transaction peut avoir une heure facultative à côté de sa date. Elle reste vide tant que vous ne la renseignez pas, et ne change rien aux soldes, aux budgets ni aux mois : ceux-ci ne dépendent que de la date.
@@ -117,7 +129,7 @@ Cliquez sur l’en-tête d’une colonne dans le registre d’un compte ou dans 
 
 Le rapprochement est l’habitude qui garde un budget fiable, que vous saisissiez vos transactions ou que vous les synchronisiez : vérifier que Budgero concorde avec votre banque.
 
-Chaque transaction a un statut. Les nouvelles transactions saisies commencent **non pointées** ; touchez le **C** dans le registre quand elles apparaissent à la banque, et elles deviennent **pointées**. Les importations de fichiers bancaires arrivent déjà pointées, tout comme les transactions comptabilisées issues de la [synchronisation bancaire](/docs/bank-sync-enable-banking). L’en-tête du compte affiche votre solde **pointé** à côté du solde total : c’est le solde pointé que votre banque devrait afficher.
+Chaque transaction a un statut. Les nouvelles transactions saisies commencent **non pointées**, sauf si vous les marquez comme **pointées** dans le formulaire ou dans la colonne de statut de la nouvelle ligne ; touchez le **C** dans le registre quand elles apparaissent à la banque, et elles deviennent **pointées**. Les transactions d’un compte **espèces** commencent pointées, car aucune banque ne doit les confirmer ; vous pouvez désactiver cela. Les importations de fichiers bancaires arrivent déjà pointées, tout comme les transactions comptabilisées issues de la [synchronisation bancaire](/docs/bank-sync-enable-banking). L’en-tête du compte affiche votre solde **pointé** à côté du solde total : c’est le solde pointé que votre banque devrait afficher.
 
 1. Ouvrez le compte et pointez les transactions déjà passées à la banque.
 2. Cliquez sur **Rapprocher** et saisissez le solde affiché par votre banque. Budgero le compare au solde pointé.

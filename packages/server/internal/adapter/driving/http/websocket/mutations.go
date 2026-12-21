@@ -3,7 +3,6 @@ package websocket
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -14,26 +13,22 @@ import (
 
 // MutationEntry represents a single mutation in the log
 type MutationEntry struct {
-	ID               string          `json:"id"`
-	SpaceID          string          `json:"spaceId"`
-	UserID           string          `json:"userId"`
-	Version          int64           `json:"version"`
-	Op               string          `json:"op,omitempty"`               // Legacy: unencrypted op
-	Args             json.RawMessage `json:"args,omitempty"`             // Legacy: unencrypted args
-	EncryptedPayload string          `json:"encryptedPayload,omitempty"` // New: encrypted op + args
-	Timestamp        time.Time       `json:"timestamp"`
-	BaseVersion      int64           `json:"baseVersion"`
+	ID               string    `json:"id"`
+	SpaceID          string    `json:"spaceId"`
+	UserID           string    `json:"userId"`
+	Version          int64     `json:"version"`
+	EncryptedPayload string    `json:"encryptedPayload,omitempty"` // encrypted op + args
+	Timestamp        time.Time `json:"timestamp"`
+	BaseVersion      int64     `json:"baseVersion"`
 }
 
 // MutationMessage represents an incoming mutation from client
 type MutationMessage struct {
-	ID               string          `json:"id"`
-	SpaceID          string          `json:"spaceId"`
-	BaseVersion      int64           `json:"baseVersion"`
-	Op               string          `json:"op,omitempty"`               // Legacy: unencrypted op
-	Args             json.RawMessage `json:"args,omitempty"`             // Legacy: unencrypted args
-	EncryptedPayload string          `json:"encryptedPayload,omitempty"` // New: encrypted op + args
-	Timestamp        time.Time       `json:"timestamp"`
+	ID               string    `json:"id"`
+	SpaceID          string    `json:"spaceId"`
+	BaseVersion      int64     `json:"baseVersion"`
+	EncryptedPayload string    `json:"encryptedPayload,omitempty"` // encrypted op + args
+	Timestamp        time.Time `json:"timestamp"`
 }
 
 // MutationLog handles mutation sequencing and storage
@@ -48,8 +43,6 @@ const (
 		space_id TEXT NOT NULL,
 		user_id TEXT NOT NULL,
 		version INTEGER NOT NULL,
-		op TEXT,
-		args TEXT,
 		encrypted_payload TEXT,
 		timestamp DATETIME NOT NULL,
 		base_version INTEGER NOT NULL,
@@ -150,25 +143,10 @@ func (ml *MutationLog) appendMutationOnce(spaceID, userID string, mutation *Muta
 		return 0, fmt.Errorf("failed to get next version: %w", err)
 	}
 
-	var argsJSON []byte
-	var op string
-	var encryptedPayload string
-
-	if mutation.EncryptedPayload != "" {
-		encryptedPayload = mutation.EncryptedPayload
-	} else {
-		op = mutation.Op
-		var marshalErr error
-		argsJSON, marshalErr = json.Marshal(mutation.Args)
-		if marshalErr != nil {
-			return 0, fmt.Errorf("failed to marshal mutation args: %w", marshalErr)
-		}
-	}
-
 	_, err = tx.ExecContext(ctx, `
-		INSERT INTO mutation_log (id, space_id, user_id, version, op, args, encrypted_payload, timestamp, base_version)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		mutation.ID, spaceID, userID, nextVersion, op, argsJSON, encryptedPayload,
+		INSERT INTO mutation_log (id, space_id, user_id, version, encrypted_payload, timestamp, base_version)
+		VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		mutation.ID, spaceID, userID, nextVersion, mutation.EncryptedPayload,
 		mutation.Timestamp, mutation.BaseVersion,
 	)
 	if err != nil {
@@ -193,7 +171,6 @@ func (ml *MutationLog) appendMutationOnce(spaceID, userID string, mutation *Muta
 		Str("space_id", spaceID).
 		Str("user_id", userID).
 		Int64("version", nextVersion).
-		Str("op", mutation.Op).
 		Int64("base_version", mutation.BaseVersion).
 		Msg("Mutation appended to log")
 
@@ -306,8 +283,6 @@ func (ml *MutationLog) rebuildMutationLogTable() error {
 		space_id,
 		user_id,
 		version,
-		op,
-		args,
 		encrypted_payload,
 		timestamp,
 		base_version,
@@ -318,8 +293,6 @@ func (ml *MutationLog) rebuildMutationLogTable() error {
 		COALESCE(NULLIF(users.primary_space_id, ''), legacy.user_id),
 		legacy.user_id,
 		legacy.version,
-		legacy.op,
-		legacy.args,
 		legacy.encrypted_payload,
 		legacy.timestamp,
 		legacy.base_version,
@@ -354,7 +327,7 @@ func (ml *MutationLog) GetMutationsSince(spaceID string, sinceVersion int64, lim
 	}
 
 	rows, err := ml.db.Query(`
-		SELECT id, space_id, user_id, version, op, args, encrypted_payload, timestamp, base_version
+		SELECT id, space_id, user_id, version, encrypted_payload, timestamp, base_version
 		FROM mutation_log 
 		WHERE space_id = ? AND version > ?
 		ORDER BY version ASC
@@ -369,30 +342,16 @@ func (ml *MutationLog) GetMutationsSince(spaceID string, sinceVersion int64, lim
 	var mutations []*MutationEntry
 	for rows.Next() {
 		entry := &MutationEntry{}
-		var argsJSON sql.NullString
-		var op sql.NullString
 		var encryptedPayload sql.NullString
 
 		err = rows.Scan(
-			&entry.ID, &entry.SpaceID, &entry.UserID, &entry.Version, &op,
-			&argsJSON, &encryptedPayload, &entry.Timestamp, &entry.BaseVersion,
+			&entry.ID, &entry.SpaceID, &entry.UserID, &entry.Version,
+			&encryptedPayload, &entry.Timestamp, &entry.BaseVersion,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan mutation row: %w", err)
 		}
-
-		// Handle both encrypted and legacy formats
-		if encryptedPayload.Valid && encryptedPayload.String != "" {
-			entry.EncryptedPayload = encryptedPayload.String
-		} else {
-			// Legacy format
-			if op.Valid {
-				entry.Op = op.String
-			}
-			if argsJSON.Valid {
-				entry.Args = json.RawMessage(argsJSON.String)
-			}
-		}
+		entry.EncryptedPayload = encryptedPayload.String
 
 		mutations = append(mutations, entry)
 	}

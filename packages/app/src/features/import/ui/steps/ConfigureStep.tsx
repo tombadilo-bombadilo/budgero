@@ -22,10 +22,12 @@ import {
   type ImportTemplate,
   type RawTableData,
 } from '@features/import/model/types';
+import type { ImportOptions } from '@features/import/lib/import-options';
 import { planAccountRoutes } from '@features/import/lib/account-routes';
 import { MappingTab } from './configure/MappingTab';
 import { FormattingTab } from './configure/FormattingTab';
 import { TemplatesTab } from './configure/TemplatesTab';
+import { ImportOptionsPanel } from './configure/ImportOptionsPanel';
 import { AccountsInFilePanel } from './configure/AccountsInFilePanel';
 
 interface Account {
@@ -96,6 +98,8 @@ interface ConfigureStepProps {
   newAccountCurrency?: string;
   onColumnMappingChange: (mapping: ColumnMapping) => void;
   onImportConfigChange: (config: ImportConfig) => void;
+  importOptions: ImportOptions;
+  onImportOptionsChange: (patch: Partial<ImportOptions>) => void;
   onTemplateSelect: (id: string) => void;
   onApplyTemplate: () => void;
   onSaveAsTemplateChange: (save: boolean) => void;
@@ -126,6 +130,8 @@ export function ConfigureStep({
   newAccountCurrency,
   onColumnMappingChange,
   onImportConfigChange,
+  importOptions,
+  onImportOptionsChange,
   onTemplateSelect,
   onApplyTemplate,
   onSaveAsTemplateChange,
@@ -319,6 +325,8 @@ export function ConfigureStep({
             />
           </div>
         )}
+
+        <ImportOptionsPanel options={importOptions} onChange={onImportOptionsChange} />
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
           <Button variant="outline" onClick={onBack} className="w-full sm:w-auto">

@@ -118,6 +118,12 @@ export interface MutationSpec {
      */
     deferContinuousRules?: boolean;
     /**
+     * App-level: with skipInvalidate, the continuous rules this mutation
+     * triggers don't refresh queries either; the caller refreshes once after
+     * its whole batch. The runtime ignores it.
+     */
+    deferRuleInvalidation?: boolean;
+    /**
      * Set by undo/redo replays (UndoStore, Audit Log). The executor records no
      * history row for a replay: the replayed entry is marked undone/redone
      * instead. The app also skips continuous rules on undo replays.

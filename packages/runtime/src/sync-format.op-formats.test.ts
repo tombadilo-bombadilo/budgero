@@ -50,8 +50,12 @@ describe('per-op mutation formats', () => {
     expect(mutationFormatVersion('goals.update', { categoryId: 1 })).toBe(2);
   });
 
-  it('reads format 9 (one budget value on both transfer legs), asked for per call', () => {
-    expect(MUTATION_FORMAT_VERSION).toBe(9);
+  it('stamps goals.setPaused with format 10, the newest this build reads', () => {
+    expect(MUTATION_FORMAT_VERSION).toBe(10);
+    expect(mutationFormatVersion('goals.setPaused', { goalId: 1 })).toBe(10);
+  });
+
+  it('asks for format 9 (one budget value on both transfer legs) per call', () => {
     expect(mutationFormatVersion('goals.update', { categoryId: 1, requiresFormat: 8 })).toBe(8);
     expect(
       mutationFormatVersion('transactions.updateTransferAmounts', {

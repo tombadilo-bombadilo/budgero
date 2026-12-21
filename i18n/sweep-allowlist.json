@@ -102,6 +102,11 @@
       "reason": "Stable system category name stored in transactions; only its display label may be translated."
     },
     {
+      "file": "src/features/transactions/api/bulk-transfer-ops.ts",
+      "text": "Split",
+      "reason": "Internal marker for a split transaction, compared in code and never shown."
+    },
+    {
       "file": "src/shared/lib/keyboard-shortcuts.ts",
       "text": "Ctrl/⌘ {…}",
       "reason": "Keyboard key-name label (Ctrl/⌘ + key); key names are locale-stable, not translatable copy."

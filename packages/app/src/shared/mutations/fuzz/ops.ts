@@ -388,6 +388,7 @@ const KINDS: [string, number][] = [
   ['goals.delete', 1],
   ['goals.setFrom', 1],
   ['goals.endFrom', 1],
+  ['goals.setPaused', 2],
   // reports / dashboards / scenarios
   ['reports.create', 1],
   ['reports.update', 1],
@@ -1313,6 +1314,12 @@ export function realize(device: Device, intent: Intent): OpCall | null {
           ...(d % 4 === 0 ? { targetCurrency: 'GBP' } : {}),
         },
       };
+    }
+    case 'goals.setPaused': {
+      const goal = pick(rows<{ ID: number }>(device, 'SELECT ID FROM goals ORDER BY ID'), a);
+      if (!goal) return null;
+      const month = monthOf(c);
+      return { op: k, payload: { goalId: goal.ID, month, paused: b % 3 !== 0 } };
     }
     case 'goals.endFrom': {
       const goal = pick(

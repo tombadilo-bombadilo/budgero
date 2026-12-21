@@ -19,6 +19,7 @@ import {
 import { Dialog, DialogTrigger, DialogContent } from '@shared/ui/dialog';
 import { AddTransactionForm } from '@features/transactions/ui/add-transaction';
 import { useAccounts } from '@entities/account/api/useAccounts';
+import { openAccountId } from '@entities/account/lib/open-account';
 import { useUiStore } from '@shared/store/useUiStore';
 import { useActiveSpaceId } from '@shared/runtime/runtime-provider';
 import {
@@ -205,10 +206,13 @@ export function MobileBottomNav() {
     displayedOffBudget.length < offBudgetAccounts.length;
   const totalAccountsCount = onBudgetAccounts.length + offBudgetAccounts.length;
 
+  const openAccount = openAccountId(location.pathname, safeAccountsData);
   const defaultAccountId =
+    openAccount ??
     (lastUsedAccountId && safeAccountsData.some((account) => account.ID === lastUsedAccountId)
       ? lastUsedAccountId
-      : undefined) ?? safeAccountsData[0]?.ID;
+      : undefined) ??
+    safeAccountsData[0]?.ID;
 
   const dashboardPath = '/dashboard';
   const accountsPath = '/accounts';
@@ -378,6 +382,7 @@ export function MobileBottomNav() {
                     onCancel={() => setAddTransactionOpen(false)}
                     budgetId={selectedBudget?.ID || 0}
                     selectedAccountId={defaultAccountId}
+                    keepSelectedAccount={openAccount !== undefined}
                   />
                 </DialogContent>
               </Dialog>

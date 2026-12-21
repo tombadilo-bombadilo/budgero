@@ -95,6 +95,18 @@ Eine Umbuchung legst du an, indem du **Umbuchung: &lt;Konto&gt;** als Empfänger
 
 Wenn du eine bestehende Transaktion in eine Umbuchung umwandelst – entweder über **Umbuchung: &lt;Konto&gt;** als Empfänger oder über die Auswahlleiste für eine Transaktion (bzw. beide passenden Transaktionen unter Alle Transaktionen) – kannst du wählen, ob du **eine bestehende Transaktion** im Zielkonto verknüpfen oder **eine neue passende Transaktion** erstellen möchtest. Wahrscheinliche Gegenbuchungen (gleicher Betrag im Zeitfenster aus **Einstellungen → Doppelte Transaktionen** bzw. Gegenrichtung bei verschiedenen Währungen) werden zuerst vorgeschlagen, und du kannst das Zielkonto nach jeder geeigneten Transaktion durchsuchen. Jede verknüpfte Seite behält ihr eigenes Datum, ihren Status und ihren Betrag, sodass beide Konten weiter zu deiner Bank passen. Bei verschiedenen Währungen gilt der Betrag, den deine Bank tatsächlich gebucht hat. Um eine Umbuchung wieder aufzulösen, wähle im Empfängerfeld einer der beiden Seiten **In normale Transaktion umwandeln**: Beide Seiten werden wieder normale Transaktionen und nichts wird gelöscht. Eine Buchung, die deine Bank gemeldet hat, geht so nie verloren.
 
+### Mehrere Transaktionen auf einmal umwandeln
+
+Wenn deine Bank Kartenzahlungen aufrundet oder ein Sparplan jede Woche Geld verschiebt, sammeln sich viele Transaktionen an, die alle zum selben Konto gehen. Wähle sie in der Transaktionsliste aus, klicke auf **In Umbuchungen umwandeln** und wähle das andere Konto einmal aus. Alle ausgewählten Transaktionen müssen im selben Konto liegen. Das funktioniert für Ausgänge und Eingänge.
+
+Bis du bestätigst, ändert sich nichts. Die Vorschau zeigt, was mit jeder Transaktion passiert:
+
+- **Verknüpfen**: Im anderen Konto gibt es genau eine passende Transaktion. Beide werden verknüpft, und nichts wird hinzugefügt.
+- **Hinzufügen**: Es gibt keine passende Transaktion, also ergänzt Budgero die andere Seite als nicht gebucht. Schalte **Fehlende Transaktionen hinzufügen** aus, wenn beide Konten importiert werden und du nur verknüpfen möchtest.
+- **Überspringen**: Die Transaktion bleibt, wie sie ist, und die Vorschau nennt den Grund. Zum Beispiel ist sie abgeglichen, aufgeteilt oder schon eine Umbuchung, oder es gibt mehrere mögliche Treffer. Übersprungene Transaktionen bleiben ausgewählt, damit du sie einzeln umwandeln kannst.
+
+Ein Treffer hat denselben Betrag und ein Datum im Zeitfenster aus **Einstellungen → Doppelte Transaktionen**. Bei verschiedenen Währungen darf der Betrag um einige Prozent abweichen, weil Banken eigene Kurse verwenden. Die Vorschau zeigt außerdem den Saldo beider Konten vorher und nachher. Einmal **Rückgängig** macht alles zusammen rückgängig.
+
 ## Uhrzeit
 
 Eine Transaktion kann neben dem Datum eine optionale Uhrzeit haben. Sie bleibt leer, bis du sie setzt, und ändert nichts an Salden, Budgets oder Monaten: Die richten sich nur nach dem Datum.
@@ -117,7 +129,7 @@ Klicke in einem Kontoregister oder unter Alle Transaktionen auf eine Spaltenübe
 
 Abgleichen ist die Gewohnheit, die ein Budget verlässlich hält, egal ob du Transaktionen eintippst oder synchronisierst: Du bestätigst, dass Budgero mit deiner Bank übereinstimmt.
 
-Jede Transaktion hat einen Status. Neu erfasste Transaktionen sind zunächst **nicht gebucht**; tippe im Register auf das **C**, sobald sie bei deiner Bank erscheinen, dann sind sie **gebucht**. Importe aus Bankdateien kommen bereits gebucht an, ebenso gebuchte Transaktionen aus dem [Banksync](/docs/bank-sync-enable-banking). Der Kontokopf zeigt neben dem Gesamtsaldo deinen **gebuchten** Saldo — dieser sollte dem Saldo deiner Bank entsprechen.
+Jede Transaktion hat einen Status. Neu erfasste Transaktionen sind zunächst **nicht gebucht**, außer du markierst sie im Formular oder in der Statusspalte der neuen Zeile als **gebucht**; tippe im Register auf das **C**, sobald sie bei deiner Bank erscheinen, dann sind sie **gebucht**. Transaktionen in einem **Bargeldkonto** sind sofort gebucht, weil keine Bank sie bestätigen muss; du kannst das ausschalten. Importe aus Bankdateien kommen bereits gebucht an, ebenso gebuchte Transaktionen aus dem [Banksync](/docs/bank-sync-enable-banking). Der Kontokopf zeigt neben dem Gesamtsaldo deinen **gebuchten** Saldo — dieser sollte dem Saldo deiner Bank entsprechen.
 
 1. Öffne das Konto und markiere die Transaktionen, die deine Bank bereits gebucht hat, als gebucht.
 2. Klicke auf **Abgleichen** und gib den Saldo ein, den deine Bank anzeigt. Budgero vergleicht ihn mit dem gebuchten Saldo.

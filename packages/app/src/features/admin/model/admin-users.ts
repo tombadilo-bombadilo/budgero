@@ -37,7 +37,6 @@ export interface AdminDayCount {
 export interface AdminMutationSummary {
   id: string;
   spaceId: string;
-  op: string;
   version: number;
   timestamp: string;
 }

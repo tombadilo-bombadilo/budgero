@@ -1195,7 +1195,7 @@ export class SyncTransport {
     // arrive empty. Never advance the cursor past a mutation we could not
     // decode — pull it from the log via catch-up instead.
     const { payload } = msg;
-    if (!payload || (!payload.encryptedPayload && !payload.op)) {
+    if (!payload?.encryptedPayload) {
       this.log('warn', 'mutation_applied without payload — requesting catch-up', {
         mutationId: id,
         version: msg.version,
@@ -1261,32 +1261,23 @@ export class SyncTransport {
   }
 
   /**
-   * Decode a mutation payload: decrypt when encrypted, otherwise parse plain
-   * op/args. Every payload is normalized through the sync-format layer:
+   * Decrypt a mutation payload. Mutations are always end-to-end encrypted;
+   * one without a payload is rejected. Every payload is normalized through
+   * the sync-format layer:
    * legacy decimal-money payloads are upgraded to milliunits, and payloads
    * from a newer format throw FormatTooNewError (handled by callers).
    */
   private async decodeMutationPayload(payload: {
-    v?: number;
-    op?: string;
-    args?: string | Record<string, unknown>;
     encryptedPayload?: string;
   }): Promise<{ op: string; args: Record<string, unknown> }> {
-    if (payload.encryptedPayload) {
-      const dec = await this.deps.decryptPayload(payload.encryptedPayload);
-      return normalizeMutationPayload({
-        v: dec.v,
-        op: dec.op,
-        args: dec.args as Record<string, unknown>,
-      });
+    if (!payload.encryptedPayload) {
+      throw new Error('Mutation has no encrypted payload');
     }
+    const dec = await this.deps.decryptPayload(payload.encryptedPayload);
     return normalizeMutationPayload({
-      v: payload.v,
-      op: payload.op ?? '',
-      args:
-        typeof payload.args === 'string'
-          ? JSON.parse(payload.args)
-          : ((payload.args as Record<string, unknown>) ?? {}),
+      v: dec.v,
+      op: dec.op,
+      args: dec.args as Record<string, unknown>,
     });
   }
 

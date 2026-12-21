@@ -371,6 +371,34 @@ export function useSetGoalFrom() {
   });
 }
 
+export type SetGoalPausedInput = {
+  /** The timeframe that applies in `month`. */
+  goalId: number;
+  month: string;
+  paused: boolean;
+  budgetId: number;
+};
+
+/** Pauses the goal for one month (YYYY-MM), or resumes it. Other months keep it as it was. */
+export function useSetGoalPaused() {
+  const runtime = useRuntime();
+
+  return useMutation<void, Error, SetGoalPausedInput>({
+    mutationFn: async (input) => {
+      await executeSpaceMutation<void>(runtime, {
+        op: 'goals.setPaused',
+        payload: {
+          goalId: input.goalId,
+          month: input.month,
+          paused: input.paused,
+          budgetId: input.budgetId,
+        },
+        meta: { label: 'useSetGoalPaused' },
+      });
+    },
+  });
+}
+
 export interface GoalTargetPreview {
   /** The target in the budget currency at today's rate. */
   converted: MilliUnits;

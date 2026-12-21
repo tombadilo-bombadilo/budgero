@@ -520,9 +520,10 @@ export function buildConvertToTransferArgs(params: {
         ? (row.ExchangeRate ?? null)
         : ((side === 'source' ? pinned?.sourceRateOverride : pinned?.destinationRateOverride) ??
           null),
-      cleared: row ? Boolean(row.Cleared) : false,
+      // A new leg starts as any new transaction of its account does.
       ...(row
         ? {
+            cleared: Boolean(row.Cleared),
             importIdentities: (own ? params.importIdentities : pairWith?.importIdentities) ?? [],
           }
         : {}),

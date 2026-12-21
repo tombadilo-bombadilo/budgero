@@ -8,6 +8,11 @@ import { SyncTransport } from './sync-transport';
 import { createStorageMock } from '../__tests__/storage-mock';
 import type { SyncTransportDeps } from '../types';
 
+/** Test stand-in for an encrypted mutation payload: the test decryptor JSON-parses it. */
+function enc(payload: { v?: number; op: string; args: unknown }): string {
+  return JSON.stringify(payload);
+}
+
 class FakeWebSocket {
   static OPEN = 1;
 
@@ -156,7 +161,7 @@ describe('SyncTransport — remote apply failure hooks', () => {
       type: 'mutation_applied',
       mutationId: 'm1',
       version: 1,
-      payload: { v: 2, op: 'transactions.add', args: {} },
+      payload: { encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
     };
 
     ws.emitMessage(frame);
@@ -196,7 +201,9 @@ describe('SyncTransport — remote apply failure hooks', () => {
     ]);
     const unsafe = vi.spyOn(d.internals, 'handleCatchUpUnsafe');
     expect(d.internals.catchUpApplyFailures).not.toBe(seed);
-    await open(d.transport, [{ id: 'm1', version: 1, v: 2, op: 'transactions.add', args: {} }]);
+    await open(d.transport, [
+      { id: 'm1', version: 1, encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
+    ]);
 
     expect(onRemoteApplyFailed).toHaveBeenCalledWith(
       { id: 'm1', version: 1, op: 'transactions.add' },
@@ -214,14 +221,14 @@ describe('SyncTransport — remote apply failure hooks', () => {
     const onRemoteApplySucceeded = vi.fn();
     const d = device({ onRemoteApplySucceeded });
     const ws = await open(d.transport, [
-      { id: 'm1', version: 1, v: 2, op: 'transactions.add', args: {} },
-      { version: 2, v: 2, op: 'transactions.add', args: {} },
+      { id: 'm1', version: 1, encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
+      { version: 2, encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
     ]);
     ws.emitMessage({
       type: 'mutation_applied',
       mutationId: 'm3',
       version: 3,
-      payload: { v: 2, op: 'transactions.add', args: {} },
+      payload: { encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
     });
     await settle();
 
@@ -238,8 +245,8 @@ describe('SyncTransport — remote apply failure hooks', () => {
     });
     const unsafe = vi.spyOn(d.internals, 'handleCatchUpUnsafe');
     await open(d.transport, [
-      { id: 'm1', version: 1, v: 2, op: 'transactions.add', args: {} },
-      { id: 'm2', version: 2, v: 2, op: 'transactions.add', args: {} },
+      { id: 'm1', version: 1, encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
+      { id: 'm2', version: 2, encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
     ]);
 
     expect(d.onRemoteMutation).toHaveBeenCalledTimes(2);
@@ -261,8 +268,8 @@ describe('SyncTransport — remote apply failure hooks', () => {
       ['m1']
     );
     await open(d.transport, [
-      { id: 'm1', version: 1, v: 2, op: 'transactions.add', args: {} },
-      { id: 'm2', version: 2, v: 2, op: 'transactions.add', args: {} },
+      { id: 'm1', version: 1, encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
+      { id: 'm2', version: 2, encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
     ]);
 
     expect(d.onRemoteMutation.mock.calls.map((c) => c[2])).toEqual(['m1', 'm2']);
@@ -280,8 +287,8 @@ describe('SyncTransport — remote apply failure hooks', () => {
     );
     const unsafe = vi.spyOn(d.internals, 'handleCatchUpUnsafe');
     await open(d.transport, [
-      { id: 'm1', version: 1, v: 2, op: 'transactions.add', args: {} },
-      { id: 'm2', version: 2, v: 2, op: 'transactions.add', args: {} },
+      { id: 'm1', version: 1, encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
+      { id: 'm2', version: 2, encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
     ]);
 
     expect(d.onRemoteMutation.mock.calls.map((c) => c[2])).toEqual(['m1']);
@@ -298,7 +305,7 @@ describe('SyncTransport — remote apply failure hooks', () => {
       type: 'mutation_applied',
       mutationId: 'm1',
       version: 1,
-      payload: { v: 2, op: 'transactions.add', args: {} },
+      payload: { encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
     });
     await settle();
 
@@ -314,7 +321,7 @@ describe('SyncTransport — remote apply failure hooks', () => {
     ws.emitMessage({
       type: 'mutation_applied',
       mutationId: 'm1',
-      payload: { v: 2, op: 'transactions.add', args: {} },
+      payload: { encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
     });
     await settle();
 
@@ -339,7 +346,7 @@ describe('SyncTransport — remote apply failure hooks', () => {
       type: 'mutation_applied',
       mutationId: 'm1',
       version: 1,
-      payload: { v: 2, op: 'transactions.add', args: {} },
+      payload: { encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
     });
     await settle();
 

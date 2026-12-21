@@ -585,9 +585,7 @@ func (h *Hub) HandleMutation(spaceID, userID string, mutation *MutationMessage, 
 		SpaceID:          spaceID,
 		UserID:           userID,
 		Version:          version,
-		Op:               mutation.Op,               // Legacy: will be empty for encrypted
-		Args:             mutation.Args,             // Legacy: will be empty for encrypted
-		EncryptedPayload: mutation.EncryptedPayload, // New: encrypted op + args
+		EncryptedPayload: mutation.EncryptedPayload,
 		Timestamp:        mutation.Timestamp,
 		BaseVersion:      mutation.BaseVersion,
 	}

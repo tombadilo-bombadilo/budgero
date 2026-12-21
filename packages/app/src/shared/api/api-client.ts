@@ -481,8 +481,6 @@ export interface MutationLogEntry {
   base_version: number;
   timestamp: string;
   encrypted_payload?: string;
-  /** Only set on legacy unencrypted entries. */
-  op?: string;
 }
 
 export interface MutationLogPage {

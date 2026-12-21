@@ -1,9 +1,114 @@
 [
   {
+    "version": "v1.29.0",
+    "date": "December 21, 2026",
+    "summary": "Convert many transactions to transfers at once, pause a goal for a month, and get category suggestions when you import.",
+    "isLatest": true,
+    "items": [
+      {
+        "type": "new",
+        "title": "Convert several transactions to transfers",
+        "description": "Select transactions in one account, choose Convert to transfers and pick the other account. A preview shows which ones get linked to a transaction that is already there, which ones get a new other side, and which ones are left alone and why. One Undo reverses the whole batch."
+      },
+      {
+        "type": "new",
+        "title": "Pause a goal for one month",
+        "description": "A month off, less income, a bill that skips a month: pause the goal for that month from its card. It asks for nothing, automatic funding skips it, and every other month stays as it was. Other devices need this version before they can sync a pause."
+      },
+      {
+        "type": "new",
+        "title": "Category suggestions when importing",
+        "description": "Rows without a category in a bank file get the one you usually choose for that payee. Suggestions are marked in the preview, where you can change or remove each one, and you can switch them off. They are worked out on your device, without AI."
+      },
+      {
+        "type": "new",
+        "title": "Notes on accounts",
+        "description": "Add a note to an account and read it at the top of its page, for example the card number ending or what the account is for."
+      },
+      {
+        "type": "new",
+        "title": "PDF receipts for warranties",
+        "description": "Attach a PDF of up to 3 MB as the receipt of a warranty, not only a photo."
+      },
+      {
+        "type": "improved",
+        "title": "Drag accounts into order",
+        "description": "Settings, Appearance: drag accounts by their handle, or sort them by name with one click. The up and down arrows are still there."
+      },
+      {
+        "type": "improved",
+        "title": "Mark a transaction cleared while adding it",
+        "description": "The add form and the new row in the register have a Cleared button, so a transaction that is already in your bank needs no second step."
+      },
+      {
+        "type": "improved",
+        "title": "Cash accounts start cleared",
+        "description": "New transactions in a Cash account start cleared, since no bank has to confirm them. That includes the cash side of a transfer, recurring transactions and an opening balance. You can still switch it off for one transaction."
+      },
+      {
+        "type": "improved",
+        "title": "Import without marking as cleared",
+        "description": "Importing a bank file can now leave the new transactions uncleared, for files with pending transactions or if you check each row yourself."
+      },
+      {
+        "type": "improved",
+        "title": "Clearer message on old browsers",
+        "description": "A browser that is too old to run Budgero now shows a message that says so, instead of an empty page."
+      },
+      {
+        "type": "fixed",
+        "title": "Spikes in charts of foreign currency accounts",
+        "description": "Balance charts used market rates for past days even when you had set your own rate, so a steady euro account could jump up and down. Past days now use your rate where you set one."
+      },
+      {
+        "type": "fixed",
+        "title": "Chosen period on the account page",
+        "description": "The date button now shows the period you picked at every screen size, including an open folding phone."
+      },
+      {
+        "type": "fixed",
+        "title": "CSV files in UTF-16",
+        "description": "CSV files saved as UTF-16, as some banks and Excel do, are read correctly."
+      },
+      {
+        "type": "fixed",
+        "title": "Status column alignment",
+        "description": "The icons in the Status column line up again from row to row."
+      },
+      {
+        "type": "fixed",
+        "title": "Warranty receipts show at once",
+        "description": "A receipt you attached, replaced or removed only showed in the list after you opened the app again."
+      },
+      {
+        "type": "fixed",
+        "title": "Top bar in narrow windows",
+        "description": "In a narrow window, or with the sidebar open, the page path could wrap over several lines and push buttons off the screen."
+      },
+      {
+        "type": "fixed",
+        "title": "Saving on some devices",
+        "description": "When the browser briefly refused to read the local budget file, saving failed. Budgero now tries again."
+      }
+    ],
+    "acknowledgements": [
+      {
+        "githubUsername": "caleonardo",
+        "pullRequest": 218,
+        "contribution": "Lined up the icons in the Status column"
+      },
+      {
+        "githubUsername": "caleonardo",
+        "pullRequest": 221,
+        "contribution": "Fixed importing CSV files in UTF-16"
+      }
+    ]
+  },
+  {
     "version": "v1.28.1",
     "date": "December 18, 2026",
     "summary": "Choose the number pad layout on phones, plus two fixes for the phone app.",
-    "isLatest": true,
+    "isLatest": false,
     "items": [
       {
         "type": "new",

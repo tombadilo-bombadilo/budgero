@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { compressAndEncryptDatabase, encodeSpaceKey } from '@budgero/runtime';
+import { MutationEncryption, compressAndEncryptDatabase, encodeSpaceKey } from '@budgero/runtime';
 import { getRuntime } from '@budgero/ops/runtime';
 import { executeMutationOp } from '@budgero/ops';
 import { StateMachine } from '../src/state.js';
@@ -58,6 +58,17 @@ class FakeWebSocket {
 
 const SPACE = 'space-1';
 const KEY = new Uint8Array(32).fill(7);
+
+/** A mutation of another device, encrypted with the space key as the runtime does. */
+async function peerMutation(
+  id: string,
+  version: number,
+  op: string,
+  args: Record<string, unknown>
+): Promise<{ id: string; version: number; encryptedPayload: string }> {
+  const encryption = await MutationEncryption.fromSpaceKey(KEY);
+  return { id, version, encryptedPayload: await encryption.encryptMutation({ v: 2, op, args }) };
+}
 
 let dir: string;
 let built: ReturnType<typeof buildCoordinator> | undefined;
@@ -516,7 +527,7 @@ describe('activation through a real RuntimeCoordinator', () => {
         type: 'catch_up_response',
         spaceId: SPACE,
         mutations: [
-          { id: 'peer-m-13', version: 13, op: 'payees.add', args: { budgetId, name: 'Esselunga' } },
+          await peerMutation('peer-m-13', 13, 'payees.add', { budgetId, name: 'Esselunga' }),
         ],
         hasMore: false,
         latestVersion: 13,
@@ -593,8 +604,8 @@ describe('read-only client', () => {
         hasMore: false,
         latestVersion: 14,
         mutations: [
-          { id: 'peer-13', version: 13, op: 'payees.add', args: { budgetId, name: 'A' } },
-          { id: 'peer-14', version: 14, op: 'payees.add', args: { budgetId, name: 'B' } },
+          await peerMutation('peer-13', 13, 'payees.add', { budgetId, name: 'A' }),
+          await peerMutation('peer-14', 14, 'payees.add', { budgetId, name: 'B' }),
         ],
       }),
     });

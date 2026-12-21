@@ -49,7 +49,11 @@ export function CompleteStep({ importSummary, onReset }: CompleteStepProps) {
               {!!importSummary.transactionsMatched && (
                 <li className="flex justify-between">
                   <span>
-                    <Trans>Matched to existing (marked cleared):</Trans>
+                    {importSummary.matchesCleared === false ? (
+                      <Trans>Matched to existing:</Trans>
+                    ) : (
+                      <Trans>Matched to existing (marked cleared):</Trans>
+                    )}
                   </span>
                   <span className="font-medium">{importSummary.transactionsMatched}</span>
                 </li>

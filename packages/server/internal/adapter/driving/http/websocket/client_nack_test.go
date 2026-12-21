@@ -48,6 +48,8 @@ func readCloseWithin(t *testing.T, conn *gws.Conn, d time.Duration) *gws.CloseEr
 	}
 }
 
+const mutationNackType = "mutation_nack"
+
 func TestReadPump_InvalidMutationGetsNack(t *testing.T) {
 	hub := newRunningHub(t)
 	conn, _ := dialPumpServer(t, hub, "space-nack")
@@ -56,8 +58,21 @@ func TestReadPump_InvalidMutationGetsNack(t *testing.T) {
 	sendText(t, conn, `{"type":"mutation","id":"mut-bad","baseVersion":"not-a-number","encryptedPayload":"xx"}`)
 
 	frame := readJSONWithin(t, conn)
-	if frame["type"] != "mutation_nack" || frame["id"] != "mut-bad" || frame["code"] != websocket.NackInvalid || frame["space_id"] != "space-nack" {
+	if frame["type"] != mutationNackType || frame["id"] != "mut-bad" || frame["code"] != websocket.NackInvalid || frame["space_id"] != "space-nack" {
 		t.Fatalf("frame = %v, want mutation_nack mut-bad invalid", frame)
+	}
+}
+
+// Mutations must be end-to-end encrypted; a plaintext op/args frame is refused.
+func TestReadPump_PlaintextMutationGetsNack(t *testing.T) {
+	hub := newRunningHub(t)
+	conn, _ := dialPumpServer(t, hub, "space-plain")
+
+	sendText(t, conn, `{"type":"mutation","id":"mut-plain","baseVersion":0,"op":"create_account","args":{"name":"x"}}`)
+
+	frame := readJSONWithin(t, conn)
+	if frame["type"] != mutationNackType || frame["id"] != "mut-plain" || frame["code"] != websocket.NackInvalid {
+		t.Fatalf("frame = %v, want mutation_nack mut-plain invalid", frame)
 	}
 }
 
@@ -68,7 +83,7 @@ func TestReadPump_UnparseableFrameGetsNackWithoutID(t *testing.T) {
 	sendText(t, conn, `this is not json`)
 
 	frame := readJSONWithin(t, conn)
-	if frame["type"] != "mutation_nack" || frame["id"] != "" || frame["code"] != websocket.NackInvalid {
+	if frame["type"] != mutationNackType || frame["id"] != "" || frame["code"] != websocket.NackInvalid {
 		t.Fatalf("frame = %v, want mutation_nack with empty id and code invalid", frame)
 	}
 }

@@ -4,7 +4,7 @@ import { requestInlineAdd } from '@features/transactions/model/inline-add-target
 import { Trans, useLingui } from '@lingui/react/macro';
 
 import * as React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { parseISO } from 'date-fns';
 import {
   Calculator,
@@ -38,19 +38,15 @@ import {
 import { focusCategoryNavState } from '@shared/hooks/useFocusCategoryFromNavState';
 import { useCategories } from '@entities/category/api/useCategories';
 import { useAccounts } from '@entities/account/api/useAccounts';
+import { openAccountId } from '@entities/account/lib/open-account';
 import { useUiStore } from '@shared/store/useUiStore';
 import { Dialog, DialogContent } from '@shared/ui/dialog';
 import {
   AddTransactionForm,
   useAddTransactionDialogEscape,
 } from '@features/transactions/ui/add-transaction';
-import {
-  useAddTransaction,
-  useAddTransfer,
-  useAllTransactions,
-  type AddTransactionSplitLine,
-} from '@entities/transaction/api/useTransactions';
-import type { AddTransferRequest } from '@features/transactions/api/useAddTransactionHandler';
+import { useAllTransactions } from '@entities/transaction/api/useTransactions';
+import { useAddTransactionHandler } from '@features/transactions/api/useAddTransactionHandler';
 import { useTransactionCellCommit } from '@features/transactions/api/useTransactionCellCommit';
 import { type TransactionColumnName as DbTransactionColumn } from '@entities/transaction/api/mutations';
 import { TransactionQuickViewDialog } from '@features/transactions/ui/TransactionQuickViewDialog';
@@ -63,7 +59,6 @@ import type {
   GetTransactionsByAccountRow,
 } from '@budgero/core/browser';
 import { formatMilli, toDecimal } from '@shared/lib/currency/milli';
-import { getTodayISO } from '@shared/lib/date-utils';
 import { formatPlainDate } from '@shared/lib/date-format';
 
 /** Extended transaction type with account display info and optional original currency values */
@@ -103,8 +98,11 @@ export function CommandPalette() {
     enabled: commandPaletteOpen && isSearching,
     limit: COMMAND_PALETTE_TRANSACTION_LIMIT,
   });
-  const addTransactionMutation = useAddTransaction('command_palette');
-  const addTransferMutation = useAddTransfer('command_palette');
+  const { handleAddTransaction, handleAddTransfer } = useAddTransactionHandler({
+    onDialogClose: () => setShowTransactionDialog(false),
+    entry: 'command_palette',
+  });
+  const openAccount = openAccountId(useLocation().pathname, accounts);
   const cellCommit = useTransactionCellCommit();
 
   React.useEffect(() => {
@@ -327,75 +325,6 @@ export function CommandPalette() {
     },
     [transactionCurrencyDisplay]
   );
-
-  const handleAddTransaction = async (
-    date: Date | null,
-    categoryId: number,
-    memo: string,
-    payee: string,
-    outflow: number,
-    inflow: number,
-    accountId: number,
-    labelId: number | null,
-    transferId: string | null,
-    keepDialogOpen?: boolean,
-    exchangeRateOverride?: number | null,
-    splits?: AddTransactionSplitLine[]
-  ): Promise<number> => {
-    const transactionDate = date ? date.toLocaleDateString('en-CA') : getTodayISO();
-
-    const id = await addTransactionMutation.mutateAsync({
-      inflow,
-      outflow,
-      accountId,
-      categoryId,
-      labelId,
-      budgetId,
-      date: transactionDate,
-      memo,
-      payee,
-      transferId: transferId || '',
-      exchangeRateOverride,
-      ...(splits ? { splits } : {}),
-    });
-
-    if (!keepDialogOpen) setShowTransactionDialog(false);
-    return id;
-  };
-
-  const handleAddTransfer = async (request: AddTransferRequest) => {
-    const transactionDate = request.date ? request.date.toLocaleDateString('en-CA') : getTodayISO();
-
-    const result = await addTransferMutation.mutateAsync({
-      budgetId,
-      transferId: request.transferId,
-      source: {
-        inflow: 0,
-        outflow: request.source.amount,
-        accountId: request.source.accountId,
-        categoryId: request.source.categoryId,
-        labelId: request.labelId,
-        date: transactionDate,
-        memo: request.memo,
-        payee: request.source.payee,
-        exchangeRateOverride: request.source.exchangeRateOverride,
-      },
-      destination: {
-        inflow: request.destination.amount,
-        outflow: 0,
-        accountId: request.destination.accountId,
-        categoryId: request.destination.categoryId,
-        labelId: request.labelId,
-        date: transactionDate,
-        memo: request.memo,
-        payee: request.destination.payee,
-        exchangeRateOverride: request.destination.exchangeRateOverride,
-      },
-    });
-
-    if (!request.keepDialogOpen) setShowTransactionDialog(false);
-    return result;
-  };
 
   const displayedCategories = React.useMemo(() => {
     if (isSearching) {
@@ -665,6 +594,8 @@ export function CommandPalette() {
           <AddTransactionForm
             registerEscapeHandler={addTransactionEscape.registerEscapeHandler}
             budgetId={budgetId}
+            selectedAccountId={openAccount}
+            keepSelectedAccount={openAccount !== undefined}
             onAddTransaction={handleAddTransaction}
             onAddTransfer={handleAddTransfer}
             onCancel={() => setShowTransactionDialog(false)}

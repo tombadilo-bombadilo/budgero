@@ -50,7 +50,7 @@ export type AddTransactionInput = {
   transferId: string;
   /** Account-to-budget rate pinned on creation. */
   exchangeRateOverride?: number | null;
-  /** Already seen in the bank. Defaults to uncleared. */
+  /** Already seen in the bank. Left out: cleared in a Cash account, else uncleared. */
   cleared?: boolean;
   /** Split lines (account currency); the parent and its lines are stored as one op. */
   splits?: AddTransactionSplitLine[];
@@ -107,7 +107,7 @@ export function useAddTransaction(entry: TransactionEntry = 'other') {
           payee: input.payee,
           transferId: input.transferId,
           exchangeRateOverride: input.exchangeRateOverride ?? null,
-          ...(input.cleared ? { cleared: true } : {}),
+          ...(input.cleared === undefined ? {} : { cleared: input.cleared }),
           ...(input.splits ? { splits: input.splits } : {}),
         },
         // Plain adds refresh active views in the background so a large account

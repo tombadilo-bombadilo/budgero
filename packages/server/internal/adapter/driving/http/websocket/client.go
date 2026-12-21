@@ -191,11 +191,17 @@ func (c *Client) ReadPump() {
 							Msg("Failed to parse mutation message")
 						id, _ := msg["id"].(string)
 						c.nack(id, NackInvalid)
+					} else if mutation.EncryptedPayload == "" {
+						c.hub.telemetry.MutationProcessed(external.MutationRejectedInvalid)
+						l := c.logger()
+						l.Warn().
+							Str("mutation_id", mutation.ID).
+							Msg("Rejected mutation without encrypted payload")
+						c.nack(mutation.ID, NackInvalid)
 					} else {
 						log.Info().
 							Str("user_id", c.userID).
 							Str("mutation_id", mutation.ID).
-							Str("op", mutation.Op).
 							Msg("Processing incoming mutation")
 
 							// Handle the mutation

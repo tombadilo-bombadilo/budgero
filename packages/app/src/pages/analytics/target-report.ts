@@ -1,6 +1,7 @@
 import {
   GoalCalculations,
   GoalType,
+  isGoalPaused,
   type CategoryFinancials,
   type Goal,
 } from '@budgero/core/browser';
@@ -60,7 +61,7 @@ function addTarget(current: number | null, value: number | null): number | null 
  * The goal's target for one month and how much of it was funded, using the
  * same calculation as the Planning page's goal progress: the full target for
  * monthly goals, the monthly pace for yearly and target-date goals. Months
- * before the goal's start date have no target.
+ * before the goal's start date, and months it is paused for, have no target.
  */
 export function monthTarget(
   goal: Goal | undefined,
@@ -68,6 +69,7 @@ export function monthTarget(
   finances: CategoryFinancials
 ): { target: number | null; funded: number } {
   if (!goal || monthKey < goal.StartDate.slice(0, 7)) return { target: null, funded: 0 };
+  if (isGoalPaused(goal, monthKey)) return { target: null, funded: 0 };
   const progress = GoalCalculations.calculateProgress(goal, finances, monthKey);
   const target = roundMilli(progress.monthlyTarget);
   const percent = progress.isFunded ? 100 : Math.min(100, Math.max(0, progress.percentage));

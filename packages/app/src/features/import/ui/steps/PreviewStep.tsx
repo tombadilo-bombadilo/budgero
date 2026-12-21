@@ -13,6 +13,8 @@ import type {
   ImportConfig,
   ImportDecision,
 } from '@features/import/model/types';
+import { isImportedAsNew } from '../../lib/suggest-categories';
+import { RowCategory } from './RowCategory';
 import { translateImportText } from '../../lib/import-display-text';
 
 const STATUSES: ImportRowStatus[] = ['new', 'already-imported', 'needs-review', 'invalid'];
@@ -27,6 +29,8 @@ const SELECTED_BG: Record<ImportRowStatus, string> = {
 
 interface PreviewStepProps {
   busy?: boolean;
+  /** Imported rows and matched transactions are marked cleared (default). */
+  markCleared?: boolean;
   previewData: PreviewRow[];
   previewTotalCount: number;
   previewImportableCount: number;
@@ -38,16 +42,19 @@ interface PreviewStepProps {
   onStartImport: () => void;
   onDecision: (index: number, decision: ImportDecision) => void;
   onResolveAll: (decision: ImportDecision) => void;
+  onCategoryChange: (index: number, categoryId: number | null) => void;
 }
 
 export function PreviewStep({
   busy = false,
+  markCleared = true,
   previewData,
   hasBudgetSelected,
   onBack,
   onStartImport,
   onDecision,
   onResolveAll,
+  onCategoryChange,
 }: PreviewStepProps) {
   const { t } = useLingui();
   const labels = {
@@ -62,12 +69,12 @@ export function PreviewStep({
   const unresolved = previewData.filter(
     (r) => r.duplicate.status === 'needs-review' && !r.decision
   ).length;
-  const importing = previewData.filter(
+  const importing = previewData.filter(isImportedAsNew).length;
+  const suggested = previewData.filter(
     (r) =>
-      r.input.valid &&
-      r.decision !== 'skip' &&
-      r.decision !== 'match' &&
-      (r.duplicate.status === 'new' || r.decision === 'import')
+      isImportedAsNew(r) &&
+      r.category?.source === 'history' &&
+      r.category.categoryId === r.category.suggestedId
   ).length;
   const matching = previewData.filter(
     (r) => r.input.valid && r.decision === 'match' && r.duplicate.candidates.length > 0
@@ -128,21 +135,43 @@ export function PreviewStep({
             );
           })}
         </div>
+        {suggested > 0 && (
+          <p className="text-sm">
+            {plural(suggested, {
+              one: `# row has a category suggested from your past transactions. Change or remove it before importing.`,
+              other: `# rows have a category suggested from your past transactions. Change or remove any of them before importing.`,
+            })}
+          </p>
+        )}
         {matching > 0 && (
           <p className="text-sm">
-            <Trans>
-              Rows marked Match keep the transaction you entered (category, memo, payee, splits) and
-              mark it cleared. Undo right after importing reverts the matches too.
-            </Trans>
+            {markCleared ? (
+              <Trans>
+                Rows marked Match keep the transaction you entered (category, memo, payee, splits)
+                and mark it cleared. Undo right after importing reverts the matches too.
+              </Trans>
+            ) : (
+              <Trans>
+                Rows marked Match keep the transaction you entered as it is, cleared or not. Undo
+                right after importing reverts the matches too.
+              </Trans>
+            )}
           </p>
         )}
         {unresolved > 0 && (
           <div className="space-y-2">
             <p className="text-sm">
-              <Trans>
-                Review possible duplicates before importing. Match keeps the existing transaction
-                and marks it cleared; Skip keeps it unchanged.
-              </Trans>
+              {markCleared ? (
+                <Trans>
+                  Review possible duplicates before importing. Match keeps the existing transaction
+                  and marks it cleared; Skip keeps it unchanged.
+                </Trans>
+              ) : (
+                <Trans>
+                  Review possible duplicates before importing. Match keeps the existing transaction
+                  and remembers the bank row for next time; Skip also leaves it unchanged.
+                </Trans>
+              )}
             </p>
             <div className="flex flex-wrap gap-2">
               {unresolvedWithCandidate && (
@@ -207,6 +236,7 @@ export function PreviewStep({
                     {row.input.payee}
                     <br />
                     <span className="break-words">{row.input.memo}</span>
+                    {isImportedAsNew(row) && <RowCategory row={row} onChange={onCategoryChange} />}
                   </td>
                   <td className="p-2">
                     <ImportStatusChip

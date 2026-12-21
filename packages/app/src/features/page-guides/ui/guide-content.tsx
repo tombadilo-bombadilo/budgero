@@ -236,8 +236,8 @@ export function usePageGuideCards(id: PageGuideId): GuideCard[] {
         body: (
           <Trans>
             Transactions you add start uncleared; select the circle once your bank shows one
-            (imported ones arrive cleared). On an account’s page, the Uncleared and Uncategorized
-            buttons under the search show only those.
+            (imported ones and those in cash accounts arrive cleared). On an account’s page, the
+            Uncleared and Uncategorized buttons under the search show only those.
           </Trans>
         ),
         // ClearedToggle's two states, with their labels.

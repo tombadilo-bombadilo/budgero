@@ -54,6 +54,7 @@ export interface PendingTransaction {
   inflow: number;
   accountId: number;
   transferId: string | null;
+  cleared?: boolean;
 }
 
 export interface TransactionFormState {
@@ -74,6 +75,8 @@ export interface TransactionFormState {
   amountTouched: boolean;
   selectedFromAccount: string;
   selectedToAccount: string;
+  /** Already seen in the bank: saved as cleared. Null: not chosen, the account decides. */
+  cleared: boolean | null;
 
   // Amount input state
   amountInputNonce: number;
@@ -111,6 +114,7 @@ type TransactionFormAction =
   | { type: 'SET_AMOUNT_TOUCHED'; touched: boolean }
   | { type: 'SET_FROM_ACCOUNT'; accountId: string }
   | { type: 'SET_TO_ACCOUNT'; accountId: string }
+  | { type: 'SET_CLEARED'; cleared: boolean | null }
   | { type: 'INCREMENT_AMOUNT_NONCE' }
   | { type: 'SET_AMOUNT_EDITING'; editing: boolean }
   | { type: 'TRIGGER_AMOUNT_FOCUS' }
@@ -174,6 +178,7 @@ const createInitialState = ({
   amountTouched: false,
   selectedFromAccount: initialValues?.selectedFromAccount ?? selectedAccountId?.toString() ?? '',
   selectedToAccount: initialValues?.selectedToAccount ?? '',
+  cleared: null,
   amountInputNonce: 0,
   isAmountEditing: false,
   amountFocusSignal: 0,
@@ -237,6 +242,9 @@ function transactionFormReducer(
 
     case 'SET_TO_ACCOUNT':
       return { ...state, selectedToAccount: action.accountId };
+
+    case 'SET_CLEARED':
+      return { ...state, cleared: action.cleared };
 
     case 'INCREMENT_AMOUNT_NONCE':
       return { ...state, amountInputNonce: state.amountInputNonce + 1 };
@@ -399,6 +407,10 @@ export function useTransactionForm(options: UseTransactionFormOptions) {
     dispatch({ type: 'SET_TO_ACCOUNT', accountId });
   }, []);
 
+  const setCleared = useCallback((cleared: boolean | null) => {
+    dispatch({ type: 'SET_CLEARED', cleared });
+  }, []);
+
   const incrementAmountNonce = useCallback(() => {
     dispatch({ type: 'INCREMENT_AMOUNT_NONCE' });
   }, []);
@@ -510,6 +522,7 @@ export function useTransactionForm(options: UseTransactionFormOptions) {
     setAmountTouched,
     setFromAccount,
     setToAccount,
+    setCleared,
     incrementAmountNonce,
     setAmountEditing,
     triggerAmountFocus,

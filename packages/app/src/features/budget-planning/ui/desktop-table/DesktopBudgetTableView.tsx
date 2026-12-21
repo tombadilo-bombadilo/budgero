@@ -12,7 +12,7 @@ import { Table, TableBody, TableHead, TableHeader, TableRow } from '@shared/ui/t
 import { cn } from '@shared/lib/utils';
 import { useCompactBudgetRows } from '@shared/hooks/useUserPreferences';
 import { useUiStore } from '@shared/store/useUiStore';
-import { restrictToVerticalAxis } from '@features/budget-planning/lib/dnd-modifiers';
+import { restrictToVerticalAxis } from '@shared/lib/dnd-modifiers';
 import type { BudgetRow } from '../../lib/budget-transforms';
 import { DesktopBudgetGroupRow, SortableDesktopBudgetGroupRow } from './DesktopBudgetGroupRow';
 import {

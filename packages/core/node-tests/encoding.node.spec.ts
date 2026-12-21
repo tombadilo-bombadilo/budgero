@@ -24,6 +24,26 @@ function utf8Bytes(text: string): Uint8Array {
   return new TextEncoder().encode(text);
 }
 
+function utf16Bytes(text: string, endian: 'le' | 'be', withBom = true): Uint8Array {
+  const bomLen = withBom ? 2 : 0;
+  const out = new Uint8Array(bomLen + text.length * 2);
+  if (withBom) {
+    out[0] = endian === 'le' ? 0xff : 0xfe;
+    out[1] = endian === 'le' ? 0xfe : 0xff;
+  }
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (endian === 'le') {
+      out[bomLen + i * 2] = code & 0xff;
+      out[bomLen + i * 2 + 1] = code >> 8;
+    } else {
+      out[bomLen + i * 2] = code >> 8;
+      out[bomLen + i * 2 + 1] = code & 0xff;
+    }
+  }
+  return out;
+}
+
 function concat(...parts: Uint8Array[]): Uint8Array {
   const total = parts.reduce((n, p) => n + p.length, 0);
   const out = new Uint8Array(total);
@@ -94,6 +114,28 @@ describe('decodeImportText', () => {
     const r = decodeImportText(buf);
     expect(r.encoding).toBe('utf-8');
     expect(r.text).toContain('café');
+  });
+
+  it('decodes UTF-16LE and UTF-16BE files with a BOM', () => {
+    const sample = 'Date,Payee,Amount\n2026-12-01,Café,-4.50';
+    const le = decodeImportText(utf16Bytes(sample, 'le', true));
+    expect(le.encoding).toBe('utf-16le');
+    expect(le.text).toBe(sample);
+
+    const be = decodeImportText(utf16Bytes(sample, 'be', true));
+    expect(be.encoding).toBe('utf-16be');
+    expect(be.text).toBe(sample);
+  });
+
+  it('decodes BOM-less UTF-16LE and UTF-16BE ASCII-heavy CSV files', () => {
+    const sample = 'Date,Payee,Amount\n2026-12-01,Café,-4.50';
+    const le = decodeImportText(utf16Bytes(sample, 'le', false));
+    expect(le.encoding).toBe('utf-16le');
+    expect(le.text).toBe(sample);
+
+    const be = decodeImportText(utf16Bytes(sample, 'be', false));
+    expect(be.encoding).toBe('utf-16be');
+    expect(be.text).toBe(sample);
   });
 });
 

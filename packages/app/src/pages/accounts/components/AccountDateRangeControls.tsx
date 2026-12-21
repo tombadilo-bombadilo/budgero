@@ -56,12 +56,9 @@ export const AccountDateRangeControls = React.memo(function AccountDateRangeCont
         >
           <span className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4" />
-            <span className="hidden lg:inline">{periodLabel}</span>
-            <span className="lg:hidden">
-              <Trans>Date Range</Trans>
-            </span>
+            <span>{periodLabel}</span>
           </span>
-          <span className="text-muted-foreground text-xs">
+          <span className="hidden text-xs text-muted-foreground lg:inline">
             <Trans>Adjust</Trans>
           </span>
         </Button>

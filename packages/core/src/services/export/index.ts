@@ -145,6 +145,10 @@ export class DatabaseExportService implements ExportService {
         moneyColumnsToDecimal(goals as unknown as Record<string, unknown>[], 'goals')
       );
 
+      csvFiles['goal_pauses.csv'] = arrayToCSV(
+        allRows<Record<string, unknown>>(db, 'SELECT * FROM goal_pauses ORDER BY GoalID, Period')
+      );
+
       return csvFiles;
     } catch (error) {
       throw new Error(

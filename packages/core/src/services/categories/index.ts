@@ -52,6 +52,7 @@ const CATEGORY_RESTORE_TABLES: ReadonlySet<string> = new Set([
   'categories',
   'assignments',
   'goals',
+  'goal_pauses',
   'transactions',
   'transaction_splits',
   'recurring_transactions',

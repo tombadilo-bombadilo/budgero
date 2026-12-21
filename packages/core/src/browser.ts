@@ -226,6 +226,7 @@ export {
   goalTargetCurrency,
   goalTargetInBudgetCurrency,
   goalInBudgetCurrency,
+  isGoalPaused,
   type GoalRateSource,
 } from './services/goals/index.js';
 export {
@@ -239,6 +240,7 @@ export {
   sortGoalTimeframes,
   resolveGoalForMonth,
   resolveGoalsForMonth,
+  activeGoalsForMonth,
   goalsByCategoryForMonth,
   goalTimeframeSpans,
   goalTimeframeSpan,
@@ -329,6 +331,17 @@ export {
   createImportNameMaps,
   resolveImportCategoryId,
 } from './services/import/category-resolver.js';
+export {
+  categoryHistorySince,
+  createCategorySuggester,
+  type CategorySuggester,
+  type CategorySuggestion,
+  type CategorySuggestionInput,
+} from './services/import/category-suggestions.js';
+export {
+  normalizePayeeName,
+  type NormalizePayeeOptions,
+} from './services/transactions/payee-name.js';
 export {
   findColumnBoundaries,
   findColumnIndex,

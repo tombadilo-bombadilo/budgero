@@ -27,6 +27,15 @@ const mocks = vi.hoisted(() => {
     save: vi.fn(),
     remembered: {} as Record<string, number>,
     remember: vi.fn(),
+    options: { suggestCategories: true, markCleared: true },
+    history: [] as unknown[],
+    ruleFor: (_payee: string): { categoryId: number; ruleName: string } | undefined => undefined,
+    categories: [
+      { ID: 1, Name: 'Income' },
+      { ID: 2, Name: 'Uncategorized' },
+      { ID: 3, Name: 'Coffee' },
+      { ID: 4, Name: 'Food' },
+    ],
     templates: {
       templates: [],
       canEditTemplates: true,
@@ -50,12 +59,7 @@ vi.mock('@entities/account/api/useAccounts', () => ({
   useAddAccount: () => ({ mutateAsync: mocks.addAccount }),
 }));
 vi.mock('@entities/category/api/useCategories', () => ({
-  useCategories: () => ({
-    data: [
-      { ID: 1, Name: 'Income' },
-      { ID: 2, Name: 'Uncategorized' },
-    ],
-  }),
+  useCategories: () => ({ data: mocks.categories }),
   useCategoryGroups: () => ({ data: [] }),
   useAddCategory: () => ({ mutateAsync: mocks.addCategory }),
   useAddCategoryGroup: () => ({ mutateAsync: mocks.addGroup }),
@@ -71,6 +75,12 @@ vi.mock('@shared/runtime/runtime-provider', () => ({
     services: () => ({
       accounts: { listAccounts: () => mocks.accounts },
       importHistory: { duplicates: { plan: mocks.plan } },
+      categories: { getAllCategories: () => mocks.categories },
+      payees: { getPayeeCategoryHistory: () => mocks.history },
+      rules: {
+        previewContinuousRules: (_budget: number, rows: { payee: string }[]) =>
+          rows.map(({ payee }) => ({ payee, category: mocks.ruleFor(payee) })),
+      },
     }),
     save: mocks.save,
   }),
@@ -86,11 +96,17 @@ vi.mock('@features/import/api/useRememberedRoutes', () => ({
   useRememberedRoutes: () => mocks.remembered,
   rememberRoutes: (...args: unknown[]) => mocks.remember(...args),
 }));
+vi.mock('@features/import/api/useImportOptions', () => ({
+  useImportOptions: () => ({ options: mocks.options, update: vi.fn() }),
+}));
 vi.mock('./useImportTemplates', () => ({ useImportTemplates: () => mocks.templates }));
 afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal('crypto', webcrypto);
+  mocks.options = { suggestCategories: true, markCleared: true };
+  mocks.history = [];
+  mocks.ruleFor = () => undefined;
   mocks.plan.mockImplementation((rows) =>
     rows.map((row: { index: number }) => ({
       index: row.index,
@@ -180,6 +196,43 @@ describe('import wizard execution', () => {
       duplicatesSkipped: 0,
     });
     expect(mocks.addAccount).not.toHaveBeenCalled();
+  });
+
+  it('keeps the cleared state of matched transactions when marking as cleared is off', async () => {
+    mocks.options = { suggestCategories: true, markCleared: false };
+    reviewWithMatch(() => true);
+    const { result } = await preview();
+    act(() => result.current.setRowDecision(1, 'import'));
+    await act(async () => {
+      await result.current.handleImport();
+    });
+    const specs = mocks.mutate.mock.calls.map((call) => call[1]);
+    expect(specs.map((spec) => spec.op)).toEqual(['importHistory.match', 'transactions.import']);
+    expect(specs[1].payload.cleared).toBe(false);
+    expect(result.current.importSummary).toMatchObject({
+      transactionsMatched: 1,
+      matchesCleared: false,
+    });
+  });
+
+  it.each(['csv', 'pdf', 'ofx', 'qif', 'camt'])('treats %s files the same', async (type) => {
+    const parsed = await mocks.parse();
+    mocks.parse.mockResolvedValue({
+      data: { ...parsed.data, source: { ...parsed.data.source, type } },
+    });
+    const clearedOf = async (markCleared: boolean) => {
+      mocks.options = { suggestCategories: true, markCleared };
+      mocks.mutate.mockClear();
+      const { result } = await preview();
+      await act(async () => {
+        await result.current.handleImport();
+      });
+      cleanup();
+      return mocks.mutate.mock.calls.map((call) => call[1].payload.cleared);
+    };
+    // Left out: transactions.import clears the row.
+    expect(await clearedOf(true)).toEqual([undefined, undefined]);
+    expect(await clearedOf(false)).toEqual([false, false]);
   });
 
   it('matches some rows and imports the rest in one run', async () => {
@@ -603,6 +656,20 @@ describe('import wizard execution', () => {
       expect(records.at(-1)?.summary).toMatchObject({ mirrorTransactions: 1 });
     });
 
+    it('adds every row and leg uncleared when marking as cleared is off', async () => {
+      mocks.options = { suggestCategories: true, markCleared: false };
+      await qifImport();
+      const transfers = specs().filter((spec) => spec.op === 'transactions.addTransfer');
+      expect(transfers).toHaveLength(2);
+      for (const { payload } of transfers) {
+        // Left out means uncleared for a transfer leg.
+        expect(payload.source.cleared ?? false).toBe(false);
+        expect(payload.destination.cleared ?? false).toBe(false);
+      }
+      const plain = specs().filter((spec) => spec.op === 'transactions.import');
+      expect(plain.map((spec) => spec.payload.cleared)).toEqual([false]);
+    });
+
     it('keeps a pair plain when the user skips one side', async () => {
       await qifImport((result) => act(() => result.current.setRowDecision(1, 'skip')));
       const ops = specs();
@@ -679,5 +746,148 @@ describe('picking a file', () => {
     expect(result.current.error).toBe('No transactions found');
     expect(consoleError).toHaveBeenCalledWith('File parsing error:', failure);
     consoleError.mockRestore();
+  });
+});
+
+describe('suggested categories', () => {
+  const coffee = {
+    Payee: 'Corner Cafe',
+    AccountID: 10,
+    Currency: 'USD',
+    CategoryID: 3,
+    CategoryName: 'Coffee',
+    CategoryGroupName: 'Everyday',
+    Inflow: 0,
+    Outflow: 5000,
+    Count: 4,
+    LastDate: '2026-08-01',
+  };
+  const file = (rows: Record<string, string>[]) =>
+    mocks.parse.mockResolvedValue({
+      data: {
+        source: {
+          file: { arrayBuffer: async () => new TextEncoder().encode('bytes').buffer },
+          fileName: 'statement.csv',
+          type: 'csv',
+        },
+        headers: ['Date', 'Amount', 'Payee', 'Category'],
+        rows,
+      },
+    });
+  const line = (Payee: string, Category = '') => ({
+    Date: '2026-09-01',
+    Amount: '-5',
+    Payee,
+    Category,
+  });
+  /** Opens the preview with the Category column mapped. */
+  async function previewMapped() {
+    const hook = renderHook(() => useImportDialogState());
+    await act(async () => {
+      await hook.result.current.handleFileChange({ target: { files: [{}] } } as never);
+    });
+    act(() => {
+      hook.result.current.setColumnMapping({
+        date: 'Date',
+        amount: 'Amount',
+        payee: 'Payee',
+        category: 'Category',
+      });
+      hook.result.current.setImportConfig({
+        ...hook.result.current.importConfig,
+        defaultAccountId: 10,
+      });
+    });
+    await act(async () => {
+      await hook.result.current.generatePreview();
+    });
+    expect(hook.result.current.currentStep).toBe('preview');
+    return hook;
+  }
+  const importedCategories = () =>
+    mocks.mutate.mock.calls
+      .filter((call) => call[1].op === 'transactions.import')
+      .map((call) => call[1].payload.categoryId);
+
+  it('imports suggestions, changes and removals; the file and rules come first', async () => {
+    mocks.history = [coffee];
+    mocks.ruleFor = (payee) =>
+      payee === 'Ruled Cafe' ? { categoryId: 4, ruleName: 'Lunch' } : undefined;
+    file([
+      line('CORNER CAFE 1234'),
+      line('Corner Cafe'),
+      line('Corner Cafe'),
+      line('Corner Cafe', 'Food'),
+      line('Unknown Shop'),
+      line('Ruled Cafe'),
+    ]);
+    const { result } = await previewMapped();
+    const suggested = { source: 'history', suggestedId: 3, categoryId: 3 };
+    expect(result.current.previewData.map((r) => r.category)).toEqual([
+      suggested,
+      suggested,
+      suggested,
+      undefined,
+      undefined,
+      { source: 'rule', ruleName: 'Lunch', categoryName: 'Food' },
+    ]);
+    act(() => {
+      result.current.setRowCategory(1, 4);
+      result.current.setRowCategory(2, null);
+    });
+    await act(async () => {
+      await result.current.handleImport();
+    });
+    // The rule files the last row itself, right after it is added.
+    expect(importedCategories()).toEqual([3, 4, 2, 4, 2, 2]);
+  });
+
+  it('suggests nothing when switched off', async () => {
+    mocks.options = { suggestCategories: false, markCleared: true };
+    mocks.history = [coffee];
+    file([line('Corner Cafe')]);
+    const { result } = await previewMapped();
+    expect(result.current.previewData[0].category).toBeUndefined();
+    await act(async () => {
+      await result.current.handleImport();
+    });
+    expect(importedCategories()).toEqual([2]);
+  });
+
+  it('leaves a matched transaction alone', async () => {
+    mocks.history = [coffee];
+    mocks.plan.mockImplementation((rows) =>
+      rows.map((row: { index: number }) => ({
+        index: row.index,
+        status: 'needs-review',
+        candidates: [
+          { id: 50, date: '2026-09-01', inflow: 0, outflow: 5000, payee: 'Cafe', memo: '' },
+        ],
+        reason: '',
+        suggestMatch: true,
+      }))
+    );
+    file([line('Corner Cafe')]);
+    const { result } = await previewMapped();
+    await act(async () => {
+      await result.current.handleImport();
+    });
+    expect(mocks.mutate.mock.calls.map((call) => call[1].op)).toEqual([
+      'importHistory.match',
+      'transactions.setCleared',
+    ]);
+  });
+
+  it('asks for another look when a picked category was deleted meanwhile', async () => {
+    mocks.history = [coffee];
+    file([line('Corner Cafe')]);
+    const { result } = await previewMapped();
+    act(() => result.current.setRowCategory(0, 99));
+    await act(async () => {
+      await result.current.handleImport();
+    });
+    expect(importedCategories()).toEqual([]);
+    expect(result.current.error).toMatch(/review/);
+    expect(result.current.previewData[0].category).toMatchObject({ categoryId: 3 });
   });
 });

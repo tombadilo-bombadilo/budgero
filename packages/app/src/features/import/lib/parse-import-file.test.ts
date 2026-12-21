@@ -43,4 +43,37 @@ describe('parseImportFile', () => {
     await expect(parsing).rejects.toBeInstanceOf(UnsupportedImportFileError);
     await expect(parsing).rejects.toThrow(/Please upload a .+ file\./);
   });
+
+  it('parses UTF-16LE and UTF-16BE CSV files with BOMs', async () => {
+    const encodeUtf16 = (text: string, endian: 'le' | 'be', withBom = true) => {
+      const bomLen = withBom ? 2 : 0;
+      const out = new Uint8Array(bomLen + text.length * 2);
+      if (withBom) {
+        out[0] = endian === 'le' ? 0xff : 0xfe;
+        out[1] = endian === 'le' ? 0xfe : 0xff;
+      }
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        out[bomLen + i * 2] = endian === 'le' ? code & 0xff : code >> 8;
+        out[bomLen + i * 2 + 1] = endian === 'le' ? code >> 8 : code & 0xff;
+      }
+      return out;
+    };
+
+    const csv = 'Date,Payee,Amount\n2026-12-01,Café Müller,-12.50\n';
+    for (const [endian, withBom] of [
+      ['le', true],
+      ['be', true],
+      ['le', false],
+    ] as const) {
+      const file = new File([encodeUtf16(csv, endian, withBom)], 'statement.csv', {
+        type: 'text/csv',
+      });
+      const result = await parseImportFile(file, 0);
+      expect(result.data.headers).toEqual(['Date', 'Payee', 'Amount']);
+      expect(result.data.rows).toEqual([
+        { Date: '2026-12-01', Payee: 'Café Müller', Amount: '-12.50' },
+      ]);
+    }
+  });
 });

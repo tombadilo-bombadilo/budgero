@@ -1,10 +1,19 @@
+import { useLingui } from '@lingui/react/macro';
 import { Button } from '@shared/ui/button';
 import { Card, CardContent } from '@shared/ui/card';
-import { Calendar as CalendarIcon, Image, Pencil, StickyNote, Trash2 } from 'lucide-react';
+import {
+  Calendar as CalendarIcon,
+  FileText,
+  Image,
+  Pencil,
+  StickyNote,
+  Trash2,
+} from 'lucide-react';
 import { cn } from '@shared/lib/utils';
 import { formatCurrency } from '@entities/currency/lib/currency-utils';
 import { toDecimal } from '@budgero/core/browser';
 import type { Warranty } from '@budgero/core/browser';
+import { isPdfReceipt } from '../receipt-file';
 import { getStatus, StatusBadge } from './StatusBadge';
 
 interface WarrantyCardProps {
@@ -15,7 +24,7 @@ interface WarrantyCardProps {
   transactionLabel: (transactionId: number | null) => string;
   onEdit: (w: Warranty) => void;
   onDelete: (w: Warranty) => void;
-  onViewReceipt: (receipt: Uint8Array) => void;
+  onViewReceipt: (w: Warranty) => void;
 }
 
 /** Mobile card view of a single warranty (matches the accounts convention). */
@@ -29,6 +38,7 @@ export function WarrantyCard({
   onDelete,
   onViewReceipt,
 }: WarrantyCardProps) {
+  const { t } = useLingui();
   const status = getStatus(w.ExpiresAt);
   const hasNotes = w.Notes.trim().length > 0;
 
@@ -64,9 +74,16 @@ export function WarrantyCard({
                 variant="ghost"
                 size="sm"
                 className="h-8 w-8 p-0"
-                onClick={() => w.ReceiptImage && onViewReceipt(w.ReceiptImage)}
+                aria-label={
+                  isPdfReceipt(w.ReceiptImage) ? t`Download PDF receipt` : t`View receipt`
+                }
+                onClick={() => onViewReceipt(w)}
               >
-                <Image className="h-4 w-4" />
+                {isPdfReceipt(w.ReceiptImage) ? (
+                  <FileText className="h-4 w-4" />
+                ) : (
+                  <Image className="h-4 w-4" />
+                )}
               </Button>
             )}
             {hasNotes && (

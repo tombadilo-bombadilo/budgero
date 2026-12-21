@@ -95,6 +95,18 @@ Add a transfer by picking **Transfer: &lt;account&gt;** as the payee. Budgero cr
 
 When converting an existing transaction into a transfer—either by changing its payee to **Transfer: &lt;account&gt;** or selecting it (or both matching transactions in All Transactions) from the selection toolbar—Budgero lets you choose between **linking an existing transaction** in the target account or **creating a new matching transaction**. Likely counterparts (same amount within the window set under **Settings → Duplicate transactions**, or opposite-direction entries across currencies) are suggested first, and you can search the target account to pick any eligible transaction. Each linked side keeps its own date, cleared status, and amount, so both accounts still match your bank. Across currencies the received amount is the one your bank actually booked. To take a transfer apart again, pick **Convert to regular transaction** in the payee field of either side: both sides become regular transactions again and nothing is deleted, so a row your bank reported is never lost.
 
+### Convert several transactions at once
+
+Banks that round up card purchases, or a savings plan that moves money every week, leave you with many transactions that all go to the same account. Select them in the register, choose **Convert to transfers** and pick the other account once. All selected transactions must be in the same account. Money out and money in both work.
+
+Nothing changes until you confirm. The preview shows what happens to each transaction:
+
+- **Link**: the other account already has exactly one matching transaction. The two are linked, and nothing is added.
+- **Add**: there is no match, so Budgero adds the other side, marked as uncleared. Switch off **Add missing transactions** if both accounts are imported and you only want to link.
+- **Skip**: the transaction stays as it is, and the preview says why. For example it is reconciled, split or already a transfer, or there is more than one possible match. Skipped transactions stay selected, so you can convert them one by one.
+
+A match has the same amount and a date within the window under **Settings → Duplicate transactions**. Across currencies the amount may differ by a few percent, because banks use their own rates. The preview also shows the balance of both accounts before and after. One **Undo** reverses the whole batch.
+
 ## Time of day
 
 A transaction can carry an optional time next to its date. It's empty unless you set it, and it changes nothing about balances, budgets or months: those follow the date alone.
@@ -117,7 +129,7 @@ Click a column header in an account register or in All Transactions to sort by i
 
 Reconciling is the habit that keeps a budget trustworthy, whether you type transactions in or sync them: confirming that Budgero agrees with your bank.
 
-Every transaction has a status. New transactions you enter start **uncleared**; tap the **C** in the register once the transaction shows up in your bank, and it becomes **cleared**. Bank-file imports arrive cleared, and so do posted transactions from [bank sync](/docs/bank-sync-enable-banking). The account header shows your **Cleared** balance next to the full balance — the cleared one is what your bank should show.
+Every transaction has a status. New transactions you enter start **uncleared**, unless you mark them **Cleared** in the add form or in the status column of the new row; tap the **C** in the register once the transaction shows up in your bank, and it becomes **cleared**. Transactions in a **Cash** account start cleared, because no bank has to confirm them; you can still switch that off. Bank-file imports arrive cleared, and so do posted transactions from [bank sync](/docs/bank-sync-enable-banking). The account header shows your **Cleared** balance next to the full balance — the cleared one is what your bank should show.
 
 1. Open the account and mark the transactions your bank has already posted as cleared.
 2. Click **Reconcile** and enter the balance your bank shows. Budgero compares it with the cleared balance.

@@ -3,10 +3,18 @@ import { Fragment } from 'react';
 import { Button } from '@shared/ui/button';
 import { Card } from '@shared/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@shared/ui/table';
-import { Calendar as CalendarIcon, Image, Pencil, StickyNote, Trash2 } from 'lucide-react';
+import {
+  Calendar as CalendarIcon,
+  FileText,
+  Image,
+  Pencil,
+  StickyNote,
+  Trash2,
+} from 'lucide-react';
 import { formatCurrency } from '@entities/currency/lib/currency-utils';
 import { toDecimal } from '@budgero/core/browser';
 import type { Warranty } from '@budgero/core/browser';
+import { isPdfReceipt } from '../receipt-file';
 import { getStatus, StatusBadge } from './StatusBadge';
 
 interface WarrantyTableProps {
@@ -17,7 +25,7 @@ interface WarrantyTableProps {
   transactionLabel: (transactionId: number | null) => string;
   onEdit: (w: Warranty) => void;
   onDelete: (w: Warranty) => void;
-  onViewReceipt: (receipt: Uint8Array) => void;
+  onViewReceipt: (w: Warranty) => void;
 }
 
 /** Desktop table view of warranties (matches the accounts convention). */
@@ -103,9 +111,16 @@ export function WarrantyTable({
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => w.ReceiptImage && onViewReceipt(w.ReceiptImage)}
+                        aria-label={
+                          isPdfReceipt(w.ReceiptImage) ? t`Download PDF receipt` : t`View receipt`
+                        }
+                        onClick={() => onViewReceipt(w)}
                       >
-                        <Image className="h-4 w-4" />
+                        {isPdfReceipt(w.ReceiptImage) ? (
+                          <FileText className="h-4 w-4" />
+                        ) : (
+                          <Image className="h-4 w-4" />
+                        )}
                       </Button>
                     ) : (
                       <span className="text-muted-foreground text-sm">—</span>

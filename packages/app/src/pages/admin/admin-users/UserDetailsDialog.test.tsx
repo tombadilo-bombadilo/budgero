@@ -52,7 +52,6 @@ const details: AdminUserDetails = {
     lastMutation: {
       id: 'mut_1',
       spaceId: 'space_1',
-      op: 'transactions.add',
       version: 12,
       timestamp: '2026-03-14T08:00:00Z',
     },

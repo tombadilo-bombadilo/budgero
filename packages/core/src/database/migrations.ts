@@ -95,6 +95,13 @@ const ORPHAN_CLEANUP_STEPS: {
     label: 'orphaned goals',
     guardTable: 'goals',
   },
+  {
+    table: 'goal_pauses',
+    fkColumn: 'GoalID',
+    parent: 'goals',
+    label: 'pauses of missing goals',
+    guardTable: 'goal_pauses',
+  },
   // 5. Orphaned categories (budget or category group doesn't exist)
   {
     table: 'categories',

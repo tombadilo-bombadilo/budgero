@@ -22,6 +22,8 @@ import {
   ArrowUpFromLine,
   CalendarClock,
   Flag,
+  Pause,
+  Play,
 } from 'lucide-react';
 import { cn } from '@shared/lib/utils';
 import { formatMilli, toDecimal } from '@shared/lib/currency/milli';
@@ -33,6 +35,7 @@ import {
   GoalCalculations,
   GoalType,
   getCycleMonths,
+  isGoalPaused,
 } from '@budgero/core/browser';
 import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
 import { Progress } from '@shared/ui/progress';
@@ -43,6 +46,7 @@ import { GoalMessageFormatter } from '@features/goal-management/ui/GoalMessageFo
 import { translateGoalText } from '@features/goal-management/lib/core-goal-text';
 import { useUiStore } from '@shared/store/useUiStore';
 import { formatPlainDate } from '@shared/lib/date-format';
+import { formatMonthLabel } from '@shared/lib/date-utils';
 import { describeLocalizedGoalCycle } from '../lib/goal-cycle-label';
 import { describeGoalTarget } from '../lib/goal-currency';
 import { formatGoalText } from '../lib/format-goal-text';
@@ -256,6 +260,42 @@ function GoalControls({
   );
 }
 
+interface GoalPauseButtonProps {
+  paused: boolean;
+  /** The month on screen (YYYY-MM): the only one the button changes. */
+  month: string;
+  onToggle: () => void;
+  disabled?: boolean;
+  className?: string;
+}
+
+function GoalPauseButton({ paused, month, onToggle, disabled, className }: GoalPauseButtonProps) {
+  const monthLabel = formatMonthLabel(month);
+  return (
+    <Button
+      variant={paused ? 'outline' : 'ghost'}
+      size="sm"
+      className={cn(
+        'h-auto min-h-7 px-2 py-1 text-xs whitespace-normal',
+        !paused && 'text-muted-foreground',
+        className
+      )}
+      onClick={onToggle}
+      disabled={disabled}
+      data-testid="goal-pause-toggle"
+    >
+      {paused ? (
+        <Play className="h-3.5 w-3.5 shrink-0" />
+      ) : (
+        <Pause className="h-3.5 w-3.5 shrink-0" />
+      )}
+      <span>
+        {paused ? <Trans>Resume for {monthLabel}</Trans> : <Trans>Pause for {monthLabel}</Trans>}
+      </span>
+    </Button>
+  );
+}
+
 interface GoalCardProps {
   goal: Goal | null;
   categoryName: string;
@@ -265,6 +305,9 @@ interface GoalCardProps {
   onEdit?: () => void;
   onDelete?: () => void;
   onCreate?: () => void;
+  /** Pauses or resumes the goal for currentMonth; omitted when it can't be (past months). */
+  onTogglePause?: () => void;
+  isPauseSaving?: boolean;
   compact?: boolean;
   className?: string;
   highlightCreate?: boolean;
@@ -285,6 +328,8 @@ export function GoalCard({
   onEdit,
   onDelete,
   onCreate,
+  onTogglePause,
+  isPauseSaving = false,
   compact = false,
   className,
   highlightCreate = false,
@@ -369,6 +414,111 @@ export function GoalCard({
     }
   };
 
+  const paused = isGoalPaused(goal, currentMonth);
+  const pauseButton = onTogglePause ? (
+    <GoalPauseButton
+      paused={paused}
+      month={currentMonth}
+      onToggle={onTogglePause}
+      disabled={isPauseSaving}
+    />
+  ) : null;
+
+  // Paused for the month on screen: what the goal is, and the way back. No
+  // progress, status or advice, and one layout for the row and the panel.
+  if (paused) {
+    const monthLabel = formatMonthLabel(currentMonth);
+    return (
+      <div
+        className={cn(
+          'space-y-2 text-muted-foreground',
+          compact &&
+            'rounded-xl border border-border/70 bg-muted/40 p-2.5 text-xs dark:border-white/10 dark:bg-white/[0.04]',
+          className
+        )}
+        data-testid="goal-card-paused"
+      >
+        <div className="flex items-start justify-between gap-2">
+          <CardTitle
+            className={cn(
+              'flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 break-words',
+              compact ? 'text-xs font-semibold' : 'text-base'
+            )}
+          >
+            <span className="flex min-w-0 items-start gap-1.5">
+              <span className="mt-[0.1em] shrink-0">{getGoalTypeIcon()}</span>
+              <span className="min-w-0">{getGoalTypeLabel()}</span>
+            </span>
+            {cadenceLabel && (
+              <Badge
+                variant="outline"
+                className="max-w-full shrink whitespace-normal text-left text-[0.5625rem] uppercase tracking-wide text-muted-foreground"
+              >
+                <Trans>Repeats {cadenceLabel}</Trans>
+              </Badge>
+            )}
+            <Badge variant="secondary" className="text-[0.625rem] text-muted-foreground">
+              <Trans>Paused</Trans>
+            </Badge>
+          </CardTitle>
+          {onEdit && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="-mt-1 h-7 w-7 shrink-0"
+              onClick={onEdit}
+              title={t`Edit Goal`}
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+            </Button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
+          <span>
+            <Trans>Target</Trans>
+          </span>
+          <span className="font-mono tabular-nums">
+            {targetDisplay?.target}
+            {targetDisplay?.converted && ` ≈ ${targetDisplay.converted}`}
+          </span>
+        </div>
+
+        <p className="text-xs">
+          <Trans>
+            This goal is paused for {monthLabel}. It gets no automatic funding or progress that
+            month.
+          </Trans>
+        </p>
+
+        {timeframeLabel && (
+          <p className="text-xs" data-testid="goal-timeframe-label">
+            <Trans>Applies: {timeframeLabel}</Trans>
+          </p>
+        )}
+
+        {(pauseButton || onDelete) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2">
+            {pauseButton}
+            {onDelete && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="ml-auto h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
+                onClick={onDelete}
+              >
+                <Trans>
+                  <Trash2 className="mr-1 h-3.5 w-3.5" />
+                  Delete
+                </Trans>
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   // Compact view for embedded use (like in budget table)
   if (compact && !localExpanded) {
     return (
@@ -434,6 +584,7 @@ export function GoalCard({
             />
           </div>
         </div>
+        {pauseButton && <div className="-ml-2 pt-1">{pauseButton}</div>}
       </div>
     );
   }
@@ -667,9 +818,9 @@ export function GoalCard({
           </p>
         )}
 
-        {/* Footer: the explanation on demand, and delete. */}
+        {/* Footer: the explanation on demand, pause for this month, and delete. */}
         <Collapsible open={howOpen} onOpenChange={setHowOpen}>
-          <div className="flex items-center justify-between gap-2 border-t pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2">
             <CollapsibleTrigger asChild>
               <button
                 type="button"
@@ -682,6 +833,7 @@ export function GoalCard({
                 <Trans>How it works</Trans>
               </button>
             </CollapsibleTrigger>
+            {pauseButton}
             {onDelete && (
               <Button
                 variant="ghost"

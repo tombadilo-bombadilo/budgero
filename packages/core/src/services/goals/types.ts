@@ -86,6 +86,12 @@ export interface Goal {
   TargetConverted?: MilliUnits;
   /** Computed on read, never stored: where TargetConverted's rate came from. */
   TargetRateSource?: GoalRateSource;
+  /**
+   * Computed on read, never stored here (table goal_pauses): the months
+   * (YYYY-MM, sorted) the category's goal is paused in, over its whole chain
+   * of timeframes. Set only when there are any. Read it with isGoalPaused().
+   */
+  PausedMonths?: string[];
   BudgetID?: number;
 }
 
@@ -99,7 +105,22 @@ export interface Goal {
 export type GoalRateSource = 'custom' | 'official' | 'manual' | 'stale' | 'missing';
 
 /** Goal fields that exist only on read (never written to the goals table). */
-export const COMPUTED_GOAL_FIELDS = ['TargetConverted', 'TargetRateSource'] as const;
+export const COMPUTED_GOAL_FIELDS = [
+  'TargetConverted',
+  'TargetRateSource',
+  'PausedMonths',
+] as const;
+
+/**
+ * True when this goal is paused in `month` (YYYY-MM): for that month it has
+ * no target, progress, status or funding need, and it is left out of reports.
+ */
+export function isGoalPaused(
+  goal: Pick<Goal, 'PausedMonths'> | null | undefined,
+  month: string
+): boolean {
+  return goal?.PausedMonths?.includes(month) ?? false;
+}
 
 /** A goal object without its computed fields: the stored row. */
 export function goalRow<T extends Partial<Goal>>(goal: T): T {

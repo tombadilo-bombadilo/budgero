@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRuntime } from '@shared/runtime/runtime-provider';
 import { executeSpaceMutation } from '@shared/runtime/mutation-router';
 import { useSpaceQuery } from '@shared/api/useSpaceQuery';
@@ -14,13 +14,28 @@ export function useWarranties(budgetId: number) {
   });
 }
 
+/**
+ * Writes a receipt straight to the open budget: binary blobs can't be
+ * serialized for the sync transport, so it syncs through the encrypted DB
+ * snapshot. The mutation before it already refetched the list without the
+ * receipt, so the list is refreshed here.
+ */
+function useSaveReceipt() {
+  const runtime = useRuntime();
+  const queryClient = useQueryClient();
+  return async (id: number, receiptImage: Uint8Array | null) => {
+    runtime.services().warranties.update({ id, receiptImage });
+    void queryClient.invalidateQueries({ queryKey: [WARRANTIES_QUERY_KEY] });
+    await runtime.finalizeOutOfBandMutation({ uploadSnapshot: true });
+  };
+}
+
 export function useCreateWarranty() {
   const runtime = useRuntime();
+  const saveReceipt = useSaveReceipt();
   return useMutation<number, Error, CreateWarrantyInput>({
     mutationFn: async (input) => {
-      // Strip receiptImage from the sync payload — binary blobs can't be
-      // serialized for the sync transport.  The image is written directly
-      // via the service and syncs through the encrypted DB snapshot.
+      // The receipt can't travel in the sync payload (see useSaveReceipt).
       const { receiptImage, ...syncPayload } = input;
       const result = await executeSpaceMutation<number>(runtime, {
         op: 'warranties.create',
@@ -28,8 +43,7 @@ export function useCreateWarranty() {
         meta: { label: 'useCreateWarranty' },
       });
       if (receiptImage) {
-        runtime.services().warranties.update({ id: result, receiptImage });
-        await runtime.finalizeOutOfBandMutation({ uploadSnapshot: true });
+        await saveReceipt(result, receiptImage);
       }
       return result;
     },
@@ -38,9 +52,10 @@ export function useCreateWarranty() {
 
 export function useUpdateWarranty() {
   const runtime = useRuntime();
+  const saveReceipt = useSaveReceipt();
   return useMutation<void, Error, UpdateWarrantyInput & { budgetId: number }>({
     mutationFn: async ({ budgetId: _budgetId, ...input }) => {
-      // Strip receiptImage from the sync payload (see useCreateWarranty).
+      // Strip receiptImage from the sync payload (see useSaveReceipt).
       const { receiptImage, ...syncPayload } = input;
       await executeSpaceMutation<void>(runtime, {
         op: 'warranties.update',
@@ -48,8 +63,7 @@ export function useUpdateWarranty() {
         meta: { label: 'useUpdateWarranty' },
       });
       if (receiptImage !== undefined) {
-        runtime.services().warranties.update({ id: input.id, receiptImage });
-        await runtime.finalizeOutOfBandMutation({ uploadSnapshot: true });
+        await saveReceipt(input.id, receiptImage);
       }
     },
   });

@@ -23,6 +23,7 @@ const fixtures = vi.hoisted(() => ({
     { ID: 42, BudgetID: 4, Currency: 'USD', Type: 'savings', OnBudget: true },
     { ID: 43, BudgetID: 4, Currency: 'EUR', Type: 'checking', OnBudget: true },
     { ID: 44, BudgetID: 4, Currency: 'USD', Type: 'savings', OnBudget: false },
+    { ID: 45, BudgetID: 4, Currency: 'USD', Type: 'Cash', OnBudget: true },
     { ID: 51, BudgetID: 5, Currency: 'USD', Type: 'checking', OnBudget: true },
   ],
   labels: [{ ID: 8, BudgetID: 4, Name: 'Budget A label', Color: '#22AA44', UsageCount: 0 }],
@@ -276,6 +277,116 @@ describe('add transaction defaults', () => {
     remember(4, { category: 'Groceries', accountId: '41', labelId: 8 });
     const form = openForm(4, 42);
     expect(form.result.current.form.selectedFromAccount).toBe('42');
+  });
+});
+
+describe('adding from an account page', () => {
+  const rememberBoth = () =>
+    localStorage.setItem(
+      getLastUsedTransactionStorageKey(fixtures.spaceId, 4)!,
+      JSON.stringify({ outflow: { accountId: '41' }, inflow: { accountId: '42' } })
+    );
+  const open = (keepSelectedAccount: boolean) => {
+    fixtures.budgetId = 4;
+    rememberBoth();
+    const view = renderHook(() =>
+      useAddTransactionForm({
+        budgetId: 4,
+        selectedAccountId: 41,
+        keepSelectedAccount,
+        onAddTransaction: vi.fn(),
+        onAddTransfer: vi.fn(),
+        onCancel: vi.fn(),
+      })
+    );
+    act(() => view.result.current.form.setTransactionType('inflow'));
+    return view.result.current.form.selectedFromAccount;
+  };
+
+  it("keeps the page's account when the type changes", () => {
+    expect(open(true)).toBe('41');
+  });
+
+  it("uses the type's last account elsewhere", () => {
+    expect(open(false)).toBe('42');
+  });
+});
+
+describe('cleared at entry', () => {
+  const CLEARED_ARG = 13;
+
+  const fill = (form: ReturnType<typeof openForm>) =>
+    act(() => {
+      form.result.current.form.setCategory('Groceries');
+      form.result.current.form.setAmount(asMilli(1000));
+    });
+
+  it('saves uncleared by default, and cleared once per mark', async () => {
+    const form = openForm(4, 41);
+    fill(form);
+    await act(() => form.result.current.handleSubmit(true));
+    expect(form.save.mock.calls[0][CLEARED_ARG]).toBeUndefined();
+
+    fill(form);
+    act(() => form.result.current.form.setCleared(true));
+    await act(() => form.result.current.handleSubmit(true));
+    expect(form.save.mock.calls[1][CLEARED_ARG]).toBe(true);
+    // The next one starts uncleared.
+    expect(form.result.current.form.cleared).toBe(false);
+  });
+
+  it('starts cleared in a Cash account, and can be switched off', async () => {
+    const form = openForm(4, 45);
+    fill(form);
+    expect(form.result.current.form.cleared).toBe(true);
+    await act(() => form.result.current.handleSubmit(true));
+    expect(form.save.mock.calls[0][CLEARED_ARG]).toBe(true);
+
+    fill(form);
+    act(() => form.result.current.form.setCleared(false));
+    await act(() => form.result.current.handleSubmit(true));
+    expect(form.save.mock.calls[1][CLEARED_ARG]).toBe(false);
+
+    // The account decides until the user does.
+    act(() => form.result.current.form.setFromAccount('41'));
+    expect(form.result.current.form.cleared).toBe(false);
+  });
+
+  it('marks a split transaction too', async () => {
+    const form = openForm(4, 41);
+    fill(form);
+    act(() => {
+      form.result.current.form.setCleared(true);
+      form.result.current.setIsSplit(true);
+      form.result.current.setSplitLines([
+        { id: 'a', categoryId: 1, inflow: asMilli(0), outflow: asMilli(400) },
+        { id: 'b', categoryId: 2, inflow: asMilli(0), outflow: asMilli(600) },
+      ] as never);
+    });
+    await act(() => form.result.current.handleSubmit());
+    expect(form.save.mock.calls[0][CLEARED_ARG]).toBe(true);
+  });
+
+  it('marks a transfer', async () => {
+    fixtures.budgetId = 4;
+    const onAddTransfer = vi.fn().mockResolvedValue({ sourceId: 1, destinationId: 2 });
+    const view = renderHook(() =>
+      useAddTransactionForm({
+        budgetId: 4,
+        selectedAccountId: 41,
+        onAddTransaction: vi.fn(),
+        onAddTransfer,
+        onCancel: vi.fn(),
+      })
+    );
+    act(() => {
+      view.result.current.form.setTransactionType('transfer');
+      view.result.current.form.setToAccount('42');
+      view.result.current.form.setAmount(asMilli(1000));
+      view.result.current.form.setCleared(true);
+    });
+    await act(() => view.result.current.handleSubmit());
+    expect(onAddTransfer).toHaveBeenCalledWith(expect.objectContaining({ cleared: true }));
   });
 });
 

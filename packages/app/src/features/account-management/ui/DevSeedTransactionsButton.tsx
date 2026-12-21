@@ -115,7 +115,7 @@ export function DevSeedTransactionsButton() {
       toast.success(t`Seeded ${created.toLocaleString()} transactions`, {
         description: plural(activeAccounts.length, {
           one: `Distributed across # active account.`,
-          other: `Distributed across # active accounts.`
+          other: `Distributed across # active accounts.`,
         }),
       });
     } catch (error) {
