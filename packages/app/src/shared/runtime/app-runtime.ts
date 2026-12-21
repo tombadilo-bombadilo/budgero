@@ -259,7 +259,9 @@ export class AppRuntime {
       runContinuousRules: true,
       runRules: (budgetId, transactionIds) =>
         this.runContinuousRules(budgetId, transactionIds, {
-          skipInvalidate: isTransactionAdd && spec.meta?.skipInvalidate === true,
+          skipInvalidate:
+            spec.meta?.skipInvalidate === true &&
+            (isTransactionAdd || spec.meta.deferRuleInvalidation === true),
           recordUndo: this.recordsRuleUndo(spec),
           analytics: spec.op === 'transactions.import' ? 'import' : 'on_add',
         }),

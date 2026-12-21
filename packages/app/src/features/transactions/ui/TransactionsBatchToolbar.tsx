@@ -51,8 +51,10 @@ import { ManualRatePrompt } from '@features/currencies/ui/ManualRatePrompt';
 import { getLocalOrManualRate, saveManualRate } from '@entities/currency/lib/currency-utils';
 import { getTodayISO } from '@shared/lib/date-utils';
 import { toastError } from '@shared/lib/errors';
+import { cn } from '@shared/lib/utils';
 import { splitExistingSelection } from '@features/transactions/lib/selection';
 import { useTransferConversionActions } from '@features/transactions/api/transfer-conversion-context';
+import { getBulkTransferAction } from '@features/transactions/lib/bulk-transfer';
 import { getTransferToolbarAction } from '@features/transactions/lib/transfer-conversion';
 import { confirmReconciledChange } from './reconciled-edit/reconciled-edit-confirm';
 import { guardRow } from './reconciled-edit/reconcile-guard';
@@ -60,6 +62,8 @@ import { guardRow } from './reconciled-edit/reconcile-guard';
 interface TransactionsBatchToolbarProps {
   selectedRowIds: number[];
   clearSelection: () => void;
+  /** Drops only these rows from the selection. */
+  deselectRows: (ids: number[]) => void;
   onCreateRecurring?: (transaction: GetTransactionsByAccountRow) => void;
   /** Register rows the selection refers to. */
   rows: GetTransactionsByAccountRow[];
@@ -68,6 +72,7 @@ interface TransactionsBatchToolbarProps {
 export function TransactionsBatchToolbar({
   selectedRowIds,
   clearSelection,
+  deselectRows,
   onCreateRecurring,
   rows,
 }: TransactionsBatchToolbarProps) {
@@ -121,6 +126,33 @@ export function TransactionsBatchToolbar({
         : null,
     [accountsData, selectedAccount?.ID, selectedTransactions, transferActions]
   );
+  const bulkTransferAction = React.useMemo(
+    () =>
+      transferActions && !transferAction
+        ? getBulkTransferAction({
+            selectedTransactions,
+            accounts: accountsData,
+            fallbackAccountId: selectedAccount?.ID,
+          })
+        : null,
+    [accountsData, selectedAccount?.ID, selectedTransactions, transferAction, transferActions]
+  );
+
+  const handleBulkTransfer = () => {
+    if (!transferActions || !bulkTransferAction) return;
+    if (bulkTransferAction.kind === 'mixed-accounts') {
+      toast.info(t`Select transactions from one account`, {
+        description: t`These transactions are in different accounts. Transactions can be converted to transfers together only when they are all in the same account.`,
+      });
+      return;
+    }
+    // Skipped rows stay selected, so they can be looked at one by one.
+    transferActions.requestBulkConversion(
+      bulkTransferAction.accountId,
+      bulkTransferAction.transactionIds,
+      { onConverted: deselectRows }
+    );
+  };
 
   const hasUncategorized = selectedTransactions.some((t) => !t.CategoryID || t.CategoryID === 0);
   const uncategorizedCount = selectedTransactions.filter(
@@ -345,6 +377,25 @@ export function TransactionsBatchToolbar({
             }
           >
             <ArrowLeftRight className="h-3 w-3" />
+          </Button>
+        )}
+        {bulkTransferAction && (
+          <Button
+            variant="outline"
+            size="sm"
+            className={cn(
+              'h-8 gap-1.5 px-2.5 text-xs',
+              bulkTransferAction.kind === 'mixed-accounts' && 'opacity-60'
+            )}
+            title={
+              bulkTransferAction.kind === 'mixed-accounts'
+                ? t`Select transactions from one account`
+                : undefined
+            }
+            onClick={handleBulkTransfer}
+          >
+            <ArrowLeftRight className="h-3 w-3" />
+            <Trans>Convert to transfers</Trans>
           </Button>
         )}
         {canCreateRecurring && singleSelectedTransaction && (

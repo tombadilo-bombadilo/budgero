@@ -49,6 +49,7 @@ import { useCategoryGroups } from '@entities/category/api/useCategories';
 import { usePayees } from '@entities/payee/api/usePayees';
 import { useInlineTransactionEntryEnabled } from '@shared/contexts/InlineTransactionEntryContext';
 import { setInlineAddTarget } from '@features/transactions/model/inline-add-target';
+import { useBulkTransferConversion } from '@features/transactions/api/useBulkTransferConversion';
 import { useTransferConversion } from '../api/useTransferConversion';
 import { TransferConversionProvider } from '../api/transfer-conversion-context';
 import type { TransactionEditorDirectories } from './desktop-table/transaction-editor-types';
@@ -273,13 +274,19 @@ export function TransactionsTable({
   // "Transfer: Account" payee choices: convert a row to a transfer and back. The
   // payee cells reach these through context, so other surfaces are unaffected.
   const transferConversion = useTransferConversion({ rows: rawData, accounts });
+  const { requestBulkConversion, bulkDialog } = useBulkTransferConversion({
+    rows: rawData,
+    accounts,
+  });
   const transferConversionActions = React.useMemo(
     () => ({
       requestConversion: transferConversion.requestConversion,
       requestLinkPair: transferConversion.requestLinkPair,
       requestUnlink: transferConversion.requestUnlink,
+      requestBulkConversion,
     }),
     [
+      requestBulkConversion,
       transferConversion.requestConversion,
       transferConversion.requestLinkPair,
       transferConversion.requestUnlink,
@@ -755,6 +762,7 @@ export function TransactionsTable({
         </div>
 
         {transferConversion.dialog}
+        {bulkDialog}
 
         {/* Batch Toolbar - Centered with max width like dashboard */}
         {numSelected > 0 && (
@@ -763,6 +771,13 @@ export function TransactionsTable({
               <TransactionsBatchToolbar
                 selectedRowIds={selectedRowIds}
                 clearSelection={() => setRowSelection({})}
+                deselectRows={(ids) =>
+                  setRowSelection((current) => {
+                    const next = { ...current };
+                    for (const id of ids) delete next[id];
+                    return next;
+                  })
+                }
                 onCreateRecurring={onCreateRecurringFromSelection}
                 rows={rawData}
               />

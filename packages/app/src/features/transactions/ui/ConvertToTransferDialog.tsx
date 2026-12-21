@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { parseISO } from 'date-fns';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { ArrowLeftRight, Check, Info, Link2, Plus, Search } from 'lucide-react';
@@ -7,7 +6,6 @@ import type { Account, TransferLinkCandidate } from '@budgero/core/browser';
 import { formatNativeAmount } from '@entities/currency/lib/currency-utils';
 import { formatLocalRate } from '@entities/currency/lib/local-format';
 import { ExchangeDifferenceNote } from '@entities/currency/ui/ExchangeDifferenceNote';
-import { formatDate } from '@shared/lib/date-format';
 import { cn } from '@shared/lib/utils';
 import { Badge } from '@shared/ui/badge';
 import { Button } from '@shared/ui/button';
@@ -25,6 +23,7 @@ import { RadioGroup, RadioGroupItem } from '@shared/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
 import { Spinner } from '@shared/ui/spinner';
 import { calculateImpliedTransferRate } from '@features/transactions/ui/add-transaction/add-transaction.utils';
+import { formatShortDate } from '@features/transactions/lib/short-date';
 import { conversionReplacesCategory } from '@features/transactions/lib/transfer-payee-options';
 import type {
   ConvertibleTransaction,
@@ -72,14 +71,6 @@ interface ConvertToTransferDialogProps {
 type ConversionMode = 'link' | 'create';
 
 const EMPTY_CANDIDATES: RankedTransferLinkCandidate[] = [];
-
-function formatShortDate(iso: string): string {
-  try {
-    return formatDate(parseISO(iso.slice(0, 10)), 'MMM d, yyyy');
-  } catch {
-    return iso.slice(0, 10);
-  }
-}
 
 export function ConvertToTransferDialog({
   open,

@@ -5,6 +5,11 @@ export interface TransferConversionCallOptions {
   onSuccess?: () => void;
 }
 
+export interface BulkTransferCallOptions {
+  /** Called with the converted transactions; skipped ones are not in the list. */
+  onConverted?: (convertedIds: number[]) => void;
+}
+
 export interface TransferConversionActions {
   /**
    * Open the unified transfer flow for `transactionId`. When `counterpartAccountId`
@@ -21,6 +26,12 @@ export interface TransferConversionActions {
     secondaryTransactionId: number,
     options?: TransferConversionCallOptions
   ) => void | Promise<void>;
+  /** Preview and convert several transactions of one account at once. */
+  requestBulkConversion: (
+    accountId: number,
+    transactionIds: number[],
+    options?: BulkTransferCallOptions
+  ) => void;
   /** Turn a transfer row back into a plain transaction. */
   requestUnlink: (transactionId: number) => void | Promise<void>;
 }
