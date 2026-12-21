@@ -110,6 +110,18 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: 'fixed',
+        title: 'Warranty receipts show at once',
+        description:
+          'A receipt you attached, replaced or removed only showed in the list after you opened the app again.',
+      },
+      {
+        type: 'fixed',
+        title: 'Top bar in narrow windows',
+        description:
+          'In a narrow window, or with the sidebar open, the page path could wrap over several lines and push buttons off the screen.',
+      },
+      {
+        type: 'fixed',
         title: 'Saving on some devices',
         description:
           'When the browser briefly refused to read the local budget file, saving failed. Budgero now tries again.',

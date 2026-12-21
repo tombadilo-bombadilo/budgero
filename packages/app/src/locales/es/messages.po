@@ -18151,10 +18151,6 @@ msgstr "Recibo"
 msgid "Receipt (photo or PDF)"
 msgstr "Recibo (foto o PDF)"
 
-#: src/pages/warranties/components/WarrantyFormDialog.tsx
-#~ msgid "Receipt Image"
-#~ msgstr "Imagen del recibo"
-
 #: src/features/ai/ui/receipt-scanner/ReceiptPreview.tsx
 msgid "Receipt preview"
 msgstr "Vista previa del recibo"
@@ -18758,10 +18754,6 @@ msgstr "Alquiler / Hipoteca"
 #: src/features/budgeting/ui/BudgetToolbar.tsx
 msgid "Reorder categories"
 msgstr "Reordenar categorías"
-
-#: src/features/account-management/ui/AccountOrderCard.tsx
-#~ msgid "Reorder how accounts appear in the sidebar and the mobile navigation. On-budget and off-budget accounts are ordered separately."
-#~ msgstr "Reordena cómo aparecen las cuentas en la barra lateral y en la navegación móvil. Las cuentas en el presupuesto y fuera del presupuesto se ordenan por separado."
 
 #: src/features/transactions/ui/add-transaction/RecurringOptionsSection.tsx
 msgid "Repeat every"
@@ -23696,10 +23688,6 @@ msgstr "Las transacciones se restauraron a sus valores anteriores."
 msgid "Transactions you add start uncleared; select the circle once your bank shows one (imported ones and those in cash accounts arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
 msgstr "Las transacciones que añades empiezan sin confirmar; selecciona el círculo cuando tu banco la muestre (las importadas y las de cuentas de efectivo llegan confirmadas). En la página de una cuenta, los botones «Sin confirmar» y «Sin categorizar» bajo la búsqueda muestran solo esas."
 
-#: src/features/page-guides/ui/guide-content.tsx
-#~ msgid "Transactions you add start uncleared; select the circle once your bank shows one (imported ones arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
-#~ msgstr "Las transacciones que añades empiezan sin confirmar; selecciona el círculo cuando tu banco la muestre (las importadas llegan confirmadas). En la página de una cuenta, los botones «Sin confirmar» y «Sin categorizar» bajo la búsqueda muestran solo esas."
-
 #: src/features/import/ui/steps/configure/ImportOptionsPanel.tsx
 msgid "Transactions you already entered that match a row are marked cleared too."
 msgstr "Las transacciones que ya registraste y coinciden con una fila también se marcan como confirmadas."
@@ -25195,11 +25183,6 @@ msgstr "Lo que queda del presupuesto y el gasto a lo largo del tiempo."
 #: src/features/rules/ui/RuleSummary.tsx
 msgid "When"
 msgstr "Cuando"
-
-#. placeholder {0}: targetAccount.Name
-#: src/features/transactions/ui/BulkTransferDialog.tsx
-#~ msgid "When {0} has no matching transaction, Budgero adds the other side as uncleared. Switch it off to only link existing transactions."
-#~ msgstr "Cuando {0} no tiene una transacción que coincida, Budgero añade el otro lado como sin confirmar. Desactívalo para vincular solo transacciones existentes."
 
 #. placeholder {0}: targetAccount.Name
 #: src/features/transactions/ui/BulkTransferDialog.tsx

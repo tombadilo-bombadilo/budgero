@@ -18153,10 +18153,6 @@ msgstr "Receipt"
 msgid "Receipt (photo or PDF)"
 msgstr "Receipt (photo or PDF)"
 
-#: src/pages/warranties/components/WarrantyFormDialog.tsx
-#~ msgid "Receipt Image"
-#~ msgstr "Receipt Image"
-
 #: src/features/ai/ui/receipt-scanner/ReceiptPreview.tsx
 msgid "Receipt preview"
 msgstr "Receipt preview"
@@ -18760,10 +18756,6 @@ msgstr "Rent / Mortgage"
 #: src/features/budgeting/ui/BudgetToolbar.tsx
 msgid "Reorder categories"
 msgstr "Reorder categories"
-
-#: src/features/account-management/ui/AccountOrderCard.tsx
-#~ msgid "Reorder how accounts appear in the sidebar and the mobile navigation. On-budget and off-budget accounts are ordered separately."
-#~ msgstr "Reorder how accounts appear in the sidebar and the mobile navigation. On-budget and off-budget accounts are ordered separately."
 
 #: src/features/transactions/ui/add-transaction/RecurringOptionsSection.tsx
 msgid "Repeat every"
@@ -23698,10 +23690,6 @@ msgstr "Transactions were restored to their previous values."
 msgid "Transactions you add start uncleared; select the circle once your bank shows one (imported ones and those in cash accounts arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
 msgstr "Transactions you add start uncleared; select the circle once your bank shows one (imported ones and those in cash accounts arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
 
-#: src/features/page-guides/ui/guide-content.tsx
-#~ msgid "Transactions you add start uncleared; select the circle once your bank shows one (imported ones arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
-#~ msgstr "Transactions you add start uncleared; select the circle once your bank shows one (imported ones arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
-
 #: src/features/import/ui/steps/configure/ImportOptionsPanel.tsx
 msgid "Transactions you already entered that match a row are marked cleared too."
 msgstr "Transactions you already entered that match a row are marked cleared too."
@@ -25197,11 +25185,6 @@ msgstr "What’s left of the budget, and spending over time."
 #: src/features/rules/ui/RuleSummary.tsx
 msgid "When"
 msgstr "When"
-
-#. placeholder {0}: targetAccount.Name
-#: src/features/transactions/ui/BulkTransferDialog.tsx
-#~ msgid "When {0} has no matching transaction, Budgero adds the other side as uncleared. Switch it off to only link existing transactions."
-#~ msgstr "When {0} has no matching transaction, Budgero adds the other side as uncleared. Switch it off to only link existing transactions."
 
 #. placeholder {0}: targetAccount.Name
 #: src/features/transactions/ui/BulkTransferDialog.tsx
