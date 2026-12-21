@@ -68,6 +68,8 @@ export interface AddTransactionRecurringOptions {
 export interface AddTransactionFormProps {
   budgetId: number;
   selectedAccountId?: number;
+  /** Added from the account's own page: changing the type keeps that account. */
+  keepSelectedAccount?: boolean;
   onAddTransaction: UseAddTransactionFormOptions['onAddTransaction'];
   onAddTransfer: (request: AddTransferRequest) => Promise<AddTransferResult>;
   onCancel: () => void;
@@ -109,6 +111,7 @@ export function AddTransactionForm(props: AddTransactionFormProps) {
 function BudgetTransactionForm({
   budgetId,
   selectedAccountId,
+  keepSelectedAccount,
   onAddTransaction,
   onAddTransfer,
   onCancel,
@@ -177,6 +180,7 @@ function BudgetTransactionForm({
   } = useAddTransactionForm({
     budgetId,
     selectedAccountId,
+    keepSelectedAccount,
     onAddTransaction,
     onAddTransfer,
     onCancel,
@@ -420,7 +424,8 @@ function BudgetTransactionForm({
           false,
           undefined,
           undefined,
-          form.pendingAdd.time
+          form.pendingAdd.time,
+          form.pendingAdd.cleared
         );
         form.setPendingAdd(null);
         return;
@@ -567,6 +572,9 @@ function BudgetTransactionForm({
         selectedLabelId={form.selectedLabelId}
         onLabelChange={form.setLabelId}
         showLabel={!recurringEnabled}
+        cleared={form.cleared}
+        // Each posted occurrence is cleared on its own.
+        onClearedChange={recurringEnabled ? undefined : form.setCleared}
         selectedCategory={form.selectedCategory}
         selectedCategoryId={form.selectedCategoryId}
         onCategoryChange={form.setCategory}

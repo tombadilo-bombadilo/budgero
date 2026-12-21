@@ -279,6 +279,99 @@ describe('add transaction defaults', () => {
   });
 });
 
+describe('adding from an account page', () => {
+  const rememberBoth = () =>
+    localStorage.setItem(
+      getLastUsedTransactionStorageKey(fixtures.spaceId, 4)!,
+      JSON.stringify({ outflow: { accountId: '41' }, inflow: { accountId: '42' } })
+    );
+  const open = (keepSelectedAccount: boolean) => {
+    fixtures.budgetId = 4;
+    rememberBoth();
+    const view = renderHook(() =>
+      useAddTransactionForm({
+        budgetId: 4,
+        selectedAccountId: 41,
+        keepSelectedAccount,
+        onAddTransaction: vi.fn(),
+        onAddTransfer: vi.fn(),
+        onCancel: vi.fn(),
+      })
+    );
+    act(() => view.result.current.form.setTransactionType('inflow'));
+    return view.result.current.form.selectedFromAccount;
+  };
+
+  it("keeps the page's account when the type changes", () => {
+    expect(open(true)).toBe('41');
+  });
+
+  it("uses the type's last account elsewhere", () => {
+    expect(open(false)).toBe('42');
+  });
+});
+
+describe('cleared at entry', () => {
+  const CLEARED_ARG = 13;
+
+  const fill = (form: ReturnType<typeof openForm>) =>
+    act(() => {
+      form.result.current.form.setCategory('Groceries');
+      form.result.current.form.setAmount(asMilli(1000));
+    });
+
+  it('saves uncleared by default, and cleared once per mark', async () => {
+    const form = openForm(4, 41);
+    fill(form);
+    await act(() => form.result.current.handleSubmit(true));
+    expect(form.save.mock.calls[0][CLEARED_ARG]).toBe(false);
+
+    fill(form);
+    act(() => form.result.current.form.setCleared(true));
+    await act(() => form.result.current.handleSubmit(true));
+    expect(form.save.mock.calls[1][CLEARED_ARG]).toBe(true);
+    // The next one starts uncleared.
+    expect(form.result.current.form.cleared).toBe(false);
+  });
+
+  it('marks a split transaction too', async () => {
+    const form = openForm(4, 41);
+    fill(form);
+    act(() => {
+      form.result.current.form.setCleared(true);
+      form.result.current.setIsSplit(true);
+      form.result.current.setSplitLines([
+        { id: 'a', categoryId: 1, inflow: asMilli(0), outflow: asMilli(400) },
+        { id: 'b', categoryId: 2, inflow: asMilli(0), outflow: asMilli(600) },
+      ] as never);
+    });
+    await act(() => form.result.current.handleSubmit());
+    expect(form.save.mock.calls[0][CLEARED_ARG]).toBe(true);
+  });
+
+  it('marks a transfer', async () => {
+    fixtures.budgetId = 4;
+    const onAddTransfer = vi.fn().mockResolvedValue({ sourceId: 1, destinationId: 2 });
+    const view = renderHook(() =>
+      useAddTransactionForm({
+        budgetId: 4,
+        selectedAccountId: 41,
+        onAddTransaction: vi.fn(),
+        onAddTransfer,
+        onCancel: vi.fn(),
+      })
+    );
+    act(() => {
+      view.result.current.form.setTransactionType('transfer');
+      view.result.current.form.setToAccount('42');
+      view.result.current.form.setAmount(asMilli(1000));
+      view.result.current.form.setCleared(true);
+    });
+    await act(() => view.result.current.handleSubmit());
+    expect(onAddTransfer).toHaveBeenCalledWith(expect.objectContaining({ cleared: true }));
+  });
+});
+
 describe('split lines the form refuses', () => {
   const line = (id: string, fields: object) => ({
     id,

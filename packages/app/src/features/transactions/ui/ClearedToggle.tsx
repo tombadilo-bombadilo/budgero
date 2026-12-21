@@ -4,27 +4,25 @@ import { toast } from 'sonner';
 import { useSetTransactionsCleared } from '@entities/transaction/api/useTransactions';
 import { cn } from '@shared/lib/utils';
 
-interface ClearedToggleProps {
-  transactionId: number;
+interface ClearedButtonProps {
   cleared: boolean;
+  onToggle: (cleared: boolean) => void;
+  disabled?: boolean;
   /** Trigger size, e.g. 'h-7 w-7' (desktop table) or 'h-6 w-6' (mobile card). */
   size?: string;
   /** Icon size, e.g. 'h-4 w-4' or 'h-3.5 w-3.5'. */
   iconSize?: string;
 }
 
-/**
- * Round icon button that toggles a transaction between uncleared and cleared.
- * Reconciled transactions are locked and use StatusIndicatorPopover instead.
- */
-export function ClearedToggle({
-  transactionId,
+/** Round icon button for the cleared state, also of a transaction that isn't saved yet. */
+export function ClearedButton({
   cleared,
+  onToggle,
+  disabled,
   size = 'h-7 w-7',
   iconSize = 'h-4 w-4',
-}: ClearedToggleProps) {
+}: ClearedButtonProps) {
   const { t } = useLingui();
-  const setCleared = useSetTransactionsCleared();
 
   return (
     <button
@@ -32,13 +30,10 @@ export function ClearedToggle({
       aria-pressed={cleared}
       aria-label={cleared ? t`Cleared — mark as uncleared` : t`Uncleared — mark as cleared`}
       title={cleared ? t`Cleared` : t`Uncleared`}
-      disabled={setCleared.isPending}
+      disabled={disabled}
       onClick={(event) => {
         event.stopPropagation();
-        setCleared.mutate(
-          { ids: [transactionId], cleared: !cleared },
-          { onError: () => toast.error(t`Could not update cleared status`) }
-        );
+        onToggle(!cleared);
       }}
       className={cn(
         size,
@@ -51,5 +46,31 @@ export function ClearedToggle({
     >
       {cleared ? <CircleCheck className={iconSize} /> : <CircleDashed className={iconSize} />}
     </button>
+  );
+}
+
+interface ClearedToggleProps extends Pick<ClearedButtonProps, 'cleared' | 'size' | 'iconSize'> {
+  transactionId: number;
+}
+
+/**
+ * Toggles a saved transaction between uncleared and cleared. Reconciled
+ * transactions are locked and use StatusIndicatorPopover instead.
+ */
+export function ClearedToggle({ transactionId, ...button }: ClearedToggleProps) {
+  const { t } = useLingui();
+  const setCleared = useSetTransactionsCleared();
+
+  return (
+    <ClearedButton
+      {...button}
+      disabled={setCleared.isPending}
+      onToggle={(cleared) =>
+        setCleared.mutate(
+          { ids: [transactionId], cleared },
+          { onError: () => toast.error(t`Could not update cleared status`) }
+        )
+      }
+    />
   );
 }

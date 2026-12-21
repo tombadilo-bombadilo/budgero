@@ -649,6 +649,7 @@ export function TransactionsTable({
               onCancel={() => setOpenDialog(false)}
               budgetId={budgetId}
               selectedAccountId={selectedAccountIdForForm}
+              keepSelectedAccount={hideAccountColumn}
             />
           </DialogContent>
         </Dialog>

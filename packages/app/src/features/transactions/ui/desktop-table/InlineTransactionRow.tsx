@@ -17,6 +17,7 @@ import { getExchangeRate, saveManualRate } from '@entities/currency/lib/currency
 import { formatExchangeRate } from '@entities/currency/lib/exchange-rate-format';
 import { ManualRatePrompt } from '@features/currencies/ui/ManualRatePrompt';
 import { PayeeCombobox } from '@features/payees/ui/PayeeCombobox';
+import { ClearedButton } from '@features/transactions/ui/ClearedToggle';
 import { useAddTransactionHandler } from '@features/transactions/api/useAddTransactionHandler';
 import type { TransactionType } from '@features/transactions/api/useTransactionForm';
 import { useAddTransactionForm } from '@features/transactions/ui/add-transaction/useAddTransactionForm';
@@ -370,7 +371,8 @@ export function InlineTransactionRow({
       false,
       undefined,
       undefined,
-      pending.time
+      pending.time,
+      pending.cleared
     );
   };
 
@@ -625,7 +627,9 @@ export function InlineTransactionRow({
           </TableCell>
         )}
         {showBalanceColumn && <TableCell />}
-        <TableCell />
+        <TableCell className="px-1 text-center">
+          <ClearedButton cleared={form.cleared} onToggle={form.setCleared} />
+        </TableCell>
       </TableRow>
 
       {isCrossCurrency && transferAccountRecord && (

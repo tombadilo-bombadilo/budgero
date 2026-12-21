@@ -36,7 +36,9 @@ vi.mock('@features/transactions/api/useAddTransactionHandler', () => ({
   }),
 }));
 vi.mock('@features/transactions/ui/add-transaction', () => ({
-  AddTransactionForm: () => null,
+  AddTransactionForm: (props: { selectedAccountId?: number }) => (
+    <output data-testid="form-account">{props.selectedAccountId}</output>
+  ),
 }));
 vi.mock('@features/account-management/ui/AddAccountDialog', () => ({
   AddAccountDialog: () => null,
@@ -158,5 +160,21 @@ describe('phone navigation with browser history', () => {
     // One more Back should reach the previous page without a duplicate menu entry.
     window.history.back();
     await waitFor(() => expect(screen.getByTestId('location-spy')).toHaveTextContent('/dashboard'));
+  });
+});
+
+describe('MobileBottomNav add button', () => {
+  it.each([
+    ['/accounts/4', '4'],
+    ['/dashboard', '1'],
+  ])('on %s starts the form on account %s', async (path, account) => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <MobileBottomNav />
+      </MemoryRouter>
+    );
+    await user.click(screen.getByTestId('mobile-add-transaction-button'));
+    expect(await screen.findByTestId('form-account')).toHaveTextContent(account);
   });
 });

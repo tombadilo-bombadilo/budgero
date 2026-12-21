@@ -9,9 +9,11 @@ import { Trans, useLingui } from '@lingui/react/macro';
  */
 
 import * as React from 'react';
-import { User, Tag, Tags, FileText } from 'lucide-react';
+import { CircleCheck, CircleDashed, User, Tag, Tags, FileText } from 'lucide-react';
 
 import { Input } from '@shared/ui/input';
+import { Label } from '@shared/ui/label';
+import { Switch } from '@shared/ui/switch';
 import { AutofillIndicator } from '@shared/ui/autofill-indicator';
 import { SearchableCategorySelect } from '@features/category-management/ui/SearchableCategorySelect';
 import { PayeeCombobox } from '@features/payees/ui/PayeeCombobox';
@@ -112,6 +114,11 @@ interface TransactionDetailsSectionProps {
   onLabelChange: (labelId: number | null) => void;
   showLabel?: boolean;
 
+  // Cleared
+  cleared?: boolean;
+  /** The cleared switch shows only with this. */
+  onClearedChange?: (cleared: boolean) => void;
+
   // Category
   /** Display name of the picked category. */
   selectedCategory: string;
@@ -188,8 +195,11 @@ export const TransactionDetailsSection = React.memo(function TransactionDetailsS
   autofillAppliedFields,
   payeeCategoryApplied = false,
   payeeCategorySource = null,
+  cleared = false,
+  onClearedChange,
 }: TransactionDetailsSectionProps) {
   const { t } = useLingui();
+  const clearedId = React.useId();
 
   // Names the payee and when it was last filed here, so the softer amber cue
   // reads differently from a rule's "Auto-filled by rule".
@@ -400,6 +410,20 @@ export const TransactionDetailsSection = React.memo(function TransactionDetailsS
               />
             </div>
           </div>
+        </div>
+      )}
+
+      {onClearedChange && (
+        <div className="flex min-h-9 items-center gap-2" data-testid="transaction-cleared-field">
+          {cleared ? (
+            <CircleCheck className="h-4 w-4 shrink-0 text-success" aria-hidden />
+          ) : (
+            <CircleDashed className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+          )}
+          <Label htmlFor={clearedId} className="flex-1 py-2 text-sm font-normal">
+            <Trans>Cleared, already in your bank</Trans>
+          </Label>
+          <Switch id={clearedId} checked={cleared} onCheckedChange={onClearedChange} />
         </div>
       )}
     </div>
