@@ -5,7 +5,9 @@ import { valueDailyBalances } from '@entities/account/lib/valued-balances';
 import {
   rateSampleDates,
   rateOnOrBefore,
+  toCustomRates,
   toDailyRates,
+  withCustomDailyRates,
 } from '@entities/currency/lib/month-end-rates';
 
 const day = (iso: string) => parseISO(iso);
@@ -111,5 +113,78 @@ describe('periodStart', () => {
     expect(periodStart(7 / 30, now)).toEqual(parseISO('2026-12-04'));
     expect(periodStart(1, now)).toEqual(parseISO('2026-11-11'));
     expect(periodStart(3, now)).toEqual(parseISO('2026-09-11'));
+  });
+});
+
+describe('own rates', () => {
+  const own = (
+    StartDate: string,
+    EndDate: string | null = null,
+    Rate = 118.836,
+    FromCurrency = 'EUR',
+    ToCurrency = 'RSD'
+  ) => ({ FromCurrency, ToCurrency, Rate, StartDate, EndDate });
+  // 1,000 EUR valued by the app at the own rate 118.836 today.
+  const eur = {
+    ID: 1,
+    Type: 'Savings',
+    Currency: 'EUR',
+    BalanceNative: 1_000_000,
+    BalanceConverted: 118_836_000,
+  } as unknown as ValuedAccount;
+  const official = toDailyRates(new Map([['EUR', new Map([['2026-12-01', 117.8]])]]));
+  const series = (rows: ReturnType<typeof own>[], base = official) =>
+    valueDailyBalances(
+      [eur],
+      [{ AccountId: 1, Date: '2026-11-01', Net: 118_000_000, NetNative: 1_000_000 }],
+      [],
+      day('2026-12-01'),
+      day('2026-12-05'),
+      {
+        budgetCurrency: 'RSD',
+        rates: withCustomDailyRates(base, toCustomRates(rows, 'RSD'), ['EUR']),
+        today: '2026-12-05',
+      }
+    ).byAccount.get(1);
+
+  it('keeps the line flat when an own rate covers every day', () => {
+    expect(series([own('2026-01-01')])).toEqual(Array(5).fill(118_836_000));
+  });
+
+  it('steps once, on the day the own rate starts', () => {
+    expect(series([own('2026-12-03')])).toEqual([
+      117_800_000, 117_800_000, 118_836_000, 118_836_000, 118_836_000,
+    ]);
+  });
+
+  it('works without any official rate', () => {
+    expect(series([own('2026-01-01')], new Map())).toEqual(Array(5).fill(118_836_000));
+  });
+
+  it('prefers the direct pair and the latest start, and ends with the range', () => {
+    const rates = withCustomDailyRates(
+      official,
+      toCustomRates(
+        [
+          own('2026-01-01', null, 110),
+          own('2026-12-02', '2026-12-03', 120),
+          own('2026-12-03', null, 0.01, 'RSD', 'EUR'),
+        ],
+        'RSD'
+      ),
+      ['EUR']
+    );
+    expect(rateOnOrBefore(rates, 'EUR', '2026-12-01')).toBe(110);
+    expect(rateOnOrBefore(rates, 'EUR', '2026-12-03')).toBe(120);
+    expect(rateOnOrBefore(rates, 'EUR', '2026-12-04')).toBe(110);
+  });
+
+  it('inverts a pair set from the budget currency', () => {
+    const rates = withCustomDailyRates(
+      official,
+      toCustomRates([own('2026-01-01', null, 0.01, 'RSD', 'EUR')], 'RSD'),
+      ['EUR']
+    );
+    expect(rateOnOrBefore(rates, 'EUR', '2026-12-04')).toBeCloseTo(100);
   });
 });

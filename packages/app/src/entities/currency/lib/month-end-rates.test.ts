@@ -4,7 +4,9 @@ import {
   monthEndDate,
   marketValue,
   monthsWithClosingRates,
+  toCustomRates,
   valueAtMonthEnd,
+  withCustomMonthEndRates,
 } from '@entities/currency/lib/month-end-rates';
 
 describe('month-end rates', () => {
@@ -65,5 +67,34 @@ describe('month-end rates', () => {
     const rates = await loadMonthEndRates(source, 'USD', ['EUR'], ['2025-01', '2025-02']);
     expect(rates.size).toBe(0);
     expect(source.fetchOfficialQuotes).toHaveBeenCalledTimes(1);
+  });
+
+  it('puts the own rate on the closing days it covers', () => {
+    const own = toCustomRates(
+      [
+        {
+          FromCurrency: 'EUR',
+          ToCurrency: 'RSD',
+          Rate: 118.836,
+          StartDate: '2026-10-15',
+          EndDate: null,
+        },
+      ],
+      'RSD'
+    );
+    const official = new Map([
+      [
+        'EUR',
+        new Map([
+          ['2026-09', 117.1],
+          ['2026-10', 117.2],
+        ]),
+      ],
+    ]);
+    const rates = withCustomMonthEndRates(official, own, ['EUR'], ['2026-09', '2026-10']);
+    expect(rates.get('EUR')?.get('2026-09')).toBe(117.1);
+    expect(rates.get('EUR')?.get('2026-10')).toBe(118.836);
+    // The cached map from the rate source is not changed.
+    expect(official.get('EUR')?.get('2026-10')).toBe(117.2);
   });
 });

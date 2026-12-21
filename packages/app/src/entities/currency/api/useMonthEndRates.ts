@@ -3,15 +3,22 @@ import { useSpaceQuery } from '@shared/api/useSpaceQuery';
 import {
   monthEndDate,
   monthsWithClosingRates,
+  NO_CUSTOM_RATES,
   NO_DAILY_RATES,
   NO_MONTH_END_RATES,
   rateFromQuote,
   rateSampleDates,
+  toCustomRates,
   toDailyRates,
+  withCustomDailyRates,
+  withCustomMonthEndRates,
+  type CustomRates,
   type DailyRates,
   type MonthEndRates,
 } from '@entities/currency/lib/month-end-rates';
+import { useCustomCurrencyRates } from '@entities/currency/api/useCustomCurrencyRates';
 import { getTodayISO } from '@shared/lib/date-utils';
+import { useUiStore } from '@shared/store/useUiStore';
 
 const CACHE_PREFIX = 'budgero:month-end-rates:v1';
 
@@ -109,9 +116,20 @@ export async function loadMonthEndRates(
   return result;
 }
 
+/** The open budget's own rates (Settings → Currency), per foreign currency. */
+function useOwnRates(baseCurrency: string): CustomRates {
+  const budgetId = useUiStore((state) => state.selectedBudget?.ID ?? 0);
+  const { data } = useCustomCurrencyRates(budgetId);
+  return useMemo(
+    () => (data?.length ? toCustomRates(data, baseCurrency) : NO_CUSTOM_RATES),
+    [data, baseCurrency]
+  );
+}
+
 /**
  * Closing rates (budget currency per unit) of `currencies` for every month of
- * `monthKeys` that has ended and that the rate source covers.
+ * `monthKeys` that has ended: the user's own rate where one covers the closing
+ * day, else the rate source's.
  */
 export function useMonthEndRates(
   baseCurrency: string | null | undefined,
@@ -136,8 +154,20 @@ export function useMonthEndRates(
     retry: false,
     queryFn: (services) => loadMonthEndRates(services.currency, base, wanted, months),
   });
+  const own = useOwnRates(base);
+  const official = enabled ? (query.data ?? NO_MONTH_END_RATES) : NO_MONTH_END_RATES;
+  const rates = useMemo(
+    () =>
+      withCustomMonthEndRates(
+        official,
+        own,
+        wanted,
+        monthKeys.filter((month) => month < currentMonth)
+      ),
+    [official, own, wanted, monthKeys, currentMonth]
+  );
   return {
-    rates: enabled ? (query.data ?? NO_MONTH_END_RATES) : NO_MONTH_END_RATES,
+    rates,
     isLoading: enabled && query.isLoading,
   };
 }
@@ -145,7 +175,8 @@ export function useMonthEndRates(
 /**
  * Closing rates of `currencies` on sampled days of [fromDate, today): every
  * day for short windows, weekly or monthly for long ones (see
- * rateSampleDates). Charts hold each rate until the next sample.
+ * rateSampleDates). Charts hold each rate until the next sample; the user's
+ * own rate replaces them on the days it covers.
  */
 export function useDailyRates(
   baseCurrency: string | null | undefined,
@@ -168,8 +199,11 @@ export function useDailyRates(
     queryFn: async (services) =>
       toDailyRates(await loadClosingRates(services.currency, base, wanted, dates)),
   });
+  const own = useOwnRates(base);
+  const official = enabled ? (query.data ?? NO_DAILY_RATES) : NO_DAILY_RATES;
+  const rates = useMemo(() => withCustomDailyRates(official, own, wanted), [official, own, wanted]);
   return {
-    rates: enabled ? (query.data ?? NO_DAILY_RATES) : NO_DAILY_RATES,
+    rates,
     isLoading: enabled && query.isLoading,
   };
 }

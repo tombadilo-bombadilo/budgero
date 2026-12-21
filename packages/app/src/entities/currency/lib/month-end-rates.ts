@@ -12,6 +12,7 @@
 
 import { getCurrencyScale } from '@budgero/core/browser';
 import { addDays, differenceInCalendarDays, parseISO } from 'date-fns';
+import type { CustomCurrencyRate } from '@entities/currency/lib/currency-utils';
 import { formatDateISO } from '@shared/lib/date-utils';
 
 /** First day the public rate dataset serves; the server clamps earlier dates. */
@@ -67,6 +68,97 @@ export function marketValue(
   return Math.round(units * rate * getCurrencyScale(budgetCurrency));
 }
 
+// ---------------------------------------------------------------------------
+// The user's own rates (Settings → Currency)
+
+/** A user-set rate (budget-currency units per unit) and the days it covers. */
+export interface CustomRateRange {
+  start: string;
+  /** Null: no end date. */
+  end: string | null;
+  rate: number;
+}
+
+export type CustomRates = ReadonlyMap<string, readonly CustomRateRange[]>;
+
+export const NO_CUSTOM_RATES: CustomRates = new Map();
+
+/**
+ * A budget's own rates per currency, in lookup order. An own rate replaces the
+ * market rate on the days it covers, as for account balances (core
+ * `CurrencyService.getCustomRate`): the direct pair first, then the inverted
+ * one, the latest start date winning. Charts that skip it jump on the last day,
+ * when they reach today's balance.
+ */
+export function toCustomRates(
+  rows: readonly Pick<
+    CustomCurrencyRate,
+    'FromCurrency' | 'ToCurrency' | 'Rate' | 'StartDate' | 'EndDate'
+  >[],
+  budgetCurrency: string
+): CustomRates {
+  const usable = rows
+    .filter((row) => Number.isFinite(row.Rate) && row.Rate > 0)
+    .sort((a, b) => (a.StartDate < b.StartDate ? 1 : a.StartDate > b.StartDate ? -1 : 0));
+  const result = new Map<string, CustomRateRange[]>();
+  const push = (currency: string, row: (typeof usable)[number], rate: number) => {
+    const list = result.get(currency) ?? [];
+    list.push({ start: row.StartDate, end: row.EndDate, rate });
+    result.set(currency, list);
+  };
+  for (const row of usable) {
+    if (row.ToCurrency === budgetCurrency) push(row.FromCurrency, row, row.Rate);
+  }
+  for (const row of usable) {
+    if (row.FromCurrency === budgetCurrency) push(row.ToCurrency, row, 1 / row.Rate);
+  }
+  return result;
+}
+
+function customRateOn(ranges: readonly CustomRateRange[] | undefined, date: string): number | null {
+  const range = ranges?.find((r) => r.start <= date && (r.end === null || r.end >= date));
+  return range ? range.rate : null;
+}
+
+/** Month-end rates with the user's own rate on the closing days it covers. */
+export function withCustomMonthEndRates(
+  rates: MonthEndRates,
+  custom: CustomRates,
+  currencies: readonly string[],
+  months: readonly string[]
+): MonthEndRates {
+  if (custom.size === 0) return rates;
+  const result = new Map(rates);
+  for (const currency of currencies) {
+    const ranges = custom.get(currency);
+    if (!ranges) continue;
+    const byMonth = new Map(rates.get(currency));
+    for (const month of months) {
+      const rate = customRateOn(ranges, monthEndDate(month));
+      if (rate !== null) byMonth.set(month, rate);
+    }
+    result.set(currency, byMonth);
+  }
+  return result;
+}
+
+/** Daily rates that answer with the user's own rate on the days it covers. */
+export function withCustomDailyRates(
+  rates: DailyRates,
+  custom: CustomRates,
+  currencies: readonly string[]
+): DailyRates {
+  if (custom.size === 0) return rates;
+  const result = new Map(rates);
+  for (const currency of currencies) {
+    const ranges = custom.get(currency);
+    if (!ranges) continue;
+    const series = rates.get(currency) ?? { dates: [], rates: [] };
+    result.set(currency, { ...series, custom: ranges });
+  }
+  return result;
+}
+
 /** Read-only lookup helper. */
 export function closingRate(
   rates: MonthEndRates,
@@ -106,7 +198,10 @@ export function valueAtMonthEnd(input: {
 // Daily charts (Accounts net worth, sparklines, dashboard cash balance)
 
 /** currency → sorted sample dates and their rates (budget-currency units per unit). */
-export type DailyRates = ReadonlyMap<string, { dates: string[]; rates: number[] }>;
+export type DailyRates = ReadonlyMap<
+  string,
+  { dates: string[]; rates: number[]; custom?: readonly CustomRateRange[] }
+>;
 
 export const NO_DAILY_RATES: DailyRates = new Map();
 
@@ -160,13 +255,18 @@ export function rateSampleDates(fromDate: string, today: string): string[] {
   return [...dates].filter((date) => date >= RATE_HISTORY_START).sort();
 }
 
-/** The latest sampled rate on or before `date`, if it is recent enough. */
+/**
+ * The rate on `date`: the user's own rate where one covers the day, else the
+ * latest sampled rate on or before it, if it is recent enough.
+ */
 export function rateOnOrBefore(
   rates: DailyRates,
   currency: string | undefined,
   date: string
 ): number | null {
   const series = currency ? rates.get(currency) : undefined;
+  const custom = customRateOn(series?.custom, date);
+  if (custom !== null) return custom;
   if (!series || series.dates.length === 0) return null;
   let lo = 0;
   let hi = series.dates.length - 1;
