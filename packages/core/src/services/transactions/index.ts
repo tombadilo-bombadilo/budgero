@@ -88,6 +88,7 @@ export {
   resolveTransferPayees,
   transferInvolvesOffBudgetAccount,
 } from './transfer-payee.js';
+export { normalizePayeeName, type NormalizePayeeOptions } from './payee-name.js';
 const debugLog = createLogger('services:transactions');
 
 /** What the split editor saves (TransactionService.saveSplitTransaction). */

@@ -126,6 +126,17 @@ export interface OtherSideExists {
   transactionId: number;
 }
 
+/** Where the category of a row without one in the file comes from (lib/suggest-categories.ts). */
+export type RowCategorySource =
+  | {
+      source: 'history';
+      /** What past transactions suggest. */
+      suggestedId: number;
+      /** The choice now; null when the user removed it (Income/Uncategorized). */
+      categoryId: number | null;
+    }
+  | { source: 'rule'; ruleName: string; categoryName: string };
+
 export interface PreviewRow {
   input: DuplicateInput;
   duplicate: DuplicatePlan;
@@ -134,6 +145,7 @@ export interface PreviewRow {
   accountSkipped?: boolean;
   transfer?: FileTransfer;
   otherSideExists?: OtherSideExists;
+  category?: RowCategorySource;
   original: Record<string, string>;
   parsed: {
     date?: string;

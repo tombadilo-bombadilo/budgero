@@ -3,6 +3,18 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { PreviewStep } from './PreviewStep';
 import { DEFAULT_IMPORT_CONFIG, type PreviewRow } from '../../model/types';
 
+vi.mock('@features/category-management/ui/SearchableCategorySelect', () => ({
+  SearchableCategorySelect: (p: {
+    selectedCategoryId: number | null;
+    placeholder: string;
+    onCategorySelect: (id: number) => void;
+  }) => (
+    <button type="button" onClick={() => p.onCategorySelect(8)}>
+      {p.selectedCategoryId ? `category ${p.selectedCategoryId}` : p.placeholder}
+    </button>
+  ),
+}));
+
 afterEach(cleanup);
 const makeRow = (index: number): PreviewRow => ({
   input: {
@@ -37,6 +49,7 @@ function props(rows: PreviewRow[]) {
     onStartImport: vi.fn(),
     onDecision: vi.fn(),
     onResolveAll: vi.fn(),
+    onCategoryChange: vi.fn(),
   };
 }
 describe('import review', () => {
@@ -143,5 +156,36 @@ describe('import review', () => {
     expect(all).toHaveAttribute('aria-pressed', 'false');
     expect(screen.queryByText('Purchase 0')).not.toBeInTheDocument();
     expect(screen.getByText('Purchase 1')).toBeInTheDocument();
+  });
+
+  it('marks suggested categories and lets the user change or remove them', () => {
+    const row = makeRow(0);
+    row.category = { source: 'history', suggestedId: 7, categoryId: 7 };
+    const shown = props([row]);
+    const { rerender } = render(<PreviewStep {...shown} />);
+    expect(screen.getByText('Suggested from past transactions')).toBeInTheDocument();
+    expect(screen.getByText(/1 row has a category suggested/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'category 7' }));
+    expect(shown.onCategoryChange).toHaveBeenCalledWith(0, 8);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove category from row 1' }));
+    expect(shown.onCategoryChange).toHaveBeenCalledWith(0, null);
+
+    const removed = { ...row, category: { ...row.category, categoryId: null } };
+    rerender(<PreviewStep {...props([removed])} />);
+    expect(screen.getByRole('button', { name: 'Uncategorized' })).toBeInTheDocument();
+    expect(screen.queryByText('Suggested from past transactions')).not.toBeInTheDocument();
+
+    // A skipped or matched row gets no category.
+    rerender(<PreviewStep {...props([{ ...row, decision: 'skip' }])} />);
+    expect(screen.queryByTestId('import-suggested-category')).not.toBeInTheDocument();
+  });
+
+  it('names the rule that will set the category', () => {
+    const row = makeRow(0);
+    row.category = { source: 'rule', ruleName: 'Lunch', categoryName: 'Food' };
+    render(<PreviewStep {...props([row])} />);
+    expect(screen.getByTestId('import-rule-category')).toHaveTextContent(
+      'Food, set by your rule “Lunch”'
+    );
   });
 });

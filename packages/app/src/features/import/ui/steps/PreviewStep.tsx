@@ -13,6 +13,8 @@ import type {
   ImportConfig,
   ImportDecision,
 } from '@features/import/model/types';
+import { isImportedAsNew } from '../../lib/suggest-categories';
+import { RowCategory } from './RowCategory';
 import { translateImportText } from '../../lib/import-display-text';
 
 const STATUSES: ImportRowStatus[] = ['new', 'already-imported', 'needs-review', 'invalid'];
@@ -38,6 +40,7 @@ interface PreviewStepProps {
   onStartImport: () => void;
   onDecision: (index: number, decision: ImportDecision) => void;
   onResolveAll: (decision: ImportDecision) => void;
+  onCategoryChange: (index: number, categoryId: number | null) => void;
 }
 
 export function PreviewStep({
@@ -48,6 +51,7 @@ export function PreviewStep({
   onStartImport,
   onDecision,
   onResolveAll,
+  onCategoryChange,
 }: PreviewStepProps) {
   const { t } = useLingui();
   const labels = {
@@ -62,12 +66,12 @@ export function PreviewStep({
   const unresolved = previewData.filter(
     (r) => r.duplicate.status === 'needs-review' && !r.decision
   ).length;
-  const importing = previewData.filter(
+  const importing = previewData.filter(isImportedAsNew).length;
+  const suggested = previewData.filter(
     (r) =>
-      r.input.valid &&
-      r.decision !== 'skip' &&
-      r.decision !== 'match' &&
-      (r.duplicate.status === 'new' || r.decision === 'import')
+      isImportedAsNew(r) &&
+      r.category?.source === 'history' &&
+      r.category.categoryId === r.category.suggestedId
   ).length;
   const matching = previewData.filter(
     (r) => r.input.valid && r.decision === 'match' && r.duplicate.candidates.length > 0
@@ -128,6 +132,14 @@ export function PreviewStep({
             );
           })}
         </div>
+        {suggested > 0 && (
+          <p className="text-sm">
+            {plural(suggested, {
+              one: `# row has a category suggested from your past transactions. Change or remove it before importing.`,
+              other: `# rows have a category suggested from your past transactions. Change or remove any of them before importing.`,
+            })}
+          </p>
+        )}
         {matching > 0 && (
           <p className="text-sm">
             <Trans>
@@ -207,6 +219,7 @@ export function PreviewStep({
                     {row.input.payee}
                     <br />
                     <span className="break-words">{row.input.memo}</span>
+                    {isImportedAsNew(row) && <RowCategory row={row} onChange={onCategoryChange} />}
                   </td>
                   <td className="p-2">
                     <ImportStatusChip

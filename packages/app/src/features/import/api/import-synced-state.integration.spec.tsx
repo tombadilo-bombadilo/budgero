@@ -13,6 +13,7 @@ import {
   resetImportTemplatesForTests,
   useImportTemplates,
 } from '../ui/csv-pdf-dialog/useImportTemplates';
+import { useImportOptions } from './useImportOptions';
 import {
   rememberRoutes,
   resetRememberedRoutesForTests,
@@ -55,6 +56,8 @@ vi.mock('@shared/runtime/runtime-provider', () => ({
   useRuntimeState: () => 'Ready',
   useActiveSpaceId: () => env.device?.spaceId ?? null,
 }));
+
+vi.mock('@entities/user/api/useAuth', () => ({ useProfile: () => ({ data: { id: 'u1' } }) }));
 
 async function openDevice(spaceId = 'space-a'): Promise<Device> {
   const cwd = vi.spyOn(process, 'cwd').mockReturnValue(resolve(process.cwd(), '../core'));
@@ -300,5 +303,39 @@ describe('import templates across devices', () => {
     expect(demo.sent).toEqual([]);
     // Not migrated (nothing may be written), so the device keeps its copy.
     expect(localStorage.getItem(LEGACY_TEMPLATES_STORAGE_KEY)).toBe('[]');
+  });
+});
+
+describe('import options across devices', () => {
+  const renderOptions = (device: Device) =>
+    renderHook(() => useImportOptions(), { wrapper: openOn(device) });
+
+  it('starts from the defaults and carries a change to the other device', async () => {
+    const [a, b] = [await openDevice(), await openDevice()];
+    const onA = renderOptions(a);
+    expect(onA.result.current.options).toEqual({ suggestCategories: true });
+    // Before the database is read the change lasts for the visit; after, it is saved.
+    act(() => onA.result.current.update({ suggestCategories: false }));
+    expect(onA.result.current.options.suggestCategories).toBe(false);
+    await waitFor(() => {
+      act(() => onA.result.current.update({ suggestCategories: false }));
+      expect(a.sent).toHaveLength(1);
+    });
+    await waitFor(() => expect(onA.result.current.options.suggestCategories).toBe(false));
+    onA.unmount();
+
+    await sync(a, b);
+    localStorage.clear();
+    const onB = renderOptions(b);
+    await waitFor(() => expect(onB.result.current.options.suggestCategories).toBe(false));
+  });
+
+  it('keeps a change for the visit in the demo', async () => {
+    const demo = await openDevice('demo-space');
+    setDemoSpaceId('demo-space');
+    const { result } = renderOptions(demo);
+    await act(async () => result.current.update({ suggestCategories: false }));
+    expect(result.current.options.suggestCategories).toBe(false);
+    expect(demo.sent).toEqual([]);
   });
 });

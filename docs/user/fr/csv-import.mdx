@@ -51,7 +51,11 @@ Si les transactions ou comptes de destination changent pendant la vérification,
 
 ## Catégoriser ce qui arrive
 
-Les transactions importées sans catégorie arrivent dans **Non catégorisé** — la zone d'attente du système. Traitez la liste jusqu'à ce qu'elle soit à zéro peu après chaque import ; un budget précis avec un solde Non catégorisé important est un oxymore. Si l'export de votre banque inclut une colonne de catégorie qui correspond à peu près à votre structure, associez-la lors de l'import et vous n'aurez plus qu'à corriger les retardataires.
+Quand une ligne n'a pas de catégorie dans le fichier, Budgero regarde comment vous avez classé ce bénéficiaire auparavant et suggère cette catégorie. Il compare le bénéficiaire (la casse, la ponctuation et les numéros de magasin en fin de nom ne comptent pas), le sens de l'argent, le compte, le montant, ainsi que l'ancienneté et la fréquence de ces transactions. Si l'historique est partagé, il ne suggère rien. Tout se passe sur votre appareil, sans IA.
+
+Les catégories suggérées sont signalées dans l'aperçu, où vous pouvez modifier ou retirer chacune d'elles avant l'import. Une catégorie du fichier passe toujours en premier, et une règle continue du [moteur de règles](/docs/rules-engine) garde le dernier mot. Pour désactiver les suggestions, coupez avant l'aperçu l'option de suggestion de catégories d'après les transactions passées ; Budgero retient votre choix.
+
+Les transactions importées sans catégorie ni suggestion arrivent dans **Non catégorisé** — la zone d'attente du système. Traitez la liste jusqu'à ce qu'elle soit à zéro peu après chaque import ; un budget précis avec un solde Non catégorisé important est un oxymore. Si l'export de votre banque inclut une colonne de catégorie qui correspond à peu près à votre structure, associez-la lors de l'import et vous n'aurez plus qu'à corriger les retardataires.
 
 ## Exporter vos données
 

@@ -8,6 +8,7 @@ import {
   GetTransactionsByCategoryAndMonthRow,
   TransactionSplit,
   LabelListItem,
+  PayeeCategoryHistoryRow,
   AccountTransactionPage,
   AccountTransactionPageOptions,
   AccountTransactionSummary,
@@ -1895,6 +1896,54 @@ export class TransactionQueries {
       payee
     );
     return row ?? null;
+  }
+
+  /**
+   * What every payee was filed under, for suggesting categories to a whole
+   * file at once: one pass over the budget's categorized history. Transfers
+   * are left out; a split counts by its lines, which take the transaction's
+   * payee when they have none. `since` (YYYY-MM-DD) leaves out older history.
+   */
+  getPayeeCategoryHistory(budgetId: number, since = ''): PayeeCategoryHistoryRow[] {
+    return allRows<PayeeCategoryHistoryRow>(
+      this.db,
+      `
+      SELECT history.Payee, history.AccountID, a.Currency, history.CategoryID,
+             c.Name AS CategoryName, cg.Name AS CategoryGroupName,
+             history.Inflow, history.Outflow, history.Count, history.LastDate
+      FROM (
+        SELECT Payee, AccountID, CategoryID, Inflow, Outflow,
+               COUNT(*) AS Count, MAX(Date) AS LastDate
+        FROM (
+          SELECT t.Payee, t.AccountID, t.CategoryID, t.Date, t.Month,
+                 COALESCE(t.InflowNative, t.InflowConverted, 0) AS Inflow,
+                 COALESCE(t.OutflowNative, t.OutflowConverted, 0) AS Outflow
+          FROM transactions t
+          WHERE t.BudgetID = ?1 AND t.Date >= ?2
+            AND (t.TransferID IS NULL OR t.TransferID = '')
+            ${NO_SPLITS_FILTER}
+
+          UNION ALL
+
+          SELECT COALESCE(NULLIF(TRIM(s.Payee), ''), t.Payee) AS Payee,
+                 t.AccountID, s.CategoryID, t.Date, t.Month,
+                 COALESCE(s.InflowNative, s.InflowConverted, 0) AS Inflow,
+                 COALESCE(s.OutflowNative, s.OutflowConverted, 0) AS Outflow
+          FROM transaction_splits s
+          JOIN transactions t ON t.ID = s.TransactionID
+          WHERE t.BudgetID = ?1 AND t.Date >= ?2
+            AND (s.TransferAccountID IS NULL OR s.TransferAccountID = 0)
+        )
+        WHERE Payee IS NOT NULL AND TRIM(Payee) <> '' AND CategoryID > 0
+        GROUP BY Payee, AccountID, CategoryID, Inflow, Outflow, Month
+      ) history
+      JOIN categories c ON c.ID = history.CategoryID
+      JOIN category_groups cg ON cg.ID = c.CategoryGroupID
+      JOIN accounts a ON a.ID = history.AccountID
+    `,
+      budgetId,
+      since
+    );
   }
 
   getPayeeUsageCounts(budgetId: number): { Name: string; UsageCount: number }[] {

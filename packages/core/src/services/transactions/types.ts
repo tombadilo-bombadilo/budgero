@@ -346,6 +346,24 @@ export interface PayeeCategoryMemory {
   Date: string;
 }
 
+/**
+ * Past transactions of one payee, account, category, amount and month, counted
+ * together. Split lines count on their own.
+ */
+export interface PayeeCategoryHistoryRow {
+  Payee: string;
+  AccountID: number;
+  /** The account's currency, which the amounts are in. */
+  Currency: string;
+  CategoryID: number;
+  CategoryName: string;
+  CategoryGroupName: string;
+  Inflow: number;
+  Outflow: number;
+  Count: number;
+  LastDate: string;
+}
+
 export interface LabelListItem {
   ID: number;
   Name: string;

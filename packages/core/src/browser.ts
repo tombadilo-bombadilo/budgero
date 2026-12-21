@@ -330,6 +330,17 @@ export {
   resolveImportCategoryId,
 } from './services/import/category-resolver.js';
 export {
+  categoryHistorySince,
+  createCategorySuggester,
+  type CategorySuggester,
+  type CategorySuggestion,
+  type CategorySuggestionInput,
+} from './services/import/category-suggestions.js';
+export {
+  normalizePayeeName,
+  type NormalizePayeeOptions,
+} from './services/transactions/payee-name.js';
+export {
   findColumnBoundaries,
   findColumnIndex,
   findHeaderRow,
