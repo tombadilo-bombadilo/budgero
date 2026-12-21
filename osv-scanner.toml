@@ -127,3 +127,8 @@ reason = "tar 7.x is only used by onnxruntime-node's install script (via @huggin
 id = "GHSA-5qxq-cgm8-6j7r"
 ignoreUntil = 2026-12-31T00:00:00Z
 reason = "tar 7.x is only used by onnxruntime-node's install script (via @huggingface/transformers, a dev dependency) to unpack its own pinned download; nothing shipped uses tar, and the fixes are only in tar 8, which onnxruntime-node does not support"
+
+[[IgnoredVulns]]
+id = "GHSA-rwwr-mcmf-whxp"
+ignoreUntil = 2027-03-31T00:00:00Z
+reason = "plist 3.x is only used by the Capacitor CLI (a dev dependency) to read our own iOS project files, never untrusted input; the fix is only in plist 5, which the CLI does not support"
