@@ -12,6 +12,7 @@ import * as React from 'react';
 import { CircleCheck, CircleDashed, User, Tag, Tags, FileText } from 'lucide-react';
 
 import { Input } from '@shared/ui/input';
+import { isCashAccount } from '@entities/account/lib/cash-account';
 import { Label } from '@shared/ui/label';
 import { Switch } from '@shared/ui/switch';
 import { AutofillIndicator } from '@shared/ui/autofill-indicator';
@@ -40,6 +41,7 @@ interface Account {
   ID: number;
   Name: string;
   Currency: string;
+  Type?: string | null;
   OnBudget: boolean;
 }
 
@@ -421,7 +423,11 @@ export const TransactionDetailsSection = React.memo(function TransactionDetailsS
             <CircleDashed className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
           )}
           <Label htmlFor={clearedId} className="flex-1 py-2 text-sm font-normal">
-            <Trans>Cleared, already in your bank</Trans>
+            {isCashAccount(selectedAccount) && !isTransfer ? (
+              <Trans>Cleared</Trans>
+            ) : (
+              <Trans>Cleared, already in your bank</Trans>
+            )}
           </Label>
           <Switch id={clearedId} checked={cleared} onCheckedChange={onClearedChange} />
         </div>

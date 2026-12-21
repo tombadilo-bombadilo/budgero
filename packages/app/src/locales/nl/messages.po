@@ -6715,6 +6715,7 @@ msgstr "Selectie wissen"
 
 #: src/features/page-guides/ui/guide-content.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/features/transactions/ui/add-transaction/TransactionDetailsSection.tsx
 #: src/features/transactions/ui/ClearedToggle.tsx
 #: src/pages/accounts/components/AccountSummaryCards.tsx
 #: src/pages/accounts/components/MobileRegisterSummary.tsx
@@ -23692,8 +23693,12 @@ msgid "Transactions were restored to their previous values."
 msgstr "Transacties zijn hersteld naar hun vorige waarden."
 
 #: src/features/page-guides/ui/guide-content.tsx
-msgid "Transactions you add start uncleared; select the circle once your bank shows one (imported ones arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
-msgstr "Transacties die je toevoegt, beginnen als niet bevestigd; kies het rondje zodra je bank er een toont (geïmporteerde komen bevestigd binnen). Op de pagina van een rekening tonen de knoppen ‘Niet bevestigd’ en ‘Niet-gecategoriseerd’ onder de zoekbalk alleen die."
+msgid "Transactions you add start uncleared; select the circle once your bank shows one (imported ones and those in cash accounts arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
+msgstr "Transacties die je toevoegt, beginnen als niet bevestigd; kies het rondje zodra je bank er een toont (geïmporteerde en die op contante rekeningen zijn meteen bevestigd). Op de pagina van een rekening tonen de knoppen ‘Niet bevestigd’ en ‘Niet-gecategoriseerd’ onder de zoekbalk alleen die."
+
+#: src/features/page-guides/ui/guide-content.tsx
+#~ msgid "Transactions you add start uncleared; select the circle once your bank shows one (imported ones arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
+#~ msgstr "Transacties die je toevoegt, beginnen als niet bevestigd; kies het rondje zodra je bank er een toont (geïmporteerde komen bevestigd binnen). Op de pagina van een rekening tonen de knoppen ‘Niet bevestigd’ en ‘Niet-gecategoriseerd’ onder de zoekbalk alleen die."
 
 #: src/features/import/ui/steps/configure/ImportOptionsPanel.tsx
 msgid "Transactions you already entered that match a row are marked cleared too."
@@ -25193,8 +25198,13 @@ msgstr "Wanneer"
 
 #. placeholder {0}: targetAccount.Name
 #: src/features/transactions/ui/BulkTransferDialog.tsx
-msgid "When {0} has no matching transaction, Budgero adds the other side as uncleared. Switch it off to only link existing transactions."
-msgstr "Als {0} geen passende transactie heeft, voegt Budgero de andere kant toe als niet bevestigd. Zet dit uit om alleen bestaande transacties te koppelen."
+#~ msgid "When {0} has no matching transaction, Budgero adds the other side as uncleared. Switch it off to only link existing transactions."
+#~ msgstr "Als {0} geen passende transactie heeft, voegt Budgero de andere kant toe als niet bevestigd. Zet dit uit om alleen bestaande transacties te koppelen."
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "When {0} has no matching transaction, Budgero adds the other side. Switch it off to only link existing transactions."
+msgstr "Als {0} geen passende transactie heeft, voegt Budgero de andere kant toe. Zet dit uit om alleen bestaande transacties te koppelen."
 
 #: src/features/category-management/ui/CategoryEditDialog.tsx
 msgid "When enabled, this category won't show budget pace lines in spending charts"

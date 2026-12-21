@@ -70,6 +70,12 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: 'improved',
+        title: 'Cash accounts start cleared',
+        description:
+          'New transactions in a Cash account start cleared, since no bank has to confirm them. That includes the cash side of a transfer, recurring transactions and an opening balance. You can still switch it off for one transaction.',
+      },
+      {
+        type: 'improved',
         title: 'Import without marking as cleared',
         description:
           'Importing a bank file can now leave the new transactions uncleared, for files with pending transactions or if you check each row yourself.',

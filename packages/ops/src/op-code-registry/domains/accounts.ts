@@ -1,5 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { asMilli, isRowJournal, type Account, type BankLinkInput } from '@budgero/core/browser';
+import { CLEAR_CASH_ARG } from '../../legacy-format';
+import { isCashType } from '../cash-cleared';
 import {
   S,
   executeJournaled,
@@ -57,7 +59,9 @@ function createAccount(args: Record<string, unknown>, link?: Record<string, unkn
           openingCleared: true,
           bankLink: link as unknown as Omit<BankLinkInput, 'budgetId' | 'accountId'>,
         }
-      : {}
+      : args[CLEAR_CASH_ARG] === true
+        ? { openingCleared: true }
+        : {}
   );
 }
 
@@ -105,6 +109,11 @@ const ACCOUNT_RESTORE_INVALIDATIONS: string[][] = [
 
 export const accountOps = {
   'accounts.create': {
+    // The opening balance of a Cash account starts cleared (see cash-cleared.ts).
+    prepare: (args) =>
+      args[CLEAR_CASH_ARG] === undefined && isCashType(args.type) && Number(args.balance ?? 0) !== 0
+        ? { ...args, [CLEAR_CASH_ARG]: true }
+        : args,
     execute: async (args) => createAccount(args),
     invalidates: ACCOUNT_CREATE_INVALIDATIONS,
     undo: accountCreateUndo,

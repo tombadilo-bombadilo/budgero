@@ -98,6 +98,12 @@ const GOAL_CURRENCIES = 8;
  */
 const GOAL_PAUSES = 10;
 
+/** Set on calls that clear their new rows in Cash accounts (see cash-cleared.ts). */
+export const CLEAR_CASH_ARG = 'clearCash';
+
+/** Format 10 as well: older builds would leave those rows uncleared. */
+const CASH_CLEARED = 10;
+
 const carriesGoalPauses = (args: Args): boolean =>
   Boolean(args.journal) &&
   typeof args.journal === 'object' &&
@@ -866,13 +872,15 @@ export function withLegacyFormat(op: string, args: Args): Args {
   const transferValueRule = TRANSFER_VALUE_RULES[op] as TransferValueRule | undefined;
   const goalCurrency = needsGoalCurrencyFormat(op, rest);
   const goalPauses = carriesGoalPauses(rest);
+  const clearCash = rest[CLEAR_CASH_ARG] === true;
   if (
     !rule &&
     !timeRule &&
     !transferValueRule &&
     !carriesGoalTimeframeColumns(rest) &&
     !goalCurrency &&
-    !goalPauses
+    !goalPauses &&
+    !clearCash
   ) {
     return Array.isArray(rest.ops) || REQUIRES_FORMAT_ARG in args ? rest : args;
   }
@@ -886,6 +894,7 @@ export function withLegacyFormat(op: string, args: Args): Args {
   if (carriesGoalTimeframeColumns(rest)) wanted = Math.max(wanted, GOAL_TIMEFRAMES);
   if (goalCurrency) wanted = Math.max(wanted, GOAL_CURRENCIES);
   if (goalPauses) wanted = Math.max(wanted, GOAL_PAUSES);
+  if (clearCash) wanted = Math.max(wanted, CASH_CLEARED);
   try {
     if (timeRule?.(rest)) wanted = Math.max(wanted, NEWER_THAN_V1_22);
   } catch {

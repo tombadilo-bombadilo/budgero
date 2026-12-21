@@ -13,6 +13,8 @@ import {
   type TransactionWriteBatch,
   asMilli,
 } from '@budgero/core/browser';
+import { CLEAR_CASH_ARG } from '../../legacy-format';
+import { clearCashRows, withCashCleared, withClearCash } from '../cash-cleared';
 import {
   S,
   executeJournaled,
@@ -573,6 +575,28 @@ function payloadPayees(args: Record<string, unknown>): unknown[] {
   return [args.payee, ...lines.map((line) => line?.payee)];
 }
 
+const withMirrors = (ids: number[]) =>
+  ids.flatMap((id) => [id, ...S().splits.getSplitMirrorTransactionIds(id)]);
+
+/** `prepare` for split saves: new mirror rows in Cash accounts start cleared. */
+const markCashMirrors = (args: Record<string, unknown>) =>
+  withClearCash(args, () => normalizeSplitLines(args.splits).map((line) => line.TransferAccountID));
+
+/** Runs a split save, then clears the Cash mirrors it added; existing ones keep their state. */
+async function clearingNewMirrors<T>(
+  args: Record<string, unknown>,
+  save: () => Promise<T> | T
+): Promise<T> {
+  const mirrors = () =>
+    args[CLEAR_CASH_ARG] === true
+      ? S().splits.getSplitMirrorTransactionIds(args.transactionId as number)
+      : [];
+  const before = new Set(mirrors());
+  const result = await save();
+  clearCashRows(args, () => mirrors().filter((id) => !before.has(id)));
+  return result;
+}
+
 /** Undo/redo pass the row's original ID so history entries that reference it stay valid. */
 function explicitId(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined;
@@ -739,9 +763,11 @@ export const transactionOps = {
               identities.some((identity) => identity?.sourceKey === 'push-api'),
           }
         );
-        if (splits !== lines) return { ...args, splits };
+        return withClearCash(withCashCleared(splits !== lines ? { ...args, splits } : args), () =>
+          normalized.map((line) => line.TransferAccountID)
+        );
       }
-      return args;
+      return withCashCleared(args);
     },
     execute: async (args) => {
       const identity = (args.importIdentities as ImportIdentity[] | undefined)?.[0];
@@ -764,7 +790,9 @@ export const transactionOps = {
         // Parent and lines commit together.
         const parent = await addTransactionFromArgs({ ...args, categoryId: null }, batch);
         await S().splits!.upsertSplits({ batchIndex: parent }, splits, batch);
-        return batch.commit()[parent] as number;
+        const parentId = batch.commit()[parent] as number;
+        clearCashRows(args, () => S().splits!.getSplitMirrorTransactionIds(parentId));
+        return parentId;
       }
       const transactionId = await addTransactionFromArgs(
         splits ? { ...args, categoryId: null } : args
@@ -772,6 +800,7 @@ export const transactionOps = {
       if (splits) {
         try {
           await S().splits!.upsertSplits(transactionId, splits);
+          clearCashRows(args, () => S().splits!.getSplitMirrorTransactionIds(transactionId));
         } catch (error) {
           // Parent creation commits independently; compensate on split failure.
           await S().transactions!.deleteTransaction(transactionId);
@@ -823,6 +852,11 @@ export const transactionOps = {
   },
 
   'transactions.addTransfer': {
+    prepare: (args) => ({
+      ...args,
+      source: withCashCleared(args.source as Record<string, unknown>),
+      destination: withCashCleared(args.destination as Record<string, unknown>),
+    }),
     execute: async (args) => {
       const budgetId = args.budgetId as number;
       const transferId = args.transferId as string;
@@ -1327,21 +1361,24 @@ export const transactionOps = {
 
   // The split editor's save: parent total and lines in one op and one write.
   'transactions.saveSplits': {
-    prepare: (args) => carryReceivedForParent(guardExistingParentLines(args)),
+    prepare: async (args) =>
+      markCashMirrors(await carryReceivedForParent(guardExistingParentLines(args))),
     execute: async (args) => {
       const amount = args.amount as
         { inflow?: unknown; outflow?: unknown; currency?: unknown } | undefined;
-      return S().transactions!.saveSplitTransaction(args.transactionId as number, {
-        amount: amount
-          ? {
-              inflow: asMilli(Number(amount.inflow ?? 0)),
-              outflow: asMilli(Number(amount.outflow ?? 0)),
-              currency: amount.currency === 'native' ? 'native' : 'converted',
-            }
-          : undefined,
-        exactAmount: args.exactAmount as SplitParentAmounts | undefined,
-        splits: normalizeSplitLines(args.splits),
-      });
+      return clearingNewMirrors(args, () =>
+        S().transactions!.saveSplitTransaction(args.transactionId as number, {
+          amount: amount
+            ? {
+                inflow: asMilli(Number(amount.inflow ?? 0)),
+                outflow: asMilli(Number(amount.outflow ?? 0)),
+                currency: amount.currency === 'native' ? 'native' : 'converted',
+              }
+            : undefined,
+          exactAmount: args.exactAmount as SplitParentAmounts | undefined,
+          splits: normalizeSplitLines(args.splits),
+        })
+      );
     },
     editsTransactions: { ids: (args) => [args.transactionId] },
     invalidates: [...TX_WRITE_INVALIDATION_KEYS, ...SPLIT_INVALIDATION_KEYS],
@@ -1622,9 +1659,25 @@ export const transactionOps = {
     },
   },
 
-  // Copies rows as new uncleared transactions. A transfer copies both legs
+  // Copies rows as new uncleared transactions (cleared in a Cash account). A transfer copies both legs
   // under a new transfer ID (supplied by the caller so replays match).
   'transactions.duplicate': {
+    prepare: (args) =>
+      withClearCash(args, () =>
+        (args.ids as number[]).flatMap((id) => {
+          const row = S().transactions!.getTransactionByID(id);
+          const transferId = row.TransferID?.trim();
+          return [
+            row.AccountID,
+            ...(transferId ? S().transactions!.getTransactionsByTransferID(transferId) : []).map(
+              (leg) => leg.AccountID
+            ),
+            ...S()
+              .splits.getSplits(id)
+              .map((line) => line.TransferAccountID),
+          ];
+        })
+      ),
     execute: async (args) => {
       const { ids } = args;
       if (!Array.isArray(ids) || !ids.every((id) => Number.isSafeInteger(id) && id > 0)) {
@@ -1700,8 +1753,11 @@ export const transactionOps = {
       }
       if (batch) {
         const results = batch.commit();
-        return { created: created.map((step) => results[step] as number) };
+        const ids = created.map((step) => results[step] as number);
+        clearCashRows(args, () => withMirrors(ids));
+        return { created: ids };
       }
+      clearCashRows(args, () => withMirrors(created));
       return { created };
     },
     invalidates: [...TX_WRITE_INVALIDATION_KEYS, ...SPLIT_INVALIDATION_KEYS],
@@ -1725,11 +1781,14 @@ export const transactionOps = {
 
   // upsert split transaction
   'transactions.upsertSplits': {
-    prepare: (args) => carryReceivedForParent(guardExistingParentLines(args)),
+    prepare: async (args) =>
+      markCashMirrors(await carryReceivedForParent(guardExistingParentLines(args))),
     execute: async (args) => {
       // Normalize client payload (snake_case) to core service shape (PascalCase).
       const normalized = normalizeSplitLines(args.splits);
-      return S().splits.upsertSplits(args.transactionId as number, normalized);
+      return clearingNewMirrors(args, () =>
+        S().splits.upsertSplits(args.transactionId as number, normalized)
+      );
     },
     editsTransactions: { ids: (args) => [args.transactionId] },
     invalidates: SPLIT_INVALIDATION_KEYS,

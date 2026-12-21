@@ -6715,6 +6715,7 @@ msgstr "Auswahl aufheben"
 
 #: src/features/page-guides/ui/guide-content.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/features/transactions/ui/add-transaction/TransactionDetailsSection.tsx
 #: src/features/transactions/ui/ClearedToggle.tsx
 #: src/pages/accounts/components/AccountSummaryCards.tsx
 #: src/pages/accounts/components/MobileRegisterSummary.tsx
@@ -23692,8 +23693,12 @@ msgid "Transactions were restored to their previous values."
 msgstr "Transaktionen wurden auf ihre vorherigen Werte zurückgesetzt."
 
 #: src/features/page-guides/ui/guide-content.tsx
-msgid "Transactions you add start uncleared; select the circle once your bank shows one (imported ones arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
-msgstr "Transaktionen, die du hinzufügst, sind zuerst nicht gebucht; wähle den Kreis, sobald deine Bank sie zeigt (importierte kommen schon gebucht an). Auf der Seite eines Kontos zeigen die Schaltflächen „Nicht gebucht“ und „Ohne Kategorie“ unter der Suche nur diese."
+msgid "Transactions you add start uncleared; select the circle once your bank shows one (imported ones and those in cash accounts arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
+msgstr "Transaktionen, die du hinzufügst, sind zuerst nicht gebucht; wähle den Kreis, sobald deine Bank sie zeigt (importierte und die in Bargeldkonten sind schon gebucht). Auf der Seite eines Kontos zeigen die Schaltflächen „Nicht gebucht“ und „Ohne Kategorie“ unter der Suche nur diese."
+
+#: src/features/page-guides/ui/guide-content.tsx
+#~ msgid "Transactions you add start uncleared; select the circle once your bank shows one (imported ones arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
+#~ msgstr "Transaktionen, die du hinzufügst, sind zuerst nicht gebucht; wähle den Kreis, sobald deine Bank sie zeigt (importierte kommen schon gebucht an). Auf der Seite eines Kontos zeigen die Schaltflächen „Nicht gebucht“ und „Ohne Kategorie“ unter der Suche nur diese."
 
 #: src/features/import/ui/steps/configure/ImportOptionsPanel.tsx
 msgid "Transactions you already entered that match a row are marked cleared too."
@@ -25193,8 +25198,13 @@ msgstr "Wenn"
 
 #. placeholder {0}: targetAccount.Name
 #: src/features/transactions/ui/BulkTransferDialog.tsx
-msgid "When {0} has no matching transaction, Budgero adds the other side as uncleared. Switch it off to only link existing transactions."
-msgstr "Wenn es in {0} keine passende Transaktion gibt, fügt Budgero die andere Seite als nicht gebucht hinzu. Schalte dies aus, um nur vorhandene Transaktionen zu verknüpfen."
+#~ msgid "When {0} has no matching transaction, Budgero adds the other side as uncleared. Switch it off to only link existing transactions."
+#~ msgstr "Wenn es in {0} keine passende Transaktion gibt, fügt Budgero die andere Seite als nicht gebucht hinzu. Schalte dies aus, um nur vorhandene Transaktionen zu verknüpfen."
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "When {0} has no matching transaction, Budgero adds the other side. Switch it off to only link existing transactions."
+msgstr "Wenn es in {0} keine passende Transaktion gibt, fügt Budgero die andere Seite hinzu. Schalte dies aus, um nur vorhandene Transaktionen zu verknüpfen."
 
 #: src/features/category-management/ui/CategoryEditDialog.tsx
 msgid "When enabled, this category won't show budget pace lines in spending charts"

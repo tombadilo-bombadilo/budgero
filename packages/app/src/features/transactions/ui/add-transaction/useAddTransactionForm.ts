@@ -17,6 +17,7 @@ import {
   useTransactionForm,
   type TransactionFormInitialValues,
 } from '@features/transactions/api/useTransactionForm';
+import { isCashAccount } from '@entities/account/lib/cash-account';
 import { getExchangeRate, getLocalOrManualRate } from '@entities/currency/lib/currency-utils';
 import { buildCurrencyLocalizer, useUiStore } from '@shared/store/useUiStore';
 import { useCategories } from '@entities/category/api/useCategories';
@@ -170,6 +171,14 @@ export function useAddTransactionForm({
   const selectedAccount = React.useMemo(() => {
     return accounts.find((acc) => acc.ID.toString() === form.selectedFromAccount);
   }, [accounts, form.selectedFromAccount]);
+
+  // There is no bank to confirm cash: a transaction in a Cash account starts
+  // cleared. For a transfer the switch is about the other side; the ops layer
+  // clears the cash leg.
+  const clearedByDefault = !form.isTransfer && isCashAccount(selectedAccount);
+  const cleared = form.cleared ?? clearedByDefault;
+  // Uncleared is only spelled out where the default is cleared.
+  const savedCleared = cleared || (clearedByDefault ? false : undefined);
 
   const toAccount = React.useMemo(() => {
     if (form.isTransfer && form.selectedToAccount) {
@@ -477,7 +486,7 @@ export function useAddTransactionForm({
     form.setCategory('');
     // "Add another" keeps the date; a time and a cleared mark belong to one transaction.
     form.setTime('');
-    form.setCleared(false);
+    form.setCleared(null);
     form.setMemo('');
     form.setPayee('');
     form.setLabelId(null);
@@ -738,7 +747,7 @@ export function useAddTransactionForm({
               transferId,
               memo: transferMemo,
               labelId,
-              cleared: form.cleared,
+              cleared,
               source: {
                 categoryId: sourceCategoryId,
                 payee: sourcePayee ?? '',
@@ -818,7 +827,7 @@ export function useAddTransactionForm({
                 inflow,
                 accountId: parseInt(form.selectedFromAccount),
                 transferId: null,
-                cleared: form.cleared,
+                cleared: savedCleared,
               });
               form.setShowRatePrompt(true);
               return;
@@ -840,7 +849,7 @@ export function useAddTransactionForm({
           budgetRateOverride,
           undefined,
           form.transactionTime,
-          form.cleared
+          savedCleared
         );
 
         logAutofillApplications(transactionId, autofillAppliedSuggestions);
@@ -883,7 +892,7 @@ export function useAddTransactionForm({
           null,
           prepared,
           form.transactionTime,
-          form.cleared
+          savedCleared
         );
 
         // Log autofill rule applications (if any were applied before split mode)
@@ -935,6 +944,8 @@ export function useAddTransactionForm({
       labelsLoaded,
       transferInvolvesOffBudget,
       receivedAmount,
+      cleared,
+      savedCleared,
       onCancel,
       onInvalidField,
       onSavedAnother,
@@ -949,6 +960,7 @@ export function useAddTransactionForm({
     // Base form state and actions
     form: {
       ...form,
+      cleared,
       canSubmit: form.canSubmit && (form.selectedLabelId === null || labelsLoaded),
     },
 

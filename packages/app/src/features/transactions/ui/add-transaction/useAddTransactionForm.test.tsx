@@ -23,6 +23,7 @@ const fixtures = vi.hoisted(() => ({
     { ID: 42, BudgetID: 4, Currency: 'USD', Type: 'savings', OnBudget: true },
     { ID: 43, BudgetID: 4, Currency: 'EUR', Type: 'checking', OnBudget: true },
     { ID: 44, BudgetID: 4, Currency: 'USD', Type: 'savings', OnBudget: false },
+    { ID: 45, BudgetID: 4, Currency: 'USD', Type: 'Cash', OnBudget: true },
     { ID: 51, BudgetID: 5, Currency: 'USD', Type: 'checking', OnBudget: true },
   ],
   labels: [{ ID: 8, BudgetID: 4, Name: 'Budget A label', Color: '#22AA44', UsageCount: 0 }],
@@ -324,13 +325,30 @@ describe('cleared at entry', () => {
     const form = openForm(4, 41);
     fill(form);
     await act(() => form.result.current.handleSubmit(true));
-    expect(form.save.mock.calls[0][CLEARED_ARG]).toBe(false);
+    expect(form.save.mock.calls[0][CLEARED_ARG]).toBeUndefined();
 
     fill(form);
     act(() => form.result.current.form.setCleared(true));
     await act(() => form.result.current.handleSubmit(true));
     expect(form.save.mock.calls[1][CLEARED_ARG]).toBe(true);
     // The next one starts uncleared.
+    expect(form.result.current.form.cleared).toBe(false);
+  });
+
+  it('starts cleared in a Cash account, and can be switched off', async () => {
+    const form = openForm(4, 45);
+    fill(form);
+    expect(form.result.current.form.cleared).toBe(true);
+    await act(() => form.result.current.handleSubmit(true));
+    expect(form.save.mock.calls[0][CLEARED_ARG]).toBe(true);
+
+    fill(form);
+    act(() => form.result.current.form.setCleared(false));
+    await act(() => form.result.current.handleSubmit(true));
+    expect(form.save.mock.calls[1][CLEARED_ARG]).toBe(false);
+
+    // The account decides until the user does.
+    act(() => form.result.current.form.setFromAccount('41'));
     expect(form.result.current.form.cleared).toBe(false);
   });
 

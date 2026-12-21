@@ -28,7 +28,7 @@ export interface AddTransferRequest {
   transferId: string;
   memo: string;
   labelId: number | null;
-  /** Save both legs as cleared. */
+  /** Save both legs as cleared (a leg in a Cash account always is). */
   cleared?: boolean;
   source: {
     categoryId: number;
@@ -102,7 +102,7 @@ export function useAddTransactionHandler({
         payee,
         transferId,
         exchangeRateOverride,
-        ...(cleared ? { cleared: true } : {}),
+        ...(cleared === undefined ? {} : { cleared }),
         ...(splits ? { splits } : {}),
       });
 

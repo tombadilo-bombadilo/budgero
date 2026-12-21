@@ -6715,6 +6715,7 @@ msgstr "Effacer la sélection"
 
 #: src/features/page-guides/ui/guide-content.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/features/transactions/ui/add-transaction/TransactionDetailsSection.tsx
 #: src/features/transactions/ui/ClearedToggle.tsx
 #: src/pages/accounts/components/AccountSummaryCards.tsx
 #: src/pages/accounts/components/MobileRegisterSummary.tsx
@@ -23692,8 +23693,12 @@ msgid "Transactions were restored to their previous values."
 msgstr "Les transactions ont été restaurées à leurs valeurs précédentes."
 
 #: src/features/page-guides/ui/guide-content.tsx
-msgid "Transactions you add start uncleared; select the circle once your bank shows one (imported ones arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
-msgstr "Les transactions que vous ajoutez commencent non pointées ; sélectionnez le cercle dès que votre banque l’affiche (les importées arrivent pointées). Sur la page d’un compte, les boutons « Non pointé » et « Non catégorisé » sous la recherche n’affichent que celles-là."
+msgid "Transactions you add start uncleared; select the circle once your bank shows one (imported ones and those in cash accounts arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
+msgstr "Les transactions que vous ajoutez commencent non pointées ; sélectionnez le cercle dès que votre banque l’affiche (les importées et celles des comptes espèces arrivent pointées). Sur la page d’un compte, les boutons « Non pointé » et « Non catégorisé » sous la recherche n’affichent que celles-là."
+
+#: src/features/page-guides/ui/guide-content.tsx
+#~ msgid "Transactions you add start uncleared; select the circle once your bank shows one (imported ones arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
+#~ msgstr "Les transactions que vous ajoutez commencent non pointées ; sélectionnez le cercle dès que votre banque l’affiche (les importées arrivent pointées). Sur la page d’un compte, les boutons « Non pointé » et « Non catégorisé » sous la recherche n’affichent que celles-là."
 
 #: src/features/import/ui/steps/configure/ImportOptionsPanel.tsx
 msgid "Transactions you already entered that match a row are marked cleared too."
@@ -25193,8 +25198,13 @@ msgstr "Quand"
 
 #. placeholder {0}: targetAccount.Name
 #: src/features/transactions/ui/BulkTransferDialog.tsx
-msgid "When {0} has no matching transaction, Budgero adds the other side as uncleared. Switch it off to only link existing transactions."
-msgstr "Quand {0} n’a pas de transaction correspondante, Budgero ajoute l’autre côté comme non pointé. Désactivez cette option pour lier seulement des transactions existantes."
+#~ msgid "When {0} has no matching transaction, Budgero adds the other side as uncleared. Switch it off to only link existing transactions."
+#~ msgstr "Quand {0} n’a pas de transaction correspondante, Budgero ajoute l’autre côté comme non pointé. Désactivez cette option pour lier seulement des transactions existantes."
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "When {0} has no matching transaction, Budgero adds the other side. Switch it off to only link existing transactions."
+msgstr "Quand {0} n’a pas de transaction correspondante, Budgero ajoute l’autre côté. Désactivez cette option pour lier seulement des transactions existantes."
 
 #: src/features/category-management/ui/CategoryEditDialog.tsx
 msgid "When enabled, this category won't show budget pace lines in spending charts"

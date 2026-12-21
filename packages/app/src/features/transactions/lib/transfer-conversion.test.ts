@@ -210,8 +210,9 @@ describe('buildConvertToTransferArgs', () => {
       outflow: 0,
       accountId: 2,
       labelId: 7,
-      cleared: false,
     });
+    // Left to the op: cleared in a Cash account, else uncleared.
+    expect(args.destination).not.toHaveProperty('cleared');
     expect(args.destination.id).toBeUndefined();
     expect(args.destination.importIdentities).toBeUndefined();
   });
@@ -256,7 +257,7 @@ describe('buildConvertToTransferArgs', () => {
     const args = build({ transaction: income, counterpartAmount: 7_000 });
 
     expect(args.destination).toMatchObject({ id: 41, inflow: 7_000, accountId: 1, cleared: true });
-    expect(args.source).toMatchObject({ outflow: 7_000, accountId: 2, cleared: false });
+    expect(args.source).toMatchObject({ outflow: 7_000, accountId: 2 });
     expect(args.source.id).toBeUndefined();
     expect(args.destination.memo).toBe('Savings → Checking: Rent');
   });

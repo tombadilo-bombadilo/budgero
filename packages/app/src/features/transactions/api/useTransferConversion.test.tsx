@@ -271,7 +271,7 @@ describe('useTransferConversion', () => {
       op: 'transactions.addTransfer',
       payload: {
         source: { id: 41, accountId: 1, outflow: 50_000 },
-        destination: { accountId: 2, inflow: 50_000, cleared: false },
+        destination: { accountId: 2, inflow: 50_000 },
       },
     });
     expect(

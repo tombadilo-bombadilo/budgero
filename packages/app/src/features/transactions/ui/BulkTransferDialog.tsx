@@ -209,7 +209,7 @@ export function BulkTransferDialog({
                 <p id="bulk-transfer-create-hint" className="text-xs text-muted-foreground">
                   <Trans>
                     When {targetAccount.Name} has no matching transaction, Budgero adds the other
-                    side as uncleared. Switch it off to only link existing transactions.
+                    side. Switch it off to only link existing transactions.
                   </Trans>
                 </p>
               </div>
