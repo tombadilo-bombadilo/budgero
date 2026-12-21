@@ -24,6 +24,8 @@ import { ReceiptPreview } from '@features/ai/ui/receipt-scanner/ReceiptPreview';
 import { CameraActions } from '@features/ai/ui/receipt-scanner/ScanActions';
 import { toDecimal } from '@budgero/core/browser';
 import type { GetAllTransactions, Warranty } from '@budgero/core/browser';
+import { RECEIPT_ACCEPT, isPdfFile, isPdfReceipt } from '../receipt-file';
+import { ReceiptPdf } from './ReceiptPdf';
 
 export interface FormState {
   name: string;
@@ -103,6 +105,10 @@ export function WarrantyFormDialog({
 }: WarrantyFormDialogProps) {
   const { t } = useLingui();
 
+  const hasPdf = form.receiptFile
+    ? isPdfFile(form.receiptFile)
+    : Boolean(form.existingReceipt && isPdfReceipt(form.existingReceipt));
+
   const fieldIdBase = useId();
   const nameId = `${fieldIdBase}-name`;
   const expiryId = `${fieldIdBase}-expiry`;
@@ -179,13 +185,13 @@ export function WarrantyFormDialog({
           <div>
             {/* Caption, not a <label>: the control below is a dropzone/camera composite. */}
             <span className="text-sm font-medium mb-1 block">
-              <Trans>Receipt Image</Trans>
+              <Trans>Receipt (photo or PDF)</Trans>
             </span>
             <canvas ref={canvasRef} className="hidden" />
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
+              accept={RECEIPT_ACCEPT}
               onChange={onFileSelect}
               className="hidden"
             />
@@ -202,6 +208,8 @@ export function WarrantyFormDialog({
                 </div>
                 <CameraActions onCancel={onStopCamera} onCapture={onCapturePhoto} />
               </div>
+            ) : hasPdf ? (
+              <ReceiptPdf fileName={form.receiptFile?.name} onRemove={onRemoveReceipt} />
             ) : receiptPreviewUrl ? (
               <ReceiptPreview
                 imagePreview={receiptPreviewUrl}
@@ -214,6 +222,7 @@ export function WarrantyFormDialog({
                 onDragOver={onReceiptDragOver}
                 onStartCamera={onStartCamera}
                 onBrowseFiles={() => fileInputRef.current?.click()}
+                dropHint={<Trans>Or drag and drop an image or PDF here</Trans>}
               />
             )}
           </div>

@@ -17,13 +17,18 @@ import {
   useDeleteWarranty,
 } from '@entities/warranty/api/useWarranties';
 import { useAllTransactions } from '@entities/transaction/api/useTransactions';
-import { compressReceiptImage, receiptBlobToUrl } from '@shared/lib/image-compression';
+import { receiptBlobToUrl } from '@shared/lib/image-compression';
+import { downloadBlob } from '@shared/lib/download';
 import { useReceiptCamera } from '@features/ai/ui/receipt-scanner/useReceiptCamera';
-import {
-  isValidImageFile,
-  createImagePreview,
-} from '@features/ai/ui/receipt-scanner/receipt-scanner.utils';
+import { createImagePreview } from '@features/ai/ui/receipt-scanner/receipt-scanner.utils';
 import type { Warranty } from '@budgero/core/browser';
+import {
+  isPdfFile,
+  isPdfReceipt,
+  readReceiptFile,
+  receiptFileProblem,
+  receiptPdfName,
+} from './receipt-file';
 import {
   getStatus,
   WarrantyTable,
@@ -133,7 +138,7 @@ export default function WarrantiesPage() {
       receiptFile: null,
       existingReceipt: w.ReceiptImage ?? null,
     });
-    if (w.ReceiptImage) {
+    if (w.ReceiptImage && !isPdfReceipt(w.ReceiptImage)) {
       const url = receiptBlobToUrl(w.ReceiptImage);
       setReceiptPreviewUrl(url);
     } else {
@@ -146,34 +151,41 @@ export default function WarrantiesPage() {
     async (file: File) => {
       setForm((prev) => ({ ...prev, receiptFile: file, existingReceipt: null }));
       if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
-      const preview = await createImagePreview(file);
-      setReceiptPreviewUrl(preview);
+      setReceiptPreviewUrl(isPdfFile(file) ? null : await createImagePreview(file));
     },
     [receiptPreviewUrl]
   );
 
   const camera = useReceiptCamera(setReceiptFromFile);
 
+  const pickReceipt = useCallback(
+    async (file: File) => {
+      const problem = await receiptFileProblem(file);
+      if (problem === 'type') toast.error(t`Choose an image or a PDF file`);
+      else if (problem === 'size') toast.error(t`This PDF is larger than 3 MB`);
+      else if (problem === 'broken') toast.error(t`This PDF can't be read`);
+      else await setReceiptFromFile(file);
+    },
+    [setReceiptFromFile, t]
+  );
+
   const handleFileSelect = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
-      if (!file || !isValidImageFile(file)) return;
-      await setReceiptFromFile(file);
+      // Picking the same file again must fire a change event.
+      e.target.value = '';
+      if (file) await pickReceipt(file);
     },
-    [setReceiptFromFile]
+    [pickReceipt]
   );
 
   const handleReceiptDrop = useCallback(
     async (e: React.DragEvent<HTMLDivElement>) => {
       e.preventDefault();
       const file = e.dataTransfer.files?.[0];
-      if (!file || !isValidImageFile(file)) {
-        toast.error(t`Please drop an image file`);
-        return;
-      }
-      await setReceiptFromFile(file);
+      if (file) await pickReceipt(file);
     },
-    [setReceiptFromFile, t]
+    [pickReceipt]
   );
 
   const handleReceiptDragOver = useCallback((e: React.DragEvent<HTMLDivElement>) => {
@@ -203,7 +215,7 @@ export default function WarrantiesPage() {
     try {
       let receiptImage: Uint8Array | null | undefined;
       if (form.receiptFile) {
-        receiptImage = await compressReceiptImage(form.receiptFile);
+        receiptImage = await readReceiptFile(form.receiptFile);
       } else if (form.existingReceipt) {
         receiptImage = undefined; // don't update
       } else if (editingWarranty?.ReceiptImage) {
@@ -273,6 +285,16 @@ export default function WarrantiesPage() {
       else next.add(id);
       return next;
     });
+  }, []);
+
+  // A PDF is saved to the device: not every browser can show one inside a page.
+  const viewReceipt = useCallback((w: Warranty) => {
+    if (!w.ReceiptImage) return;
+    if (isPdfReceipt(w.ReceiptImage)) {
+      downloadBlob(w.ReceiptImage, receiptPdfName(w.Name), 'application/pdf');
+      return;
+    }
+    setViewingReceipt(w.ReceiptImage);
   }, []);
 
   const [viewerUrl, setViewerUrl] = useState<string | null>(null);
@@ -363,7 +385,7 @@ export default function WarrantiesPage() {
             transactionLabel={transactionLabel}
             onEdit={openEdit}
             onDelete={setDeleteTarget}
-            onViewReceipt={setViewingReceipt}
+            onViewReceipt={viewReceipt}
           />
 
           {/* Mobile card list */}
@@ -378,7 +400,7 @@ export default function WarrantiesPage() {
                 transactionLabel={transactionLabel}
                 onEdit={openEdit}
                 onDelete={setDeleteTarget}
-                onViewReceipt={setViewingReceipt}
+                onViewReceipt={viewReceipt}
               />
             ))}
           </div>

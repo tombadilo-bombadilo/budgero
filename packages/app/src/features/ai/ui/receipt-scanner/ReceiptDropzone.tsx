@@ -7,6 +7,8 @@ interface ReceiptDropzoneProps {
   onDragOver: (event: React.DragEvent<HTMLDivElement>) => void;
   onStartCamera: () => void;
   onBrowseFiles: () => void;
+  /** What can be dropped, when it isn't only images. */
+  dropHint?: React.ReactNode;
 }
 
 export function ReceiptDropzone({
@@ -14,6 +16,7 @@ export function ReceiptDropzone({
   onDragOver,
   onStartCamera,
   onBrowseFiles,
+  dropHint,
 }: ReceiptDropzoneProps) {
   return (
     <div
@@ -47,7 +50,7 @@ export function ReceiptDropzone({
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          <Trans>Or drag and drop an image here</Trans>
+          {dropHint ?? <Trans>Or drag and drop an image here</Trans>}
         </p>
       </div>
     </div>
