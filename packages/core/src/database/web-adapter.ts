@@ -119,12 +119,17 @@ export async function whenLocalWritesSettle(timeoutMs = 3000): Promise<void> {
 }
 
 const FILE_BUSY_RETRY_MS = [50, 200, 600, 1500];
+const FILE_BUSY_ERRORS = new Set([
+  'NoModificationAllowedError',
+  'InvalidStateError',
+  'NotReadableError',
+]);
 
 /**
  * Another writer outside this tab's queue (the same workspace open in a second
  * tab, a lingering stream) holds the file: Firefox reports
- * NoModificationAllowedError, Chrome/Safari may report InvalidStateError. Wait
- * briefly and try again before giving up.
+ * NoModificationAllowedError, Chrome/Safari may report InvalidStateError, iOS
+ * also NotReadableError. Wait briefly and try again before giving up.
  */
 export async function retryWhileFileBusy(
   write: () => Promise<void>,
@@ -135,8 +140,7 @@ export async function retryWhileFileBusy(
       await write();
       return;
     } catch (error) {
-      const name = (error as { name?: unknown })?.name;
-      const busy = name === 'NoModificationAllowedError' || name === 'InvalidStateError';
+      const busy = FILE_BUSY_ERRORS.has(String((error as { name?: unknown })?.name));
       if (!busy || attempt >= delays.length) throw error;
       await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
     }
