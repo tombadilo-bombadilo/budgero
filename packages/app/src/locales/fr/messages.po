@@ -520,6 +520,11 @@ msgstr "{0, plural, one {Paiement de règlement enregistré.} other {# paiements
 msgid "{0, plural, one {The \"{column}\" column names one account. Choose where its transactions go.} other {The \"{column}\" column names # accounts. Choose where each one’s transactions go.}}"
 msgstr "{0, plural, one {La colonne « {column} » indique un compte. Choisissez où vont ses transactions.} other {La colonne « {column} » indique # comptes. Choisissez où vont les transactions de chacun.}}"
 
+#. placeholder {0}: totals.replacedCategories
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "{0, plural, one {The category of # transfer is replaced with Transfers, so it no longer counts as spending or income.} other {The categories of # transfers are replaced with Transfers, so they no longer count as spending or income.}}"
+msgstr "{0, plural, one {La catégorie de # virement est remplacée par Virements : il ne compte plus comme dépense ni comme revenu.} other {Les catégories de # virements sont remplacées par Virements : ils ne comptent plus comme dépenses ni comme revenus.}}"
+
 #. placeholder {0}: result.rowCount
 #: src/features/reports/ui/notebook/viz/ExportMenu.tsx
 msgid "{0, plural, one {The CSV has the first {shown} of # row. Filter or summarize the question to export everything.} other {The CSV has the first {shown} of # rows. Filter or summarize the question to export everything.}}"
@@ -908,6 +913,12 @@ msgstr "{0} n'a pas été renvoyé par {provider}."
 msgid "{0} will open automatically next time."
 msgstr "{0} s'ouvrira automatiquement la prochaine fois."
 
+#. placeholder {0}: category.categoryName
+#. placeholder {1}: category.ruleName
+#: src/features/import/ui/steps/RowCategory.tsx
+msgid "{0}, set by your rule “{1}”"
+msgstr "{0}, définie par votre règle « {1} »"
+
 #. placeholder {0}: adjustment.accountName
 #. placeholder {1}: formatMilli(adjustment.amount, currency)
 #. placeholder {2}: adjustment.date
@@ -1087,6 +1098,10 @@ msgstr "{categoryValues, plural, one {# valeur de catégorie de votre historique
 msgid "{ccCategoryName} payments"
 msgstr "Paiements {ccCategoryName}"
 
+#: src/features/transactions/api/useBulkTransferConversion.tsx
+msgid "{changed, plural, one {# changed since the preview and was skipped} other {# changed since the preview and were skipped}}"
+msgstr "{changed, plural, one {# a changé depuis l’aperçu et a été ignorée} other {# ont changé depuis l’aperçu et ont été ignorées}}"
+
 #: src/features/budget-planning/ui/assign-dropdown/useAssignDropdownState.tsx
 msgid "{changedCount} categories adjusted"
 msgstr "{changedCount} catégories ajustées"
@@ -1100,6 +1115,10 @@ msgstr "{chosenCount} choisis"
 msgid "{conditionCount} condition(s) · {actionCount} action(s)"
 msgstr "{conditionCount} condition(s) · {actionCount} action(s)"
 
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "{convertCount, plural, one {Convert # transaction} other {Convert # transactions}}"
+msgstr "{convertCount, plural, one {Convertir # transaction} other {Convertir # transactions}}"
+
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
 msgid "{count, plural, one {{label}: # selected} other {{label}: # selected}}"
 msgstr "{count, plural, one {{label} : # sélectionné} other {{label} : # sélectionnés}}"
@@ -1111,6 +1130,12 @@ msgstr "{count, plural, one {# catégorie} other {# catégories}}"
 #: src/pages/analytics/reports/FlowReport.tsx
 msgid "{count, plural, one {# group} other {# groups}}"
 msgstr "{count, plural, one {# groupe} other {# groupes}}"
+
+#. placeholder {0}: targetAccount.Name
+#. placeholder {1}: targetAccount.Name
+#: src/features/transactions/api/useBulkTransferConversion.tsx
+msgid "{count, plural, one {# transaction converted to a transfer with {0}} other {# transactions converted to transfers with {1}}}"
+msgstr "{count, plural, one {# transaction convertie en virement avec {0}} other {# transactions converties en virements avec {1}}}"
 
 #: src/features/transactions/api/useDeleteSelected.ts
 msgid "{count, plural, one {# transaction deleted} other {# transactions deleted}}"
@@ -1201,6 +1226,10 @@ msgstr "{count} sélectionné(s)"
 #: src/features/page-guides/ui/guide-visuals.tsx
 msgid "{count} transactions"
 msgstr "{count} transactions"
+
+#: src/features/transactions/api/useBulkTransferConversion.tsx
+msgid "{created, plural, one {# added} other {# added}}"
+msgstr "{created, plural, one {# ajoutée} other {# ajoutées}}"
 
 #: src/features/goal-management/lib/goal-cycle-label.ts
 msgid "{cycleMonths, plural, one {every # month} other {every # months}}"
@@ -1409,6 +1438,10 @@ msgstr "{laterChanges, plural, one {Supprime la # modification faite après, imp
 #: src/features/reports/ui/notebook/viz/ProgressView.tsx
 msgid "{leftText} to go"
 msgstr "encore {leftText}"
+
+#: src/features/transactions/api/useBulkTransferConversion.tsx
+msgid "{linked, plural, one {# linked} other {# linked}}"
+msgstr "{linked, plural, one {# liée} other {# liées}}"
 
 #: src/features/rules/ui/RuleRunOverlay.tsx
 msgid "{matchedCount, plural, one {# transaction updated.} other {# transactions updated.}}"
@@ -1754,6 +1787,12 @@ msgstr "{saveShortcut} enregistrer · {saveAnotherShortcut} enregistrer et ajout
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# sélectionné} other {# sélectionnés}}"
 
+#. placeholder {0}: ownAccount?.Name ?? ''
+#. placeholder {1}: ownAccount?.Name ?? ''
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "{selectedCount, plural, one {# transaction selected in {0}. Pick the other account to see what happens to it.} other {# transactions selected in {1}. Pick the other account to see what happens to each one.}}"
+msgstr "{selectedCount, plural, one {# transaction sélectionnée dans {0}. Choisissez l’autre compte pour voir ce qu’elle devient.} other {# transactions sélectionnées dans {1}. Choisissez l’autre compte pour voir ce que chacune devient.}}"
+
 #. placeholder {0}: categorizedTransactions.length
 #: src/features/ai/ui/AICategorizeDialog.tsx
 msgid "{selectedCount} of {0} selected to apply"
@@ -1779,9 +1818,17 @@ msgstr "{spent} sont sortis sans aucun revenu — tout est venu de l'épargne."
 msgid "{successfulMonths}/{monthsTracked} months"
 msgstr "{successfulMonths}/{monthsTracked} mois"
 
+#: src/features/import/ui/steps/PreviewStep.tsx
+msgid "{suggested, plural, one {# row has a category suggested from your past transactions. Change or remove it before importing.} other {# rows have a category suggested from your past transactions. Change or remove any of them before importing.}}"
+msgstr "{suggested, plural, one {# ligne a une catégorie suggérée d’après vos transactions passées. Modifiez-la ou retirez-la avant d’importer.} other {# lignes ont une catégorie suggérée d’après vos transactions passées. Modifiez ou retirez celles que vous voulez avant d’importer.}}"
+
 #: src/features/first-steps/ui/GoalWalkthroughHost.tsx
 msgid "{taken} already has a goal. Pick another one."
 msgstr "{taken} a déjà un objectif. Choisissez-en une autre."
+
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "{targetName} already has a matching transaction that can't be linked, for example because it is reconciled."
+msgstr "{targetName} contient déjà une transaction correspondante qui ne peut pas être liée, par exemple parce qu’elle est rapprochée."
 
 #: src/features/subscription/ui/TrialEndingBanner.tsx
 msgid "{timeLabel} left in your trial"
@@ -3593,6 +3640,7 @@ msgstr "Solde réel"
 
 #: src/features/reports/ui/notebook/HavingEditor.tsx
 #: src/features/reports/ui/SaveReportDialog.tsx
+#: src/features/transactions/ui/BulkTransferDialog.tsx
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Add"
 msgstr "Ajouter"
@@ -3768,6 +3816,10 @@ msgstr "Ajouter une ligne"
 msgid "Add metric"
 msgstr "Ajouter une métrique"
 
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "Add missing transactions"
+msgstr "Ajouter les transactions manquantes"
+
 #: src/features/account-management/ui/AddAccountDialog.tsx
 msgid "Add New Account"
 msgstr "Ajouter un nouveau compte"
@@ -3874,6 +3926,11 @@ msgstr "Ajout en cours…"
 #: src/pages/settings/components/IncomeCategoriesCard.tsx
 msgid "Adding…"
 msgstr "Ajout…"
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "Adds {amount} to {0}"
+msgstr "Ajoute {amount} à {0}"
 
 #. placeholder {0}: formatNativeAmount(counterpartAmount, targetAccount.Currency)
 #. placeholder {1}: targetAccount.Currency
@@ -4069,6 +4126,10 @@ msgstr "Toutes les parts fixes sont nulles pour une partie de cette période ; l
 #: src/features/budget-planning/ui/assign-dropdown/useAssignDropdownState.tsx
 msgid "All goals are fully funded!"
 msgstr "Tous les objectifs sont entièrement financés !"
+
+#: src/widgets/dashboard/AtAGlance.tsx
+msgid "All goals are paused this month"
+msgstr "Tous les objectifs sont en pause ce mois-ci"
 
 #: src/features/budget-planning/ui/assign-dropdown/AssignQuickActions.tsx
 msgid "All goals funded"
@@ -4375,6 +4436,10 @@ msgstr "Un autre changement commence déjà ce mois-ci. Modifiez plutôt celui-l
 msgid "Another rate already starts on this date."
 msgstr "Un autre taux commence déjà à cette date."
 
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "Another selected transaction has the same match in {targetName}. Convert it on its own to pick one."
+msgstr "Une autre transaction sélectionnée a la même correspondance dans {targetName}. Convertissez-la séparément pour en choisir une."
+
 #: src/pages/settings/ai/ai-settings.constants.ts
 msgid "Any OpenAI-compatible API"
 msgstr "Toute API compatible OpenAI"
@@ -4519,7 +4584,7 @@ msgstr "Archivé"
 msgid "Archived accounts are hidden from sidebars and account pickers by default, but their historical transactions remain visible in reports and transaction lists. You can unarchive an account later from the All Accounts page."
 msgstr "Les comptes archivés sont masqués des barres latérales et des sélecteurs de comptes par défaut, mais leurs transactions historiques restent visibles dans les rapports et les listes de transactions. Vous pouvez désarchiver un compte plus tard depuis la page Tous les comptes."
 
-#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/api/useConversionBlockerMessage.ts
 msgid "Archived accounts can't be part of a transfer."
 msgstr "Les comptes archivés ne peuvent pas faire partie d'un virement."
 
@@ -5003,6 +5068,11 @@ msgstr "Solde à la fin de la période, dans la devise du budget."
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Balance in the account's own currency."
 msgstr "Solde dans la devise du compte."
+
+#. placeholder {0}: account.Name
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "Balance of {0}"
+msgstr "Solde de {0}"
 
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Balance owed"
@@ -5807,6 +5877,7 @@ msgstr "Dollar canadien"
 #: src/features/subscription/ui/ExportDataCard.tsx
 #: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
 #: src/features/transactions/ui/add-transaction/TransactionFormActions.tsx
+#: src/features/transactions/ui/BulkTransferDialog.tsx
 #: src/features/transactions/ui/cells/ExchangeRateCell.tsx
 #: src/features/transactions/ui/ConvertToTransferDialog.tsx
 #: src/features/transactions/ui/desktop-table/InlineTransactionRow.tsx
@@ -6422,6 +6493,10 @@ msgstr "Choisissez un compte"
 msgid "Choose an account for the account action."
 msgstr "Choisissez un compte pour l'action de compte."
 
+#: src/pages/warranties/WarrantiesPage.tsx
+msgid "Choose an image or a PDF file"
+msgstr "Choisissez une image ou un fichier PDF"
+
 #: src/features/budget-planning/ui/budget-table/useCategoryOperations.ts
 msgid "Choose another category"
 msgstr "Choisir une autre catégorie"
@@ -6676,6 +6751,10 @@ msgstr "Statut de pointage (touche {CLEARED_SHORTCUT_KEY})"
 #: src/pages/admin/admin-users/useAdminUsersState.ts
 msgid "Cleared stored data for {0}"
 msgstr "Données stockées effacées pour {0}"
+
+#: src/features/transactions/ui/add-transaction/TransactionDetailsSection.tsx
+msgid "Cleared, already in your bank"
+msgstr "Pointée, déjà à la banque"
 
 #. placeholder {0}: ago(user.clerk_last_active_at)
 #: src/pages/admin/admin-users/InactiveUsersCard.tsx
@@ -7234,6 +7313,12 @@ msgstr "Convertir en SQL"
 msgid "Convert to transfer"
 msgstr "Convertir en virement"
 
+#: src/features/transactions/api/useBulkTransferConversion.tsx
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
+msgid "Convert to transfers"
+msgstr "Convertir en virements"
+
 #: src/features/transactions/api/useTransferConversion.tsx
 msgid "Convert transfer to transaction"
 msgstr "Convertir le virement en transaction"
@@ -7247,6 +7332,13 @@ msgstr "Converti en virement avec {0}"
 msgid "Converted to SQL. Saving replaces the notebook version."
 msgstr "Converti en SQL. L’enregistrement remplace la version notebook."
 
+#. placeholder {0}: progress.done
+#. placeholder {1}: progress.total
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "Converting {0} of {1}…"
+msgstr "Conversion : {0} sur {1}…"
+
+#: src/features/transactions/ui/BulkTransferDialog.tsx
 #: src/features/transactions/ui/ConvertToTransferDialog.tsx
 msgid "Converting…"
 msgstr "Conversion…"
@@ -7443,6 +7535,10 @@ msgstr "Impossible d’enregistrer les paramètres des transactions en double"
 msgid "Could not save the accepted import. You can cancel it safely."
 msgstr "Impossible d'enregistrer l'import accepté. Vous pouvez l'annuler sans risque."
 
+#: src/features/account-management/ui/AccountOrderCard.tsx
+msgid "Could not save the account order"
+msgstr "Impossible d’enregistrer l’ordre des comptes"
+
 #: src/features/reports/ui/notebook/viz/ExportMenu.tsx
 msgid "Could not save the chart image"
 msgstr "Impossible d’enregistrer l’image du graphique"
@@ -7518,6 +7614,10 @@ msgstr "Impossible de convertir le virement"
 msgid "Couldn't convert to a transfer"
 msgstr "Impossible de convertir en virement"
 
+#: src/features/transactions/api/useBulkTransferConversion.tsx
+msgid "Couldn't convert to transfers. Nothing was changed."
+msgstr "Impossible de convertir en virements. Rien n’a été modifié."
+
 #: src/features/sync-diagnostics/ui/SyncActions.tsx
 msgid "Couldn't copy to the clipboard"
 msgstr "Impossible de copier dans le presse-papiers"
@@ -7562,6 +7662,10 @@ msgstr "Impossible de charger les installations en auto-hébergement."
 #: src/features/sync-diagnostics/ui/MutationLogCard.tsx
 msgid "Couldn't load the mutation log"
 msgstr "Impossible de charger le journal des modifications"
+
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "Couldn't load the preview."
+msgstr "Impossible de charger l’aperçu."
 
 #: src/pages/onboarding/invite-code.ts
 msgid "Couldn’t reach Budgero to check the code. Check your connection and try again."
@@ -8295,7 +8399,6 @@ msgstr "FORMAT DE DATE"
 msgid "Date range"
 msgstr "Plage de dates"
 
-#: src/pages/accounts/components/AccountDateRangeControls.tsx
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Date Range"
 msgstr "Plage de dates"
@@ -8935,6 +9038,11 @@ msgstr "Échec du téléchargement"
 msgid "Download invoices and payment history"
 msgstr "Télécharger les factures et l'historique de paiement"
 
+#: src/pages/warranties/components/WarrantyCard.tsx
+#: src/pages/warranties/components/WarrantyTable.tsx
+msgid "Download PDF receipt"
+msgstr "Télécharger le reçu PDF"
+
 #: src/features/reports/ui/notebook/viz/ExportMenu.tsx
 msgid "Download PNG"
 msgstr "Télécharger le PNG"
@@ -8966,6 +9074,15 @@ msgstr "Téléchargé. Les modifications plus récentes seront appliquées dès 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Downloading…"
 msgstr "Téléchargement…"
+
+#. placeholder {0}: account.Name
+#: src/features/account-management/ui/AccountOrderCard.tsx
+msgid "Drag {0} to reorder"
+msgstr "Faites glisser {0} pour changer l’ordre"
+
+#: src/features/account-management/ui/AccountOrderCard.tsx
+msgid "Drag accounts to set their order in the sidebar and the mobile navigation, or sort them by name. On-budget and off-budget accounts are ordered separately."
+msgstr "Faites glisser les comptes pour définir leur ordre dans la barre latérale et la navigation mobile, ou triez-les par nom. Les comptes du budget et hors budget sont classés séparément."
 
 #. placeholder {0}: t(SUPPORTED_IMPORT_FORMATS_LABEL)
 #: src/features/import/ui/GlobalImportDropHandler.tsx
@@ -10394,6 +10511,10 @@ msgstr "Échec de l'ouverture du portail de facturation. Veuillez réessayer."
 msgid "Failed to parse file"
 msgstr "Impossible d'analyser le fichier"
 
+#: src/features/goal-management/ui/GoalSection.tsx
+msgid "Failed to pause goal"
+msgstr "Impossible de mettre l’objectif en pause"
+
 #: src/pages/admin/admin-users/useAdminUsersState.ts
 msgid "Failed to perform action"
 msgstr "Échec de l'exécution de l'action"
@@ -10447,6 +10568,10 @@ msgstr "Impossible de réinitialiser Budgero."
 #: src/pages/settings/DataManagementPage.tsx
 msgid "Failed to restore database"
 msgstr "Impossible de restaurer la base de données"
+
+#: src/features/goal-management/ui/GoalSection.tsx
+msgid "Failed to resume goal"
+msgstr "Impossible de reprendre l’objectif"
 
 #: src/features/subscription/api/useSubscription.ts
 msgid "Failed to resume subscription. Please try again."
@@ -10528,6 +10653,10 @@ msgstr "Échec du basculement du jeton : {0}"
 #: src/widgets/navigation/MobileTopBar.tsx
 msgid "Failed to undo last action"
 msgstr "Impossible d'annuler la dernière action"
+
+#: src/features/transactions/api/useBulkTransferConversion.tsx
+msgid "Failed to undo the conversion"
+msgstr "Impossible d’annuler la conversion"
 
 #: src/features/transactions/api/useDeleteSelected.ts
 msgid "Failed to undo the delete"
@@ -11227,10 +11356,18 @@ msgstr "Ligne d’objectif"
 msgid "Goal met"
 msgstr "Objectif atteint"
 
+#: src/features/goal-management/ui/GoalSection.tsx
+msgid "Goal paused for {monthLabel}"
+msgstr "Objectif en pause pour {monthLabel}"
+
 #: src/features/goal-management/ui/GoalCard.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Goal progress"
 msgstr "Progression de l’objectif"
+
+#: src/features/goal-management/ui/GoalSection.tsx
+msgid "Goal resumed for {monthLabel}"
+msgstr "Objectif repris pour {monthLabel}"
 
 #: src/features/first-steps/ui/GoalWalkthroughHost.tsx
 msgid "Goal set"
@@ -12068,6 +12205,7 @@ msgstr "Inclut les occurrences déjà enregistrées ou ignorées."
 #: src/features/budget-management/model/icon-options.ts
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 #: src/features/budgeting/ui/ReadyToAssignHelpPopover.tsx
+#: src/features/import/ui/steps/RowCategory.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/form/TransactionTypeSelector.tsx
@@ -12442,15 +12580,15 @@ msgstr "n'est pas"
 msgid "Is not"
 msgstr "N’est pas"
 
-#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/api/useConversionBlockerMessage.ts
 msgid "It is linked to a recurring transaction, and that link would be lost."
 msgstr "Elle est liée à une transaction récurrente, et ce lien serait perdu."
 
-#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/api/useConversionBlockerMessage.ts
 msgid "It is linked to a warranty, and that link would be lost."
 msgstr "Elle est liée à une garantie, et ce lien serait perdu."
 
-#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/api/useConversionBlockerMessage.ts
 msgid "It is waiting in a bank sync review, and that link would be lost."
 msgstr "Elle attend dans une vérification de synchro bancaire, et ce lien serait perdu."
 
@@ -13037,6 +13175,7 @@ msgid "Linear trend (OLS)"
 msgstr "Tendance linéaire (OLS)"
 
 #: src/features/bank-sync/ui/BankConnectionPanel.tsx
+#: src/features/transactions/ui/BulkTransferDialog.tsx
 msgid "Link"
 msgstr "Lier"
 
@@ -13089,6 +13228,10 @@ msgstr "Liaison…"
 #: src/features/bank-sync/ui/BankConnectionPanel.tsx
 msgid "Links and pending reviews are removed. Imported transactions stay. To fully revoke access, also delete the app connection in SimpleFIN Bridge."
 msgstr "Les liaisons et les vérifications en attente sont supprimées. Les transactions importées sont conservées. Pour révoquer complètement l'accès, supprimez aussi la connexion d'application dans SimpleFIN Bridge."
+
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "Links to {title}, {date}, {amount}"
+msgstr "Sera liée à {title}, {date}, {amount}"
 
 #: src/features/bank-sync/ui/BankConnectionPanel.tsx
 msgid "Links, pending reviews and the stored Enable Banking key are removed. Imported transactions stay. To fully revoke access, also delete the application in the Enable Banking control panel."
@@ -13319,6 +13462,10 @@ msgstr "Déconnexion"
 msgid "Look inside a number"
 msgstr "Regardez derrière un chiffre"
 
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "Looking for matching transactions…"
+msgstr "Recherche de transactions correspondantes…"
+
 #: src/features/ai/ui/AICategorizeDialog.tsx
 msgid "Low"
 msgstr "Faible"
@@ -13486,6 +13633,10 @@ msgstr "Pointer"
 msgid "Mark complete after the first retroactive run."
 msgstr "Marquer comme terminé après la première exécution rétroactive."
 
+#: src/features/import/ui/steps/configure/ImportOptionsPanel.tsx
+msgid "Mark imported transactions as cleared"
+msgstr "Marquer les transactions importées comme pointées"
+
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/transactions/ui/RecurringOccurrenceActions.tsx
 #: src/pages/settings/recurring/components/RecurringOccurrenceRow.tsx
@@ -13592,6 +13743,10 @@ msgstr "associez les catégories de paiement ci-dessous"
 #: src/features/import/ui/steps/CompleteStep.tsx
 msgid "Matched to existing (marked cleared):"
 msgstr "Associées à l’existant (marquées comme pointées) :"
+
+#: src/features/import/ui/steps/CompleteStep.tsx
+msgid "Matched to existing:"
+msgstr "Associées à des existantes :"
 
 #: src/features/account-management/ui/ReconcileAccountDialog.tsx
 msgid "Matches your bank? Click to use it"
@@ -14011,6 +14166,10 @@ msgstr "Plus d'actions pour {0}"
 #: src/features/reports/ui/notebook/viz/ChartTypePicker.tsx
 msgid "More chart types"
 msgstr "Autres types de graphiques"
+
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "More than one possible match in {targetName}. Convert it on its own to pick one."
+msgstr "Plusieurs correspondances possibles dans {targetName}. Convertissez-la séparément pour en choisir une."
 
 #: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "More than the open balance by {difference}"
@@ -14538,6 +14697,10 @@ msgstr "Nouveaux abonnements"
 msgid "New to zero-based budgeting, or starting clean."
 msgstr "Vous découvrez le budget base zéro, ou repartez de zéro."
 
+#: src/features/import/ui/steps/configure/ImportOptionsPanel.tsx
+msgid "New transactions and transfers are added uncleared. Transactions you already entered that match a row stay as they are, cleared or not."
+msgstr "Les nouvelles transactions et les nouveaux virements sont ajoutés non pointés. Les transactions déjà saisies qui correspondent à une ligne restent telles quelles, pointées ou non."
+
 #: src/pages/admin/ReleaseEmailSection.tsx
 msgid "New version email"
 msgstr "E-mail de nouvelle version"
@@ -14835,6 +14998,10 @@ msgstr "Aucune activité de catégorie sur cette période."
 msgid "No category found."
 msgstr "Aucune catégorie trouvée."
 
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "no change"
+msgstr "aucun changement"
+
 #: src/features/budget-planning/ui/assign-dropdown/useAssignDropdownState.tsx
 msgid "No changes needed"
 msgstr "Aucune modification nécessaire"
@@ -14953,6 +15120,10 @@ msgstr "Aucun exemple ne correspond à votre recherche."
 #: src/features/budget-planning/ui/category-row/CCPaymentCoverPopover.tsx
 msgid "No exchange rate available"
 msgstr "Aucun taux de change disponible"
+
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "No exchange rate for this date. Add a manual rate first."
+msgstr "Aucun taux de change pour cette date. Ajoutez d’abord un taux manuel."
 
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 msgid "No expiry"
@@ -15092,6 +15263,10 @@ msgstr "Aucun bénéficiaire correspondant. Utilisez « Créer » ci-dessous."
 #: src/pages/explorer-page/components/SchemaSidebar.tsx
 msgid "No matching schema items."
 msgstr "Aucun élément de schéma correspondant."
+
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "No matching transaction in {targetName}."
+msgstr "Aucune transaction correspondante dans {targetName}."
 
 #. placeholder {0}: targetAccount.Name
 #: src/features/transactions/ui/ConvertToTransferDialog.tsx
@@ -15605,6 +15780,10 @@ msgstr "Rien à venir. Les charges récurrentes et les transactions datées dans
 msgid "Nothing was assigned in this period yet."
 msgstr "Rien n'a encore été affecté sur cette période."
 
+#: src/features/transactions/api/useBulkTransferConversion.tsx
+msgid "Nothing was converted"
+msgstr "Rien n’a été converti"
+
 #: src/features/transactions/api/useTransferConversion.tsx
 msgid "Nothing was deleted. The other side stays in {otherAccount}."
 msgstr "Rien n’a été supprimé. L’autre côté reste dans {otherAccount}."
@@ -15729,6 +15908,7 @@ msgstr "Désactivé"
 
 #: src/features/account-management/ui/AccountOrderCard.tsx
 #: src/features/payees/ui/PayeeCombobox.tsx
+#: src/features/transactions/ui/BulkTransferDialog.tsx
 #: src/features/transactions/ui/ConvertToTransferDialog.tsx
 msgid "Off budget"
 msgstr "Hors budget"
@@ -16188,6 +16368,10 @@ msgstr "OU"
 msgid "Or drag and drop an image here"
 msgstr "Ou glissez-déposez une image ici"
 
+#: src/pages/warranties/components/WarrantyFormDialog.tsx
+msgid "Or drag and drop an image or PDF here"
+msgstr "Ou glissez-déposez une image ou un PDF ici"
+
 #: src/app/startup/screens.tsx
 msgid "Or open one of your other workspaces instead:"
 msgstr "Ou ouvrez l'un de vos autres espaces de travail :"
@@ -16243,6 +16427,10 @@ msgstr "Autres ({otherCount})"
 #: src/features/reports/ui/notebook/viz/RowChartView.tsx
 msgid "Other ({otherXCount})"
 msgstr "Autres ({otherXCount})"
+
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "Other account"
+msgstr "Autre compte"
 
 #: src/entities/account/model/accountTypes.ts
 msgid "Other Asset"
@@ -16597,10 +16785,16 @@ msgstr "Motif"
 msgid "Pause"
 msgstr "Pause"
 
+#: src/features/goal-management/ui/GoalCard.tsx
+msgid "Pause for {monthLabel}"
+msgstr "Mettre en pause pour {monthLabel}"
+
 #: src/pages/settings/automation-rules/RuleRow.tsx
 msgid "Pause rule"
 msgstr "Suspendre la règle"
 
+#: src/features/goal-management/ui/GoalCard.tsx
+#: src/features/goal-management/ui/GoalPausedLabel.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/add-transaction/RecurringOptionsSection.tsx
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
@@ -16770,6 +16964,10 @@ msgctxt "settlement-transfer"
 msgid "pays"
 msgstr "paie à"
 
+#: src/pages/warranties/components/ReceiptPdf.tsx
+msgid "PDF receipt"
+msgstr "Reçu PDF"
+
 #: src/pages/settings/push-api/QueueStatsPanel.tsx
 msgid "Pending"
 msgstr "En attente"
@@ -16899,7 +17097,7 @@ msgstr "Choisissez une colonne de tri"
 msgid "Pick a date"
 msgstr "Choisissez une date"
 
-#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/api/useConversionBlockerMessage.ts
 msgid "Pick a different account."
 msgstr "Choisissez un autre compte."
 
@@ -17109,7 +17307,6 @@ msgid "Please contact a system administrator if you believe you should have acce
 msgstr "Veuillez contacter un administrateur système si vous pensez que vous devriez y avoir accès."
 
 #: src/features/ai/ui/receipt-scanner/useReceiptScannerState.ts
-#: src/pages/warranties/WarrantiesPage.tsx
 msgid "Please drop an image file"
 msgstr "Veuillez déposer un fichier image"
 
@@ -17354,6 +17551,7 @@ msgstr "Appuyez sur {saveShortcut} pour enregistrer"
 msgid "Press Create Goal"
 msgstr "Cliquez sur « Créer un objectif »"
 
+#: src/features/transactions/ui/BulkTransferDialog.tsx
 #: src/pages/settings/AppearancePage.tsx
 msgid "Preview"
 msgstr "Aperçu"
@@ -17949,8 +18147,12 @@ msgid "Receipt"
 msgstr "Reçu"
 
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
-msgid "Receipt Image"
-msgstr "Image du reçu"
+msgid "Receipt (photo or PDF)"
+msgstr "Reçu (photo ou PDF)"
+
+#: src/pages/warranties/components/WarrantyFormDialog.tsx
+#~ msgid "Receipt Image"
+#~ msgstr "Image du reçu"
 
 #: src/features/ai/ui/receipt-scanner/ReceiptPreview.tsx
 msgid "Receipt preview"
@@ -18038,7 +18240,7 @@ msgstr "Solde rapproché modifié, rapprochez à nouveau"
 msgid "Reconciled transaction"
 msgstr "Transaction rapprochée"
 
-#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/api/useConversionBlockerMessage.ts
 msgid "Reconciled transactions can't be converted."
 msgstr "Les transactions rapprochées ne peuvent pas être converties."
 
@@ -18383,6 +18585,11 @@ msgstr "Supprimer l’action"
 msgid "Remove all filters"
 msgstr "Supprimer tous les filtres"
 
+#. placeholder {0}: input.index + 1
+#: src/features/import/ui/steps/RowCategory.tsx
+msgid "Remove category from row {0}"
+msgstr "Retirer la catégorie de la ligne {0}"
+
 #: src/pages/settlement/components/SettlementTermsList.tsx
 msgid "Remove change"
 msgstr "Supprimer le changement"
@@ -18433,6 +18640,10 @@ msgstr "Supprimer le motif du mémo"
 #: src/features/account-management/ui/InterestRateScheduleEditor.tsx
 msgid "Remove rate change"
 msgstr "Supprimer le changement de taux"
+
+#: src/pages/warranties/components/ReceiptPdf.tsx
+msgid "Remove receipt"
+msgstr "Retirer le reçu"
 
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
 msgid "Remove result filter: {label}"
@@ -18548,8 +18759,8 @@ msgid "Reorder categories"
 msgstr "Réorganiser les catégories"
 
 #: src/features/account-management/ui/AccountOrderCard.tsx
-msgid "Reorder how accounts appear in the sidebar and the mobile navigation. On-budget and off-budget accounts are ordered separately."
-msgstr "Réorganiser l'ordre d'affichage des comptes dans la barre latérale et la navigation mobile. Les comptes dans le budget et hors budget sont triés séparément."
+#~ msgid "Reorder how accounts appear in the sidebar and the mobile navigation. On-budget and off-budget accounts are ordered separately."
+#~ msgstr "Réorganiser l'ordre d'affichage des comptes dans la barre latérale et la navigation mobile. Les comptes dans le budget et hors budget sont triés séparément."
 
 #: src/features/transactions/ui/add-transaction/RecurringOptionsSection.tsx
 msgid "Repeat every"
@@ -18828,6 +19039,10 @@ msgstr "Résultats{0}"
 msgid "Resume"
 msgstr "Reprendre"
 
+#: src/features/goal-management/ui/GoalCard.tsx
+msgid "Resume for {monthLabel}"
+msgstr "Reprendre pour {monthLabel}"
+
 #: src/entities/account/model/accountTypes.ts
 #: src/pages/accounts/AccountsPage.tsx
 #: src/pages/onboarding/onboarding-data.ts
@@ -18909,6 +19124,10 @@ msgstr "Vérifiez les types de comptes importés avant de gérer votre budget."
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Review possible duplicates before importing. Match keeps the existing transaction and marks it cleared; Skip keeps it unchanged."
 msgstr "Vérifiez les doublons possibles avant d’importer. Associer conserve la transaction existante et la marque comme pointée ; Ignorer la laisse inchangée."
+
+#: src/features/import/ui/steps/PreviewStep.tsx
+msgid "Review possible duplicates before importing. Match keeps the existing transaction and remembers the bank row for next time; Skip also leaves it unchanged."
+msgstr "Vérifiez les doublons possibles avant d’importer. Associer conserve la transaction existante et retient la ligne bancaire pour la prochaine fois ; Ignorer la laisse aussi inchangée."
 
 #: src/features/bank-sync/ui/BankReviewDialog.tsx
 msgid "Review possible matches"
@@ -19058,9 +19277,17 @@ msgstr "Lignes sous la zone visible"
 msgid "Rows marked Match keep the transaction you entered (category, memo, payee, splits) and mark it cleared. Undo right after importing reverts the matches too."
 msgstr "Les lignes marquées Associer conservent la transaction que vous avez saisie (catégorie, note, bénéficiaire, ventilations) et la marquent comme pointée. Annuler juste après l’import annule aussi les associations."
 
+#: src/features/import/ui/steps/PreviewStep.tsx
+msgid "Rows marked Match keep the transaction you entered as it is, cleared or not. Undo right after importing reverts the matches too."
+msgstr "Les lignes marquées Associer laissent la transaction que vous avez saisie telle quelle, pointée ou non. Annuler juste après l’import annule aussi les associations."
+
 #: src/features/transactions/ui/TransactionsToolbar.tsx
 msgid "Rows per page"
 msgstr "Lignes par page"
+
+#: src/features/import/ui/steps/configure/ImportOptionsPanel.tsx
+msgid "Rows without a category in the file get the one you usually choose for that payee. You can change or remove each suggestion in the preview."
+msgstr "Les lignes sans catégorie dans le fichier reçoivent celle que vous choisissez d’habitude pour ce bénéficiaire. Vous pouvez modifier ou retirer chaque suggestion dans l’aperçu."
 
 #: src/features/import/ui/steps/ConfigureStep.tsx
 msgid "Rows without an account"
@@ -19864,6 +20091,7 @@ msgstr "Sélectionnez un plan YNAB"
 #: src/features/budget-planning/ui/category-row/CCPaymentCoverPopover.tsx
 #: src/features/import/ui/steps/ConfigureStep.tsx
 #: src/features/rules/ui/rule-editor/RuleAccountSelect.tsx
+#: src/features/transactions/ui/BulkTransferDialog.tsx
 #: src/features/transactions/ui/cells/AccountSelectCell.tsx
 #: src/features/transactions/ui/form/AccountSelect.tsx
 #: src/features/transactions/ui/TransactionsBatchToolbar.tsx
@@ -20037,6 +20265,10 @@ msgstr "Sélectionner le compte destinataire"
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardHeader.tsx
 msgid "Select transaction: {0} - {1}"
 msgstr "Sélectionner la transaction : {0} - {1}"
+
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
+msgid "Select transactions from one account"
+msgstr "Sélectionnez des transactions d’un seul compte"
 
 #: src/pages/settings/PayeesPage.tsx
 msgid "Select unused ({count})"
@@ -20840,6 +21072,7 @@ msgstr "Taille"
 #: src/features/import/ui/steps/PreviewStep.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/page-guides/ui/PageGuideDialog.tsx
+#: src/features/transactions/ui/BulkTransferDialog.tsx
 #: src/pages/settings/recurring/components/RecurringOccurrenceRow.tsx
 msgid "Skip"
 msgstr "Ignorer"
@@ -20960,6 +21193,10 @@ msgstr "Trier les barres : {sortLabel}"
 #: src/features/transactions/ui/TransactionsToolbar.tsx
 msgid "Sort by"
 msgstr "Trier par"
+
+#: src/features/account-management/ui/AccountOrderCard.tsx
+msgid "Sort by name"
+msgstr "Trier par nom"
 
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
 msgid "Sorted ascending. Click to sort descending."
@@ -21186,7 +21423,7 @@ msgstr "Total de ventilation incorrect"
 msgid "Split transaction"
 msgstr "Transaction ventilée"
 
-#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/api/useConversionBlockerMessage.ts
 msgid "Split transactions can't be converted to a transfer."
 msgstr "Les transactions ventilées ne peuvent pas être converties en virement."
 
@@ -21596,6 +21833,10 @@ msgstr "{selectedCount} transactions importées avec succès depuis le reçu."
 msgid "Successfully imported YNAB budget \"{budgetName}\"!"
 msgstr "Budget YNAB « {budgetName} » importé avec succès !"
 
+#: src/features/import/ui/steps/configure/ImportOptionsPanel.tsx
+msgid "Suggest categories from past transactions"
+msgstr "Suggérer des catégories d’après les transactions passées"
+
 #: src/features/rules/ui/rule-editor/RuleMetadataForm.tsx
 msgid "Suggest values while typing in the transaction form."
 msgstr "Suggérer des valeurs lors de la saisie dans le formulaire de transaction."
@@ -21603,6 +21844,10 @@ msgstr "Suggérer des valeurs lors de la saisie dans le formulaire de transactio
 #: src/features/transactions/ui/ConvertToTransferDialog.tsx
 msgid "Suggested"
 msgstr "Suggéré"
+
+#: src/features/import/ui/steps/RowCategory.tsx
+msgid "Suggested from past transactions"
+msgstr "Suggérée d’après les transactions passées"
 
 #. placeholder {0}: formatMilli(formatter, roundMilli(suggestedMin))
 #: src/features/debt/ui/PayoffPlanSheet.tsx
@@ -21819,6 +22064,7 @@ msgstr "Touchez la catégorie pour laquelle vous voulez un objectif. Le loyer ou
 
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetTableView.tsx
 #: src/features/budgeting/ui/BudgetToolbar.tsx
+#: src/features/goal-management/ui/GoalCard.tsx
 #: src/pages/analytics/components/TargetTable.tsx
 msgid "Target"
 msgstr "Objectif"
@@ -22501,6 +22747,14 @@ msgstr "Ces transactions entrantes ressemblent à des saisies existantes. Associ
 msgid "These transactions are in {currency}, but {existingName} is in {existingCurrency}."
 msgstr "Ces transactions sont en {currency}, mais {existingName} est en {existingCurrency}."
 
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
+msgid "These transactions are in different accounts. Transactions can be converted to transfers together only when they are all in the same account."
+msgstr "Ces transactions sont dans des comptes différents. Elles ne peuvent être converties ensemble en virements que si elles sont toutes dans le même compte."
+
+#: src/features/transactions/api/useBulkTransferConversion.tsx
+msgid "These transactions changed since the preview. Check the updated preview."
+msgstr "Ces transactions ont changé depuis l’aperçu. Vérifiez l’aperçu mis à jour."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "These values have different types."
 msgstr "Ces valeurs ont des types différents."
@@ -22668,6 +22922,10 @@ msgstr "Ce fichier n’est pas une sauvegarde Budgero. Choisissez un fichier .db
 msgid "This file row was already imported"
 msgstr "Cette ligne de fichier a déjà été importée"
 
+#: src/features/goal-management/ui/GoalCard.tsx
+msgid "This goal is paused for {monthLabel}. It gets no automatic funding or progress that month."
+msgstr "Cet objectif est en pause pour {monthLabel}. Ce mois-là, il ne reçoit aucun financement automatique et n’affiche pas de progression."
+
 #: src/pages/onboarding/invite-code.ts
 msgid "This invite can’t be used with your account. Ask the person who invited you for help."
 msgstr "Cette invitation ne peut pas être utilisée avec votre compte. Demandez de l'aide à la personne qui vous a invité."
@@ -22701,7 +22959,7 @@ msgstr "Il s'agit du total des lignes ventilées. Pour le modifier, cliquez sur 
 msgid "This is your final month!"
 msgstr "C'est votre dernier mois !"
 
-#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/api/useConversionBlockerMessage.ts
 msgid "This isn't a simple two-sided transfer, so it can't be converted back."
 msgstr "Ce n'est pas un simple virement à deux côtés ; il ne peut donc pas être reconverti."
 
@@ -22775,9 +23033,17 @@ msgstr "Cette page n'a pas pu être affichée"
 msgid "This page groups your accounts by type with their balances, and Net Worth is what you own minus what you owe. Open an account to see and add its transactions."
 msgstr "Cette page regroupe vos comptes par type avec leurs soldes, et le patrimoine net est ce que vous possédez moins ce que vous devez. Ouvrez un compte pour voir et ajouter ses transactions."
 
+#: src/pages/warranties/WarrantiesPage.tsx
+msgid "This PDF can't be read"
+msgstr "Impossible de lire ce PDF"
+
 #: src/features/import/lib/parse-import-file.ts
 msgid "This PDF has no extractable text — it looks like a scanned image. Budgero imports PDFs by reading their text layer, which this file doesn't have. Try exporting the statement as CSV from your bank, or use a text-based PDF generated directly by the bank (not a scan or screenshot)."
 msgstr "Ce PDF n’a pas de texte extractible et semble être une image numérisée. Budgero importe les PDF en lisant leur couche de texte, absente ici. Essayez un export CSV de votre banque ou un PDF textuel généré directement par elle, pas un scan ni une capture d’écran."
+
+#: src/pages/warranties/WarrantiesPage.tsx
+msgid "This PDF is larger than 3 MB"
+msgstr "Ce PDF dépasse 3 Mo"
 
 #: src/pages/settings/AccountSettingsPage.tsx
 msgid "This permanently deletes your budgets and your data, including budgets you share with others. A running subscription is cancelled. To keep a copy, download a backup first."
@@ -22856,6 +23122,10 @@ msgstr "Cette règle et son historique seront supprimés. Les exécutions récen
 msgid "This run has been undone. Transactions were restored to their prior values."
 msgstr "Cette exécution a été annulée. Les transactions ont été restaurées à leurs valeurs précédentes."
 
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "This scheduled transaction is not posted yet."
+msgstr "Cette transaction planifiée n’est pas encore comptabilisée."
+
 #: src/pages/settlement/SettlementPage.tsx
 msgid "This settlement was set up with a newer version of Budgero. Update the app to see or change it."
 msgstr "Cette répartition a été configurée avec une version plus récente de Budgero. Mettez l'application à jour pour la voir ou la modifier."
@@ -22880,17 +23150,21 @@ msgstr "Cela touche tout le budget et se synchronise avec vos autres appareils. 
 msgid "This transaction has been reconciled and is locked as cleared."
 msgstr "Cette transaction est rapprochée et verrouillée comme pointée."
 
-#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/api/useConversionBlockerMessage.ts
 msgid "This transaction has no single amount to transfer."
 msgstr "Cette transaction n'a pas de montant unique à virer."
 
-#: src/features/transactions/api/useTransferConversion.tsx
+#: src/features/transactions/api/useConversionBlockerMessage.ts
 msgid "This transaction is already a transfer."
 msgstr "Cette transaction est déjà un virement."
 
 #: src/features/transactions/ui/StatusIndicatorPopover.tsx
 msgid "This transaction is scheduled for a future date."
 msgstr "Cette transaction est planifiée pour une date future."
+
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "This transaction was deleted or moved to another account."
+msgstr "Cette transaction a été supprimée ou déplacée vers un autre compte."
 
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "This transfer does not have exactly two linked legs, so its direct rate cannot be edited."
@@ -23421,6 +23695,10 @@ msgstr "Les transactions ont été restaurées à leurs valeurs précédentes."
 msgid "Transactions you add start uncleared; select the circle once your bank shows one (imported ones arrive cleared). On an account’s page, the Uncleared and Uncategorized buttons under the search show only those."
 msgstr "Les transactions que vous ajoutez commencent non pointées ; sélectionnez le cercle dès que votre banque l’affiche (les importées arrivent pointées). Sur la page d’un compte, les boutons « Non pointé » et « Non catégorisé » sous la recherche n’affichent que celles-là."
 
+#: src/features/import/ui/steps/configure/ImportOptionsPanel.tsx
+msgid "Transactions you already entered that match a row are marked cleared too."
+msgstr "Les transactions déjà saisies qui correspondent à une ligne sont aussi marquées comme pointées."
+
 #: src/features/chat/ui/VoiceInputButton.tsx
 msgid "Transcribing"
 msgstr "Transcription en cours"
@@ -23834,6 +24112,7 @@ msgid "Uncategorised"
 msgstr "Non catégorisé"
 
 #: src/features/analytics/ui/SpendingBreakdownContent.tsx
+#: src/features/import/ui/steps/RowCategory.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/TransactionsToolbar.tsx
 #: src/pages/analytics/analytics-model.ts
@@ -23908,6 +24187,7 @@ msgstr "Dernière action annulée"
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
+#: src/features/transactions/api/useBulkTransferConversion.tsx
 #: src/features/transactions/api/useDeleteSelected.ts
 #: src/pages/custom-dashboards/components/DashboardEditBar.tsx
 #: src/widgets/navigation/MobileTopBar.tsx
@@ -24139,6 +24419,10 @@ msgstr "Mettre à jour le filtre"
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "Update Goal"
 msgstr "Mettre à jour l'objectif"
+
+#: src/app/system/UnsupportedBrowserScreen.tsx
+msgid "Update it, or open Budgero in a current version of Chrome, Edge, Firefox or Safari. Your budgets are not affected."
+msgstr "Mettez-le à jour, ou ouvrez Budgero dans une version récente de Chrome, Edge, Firefox ou Safari. Vos budgets ne sont pas affectés."
 
 #: src/pages/admin/RevenueSection.tsx
 #: src/shared/pwa/UpdateRequiredDialog.tsx
@@ -24543,6 +24827,11 @@ msgstr "Voir les détails"
 msgid "View options"
 msgstr "Options d'affichage"
 
+#: src/pages/warranties/components/WarrantyCard.tsx
+#: src/pages/warranties/components/WarrantyTable.tsx
+msgid "View receipt"
+msgstr "Voir le reçu"
+
 #: src/features/transactions/ui/desktop-table/TransactionRow.tsx
 msgid "View splits"
 msgstr "Voir la ventilation"
@@ -24901,6 +25190,11 @@ msgstr "Ce qu’il reste du budget, et les dépenses dans le temps."
 #: src/features/rules/ui/RuleSummary.tsx
 msgid "When"
 msgstr "Quand"
+
+#. placeholder {0}: targetAccount.Name
+#: src/features/transactions/ui/BulkTransferDialog.tsx
+msgid "When {0} has no matching transaction, Budgero adds the other side as uncleared. Switch it off to only link existing transactions."
+msgstr "Quand {0} n’a pas de transaction correspondante, Budgero ajoute l’autre côté comme non pointé. Désactivez cette option pour lier seulement des transactions existantes."
 
 #: src/features/category-management/ui/CategoryEditDialog.tsx
 msgid "When enabled, this category won't show budget pace lines in spending charts"
@@ -25708,6 +26002,10 @@ msgstr "Votre navigateur a bloqué les fonctions de chiffrement nécessaires à 
 #: src/pages/settings/AppearancePage.tsx
 msgid "Your browser does not support the automatic install prompt. You can still try manual installation:"
 msgstr "Votre navigateur ne prend pas en charge l'invite d'installation automatique. Vous pouvez toujours essayer une installation manuelle :"
+
+#: src/app/system/UnsupportedBrowserScreen.tsx
+msgid "Your browser is too old for Budgero"
+msgstr "Votre navigateur est trop ancien pour Budgero"
 
 #: src/app/startup/screens.tsx
 #: src/pages/JoinWorkspacePage.tsx
