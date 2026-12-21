@@ -505,8 +505,8 @@ func TestRestoreSnapshot_ResetDiscardsLaterChanges(t *testing.T) {
 	f.upload([]byte("after-import"), v1, 23441, nil)
 	// The log holds changes up to #23446 (e.g. a large import plus edits).
 	if _, err := f.tc.DB.Exec(
-		`INSERT INTO mutation_log (id, space_id, user_id, version, op, args, timestamp, base_version)
-		 VALUES ('m-last', ?, ?, 23446, '', '{}', CURRENT_TIMESTAMP, 23445)`,
+		`INSERT INTO mutation_log (id, space_id, user_id, version, encrypted_payload, timestamp, base_version)
+		 VALUES ('m-last', ?, ?, 23446, 'enc', CURRENT_TIMESTAMP, 23445)`,
 		f.spaceID, f.ownerID,
 	); err != nil {
 		t.Fatal(err)

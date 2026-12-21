@@ -258,8 +258,6 @@ func SeedMutation(t *testing.T, queries *sqlc.Queries, spaceID, userID string, v
 		SpaceID:          spaceID,
 		UserID:           userID,
 		Version:          version,
-		Op:               sql.NullString{},
-		Args:             sql.NullString{},
 		EncryptedPayload: sql.NullString{String: encryptedPayload, Valid: encryptedPayload != ""},
 		Timestamp:        time.Now(),
 		BaseVersion:      version - 1,

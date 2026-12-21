@@ -2,7 +2,6 @@ package websocket_test
 
 import (
 	"database/sql"
-	"encoding/json"
 	"testing"
 	"time"
 
@@ -51,11 +50,10 @@ func TestMutationLog_AppendMutation(t *testing.T) {
 	}
 
 	mutation := &websocket.MutationMessage{
-		ID:          "mut-1",
-		BaseVersion: 0,
-		Op:          "create_account",
-		Args:        json.RawMessage(`{"name":"Test Account"}`),
-		Timestamp:   time.Now(),
+		ID:               "mut-1",
+		BaseVersion:      0,
+		EncryptedPayload: "enc-create_account",
+		Timestamp:        time.Now(),
 	}
 
 	version, err := ml.AppendMutation("space1", "user1", mutation)
@@ -76,9 +74,9 @@ func TestMutationLog_AppendMutation_VersionIncrement(t *testing.T) {
 
 	// Add first mutation
 	v1, err := ml.AppendMutation("space1", "user1", &websocket.MutationMessage{
-		ID:        "mut-1",
-		Op:        "op1",
-		Timestamp: time.Now(),
+		ID:               "mut-1",
+		EncryptedPayload: "enc-op1",
+		Timestamp:        time.Now(),
 	})
 	if err != nil {
 		t.Fatalf("first AppendMutation() error = %v", err)
@@ -86,9 +84,9 @@ func TestMutationLog_AppendMutation_VersionIncrement(t *testing.T) {
 
 	// Add second mutation
 	v2, err := ml.AppendMutation("space1", "user1", &websocket.MutationMessage{
-		ID:        "mut-2",
-		Op:        "op2",
-		Timestamp: time.Now(),
+		ID:               "mut-2",
+		EncryptedPayload: "enc-op2",
+		Timestamp:        time.Now(),
 	})
 	if err != nil {
 		t.Fatalf("second AppendMutation() error = %v", err)
@@ -110,9 +108,9 @@ func TestMutationLog_AppendMutation_DuplicateID(t *testing.T) {
 	}
 
 	mutation := &websocket.MutationMessage{
-		ID:        "mut-duplicate",
-		Op:        "create",
-		Timestamp: time.Now(),
+		ID:               "mut-duplicate",
+		EncryptedPayload: "enc-create",
+		Timestamp:        time.Now(),
 	}
 
 	v1, err := ml.AppendMutation("space1", "user1", mutation)
@@ -140,18 +138,18 @@ func TestMutationLog_AppendMutation_DifferentSpaces(t *testing.T) {
 
 	// Add mutations to different spaces
 	v1, err := ml.AppendMutation("space1", "user1", &websocket.MutationMessage{
-		ID:        "mut-1",
-		Op:        "op1",
-		Timestamp: time.Now(),
+		ID:               "mut-1",
+		EncryptedPayload: "enc-op1",
+		Timestamp:        time.Now(),
 	})
 	if err != nil {
 		t.Fatalf("space1 AppendMutation() error = %v", err)
 	}
 
 	v2, err := ml.AppendMutation("space2", "user2", &websocket.MutationMessage{
-		ID:        "mut-2",
-		Op:        "op2",
-		Timestamp: time.Now(),
+		ID:               "mut-2",
+		EncryptedPayload: "enc-op2",
+		Timestamp:        time.Now(),
 	})
 	if err != nil {
 		t.Fatalf("space2 AppendMutation() error = %v", err)
@@ -210,9 +208,9 @@ func TestMutationLog_GetMutationsSince(t *testing.T) {
 	// Add 5 mutations
 	for i := 1; i <= 5; i++ {
 		_, appendErr := ml.AppendMutation("space1", "user1", &websocket.MutationMessage{
-			ID:        "mut-" + string(rune('0'+i)),
-			Op:        "op",
-			Timestamp: time.Now(),
+			ID:               "mut-" + string(rune('0'+i)),
+			EncryptedPayload: "enc-op",
+			Timestamp:        time.Now(),
 		})
 		if appendErr != nil {
 			t.Fatalf("AppendMutation() error = %v", appendErr)
@@ -243,9 +241,9 @@ func TestMutationLog_GetMutationsSince_WithLimit(t *testing.T) {
 	// Add 10 mutations
 	for i := 1; i <= 10; i++ {
 		_, appendErr := ml.AppendMutation("space1", "user1", &websocket.MutationMessage{
-			ID:        "mut-" + string(rune('a'+i)),
-			Op:        "op",
-			Timestamp: time.Now(),
+			ID:               "mut-" + string(rune('a'+i)),
+			EncryptedPayload: "enc-op",
+			Timestamp:        time.Now(),
 		})
 		if appendErr != nil {
 			t.Fatalf("AppendMutation() error = %v", appendErr)
@@ -299,9 +297,9 @@ func TestMutationLog_GetLatestVersion(t *testing.T) {
 	// Add mutations
 	for i := 1; i <= 3; i++ {
 		_, _ = ml.AppendMutation("space1", "user1", &websocket.MutationMessage{
-			ID:        "mut-" + string(rune('0'+i)),
-			Op:        "op",
-			Timestamp: time.Now(),
+			ID:               "mut-" + string(rune('0'+i)),
+			EncryptedPayload: "enc-op",
+			Timestamp:        time.Now(),
 		})
 	}
 
@@ -323,9 +321,9 @@ func TestMutationLog_ResetSpace(t *testing.T) {
 
 	// Add mutations
 	_, _ = ml.AppendMutation("space1", "user1", &websocket.MutationMessage{
-		ID:        "mut-1",
-		Op:        "op",
-		Timestamp: time.Now(),
+		ID:               "mut-1",
+		EncryptedPayload: "enc-op",
+		Timestamp:        time.Now(),
 	})
 	// Reset space
 	err = ml.ResetSpace("space1")
@@ -349,10 +347,10 @@ func TestMutationLog_ResetSpace_PreservesOtherSpaces(t *testing.T) {
 
 	// Add data to space1 and space2
 	_, _ = ml.AppendMutation("space1", "user1", &websocket.MutationMessage{
-		ID: "mut-s1", Op: "op", Timestamp: time.Now(),
+		ID: "mut-s1", EncryptedPayload: "enc-op", Timestamp: time.Now(),
 	})
 	_, _ = ml.AppendMutation("space2", "user2", &websocket.MutationMessage{
-		ID: "mut-s2", Op: "op", Timestamp: time.Now(),
+		ID: "mut-s2", EncryptedPayload: "enc-op", Timestamp: time.Now(),
 	})
 
 	// Reset only space1

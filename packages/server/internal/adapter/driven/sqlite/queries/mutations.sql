@@ -1,8 +1,8 @@
 -- name: CreateMutation :exec
 INSERT INTO mutation_log (
-    id, space_id, user_id, version, op, args,
+    id, space_id, user_id, version,
     encrypted_payload, timestamp, base_version, created_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'));
+) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'));
 
 -- name: GetLatestMutationVersion :one
 SELECT COALESCE(MAX(version), 0) AS version
@@ -13,7 +13,7 @@ WHERE space_id = ?;
 SELECT COUNT(*) FROM mutation_log WHERE user_id = ?;
 
 -- name: GetLastUserMutation :one
-SELECT id, space_id, user_id, version, op, args, encrypted_payload, timestamp, base_version, created_at
+SELECT id, space_id, user_id, version, encrypted_payload, timestamp, base_version, created_at
 FROM mutation_log
 WHERE user_id = ?
 ORDER BY timestamp DESC, version DESC
@@ -31,7 +31,7 @@ GROUP BY substr(timestamp, 1, 10)
 ORDER BY day ASC;
 
 -- name: ListMutationsBefore :many
-SELECT id, user_id, version, op, args, encrypted_payload, timestamp, base_version
+SELECT id, user_id, version, encrypted_payload, timestamp, base_version
 FROM mutation_log
 WHERE space_id = ? AND version < ?
 ORDER BY version DESC

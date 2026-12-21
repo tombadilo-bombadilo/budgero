@@ -85,8 +85,6 @@ type MutationLogEntry struct {
 	BaseVersion      int64     `json:"base_version"`
 	Timestamp        time.Time `json:"timestamp"`
 	EncryptedPayload string    `json:"encrypted_payload,omitempty"`
-	// Op is set only for legacy unencrypted entries.
-	Op string `json:"op,omitempty"`
 }
 
 // SpaceSummary represents a space with membership info.

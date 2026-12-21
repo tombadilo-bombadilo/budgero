@@ -78,9 +78,9 @@ func TestHub_GetMutationsSince(t *testing.T) {
 
 	// Add a mutation
 	_, _ = ml.AppendMutation("space1", "user1", &websocket.MutationMessage{
-		ID:        "mut-1",
-		Op:        "test_op",
-		Timestamp: time.Now(),
+		ID:               "mut-1",
+		EncryptedPayload: "enc-test_op",
+		Timestamp:        time.Now(),
 	})
 
 	hub := websocket.NewHub(ml)
@@ -103,14 +103,14 @@ func TestHub_GetLatestMutationVersion(t *testing.T) {
 	}
 
 	_, _ = ml.AppendMutation("space1", "user1", &websocket.MutationMessage{
-		ID:        "mut-1",
-		Op:        "test_op_1",
-		Timestamp: time.Now(),
+		ID:               "mut-1",
+		EncryptedPayload: "enc-test_op_1",
+		Timestamp:        time.Now(),
 	})
 	_, _ = ml.AppendMutation("space1", "user1", &websocket.MutationMessage{
-		ID:        "mut-2",
-		Op:        "test_op_2",
-		Timestamp: time.Now(),
+		ID:               "mut-2",
+		EncryptedPayload: "enc-test_op_2",
+		Timestamp:        time.Now(),
 	})
 
 	hub := websocket.NewHub(ml)
@@ -132,9 +132,9 @@ func TestHub_ResetSpace(t *testing.T) {
 
 	// Add data
 	_, _ = ml.AppendMutation("space1", "user1", &websocket.MutationMessage{
-		ID:        "mut-1",
-		Op:        "op",
-		Timestamp: time.Now(),
+		ID:               "mut-1",
+		EncryptedPayload: "enc-op",
+		Timestamp:        time.Now(),
 	})
 
 	hub := websocket.NewHub(ml)
@@ -165,9 +165,9 @@ func TestHub_HandleMutation(t *testing.T) {
 	time.Sleep(10 * time.Millisecond)
 
 	mutation := &websocket.MutationMessage{
-		ID:        "mut-handle-test",
-		Op:        "create_account",
-		Timestamp: time.Now(),
+		ID:               "mut-handle-test",
+		EncryptedPayload: "enc-create_account",
+		Timestamp:        time.Now(),
 	}
 
 	// HandleMutation with nil sender (no ack sent)
@@ -199,9 +199,9 @@ func TestHub_HandleMutation_AssignsVersion(t *testing.T) {
 
 	// Handle first mutation
 	err = hub.HandleMutation("space1", "user1", &websocket.MutationMessage{
-		ID:        "mut-1",
-		Op:        "op1",
-		Timestamp: time.Now(),
+		ID:               "mut-1",
+		EncryptedPayload: "enc-op1",
+		Timestamp:        time.Now(),
 	}, nil)
 	if err != nil {
 		t.Fatalf("first HandleMutation() error = %v", err)
@@ -209,9 +209,9 @@ func TestHub_HandleMutation_AssignsVersion(t *testing.T) {
 
 	// Handle second mutation
 	err = hub.HandleMutation("space1", "user1", &websocket.MutationMessage{
-		ID:        "mut-2",
-		Op:        "op2",
-		Timestamp: time.Now(),
+		ID:               "mut-2",
+		EncryptedPayload: "enc-op2",
+		Timestamp:        time.Now(),
 	}, nil)
 	if err != nil {
 		t.Fatalf("second HandleMutation() error = %v", err)

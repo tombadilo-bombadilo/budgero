@@ -22,8 +22,6 @@ export interface WsMessage {
   id?: string;
   code?: string;
   payload?: {
-    op?: string;
-    args?: string | Record<string, unknown>;
     encryptedPayload?: string;
   };
   mutations?: WsCatchUpMutation[];
@@ -32,7 +30,5 @@ export interface WsMessage {
 export interface WsCatchUpMutation {
   id?: string;
   version?: number;
-  op?: string;
-  args?: string | Record<string, unknown>;
   encryptedPayload?: string;
 }

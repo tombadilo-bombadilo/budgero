@@ -27,7 +27,7 @@ export async function decodeLogEntry(
     timestamp: entry.timestamp,
   };
   if (!entry.encrypted_payload) {
-    return { ...base, op: entry.op ?? null, args: null, error: null };
+    return { ...base, op: null, args: null, error: 'Missing encrypted payload' };
   }
   if (!encryption) return { ...base, op: null, args: null, error: 'No space key loaded' };
   try {

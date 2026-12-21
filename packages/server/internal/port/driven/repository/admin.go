@@ -99,7 +99,6 @@ type AdminUserAppActivity struct {
 type AdminMutationSummary struct {
 	ID        string    `json:"id"`
 	SpaceID   string    `json:"spaceId"`
-	Op        string    `json:"op"`
 	Version   int64     `json:"version"`
 	Timestamp time.Time `json:"timestamp"`
 }
@@ -164,7 +163,6 @@ type AdminUserSubscriptionStats struct {
 type UserMutationRecord struct {
 	ID        string    `json:"id"`
 	SpaceID   string    `json:"space_id"`
-	Op        string    `json:"op"`
 	Version   int64     `json:"version"`
 	Timestamp time.Time `json:"timestamp"`
 }

@@ -298,10 +298,6 @@ func (r *AdminRepository) GetLastUserMutation(ctx context.Context, userID string
 		Version:   row.Version,
 		Timestamp: row.Timestamp,
 	}
-	if row.Op.Valid {
-		record.Op = row.Op.String
-	}
-
 	return record, nil
 }
 

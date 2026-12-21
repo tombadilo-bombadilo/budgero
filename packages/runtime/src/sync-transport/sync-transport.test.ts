@@ -3,6 +3,11 @@ import { MUTATION_CURSOR_STORAGE_PREFIX, PASSWORD_CHANGED_REASON_KEY } from '../
 import { SyncTransport, SnapshotUnavailableError } from './sync-transport';
 import { createStorageMock } from '../__tests__/storage-mock';
 
+/** Test stand-in for an encrypted mutation payload: the test decryptor JSON-parses it. */
+function enc(payload: { v?: number; op: string; args: unknown }): string {
+  return JSON.stringify(payload);
+}
+
 class FakeWebSocket {
   static OPEN = 1;
 
@@ -82,7 +87,8 @@ describe('SyncTransport', () => {
     const deps = {
       getToken: async () => 'token',
       encryptPayload: async () => 'encrypted',
-      decryptPayload: async () => ({ op: 'remote.op', args: { a: 1 } }),
+      decryptPayload: async (cipher: string) =>
+        cipher.startsWith('{') ? JSON.parse(cipher) : { op: 'remote.op', args: { a: 1 } },
       onRemoteMutation,
       onConnectionChange,
       onCatchUpUnsafe,
@@ -214,15 +220,15 @@ describe('SyncTransport', () => {
         ws.emitMessage({
           type: 'mutation_applied',
           mutationId: 'pending',
-          payload: { op: 'x', args: {} },
+          payload: { encryptedPayload: enc({ op: 'x', args: {} }) },
         });
       } else if (kind === 'catch-up') {
         ws.emitMessage({
           type: 'catch_up_response',
           hasMore: false,
           mutations: [
-            { id: 'pending', version: 1, op: 'x', args: {} },
-            { id: 'next', version: 2, op: 'x', args: {} },
+            { id: 'pending', version: 1, encryptedPayload: enc({ op: 'x', args: {} }) },
+            { id: 'next', version: 2, encryptedPayload: enc({ op: 'x', args: {} }) },
           ],
         });
       } else {
@@ -301,7 +307,7 @@ describe('SyncTransport', () => {
       ws.emitMessage({
         type: 'catch_up_response',
         hasMore: false,
-        mutations: [{ id: 'gap', version: 3, op: 'x', args: {} }],
+        mutations: [{ id: 'gap', version: 3, encryptedPayload: enc({ op: 'x', args: {} }) }],
       });
       expect(onCatchUpUnsafe).toHaveBeenCalledTimes(1);
 
@@ -336,7 +342,7 @@ describe('SyncTransport', () => {
     ws.emitMessage({
       type: 'catch_up_response',
       hasMore: false,
-      mutations: [{ id: 'edit', version: 1, op: 'x', args: {} }],
+      mutations: [{ id: 'edit', version: 1, encryptedPayload: enc({ op: 'x', args: {} }) }],
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(onCatchUpUnsafe).toHaveBeenCalledTimes(1);
@@ -660,13 +666,12 @@ describe('SyncTransport', () => {
     ws.emitMessage({
       type: 'catch_up_response',
       spaceId: 'space_1',
-      mutations: [{ id: 'c1', version: 7, op: 'x', args: JSON.stringify({ p: 1 }) }],
+      mutations: [{ id: 'c1', version: 7, encryptedPayload: enc({ op: 'x', args: { p: 1 } }) }],
       hasMore: false,
       latestVersion: 7,
       nextSinceVersion: 7,
     });
-    await Promise.resolve();
-    expect(onRemoteMutation).toHaveBeenCalledWith('x', { p: 1 }, 'c1');
+    await vi.waitFor(() => expect(onRemoteMutation).toHaveBeenCalledWith('x', { p: 1 }, 'c1'));
 
     ws.emitMessage({ type: 'sync_state_changed', version: 8, spaceId: 'space_1' });
     expect(onSyncStateChanged).toHaveBeenCalledWith('space_1', 8, false);
@@ -837,8 +842,8 @@ describe('SyncTransport', () => {
       type: 'catch_up_response',
       spaceId: 'space_1',
       mutations: [
-        { id: 'c5', version: 5, op: 'x', args: JSON.stringify({}) },
-        { id: 'c6', version: 6, op: 'x', args: JSON.stringify({}) },
+        { id: 'c5', version: 5, encryptedPayload: enc({ op: 'x', args: {} }) },
+        { id: 'c6', version: 6, encryptedPayload: enc({ op: 'x', args: {} }) },
       ],
       hasMore: false,
       latestVersion: 6,
@@ -881,8 +886,7 @@ describe('SyncTransport', () => {
       mutations: Array.from({ length: 30 }, (_, i) => ({
         id: `c${101 + i}`,
         version: 101 + i,
-        op: 'x',
-        args: JSON.stringify({}),
+        encryptedPayload: enc({ op: 'x', args: {} }),
       })),
       hasMore: false,
       latestVersion: 130,
@@ -958,7 +962,7 @@ describe('SyncTransport', () => {
     ws.emitMessage({
       type: 'catch_up_response',
       spaceId: 'space_1',
-      mutations: [{ id: 'c2', version: 13, op: 'x', args: { p: 2 } }],
+      mutations: [{ id: 'c2', version: 13, encryptedPayload: enc({ op: 'x', args: { p: 2 } }) }],
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -981,7 +985,7 @@ describe('SyncTransport', () => {
     ws.emitMessage({
       type: 'catch_up_response',
       spaceId: 'space_1',
-      mutations: [{ id: 'c11', version: 11, op: 'x', args: { p: 11 } }],
+      mutations: [{ id: 'c11', version: 11, encryptedPayload: enc({ op: 'x', args: { p: 11 } }) }],
       hasMore: true,
       latestVersion: 12,
       nextSinceVersion: 11,
@@ -994,7 +998,7 @@ describe('SyncTransport', () => {
     ws.emitMessage({
       type: 'catch_up_response',
       spaceId: 'space_1',
-      mutations: [{ id: 'c12', version: 12, op: 'x', args: { p: 12 } }],
+      mutations: [{ id: 'c12', version: 12, encryptedPayload: enc({ op: 'x', args: { p: 12 } }) }],
       hasMore: false,
       latestVersion: 12,
       nextSinceVersion: 12,
@@ -1017,7 +1021,7 @@ describe('SyncTransport', () => {
     ws.emitMessage({
       type: 'catch_up_response',
       spaceId: 'space_1',
-      mutations: [{ id: 'c21', version: 21, op: 'x', args: { p: 21 } }],
+      mutations: [{ id: 'c21', version: 21, encryptedPayload: enc({ op: 'x', args: { p: 21 } }) }],
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -1069,8 +1073,8 @@ describe('SyncTransport', () => {
       type: 'catch_up_response',
       spaceId: 'space_1',
       mutations: [
-        { id: 'c6', version: 6, op: 'x', args: { p: 6 } },
-        { id: 'c6-dup', version: 6, op: 'x', args: { p: 7 } },
+        { id: 'c6', version: 6, encryptedPayload: enc({ op: 'x', args: { p: 6 } }) },
+        { id: 'c6-dup', version: 6, encryptedPayload: enc({ op: 'x', args: { p: 7 } }) },
       ],
       hasMore: false,
       latestVersion: 6,
@@ -1101,7 +1105,7 @@ describe('SyncTransport', () => {
     ws.emitMessage({
       type: 'catch_up_response',
       spaceId: 'space_1',
-      mutations: [{ id: 'c300', version: 300, op: 'x', args: { p: 1 } }],
+      mutations: [{ id: 'c300', version: 300, encryptedPayload: enc({ op: 'x', args: { p: 1 } }) }],
       hasMore: false,
       latestVersion: 300,
       nextSinceVersion: 300,
@@ -1134,7 +1138,7 @@ describe('SyncTransport', () => {
     ws.emitMessage({
       type: 'catch_up_response',
       spaceId: 'space_1',
-      mutations: [{ id: 'c300', version: 300, op: 'x', args: { p: 1 } }],
+      mutations: [{ id: 'c300', version: 300, encryptedPayload: enc({ op: 'x', args: { p: 1 } }) }],
       hasMore: false,
       latestVersion: 300,
       nextSinceVersion: 300,
@@ -1164,7 +1168,7 @@ describe('SyncTransport', () => {
     ws.emitMessage({
       type: 'catch_up_response',
       spaceId: 'space_1',
-      mutations: [{ id: 'c9', version: 9, op: 'x', args: { p: 9 } }],
+      mutations: [{ id: 'c9', version: 9, encryptedPayload: enc({ op: 'x', args: { p: 9 } }) }],
       hasMore: false,
       latestVersion: 9,
       nextSinceVersion: 9,
@@ -1189,7 +1193,13 @@ describe('SyncTransport', () => {
     const message = {
       type: 'catch_up_response',
       spaceId: 'space_1',
-      mutations: [{ id: 'c9', version: 9, op: 'reports.update', args: { id: 'missing' } }],
+      mutations: [
+        {
+          id: 'c9',
+          version: 9,
+          encryptedPayload: enc({ op: 'reports.update', args: { id: 'missing' } }),
+        },
+      ],
       hasMore: false,
       latestVersion: 9,
       nextSinceVersion: 9,
@@ -1229,7 +1239,7 @@ describe('SyncTransport', () => {
     ws.emitMessage({
       type: 'catch_up_response',
       spaceId: 'space_1',
-      mutations: [{ id: 'c11', version: 11, op: 'x', args: { p: 11 } }],
+      mutations: [{ id: 'c11', version: 11, encryptedPayload: enc({ op: 'x', args: { p: 11 } }) }],
       hasMore: true,
       latestVersion: 12,
       nextSinceVersion: 10,
@@ -1315,7 +1325,7 @@ describe('SyncTransport', () => {
     ws.emitMessage({
       type: 'mutation_applied',
       mutationId: 'remote-1',
-      payload: { op: 'direct', args: { a: 1 } },
+      payload: { encryptedPayload: enc({ op: 'direct', args: { a: 1 } }) },
       spaceId: 'space_1',
     });
     await Promise.resolve();
@@ -1333,8 +1343,15 @@ describe('SyncTransport', () => {
     ws.emitOpen();
 
     ws.emitMessage({ type: 'mutation_applied', mutationId: 'x', spaceId: 'other' });
-    ws.emitMessage({ type: 'mutation_applied', mutationId: 'x', payload: { args: '{bad' } });
-    ws.emitMessage({ type: 'catch_up_response', mutations: [{ id: 'x', args: '{bad' }] });
+    ws.emitMessage({
+      type: 'mutation_applied',
+      mutationId: 'x',
+      payload: { encryptedPayload: '{bad' },
+    });
+    ws.emitMessage({
+      type: 'catch_up_response',
+      mutations: [{ id: 'x', encryptedPayload: '{bad' }],
+    });
     ws.emitMessage({ type: 'not_json' });
 
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -1530,7 +1547,7 @@ describe('SyncTransport', () => {
     ws.emitMessage({
       type: 'mutation_applied',
       mutationId: 'remote-42',
-      payload: { op: 'x', args: { p: 1 } },
+      payload: { encryptedPayload: enc({ op: 'x', args: { p: 1 } }) },
       spaceId: 'space_1',
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -1725,7 +1742,7 @@ describe('SyncTransport', () => {
     ).handleMutationApplied({
       type: 'mutation_applied',
       mutationId: 'm-x',
-      payload: { op: 'x', args: { y: 1 } },
+      payload: { encryptedPayload: enc({ op: 'x', args: { y: 1 } }) },
     });
 
     await (
@@ -1751,7 +1768,7 @@ describe('SyncTransport', () => {
       }
     ).handleCatchUp({
       type: 'catch_up_response',
-      mutations: [{ id: 'c2', version: 2, op: 'z', args: { p: 2 } }],
+      mutations: [{ id: 'c2', version: 2, encryptedPayload: enc({ op: 'z', args: { p: 2 } }) }],
       hasMore: false,
     });
 
@@ -1953,8 +1970,8 @@ describe('SyncTransport', () => {
     ws.emitMessage({
       type: 'catch_up_response',
       mutations: [
-        { id: 'theirs', version: 5, op: 'x', args: {} },
-        { id: 'mine', version: 6, op: 'x', args: {} },
+        { id: 'theirs', version: 5, encryptedPayload: enc({ op: 'x', args: {} }) },
+        { id: 'mine', version: 6, encryptedPayload: enc({ op: 'x', args: {} }) },
       ],
       hasMore: false,
     });
@@ -1985,9 +2002,9 @@ describe('SyncTransport', () => {
     ws.emitMessage({
       type: 'catch_up_response',
       mutations: [
-        { id: 'a', version: 1, op: 'x', args: {} },
-        { id: 'b', version: 2, op: 'x', args: {} },
-        { id: 'c', version: 3, op: 'x', args: {} },
+        { id: 'a', version: 1, encryptedPayload: enc({ op: 'x', args: {} }) },
+        { id: 'b', version: 2, encryptedPayload: enc({ op: 'x', args: {} }) },
+        { id: 'c', version: 3, encryptedPayload: enc({ op: 'x', args: {} }) },
       ],
       hasMore: false,
     });

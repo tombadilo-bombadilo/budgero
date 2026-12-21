@@ -9,6 +9,11 @@ import { MUTATION_FORMAT_VERSION, UnknownOpCodeError } from '../sync-format';
 import { SyncTransport } from './sync-transport';
 import { createStorageMock } from '../__tests__/storage-mock';
 
+/** Test stand-in for an encrypted mutation payload: the test decryptor JSON-parses it. */
+function enc(payload: { v?: number; op: string; args: unknown }): string {
+  return JSON.stringify(payload);
+}
+
 class FakeWebSocket {
   static OPEN = 1;
 
@@ -70,7 +75,7 @@ async function settle(): Promise<void> {
 }
 
 function entry(version: number, op: string, v = 2) {
-  return { id: `m${version}`, version, v, op, args: { n: version } };
+  return { id: `m${version}`, version, encryptedPayload: enc({ v, op, args: { n: version } }) };
 }
 
 describe('SyncTransport — update required', () => {
@@ -102,7 +107,7 @@ describe('SyncTransport — update required', () => {
       getToken: async () => 'token',
       onConnectionChange: () => undefined,
       encryptPayload: async () => 'encrypted',
-      decryptPayload: async () => ({ op: 'unused', args: {} }),
+      decryptPayload: async (cipher: string) => JSON.parse(cipher),
       onRemoteMutation,
       onCatchUpUnsafe,
       onUnknownOpCode,
@@ -148,7 +153,7 @@ describe('SyncTransport — update required', () => {
       type: 'mutation_applied',
       mutationId: 'm4',
       version: 4,
-      payload: { v: 2, op: 'transactions.add', args: {} },
+      payload: { encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
     });
     ws.emitMessage({ type: 'mutation_ack', mutationId: 'own', version: 5 });
     await settle();
@@ -192,14 +197,14 @@ describe('SyncTransport — update required', () => {
       type: 'mutation_applied',
       mutationId: 'm2',
       version: 2,
-      payload: { v: 3, op: 'history.applyOps', args: { ops: [] } },
+      payload: { encryptedPayload: enc({ v: 3, op: 'history.applyOps', args: { ops: [] } }) },
     });
     await settle();
     ws.emitMessage({
       type: 'mutation_applied',
       mutationId: 'm3',
       version: 3,
-      payload: { v: 2, op: 'transactions.add', args: {} },
+      payload: { encryptedPayload: enc({ v: 2, op: 'transactions.add', args: {} }) },
     });
     await settle();
 
@@ -248,7 +253,11 @@ describe('SyncTransport — update required', () => {
     ws.emitMessage({
       type: 'catch_up_response',
       mutations: [
-        { id: 'm1', version: 1, op: 'transactions.add', args: { inflow: 1.5 } },
+        {
+          id: 'm1',
+          version: 1,
+          encryptedPayload: enc({ op: 'transactions.add', args: { inflow: 1.5 } }),
+        },
         entry(2, 'payees.update', 2),
         entry(3, 'payees.restore', 3),
       ],
@@ -280,7 +289,7 @@ describe('SyncTransport — update required', () => {
     await transport.send({
       id: 'c',
       op: 'history.applyOps',
-      args: { ops: [{ op: 'transactions.update', args: {} }] },
+      args: { ops: [{ encryptedPayload: enc({ op: 'transactions.update', args: {} }) }] },
     });
 
     const versions = encryptPayload.mock.calls.map(

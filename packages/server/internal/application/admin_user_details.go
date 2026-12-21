@@ -201,7 +201,6 @@ func (s *AdminService) populateMutations(
 		details.Mutations.LastMutation = &repository.AdminMutationSummary{
 			ID:        lastMutation.ID,
 			SpaceID:   lastMutation.SpaceID,
-			Op:        lastMutation.Op,
 			Version:   lastMutation.Version,
 			Timestamp: lastMutation.Timestamp,
 		}
