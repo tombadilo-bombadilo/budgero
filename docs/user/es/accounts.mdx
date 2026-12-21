@@ -95,6 +95,18 @@ Para añadir una transferencia, elige **Transferencia: &lt;cuenta&gt;** como ben
 
 Al convertir una transacción existente en transferencia —cambiando su beneficiario a **Transferencia: &lt;cuenta&gt;** o seleccionándola (o seleccionando ambas transacciones coincidentes en Todas las transacciones) desde la barra de selección— Budgero te permite elegir entre **vincular una transacción existente** en la cuenta de destino o **crear una nueva transacción correspondiente**. Las contrapartidas probables (mismo importe dentro del margen configurado en **Ajustes → Transacciones duplicadas**, o movimientos en sentido contrario entre divisas) se sugieren primero, y puedes buscar en la cuenta de destino cualquier transacción elegible. Cada lado vinculado conserva su propia fecha, estado e importe, así que ambas cuentas siguen cuadrando con tu banco. Entre divisas, el importe recibido es el que tu banco registró realmente. Para deshacer una transferencia, elige **Convertir en transacción normal** en el campo de beneficiario de cualquiera de los dos lados: ambos vuelven a ser transacciones normales y no se elimina nada, así que nunca se pierde un movimiento que comunicó tu banco.
 
+### Convertir varias transacciones a la vez
+
+Si tu banco redondea las compras con tarjeta, o un plan de ahorro mueve dinero cada semana, acabas con muchas transacciones que van a la misma cuenta. Selecciónalas en el registro, elige **Convertir en transferencias** y escoge la otra cuenta una sola vez. Todas las transacciones seleccionadas deben estar en la misma cuenta. Funciona con salidas y con entradas de dinero.
+
+Nada cambia hasta que confirmas. La vista previa muestra qué pasa con cada transacción:
+
+- **Vincular**: la otra cuenta ya tiene exactamente una transacción que coincide. Las dos se vinculan y no se añade nada.
+- **Añadir**: no hay coincidencia, así que Budgero añade el otro lado como sin confirmar. Desactiva **Añadir transacciones que faltan** si importas las dos cuentas y solo quieres vincular.
+- **Omitir**: la transacción se queda como está y la vista previa explica el motivo. Por ejemplo, está conciliada, dividida o ya es una transferencia, o hay más de una coincidencia posible. Las transacciones omitidas siguen seleccionadas para que puedas convertirlas una a una.
+
+Una coincidencia tiene el mismo importe y una fecha dentro del margen de **Ajustes → Transacciones duplicadas**. Entre divisas, el importe puede variar un pequeño porcentaje, porque los bancos usan sus propios tipos de cambio. La vista previa también muestra el saldo de ambas cuentas antes y después. Un solo **Deshacer** revierte todo el lote.
+
 ## Hora
 
 Una transacción puede tener una hora opcional junto a su fecha. Está vacía hasta que la indiques y no cambia nada de saldos, presupuestos ni meses: esos solo dependen de la fecha.
