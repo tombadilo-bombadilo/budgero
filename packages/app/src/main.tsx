@@ -1,6 +1,8 @@
 import '@shared/lib/zod-jitless';
 import { createRoot } from 'react-dom/client';
 import { AppErrorBoundary } from '@app/system/AppErrorBoundary';
+import { UnsupportedBrowserScreen } from '@app/system/UnsupportedBrowserScreen';
+import { isBrowserSupported } from '@app/system/browser-support';
 import '@/fonts';
 import '@/index.css';
 import App from '@/App';
@@ -92,7 +94,16 @@ void initI18n().then(() => {
   // The bank login popup returns here; it hands the answer to the Budgero
   // window that opened it and closes without starting the app.
   if (relayBankCallbackFromPopup()) return;
-  createRoot(document.getElementById('root')!).render(
+  const root = createRoot(document.getElementById('root')!);
+  if (!isBrowserSupported()) {
+    root.render(
+      <I18nProvider i18n={i18n}>
+        <UnsupportedBrowserScreen />
+      </I18nProvider>
+    );
+    return;
+  }
+  root.render(
     <I18nProvider i18n={i18n}>
       <HelmetProvider>
         {!USES_CLERK ? (
