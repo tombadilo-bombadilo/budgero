@@ -12,10 +12,8 @@ import { executeSpaceMutation } from '@shared/runtime/mutation-router';
 import { useRuntime } from '@shared/runtime/runtime-provider';
 import { useUiStore } from '@shared/store/useUiStore';
 import { runUndoGroup } from '@shared/mutations/UndoStore';
-import { generateTransferId } from '@features/transactions/ui/add-transaction/add-transaction.utils';
 import { isLinkedTransferRow } from '@features/transactions/lib/transfer-payee-options';
 import {
-  buildConvertToTransferArgs,
   buildRevertToTransactionArgs,
   canPairWith,
   computeCounterpartAmount,
@@ -23,7 +21,6 @@ import {
   getRevertBlocker,
   getTransactionFlow,
   rankTransferLinkCandidates,
-  type ConversionBlocker,
   type ConvertibleTransaction,
 } from '@features/transactions/lib/transfer-conversion';
 import {
@@ -33,6 +30,12 @@ import {
   type TransferConversionSource,
 } from '@features/transactions/ui/ConvertToTransferDialog';
 import type { TransferConversionCallOptions } from './transfer-conversion-context';
+import {
+  DEFAULT_PAIR_SETTINGS,
+  prepareTransferConversion,
+  runTransferConversion,
+} from './transfer-conversion-ops';
+import { useConversionBlockerMessage } from './useConversionBlockerMessage';
 
 interface UseTransferConversionOptions {
   rows: GetTransactionsByAccountRow[];
@@ -45,8 +48,6 @@ interface ConversionSession {
   initialCandidate: TransferLinkCandidate | null;
   onSuccess?: () => void;
 }
-
-const DEFAULT_PAIR_SETTINGS = { toleranceBps: 100, dayWindow: 7 };
 
 /**
  * Converts a transaction into a transfer (either linking an existing opposite-side
@@ -72,33 +73,7 @@ export function useTransferConversion({ rows, accounts }: UseTransferConversionO
   const [isPending, setIsPending] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  const blockerMessage = React.useCallback(
-    (blocker: ConversionBlocker): string => {
-      switch (blocker) {
-        case 'already-transfer':
-          return t`This transaction is already a transfer.`;
-        case 'not-a-transfer':
-          return t`This isn't a simple two-sided transfer, so it can't be converted back.`;
-        case 'reconciled':
-          return t`Reconciled transactions can't be converted.`;
-        case 'split':
-          return t`Split transactions can't be converted to a transfer.`;
-        case 'no-amount':
-          return t`This transaction has no single amount to transfer.`;
-        case 'same-account':
-          return t`Pick a different account.`;
-        case 'archived-account':
-          return t`Archived accounts can't be part of a transfer.`;
-        case 'warranty':
-          return t`It is linked to a warranty, and that link would be lost.`;
-        case 'recurring-occurrence':
-          return t`It is linked to a recurring transaction, and that link would be lost.`;
-        case 'bank-review':
-          return t`It is waiting in a bank sync review, and that link would be lost.`;
-      }
-    },
-    [t]
-  );
+  const blockerMessage = useConversionBlockerMessage();
 
   const resolveCategoryName = React.useCallback(
     (transaction: ConvertibleTransaction, row?: GetTransactionsByAccountRow): string => {
@@ -329,9 +304,7 @@ export function useTransferConversion({ rows, accounts }: UseTransferConversionO
           return false;
         }
 
-        const transferId = generateTransferId();
-        const importIdentities =
-          services.importHistory?.duplicates.identities(freshTransaction.ID) ?? [];
+        const context = { runtime, categories, budgetId, budgetCurrency };
 
         if (choice.mode === 'link') {
           const candidate = (await services.transactions.getTransactionByID(
@@ -355,58 +328,14 @@ export function useTransferConversion({ rows, accounts }: UseTransferConversionO
             return false;
           }
 
-          // The outflow side's currency to the budget currency, only needed to pin the
-          // budget rate when neither leg is in the budget currency.
-          const outflowAccount = source.flow.isOutflow ? source.ownAccount : choice.targetAccount;
-          const needsSourceToBudgetRate =
-            !sameCurrency &&
-            !!budgetCurrency &&
-            source.ownAccount.Currency !== budgetCurrency &&
-            choice.targetAccount.Currency !== budgetCurrency;
-          const sourceToBudgetRate =
-            needsSourceToBudgetRate && budgetCurrency
-              ? await getExchangeRate(
-                  outflowAccount.Currency,
-                  budgetCurrency,
-                  (source.flow.isOutflow ? freshTransaction : candidate).Date,
-                  budgetId
-                )
-              : null;
-
-          const transferArgs = buildConvertToTransferArgs({
+          const conversion = await prepareTransferConversion(context, {
             transaction: freshTransaction,
             category: source.categoryName,
             ownAccount: source.ownAccount,
-            counterpart: choice.targetAccount,
-            categories,
-            transferId,
-            importIdentities,
-            budgetCurrency,
-            sourceToBudgetRate,
-            pairWith: {
-              transaction: candidate,
-              category: choice.candidateCategory,
-              importIdentities: services.importHistory?.duplicates.identities(candidate.ID) ?? [],
-            },
+            targetAccount: choice.targetAccount,
+            pair: { transaction: candidate, category: choice.candidateCategory },
           });
-
-          await runUndoGroup(t`Link transfer`, async () => {
-            await executeSpaceMutation(runtime, {
-              op: 'transactions.delete',
-              payload: { id: freshTransaction.ID },
-              meta: { label: 'convertToTransfer.delete' },
-            });
-            await executeSpaceMutation(runtime, {
-              op: 'transactions.delete',
-              payload: { id: candidate.ID },
-              meta: { label: 'convertToTransfer.deletePair' },
-            });
-            await executeSpaceMutation(runtime, {
-              op: 'transactions.addTransfer',
-              payload: { ...transferArgs },
-              meta: { label: 'convertToTransfer.addTransfer' },
-            });
-          });
+          await runUndoGroup(t`Link transfer`, () => runTransferConversion(runtime, conversion));
           toast.success(
             t`Linked transfer with the existing transaction in ${choice.targetAccount.Name}`
           );
@@ -414,29 +343,16 @@ export function useTransferConversion({ rows, accounts }: UseTransferConversionO
           return true;
         }
 
-        const transferArgs = buildConvertToTransferArgs({
+        const conversion = await prepareTransferConversion(context, {
           transaction: freshTransaction,
           category: source.categoryName,
           ownAccount: source.ownAccount,
-          counterpart: choice.targetAccount,
-          categories,
-          transferId,
+          targetAccount: choice.targetAccount,
           counterpartAmount: choice.counterpartAmount,
-          importIdentities,
         });
-
-        await runUndoGroup(t`Convert to transfer`, async () => {
-          await executeSpaceMutation(runtime, {
-            op: 'transactions.delete',
-            payload: { id: freshTransaction.ID },
-            meta: { label: 'convertToTransfer.delete' },
-          });
-          await executeSpaceMutation(runtime, {
-            op: 'transactions.addTransfer',
-            payload: { ...transferArgs },
-            meta: { label: 'convertToTransfer.addTransfer' },
-          });
-        });
+        await runUndoGroup(t`Convert to transfer`, () =>
+          runTransferConversion(runtime, conversion)
+        );
         toast.success(t`Converted to a transfer with ${choice.targetAccount.Name}`);
         onSuccess?.();
         return true;

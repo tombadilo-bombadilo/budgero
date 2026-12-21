@@ -92,6 +92,21 @@ describe('AppRuntime continuous rules', () => {
     ]);
   });
 
+  it('refreshes after a transfer unless the batch it belongs to does that itself', async () => {
+    const { runtime, ops } = stubRuntime(RULES, () => ({ sourceId: 1, destinationId: 2 }));
+    const ruleRefreshes = () =>
+      ops
+        .splice(0)
+        .flatMap(({ op, meta }) => (op === 'rules.execute' ? [meta?.skipInvalidate !== true] : []));
+    const transfer = (meta: Record<string, unknown>) =>
+      runtime.executeMutation({ op: 'transactions.addTransfer', payload: { budgetId: 1 }, meta });
+
+    await transfer({ skipInvalidate: true });
+    expect(ruleRefreshes()).toEqual([true, true, true, true]);
+    await transfer({ skipInvalidate: true, deferRuleInvalidation: true });
+    expect(ruleRefreshes()).toEqual([false, false, false, false]);
+  });
+
   it('leaves rules to the caller when an import defers them', async () => {
     const { runtime, ruleOps } = stubRuntime(RULES, () => ({ transactionId: 5, created: true }));
 
