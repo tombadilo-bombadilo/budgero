@@ -29,6 +29,8 @@ const SELECTED_BG: Record<ImportRowStatus, string> = {
 
 interface PreviewStepProps {
   busy?: boolean;
+  /** Imported rows and matched transactions are marked cleared (default). */
+  markCleared?: boolean;
   previewData: PreviewRow[];
   previewTotalCount: number;
   previewImportableCount: number;
@@ -45,6 +47,7 @@ interface PreviewStepProps {
 
 export function PreviewStep({
   busy = false,
+  markCleared = true,
   previewData,
   hasBudgetSelected,
   onBack,
@@ -142,19 +145,33 @@ export function PreviewStep({
         )}
         {matching > 0 && (
           <p className="text-sm">
-            <Trans>
-              Rows marked Match keep the transaction you entered (category, memo, payee, splits) and
-              mark it cleared. Undo right after importing reverts the matches too.
-            </Trans>
+            {markCleared ? (
+              <Trans>
+                Rows marked Match keep the transaction you entered (category, memo, payee, splits)
+                and mark it cleared. Undo right after importing reverts the matches too.
+              </Trans>
+            ) : (
+              <Trans>
+                Rows marked Match keep the transaction you entered as it is, cleared or not. Undo
+                right after importing reverts the matches too.
+              </Trans>
+            )}
           </p>
         )}
         {unresolved > 0 && (
           <div className="space-y-2">
             <p className="text-sm">
-              <Trans>
-                Review possible duplicates before importing. Match keeps the existing transaction
-                and marks it cleared; Skip keeps it unchanged.
-              </Trans>
+              {markCleared ? (
+                <Trans>
+                  Review possible duplicates before importing. Match keeps the existing transaction
+                  and marks it cleared; Skip keeps it unchanged.
+                </Trans>
+              ) : (
+                <Trans>
+                  Review possible duplicates before importing. Match keeps the existing transaction
+                  and remembers the bank row for next time; Skip also leaves it unchanged.
+                </Trans>
+              )}
             </p>
             <div className="flex flex-wrap gap-2">
               {unresolvedWithCandidate && (

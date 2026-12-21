@@ -85,8 +85,10 @@ export interface ImportProgress {
 
 export interface ImportSummary {
   duplicatesSkipped?: number;
-  /** Rows matched to an existing transaction, which was marked cleared. */
+  /** Rows matched to an existing transaction. */
   transactionsMatched?: number;
+  /** The matched transactions were marked cleared (the dialog's switch was on). */
+  matchesCleared?: boolean;
   userSkipped?: number;
   invalidRows?: number;
   failedRows?: number;
@@ -102,7 +104,8 @@ export interface ImportSummary {
 
 /**
  * skip: keep the existing transaction unchanged; import: add the row as new;
- * match: keep the existing transaction and mark it cleared (YNAB-style).
+ * match: keep the existing transaction and mark it cleared (YNAB-style),
+ * unless the import leaves the cleared state alone (ImportOptions.markCleared).
  */
 export type ImportDecision = 'skip' | 'import' | 'match';
 

@@ -57,6 +57,21 @@ export function ImportOptionsPanel({ options, onChange }: ImportOptionsPanelProp
           change or remove each suggestion in the preview.
         </Trans>
       </OptionRow>
+      <OptionRow
+        id="import-mark-cleared"
+        checked={options.markCleared}
+        onCheckedChange={(markCleared) => onChange({ markCleared })}
+        label={<Trans>Mark imported transactions as cleared</Trans>}
+      >
+        {options.markCleared ? (
+          <Trans>Transactions you already entered that match a row are marked cleared too.</Trans>
+        ) : (
+          <Trans>
+            New transactions and transfers are added uncleared. Transactions you already entered
+            that match a row stay as they are, cleared or not.
+          </Trans>
+        )}
+      </OptionRow>
     </div>
   );
 }

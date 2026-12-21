@@ -70,6 +70,7 @@ export function CSVPDFImportDialog() {
       {state.currentStep === 'preview' && (
         <PreviewStep
           busy={state.isChecking}
+          markCleared={state.importOptions.markCleared}
           onDecision={state.setRowDecision}
           onResolveAll={state.resolveAll}
           onCategoryChange={state.setRowCategory}

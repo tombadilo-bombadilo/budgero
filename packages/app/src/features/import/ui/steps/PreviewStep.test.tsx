@@ -188,4 +188,19 @@ describe('import review', () => {
       'Food, set by your rule “Lunch”'
     );
   });
+
+  it('says that matches keep their cleared state when marking as cleared is off', () => {
+    const row = { ...makeRow(0), decision: 'match' as const };
+    row.duplicate = {
+      index: 0,
+      status: 'needs-review',
+      reason: '',
+      candidates: [{ id: 7, date: '2026-08-30', inflow: 0, outflow: 10000, payee: '', memo: '' }],
+    };
+    const { rerender } = render(<PreviewStep {...props([row])} />);
+    expect(screen.getByText(/mark it cleared/)).toBeInTheDocument();
+    rerender(<PreviewStep {...props([row])} markCleared={false} />);
+    expect(screen.getByText(/as it is, cleared or not/)).toBeInTheDocument();
+    expect(screen.queryByText(/mark it cleared/)).not.toBeInTheDocument();
+  });
 });

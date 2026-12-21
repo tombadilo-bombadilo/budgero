@@ -27,7 +27,7 @@ const mocks = vi.hoisted(() => {
     save: vi.fn(),
     remembered: {} as Record<string, number>,
     remember: vi.fn(),
-    options: { suggestCategories: true },
+    options: { suggestCategories: true, markCleared: true },
     history: [] as unknown[],
     ruleFor: (_payee: string): { categoryId: number; ruleName: string } | undefined => undefined,
     categories: [
@@ -104,7 +104,7 @@ afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal('crypto', webcrypto);
-  mocks.options = { suggestCategories: true };
+  mocks.options = { suggestCategories: true, markCleared: true };
   mocks.history = [];
   mocks.ruleFor = () => undefined;
   mocks.plan.mockImplementation((rows) =>
@@ -196,6 +196,43 @@ describe('import wizard execution', () => {
       duplicatesSkipped: 0,
     });
     expect(mocks.addAccount).not.toHaveBeenCalled();
+  });
+
+  it('keeps the cleared state of matched transactions when marking as cleared is off', async () => {
+    mocks.options = { suggestCategories: true, markCleared: false };
+    reviewWithMatch(() => true);
+    const { result } = await preview();
+    act(() => result.current.setRowDecision(1, 'import'));
+    await act(async () => {
+      await result.current.handleImport();
+    });
+    const specs = mocks.mutate.mock.calls.map((call) => call[1]);
+    expect(specs.map((spec) => spec.op)).toEqual(['importHistory.match', 'transactions.import']);
+    expect(specs[1].payload.cleared).toBe(false);
+    expect(result.current.importSummary).toMatchObject({
+      transactionsMatched: 1,
+      matchesCleared: false,
+    });
+  });
+
+  it.each(['csv', 'pdf', 'ofx', 'qif', 'camt'])('treats %s files the same', async (type) => {
+    const parsed = await mocks.parse();
+    mocks.parse.mockResolvedValue({
+      data: { ...parsed.data, source: { ...parsed.data.source, type } },
+    });
+    const clearedOf = async (markCleared: boolean) => {
+      mocks.options = { suggestCategories: true, markCleared };
+      mocks.mutate.mockClear();
+      const { result } = await preview();
+      await act(async () => {
+        await result.current.handleImport();
+      });
+      cleanup();
+      return mocks.mutate.mock.calls.map((call) => call[1].payload.cleared);
+    };
+    // Left out: transactions.import clears the row.
+    expect(await clearedOf(true)).toEqual([undefined, undefined]);
+    expect(await clearedOf(false)).toEqual([false, false]);
   });
 
   it('matches some rows and imports the rest in one run', async () => {
@@ -619,6 +656,20 @@ describe('import wizard execution', () => {
       expect(records.at(-1)?.summary).toMatchObject({ mirrorTransactions: 1 });
     });
 
+    it('adds every row and leg uncleared when marking as cleared is off', async () => {
+      mocks.options = { suggestCategories: true, markCleared: false };
+      await qifImport();
+      const transfers = specs().filter((spec) => spec.op === 'transactions.addTransfer');
+      expect(transfers).toHaveLength(2);
+      for (const { payload } of transfers) {
+        // Left out means uncleared for a transfer leg.
+        expect(payload.source.cleared ?? false).toBe(false);
+        expect(payload.destination.cleared ?? false).toBe(false);
+      }
+      const plain = specs().filter((spec) => spec.op === 'transactions.import');
+      expect(plain.map((spec) => spec.payload.cleared)).toEqual([false]);
+    });
+
     it('keeps a pair plain when the user skips one side', async () => {
       await qifImport((result) => act(() => result.current.setRowDecision(1, 'skip')));
       const ops = specs();
@@ -792,7 +843,7 @@ describe('suggested categories', () => {
   });
 
   it('suggests nothing when switched off', async () => {
-    mocks.options = { suggestCategories: false };
+    mocks.options = { suggestCategories: false, markCleared: true };
     mocks.history = [coffee];
     file([line('Corner Cafe')]);
     const { result } = await previewMapped();

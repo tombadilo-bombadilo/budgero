@@ -215,7 +215,7 @@ export function useImportDialogState(): ImportDialogState {
   const { data: accounts } = useAccounts(selectedBudget?.ID || 0);
   const rememberedRoutes = useRememberedRoutes(selectedBudget?.ID);
   const { options: importOptions, update: setImportOptions } = useImportOptions();
-  const { suggestCategories } = importOptions;
+  const { suggestCategories, markCleared } = importOptions;
   // OFX/CAMT state their currency (parse-import-file puts it in accountCurrency);
   // otherwise accountCurrency is only the 'USD' default, so new accounts take
   // the budget's currency.
@@ -609,7 +609,8 @@ export function useImportDialogState(): ImportDialogState {
       r.input.valid && r.decision === 'match' ? r.duplicate.candidates[0]?.id : undefined;
     const transactionsMatched = fresh.filter((r) => matchCandidate(r) !== undefined).length;
     // Match = keep the existing transaction, link this statement row to it and
-    // mark it cleared. Undoable, together with the rest of the import.
+    // mark it cleared (unless that is switched off: then it keeps its state).
+    // Undoable, together with the rest of the import.
     const applyMatch = async (r: PreviewRow, accountId: number, transactionId: number) => {
       await executeSpaceMutation(runtime, {
         op: 'importHistory.match',
@@ -620,6 +621,7 @@ export function useImportDialogState(): ImportDialogState {
           identity: { ...r.input, accountId },
         },
       });
+      if (!markCleared) return;
       await executeSpaceMutation(runtime, {
         op: 'transactions.setCleared',
         payload: { budgetId: r.input.budgetId, ids: [transactionId], cleared: true },
@@ -700,7 +702,7 @@ export function useImportDialogState(): ImportDialogState {
             categoryIds: [],
           },
         });
-        setImportSummary(summary);
+        setImportSummary({ ...summary, matchesCleared: markCleared });
         setCurrentStep('complete');
         importRun.ok(0);
       } catch (err) {
@@ -1002,7 +1004,7 @@ export function useImportDialogState(): ImportDialogState {
               memo: input.memo.substring(0, 255),
               payee: input.payee,
               importIdentities: [withRealAccount(input)],
-              cleared: true,
+              cleared: markCleared,
             });
             const own = leg(plan);
             // Only this side is in the file: the other account gets the mirror leg.
@@ -1080,6 +1082,8 @@ export function useImportDialogState(): ImportDialogState {
               payee: plan.payee,
               transferId: '',
               importIdentities: [withRealAccount(plan)],
+              // Left out, the op clears the row.
+              ...(markCleared ? {} : { cleared: false }),
             },
             meta: { label: t`Import transaction`, skipInvalidate: true },
           });
@@ -1132,6 +1136,7 @@ export function useImportDialogState(): ImportDialogState {
         transactionsImported: successCount,
         transactionsSkipped: skippedCount,
         ...(transactionsMatched ? { transactionsMatched } : {}),
+        matchesCleared: markCleared,
         duplicatesSkipped,
         userSkipped,
         invalidRows,
@@ -1191,6 +1196,7 @@ export function useImportDialogState(): ImportDialogState {
     templateName,
     columnMapping,
     importConfig,
+    markCleared,
     categories,
     categoryGroups,
     accounts,

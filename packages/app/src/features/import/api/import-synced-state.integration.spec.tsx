@@ -313,7 +313,10 @@ describe('import options across devices', () => {
   it('starts from the defaults and carries a change to the other device', async () => {
     const [a, b] = [await openDevice(), await openDevice()];
     const onA = renderOptions(a);
-    expect(onA.result.current.options).toEqual({ suggestCategories: true });
+    expect(onA.result.current.options).toEqual({
+      suggestCategories: true,
+      markCleared: true,
+    });
     // Before the database is read the change lasts for the visit; after, it is saved.
     act(() => onA.result.current.update({ suggestCategories: false }));
     expect(onA.result.current.options.suggestCategories).toBe(false);
@@ -327,7 +330,14 @@ describe('import options across devices', () => {
     await sync(a, b);
     localStorage.clear();
     const onB = renderOptions(b);
-    await waitFor(() => expect(onB.result.current.options.suggestCategories).toBe(false));
+    await waitFor(() =>
+      expect(onB.result.current.options).toEqual({ suggestCategories: false, markCleared: true })
+    );
+    // A change to one switch keeps the other.
+    await act(async () => onB.result.current.update({ markCleared: false }));
+    await waitFor(() =>
+      expect(onB.result.current.options).toEqual({ suggestCategories: false, markCleared: false })
+    );
   });
 
   it('keeps a change for the visit in the demo', async () => {
