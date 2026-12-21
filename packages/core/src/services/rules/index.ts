@@ -156,6 +156,22 @@ export interface TransactionRule {
   updatedAt: string;
 }
 
+/** A transaction about to be added, as the continuous rules will see it. */
+export interface ContinuousRulePreviewInput {
+  memo: string;
+  payee: string;
+  accountId: number;
+  /** Net amount in the budget currency; null when not known yet (amount conditions don't match). */
+  amount: number | null;
+}
+
+export interface ContinuousRulePreview {
+  /** The payee once the rules have run. */
+  payee: string;
+  /** Set when a rule files the transaction. */
+  category?: { categoryId: number; ruleName: string };
+}
+
 export type RuleTrigger = 'manual' | 'retroactive' | 'continuous' | 'autofill';
 export type RuleRunStatus = 'pending' | 'completed' | 'failed' | 'partial' | 'undone';
 
@@ -1472,6 +1488,76 @@ export class RulesService {
     return this.getCandidateTransactions(rule.budgetId, transactionIds)
       .filter((tx) => this.matchesRuleConditions(rule.conditions, tx))
       .map((tx) => tx.ID);
+  }
+
+  /**
+   * What the enabled continuous rules will make of transactions that are about
+   * to be added, one result per input, in run order like the run after the add
+   * (each rule sees what the earlier ones changed). No writes. Only payee and
+   * category are reported.
+   */
+  previewContinuousRules(
+    budgetId: number,
+    inputs: ContinuousRulePreviewInput[]
+  ): ContinuousRulePreview[] {
+    const rules = this.listRules(budgetId).filter(
+      (rule) => rule.enabled && rule.mode === 'continuous'
+    );
+    if (rules.length === 0) return inputs.map(({ payee }) => ({ payee }));
+    const categoryIds = new Set(
+      allRows<{ ID: number }>(
+        this.db,
+        `SELECT ID FROM categories WHERE BudgetID = ?`,
+        budgetId
+      ).map((row) => Number(row.ID))
+    );
+
+    return inputs.map((input) => {
+      const state = { ...input };
+      let category: ContinuousRulePreview['category'];
+      for (const rule of rules) {
+        const seen = {
+          Memo: state.memo,
+          Payee: state.payee,
+          AccountID: state.accountId,
+          InflowConverted: state.amount ?? 0,
+          OutflowConverted: 0,
+        } as Transaction;
+        const matches =
+          rule.conditions.length === 0 ||
+          matchesConditionChain(
+            rule.conditions,
+            (condition) =>
+              !(condition?.field === 'amount' && state.amount === null) &&
+              this.matchesCondition(condition, seen)
+          );
+        if (!matches) continue;
+        for (const action of rule.actions ?? []) {
+          if (action.type === 'payee.set') state.payee = String(action.payload?.payee ?? '').trim();
+          else if (action.type === 'memo.set') {
+            state.memo = String(action.payload?.memo ?? '').trim();
+          } else if (action.type === 'account.set') {
+            state.accountId = Number(action.payload?.accountId);
+          } else if (action.type === 'memo.remove_regex') {
+            state.memo = this.withoutPattern(state.memo, action);
+          } else if (action.type === 'category.set') {
+            const categoryId = Number(action.payload?.categoryId);
+            if (categoryIds.has(categoryId)) category = { categoryId, ruleName: rule.name };
+          } else if (action.type.startsWith('amount.')) state.amount = null;
+        }
+      }
+      return { payee: state.payee, ...(category ? { category } : {}) };
+    });
+  }
+
+  private withoutPattern(memo: string, action: MemoRemoveRegexAction): string {
+    const flags = action.payload?.flags ?? 'gi';
+    try {
+      const regex = new RegExp(action.payload.pattern, flags.includes('g') ? flags : `${flags}g`);
+      return memo.replace(regex, ' ').replace(/\s+/g, ' ').trim();
+    } catch {
+      return memo;
+    }
   }
 
   private getCandidateTransactions(budgetId: number, transactionIds?: number[]): Transaction[] {

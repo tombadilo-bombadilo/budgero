@@ -54,6 +54,8 @@ export function CSVPDFImportDialog() {
           newAccountCurrency={state.newAccountCurrency}
           onColumnMappingChange={state.setColumnMapping}
           onImportConfigChange={state.setImportConfig}
+          importOptions={state.importOptions}
+          onImportOptionsChange={state.setImportOptions}
           onTemplateSelect={state.setSelectedTemplate}
           onApplyTemplate={state.applyTemplate}
           onSaveAsTemplateChange={state.setSaveAsTemplate}
@@ -68,8 +70,10 @@ export function CSVPDFImportDialog() {
       {state.currentStep === 'preview' && (
         <PreviewStep
           busy={state.isChecking}
+          markCleared={state.importOptions.markCleared}
           onDecision={state.setRowDecision}
           onResolveAll={state.resolveAll}
+          onCategoryChange={state.setRowCategory}
           previewData={state.previewData}
           previewTotalCount={state.previewTotalCount}
           previewImportableCount={state.previewImportableCount}

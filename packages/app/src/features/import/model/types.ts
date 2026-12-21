@@ -85,8 +85,10 @@ export interface ImportProgress {
 
 export interface ImportSummary {
   duplicatesSkipped?: number;
-  /** Rows matched to an existing transaction, which was marked cleared. */
+  /** Rows matched to an existing transaction. */
   transactionsMatched?: number;
+  /** The matched transactions were marked cleared (the dialog's switch was on). */
+  matchesCleared?: boolean;
   userSkipped?: number;
   invalidRows?: number;
   failedRows?: number;
@@ -102,7 +104,8 @@ export interface ImportSummary {
 
 /**
  * skip: keep the existing transaction unchanged; import: add the row as new;
- * match: keep the existing transaction and mark it cleared (YNAB-style).
+ * match: keep the existing transaction and mark it cleared (YNAB-style),
+ * unless the import leaves the cleared state alone (ImportOptions.markCleared).
  */
 export type ImportDecision = 'skip' | 'import' | 'match';
 
@@ -126,6 +129,17 @@ export interface OtherSideExists {
   transactionId: number;
 }
 
+/** Where the category of a row without one in the file comes from (lib/suggest-categories.ts). */
+export type RowCategorySource =
+  | {
+      source: 'history';
+      /** What past transactions suggest. */
+      suggestedId: number;
+      /** The choice now; null when the user removed it (Income/Uncategorized). */
+      categoryId: number | null;
+    }
+  | { source: 'rule'; ruleName: string; categoryName: string };
+
 export interface PreviewRow {
   input: DuplicateInput;
   duplicate: DuplicatePlan;
@@ -134,6 +148,7 @@ export interface PreviewRow {
   accountSkipped?: boolean;
   transfer?: FileTransfer;
   otherSideExists?: OtherSideExists;
+  category?: RowCategorySource;
   original: Record<string, string>;
   parsed: {
     date?: string;

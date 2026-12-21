@@ -51,6 +51,9 @@ import {
   summarizeAccountRoutes,
 } from '@features/import/lib/account-routes';
 import { rememberRoutes, useRememberedRoutes } from '@features/import/api/useRememberedRoutes';
+import { useImportOptions } from '@features/import/api/useImportOptions';
+import type { ImportOptions } from '@features/import/lib/import-options';
+import { pickedCategoryId, withCategorySuggestions } from '@features/import/lib/suggest-categories';
 import { buildFileImportPreview, importTolerance } from '@features/import/lib/plan-file-import';
 import { trackImportedCsvPdf } from '@shared/lib/analytics/analytics';
 import { startImportRun, trackAccountsMapped } from '@shared/lib/analytics/import-tracking';
@@ -92,7 +95,12 @@ export interface ImportDialogState {
   setColumnMapping: (mapping: ColumnMapping) => void;
   importConfig: ImportConfig;
   setImportConfig: (config: ImportConfig) => void;
+  /** The dialog's switches, remembered for the next import. */
+  importOptions: ImportOptions;
+  setImportOptions: (patch: Partial<ImportOptions>) => void;
   previewData: PreviewRow[];
+  /** Change (or with null, remove) the suggested category of a row. */
+  setRowCategory: (index: number, categoryId: number | null) => void;
   setRowDecision: (index: number, decision: ImportDecision) => void;
   resolveAll: (decision: ImportDecision) => void;
   isChecking: boolean;
@@ -165,6 +173,14 @@ export function useImportDialogState(): ImportDialogState {
     setPreviewData((rows) =>
       rows.map((row) => (row.input.index === index ? withDecision(row, decision) : row))
     );
+  const setRowCategory = (index: number, categoryId: number | null) =>
+    setPreviewData((rows) =>
+      rows.map((row) =>
+        row.input.index === index && row.category?.source === 'history'
+          ? { ...row, category: { ...row.category, categoryId } }
+          : row
+      )
+    );
   const resolveAll = (decision: ImportDecision) =>
     setPreviewData((rows) =>
       rows.map((row) =>
@@ -198,6 +214,8 @@ export function useImportDialogState(): ImportDialogState {
   const { data: budgets } = useBudgets();
   const { data: accounts } = useAccounts(selectedBudget?.ID || 0);
   const rememberedRoutes = useRememberedRoutes(selectedBudget?.ID);
+  const { options: importOptions, update: setImportOptions } = useImportOptions();
+  const { suggestCategories, markCleared } = importOptions;
   // OFX/CAMT state their currency (parse-import-file puts it in accountCurrency);
   // otherwise accountCurrency is only the 'USD' default, so new accounts take
   // the budget's currency.
@@ -432,12 +450,31 @@ export function useImportDialogState(): ImportDialogState {
     rememberedRoutes,
   ]);
 
+  const suggestFor = useCallback(
+    (rows: PreviewRow[]): PreviewRow[] => {
+      if (!suggestCategories || !selectedBudget) return rows;
+      try {
+        return withCategorySuggestions(rows, {
+          services: runtime.services(),
+          budgetId: selectedBudget.ID,
+          budgetCurrency: selectedBudget.DisplayCurrency,
+          categoryColumn: columnMapping.category,
+        });
+      } catch (err) {
+        // Suggestions are a help, not a condition: the import works without them.
+        console.warn('Failed to suggest categories:', err);
+        return rows;
+      }
+    },
+    [suggestCategories, selectedBudget, runtime, columnMapping.category]
+  );
+
   const generatePreview = useCallback(async () => {
     const generation = ++previewGeneration.current;
     setIsChecking(true);
     setError(null);
     try {
-      const preview = await buildPreview();
+      const preview = suggestFor(await buildPreview());
       if (generation !== previewGeneration.current) return;
       setPreviewData(preview);
       setPreviewTotalCount(preview.length);
@@ -449,7 +486,7 @@ export function useImportDialogState(): ImportDialogState {
     } finally {
       if (generation === previewGeneration.current) setIsChecking(false);
     }
-  }, [buildPreview, t]);
+  }, [buildPreview, suggestFor, t]);
 
   // A preview belongs to exactly one parsing configuration and destination.
   useEffect(() => {
@@ -464,6 +501,7 @@ export function useImportDialogState(): ImportDialogState {
     skippedRowIndices,
     selectedBudget?.ID,
     selectedHeaderIndex,
+    suggestCategories,
   ]);
 
   const resolveCategoryId = useCallback(
@@ -517,8 +555,21 @@ export function useImportDialogState(): ImportDialogState {
             r.otherSideExists,
           ])
         );
-      if (signature(fresh) !== signature(previewData)) {
-        setPreviewData(fresh);
+      // A category picked in the preview can be deleted meanwhile (another device).
+      const picked = previewData.map(pickedCategoryId).filter((id) => id !== null);
+      const known = picked.length
+        ? new Set(
+            runtime
+              .services()
+              .categories.getAllCategories(selectedBudget.ID)
+              .map((category) => category.ID)
+          )
+        : null;
+      if (
+        signature(fresh) !== signature(previewData) ||
+        (known && picked.some((id) => !known.has(id)))
+      ) {
+        setPreviewData(suggestFor(fresh));
         setCurrentStep('preview');
         setError(t`Transactions or destinations changed. Please review the updated matches.`);
         importLock.current = false;
@@ -527,6 +578,7 @@ export function useImportDialogState(): ImportDialogState {
       fresh = fresh.map((row, index) => ({
         ...row,
         decision: previewData[index].decision,
+        category: previewData[index].category,
         input: { ...row.input, operationId: previewData[index].input.operationId },
       }));
       if (fresh.some((r) => r.duplicate.status === 'needs-review' && !r.decision)) {
@@ -557,7 +609,8 @@ export function useImportDialogState(): ImportDialogState {
       r.input.valid && r.decision === 'match' ? r.duplicate.candidates[0]?.id : undefined;
     const transactionsMatched = fresh.filter((r) => matchCandidate(r) !== undefined).length;
     // Match = keep the existing transaction, link this statement row to it and
-    // mark it cleared. Undoable, together with the rest of the import.
+    // mark it cleared (unless that is switched off: then it keeps its state).
+    // Undoable, together with the rest of the import.
     const applyMatch = async (r: PreviewRow, accountId: number, transactionId: number) => {
       await executeSpaceMutation(runtime, {
         op: 'importHistory.match',
@@ -568,6 +621,7 @@ export function useImportDialogState(): ImportDialogState {
           identity: { ...r.input, accountId },
         },
       });
+      if (!markCleared) return;
       await executeSpaceMutation(runtime, {
         op: 'transactions.setCleared',
         payload: { budgetId: r.input.budgetId, ids: [transactionId], cleared: true },
@@ -648,7 +702,7 @@ export function useImportDialogState(): ImportDialogState {
             categoryIds: [],
           },
         });
-        setImportSummary(summary);
+        setImportSummary({ ...summary, matchesCleared: markCleared });
         setCurrentStep('complete');
         importRun.ok(0);
       } catch (err) {
@@ -950,7 +1004,7 @@ export function useImportDialogState(): ImportDialogState {
               memo: input.memo.substring(0, 255),
               payee: input.payee,
               importIdentities: [withRealAccount(input)],
-              cleared: true,
+              cleared: markCleared,
             });
             const own = leg(plan);
             // Only this side is in the file: the other account gets the mirror leg.
@@ -997,17 +1051,19 @@ export function useImportDialogState(): ImportDialogState {
             continue;
           }
 
-          const categoryId = await resolveCategoryId(
-            row,
-            plan.inflow,
-            resolvedIncomeId,
-            resolvedUncategorizedId,
-            categoryIdByName,
-            categoryGroupIdByName,
-            (newCategoryId) => {
-              createdCategoryIds.push(newCategoryId);
-            }
-          );
+          const categoryId =
+            pickedCategoryId(reviewed) ??
+            (await resolveCategoryId(
+              row,
+              plan.inflow,
+              resolvedIncomeId,
+              resolvedUncategorizedId,
+              categoryIdByName,
+              categoryGroupIdByName,
+              (newCategoryId) => {
+                createdCategoryIds.push(newCategoryId);
+              }
+            ));
 
           const { transactionId } = await executeSpaceMutation<{
             transactionId: number;
@@ -1026,6 +1082,8 @@ export function useImportDialogState(): ImportDialogState {
               payee: plan.payee,
               transferId: '',
               importIdentities: [withRealAccount(plan)],
+              // Left out, the op clears the row.
+              ...(markCleared ? {} : { cleared: false }),
             },
             meta: { label: t`Import transaction`, skipInvalidate: true },
           });
@@ -1078,6 +1136,7 @@ export function useImportDialogState(): ImportDialogState {
         transactionsImported: successCount,
         transactionsSkipped: skippedCount,
         ...(transactionsMatched ? { transactionsMatched } : {}),
+        matchesCleared: markCleared,
         duplicatesSkipped,
         userSkipped,
         invalidRows,
@@ -1137,6 +1196,7 @@ export function useImportDialogState(): ImportDialogState {
     templateName,
     columnMapping,
     importConfig,
+    markCleared,
     categories,
     categoryGroups,
     accounts,
@@ -1147,6 +1207,7 @@ export function useImportDialogState(): ImportDialogState {
     addAccountMutation,
     newAccountCurrency,
     buildPreview,
+    suggestFor,
     previewData,
     resolveCategoryId,
     runtime,
@@ -1167,7 +1228,10 @@ export function useImportDialogState(): ImportDialogState {
     setColumnMapping,
     importConfig,
     setImportConfig,
+    importOptions,
+    setImportOptions,
     previewData,
+    setRowCategory,
     setRowDecision,
     resolveAll,
     isChecking: isChecking || isImporting,

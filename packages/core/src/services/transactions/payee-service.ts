@@ -5,6 +5,7 @@ import { TransactionQueries } from './queries.js';
 import {
   PayeeListItem,
   PayeeCategoryMemory,
+  type PayeeCategoryHistoryRow,
   type PayeeSnapshot,
   type RestorePayeesInput,
 } from './types.js';
@@ -73,6 +74,11 @@ export class PayeeService {
     const trimmed = (payee || '').trim();
     if (!trimmed) return null;
     return this.queries.getLastCategoryForPayee(budgetId, trimmed);
+  }
+
+  /** Everything the budget's payees were filed under; feeds createCategorySuggester. */
+  getPayeeCategoryHistory(budgetId: number, since?: string): PayeeCategoryHistoryRow[] {
+    return this.queries.getPayeeCategoryHistory(budgetId, since);
   }
 
   addPayee(budgetId: number, name: string): number {
