@@ -25,7 +25,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { restrictToVerticalAxis } from '@features/budget-planning/lib/dnd-modifiers';
+import { restrictToVerticalAxis } from '@shared/lib/dnd-modifiers';
 import { cn } from '@shared/lib/utils';
 import { useShowGroupPercent } from '@shared/hooks/useUserPreferences';
 import { useFormatMaskedMilli } from '../lib/useFormatMaskedMilli';
