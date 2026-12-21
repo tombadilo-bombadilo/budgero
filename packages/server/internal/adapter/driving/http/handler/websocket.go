@@ -17,6 +17,7 @@ import (
 	clerkjwt "github.com/clerk/clerk-sdk-go/v2/jwt"
 	"github.com/gorilla/websocket"
 	"github.com/labstack/echo/v4"
+	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 )
 
@@ -234,12 +235,18 @@ func (h *Handlers) WebSocketHandler(c echo.Context) error {
 	upgrader := getUpgrader(h.cfg)
 	ws, err := upgrader.Upgrade(c.Response(), c.Request(), nil)
 	if err != nil {
-		logger.Error().
+		outcome, refused := wsUpgradeFailure(err, c.Response().Status)
+		level := zerolog.ErrorLevel
+		if refused != nil {
+			level = zerolog.WarnLevel
+			err = refused
+		}
+		logger.WithLevel(level).
 			Err(err).
 			Str("user_id", userID).
 			Str("space_id", spaceID).
 			Msg("Failed to upgrade connection to WebSocket")
-		h.telemetry.WSConnectAttempt(wsUpgradeOutcome(err))
+		h.telemetry.WSConnectAttempt(outcome)
 		return err
 	}
 
@@ -365,12 +372,19 @@ func wsOutcomeForError(err error, refused external.WSOutcome) external.WSOutcome
 	}
 }
 
-// wsUpgradeOutcome classifies a failed upgrade; a rejected Origin is a
-// forbidden attempt (usually WEBSOCKET_ALLOWED_ORIGINS), the rest are errors.
-func wsUpgradeOutcome(err error) external.WSOutcome {
+// wsUpgradeFailure classifies a failed upgrade. When the upgrader already
+// answered with a 4xx, the request was not a handshake we accept (a proxy that
+// drops the Upgrade headers, an Origin outside WEBSOCKET_ALLOWED_ORIGINS):
+// refused carries that status, so it isn't reported as a server error. It is
+// nil when the server failed.
+func wsUpgradeFailure(err error, status int) (outcome external.WSOutcome, refused *echo.HTTPError) {
 	var he websocket.HandshakeError
-	if errors.As(err, &he) && strings.Contains(err.Error(), "origin") {
-		return external.WSOutcomeForbidden
+	if !errors.As(err, &he) || status < http.StatusBadRequest || status >= http.StatusInternalServerError {
+		return external.WSOutcomeError, nil
 	}
-	return external.WSOutcomeError
+	outcome = external.WSOutcomeError
+	if status == http.StatusForbidden {
+		outcome = external.WSOutcomeForbidden
+	}
+	return outcome, echo.NewHTTPError(status, http.StatusText(status)).SetInternal(err)
 }
