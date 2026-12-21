@@ -226,6 +226,7 @@ export {
   goalTargetCurrency,
   goalTargetInBudgetCurrency,
   goalInBudgetCurrency,
+  isGoalPaused,
   type GoalRateSource,
 } from './services/goals/index.js';
 export {
@@ -239,6 +240,7 @@ export {
   sortGoalTimeframes,
   resolveGoalForMonth,
   resolveGoalsForMonth,
+  activeGoalsForMonth,
   goalsByCategoryForMonth,
   goalTimeframeSpans,
   goalTimeframeSpan,

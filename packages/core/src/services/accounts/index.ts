@@ -56,6 +56,7 @@ const ACCOUNT_RESTORE_TABLES: ReadonlySet<string> = new Set([
   'categories',
   'assignments',
   'goals',
+  'goal_pauses',
 ]);
 
 export interface CreateAccountOptions {

@@ -41,6 +41,9 @@
  * leg of a transfer with a foreign-currency leg (new transfers, transfer rate
  * and amount edits, edits of one leg, rules, custom rates, currency changes)
  * ask for it per call; no new op codes.
+ * Format 10 (after v1.28): a goal can be paused for one month (table
+ * goal_pauses, migration 086): adds the op code goals.setPaused. Undo data
+ * that carries goal pauses asks for it per call.
  *
  * Each outgoing mutation is stamped with the LOWEST format that can express
  * it ({@link mutationFormatVersion}): ops every format-2 build knows stay
@@ -65,7 +68,7 @@
 export const MILLIUNIT_FORMAT_VERSION = 2;
 
 /** Highest mutation format this build reads (and the highest it writes). */
-export const MUTATION_FORMAT_VERSION = 9;
+export const MUTATION_FORMAT_VERSION = 10;
 
 /** Format of mutations whose op codes every milliunit build knows. */
 export const BASE_MUTATION_FORMAT_VERSION = MILLIUNIT_FORMAT_VERSION;
@@ -116,6 +119,7 @@ export const OP_CODE_FORMAT_VERSIONS: Readonly<Record<string, number>> = Object.
   'goals.setFrom': 7,
   'goals.endFrom': 7,
   'userPreferences.setShowTransactionTime': 7,
+  'goals.setPaused': 10,
 });
 
 /** Format that introduced `op` (BASE_MUTATION_FORMAT_VERSION if it predates format 3). */
