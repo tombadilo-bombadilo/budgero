@@ -3389,6 +3389,10 @@ msgstr "Rekeningnaam"
 msgid "Account not found"
 msgstr "Rekening niet gevonden"
 
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "Account note"
+msgstr "Notitie bij rekening"
+
 #. placeholder {0}: isInflow ? 'Added' : 'Removed'
 #. placeholder {1}: formatMilli(accountLocalizer, adjustmentAmount)
 #: src/features/account-management/ui/ReconcileAccountDialog.tsx
@@ -3775,6 +3779,10 @@ msgstr "Voeg nieuwe begunstigden toe, hernoem bestaande, of verwijder ze uit je 
 #: src/features/transactions/ui/add-transaction/TransactionFormHeader.tsx
 msgid "Add New Transaction"
 msgstr "Nieuwe transactie toevoegen"
+
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "Add note"
+msgstr "Notitie toevoegen"
 
 #: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "Add participant"
@@ -5761,6 +5769,7 @@ msgstr "Canadese dollar"
 
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 #: src/app/startup/screens.tsx
+#: src/features/account-management/ui/AccountNote.tsx
 #: src/features/account-management/ui/ArchiveAccountDialog.tsx
 #: src/features/account-management/ui/EditAccountDialog.tsx
 #: src/features/account-management/ui/ReconcileAccountDialog.tsx
@@ -7458,6 +7467,10 @@ msgstr "De eerste dag van de week kon niet worden opgeslagen"
 #: src/features/chat/ui/chat-panel/useChatPanelState.ts
 msgid "Could not save the message"
 msgstr "Het bericht kon niet worden opgeslagen"
+
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "Could not save the note"
+msgstr "De notitie kon niet worden opgeslagen"
 
 #: src/pages/admin/sql-explorer/useSqlExplorerState.ts
 msgid "Could not save the query."
@@ -9203,6 +9216,10 @@ msgstr "Rekening bewerken"
 msgid "Edit Account"
 msgstr "Rekening bewerken"
 
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "Edit account note"
+msgstr "Notitie bij rekening bewerken"
+
 #: src/features/rules/ui/rule-editor/useRuleEditorState.ts
 msgid "Edit automation rule"
 msgstr "Automatiseringsregel bewerken"
@@ -10807,6 +10824,10 @@ msgstr "Voer bij creditcards het bedrag in dat je momenteel verschuldigd bent ‚Ä
 #: src/features/debt/ui/PayoffPlanSheet.tsx
 msgid "For credit cards, this approximates a fixed payment schedule. Actual card minimums typically decline as balance drops."
 msgstr "Voor creditcards benadert dit een vast betalingsschema. De werkelijke minimumbedragen van de kaart nemen meestal af naarmate het saldo daalt."
+
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "For example: account number, what this account is for, who uses it"
+msgstr "Bijvoorbeeld: rekeningnummer, waarvoor de rekening is, wie hem gebruikt"
 
 #: src/pages/settings/ai/ModelSelectionSection.tsx
 msgid "For receipt/image scanning"
@@ -15521,6 +15542,14 @@ msgstr "Nog niet gebruikt"
 msgid "Note"
 msgstr "Notitie"
 
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "Note removed"
+msgstr "Notitie verwijderd"
+
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "Note saved"
+msgstr "Notitie opgeslagen"
+
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "Notes"
 msgstr "Notities"
@@ -17192,6 +17221,7 @@ msgstr "Geef een startdatum op."
 msgid "Please try again in a moment."
 msgstr "Probeer het over een moment opnieuw."
 
+#: src/features/account-management/ui/AccountNote.tsx
 #: src/features/budget-planning/ui/budget-table/useCategoryOperations.ts
 #: src/features/goal-management/ui/GoalSection.tsx
 #: src/features/transactions/api/useDeleteSelected.ts
@@ -19276,6 +19306,10 @@ msgstr "Ge√Ømporteerd budget opslaan"
 #: src/pages/settings/components/IncomeCategoriesCard.tsx
 msgid "Save name"
 msgstr "Naam opslaan"
+
+#: src/features/account-management/ui/AccountNote.tsx
+msgid "Save note"
+msgstr "Notitie opslaan"
 
 #: src/features/reports/ui/notebook/SaveQuestionDialog.tsx
 #: src/features/reports/ui/SaveReportDialog.tsx

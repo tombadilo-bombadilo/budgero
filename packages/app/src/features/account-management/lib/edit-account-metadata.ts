@@ -161,3 +161,29 @@ export function mergeLiabilityMetadata(
   next.min_payment_monthly = resolveMinPayment(md, initial, form, computedMinPayment);
   return next;
 }
+
+/** Metadata key of the account's free-text note. */
+export const ACCOUNT_NOTE_KEY = 'note';
+/** Longest note the editor accepts. */
+export const ACCOUNT_NOTE_MAX_LENGTH = 2000;
+
+/** The account's note, or '' when it has none. */
+export function accountNoteFromMetadata(metadata: Account['Metadata'] | null | undefined): string {
+  const note = parseAccountMetadata(metadata)[ACCOUNT_NOTE_KEY];
+  return typeof note === 'string' ? note : '';
+}
+
+/**
+ * Stored metadata with the note replaced; every other key (liability fields,
+ * category links, importer ids) is kept. A blank note removes the key.
+ */
+export function withAccountNote(
+  metadata: Account['Metadata'] | null | undefined,
+  note: string
+): Record<string, unknown> {
+  const next = parseAccountMetadata(metadata);
+  const trimmed = note.trim().slice(0, ACCOUNT_NOTE_MAX_LENGTH);
+  if (trimmed) next[ACCOUNT_NOTE_KEY] = trimmed;
+  else delete next[ACCOUNT_NOTE_KEY];
+  return next;
+}
