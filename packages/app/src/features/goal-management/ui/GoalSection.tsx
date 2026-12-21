@@ -4,11 +4,13 @@ import { toast } from 'sonner';
 import { Dialog, DialogContent } from '@shared/ui/dialog';
 import { useUiStore } from '@shared/store/useUiStore';
 import { toastError } from '@shared/lib/errors';
+import { formatMonthLabel, getTodayISO } from '@shared/lib/date-utils';
 import {
   useCreateGoal,
   useUpdateGoal,
   useDeleteGoal,
   useSetGoalFrom,
+  useSetGoalPaused,
   useGoalByCategory,
   useGoalTimeframes,
   useCategoryFinancials,
@@ -23,7 +25,12 @@ import {
   dispatchGoalWalkthrough,
   useGoalWalkthroughFormHint,
 } from '@features/first-steps/model/goal-walkthrough';
-import { GoalPurpose, GoalType, describeGoalTimeframeChange } from '@budgero/core/browser';
+import {
+  GoalPurpose,
+  GoalType,
+  describeGoalTimeframeChange,
+  isGoalPaused,
+} from '@budgero/core/browser';
 import {
   defaultGoalTimeframe,
   goalDeleteKeepsHistory,
@@ -98,6 +105,7 @@ export function GoalSection({
   const updateGoalMutation = useUpdateGoal();
   const setGoalFromMutation = useSetGoalFrom();
   const deleteGoalMutation = useDeleteGoal();
+  const setGoalPausedMutation = useSetGoalPaused();
 
   const currencyCode = formatter.resolvedOptions().currency;
   const selectedBudget = useUiStore((state) => state.selectedBudget);
@@ -220,6 +228,27 @@ export function GoalSection({
     }
   };
 
+  const handleTogglePause = async () => {
+    if (!goal) return;
+    const paused = !isGoalPaused(goal, currentMonth);
+    const monthLabel = formatMonthLabel(currentMonth);
+    try {
+      await setGoalPausedMutation.mutateAsync({
+        goalId: goal.ID,
+        month: currentMonth,
+        paused,
+        budgetId,
+      });
+      toast.success(paused ? t`Goal paused for ${monthLabel}` : t`Goal resumed for ${monthLabel}`);
+    } catch {
+      toast.error(paused ? t`Failed to pause goal` : t`Failed to resume goal`, {
+        description: t`Please try again.`,
+      });
+    }
+  };
+  // Past months keep whatever they had: no control there.
+  const canPause = currentMonth >= getTodayISO().slice(0, 7);
+
   const range = goal ? goalTimeframeRange(goal, timeframes) : null;
   const timeframeLabel =
     range && (range.from !== null || range.to !== null)
@@ -250,6 +279,8 @@ export function GoalSection({
           setFormOpen(true);
         }}
         onDelete={requestDelete}
+        onTogglePause={canPause ? handleTogglePause : undefined}
+        isPauseSaving={setGoalPausedMutation.isPending}
         timeframeLabel={timeframeLabel}
         compact={compact}
         className={className}

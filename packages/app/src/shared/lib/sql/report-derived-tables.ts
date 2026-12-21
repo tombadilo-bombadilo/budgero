@@ -17,6 +17,7 @@ import {
   GoalCalculations,
   GoalType,
   goalsByCategoryForMonth,
+  isGoalPaused,
   goalTargetInBudgetCurrency,
   type Goal,
   type Services,
@@ -190,7 +191,9 @@ export function buildBudgetMonthRows(
     const goals = goalsByCategoryForMonth(allGoals, month);
     for (const row of services.monthlyBudgets.getMonthlyBudget(month, budgetId)) {
       if (EXCLUDED_GROUPS.has(row.CategoryGroup)) continue;
-      const goal = goals.get(row.CategoryID);
+      const monthGoal = goals.get(row.CategoryID);
+      // Paused for this month: a month without a goal, so every goal_* is NULL.
+      const goal = monthGoal && !isGoalPaused(monthGoal, month) ? monthGoal : undefined;
       // The budget screen's goal progress for this month (useBudgetTableState).
       const progress = goal
         ? GoalCalculations.calculateProgress(

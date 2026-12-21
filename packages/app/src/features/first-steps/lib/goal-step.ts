@@ -1,4 +1,4 @@
-import type { Goal, GetMonthlyBudgetRow } from '@budgero/core/browser';
+import { isGoalPaused, type Goal, type GetMonthlyBudgetRow } from '@budgero/core/browser';
 import { calculateUnderfundedGoals } from '@features/budget-planning/ui/assign-dropdown/assign-dropdown.utils';
 import { asMilli, type MilliUnits } from '@shared/lib/currency/milli';
 
@@ -22,14 +22,18 @@ export interface GoalToFund {
 
 /**
  * The goal the "fund it" step talks about: the newest goal this month still
- * needs money for, else the newest goal. Null without goals on this page.
+ * needs money for, else the newest goal. Goals paused this month don't count.
+ * Null without goals on this page.
  */
 export function pickGoalToFund(
   goals: Goal[],
   rows: GetMonthlyBudgetRow[],
   currentMonth: string
 ): GoalToFund | null {
-  const shown = goals.filter((goal) => rows.some((row) => row.CategoryID === goal.CategoryID));
+  const shown = goals.filter(
+    (goal) =>
+      !isGoalPaused(goal, currentMonth) && rows.some((row) => row.CategoryID === goal.CategoryID)
+  );
   if (shown.length === 0) return null;
   const newestFirst = [...shown].sort((a, b) => b.ID - a.ID);
   // Only the amounts are used; the currency only shapes formatted strings.

@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import { GoalPurpose, GoalType, type Goal, type GetMonthlyBudgetRow } from '@budgero/core/browser';
 import { useUiStore } from '@shared/store/useUiStore';
-import { transformBudgetRows } from '../../lib/budget-transforms';
+import { transformBudgetRows, type BudgetRow } from '../../lib/budget-transforms';
 import { DesktopBudgetTableView } from './DesktopBudgetTableView';
 import { getMonthlyTarget, getTargetFundedPercent, type BudgetGroupTotals, type Sensors } from '.';
 
@@ -51,7 +51,7 @@ const rows = transformBudgetRows(
   MONTH
 );
 
-function groupTotals(): Map<string, BudgetGroupTotals> {
+function groupTotals(rows: BudgetRow[]): Map<string, BudgetGroupTotals> {
   const totals = new Map<string, BudgetGroupTotals>();
   for (const row of rows) {
     if (row.isGroup || !row.parentId) continue;
@@ -68,12 +68,12 @@ function groupTotals(): Map<string, BudgetGroupTotals> {
   return totals;
 }
 
-function renderTable() {
+function renderTable(data = rows) {
   render(
     <DesktopBudgetTableView
-      data={rows}
+      data={data}
       collapsedGroups={new Set()}
-      groupTotals={groupTotals()}
+      groupTotals={groupTotals(data)}
       onToggleGroup={() => {}}
       onAddCategory={() => {}}
       onUpdateGroup={async () => {}}
@@ -144,5 +144,27 @@ describe('DesktopBudgetTableView target column', () => {
     expect(localStorage.getItem('budgero:budget-target-column')).toBe('1');
     useUiStore.getState().toggleBudgetTargetColumn();
     expect(localStorage.getItem('budgero:budget-target-column')).toBe('0');
+  });
+
+  it('a goal paused this month: a dash, a Paused label, no colour, not in the subtotal', () => {
+    useUiStore.getState().toggleBudgetTargetColumn();
+    renderTable(
+      transformBudgetRows(
+        [budgetRow(1, 'Rent', 1_000_000), budgetRow(2, 'Phone', 30_000)],
+        [
+          { ...goal(1, 1_200_000, GoalType.MONTHLY), PausedMonths: [MONTH] },
+          goal(2, 50_000, GoalType.MONTHLY),
+        ],
+        MONTH
+      )
+    );
+    const rent = screen.getByText('Rent').closest('tr') as HTMLElement;
+    const phone = screen.getByText('Phone').closest('tr') as HTMLElement;
+    expect(within(rent).getByTestId('goal-paused-label')).toBeInTheDocument();
+    expect(within(phone).queryByTestId('goal-paused-label')).toBeNull();
+    expect(screen.getByTestId('target-rent')).toHaveTextContent('—');
+
+    const group = screen.getByText('Bills').closest('tr') as HTMLElement;
+    expect(within(group).getByText('$50.00')).toBeInTheDocument();
   });
 });

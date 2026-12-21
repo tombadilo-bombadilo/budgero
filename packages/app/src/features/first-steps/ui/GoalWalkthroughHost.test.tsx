@@ -24,6 +24,7 @@ vi.mock('@entities/goal/api/useGoals', () => {
     useUpdateGoal: () => other,
     useDeleteGoal: () => other,
     useSetGoalFrom: () => other,
+    useSetGoalPaused: () => other,
     useGoalTimeframes: () => ({ data: savedGoal.current ? [savedGoal.current] : [] }),
   };
 });

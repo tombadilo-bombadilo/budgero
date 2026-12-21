@@ -1,5 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { FundingPriorityBadge } from '@features/category-management/ui/FundingPriorityBadge';
+import { GoalPausedLabel } from '@features/goal-management/ui/GoalPausedLabel';
 import { FundingPriorityEditor } from '@features/category-management/ui/FundingPriorityEditor';
 /**
  * Desktop Budget Category Row Component
@@ -222,6 +223,7 @@ export function DesktopBudgetCategoryRow({
             {row.name}
           </span>
           <FundingPriorityBadge budgetId={selectedBudgetId} priority={row.fundingPriority} />
+          {row.goalPaused && <GoalPausedLabel />}
           <Popover>
             <PopoverTrigger asChild>
               <Button

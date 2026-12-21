@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import {
   GoalCalculations,
+  activeGoalsForMonth,
   type CategoryFinancials,
   Goal,
   GetMonthlyBudgetRow,
@@ -66,7 +67,12 @@ export function AtAGlance() {
 
   const { data: monthTx = [] } = useAllAccountsMonthlyTransactions(budgetId, currentMonthString);
   const { data: budgetRows = [] } = useMonthlyBudget(currentMonthString, budgetId);
-  const { data: goals } = useGoalsForMonth(budgetId, currentMonthString);
+  const { data: monthGoals } = useGoalsForMonth(budgetId, currentMonthString);
+  // Goals paused this month are not listed or counted.
+  const goals = useMemo(
+    () => activeGoalsForMonth(monthGoals, currentMonthString),
+    [monthGoals, currentMonthString]
+  );
   // Assignment history/planned amounts so recurring & target-date goals are
   // measured over their cycle, not just this month.
   const { data: cycleFinancials } = useCycleFinancialsForGoals(goals, currentMonthString);
@@ -270,7 +276,11 @@ export function AtAGlance() {
             <div className="space-y-1.5">
               {visibleGoals.length === 0 ? (
                 <div className="text-sm text-muted-foreground py-3 text-center rounded-lg bg-muted/30">
-                  <Trans>No goals yet</Trans>
+                  {monthGoals.length > 0 && goals.length === 0 ? (
+                    <Trans>All goals are paused this month</Trans>
+                  ) : (
+                    <Trans>No goals yet</Trans>
+                  )}
                 </div>
               ) : (
                 visibleGoals.map((g) => {

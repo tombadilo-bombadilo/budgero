@@ -1,5 +1,6 @@
 import { Trans } from '@lingui/react/macro';
 import { FundingPriorityBadge } from '@features/category-management/ui/FundingPriorityBadge';
+import { GoalPausedLabel } from '@features/goal-management/ui/GoalPausedLabel';
 import { FundingPriorityEditor } from '@features/category-management/ui/FundingPriorityEditor';
 import { Edit3, Trash, ChevronRight, EyeOff } from 'lucide-react';
 import type { PointerEvent, MouseEvent } from 'react';
@@ -128,6 +129,11 @@ export function CategoryRowTableLayout({
               </span>
               <FundingPriorityBadge budgetId={selectedBudgetId} priority={item.fundingPriority} />
             </span>
+            {item.goalPaused && (
+              <span className="flex">
+                <GoalPausedLabel />
+              </span>
+            )}
             {item.goal && (
               <span className="flex items-center gap-1.5">
                 <span

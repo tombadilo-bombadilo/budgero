@@ -15,6 +15,7 @@ const mock = vi.hoisted(() => ({
   goalsReady: true,
   cyclesReady: true,
   goals: [] as Goal[],
+  transactions: [] as { Date: string; OutflowConverted: number }[],
 }));
 vi.mock('@entities/budget/api/useGoalFundingSettings', () => ({
   useGoalFundingSettings: () => ({
@@ -48,7 +49,7 @@ vi.mock('@entities/goal/api/useGoals', () => ({
   useCycleFinancialsForGoals: () => ({ data: {}, isSuccess: mock.cyclesReady }),
 }));
 vi.mock('@entities/transaction/api/useTransactions', () => ({
-  useTransactionsByCategoryAndMonth: () => ({ data: [] }),
+  useTransactionsByCategoryAndMonth: () => ({ data: mock.transactions }),
 }));
 vi.mock('@features/analytics/api/useAnalyticsQueries', () => ({
   useSpendingTotalsByPeriod: () => ({ data: [] }),
@@ -124,6 +125,7 @@ beforeEach(() => {
   mock.ready = true;
   mock.goalsReady = true;
   mock.cyclesReady = true;
+  mock.transactions = [];
   mock.goals = [1, 2, 3].map((id) => ({
     ID: id,
     CategoryID: id,
@@ -157,6 +159,39 @@ describe('goal funding surfaces', () => {
       expect(mock.batch.mock.calls[0][0]).toEqual(assignments);
     }
   );
+
+  it('leaves a goal paused this month out of the total and the funding', async () => {
+    mock.goals = mock.goals.map((g) => (g.ID === 2 ? { ...g, PausedMonths: ['2026-09'] } : g));
+    const hook = dropdown([], 500_000);
+    await act(() => hook.result.current.handleAutoAssignUnderfunded());
+    const assignments = mock.batch.mock.calls[0][0];
+    expect(assignments.map((a: { categoryId: number }) => a.categoryId)).toEqual([1, 3]);
+
+    mock.batch.mockClear();
+    render(panel([], 500_000));
+    // 20 (category 1) + 100 (category 3), nothing for category 2.
+    expect(screen.getByTestId('summary-underfunded-goals')).toHaveTextContent('€120.00');
+    await userEvent.click(screen.getByRole('button', { name: /Fund underfunded/ }));
+    expect(mock.batch.mock.calls[0][0]).toEqual(assignments);
+  });
+
+  it('offers no goal actions or pacing for a selected category whose goal is paused', () => {
+    mock.transactions = [{ Date: '2026-09-02', OutflowConverted: 5_000 }];
+    mock.goals = mock.goals.map((g) => ({
+      ...g,
+      Type: GoalType.MONTHLY,
+      Purpose: GoalPurpose.SPENDING,
+    }));
+    const active = render(panel([2]));
+    expect(screen.getByRole('button', { name: /Fund goal/ })).toBeInTheDocument();
+    expect(screen.getByText('Budget Pacing')).toBeInTheDocument();
+    active.unmount();
+
+    mock.goals = mock.goals.map((g) => ({ ...g, PausedMonths: ['2026-09'] }));
+    render(panel([2]));
+    expect(screen.queryByRole('button', { name: /Fund goal/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('Budget Pacing')).not.toBeInTheDocument();
+  });
 
   it('limits funding and priority edits to selected categories, including Mixed', async () => {
     render(panel([1, 3]));

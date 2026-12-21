@@ -43,5 +43,22 @@ describe('budget_months goal columns', () => {
       250,
       null,
     ]);
+
+    // Paused in February: every goal column is NULL there, the other months keep theirs.
+    const january = services.goals.getGoalByCategoryID(groceries, '2026-02');
+    services.goals.setGoalPaused(january.ID, '2026-02', true);
+    const paused = buildBudgetMonthRows({ services, db, today: '2026-05-10' }, budgetId).filter(
+      (row) => row.category_id === groceries
+    );
+    const february = paused.find((row) => row.month === '2026-02-01');
+    const goalColumns = Object.keys(february ?? {}).filter((name) => name.startsWith('goal_'));
+    expect(goalColumns).toHaveLength(6);
+    for (const column of goalColumns)
+      expect((february as unknown as Record<string, unknown>)[column]).toBeNull();
+    expect(
+      ['2026-01', '2026-02', '2026-03'].map(
+        (month) => paused.find((row) => row.month === `${month}-01`)?.goal_target
+      )
+    ).toEqual([200, null, 250]);
   });
 });
