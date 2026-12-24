@@ -19,6 +19,8 @@ import {
   type SupportedLocale,
 } from '@shared/runtime/locale-preference';
 import {
+  BUDGET_GOAL_BARS_KEY,
+  BUDGET_GOAL_BARS_PREFERENCE,
   BUDGET_TARGET_COLUMN_KEY,
   BUDGET_TARGET_COLUMN_PREFERENCE,
   KEYPAD_LAYOUT_KEY,
@@ -42,21 +44,42 @@ export const languagePreference: SyncedPreference<SupportedLocale> = {
   apply: (locale) => activateLocale(locale),
 };
 
-/** Explicit = the cache key is present ('1' or '0'); absent is the default (hidden). */
-export const budgetTargetColumnPreference: SyncedPreference<boolean> = {
-  key: BUDGET_TARGET_COLUMN_PREFERENCE,
-  readLocal: () => {
-    let explicit = false;
-    try {
-      explicit = localStorage.getItem(BUDGET_TARGET_COLUMN_KEY) !== null;
-    } catch {
-      /* storage blocked: treat as default */
-    }
-    return { value: useUiStore.getState().showBudgetTargetColumn, explicit };
-  },
-  isValid: (value): value is boolean => typeof value === 'boolean',
-  apply: (show) => useUiStore.getState().setShowBudgetTargetColumn(show),
-};
+/** An on/off preference cached as '1' or '0'; no cache key = never set here (the default, off). */
+function togglePreference(
+  key: string,
+  cacheKey: string,
+  read: () => boolean,
+  apply: (on: boolean) => void
+): SyncedPreference<boolean> {
+  return {
+    key,
+    readLocal: () => {
+      let explicit = false;
+      try {
+        explicit = localStorage.getItem(cacheKey) !== null;
+      } catch {
+        /* storage blocked: treat as default */
+      }
+      return { value: read(), explicit };
+    },
+    isValid: (value): value is boolean => typeof value === 'boolean',
+    apply,
+  };
+}
+
+export const budgetTargetColumnPreference = togglePreference(
+  BUDGET_TARGET_COLUMN_PREFERENCE,
+  BUDGET_TARGET_COLUMN_KEY,
+  () => useUiStore.getState().showBudgetTargetColumn,
+  (show) => useUiStore.getState().setShowBudgetTargetColumn(show)
+);
+
+export const budgetGoalBarsPreference = togglePreference(
+  BUDGET_GOAL_BARS_PREFERENCE,
+  BUDGET_GOAL_BARS_KEY,
+  () => useUiStore.getState().showBudgetGoalBars,
+  (show) => useUiStore.getState().setShowBudgetGoalBars(show)
+);
 
 /** Explicit = the user picked a date format on this device (cached); else Automatic. */
 export const dateFormatPreference: SyncedPreference<DateFormatPreference> = {

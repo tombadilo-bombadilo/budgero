@@ -104,6 +104,9 @@ export const SIDEBAR_PINNED_STORAGE_KEY = 'budgero:sidebar-pinned';
  */
 export const BUDGET_TARGET_COLUMN_KEY = 'budgero:budget-target-column';
 export const BUDGET_TARGET_COLUMN_PREFERENCE = 'budgetTargetColumn';
+/** Goal progress bars under category names in the desktop table; same cache rules as the target column. */
+export const BUDGET_GOAL_BARS_KEY = 'budgero:budget-goal-bars';
+export const BUDGET_GOAL_BARS_PREFERENCE = 'budgetGoalBars';
 /**
  * Number pad layout on phones, cached from the synced `keypadLayout` preference:
  * 'calculator' puts 7 8 9 on top (default), 'phone' puts 1 2 3 on top.
@@ -268,6 +271,9 @@ interface UiState {
   toggleBudgetTargetColumn: () => void;
   /** Applies the synced value: cache only, no write back. */
   setShowBudgetTargetColumn: (show: boolean) => void;
+  showBudgetGoalBars: boolean;
+  /** Applies a choice on this device (cache only; the caller saves the synced preference). */
+  setShowBudgetGoalBars: (show: boolean) => void;
 
   // Side panel beside the desktop planning table
   planningPanelOpen: boolean;
@@ -504,6 +510,12 @@ export const useUiStore = create<UiState>((set) => ({
   setShowBudgetTargetColumn: (show) => {
     writeStoredPref(BUDGET_TARGET_COLUMN_KEY, show ? '1' : '0');
     set({ showBudgetTargetColumn: show });
+  },
+
+  showBudgetGoalBars: readStoredPref(BUDGET_GOAL_BARS_KEY, (stored) => stored === '1', false),
+  setShowBudgetGoalBars: (show) => {
+    writeStoredPref(BUDGET_GOAL_BARS_KEY, show ? '1' : '0');
+    set({ showBudgetGoalBars: show });
   },
 
   planningPanelOpen: readStoredPref(PLANNING_PANEL_KEY, (stored) => stored !== '0', true),

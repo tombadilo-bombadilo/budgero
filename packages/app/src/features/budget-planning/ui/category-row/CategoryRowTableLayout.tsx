@@ -12,7 +12,7 @@ import { AvailableCell } from './AvailableCell';
 import { AllocatedCell } from './AllocatedCell';
 import { ActivityButton } from './ActivityButton';
 import { CategoryGoalSection } from './CategoryGoalSection';
-import { getStatusColor, getStatusDotClasses, type StatusColorParams } from './category-row.utils';
+import { GoalProgressBar } from './GoalProgressBar';
 import {
   MOBILE_TABLE_ALLOCATED_CELL,
   MOBILE_TABLE_AVAILABLE_CELL,
@@ -84,12 +84,6 @@ export function CategoryRowTableLayout({
   handlePointerCancel,
   handleClick,
 }: CategoryRowTableLayoutProps) {
-  const statusParams: StatusColorParams = {
-    available: item.available,
-    goalStatus: item.goalStatus,
-  };
-  const statusColor = getStatusColor(statusParams);
-
   return (
     // Presentation wrapper: pointer/click handlers implement long-press +
     // select-handle delegation; the interactive controls live inside the row.
@@ -134,27 +128,7 @@ export function CategoryRowTableLayout({
                 <GoalPausedLabel />
               </span>
             )}
-            {item.goal && (
-              <span className="flex items-center gap-1.5">
-                <span
-                  role="progressbar"
-                  aria-label={item.name}
-                  aria-valuenow={Math.round(goalProgress)}
-                  className="h-1 min-w-0 max-w-24 flex-1 overflow-hidden rounded-full bg-muted"
-                >
-                  <span
-                    className={cn(
-                      'block h-full origin-left rounded-full motion-safe:starting:scale-x-0 motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out',
-                      statusColor === 'muted' ? 'bg-primary' : getStatusDotClasses(statusColor)
-                    )}
-                    style={{ transform: `scaleX(${goalProgress / 100})` }}
-                  />
-                </span>
-                <span className="text-[0.625rem] leading-3 text-muted-foreground tabular-nums">
-                  {Math.round(goalProgress)}%
-                </span>
-              </span>
-            )}
+            {item.goal && <GoalProgressBar row={item} percent={goalProgress} />}
           </span>
         </button>
 
