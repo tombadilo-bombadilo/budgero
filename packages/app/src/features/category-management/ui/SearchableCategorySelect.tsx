@@ -28,7 +28,7 @@ import type { VirtualElement } from '@floating-ui/react';
 import type { Category, CategoryGroup, GetMonthlyBudgetRow } from '@budgero/core/browser';
 import { asMilli, formatMilli } from '@shared/lib/currency/milli';
 import { CreateCategoryDialog } from '@features/category-management/ui/CreateCategoryDialog';
-import { isCategoryVisibleInPicker } from './category-picker-options';
+import { categorySearchScore, isCategoryVisibleInPicker } from './category-picker-options';
 
 const EMPTY_MONTHLY_ROWS: GetMonthlyBudgetRow[] = [];
 
@@ -103,8 +103,12 @@ export function SearchableCategorySelect({
   const normalizedSearch = React.useMemo(() => searchTerm.trim().toLowerCase(), [searchTerm]);
   const noMatchesForSearch = React.useMemo(() => {
     if (!normalizedSearch) return false;
-    return !(categoriesData ?? []).some((cat) => cat.Name.toLowerCase().includes(normalizedSearch));
-  }, [categoriesData, normalizedSearch]);
+    const groupNames = new Map((categoryGroupsData ?? []).map((group) => [group.ID, group.Name]));
+    return !(categoriesData ?? []).some(
+      (cat) =>
+        categorySearchScore(normalizedSearch, cat.Name, groupNames.get(cat.CategoryGroupID)) > 0
+    );
+  }, [categoriesData, categoryGroupsData, normalizedSearch]);
 
   const canOfferCreate = normalizedSearch.length > 0 && noMatchesForSearch;
   const isMobile = useIsMobile();
@@ -308,17 +312,13 @@ export function SearchableCategorySelect({
     }
   }, []);
 
-  const commandFilter = React.useCallback((value: string | null, search: string) => {
-    if (!value) return 0;
-    const normalizedValue = value.toLowerCase();
-    const tokens = search
-      .toLowerCase()
-      .split(/\s+/)
-      .map((token) => token.trim())
-      .filter(Boolean);
-    if (tokens.length === 0) return 1;
-    return tokens.every((token) => normalizedValue.includes(token)) ? 1 : 0;
-  }, []);
+  // Items carry [name, group name] as keywords; their value is only an ID, so
+  // two categories with the same name in different groups stay separate.
+  const commandFilter = React.useCallback(
+    (value: string, search: string, keywords?: string[]) =>
+      categorySearchScore(search, keywords?.[0] ?? value, keywords?.[1]),
+    []
+  );
 
   const { groupedCategories, currentSelectedCategoryName } = React.useMemo(() => {
     if (!categoriesData || !categoryGroupsData) {
@@ -520,7 +520,8 @@ export function SearchableCategorySelect({
                   {group.categories.map((category) => (
                     <CommandItem
                       key={category.ID}
-                      value={category.Name} // Used for search filtering
+                      value={`category-${category.ID}`}
+                      keywords={[category.Name, group.name]}
                       onSelect={() => {
                         onCategorySelect(category.ID);
                         entry.onPicked();
