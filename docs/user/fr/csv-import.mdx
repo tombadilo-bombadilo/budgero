@@ -41,6 +41,10 @@ Les exports bancaires ne s'accordent jamais sur les noms de colonnes, l'importat
 
 Si le fichier ne contient pas de colonne de compte, vous choisissez le compte de destination à l'avance — c'est le cas le plus courant, car la plupart des banques exportent un compte par fichier.
 
+Pendant le mappage, les en-têtes de l'aperçu montrent ce que devient chaque colonne, et les dates et les montants apparaissent tels qu'ils seront importés. Une valeur en rouge est illisible avec le format actuel : changez le format avant de continuer.
+
+**Toujours utiliser un modèle.** Enregistrez votre mappage comme modèle, puis cliquez sur l'étoile à côté de celui-ci sous **Modèles enregistrés**. Budgero applique ce modèle à chaque fichier CSV ou PDF qui contient ses colonnes et le signale au-dessus de l'aperçu. Cliquez de nouveau sur l'étoile pour arrêter.
+
 ## Éviter les doublons
 
 Avant l’enregistrement, l’aperçu compare les lignes aux données déjà importées, transactions existantes et autres lignes du fichier. Il indique **Nouveau**, **Déjà importé**, **À vérifier** ou **Invalide/ignoré**.
@@ -60,6 +64,12 @@ Quand une ligne n'a pas de catégorie dans le fichier, Budgero regarde comment v
 Les catégories suggérées sont signalées dans l'aperçu, où vous pouvez modifier ou retirer chacune d'elles avant l'import. Une catégorie du fichier passe toujours en premier, et une règle continue du [moteur de règles](/docs/rules-engine) garde le dernier mot. Pour désactiver les suggestions, coupez avant l'aperçu l'option de suggestion de catégories d'après les transactions passées ; Budgero retient votre choix.
 
 Les transactions importées sans catégorie ni suggestion arrivent dans **Non catégorisé** — la zone d'attente du système. Traitez la liste jusqu'à ce qu'elle soit à zéro peu après chaque import ; un budget précis avec un solde Non catégorisé important est un oxymore. Si l'export de votre banque inclut une colonne de catégorie qui correspond à peu près à votre structure, associez-la lors de l'import et vous n'aurez plus qu'à corriger les retardataires.
+
+## Nettoyer les noms de bénéficiaires
+
+Les banques ajoutent souvent un code de transaction ou un numéro de magasin au nom : un seul commerce devient alors plusieurs bénéficiaires. Sous **Paramètres → Bénéficiaires**, la carte **Bénéficiaires similaires** montre les noms qui semblent désigner le même bénéficiaire ; elle n'apparaît que s'il y en a. Cliquez sur **Vérifier et fusionner**, cochez les groupes qui vont ensemble, modifiez le nom si vous le souhaitez et écartez les noms qui n'en font pas partie. Toutes leurs transactions reçoivent le nouveau nom, et un seul Annuler rétablit les anciens.
+
+Rien n'est fusionné automatiquement, et le prochain import peut apporter de nouvelles variantes. Pour les renommer dès leur arrivée, ajoutez une règle dans le [moteur de règles](/docs/rules-engine).
 
 ## Exporter vos données
 

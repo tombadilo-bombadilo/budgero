@@ -41,6 +41,10 @@ Bank exports never agree on column names, so the importer shows a preview and le
 
 If the file doesn't carry an account column, you choose the destination account up front — the usual case, since most banks export one account per file.
 
+While you map, the column headers of the preview show what each column becomes, and dates and amounts appear the way they will be imported. A value in red can't be read with the current format: change the format before you continue.
+
+**Use a template every time.** Save your mapping as a template, then click the star next to it under **Saved Templates**. Budgero applies that template to every CSV or PDF file that has its columns, and says so above the preview. Click the star again to stop.
+
 ## Avoiding duplicates
 
 Before saving, the preview compares rows with previously imported data, existing transactions, and other rows in the same file. It labels them **New**, **Already imported**, **Needs review**, or **Invalid/skipped**.
@@ -60,6 +64,12 @@ When a row has no category in the file, Budgero looks at how you filed the same 
 Suggested categories are marked in the preview, where you can change or remove each one before importing. A category in the file always comes first, and a continuous rule from the [Rules Engine](/docs/rules-engine) still has the last word. To turn suggestions off, switch off **Suggest categories from past transactions** before the preview; Budgero remembers your choice.
 
 Imported transactions without a category or a suggestion land in **Uncategorized** — the system holding pen. Work the list down to zero soon after each import; an accurate budget with a fat Uncategorized balance is an oxymoron. If your bank's export includes a category column that roughly matches your structure, map it during import and you'll only need to fix the stragglers. A row whose category is **Transfers** also lands in Uncategorized unless the import links it as a transfer: a transfer needs its other side, and a lone row in Transfers would quietly drop out of your spending.
+
+## Cleaning up payee names
+
+Banks often add a transaction code or store number to the name, so one shop ends up as many payees. Under **Settings → Payees**, the **Similar payees** card shows names that look like the same payee; it only appears when there are some. Click **Review and merge**, tick the groups that belong together, edit the name if you like, and leave out names that don't belong. All their transactions get the new name, and one Undo brings the old names back.
+
+Nothing is merged on its own, and the next import can bring in new variants. To rename them as they arrive, add a rule in the [Rules Engine](/docs/rules-engine).
 
 ## Exporting your data
 

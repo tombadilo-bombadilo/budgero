@@ -41,6 +41,10 @@ Bankexporte sind sich bei Spaltennamen nie einig, deshalb zeigt der Importer ein
 
 Wenn die Datei keine Kontospalte enthält, wählst du vorab das Zielkonto aus — der Normalfall, da die meisten Banken pro Datei nur ein Konto exportieren.
 
+Beim Zuordnen zeigen die Spaltenüberschriften der Vorschau, was aus jeder Spalte wird, und Daten und Beträge erscheinen so, wie sie importiert werden. Ein roter Wert ist mit dem aktuellen Format nicht lesbar: Ändere das Format, bevor du fortfährst.
+
+**Eine Vorlage immer verwenden.** Speichere deine Zuordnung als Vorlage und klicke unter **Gespeicherte Vorlagen** auf den Stern daneben. Budgero wendet diese Vorlage auf jede CSV- oder PDF-Datei an, die ihre Spalten enthält, und weist über der Vorschau darauf hin. Klicke noch einmal auf den Stern, um das zu beenden.
+
 ## Duplikate vermeiden
 
 Vor dem Speichern vergleicht die Vorschau Zeilen mit bereits importierten Daten, vorhandenen Transaktionen und anderen Zeilen derselben Datei. Sie kennzeichnet **Neu**, **Bereits importiert**, **Prüfung nötig** und **Ungültig/übersprungen**.
@@ -60,6 +64,12 @@ Hat eine Zeile in der Datei keine Kategorie, schaut Budgero, wie du denselben Em
 Vorgeschlagene Kategorien sind in der Vorschau markiert; dort kannst du jede vor dem Import ändern oder entfernen. Eine Kategorie aus der Datei hat immer Vorrang, und eine fortlaufende Regel aus dem [Regelwerk](/docs/rules-engine) hat weiterhin das letzte Wort. Um die Vorschläge auszuschalten, deaktiviere vor der Vorschau den Schalter für Kategorievorschläge aus früheren Transaktionen; Budgero merkt sich deine Wahl.
 
 Importierte Transaktionen ohne Kategorie und ohne Vorschlag landen in **Unkategorisiert** — der Ablage des Systems. Arbeite die Liste nach jedem Import schnell auf null herunter; ein genaues Budget mit einem hohen Unkategorisiert-Saldo ist ein Widerspruch in sich. Wenn der Export deiner Bank eine Kategorie-Spalte enthält, die grob deiner Struktur entspricht, ordne sie beim Import zu und du musst nur noch die Nachzügler korrigieren.
+
+## Empfängernamen aufräumen
+
+Banken hängen oft einen Transaktionscode oder eine Filialnummer an den Namen, sodass aus einem Geschäft viele Empfänger werden. Unter **Einstellungen → Empfänger** zeigt die Karte **Ähnliche Empfänger** Namen, die nach demselben Empfänger aussehen; sie erscheint nur, wenn es welche gibt. Klicke auf **Prüfen und zusammenführen**, hake die Gruppen an, die zusammengehören, passe bei Bedarf den Namen an und lass Namen weg, die nicht dazugehören. Alle zugehörigen Transaktionen erhalten den neuen Namen, und einmal Rückgängig stellt die alten Namen wieder her.
+
+Nichts wird von selbst zusammengeführt, und der nächste Import kann neue Varianten mitbringen. Um sie gleich beim Eintreffen umzubenennen, lege eine Regel in der [Regel-Engine](/docs/rules-engine) an.
 
 ## Deine Daten exportieren
 
