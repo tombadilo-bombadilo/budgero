@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { renderHook } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
-import { allowFieldFocus, opensKeyboard } from './touch-focus-guard';
+import { allowFieldFocus, opensKeyboard, useTouchFocusGuard } from './touch-focus-guard';
 
 function html(markup: string) {
   document.body.innerHTML = markup;
@@ -55,5 +56,15 @@ describe('touch focus guard', () => {
     expect(allowFieldFocus($('#memo'), { tapTarget: null, tapAt: 0, keyAt: 4500 }, 5000)).toBe(
       true
     );
+  });
+
+  it('survives a keydown without a key (autofill)', () => {
+    const onError = vi.fn((event: ErrorEvent) => event.preventDefault());
+    window.addEventListener('error', onError);
+    const { unmount } = renderHook(() => useTouchFocusGuard());
+    document.body.dispatchEvent(new Event('keydown', { bubbles: true }));
+    unmount();
+    window.removeEventListener('error', onError);
+    expect(onError).not.toHaveBeenCalled();
   });
 });
