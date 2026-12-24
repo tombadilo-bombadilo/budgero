@@ -203,6 +203,8 @@ function TakeBackForm({
                         placeholder="0"
                         useFormatterForDisplay
                         editOnFocus={false}
+                        displayClassName="h-9 flex items-center justify-end rounded-md border border-input bg-background px-3 text-sm"
+                        inputClassName="h-9 text-right"
                         data-testid={`take-back-${row.CategoryID}`}
                       />
                     </div>
