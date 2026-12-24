@@ -38,6 +38,9 @@ const mocks = vi.hoisted(() => {
     ],
     templates: {
       templates: [],
+      defaultTemplate: undefined as unknown,
+      setDefaultTemplate: vi.fn(),
+      loadTemplate: vi.fn(),
       canEditTemplates: true,
       selectedTemplate: '',
       setSelectedTemplate: vi.fn(),
@@ -99,13 +102,17 @@ vi.mock('@features/import/api/useRememberedRoutes', () => ({
 vi.mock('@features/import/api/useImportOptions', () => ({
   useImportOptions: () => ({ options: mocks.options, update: vi.fn() }),
 }));
-vi.mock('./useImportTemplates', () => ({ useImportTemplates: () => mocks.templates }));
+vi.mock('./useImportTemplates', async (load) => ({
+  ...(await load<typeof import('./useImportTemplates')>()),
+  useImportTemplates: () => mocks.templates,
+}));
 afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal('crypto', webcrypto);
   mocks.options = { suggestCategories: true, markCleared: true };
   mocks.history = [];
+  mocks.templates.defaultTemplate = undefined;
   mocks.ruleFor = () => undefined;
   mocks.plan.mockImplementation((rows) =>
     rows.map((row: { index: number }) => ({
@@ -151,6 +158,48 @@ async function preview() {
   expect(hook.result.current.currentStep).toBe('preview');
   return hook;
 }
+describe('default import template', () => {
+  const saved = {
+    id: 'template_1',
+    name: 'My bank',
+    columnMapping: { date: 'Buchung', amount: 'Betrag' },
+    skipRows: 4,
+  };
+  const pick = async () => {
+    const hook = renderHook(() => useImportDialogState());
+    await act(async () => {
+      await hook.result.current.handleFileChange({ target: { files: [{}] } } as never);
+    });
+    return hook.result.current;
+  };
+  const parsed = (type: string, headers: string[]) => ({
+    data: { source: { fileName: 'x', type }, headers, rows: [{}] },
+  });
+
+  it('is applied when the file has its columns after skipping its rows', async () => {
+    mocks.templates.defaultTemplate = saved;
+    mocks.parse.mockImplementation(async (_file, skip: number) =>
+      parsed('csv', skip === 4 ? ['Buchung', 'Betrag', 'Text'] : ['Kontoauszug'])
+    );
+    const state = await pick();
+    expect(mocks.templates.loadTemplate).toHaveBeenCalledWith(saved);
+    expect(state.appliedDefaultTemplate).toBe('My bank');
+    expect(state.parsedData?.headers).toEqual(['Buchung', 'Betrag', 'Text']);
+  });
+
+  it('leaves other files, and formats that describe themselves, to detection', async () => {
+    mocks.templates.defaultTemplate = saved;
+    mocks.parse.mockResolvedValue(parsed('csv', ['Date', 'Amount']));
+    const other = await pick();
+    expect(other.columnMapping).toMatchObject({ date: 'Date', amount: 'Amount' });
+    expect(other.appliedDefaultTemplate).toBeNull();
+
+    mocks.parse.mockResolvedValue(parsed('ofx', ['Buchung', 'Betrag']));
+    expect((await pick()).appliedDefaultTemplate).toBeNull();
+    expect(mocks.templates.loadTemplate).not.toHaveBeenCalled();
+  });
+});
+
 describe('import wizard execution', () => {
   const candidate = (id: number, date: string) => ({
     id,

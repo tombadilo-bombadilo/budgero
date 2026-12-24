@@ -59,7 +59,7 @@ import { trackImportedCsvPdf } from '@shared/lib/analytics/analytics';
 import { startImportRun, trackAccountsMapped } from '@shared/lib/analytics/import-tracking';
 import { parseImportFile } from '@features/import/lib/parse-import-file';
 import { UnsupportedImportFileError } from '@features/import/lib/constants';
-import { useImportTemplates } from './useImportTemplates';
+import { templateFitsHeaders, useImportTemplates } from './useImportTemplates';
 
 /** Run record batch size (rows) and maximum age (ms) between saves. */
 const CHECKPOINT_ROWS = 100;
@@ -135,6 +135,9 @@ export interface ImportDialogState {
   handleFileChange: (e: ChangeEvent<HTMLInputElement>) => Promise<void>;
   handleHeaderSelect: (index: number, headers: string[], rows: Record<string, string>[]) => void;
   applyTemplate: () => void;
+  setDefaultTemplate: (id: string | null) => void;
+  /** Name of the default template this file was opened with, when it fitted. */
+  appliedDefaultTemplate: string | null;
   deleteTemplate: (id: string) => void;
   generatePreview: () => void;
   handleImport: () => Promise<void>;
@@ -197,6 +200,7 @@ export function useImportDialogState(): ImportDialogState {
   const [previewImportableCount, setPreviewImportableCount] = useState(0);
   const [previewSkippedCount, setPreviewSkippedCount] = useState(0);
   const [selectedHeaderIndex, setSelectedHeaderIndex] = useState<number | null>(null);
+  const [appliedDefaultTemplate, setAppliedDefaultTemplate] = useState<string | null>(null);
   const [rawTableData, setRawTableData] = useState<RawTableData | null>(null);
   // Indices into `parsedData.rows` that the user has marked to skip during
   // import. Reset whenever the underlying parsedData layout changes (new
@@ -238,6 +242,9 @@ export function useImportDialogState(): ImportDialogState {
     templateName,
     setTemplateName,
     applyTemplate,
+    defaultTemplate,
+    setDefaultTemplate,
+    loadTemplate,
     deleteTemplate,
     saveTemplate: saveTemplateHandler,
   } = useImportTemplates(setColumnMapping, setImportConfig);
@@ -266,6 +273,7 @@ export function useImportDialogState(): ImportDialogState {
     setColumnMapping({});
     setImportConfig(DEFAULT_IMPORT_CONFIG);
     setSelectedTemplate('');
+    setAppliedDefaultTemplate(null);
     setSaveAsTemplate(false);
     setTemplateName('');
     setIsImporting(false);
@@ -291,7 +299,21 @@ export function useImportDialogState(): ImportDialogState {
       setSkippedRowIndices(new Set());
 
       try {
-        const result = await parseImportFile(selectedFile, importConfig.skipRows);
+        let result = await parseImportFile(selectedFile, importConfig.skipRows);
+        // OFX, QIF and CAMT state their own format; templates are for the rest.
+        const { type } = result.data.source;
+        const template = type === 'csv' || type === 'pdf' ? defaultTemplate : undefined;
+        let fits = false;
+        if (template) {
+          const templateSkipRows = template.skipRows ?? 0;
+          // Its header row may only be the header after skipping its rows.
+          const candidate =
+            type === 'csv' && templateSkipRows !== importConfig.skipRows
+              ? await parseImportFile(selectedFile, templateSkipRows)
+              : result;
+          fits = templateFitsHeaders(template, candidate.data.headers);
+          if (fits) result = candidate;
+        }
 
         // Account choices belong to the file they were made for.
         setImportConfig((prev) => ({ ...prev, ...result.configPatch, accountRoutes: undefined }));
@@ -301,7 +323,9 @@ export function useImportDialogState(): ImportDialogState {
         }
 
         setParsedData(result.data);
-        setColumnMapping(detectColumnMapping(result.data.headers));
+        if (template && fits) loadTemplate(template);
+        else setColumnMapping(detectColumnMapping(result.data.headers));
+        setAppliedDefaultTemplate(template && fits ? template.name : null);
         setCurrentStep('configure');
       } catch (err) {
         // A wrong file type is the user's pick, shown inline; only real parse failures are errors.
@@ -309,7 +333,7 @@ export function useImportDialogState(): ImportDialogState {
         setError(getErrorMessage(err, t`Failed to parse file`));
       }
     },
-    [importConfig.skipRows, t]
+    [importConfig.skipRows, defaultTemplate, loadTemplate, t]
   );
 
   processFileRef.current = processSelectedFile;
@@ -1265,6 +1289,8 @@ export function useImportDialogState(): ImportDialogState {
     handleFileChange,
     handleHeaderSelect,
     applyTemplate,
+    setDefaultTemplate,
+    appliedDefaultTemplate,
     deleteTemplate,
     generatePreview,
     handleImport,

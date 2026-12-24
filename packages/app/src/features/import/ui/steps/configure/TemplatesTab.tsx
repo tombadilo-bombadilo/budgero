@@ -6,12 +6,13 @@ import { Trans, useLingui } from '@lingui/react/macro';
  * template, save the current settings as a new one, and manage saved ones.
  */
 
+import { cn } from '@shared/lib/utils';
 import { Button } from '@shared/ui/button';
 import { Input } from '@shared/ui/input';
 import { Label } from '@shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
 import { Separator } from '@shared/ui/separator';
-import { Trash2 } from 'lucide-react';
+import { Star, Trash2 } from 'lucide-react';
 import type { ImportTemplate } from '@features/import/model/types';
 
 interface TemplatesTabProps {
@@ -26,6 +27,7 @@ interface TemplatesTabProps {
   onSaveAsTemplateChange: (save: boolean) => void;
   onTemplateNameChange: (name: string) => void;
   onDeleteTemplate: (id: string) => void;
+  onDefaultTemplateChange: (id: string | null) => void;
 }
 
 export function TemplatesTab({
@@ -39,6 +41,7 @@ export function TemplatesTab({
   onSaveAsTemplateChange,
   onTemplateNameChange,
   onDeleteTemplate,
+  onDefaultTemplateChange,
 }: TemplatesTabProps) {
   const { t } = useLingui();
 
@@ -104,6 +107,14 @@ export function TemplatesTab({
             <Label>
               <Trans>Saved Templates</Trans>
             </Label>
+            {canEdit && (
+              <p className="text-xs text-muted-foreground">
+                <Trans>
+                  Star a template to use it by default: it is applied to every CSV or PDF file that
+                  has its columns.
+                </Trans>
+              </p>
+            )}
             <div className="space-y-2">
               {templates.map((template) => (
                 <div
@@ -120,9 +131,28 @@ export function TemplatesTab({
                     </div>
                   </div>
                   {canEdit && (
-                    <Button variant="ghost" size="sm" onClick={() => onDeleteTemplate(template.id)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <div className="flex shrink-0 items-center">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-pressed={Boolean(template.isDefault)}
+                        aria-label={t`Use ${template.name} by default`}
+                        title={t`Use by default`}
+                        onClick={() =>
+                          onDefaultTemplateChange(template.isDefault ? null : template.id)
+                        }
+                      >
+                        <Star className={cn('h-4 w-4', template.isDefault && 'fill-current')} />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={t`Delete ${template.name}`}
+                        onClick={() => onDeleteTemplate(template.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   )}
                 </div>
               ))}

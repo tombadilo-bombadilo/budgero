@@ -321,6 +321,8 @@ export {
   looksLikeYnabRegister,
   getSeparatorsFromFormat,
   parseAmount,
+  parseAmountDetailed,
+  type ParsedAmount,
   parseDate,
   parseDateDetailed,
   parseImportTime,

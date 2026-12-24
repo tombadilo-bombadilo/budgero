@@ -61,6 +61,8 @@ export function CSVPDFImportDialog() {
           onSaveAsTemplateChange={state.setSaveAsTemplate}
           onTemplateNameChange={state.setTemplateName}
           onDeleteTemplate={state.deleteTemplate}
+          onDefaultTemplateChange={state.setDefaultTemplate}
+          appliedDefaultTemplate={state.appliedDefaultTemplate}
           onHeaderSelect={state.handleHeaderSelect}
           onBack={() => state.setCurrentStep('upload')}
           onNext={state.generatePreview}

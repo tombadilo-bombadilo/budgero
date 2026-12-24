@@ -71,6 +71,8 @@ export interface ImportTemplate {
   dateFormat: string;
   skipRows?: number;
   accountCurrency?: string;
+  /** Applied on its own to files that have its columns (one per workspace). */
+  isDefault?: boolean;
   createdAt: string;
   updatedAt: string;
 }
