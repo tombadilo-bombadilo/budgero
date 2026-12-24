@@ -82,6 +82,7 @@ export function CategoryGroupRow({
           </button>
 
           <GroupNameEditPopover
+            groupId={groupId}
             open={editingGroupId === item.id}
             onOpenChange={handleEditOpenChange}
             name={editingName}

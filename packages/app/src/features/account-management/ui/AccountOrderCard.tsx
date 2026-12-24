@@ -28,7 +28,8 @@ import { useActiveAccounts } from '@entities/account/api/useActiveAccounts';
 import { AccountGlyph } from '@entities/account/ui/AccountGlyph';
 import { getAccountTypeDefinition } from '@entities/account/model/accountTypes';
 import { useUiStore } from '@shared/store/useUiStore';
-import { applyAccountOrder, sortAccountsByName } from '../lib/account-order';
+import { sortByName } from '@shared/lib/sort-by-name';
+import { applyAccountOrder } from '../lib/account-order';
 import { useAccountShortList } from '../model/useAccountShortList';
 
 function isOnBudget(account: Account): boolean {
@@ -155,7 +156,7 @@ function ReorderList({ title, accounts, onReorder, pinnedIds, onTogglePinned }: 
 
   const shown = applyAccountOrder(accounts, pendingIds);
   const ids = shown.map((account) => account.ID);
-  const byName = sortAccountsByName(shown, i18n.locale).map((account) => account.ID);
+  const byName = sortByName(shown, i18n.locale).map((account) => account.ID);
   const isSorted = byName.every((id, index) => id === ids[index]);
 
   const save = async (next: number[]) => {
