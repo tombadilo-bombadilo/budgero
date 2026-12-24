@@ -2,7 +2,9 @@ package handler_test
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/base64"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -12,6 +14,7 @@ import (
 	"time"
 
 	"budgero-server/internal/adapter/driving/http/handler"
+	"budgero-server/internal/adapter/driving/http/middleware"
 	"budgero-server/internal/application/email"
 	"budgero-server/internal/testkit"
 
@@ -52,6 +55,7 @@ func setupEmailAnswer(t *testing.T) (e *echo.Echo, db *sql.DB, userID string, li
 	}
 	h := handler.NewHandlers(services, nil, handler.Options{Config: cfg, Email: svc})
 	e = echo.New()
+	e.Use(middleware.SecurityHeaders(cfg)) // as in production: the page must work under the real headers
 	e.GET("/api/v1/email/answer/:token", h.GetEmailAnswer)
 	e.POST("/api/v1/email/answer/:token", h.PostEmailAnswer)
 	db = sqlDB
@@ -141,5 +145,33 @@ func TestEmailAnswer_BadInput(t *testing.T) {
 	}
 	if rec := do(e, http.MethodPost, path.Path, url.Values{"r": {"going_well"}}); rec.Code != http.StatusNotFound {
 		t.Fatalf("expired token: %d", rec.Code)
+	}
+}
+
+var inlineScriptRE = regexp.MustCompile(`(?s)<script>(.*?)</script>`)
+
+// The app-wide policy blocks inline scripts, which once left every visitor on
+// "Saving your answer…" with nothing saved.
+func TestEmailAnswer_ConfirmPageCanSubmit(t *testing.T) {
+	e, _, _, links := setupEmailAnswer(t)
+	u, _ := url.Parse(links[0])
+	rec := do(e, http.MethodGet, u.RequestURI(), nil)
+	body := rec.Body.String()
+
+	scripts := inlineScriptRE.FindAllStringSubmatch(body, -1)
+	if len(scripts) != 1 {
+		t.Fatalf("found %d inline scripts, want 1: %s", len(scripts), body)
+	}
+	sum := sha256.Sum256([]byte(scripts[0][1]))
+	want := "'sha256-" + base64.StdEncoding.EncodeToString(sum[:]) + "'"
+	policies := rec.Header().Values("Content-Security-Policy")
+	if len(policies) != 1 || !strings.Contains(policies[0], want) {
+		t.Errorf("policy does not allow the page's script %s: %q", want, policies)
+	}
+	if strings.Contains(policies[0], "script-src 'unsafe-inline'") || !strings.Contains(policies[0], "form-action 'self'") {
+		t.Errorf("unexpected policy %q", policies[0])
+	}
+	if strings.Contains(body, "<noscript>") || !strings.Contains(body, `type="submit">Confirm</button>`) {
+		t.Errorf("the Confirm button must be visible without the script: %s", body)
 	}
 }

@@ -1,6 +1,8 @@
 package handler
 
 import (
+	"crypto/sha256"
+	"encoding/base64"
 	"errors"
 	"html/template"
 	"net/http"
@@ -19,7 +21,19 @@ import (
 // GET only shows the page and never records anything, because mail scanners
 // (Outlook Safe Links, corporate gateways) fetch every link in an email. A
 // tiny inline script submits the form, so the answer is saved only when a
-// real browser opens the page; without JS the visitor gets a Confirm button.
+// real browser opens the page. The Confirm button is always there, so a blocked
+// or disabled script never loses the answer.
+
+const emailAnswerSubmitJS = `document.getElementById("f").submit();`
+
+// emailAnswerCSP replaces the app-wide policy on this page: that one allows no
+// inline scripts, this one allows exactly emailAnswerSubmitJS, by hash. 'self'
+// covers the script Cloudflare adds to decode obfuscated email addresses.
+var emailAnswerCSP = func() string {
+	sum := sha256.Sum256([]byte(emailAnswerSubmitJS))
+	return "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; " +
+		"style-src 'unsafe-inline'; script-src 'self' 'sha256-" + base64.StdEncoding.EncodeToString(sum[:]) + "'"
+}()
 
 type emailAnswerPage struct {
 	State    string // pick | confirm | thanks | noted | gone
@@ -60,11 +74,11 @@ a { color:inherit; }
   <p>Answer links work for 60 days. You can still tell me anything at
   <a href="mailto:hello@budgero.app">hello@budgero.app</a>.</p>
 {{else if eq .State "confirm"}}
-  <h1>Saving your answer…</h1>
+  <h1>Your answer</h1>
   <form id="f" method="post"><input type="hidden" name="r" value="{{.Reason}}">
-    <noscript><p>&ldquo;{{.Label}}&rdquo;</p><button class="primary" type="submit">Confirm</button></noscript>
+    <p>&ldquo;{{.Label}}&rdquo;</p><button class="primary" type="submit">Confirm</button>
   </form>
-  <script>document.getElementById("f").submit();</script>
+  <script>` + emailAnswerSubmitJS + `</script>
 {{else if eq .State "pick"}}
   <h1>What fits best?</h1>
   <form method="post">
@@ -91,6 +105,7 @@ a { color:inherit; }
 </div></main></body></html>`))
 
 func (h *Handlers) renderEmailAnswer(c echo.Context, status int, page *emailAnswerPage) error {
+	c.Response().Header().Set("Content-Security-Policy", emailAnswerCSP)
 	c.Response().Header().Set("Cache-Control", "no-store")
 	c.Response().Header().Set("Referrer-Policy", "no-referrer")
 	c.Response().Header().Set(echo.HeaderContentType, echo.MIMETextHTMLCharsetUTF8)
