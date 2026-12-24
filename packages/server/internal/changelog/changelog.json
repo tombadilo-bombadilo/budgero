@@ -1,9 +1,73 @@
 [
   {
+    "version": "v1.30.0",
+    "date": "December 24, 2026",
+    "summary": "Fix a negative Ready to Assign in one place, merge payees that are the same, and set a default import template.",
+    "isLatest": true,
+    "items": [
+      {
+        "type": "new",
+        "title": "Fix a negative Ready to Assign in one place",
+        "description": "When you have assigned more than you have, a Fix it button appears next to Ready to Assign. It lists the categories you can take money back from, shows what Ready to Assign will be, and warns you if a later month would go negative. One Undo reverses it."
+      },
+      {
+        "type": "new",
+        "title": "Merge payees that are really the same",
+        "description": "Banks add codes and store numbers to names, so one shop turns into many payees. Settings → Payees now shows the ones that look alike. Tick the groups you want, check the name and merge them all at once. Nothing is merged without you, and one Undo brings the old names back."
+      },
+      {
+        "type": "new",
+        "title": "A default template for imports",
+        "description": "Star a saved template and Budgero uses it for every CSV or PDF file that has its columns, so you no longer set up the same mapping each time."
+      },
+      {
+        "type": "new",
+        "title": "Goal progress bars on desktop",
+        "description": "Settings → Appearance → Tables has a new switch that shows a thin progress bar under each category with a goal. It is off until you turn it on."
+      },
+      {
+        "type": "new",
+        "title": "Sort categories A–Z",
+        "description": "Click a group’s name to sort its categories by name. It sorts once, so you can still drag them afterwards."
+      },
+      {
+        "type": "improved",
+        "title": "The import preview shows your real mapping",
+        "description": "Column headers now say what each column becomes, and dates and amounts look the way they will be imported. Anything that can’t be read with the current format is red."
+      },
+      {
+        "type": "improved",
+        "title": "Goals explain why they ignore money you already have",
+        "description": "If a repeating or target date goal counts only what you assigned in its cycle, the goal card now says so, and one click makes it count all the money available in the category."
+      },
+      {
+        "type": "improved",
+        "title": "Find categories by their group",
+        "description": "Typing a group’s name in a category picker now lists the categories in it."
+      },
+      {
+        "type": "fixed",
+        "title": "Repeating goals start in the month you are looking at",
+        "description": "A new goal that repeats every few months always started today, even when you set it up in another month."
+      },
+      {
+        "type": "fixed",
+        "title": "Answers to our email questions are saved reliably",
+        "description": "Some answers given from an email were not saved. They are now."
+      },
+      {
+        "type": "fixed",
+        "title": "Clearer messages",
+        "description": "A dashboard name that is already taken and a recurring transaction that was deleted on another device now get a clear explanation instead of a technical error."
+      }
+    ],
+    "acknowledgements": []
+  },
+  {
     "version": "v1.29.0",
     "date": "December 21, 2026",
     "summary": "Convert many transactions to transfers at once, pause a goal for a month, and get category suggestions when you import.",
-    "isLatest": true,
+    "isLatest": false,
     "items": [
       {
         "type": "new",
