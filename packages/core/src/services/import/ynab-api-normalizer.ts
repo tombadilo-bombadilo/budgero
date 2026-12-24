@@ -346,8 +346,10 @@ export function normalizeYNABApiSnapshot(snapshot: YNABApiPlanSnapshot): Normali
         )
         .join('; ');
       const omitted = mismatches.length - Math.min(mismatches.length, 6);
-      console.warn(
-        `YNAB Money Movements warning: Money Movements disagree with ${mismatches.length} monthly category assignment${mismatches.length === 1 ? '' : 's'} (${visible}${omitted > 0 ? `; and ${omitted} more` : ''}). Continuing import using monthly category assignments.`
+      // Expected with older YNAB data and harmless, so not a warning.
+      // eslint-disable-next-line no-console
+      console.info(
+        `YNAB Money Movements: Money Movements disagree with ${mismatches.length} monthly category assignment${mismatches.length === 1 ? '' : 's'} (${visible}${omitted > 0 ? `; and ${omitted} more` : ''}). Continuing import using monthly category assignments.`
       );
     }
     categoryAssignmentsVerified = verifiedAssignments;

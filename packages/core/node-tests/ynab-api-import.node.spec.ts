@@ -420,18 +420,18 @@ describe('YNAB API import', () => {
     expect(normalizeYNABMilliunitPrecision(-9_876, 2)).toBe(-9_880);
   });
 
-  it('warns when a source snapshot Money Movements disagree with monthly assignments', () => {
+  it('logs when a source snapshot Money Movements disagree with monthly assignments', () => {
     const snapshot = snapshotFixture();
     snapshot.moneyMovements![0].amount = 4_000;
 
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
     const normalized = normalizeYNABApiSnapshot(snapshot);
     expect(normalized.categoryMonthSpecs[0].expectedAssigned).toBe(5_000);
     expect(normalized.source.categoryAssignmentsVerified).toBe(0);
-    expect(warnSpy).toHaveBeenCalledWith(
-      expect.stringMatching(/YNAB Money Movements warning.*Money Movements disagree/i)
+    expect(infoSpy).toHaveBeenCalledWith(
+      expect.stringMatching(/YNAB Money Movements: Money Movements disagree/i)
     );
-    warnSpy.mockRestore();
+    infoSpy.mockRestore();
   });
 
   it.each(['2026-04-01', '2026-08-01', '2026-10-01'])(
@@ -487,21 +487,21 @@ describe('YNAB API import', () => {
     });
   });
 
-  it('warns but does not reject when Money Movements disagree with category assignments', () => {
+  it('logs but does not reject when Money Movements disagree with category assignments', () => {
     const snapshot = snapshotFixture();
     const rent = category('category-rent', 'group-everyday', 'Rent', 2_000);
     snapshot.plan.categories.push(rent);
     snapshot.plan.months[0].categories.push(rent);
 
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
     const normalized = normalizeYNABApiSnapshot(snapshot);
     expect(normalized.categoryMonthSpecs).toHaveLength(2);
-    expect(warnSpy).toHaveBeenCalledWith(
+    expect(infoSpy).toHaveBeenCalledWith(
       expect.stringMatching(
-        /YNAB Money Movements warning: Money Movements disagree with 1 monthly category assignment/i
+        /YNAB Money Movements: Money Movements disagree with 1 monthly category assignment/i
       )
     );
-    warnSpy.mockRestore();
+    infoSpy.mockRestore();
   });
 
   it('verifies zero assignments in a covered month, including movements that cancel out', () => {
