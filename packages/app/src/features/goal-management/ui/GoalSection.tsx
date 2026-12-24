@@ -246,6 +246,11 @@ export function GoalSection({
       });
     }
   };
+  // Same amount, cycle and dates; only what counts towards the target changes.
+  const handleCountAvailable = () => {
+    if (!goal) return;
+    void handleSave({ ...goal, Type: GoalType.YEARLY, Purpose: GoalPurpose.SPENDING });
+  };
   // Past months keep whatever they had: no control there.
   const canPause = currentMonth >= getTodayISO().slice(0, 7);
 
@@ -281,6 +286,8 @@ export function GoalSection({
         onDelete={requestDelete}
         onTogglePause={canPause ? handleTogglePause : undefined}
         isPauseSaving={setGoalPausedMutation.isPending}
+        onCountAvailable={canPause ? handleCountAvailable : undefined}
+        isSaving={updateGoalMutation.isPending || setGoalFromMutation.isPending}
         timeframeLabel={timeframeLabel}
         compact={compact}
         className={className}
