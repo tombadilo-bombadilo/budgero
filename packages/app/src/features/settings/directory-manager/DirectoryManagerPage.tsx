@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Plus } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shared/ui/card';
@@ -30,6 +30,8 @@ interface DirectoryManagerPageProps<
   /** Required when `config.bulkDelete` is set. */
   onDeleteMany?: (items: TItem[]) => Promise<void>;
   isDeletingMany?: boolean;
+  /** Shown between the add card and the list. */
+  beforeList?: ReactNode;
 }
 
 export function DirectoryManagerPage<
@@ -50,6 +52,7 @@ export function DirectoryManagerPage<
   isDeleting,
   onDeleteMany,
   isDeletingMany = false,
+  beforeList,
 }: DirectoryManagerPageProps<TItem, TKey, TDraft>) {
   const { t } = useLingui();
 
@@ -210,6 +213,8 @@ export function DirectoryManagerPage<
           </Button>
         </CardContent>
       </Card>
+
+      {beforeList}
 
       <DirectoryTable
         config={config}

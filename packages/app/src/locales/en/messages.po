@@ -139,6 +139,10 @@ msgstr "\"{0}\" was removed and cleared from transactions."
 msgid "\"{accountName}\" and the new account \"{newName}\" ({currency}) are in different currencies. Give \"{accountName}\" its own account in Configuration."
 msgstr "\"{accountName}\" and the new account \"{newName}\" ({currency}) are in different currencies. Give \"{accountName}\" its own account in Configuration."
 
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "“{alsoMerges}” already exists. These will be merged into it."
+msgstr "“{alsoMerges}” already exists. These will be merged into it."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "“{detail}” isn’t allowed here."
 msgstr "“{detail}” isn’t allowed here."
@@ -340,6 +344,16 @@ msgstr "{0, plural, one {# matching user} other {# matching users}}"
 msgid "{0, plural, one {# negative month; the deepest was {1} ({2}).} other {# negative months; the deepest was {3} ({4}).}}"
 msgstr "{0, plural, one {# negative month; the deepest was {1} ({2}).} other {# negative months; the deepest was {3} ({4}).}}"
 
+#. placeholder {0}: groups.length
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "{0, plural, one {# payee appears under more than one name, for example with a transaction code from your bank.} other {# payees appear under more than one name, for example with transaction codes from your bank.}}"
+msgstr "{0, plural, one {# payee appears under more than one name, for example with a transaction code from your bank.} other {# payees appear under more than one name, for example with transaction codes from your bank.}}"
+
+#. placeholder {0}: toMerge.length
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "{0, plural, one {# payee cleaned up} other {# payees cleaned up}}"
+msgstr "{0, plural, one {# payee cleaned up} other {# payees cleaned up}}"
+
 #. placeholder {0}: items.length
 #: src/pages/settings/PayeesPage.tsx
 msgid "{0, plural, one {# payee removed} other {# payees removed}}"
@@ -478,6 +492,11 @@ msgstr "{0, plural, one {In # month you would have {end} left, but the money run
 #: src/features/budget-management/ui/CreateBudgetForm.tsx
 msgid "{0, plural, one {Matched Ready to Assign for # month.} other {Matched Ready to Assign for # months.}}"
 msgstr "{0, plural, one {Matched Ready to Assign for # month.} other {Matched Ready to Assign for # months.}}"
+
+#. placeholder {0}: toMerge.length
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "{0, plural, one {Merge # group} other {Merge # groups}}"
+msgstr "{0, plural, one {Merge # group} other {Merge # groups}}"
 
 #. placeholder {0}: result.processed
 #: src/pages/settings/push-api/usePushApiState.ts
@@ -1079,6 +1098,10 @@ msgstr "{amount, plural, one {year} other {years}}"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "{assigned} allocated this month — on track!"
 msgstr "{assigned} allocated this month — on track!"
+
+#: src/features/goal-management/ui/GoalCard.tsx
+msgid "{availableText} is available, but this goal only counts the {savedText} you assigned in its cycle."
+msgstr "{availableText} is available, but this goal only counts the {savedText} you assigned in its cycle."
 
 #: src/features/reports/ui/notebook/NotebookEditor.tsx
 msgid "{base} vs last year"
@@ -1865,6 +1888,10 @@ msgstr "{unsafeTransactionCount, plural, one {# transaction contains an amount o
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "{upcomingCount} upcoming"
 msgstr "{upcomingCount} upcoming"
+
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "{UsageCount, plural, one {# transaction} other {# transactions}}"
+msgstr "{UsageCount, plural, one {# transaction} other {# transactions}}"
 
 #: src/pages/settings/SecurityPage.tsx
 msgid "{value, plural, one {After # minute} other {After # minutes}}"
@@ -3142,6 +3169,10 @@ msgstr "A custom column was renamed to “{name}”."
 msgid "A custom metric couldn’t be read and was left out."
 msgstr "A custom metric couldn’t be read and was left out."
 
+#: src/pages/custom-dashboards/components/DashboardSwitcher.tsx
+msgid "A dashboard named \"{name}\" already exists. Pick another name."
+msgstr "A dashboard named \"{name}\" already exists. Pick another name."
+
 #: src/widgets/dashboard/builtin/builtin-cards.ts
 msgid "A divider with a title, to group the cards below it."
 msgstr "A divider with a title, to group the cards below it."
@@ -3375,6 +3406,7 @@ msgid "Access until:"
 msgstr "Access until:"
 
 #: src/features/account-management/ui/ReconcileAccountDialog.tsx
+#: src/features/import/ui/steps/configure/MappingTab.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/rules/ui/rule-editor/RuleAccountSelect.tsx
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
@@ -4300,6 +4332,7 @@ msgstr "Amortization Table"
 #: src/features/budget-planning/ui/category-row/MoveMoneyPopover.tsx
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetCategoryRow.tsx
 #: src/features/budget-planning/ui/spending-drawer-mobile/TransactionList.tsx
+#: src/features/import/ui/steps/configure/MappingTab.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 #: src/features/rules/ui/rule-editor/RuleConditionRow.tsx
@@ -4935,10 +4968,11 @@ msgstr "Available to cover: {0}"
 
 #. placeholder {0}: formatAmount(Math.max(0, available || 0))
 #. placeholder {0}: formatAmount(Math.max(0, row.available || 0))
-#. placeholder {0}: formatMilli(maskedLocalizer, asMilli(readyToAssign))
+#. placeholder {0}: formatAmount(row.Available)
 #: src/features/budget-planning/ui/assign-dropdown/AssignDropdown.tsx
 #: src/features/budget-planning/ui/category-row/MoveMoneyPopover.tsx
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetCategoryRow.tsx
+#: src/features/budgeting/ui/FixReadyToAssignDialog.tsx
 msgid "Available: {0}"
 msgstr "Available: {0}"
 
@@ -5835,6 +5869,10 @@ msgstr "Camera access denied"
 msgid "Can I have more than one workspace?"
 msgstr "Can I have more than one workspace?"
 
+#: src/features/import/ui/steps/configure/MappingTab.tsx
+msgid "Can't be read: {raw}"
+msgstr "Can't be read: {raw}"
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Canadian Dollar"
 msgstr "Canadian Dollar"
@@ -5860,6 +5898,7 @@ msgstr "Canadian Dollar"
 #: src/features/budget-planning/ui/GroupNameEditPopover.tsx
 #: src/features/budget-sharing/ui/RedeemInviteDialog.tsx
 #: src/features/budget-views/ui/BudgetViewDialog.tsx
+#: src/features/budgeting/ui/FixReadyToAssignDialog.tsx
 #: src/features/category-management/ui/AddNameDialog.tsx
 #: src/features/category-management/ui/CategoryEditDialog.tsx
 #: src/features/category-management/ui/CreateCategoryDialog.tsx
@@ -5868,6 +5907,7 @@ msgstr "Canadian Dollar"
 #: src/features/goal-management/ui/GoalForm.tsx
 #: src/features/goal-management/ui/GoalSection.tsx
 #: src/features/labels/ui/LabelCombobox.tsx
+#: src/features/payees/ui/PayeeCleanupCard.tsx
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 #: src/features/reports/ui/notebook/HavingEditor.tsx
@@ -6075,6 +6115,7 @@ msgstr "Categorized"
 #: src/features/budget-planning/ui/desktop-table/DesktopBudgetTableView.tsx
 #: src/features/budget-planning/ui/DraggableBudgetTable.tsx
 #: src/features/category-management/ui/SearchableCategorySelect.tsx
+#: src/features/import/ui/steps/configure/MappingTab.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
@@ -7502,6 +7543,10 @@ msgstr "Could not load duplicate transaction settings."
 msgid "Could not load income categories."
 msgstr "Could not load income categories."
 
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "Could not merge payees"
+msgstr "Could not merge payees"
+
 #: src/features/transactions/api/useTransactionCellCommit.ts
 msgid "Could not move the transaction"
 msgstr "Could not move the transaction"
@@ -7711,6 +7756,10 @@ msgstr "Couldn't verify the app with Enable Banking"
 #: src/pages/admin/admin-users/user-details/MutationsTab.tsx
 msgid "Count"
 msgstr "Count"
+
+#: src/features/goal-management/ui/GoalCard.tsx
+msgid "Count all available money instead"
+msgstr "Count all available money instead"
 
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 msgid "Country"
@@ -8366,6 +8415,7 @@ msgstr "Database statistics"
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
 #: src/features/debt/ui/PayoffPlanSheet.tsx
 #: src/features/goal-management/ui/GoalForm.tsx
+#: src/features/import/ui/steps/configure/MappingTab.tsx
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/add-transaction/RecurringOptionsSection.tsx
@@ -8413,6 +8463,10 @@ msgstr "Date the loan started or was disbursed."
 #: src/pages/explorer-page/hooks/useExplorerState.ts
 msgid "date_trunc time_bucket strftime epoch list array_agg string_agg approx_count_distinct arg_max arg_min"
 msgstr "date_trunc time_bucket strftime epoch list array_agg string_agg approx_count_distinct arg_max arg_min"
+
+#: src/features/import/ui/steps/configure/MappingTab.tsx
+msgid "Dates and amounts are shown the way they will be imported. Red ones can't be read with the current formatting."
+msgstr "Dates and amounts are shown the way they will be imported. Red ones can't be read with the current formatting."
 
 #: src/pages/admin/RevenueSection.tsx
 msgid "Dates are UTC."
@@ -8618,6 +8672,8 @@ msgid "Delete “{0}”?"
 msgstr "Delete “{0}”?"
 
 #. placeholder {0}: space.display_name || 'workspace'
+#. placeholder {0}: template.name
+#: src/features/import/ui/steps/configure/TemplatesTab.tsx
 #: src/pages/settings/components/WorkspaceRow.tsx
 msgid "Delete {0}"
 msgstr "Delete {0}"
@@ -10599,6 +10655,7 @@ msgid "Failed to save note"
 msgstr "Failed to save note"
 
 #: src/features/budget-planning/ui/budget-table/useCategoryOperations.ts
+#: src/features/budget-planning/ui/SortCategoriesButton.tsx
 msgid "Failed to save order"
 msgstr "Failed to save order"
 
@@ -10903,6 +10960,10 @@ msgstr "Fitness & Gym"
 #: src/pages/settings/components/GoalFundingSettingsCard.tsx
 msgid "Five levels (default)"
 msgstr "Five levels (default)"
+
+#: src/features/budgeting/ui/FixReadyToAssignDialog.tsx
+msgid "Fix it"
+msgstr "Fix it"
 
 #: src/pages/settlement/settlement-messages.ts
 msgid "Fixed shares"
@@ -11367,6 +11428,10 @@ msgstr "Goal paused for {monthLabel}"
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Goal progress"
 msgstr "Goal progress"
+
+#: src/pages/settings/AppearancePage.tsx
+msgid "Goal progress bars"
+msgstr "Goal progress bars"
 
 #: src/features/goal-management/ui/GoalSection.tsx
 msgid "Goal resumed for {monthLabel}"
@@ -12312,6 +12377,7 @@ msgstr "Indian Rupee"
 
 #: src/features/account-management/ui/ArchiveAccountDialog.tsx
 #: src/features/ai/ui/receipt-scanner/LineItemsTable.tsx
+#: src/features/import/ui/steps/configure/MappingTab.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/desktop-table/SplitDetailsDialog.tsx
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
@@ -13805,6 +13871,7 @@ msgstr "Membership records"
 #: src/features/account-management/ui/ArchiveAccountDialog.tsx
 #: src/features/ai/ui/receipt-scanner/LineItemsTable.tsx
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
+#: src/features/import/ui/steps/configure/MappingTab.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 #: src/features/rules/ui/rule-editor/RuleConditionRow.tsx
@@ -13835,6 +13902,23 @@ msgstr "Memo: {shown}"
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
 msgid "Merchant or counterparty name"
 msgstr "Merchant or counterparty name"
+
+#. placeholder {0}: choice.name
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "Merge into {0}"
+msgstr "Merge into {0}"
+
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "Merge payees"
+msgstr "Merge payees"
+
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "Merge similar payees"
+msgstr "Merge similar payees"
+
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "Merging..."
+msgstr "Merging..."
 
 #: src/shared/lib/theme/presets.ts
 msgid "Mesa"
@@ -13969,6 +14053,10 @@ msgstr "Money moved"
 #: src/widgets/dashboard/CashflowTrendCard.tsx
 msgid "Money out"
 msgstr "Money out"
+
+#: src/features/budgeting/ui/FixReadyToAssignDialog.tsx
+msgid "Money taken back"
+msgstr "Money taken back"
 
 #: src/features/budget-views/ui/condition-labels.ts
 msgid "Money was assigned this month"
@@ -14215,6 +14303,7 @@ msgid "Move between rows"
 msgstr "Move between rows"
 
 #: src/features/budget-planning/ui/budget-table/useCategoryOperations.ts
+#: src/features/budgeting/ui/FixReadyToAssignDialog.tsx
 msgid "Move failed"
 msgstr "Move failed"
 
@@ -14646,6 +14735,11 @@ msgstr "New income category"
 #: src/pages/settings/AutomationRulesPage.tsx
 msgid "New matching transactions will run through this rule."
 msgstr "New matching transactions will run through this rule."
+
+#. placeholder {0}: group.variants[0].Name
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "New name for {0}"
+msgstr "New name for {0}"
 
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "New password"
@@ -15668,6 +15762,10 @@ msgstr "Not everyone has agreed to the terms for all of this period yet. Those p
 msgid "Not filtered"
 msgstr "Not filtered"
 
+#: src/features/import/ui/steps/configure/MappingTab.tsx
+msgid "Not imported"
+msgstr "Not imported"
+
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Not imported: its account is set to “Don’t import”."
 msgstr "Not imported: its account is set to “Don’t import”."
@@ -16484,6 +16582,7 @@ msgstr "out of {0} budgeted"
 
 #: src/features/account-management/ui/ArchiveAccountDialog.tsx
 #: src/features/ai/ui/receipt-scanner/LineItemsTable.tsx
+#: src/features/import/ui/steps/configure/MappingTab.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/desktop-table/SplitDetailsDialog.tsx
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
@@ -16810,6 +16909,7 @@ msgstr "Pay"
 
 #: src/features/ai/ui/receipt-scanner/LineItemsTable.tsx
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
+#: src/features/import/ui/steps/configure/MappingTab.tsx
 #: src/features/payees/ui/PayeeCombobox.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
@@ -17423,6 +17523,8 @@ msgstr "Please try again in a moment."
 
 #: src/features/account-management/ui/AccountNote.tsx
 #: src/features/budget-planning/ui/budget-table/useCategoryOperations.ts
+#: src/features/budget-planning/ui/SortCategoriesButton.tsx
+#: src/features/budgeting/ui/FixReadyToAssignDialog.tsx
 #: src/features/goal-management/ui/GoalSection.tsx
 #: src/features/transactions/api/useDeleteSelected.ts
 #: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
@@ -18079,6 +18181,10 @@ msgstr "Ready to assign"
 msgid "Ready to Assign"
 msgstr "Ready to Assign"
 
+#: src/features/budgeting/ui/FixReadyToAssignDialog.tsx
+msgid "Ready to Assign after this"
+msgstr "Ready to Assign after this"
+
 #: src/entities/currency/ui/ExchangeDifferenceNote.tsx
 msgid "Ready to Assign counts this gain under \"Currency rate changes\"."
 msgstr "Ready to Assign counts this gain under \"Currency rate changes\"."
@@ -18102,6 +18208,11 @@ msgstr "Ready to Assign goes up by this amount."
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Ready to Assign is money you have that has no job yet. Assign it to categories until Ready to Assign shows 0, and only budget money you already have."
 msgstr "Ready to Assign is money you have that has no job yet. Assign it to categories until Ready to Assign shows 0, and only budget money you already have."
+
+#. placeholder {0}: formatAmount(after)
+#: src/features/budgeting/ui/FixReadyToAssignDialog.tsx
+msgid "Ready to Assign is now {0}."
+msgstr "Ready to Assign is now {0}."
 
 #: src/pages/settings/BudgetSettingsPage.tsx
 msgid "Ready to Assign is now calculated cumulatively"
@@ -19103,6 +19214,10 @@ msgstr "Review account balances and transactions first."
 msgid "Review account types after import"
 msgstr "Review account types after import"
 
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "Review and merge"
+msgstr "Review and merge"
+
 #: src/widgets/dashboard/OverspentCategoriesCard.tsx
 msgid "Review budget<0/>"
 msgstr "Review budget<0/>"
@@ -20034,8 +20149,8 @@ msgid "Select {0}"
 msgstr "Select {0}"
 
 #: src/features/import/ui/steps/configure/MappingTab.tsx
-msgid "Select {field} column"
-msgstr "Select {field} column"
+#~ msgid "Select {field} column"
+#~ msgstr "Select {field} column"
 
 #: src/pages/budgeting/BudgetingPage.mobile.tsx
 msgid "Select a budget to get started."
@@ -20057,6 +20172,10 @@ msgstr "Select a category"
 #: src/features/category-management/ui/DeleteCategoryDialog.tsx
 msgid "Select a category to reassign transactions, assigned amounts, and any remaining available amounts."
 msgstr "Select a category to reassign transactions, assigned amounts, and any remaining available amounts."
+
+#: src/features/import/ui/steps/configure/MappingTab.tsx
+msgid "Select a column"
+msgstr "Select a column"
 
 #: src/features/budget-planning/ui/budget-table/useCategoryOperations.ts
 msgid "Select a different category to receive the data."
@@ -20101,6 +20220,7 @@ msgstr "Select account type"
 msgid "Select action"
 msgstr "Select action"
 
+#: src/features/payees/ui/PayeeCleanupCard.tsx
 #: src/features/settings/directory-manager/DirectoryTable.tsx
 msgid "Select all"
 msgstr "Select all"
@@ -20709,6 +20829,10 @@ msgstr "Show a different question in this place on the dashboard."
 msgid "Show a small badge for categories with a priority other than 3. Funding is unaffected."
 msgstr "Show a small badge for categories with a priority other than 3. Funding is unaffected."
 
+#: src/pages/settings/AppearancePage.tsx
+msgid "Show a thin bar under each category with a goal in the Planning table. Phones always show it."
+msgstr "Show a thin bar under each category with a goal in the Planning table. Phones always show it."
+
 #: src/features/reports/ui/notebook/viz/ChartQuickBar.tsx
 msgid "Show all"
 msgstr "Show all"
@@ -21019,6 +21143,10 @@ msgstr "Signups over time"
 msgid "Similar amount and date in this account"
 msgstr "Similar amount and date in this account"
 
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "Similar payees"
+msgstr "Similar payees"
+
 #: src/features/import/lib/import-display-text.ts
 msgid "Similar row in this file; both may be real transactions"
 msgstr "Similar row in this file; both may be real transactions"
@@ -21192,6 +21320,10 @@ msgstr "Sort by"
 #: src/features/account-management/ui/AccountOrderCard.tsx
 msgid "Sort by name"
 msgstr "Sort by name"
+
+#: src/features/budget-planning/ui/SortCategoriesButton.tsx
+msgid "Sort categories A–Z"
+msgstr "Sort categories A–Z"
 
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
 msgid "Sorted ascending. Click to sort descending."
@@ -21474,6 +21606,10 @@ msgstr "Stacked"
 #: src/pages/reports/question-examples.ts
 msgid "Stacked bars: each month's total, split by category"
 msgstr "Stacked bars: each month's total, split by category"
+
+#: src/features/import/ui/steps/configure/TemplatesTab.tsx
+msgid "Star a template to use it by default: it is applied to every CSV or PDF file that has its columns."
+msgstr "Star a template to use it by default: it is applied to every CSV or PDF file that has its columns."
 
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
 #: src/pages/settings/AboutPage.tsx
@@ -22041,9 +22177,19 @@ msgstr "System Overview"
 msgid "Table"
 msgstr "Table"
 
+#. placeholder {0}: formatAmount(-start.readyToAssign)
+#: src/features/budgeting/ui/FixReadyToAssignDialog.tsx
+msgid "Take {0} back from your categories. Click a category to take what is missing, or type an amount."
+msgstr "Take {0} back from your categories. Click a category to take what is missing, or type an amount."
+
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Take 10%"
 msgstr "Take 10%"
+
+#. placeholder {0}: formatAmount(total)
+#: src/features/budgeting/ui/FixReadyToAssignDialog.tsx
+msgid "Take back {0}"
+msgstr "Take back {0}"
 
 #: src/features/ai/ui/receipt-scanner/ReceiptDropzone.tsx
 msgid "Take Photo"
@@ -22730,6 +22876,10 @@ msgstr "There’s no field called [{detail}]."
 msgid "There’s no function called {detail}."
 msgstr "There’s no function called {detail}."
 
+#: src/features/budget-planning/ui/FutureOverspendingWarning.tsx
+msgid "These categories will have negative Available in future months:"
+msgstr "These categories will have negative Available in future months:"
+
 #: src/features/budget-management/ui/create-budget-form/YnabDateOrderChoice.tsx
 msgid "These dates can be read two ways. Select the date format used in YNAB."
 msgstr "These dates can be read two ways. Select the date format used in YNAB."
@@ -23088,6 +23238,10 @@ msgstr "This question’s SQL changes data, so it can’t run on a dashboard."
 msgid "This rate is over 1,000× different. Check the decimal point or confirm it."
 msgstr "This rate is over 1,000× different. Check the decimal point or confirm it."
 
+#: src/entities/recurring/lib/error-message.ts
+msgid "This recurring transaction no longer exists. It may have been deleted on another device."
+msgstr "This recurring transaction no longer exists. It may have been deleted on another device."
+
 #: src/app/system/BackupReminderDialog.tsx
 msgid "This reminder isn't skippable—download a backup now to stay protected."
 msgstr "This reminder isn't skippable—download a backup now to stay protected."
@@ -23272,6 +23426,10 @@ msgstr "Thousand: {0} | Decimal: {1} | Date: {2}"
 msgid "through this month"
 msgstr "through this month"
 
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "Tick the groups that are one payee, check the name, and leave out names that don't belong. All their transactions get the new name."
+msgstr "Tick the groups that are one payee, check the name, and leave out names that don't belong. All their transactions get the new name."
+
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
 msgid "Tidy ALL-CAPS payee names"
 msgstr "Tidy ALL-CAPS payee names"
@@ -23280,6 +23438,7 @@ msgstr "Tidy ALL-CAPS payee names"
 msgid "TikTok"
 msgstr "TikTok"
 
+#: src/features/import/ui/steps/configure/MappingTab.tsx
 #: src/pages/settings/AuditLogPage.tsx
 msgid "Time"
 msgstr "Time"
@@ -24193,6 +24352,10 @@ msgstr "Undo"
 msgid "Undo a run"
 msgstr "Undo a run"
 
+#: src/features/payees/ui/PayeeCleanupCard.tsx
+msgid "Undo brings the old names back."
+msgstr "Undo brings the old names back."
+
 #: src/features/page-guides/ui/guide-visuals.tsx
 msgid "Undo changes"
 msgstr "Undo changes"
@@ -24567,6 +24730,11 @@ msgstr "Usage analytics is disabled and not included in self-hosted builds. No t
 msgid "Use 'Transfers' to deduct from Ready to Assign, or select a category to treat as spending"
 msgstr "Use 'Transfers' to deduct from Ready to Assign, or select a category to treat as spending"
 
+#. placeholder {0}: template.name
+#: src/features/import/ui/steps/configure/TemplatesTab.tsx
+msgid "Use {0} by default"
+msgstr "Use {0} by default"
+
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "Use {budgetCurrency}"
 msgstr "Use {budgetCurrency}"
@@ -24602,6 +24770,10 @@ msgstr "Use at least 8 characters."
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 msgid "Use at most {MAX_NAME_LENGTH} characters."
 msgstr "Use at most {MAX_NAME_LENGTH} characters."
+
+#: src/features/import/ui/steps/configure/TemplatesTab.tsx
+msgid "Use by default"
+msgstr "Use by default"
 
 #: src/features/app-lock/BiometricOfferDialog.tsx
 msgid "Use fingerprint"
@@ -25774,6 +25946,10 @@ msgstr "You are now in \"{0}\"."
 msgid "You are now viewing this workspace."
 msgstr "You are now viewing this workspace."
 
+#: src/features/budgeting/ui/FixReadyToAssignDialog.tsx
+msgid "You assigned more than you have"
+msgstr "You assigned more than you have"
+
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "You assigned more than you have. Take some back until Ready to Assign shows 0."
 msgstr "You assigned more than you have. Take some back until Ready to Assign shows 0."
@@ -26031,6 +26207,11 @@ msgstr "YOUR BUDGET SUMMARY"
 msgid "Your budget was modified by a newer version of Budgero. To keep your data safe, this device has stopped syncing until the app is updated."
 msgstr "Your budget was modified by a newer version of Budgero. To keep your data safe, this device has stopped syncing until the app is updated."
 
+#. placeholder {0}: formatAmount(holds)
+#: src/features/budgeting/ui/FixReadyToAssignDialog.tsx
+msgid "Your categories hold {0}, which is not enough. The rest needs new income or an account balance that is missing."
+msgstr "Your categories hold {0}, which is not enough. The rest needs new income or an account balance that is missing."
+
 #: src/pages/dashboard/HomeDashboard.tsx
 msgid "Your changes to the home page are removed and it shows the default cards again. You can undo this."
 msgstr "Your changes to the home page are removed and it shows the default cards again. You can undo this."
@@ -26054,6 +26235,10 @@ msgstr "Your data is encrypted. Enter your master password to decrypt and export
 #: src/pages/settings/ai/PrivacyWarnings.tsx
 msgid "Your data leaves this device"
 msgstr "Your data leaves this device"
+
+#: src/features/import/ui/steps/ConfigureStep.tsx
+msgid "Your default template “{appliedDefaultTemplate}” is applied to this file."
+msgstr "Your default template “{appliedDefaultTemplate}” is applied to this file."
 
 #: src/features/account-management/ui/AddAccountDialog.tsx
 msgid "Your desired payoff date, used for planning."

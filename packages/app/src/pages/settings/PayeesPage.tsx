@@ -10,6 +10,7 @@ import {
 import { useUiStore } from '@shared/store/useUiStore';
 import { DirectoryManagerPage } from '@features/settings/directory-manager';
 import type { DirectoryManagerConfig } from '@features/settings/directory-manager';
+import { PayeeCleanupCard } from '@features/payees/ui/PayeeCleanupCard';
 import { SettingsPageHeader } from '@pages/settings/SettingsPageHeader';
 import type { PayeeListItem } from '@budgero/core/browser';
 
@@ -146,6 +147,7 @@ export default function PayeesPage() {
         deletePayees.mutateAsync({ budgetId: budgetId!, names: items.map((item) => item.Name) })
       }
       isDeletingMany={deletePayees.isPending}
+      beforeList={budgetId ? <PayeeCleanupCard budgetId={budgetId} payees={payees} /> : null}
     />
   );
 }

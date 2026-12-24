@@ -1,8 +1,9 @@
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useRuntime, useActiveSpaceId } from '@shared/runtime/runtime-provider';
 import { executeSpaceMutation } from '@shared/runtime/mutation-router';
-import { resolveSpaceKey } from '@shared/lib/query-utils';
+import { applyOpInvalidations, resolveSpaceKey } from '@shared/lib/query-utils';
+import { runUndoGroup } from '@shared/mutations/UndoStore';
 import type { PayeeListItem } from '@budgero/core/browser';
 
 export function usePayeeDirectory(budgetId: number | null | undefined) {
@@ -50,6 +51,40 @@ export function useRenamePayee() {
         payload: { budgetId, oldName, newName },
         meta: { label: 'useRenamePayee' },
       });
+    },
+  });
+}
+
+export interface PayeeMerge {
+  /** Existing payee names; ones equal to `into` are left as they are. */
+  names: string[];
+  into: string;
+}
+
+/** Renames several payees into one name each, as one undo step named `label`. */
+export function useMergePayees() {
+  const runtime = useRuntime();
+  const queryClient = useQueryClient();
+
+  return useMutation<void, Error, { budgetId: number; merges: PayeeMerge[]; label: string }>({
+    mutationFn: async ({ budgetId, merges, label }) => {
+      try {
+        await runUndoGroup(label, async () => {
+          for (const { names, into } of merges) {
+            for (const oldName of names) {
+              if (oldName === into) continue;
+              await executeSpaceMutation<void>(runtime, {
+                op: 'payees.rename',
+                payload: { budgetId, oldName, newName: into },
+                meta: { label: 'useMergePayees', skipInvalidate: true },
+              });
+            }
+          }
+        });
+      } finally {
+        // Once for the whole batch, also after a failure undid part of it.
+        applyOpInvalidations(queryClient, 'payees.rename');
+      }
     },
   });
 }
