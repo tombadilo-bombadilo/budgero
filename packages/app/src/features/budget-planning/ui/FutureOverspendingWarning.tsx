@@ -14,6 +14,8 @@ import { cn } from '@shared/lib/utils';
 
 export interface FutureOverspendingMonth {
   month: string;
+  /** Named when the change touches more than one category. */
+  category?: string;
   /** Integer milliunits. */
   currentAvailable: number;
   /** Integer milliunits. */
@@ -53,14 +55,20 @@ export function FutureOverspendingWarning({
           <AlertDialogDescription asChild>
             <div className="space-y-3">
               <p>
-                <Trans>
-                  This change will cause negative Available in future months for this category:
-                </Trans>
+                {affectedMonths.some((m) => m.category) ? (
+                  <Trans>These categories will have negative Available in future months:</Trans>
+                ) : (
+                  <Trans>
+                    This change will cause negative Available in future months for this category:
+                  </Trans>
+                )}
               </p>
               <ul className="space-y-1 text-sm">
                 {affectedMonths.map((m) => (
-                  <li key={m.month} className="flex justify-between gap-4">
-                    <span className="font-medium">{formatMonth(m.month)}</span>
+                  <li key={`${m.category ?? ''}-${m.month}`} className="flex justify-between gap-4">
+                    <span className="font-medium">
+                      {m.category ? `${m.category}, ${formatMonth(m.month)}` : formatMonth(m.month)}
+                    </span>
                     <span className="text-destructive font-medium">
                       {formatAmount(m.projectedAvailable)}
                     </span>
