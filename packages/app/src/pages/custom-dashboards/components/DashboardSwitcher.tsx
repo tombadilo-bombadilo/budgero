@@ -34,6 +34,11 @@ interface DashboardSwitcherProps {
   onStopUsingAsHome?: (dashboardId: string) => Promise<void>;
 }
 
+/** Lower-cases A-Z only, like SQLite's NOCASE. */
+function asciiFold(name: string): string {
+  return name.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
+}
+
 export function DashboardSwitcher({
   dashboards,
   activeDashboardId,
@@ -67,10 +72,22 @@ export function DashboardSwitcher({
     setCreateName('My Dashboard');
   }, [createOpen]);
 
+  // Same rule as the database's unique index: per budget, ignoring A-Z case.
+  const nameTaken = (name: string, exceptId?: string) =>
+    dashboards.some(
+      (dashboard) => dashboard.id !== exceptId && asciiFold(dashboard.name) === asciiFold(name)
+    );
+  const reportNameTaken = (name: string) =>
+    toast.error(t`A dashboard named "${name}" already exists. Pick another name.`);
+
   const handleCreate = async () => {
     const name = createName.trim();
     if (!name) {
       toast.error(t`Dashboard name cannot be empty`);
+      return;
+    }
+    if (nameTaken(name)) {
+      reportNameTaken(name);
       return;
     }
     setPendingAction('create');
@@ -93,6 +110,10 @@ export function DashboardSwitcher({
     }
     if (nextName === dashboardDisplayName(activeDashboard)) {
       setRenameOpen(false);
+      return;
+    }
+    if (nameTaken(nextName, activeDashboard.id)) {
+      reportNameTaken(nextName);
       return;
     }
     setPendingAction('rename');
