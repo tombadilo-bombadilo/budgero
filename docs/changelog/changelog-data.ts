@@ -87,6 +87,12 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: 'fixed',
+        title: 'No more crashes when the browser translates the app',
+        description:
+          'Chrome could translate Budgero by itself, which made the app crash, often during setup. The browser now leaves it alone. Budgero has its own languages: English, German, Spanish, French and Dutch.',
+      },
+      {
+        type: 'fixed',
         title: 'Clearer messages',
         description:
           'A dashboard name that is already taken and a recurring transaction that was deleted on another device now get a clear explanation instead of a technical error.',
