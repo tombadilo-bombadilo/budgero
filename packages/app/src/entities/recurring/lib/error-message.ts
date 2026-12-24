@@ -8,6 +8,10 @@ import { getErrorMessage } from '@shared/lib/errors';
  * anything else falls back to the error's own text.
  */
 export function recurringErrorMessage(error: unknown, fallback?: string): string {
+  // Core's NotFoundError: deleted here or on another device while the page was open.
+  if ((error as { name?: unknown } | null)?.name === 'NotFoundError') {
+    return t`This recurring transaction no longer exists. It may have been deleted on another device.`;
+  }
   switch ((error as { code?: unknown } | null)?.code) {
     case RECURRING_SPLIT_ERROR_CODES.categoryMissing:
       return t`A split line's category no longer exists. Edit the recurring transaction and pick a category for it.`;

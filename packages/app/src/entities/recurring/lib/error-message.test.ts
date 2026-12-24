@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RECURRING_SPLIT_ERROR_CODES } from '@budgero/core/browser';
+import { NotFoundError, RECURRING_SPLIT_ERROR_CODES } from '@budgero/core/browser';
 import { recurringErrorMessage } from './error-message';
 
 const coreError = (code: string) =>
@@ -23,5 +23,11 @@ describe('recurringErrorMessage', () => {
       'A split line category no longer exists'
     );
     expect(recurringErrorMessage('nope', 'fallback')).toBe('fallback');
+  });
+
+  it('explains a recurring transaction that is gone, without its ID', () => {
+    const gone = new NotFoundError('Recurring transaction', 12);
+    expect(recurringErrorMessage(gone, 'fallback')).toMatch(/no longer exists/);
+    expect(recurringErrorMessage(gone, 'fallback')).not.toMatch(/12/);
   });
 });
