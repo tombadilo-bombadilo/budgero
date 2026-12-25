@@ -38,7 +38,15 @@ const accounts = [
   account(8, 60, false),
 ];
 
-function List({ pinned, editable = true }: { pinned: number[]; editable?: boolean }) {
+function List({
+  pinned,
+  editable = true,
+  list = accounts,
+}: {
+  pinned: number[];
+  editable?: boolean;
+  list?: React.ComponentProps<typeof AccountsList>['accounts'];
+}) {
   const [showAll, setShowAll] = useState(false);
   const [pins, setPins] = useState(new Set(pinned));
   const toggle = (id: number) =>
@@ -52,7 +60,7 @@ function List({ pinned, editable = true }: { pinned: number[]; editable?: boolea
     <MemoryRouter>
       <SidebarProvider>
         <AccountsList
-          accounts={accounts}
+          accounts={list}
           uncategorizedData={undefined}
           showAllAccounts={showAll}
           onToggleShowAll={() => setShowAll((prev) => !prev)}
@@ -124,4 +132,16 @@ it('keeps hidden pins untappable until hover or focus, and shows them on touch s
   const shown = screen.getByRole('button', { name: 'Remove Account 2 from the short list' });
   expect(shown).not.toHaveClass('pointer-events-none');
   expect(shown).toHaveClass('opacity-100');
+});
+
+it('keeps a loan or credit card set to off-budget out of the On Budget section', () => {
+  // SQLite returns the flag as 0 or 1.
+  const list = [
+    { ...account(1, 100), OnBudget: 1 },
+    { ...account(2, -2000), Type: 'Loan', OnBudget: 0 },
+    { ...account(3, -300), Type: 'Credit', OnBudget: 0 },
+  ];
+  render(<List pinned={[]} list={list} />);
+  expect(screen.getByText('On Budget').nextSibling).toHaveTextContent(/^0\.1$/);
+  expect(screen.getByText('Off Budget').nextSibling).toHaveTextContent(/^-2\.3$/);
 });

@@ -8,7 +8,7 @@ import { Badge } from '@shared/ui/badge';
 import { Input } from '@shared/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared/ui/tooltip';
 import { SidebarMenuButton } from '@shared/ui/sidebar';
-import { getAccountTypeDefinition } from '@entities/account/model/accountTypes';
+import { isOnBudgetAccount } from '@entities/account/lib/on-budget-account';
 import { AccountGlyph } from '@entities/account/ui/AccountGlyph';
 import { useUiStore } from '@shared/store/useUiStore';
 import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
@@ -25,7 +25,8 @@ interface Account {
   BalanceConverted?: number;
   FutureImpactNative?: number;
   FutureImpactConverted?: number;
-  OnBudget?: boolean;
+  /** 0 or 1 when read from SQLite. */
+  OnBudget?: boolean | number;
 }
 
 interface UncategorizedData {
@@ -244,21 +245,9 @@ export const AccountsList = React.memo(function AccountsList({
   const [query, setQuery] = useState('');
 
   // Group accounts by persisted on/off budget flag, fallback to type defaults if missing
-  const onBudgetAccounts = accounts.filter((account) => {
-    if (typeof account.OnBudget === 'boolean') {
-      return account.OnBudget;
-    }
-    const accountTypeDef = getAccountTypeDefinition(account.Type);
-    return accountTypeDef?.budgetType !== 'always-off';
-  });
+  const onBudgetAccounts = accounts.filter(isOnBudgetAccount);
 
-  const offBudgetAccounts = accounts.filter((account) => {
-    if (typeof account.OnBudget === 'boolean') {
-      return !account.OnBudget;
-    }
-    const accountTypeDef = getAccountTypeDefinition(account.Type);
-    return accountTypeDef?.budgetType === 'always-off';
-  });
+  const offBudgetAccounts = accounts.filter((account) => !isOnBudgetAccount(account));
 
   const showSearch = accounts.length > ACCOUNT_SEARCH_THRESHOLD;
   const trimmed = query.trim().toLowerCase();

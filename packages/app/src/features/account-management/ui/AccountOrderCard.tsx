@@ -25,17 +25,11 @@ import { cn } from '@shared/lib/utils';
 import type { Account } from '@budgero/core/browser';
 import { useReorderAccounts } from '@entities/account/api/useAccounts';
 import { useActiveAccounts } from '@entities/account/api/useActiveAccounts';
+import { isOnBudgetAccount } from '@entities/account/lib/on-budget-account';
 import { AccountGlyph } from '@entities/account/ui/AccountGlyph';
-import { getAccountTypeDefinition } from '@entities/account/model/accountTypes';
 import { useUiStore } from '@shared/store/useUiStore';
 import { applyAccountOrder, sortAccountsByName } from '../lib/account-order';
 import { useAccountShortList } from '../model/useAccountShortList';
-
-function isOnBudget(account: Account): boolean {
-  if (typeof account.OnBudget === 'boolean') return account.OnBudget;
-  const def = getAccountTypeDefinition(account.Type);
-  return def?.budgetType !== 'always-off';
-}
 
 interface AccountRowProps {
   account: Account;
@@ -231,8 +225,8 @@ export function AccountOrderCard() {
 
   const { onBudget, offBudget } = React.useMemo(
     () => ({
-      onBudget: accounts.filter(isOnBudget),
-      offBudget: accounts.filter((a) => !isOnBudget(a)),
+      onBudget: accounts.filter(isOnBudgetAccount),
+      offBudget: accounts.filter((a) => !isOnBudgetAccount(a)),
     }),
     [accounts]
   );
