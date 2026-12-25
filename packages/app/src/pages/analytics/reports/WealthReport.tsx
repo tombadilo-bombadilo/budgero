@@ -11,6 +11,7 @@ import {
   buildMonthlyFlow,
   buildNetWorthSeries,
   buildRunway,
+  firstMonthKey,
   shiftMonthKey,
 } from '../analytics-model';
 import { linearForecast } from '../forecast';
@@ -86,14 +87,16 @@ export function WealthReport({ data, months, accountIds }: WealthReportProps) {
 
     const spendable = accountSet ? accounts : data.accounts.filter((account) => account.onBudget);
     const spendableIds = new Set(spendable.map((account) => account.id));
-    const balances = buildNetWorthSeries(
-      spendable,
-      data.allTxns.filter((txn) => spendableIds.has(txn.accountId)),
-      months,
-      valuation
-    );
+    const spendableTxns = data.allTxns.filter((txn) => spendableIds.has(txn.accountId));
+    const balances = buildNetWorthSeries(spendable, spendableTxns, months, valuation);
     const flows = buildMonthlyFlow(data.txns, months, spendableIds);
-    return { points: series, runway: buildRunway(balances, flows, MAX_RUNWAY_PROJECTION) };
+    // Months before the first transaction and the month in progress would
+    // pull the average down and make the money seem to last longer.
+    const runwayResult = buildRunway(balances, flows, MAX_RUNWAY_PROJECTION, {
+      firstMonth: firstMonthKey(spendableTxns),
+      currentMonth: valuation.currentMonth,
+    });
+    return { points: series, runway: runwayResult };
   }, [data.accounts, data.allTxns, data.txns, months, accountIds, valuation]);
 
   const forecast = useMemo(

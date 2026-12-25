@@ -98,6 +98,15 @@ export function monthKeysInRange(startDate: string, endDate: string): string[] {
   return keys;
 }
 
+/** The month of the earliest transaction, or null when there is none. */
+export function firstMonthKey(txns: AnalyticsTxn[]): string | null {
+  let first: string | null = null;
+  for (const { monthKey } of txns) {
+    if (first === null || monthKey < first) first = monthKey;
+  }
+  return first;
+}
+
 /** Shift a yyyy-MM key by a number of months (negative = back). */
 export function shiftMonthKey(monthKey: string, delta: number): string {
   const [year, month] = monthKey.split('-').map(Number);
@@ -698,7 +707,8 @@ export function buildCategoryPivot(
 export interface RunwayResult {
   /** Spendable balance at the end of the last period month (milliunits). */
   currentBalance: number;
-  /** Mean monthly spending over the period (milliunits). */
+  /** Mean monthly spending over the complete months of the period that have
+   * data (milliunits). See {@link burnMonths}. */
   avgMonthlySpend: number;
   /** Months the balance lasts at that burn; null = no spending (infinite). */
   runwayMonths: number | null;
@@ -709,17 +719,44 @@ export interface RunwayResult {
   history: { monthKey: string; runwayMonths: number | null }[];
 }
 
+export interface BurnWindow {
+  /** yyyy-MM of the first transaction in the accounts; null = none yet. */
+  firstMonth: string | null;
+  /** yyyy-MM of the month still in progress. */
+  currentMonth: string;
+}
+
 const RUNWAY_TRAILING_WINDOW = 3;
+
+/**
+ * The months a monthly average may count: from the first month with data up
+ * to, not including, the month still in progress. A month without spending in
+ * between is real and stays in. When the current month is all there is, it is
+ * the only sample available.
+ */
+function burnMonths(
+  flowPoints: MonthlyFlowPoint[],
+  { firstMonth, currentMonth }: BurnWindow
+): MonthlyFlowPoint[] {
+  const complete = flowPoints.filter(
+    ({ monthKey }) => firstMonth !== null && monthKey >= firstMonth && monthKey < currentMonth
+  );
+  return complete.length > 0
+    ? complete
+    : flowPoints.filter(({ monthKey }) => monthKey === currentMonth);
+}
 
 export function buildRunway(
   balancePoints: NetWorthPoint[],
   flowPoints: MonthlyFlowPoint[],
-  maxProjectionMonths: number
+  maxProjectionMonths: number,
+  burnWindow?: BurnWindow
 ): RunwayResult {
   const last = balancePoints.at(-1);
   const currentBalance = last?.netWorth ?? 0;
-  const monthCount = Math.max(1, flowPoints.length);
-  const totalSpend = flowPoints.reduce((sum, point) => sum + point.spending, 0);
+  const sample = burnWindow ? burnMonths(flowPoints, burnWindow) : flowPoints;
+  const monthCount = Math.max(1, sample.length);
+  const totalSpend = sample.reduce((sum, point) => sum + point.spending, 0);
   const avgMonthlySpend = Math.round(totalSpend / monthCount);
 
   const runwayMonths = avgMonthlySpend > 0 ? Math.max(0, currentBalance) / avgMonthlySpend : null;
