@@ -7,6 +7,7 @@ import type { LiabilityInfo, TransactionStats } from '../account-page.utils';
 import { FlowStat } from './FlowStat';
 
 export interface AccountSummaryCardsProps {
+  accountId: number;
   displayBalanceToday: number;
   /** Balance of cleared and reconciled transactions */
   displayClearedBalance: number;
@@ -21,6 +22,7 @@ export interface AccountSummaryCardsProps {
 }
 
 export const AccountSummaryCards = React.memo(function AccountSummaryCards({
+  accountId,
   displayBalanceToday,
   displayClearedBalance,
   transactionStats,
@@ -104,6 +106,8 @@ export const AccountSummaryCards = React.memo(function AccountSummaryCards({
           ) : (
             // The row button owns the padding so the whole strip opens the plan.
             <PayoffSimulator
+              // A payment tried on one loan must not carry over to the next.
+              key={accountId}
               outstanding={displayLiabilityInfo.outstanding}
               apr={displayLiabilityInfo.apr}
               aprSchedule={displayLiabilityInfo.aprSchedule}

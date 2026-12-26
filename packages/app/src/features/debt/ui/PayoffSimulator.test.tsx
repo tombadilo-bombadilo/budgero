@@ -59,4 +59,13 @@ describe('PayoffSimulator', () => {
     expect(row).not.toHaveTextContent('Payoff date');
     expect(row).not.toHaveTextContent('Interest (from now)');
   });
+
+  it('follows a changed payment of the account until one is tried', () => {
+    const plan = (initial: number) => (
+      <PayoffSimulator outstanding={10_000_000} apr={0} formatter={usd} initial={initial} />
+    );
+    const { rerender } = render(plan(1_000_000));
+    rerender(plan(500_000));
+    expect(screen.getByRole('button', { name: /payoff plan/i })).toHaveTextContent('$500.00/mo');
+  });
 });
