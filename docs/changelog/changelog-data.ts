@@ -22,7 +22,7 @@ export type ChangelogEntry = {
 export const changelogEntries: ChangelogEntry[] = [
   {
     version: 'v1.30.0',
-    date: 'December 24, 2026',
+    date: 'December 27, 2026',
     summary:
       'Fix a negative Ready to Assign in one place, merge payees that are the same, and set a default import template.',
     isLatest: true,
@@ -58,6 +58,12 @@ export const changelogEntries: ChangelogEntry[] = [
           'Click a group’s name to sort its categories by name. It sorts once, so you can still drag them afterwards.',
       },
       {
+        type: 'new',
+        title: 'Put transaction columns in your own order',
+        description:
+          'Drag a column header in a transaction table to move it. The order applies to all your accounts and devices, and Columns → Reset column order brings the standard order back.',
+      },
+      {
         type: 'improved',
         title: 'The import preview shows your real mapping',
         description:
@@ -75,10 +81,40 @@ export const changelogEntries: ChangelogEntry[] = [
         description: 'Typing a group’s name in a category picker now lists the categories in it.',
       },
       {
+        type: 'improved',
+        title: 'Category pickers follow your Planning order',
+        description:
+          'Categories and groups are now listed in the order you gave them in Planning, instead of by name.',
+      },
+      {
+        type: 'improved',
+        title: 'Previous and next month in the date picker',
+        description:
+          'Two arrows step through the months, so January no longer takes a month and a year change.',
+      },
+      {
         type: 'fixed',
         title: 'Repeating goals start in the month you are looking at',
         description:
           'A new goal that repeats every few months always started today, even when you set it up in another month.',
+      },
+      {
+        type: 'fixed',
+        title: 'Off-budget loans and credit cards are listed as off-budget',
+        description:
+          'The accounts menu kept them, and their balances, under On Budget. Ready to Assign was not affected.',
+      },
+      {
+        type: 'fixed',
+        title: 'A loan’s payment plan no longer shows another loan’s payment',
+        description:
+          'Trying a payment on one loan and then opening another kept the first loan’s amount on screen.',
+      },
+      {
+        type: 'fixed',
+        title: 'Runway is no longer too long',
+        description:
+          'The Wealth report counted months before your first transaction and the month still in progress, which made your money seem to last longer than it would.',
       },
       {
         type: 'fixed',
@@ -96,6 +132,18 @@ export const changelogEntries: ChangelogEntry[] = [
         title: 'Clearer messages',
         description:
           'A dashboard name that is already taken and a recurring transaction that was deleted on another device now get a clear explanation instead of a technical error.',
+      },
+    ],
+    acknowledgements: [
+      {
+        githubUsername: 'ysfce',
+        pullRequest: 229,
+        contribution: 'off-budget loans and credit cards in the accounts menu',
+      },
+      {
+        githubUsername: 'davidcelekli',
+        pullRequest: 225,
+        contribution: 'the runway calculation in the Wealth report',
       },
     ],
   },
