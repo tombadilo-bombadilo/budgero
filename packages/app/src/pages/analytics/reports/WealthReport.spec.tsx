@@ -115,6 +115,29 @@ describe('WealthReport runway', () => {
     expect(runway()).toHaveTextContent('until Apr 27 if income stopped');
   });
 
+  it('names the month the money runs out when that is years away', () => {
+    vi.setSystemTime(new Date(2026, 11, 31, 12));
+    // 1,000 a month and 60,000 left: five years.
+    renderReport([
+      opened('2026-10-01', 63_000),
+      spent('2026-10-10', 1000),
+      spent('2026-11-10', 1000),
+      spent('2026-12-10', 1000),
+    ]);
+    expect(runway()).toHaveTextContent('until Dec 31 if income stopped');
+  });
+
+  it('gives no end date when the money lasts longer than ten years', () => {
+    vi.setSystemTime(new Date(2026, 11, 31, 12));
+    renderReport([
+      opened('2026-10-01', 300_000),
+      spent('2026-10-10', 1000),
+      spent('2026-11-10', 1000),
+    ]);
+    expect(runway()).toHaveTextContent('10+ years');
+    expect(runway()).not.toHaveTextContent('until');
+  });
+
   it('is not stretched on the first day of a month', () => {
     vi.setSystemTime(new Date(2027, 0, 1, 12));
     renderReport(

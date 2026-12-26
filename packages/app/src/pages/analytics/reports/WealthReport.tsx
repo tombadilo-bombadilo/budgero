@@ -41,7 +41,7 @@ import { useNetWorthValuation } from '../useNetWorthValuation';
 type WealthMode = 'assets-debt' | 'change' | 'forecast' | 'by-type';
 
 const FORECAST_HORIZON = 6;
-const MAX_RUNWAY_PROJECTION = 36;
+const MAX_RUNWAY_PROJECTION = 120; // past this the tile says "10+ years" without a date
 
 function formatRunway(months: number | null): string {
   if (months === null) return '∞';
@@ -335,7 +335,7 @@ export function WealthReport({ data, months, accountIds }: WealthReportProps) {
   );
 
   const runsOut =
-    runway.runwayMonths !== null && runway.projection.length > 1
+    runway.projection.length > 1 && runway.projection[runway.projection.length - 1].balance === 0
       ? shortMonthLabel(runway.projection[runway.projection.length - 1].monthKey)
       : null;
 

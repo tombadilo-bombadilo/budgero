@@ -114,7 +114,7 @@ export const changelogEntries: ChangelogEntry[] = [
         type: 'fixed',
         title: 'Runway is no longer too long',
         description:
-          'The Wealth report counted months before your first transaction and the month still in progress, which made your money seem to last longer than it would.',
+          'The Wealth report counted months before your first transaction and the month still in progress, which made your money seem to last longer than it would. The end date is now also right when the money lasts more than three years.',
       },
       {
         type: 'fixed',
