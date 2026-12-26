@@ -330,6 +330,7 @@ export function SearchableCategorySelect({
         ? readyToAssignLabel
         : categoriesData.find((c) => c.ID === selectedCategoryId)?.Name || '';
 
+    // Groups and categories arrive in the Planning view's order: keep it.
     const processedGroups = categoryGroupsData
       .map((group) => {
         const catsInGroup = categoriesData
@@ -338,8 +339,7 @@ export function SearchableCategorySelect({
           .filter((cat) => (excludeCategoryId ? cat.ID !== excludeCategoryId : true))
           .filter((cat) =>
             onlyPositiveAvailable ? (availableByCategory.get(cat.ID) ?? 0) > 0 : true
-          )
-          .sort((a, b) => a.Name.localeCompare(b.Name));
+          );
 
         return catsInGroup.length > 0
           ? {
@@ -351,8 +351,7 @@ export function SearchableCategorySelect({
       })
       .filter(
         (group): group is { id: number; name: string; categories: Category[] } => group !== null
-      )
-      .sort((a, b) => a.name.localeCompare(b.name));
+      );
 
     return {
       groupedCategories: processedGroups,
