@@ -139,6 +139,7 @@ msgstr "\"{0}\" was removed and cleared from transactions."
 msgid "\"{accountName}\" and the new account \"{newName}\" ({currency}) are in different currencies. Give \"{accountName}\" its own account in Configuration."
 msgstr "\"{accountName}\" and the new account \"{newName}\" ({currency}) are in different currencies. Give \"{accountName}\" its own account in Configuration."
 
+#: src/features/payees/ui/MergePayeesButton.tsx
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "“{alsoMerges}” already exists. These will be merged into it."
 msgstr "“{alsoMerges}” already exists. These will be merged into it."
@@ -497,6 +498,11 @@ msgstr "{0, plural, one {Matched Ready to Assign for # month.} other {Matched Re
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "{0, plural, one {Merge # group} other {Merge # groups}}"
 msgstr "{0, plural, one {Merge # group} other {Merge # groups}}"
+
+#. placeholder {0}: selected.length
+#: src/features/payees/ui/MergePayeesButton.tsx
+msgid "{0, plural, one {Merge # payee} other {Merge # payees}}"
+msgstr "{0, plural, one {Merge # payee} other {Merge # payees}}"
 
 #. placeholder {0}: result.processed
 #: src/pages/settings/push-api/usePushApiState.ts
@@ -1889,6 +1895,7 @@ msgstr "{unsafeTransactionCount, plural, one {# transaction contains an amount o
 msgid "{upcomingCount} upcoming"
 msgstr "{upcomingCount} upcoming"
 
+#: src/features/payees/ui/MergePayeesButton.tsx
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "{UsageCount, plural, one {# transaction} other {# transactions}}"
 msgstr "{UsageCount, plural, one {# transaction} other {# transactions}}"
@@ -4224,6 +4231,10 @@ msgstr "All transactions and assignments were moved to the selected category."
 msgid "All transactions have a date again"
 msgstr "All transactions have a date again"
 
+#: src/features/payees/ui/MergePayeesButton.tsx
+msgid "All transactions of these payees get the new name."
+msgstr "All transactions of these payees get the new name."
+
 #. placeholder {0}: currentCategoryTotalTransactions !== undefined && ` (${currentCategoryTotalTransactions})`
 #: src/features/category-management/ui/DeleteCategoryDialog.tsx
 msgid "All transactions{0}, including split lines"
@@ -5907,6 +5918,7 @@ msgstr "Canadian Dollar"
 #: src/features/goal-management/ui/GoalForm.tsx
 #: src/features/goal-management/ui/GoalSection.tsx
 #: src/features/labels/ui/LabelCombobox.tsx
+#: src/features/payees/ui/MergePayeesButton.tsx
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 #: src/features/reports/ui/notebook/FilterEditor.tsx
@@ -7543,6 +7555,7 @@ msgstr "Could not load duplicate transaction settings."
 msgid "Could not load income categories."
 msgstr "Could not load income categories."
 
+#: src/features/payees/ui/MergePayeesButton.tsx
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "Could not merge payees"
 msgstr "Could not merge payees"
@@ -13911,11 +13924,16 @@ msgstr "Memo: {shown}"
 msgid "Merchant or counterparty name"
 msgstr "Merchant or counterparty name"
 
+#: src/features/payees/ui/MergePayeesButton.tsx
+msgid "Merge"
+msgstr "Merge"
+
 #. placeholder {0}: choice.name
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "Merge into {0}"
 msgstr "Merge into {0}"
 
+#: src/features/payees/ui/MergePayeesButton.tsx
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "Merge payees"
 msgstr "Merge payees"
@@ -13924,6 +13942,7 @@ msgstr "Merge payees"
 msgid "Merge similar payees"
 msgstr "Merge similar payees"
 
+#: src/features/payees/ui/MergePayeesButton.tsx
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "Merging..."
 msgstr "Merging..."
@@ -14768,6 +14787,10 @@ msgstr "New password must be different from current password"
 #: src/pages/settings/SecurityPage.tsx
 msgid "New passwords do not match"
 msgstr "New passwords do not match"
+
+#: src/features/payees/ui/MergePayeesButton.tsx
+msgid "New payee name"
+msgstr "New payee name"
 
 #: src/app/layout/desktop-shell/constants.ts
 #: src/pages/reports/question/NotebookQuestionView.tsx
@@ -16982,6 +17005,10 @@ msgstr "Payees"
 msgid "Payees ({count})"
 msgstr "Payees ({count})"
 
+#: src/features/payees/ui/MergePayeesButton.tsx
+msgid "Payees merged into “{name}”"
+msgstr "Payees merged into “{name}”"
+
 #: src/pages/admin/AdminDashboard.tsx
 msgid "Paying subscribers"
 msgstr "Paying subscribers"
@@ -18848,6 +18875,10 @@ msgstr "Rename failed"
 msgid "Rename search"
 msgstr "Rename search"
 
+#: src/pages/settings/PayeesPage.tsx
+msgid "Rename, merge or remove payees."
+msgstr "Rename, merge or remove payees."
+
 #: src/pages/admin/RecentActivityCard.tsx
 msgid "Renewal payment {amount}"
 msgstr "Renewal payment {amount}"
@@ -20359,6 +20390,10 @@ msgstr "Select preset"
 #: src/pages/settings/ai/ProviderSection.tsx
 msgid "Select provider"
 msgstr "Select provider"
+
+#: src/pages/settings/PayeesPage.tsx
+msgid "Select rows to merge or remove several at once."
+msgstr "Select rows to merge or remove several at once."
 
 #: src/features/settings/directory-manager/DirectoryTable.tsx
 msgid "Select rows to remove several at once."
@@ -24366,6 +24401,7 @@ msgstr "Undo"
 msgid "Undo a run"
 msgstr "Undo a run"
 
+#: src/features/payees/ui/MergePayeesButton.tsx
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "Undo brings the old names back."
 msgstr "Undo brings the old names back."

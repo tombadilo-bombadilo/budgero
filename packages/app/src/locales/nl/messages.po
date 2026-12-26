@@ -137,6 +137,7 @@ msgstr "\"{0}\" is verwijderd en gewist uit transacties."
 msgid "\"{accountName}\" and the new account \"{newName}\" ({currency}) are in different currencies. Give \"{accountName}\" its own account in Configuration."
 msgstr "\"{accountName}\" en de nieuwe rekening \"{newName}\" ({currency}) hebben verschillende valuta. Geef \"{accountName}\" een eigen rekening in Configuratie."
 
+#: src/features/payees/ui/MergePayeesButton.tsx
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "“{alsoMerges}” already exists. These will be merged into it."
 msgstr "“{alsoMerges}” bestaat al. Deze worden daarmee samengevoegd."
@@ -495,6 +496,11 @@ msgstr "{0, plural, one {Te verdelen voor # maand komt overeen.} other {Te verde
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "{0, plural, one {Merge # group} other {Merge # groups}}"
 msgstr "{0, plural, one {# groep samenvoegen} other {# groepen samenvoegen}}"
+
+#. placeholder {0}: selected.length
+#: src/features/payees/ui/MergePayeesButton.tsx
+msgid "{0, plural, one {Merge # payee} other {Merge # payees}}"
+msgstr "{0, plural, one {# begunstigde samenvoegen} other {# begunstigden samenvoegen}}"
 
 #. placeholder {0}: result.processed
 #: src/pages/settings/push-api/usePushApiState.ts
@@ -1887,6 +1893,7 @@ msgstr "{unsafeTransactionCount, plural, one {# transactie bevat een bedrag buit
 msgid "{upcomingCount} upcoming"
 msgstr "{upcomingCount} gepland"
 
+#: src/features/payees/ui/MergePayeesButton.tsx
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "{UsageCount, plural, one {# transaction} other {# transactions}}"
 msgstr "{UsageCount, plural, one {# transactie} other {# transacties}}"
@@ -4222,6 +4229,10 @@ msgstr "Alle transacties en toewijzingen zijn verplaatst naar de geselecteerde c
 msgid "All transactions have a date again"
 msgstr "Alle transacties hebben weer een datum"
 
+#: src/features/payees/ui/MergePayeesButton.tsx
+msgid "All transactions of these payees get the new name."
+msgstr "Alle transacties van deze begunstigden krijgen de nieuwe naam."
+
 #. placeholder {0}: currentCategoryTotalTransactions !== undefined && ` (${currentCategoryTotalTransactions})`
 #: src/features/category-management/ui/DeleteCategoryDialog.tsx
 msgid "All transactions{0}, including split lines"
@@ -5905,6 +5916,7 @@ msgstr "Canadese dollar"
 #: src/features/goal-management/ui/GoalForm.tsx
 #: src/features/goal-management/ui/GoalSection.tsx
 #: src/features/labels/ui/LabelCombobox.tsx
+#: src/features/payees/ui/MergePayeesButton.tsx
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 #: src/features/reports/ui/notebook/FilterEditor.tsx
@@ -7541,6 +7553,7 @@ msgstr "Instellingen voor dubbele transacties konden niet worden geladen."
 msgid "Could not load income categories."
 msgstr "De inkomstencategorieën konden niet worden geladen."
 
+#: src/features/payees/ui/MergePayeesButton.tsx
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "Could not merge payees"
 msgstr "Begunstigden konden niet worden samengevoegd"
@@ -13909,11 +13922,16 @@ msgstr "Memo: {shown}"
 msgid "Merchant or counterparty name"
 msgstr "Naam van winkel of tegenpartij"
 
+#: src/features/payees/ui/MergePayeesButton.tsx
+msgid "Merge"
+msgstr "Samenvoegen"
+
 #. placeholder {0}: choice.name
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "Merge into {0}"
 msgstr "Samenvoegen tot {0}"
 
+#: src/features/payees/ui/MergePayeesButton.tsx
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "Merge payees"
 msgstr "Begunstigden samenvoegen"
@@ -13922,6 +13940,7 @@ msgstr "Begunstigden samenvoegen"
 msgid "Merge similar payees"
 msgstr "Vergelijkbare begunstigden samenvoegen"
 
+#: src/features/payees/ui/MergePayeesButton.tsx
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "Merging..."
 msgstr "Samenvoegen..."
@@ -14766,6 +14785,10 @@ msgstr "Het nieuwe wachtwoord moet verschillen van het huidige wachtwoord"
 #: src/pages/settings/SecurityPage.tsx
 msgid "New passwords do not match"
 msgstr "De nieuwe wachtwoorden komen niet overeen"
+
+#: src/features/payees/ui/MergePayeesButton.tsx
+msgid "New payee name"
+msgstr "Nieuwe naam van begunstigde"
 
 #: src/app/layout/desktop-shell/constants.ts
 #: src/pages/reports/question/NotebookQuestionView.tsx
@@ -16980,6 +17003,10 @@ msgstr "Begunstigden"
 msgid "Payees ({count})"
 msgstr "Begunstigden ({count})"
 
+#: src/features/payees/ui/MergePayeesButton.tsx
+msgid "Payees merged into “{name}”"
+msgstr "Begunstigden samengevoegd tot ‘{name}’"
+
 #: src/pages/admin/AdminDashboard.tsx
 msgid "Paying subscribers"
 msgstr "Betalende abonnees"
@@ -18846,6 +18873,10 @@ msgstr "Hernoemen mislukt"
 msgid "Rename search"
 msgstr "Zoekopdracht hernoemen"
 
+#: src/pages/settings/PayeesPage.tsx
+msgid "Rename, merge or remove payees."
+msgstr "Hernoem, voeg samen of verwijder begunstigden."
+
 #: src/pages/admin/RecentActivityCard.tsx
 msgid "Renewal payment {amount}"
 msgstr "Verlengingsbetaling {amount}"
@@ -20357,6 +20388,10 @@ msgstr "Selecteer voorinstelling"
 #: src/pages/settings/ai/ProviderSection.tsx
 msgid "Select provider"
 msgstr "Selecteer provider"
+
+#: src/pages/settings/PayeesPage.tsx
+msgid "Select rows to merge or remove several at once."
+msgstr "Selecteer rijen om er meerdere tegelijk samen te voegen of te verwijderen."
 
 #: src/features/settings/directory-manager/DirectoryTable.tsx
 msgid "Select rows to remove several at once."
@@ -24364,6 +24399,7 @@ msgstr "Ongedaan maken"
 msgid "Undo a run"
 msgstr "Een uitvoering ongedaan maken"
 
+#: src/features/payees/ui/MergePayeesButton.tsx
 #: src/features/payees/ui/PayeeCleanupCard.tsx
 msgid "Undo brings the old names back."
 msgstr "Ongedaan maken zet de oude namen terug."

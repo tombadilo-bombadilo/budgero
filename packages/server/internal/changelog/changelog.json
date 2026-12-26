@@ -13,7 +13,7 @@
       {
         "type": "new",
         "title": "Merge payees that are really the same",
-        "description": "Banks add codes and store numbers to names, so one shop turns into many payees. Settings → Payees now shows the ones that look alike. Tick the groups you want, check the name and merge them all at once. Nothing is merged without you, and one Undo brings the old names back."
+        "description": "Banks add codes and store numbers to names, so one shop turns into many payees. Settings → Payees now shows the ones that look alike. Tick the groups you want, check the name and merge them all at once. Or select any payees in the list, click Merge and type the new name. Nothing is merged without you, and one Undo brings the old names back."
       },
       {
         "type": "new",

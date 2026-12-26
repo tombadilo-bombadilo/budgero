@@ -19,7 +19,7 @@ import {
 } from '@shared/ui/dialog';
 import { Input } from '@shared/ui/input';
 import { Label } from '@shared/ui/label';
-import { findSimilarPayees, type SimilarPayeeGroup } from '../lib/similar-payees';
+import { findPayeeOutside, findSimilarPayees, type SimilarPayeeGroup } from '../lib/similar-payees';
 
 interface PayeeCleanupCardProps {
   budgetId: number;
@@ -205,13 +205,7 @@ interface PayeeGroupItemProps {
 function PayeeGroupItem({ group, choice, payees, onChange }: PayeeGroupItemProps) {
   const { t } = useLingui();
   const variantId = useId();
-  const target = choice.name.trim().toLowerCase();
-  const included = new Set(includedNames(group, choice).map((name) => name.toLowerCase()));
-  // Renaming into a payee outside the ticked names merges with that one too.
-  const alsoMerges =
-    target && !included.has(target)
-      ? payees.find((payee) => payee.Name.toLowerCase() === target)?.Name
-      : undefined;
+  const alsoMerges = findPayeeOutside(payees, includedNames(group, choice), choice.name);
 
   return (
     <li className="space-y-2 rounded-lg border p-3">

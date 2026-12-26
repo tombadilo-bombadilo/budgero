@@ -62,7 +62,8 @@ function isMixedCase(name: string): boolean {
   return name !== name.toUpperCase() && name.slice(1) !== name.slice(1).toUpperCase();
 }
 
-function suggestName(variants: readonly PayeeVariant[]): string {
+/** The best name for payees that become one. */
+export function suggestPayeeName(variants: readonly PayeeVariant[]): string {
   const uses = new Map<string, number>();
   for (const { Name, UsageCount } of variants) {
     const clean = cleanPayeeName(Name);
@@ -80,6 +81,17 @@ function suggestName(variants: readonly PayeeVariant[]): string {
   )[0][0];
 }
 
+/** The existing payee called `target` that is not one of `names`: a merge would include it too. */
+export function findPayeeOutside(
+  payees: readonly PayeeVariant[],
+  names: readonly string[],
+  target: string
+): string | undefined {
+  const wanted = target.trim().toLowerCase();
+  if (!wanted || names.some((name) => name.toLowerCase() === wanted)) return undefined;
+  return payees.find((payee) => payee.Name.toLowerCase() === wanted)?.Name;
+}
+
 /** Payees that look like the same merchant under different names, most used groups first. */
 export function findSimilarPayees(payees: readonly PayeeVariant[]): SimilarPayeeGroup[] {
   const byKey = new Map<string, PayeeVariant[]>();
@@ -94,7 +106,7 @@ export function findSimilarPayees(payees: readonly PayeeVariant[]): SimilarPayee
     .filter(([, variants]) => variants.length > 1)
     .map(([key, variants]) => ({
       key,
-      suggestedName: suggestName(variants),
+      suggestedName: suggestPayeeName(variants),
       variants: [...variants].sort(
         (a, b) => b.UsageCount - a.UsageCount || a.Name.localeCompare(b.Name)
       ),
