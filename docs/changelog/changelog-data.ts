@@ -93,6 +93,12 @@ export const changelogEntries: ChangelogEntry[] = [
           'Two arrows step through the months, so January no longer takes a month and a year change.',
       },
       {
+        type: 'improved',
+        title: 'A shorter settings menu on phones',
+        description:
+          'Opening a section now closes the one that was open, so there is less to scroll.',
+      },
+      {
         type: 'fixed',
         title: 'Repeating goals start in the month you are looking at',
         description:
