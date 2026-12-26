@@ -25,7 +25,10 @@ function renderButton(selected: PayeeListItem[]) {
 }
 
 describe('MergePayeesButton', () => {
-  beforeEach(() => mock.merge.mockReset().mockResolvedValue(undefined));
+  beforeEach(() => {
+    mock.merge.mockReset().mockResolvedValue(undefined);
+    mock.toastError.mockReset();
+  });
 
   it('needs at least two payees', () => {
     renderButton(PAYEES.slice(0, 1));
