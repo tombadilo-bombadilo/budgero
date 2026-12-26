@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import type { TransactionColumnId } from '@features/transactions/lib/table-columns';
 
 export interface ColumnWidths {
   checkbox: number;
@@ -47,23 +48,7 @@ const MIN_WIDTHS: ColumnWidths = {
 
 const STORAGE_KEY = 'transaction-table-column-widths';
 
-export interface ColumnVisibility {
-  hideAccountColumn: boolean;
-  showBalanceColumn?: boolean;
-  showExchangeRateColumn?: boolean;
-  showLabelColumn?: boolean;
-  showMemoColumn?: boolean;
-  showPayeeColumn?: boolean;
-}
-
-export function useColumnResize({
-  hideAccountColumn,
-  showBalanceColumn = false,
-  showExchangeRateColumn = false,
-  showLabelColumn = true,
-  showMemoColumn = true,
-  showPayeeColumn = true,
-}: ColumnVisibility) {
+export function useColumnResize(columns: readonly TransactionColumnId[]) {
   const [columnWidths, setColumnWidths] = useState<ColumnWidths>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -102,19 +87,10 @@ export function useColumnResize({
   }, []);
 
   // Calculate total width for table min-width
-  const totalWidth =
-    columnWidths.checkbox +
-    columnWidths.date +
-    (showMemoColumn ? columnWidths.memo : 0) +
-    (hideAccountColumn ? 0 : columnWidths.account) +
-    (showPayeeColumn ? columnWidths.payee : 0) +
-    (showLabelColumn ? columnWidths.label : 0) +
-    columnWidths.category +
-    columnWidths.inflow +
-    columnWidths.outflow +
-    (showExchangeRateColumn ? columnWidths.exchangeRate : 0) +
-    (showBalanceColumn ? columnWidths.balance : 0) +
-    columnWidths.status;
+  const totalWidth = columns.reduce(
+    (sum, column) => sum + columnWidths[column],
+    columnWidths.checkbox + columnWidths.status
+  );
 
   return {
     columnWidths,

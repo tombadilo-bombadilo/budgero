@@ -9137,9 +9137,17 @@ msgstr "Downloaden…"
 msgid "Drag {0} to reorder"
 msgstr "Sleep {0} om de volgorde te wijzigen"
 
+#: src/features/transactions/ui/TransactionColumnsMenu.tsx
+msgid "Drag a column header in the table to move it."
+msgstr "Sleep een kolomkop in de tabel om die te verplaatsen."
+
 #: src/features/account-management/ui/AccountOrderCard.tsx
 msgid "Drag accounts to set their order in the sidebar and the mobile navigation, or sort them by name. On-budget and off-budget accounts are ordered separately."
 msgstr "Sleep rekeningen om hun volgorde in de zijbalk en de mobiele navigatie te bepalen, of sorteer ze op naam. Rekeningen binnen en buiten het budget worden apart geordend."
+
+#: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
+msgid "Drag to move the column, or press Shift+Left or Shift+Right."
+msgstr "Sleep om de kolom te verplaatsen, of druk op Shift+Links of Shift+Rechts."
 
 #. placeholder {0}: t(SUPPORTED_IMPORT_FORMATS_LABEL)
 #: src/features/import/ui/GlobalImportDropHandler.tsx
@@ -14855,6 +14863,7 @@ msgstr "Volgende datum"
 #: src/pages/budgeting/BudgetingPage.mobile.tsx
 #: src/pages/settlement/components/SettlementPeriodPicker.tsx
 #: src/shared/lib/search-query-parser.ts
+#: src/shared/ui/MonthYearCalendar.tsx
 msgid "Next month"
 msgstr "Volgende maand"
 
@@ -17685,6 +17694,7 @@ msgstr "Vorige"
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 #: src/pages/budgeting/BudgetingPage.mobile.tsx
 #: src/pages/settlement/components/SettlementPeriodPicker.tsx
+#: src/shared/ui/MonthYearCalendar.tsx
 msgid "Previous month"
 msgstr "Vorige maand"
 
@@ -18984,6 +18994,10 @@ msgstr "Budgero resetten"
 #: src/app/startup/screens.tsx
 msgid "Reset Budgero?"
 msgstr "Budgero resetten?"
+
+#: src/features/transactions/ui/TransactionColumnsMenu.tsx
+msgid "Reset column order"
+msgstr "Kolomvolgorde herstellen"
 
 #: src/pages/admin/admin-users/ActionDialog.tsx
 msgid "Reset Data"

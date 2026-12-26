@@ -95,6 +95,9 @@ export function ResizeHandle({ column, onResize }: ResizeHandleProps) {
         'pointer-coarse:-right-3 pointer-coarse:w-6'
       )}
       onPointerDown={handlePointerDown}
+      // Resizing must not start a drag of the whole column.
+      onMouseDown={(e) => e.stopPropagation()}
+      onTouchStart={(e) => e.stopPropagation()}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}

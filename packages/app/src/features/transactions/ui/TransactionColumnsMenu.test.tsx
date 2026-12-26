@@ -1,7 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_TRANSACTION_TABLE_COLUMNS } from '@features/transactions/lib/table-columns';
+import {
+  DEFAULT_TRANSACTION_TABLE_COLUMNS,
+  moveColumn,
+  TRANSACTION_COLUMNS,
+  type TransactionTableColumns,
+} from '@features/transactions/lib/table-columns';
 import { TransactionColumnsMenu } from './TransactionColumnsMenu';
 
 describe('TransactionColumnsMenu', () => {
@@ -37,5 +42,27 @@ describe('TransactionColumnsMenu', () => {
     // The menu stays open between choices.
     await user.click(screen.getByRole('menuitemcheckbox', { name: 'Label' }));
     expect(onToggleLabelColumn).toHaveBeenCalledTimes(1);
+  });
+
+  it('puts moved columns back', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const menu = (order: TransactionTableColumns['order']) => (
+      <TransactionColumnsMenu
+        columns={{ ...DEFAULT_TRANSACTION_TABLE_COLUMNS, order }}
+        onChange={onChange}
+        showLabelColumn
+        onToggleLabelColumn={() => {}}
+        showBalanceColumn={false}
+        onToggleBalanceColumn={() => {}}
+      />
+    );
+    const { rerender } = render(menu(TRANSACTION_COLUMNS));
+    await user.click(screen.getByRole('button', { name: /Columns/ }));
+    const reset = () => screen.getByRole('menuitem', { name: 'Reset column order' });
+    expect(reset()).toHaveAttribute('aria-disabled', 'true');
+    rerender(menu(moveColumn(TRANSACTION_COLUMNS, 'category', 'date')));
+    await user.click(reset());
+    expect(onChange).toHaveBeenCalledWith({ order: TRANSACTION_COLUMNS });
   });
 });

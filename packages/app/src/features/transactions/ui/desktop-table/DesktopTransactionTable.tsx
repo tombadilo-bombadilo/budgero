@@ -9,6 +9,11 @@ import type {
   TransactionSortColumn,
   TransactionSortState,
 } from '@features/transactions/lib/transaction-sort';
+import {
+  moveColumn,
+  TRANSACTION_COLUMNS,
+  type TransactionColumnId,
+} from '@features/transactions/lib/table-columns';
 import { TransactionTableHeader } from './TransactionTableHeader';
 import { TransactionTableBody } from './TransactionTableBody';
 import { SplitDetailsDialog } from './SplitDetailsDialog';
@@ -66,6 +71,10 @@ export interface DesktopTransactionTableProps {
   showPayeeColumn?: boolean;
   /** Memos wrap onto several lines; rows grow to fit. */
   wrapMemo?: boolean;
+  /** Order of the movable columns, hidden ones included. */
+  columnOrder?: readonly TransactionColumnId[];
+  /** Lets the headers be dragged into another order. */
+  onColumnOrderChange?: (order: TransactionColumnId[]) => void;
   editorDirectories: TransactionEditorDirectories;
   budgetId: number;
   scrollResetKey: string;
@@ -108,6 +117,8 @@ export function DesktopTransactionTable({
   showMemoColumn = true,
   showPayeeColumn = true,
   wrapMemo = false,
+  columnOrder = TRANSACTION_COLUMNS,
+  onColumnOrderChange,
   editorDirectories,
   budgetId,
   scrollResetKey,
@@ -138,14 +149,32 @@ export function DesktopTransactionTable({
   );
   const handleDeactivateCell = useCallback(() => setEditingCell(null), []);
 
-  const { columnWidths, handleResize, totalWidth } = useColumnResize({
+  const columns = useMemo(() => {
+    const hidden: Partial<Record<TransactionColumnId, boolean>> = {
+      account: hideAccountColumn,
+      memo: !showMemoColumn,
+      payee: !showPayeeColumn,
+      label: !showLabelColumn,
+      exchangeRate: !showExchangeRateColumn,
+      balance: !showBalanceColumn,
+    };
+    return columnOrder.filter((column) => !hidden[column]);
+  }, [
+    columnOrder,
     hideAccountColumn,
-    showBalanceColumn,
-    showExchangeRateColumn,
-    showLabelColumn,
     showMemoColumn,
     showPayeeColumn,
-  });
+    showLabelColumn,
+    showExchangeRateColumn,
+    showBalanceColumn,
+  ]);
+  const { columnWidths, handleResize, totalWidth } = useColumnResize(columns);
+
+  const handleMoveColumn = useCallback(
+    (column: TransactionColumnId, target: TransactionColumnId) =>
+      onColumnOrderChange?.(moveColumn(columnOrder, column, target)),
+    [columnOrder, onColumnOrderChange]
+  );
 
   const {
     viewportRef,
@@ -240,15 +269,6 @@ export function DesktopTransactionTable({
     scrollToRow,
   });
 
-  const columnCount =
-    6 +
-    (showMemoColumn ? 1 : 0) +
-    (showPayeeColumn ? 1 : 0) +
-    (hideAccountColumn ? 0 : 1) +
-    (showLabelColumn ? 1 : 0) +
-    (showExchangeRateColumn ? 1 : 0) +
-    (showBalanceColumn ? 1 : 0);
-
   const isInlineAddOpen = !!inlineAdd;
   useEffect(() => {
     if (!isInlineAddOpen) return;
@@ -298,12 +318,8 @@ export function DesktopTransactionTable({
             style={{ minWidth: totalWidth, tableLayout: 'fixed' }}
           >
             <TransactionTableHeader
-              hideAccountColumn={hideAccountColumn}
-              showBalanceColumn={showBalanceColumn}
-              showLabelColumn={showLabelColumn}
-              showExchangeRateColumn={showExchangeRateColumn}
-              showMemoColumn={showMemoColumn}
-              showPayeeColumn={showPayeeColumn}
+              columns={columns}
+              onMoveColumn={onColumnOrderChange && handleMoveColumn}
               allPageRowsSelected={allRowsSelected}
               somePageRowsSelected={someRowsSelected}
               onToggleSelectPage={handleToggleSelectAll}
@@ -318,19 +334,13 @@ export function DesktopTransactionTable({
               rowOffset={startIndex}
               topSpacerHeight={topSpacerHeight}
               bottomSpacerHeight={bottomSpacerHeight}
-              columnCount={columnCount}
               rowSelection={rowSelection}
               isPending={isPending}
               pendingId={pendingId}
               budgetId={budgetId}
-              hideAccountColumn={hideAccountColumn}
+              columns={columns}
               hideSecondaryAmounts={hideSecondaryAmounts}
-              showBalanceColumn={showBalanceColumn}
               hideRunningBalance={sort !== null}
-              showLabelColumn={showLabelColumn}
-              showExchangeRateColumn={showExchangeRateColumn}
-              showMemoColumn={showMemoColumn}
-              showPayeeColumn={showPayeeColumn}
               wrapMemo={wrapMemo}
               editorDirectories={editorDirectories}
               editingCell={editingCell}
@@ -355,13 +365,7 @@ export function DesktopTransactionTable({
                   <InlineTransactionRow
                     budgetId={budgetId}
                     accountId={inlineAdd.accountId}
-                    hideAccountColumn={hideAccountColumn}
-                    showLabelColumn={showLabelColumn}
-                    showExchangeRateColumn={showExchangeRateColumn}
-                    showBalanceColumn={showBalanceColumn}
-                    showMemoColumn={showMemoColumn}
-                    showPayeeColumn={showPayeeColumn}
-                    columnCount={columnCount}
+                    columns={columns}
                     editorDirectories={editorDirectories}
                     onClose={inlineAdd.onClose}
                   />

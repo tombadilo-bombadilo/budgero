@@ -150,11 +150,7 @@ function renderRow(overrides: Partial<React.ComponentProps<typeof InlineTransact
   const props = {
     budgetId: 1,
     accountId: 1,
-    hideAccountColumn: true,
-    showLabelColumn: false,
-    showExchangeRateColumn: false,
-    showBalanceColumn: false,
-    columnCount: 8,
+    columns: ['date', 'memo', 'payee', 'category', 'inflow', 'outflow'] as const,
     editorDirectories: directories,
     onClose: vi.fn(),
     ...overrides,

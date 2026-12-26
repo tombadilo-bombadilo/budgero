@@ -47,6 +47,12 @@ import {
   type SplitLine,
 } from '@features/transactions/ui/form';
 import { PayeeSelectCell } from '@features/transactions/ui/cells/PayeeSelectCell';
+import {
+  detailRowCells,
+  FIXED_COLUMN_COUNT,
+  type TransactionColumnId,
+} from '@features/transactions/lib/table-columns';
+import { cn } from '@shared/lib/utils';
 import { resolveCategoryId } from '@features/transactions/lib/category-selection';
 import type { TransactionEditorDirectories } from './transaction-editor-types';
 
@@ -54,14 +60,8 @@ interface InlineTransactionRowProps {
   budgetId: number;
   /** The register's account; the Account cell picks one when absent (all-accounts view). */
   accountId?: number;
-  hideAccountColumn: boolean;
-  showLabelColumn: boolean;
-  showExchangeRateColumn: boolean;
-  showBalanceColumn: boolean;
-  /** Memo and Payee can be hidden (register column options); hidden cells aren't entered here either. */
-  showMemoColumn?: boolean;
-  showPayeeColumn?: boolean;
-  columnCount: number;
+  /** The register's columns, in order; hidden ones aren't entered here either. */
+  columns: readonly TransactionColumnId[];
   editorDirectories: TransactionEditorDirectories;
   onClose: () => void;
 }
@@ -81,13 +81,7 @@ function localizerFor(currency: string, numberFormat: string | undefined): Intl.
 export function InlineTransactionRow({
   budgetId,
   accountId,
-  hideAccountColumn,
-  showLabelColumn,
-  showExchangeRateColumn,
-  showBalanceColumn,
-  showMemoColumn = true,
-  showPayeeColumn = true,
-  columnCount,
+  columns,
   editorDirectories,
   onClose,
 }: InlineTransactionRowProps) {
@@ -422,20 +416,40 @@ export function InlineTransactionRow({
   const otherAmountValue =
     otherAmount ?? (transferAccount && isInflow ? sentAuto : form.convertedAmount);
 
-  // Cells before the Inflow column, and after the Outflow column, so detail rows
-  // can line up with the register's columns.
-  const leadingColumns =
-    3 +
-    (showMemoColumn ? 1 : 0) +
-    (showPayeeColumn ? 1 : 0) +
-    (hideAccountColumn ? 0 : 1) +
-    (showLabelColumn ? 1 : 0);
-  const trailingCells = (
-    <>
-      {showExchangeRateColumn && <TableCell />}
-      {showBalanceColumn && <TableCell />}
-    </>
-  );
+  const columnCount = columns.length + FIXED_COLUMN_COUNT;
+  const detailCells = detailRowCells(columns);
+  const textCellIndex = detailCells.findIndex((cell) => cell.kind === 'text');
+  /** A row under the entry row: a text, and amounts under their own columns. */
+  const renderDetailCells = (
+    text: React.ReactNode,
+    renderAmount: (kind: 'inflow' | 'outflow') => React.ReactNode
+  ) =>
+    detailCells.map(({ kind, colSpan }, index) => {
+      if (kind === 'inflow' || kind === 'outflow') {
+        return <React.Fragment key={kind}>{renderAmount(kind)}</React.Fragment>;
+      }
+      // The text sits against the amounts, on whichever side they are.
+      const amountsFollow = index < detailCells.length - 1;
+      return kind === 'text' ? (
+        <TableCell
+          key="text"
+          colSpan={colSpan}
+          className={cn('py-1 text-xs text-muted-foreground', amountsFollow && 'text-right')}
+        >
+          {text}
+        </TableCell>
+      ) : (
+        <TableCell key={index} colSpan={colSpan} />
+      );
+    });
+  // The received amount reads as part of the line above: it ends where the
+  // amounts do, unless they come too early to leave it room.
+  const amountsEnd = Math.max(columns.indexOf('inflow'), columns.indexOf('outflow')) + 2;
+  const receivedSpan =
+    textCellIndex <
+    detailCells.findIndex((cell) => cell.kind === 'inflow' || cell.kind === 'outflow')
+      ? amountsEnd
+      : columnCount;
   const rowTint = 'bg-primary/[0.04] hover:bg-primary/[0.04]';
 
   const splitTarget = (line: SplitLine) =>
@@ -482,6 +496,241 @@ export function InlineTransactionRow({
     if (splitLines.length === 0) setSplitLines([newSplitLine(), newSplitLine()]);
   };
 
+  const entryCells: Record<TransactionColumnId, () => React.ReactNode> = {
+    date: () => (
+      <TableCell>
+        <DatePickerCell
+          value={form.transactionDate ? format(form.transactionDate, 'yyyy-MM-dd') : null}
+          onCommit={(next) => form.setDate(next ? parseISO(next) : null)}
+        />
+        {/* The register shows times (Appearance setting): enter one here too. */}
+        {showTime && (
+          <TimeInput
+            value={form.transactionTime}
+            onValueChange={form.setTime}
+            aria-label={t`Time (optional)`}
+            title={t`Time (optional)`}
+            className="mt-1 h-7 w-full px-2 text-xs"
+          />
+        )}
+      </TableCell>
+    ),
+    memo: () => (
+      <TableCell className="max-w-[220px]">
+        <Input
+          value={form.memo}
+          onChange={(e) => form.setMemo(e.target.value)}
+          placeholder={t`Memo`}
+          aria-label={t`Memo`}
+          className="h-8 text-xs xl:text-sm"
+        />
+      </TableCell>
+    ),
+    account: () => (
+      <TableCell className="max-w-[200px]">
+        <AccountSelectCell
+          accountName={rowAccountRecord?.Name ?? ''}
+          accounts={accounts}
+          onCommit={(id) => {
+            setRowAccount(String(id));
+            setOtherAmount(null);
+          }}
+          triggerClassName={cellTrigger}
+        />
+      </TableCell>
+    ),
+    payee: () => (
+      <TableCell className="max-w-[200px]">
+        <PayeeCombobox
+          budgetId={budgetId}
+          value={form.payee}
+          payees={editorDirectories.payees}
+          onChange={(payee) => {
+            form.setPayee(payee);
+            // Leaving a transfer drops its other-account amount; a typed
+            // budget-currency amount on a plain transaction stays.
+            if (transferAccount) setOtherAmount(null);
+            setTransferAccount('');
+          }}
+          transferAccounts={isSplit ? undefined : transferTargets}
+          onSelectTransfer={(id) => {
+            form.setPayee('');
+            setTransferAccount(String(id));
+            setOtherAmount(null);
+          }}
+          displayValue={
+            transferAccountRecord ? t`Transfer: ${transferAccountRecord.Name}` : undefined
+          }
+          placeholder={t`Payee`}
+          triggerClassName={cellTrigger}
+        />
+      </TableCell>
+    ),
+    label: () => (
+      <TableCell className="max-w-[180px]">
+        <LabelSelectCell
+          budgetId={budgetId}
+          value={form.selectedLabelId}
+          labels={editorDirectories.labels}
+          onCommit={form.setLabelId}
+          triggerClassName={cellTrigger}
+        />
+      </TableCell>
+    ),
+    category: () => (
+      <TableCell className="max-w-[240px] overflow-hidden">
+        {isSplit ? (
+          <Badge variant="secondary">
+            <Trans>Split</Trans>
+          </Badge>
+        ) : categoryIsAutomatic ? (
+          <div
+            className="h-8 truncate rounded-md bg-muted/30 px-2 py-1.5 text-xs text-muted-foreground xl:text-sm"
+            title={t`Category is set automatically for on-budget transfers`}
+          >
+            <Trans>Transfers</Trans>
+          </div>
+        ) : (
+          <div className="min-w-0 text-xs [&>div]:w-full xl:text-sm">
+            <CategorySelectCell
+              budgetId={budgetId}
+              categoryID={selectedCategoryId}
+              categories={editorDirectories.categories}
+              categoryGroups={editorDirectories.categoryGroups}
+              monthlyRows={editorDirectories.monthlyRows}
+              readyToAssignAmount={editorDirectories.readyToAssignAmount}
+              onCommit={(id) => {
+                const category = categories.find((c) => c.ID === id);
+                form.setCategory(category?.Name ?? '', category?.ID ?? null);
+              }}
+              triggerClassName={cellTrigger}
+              includeTransfers={transferInvolvesOffBudget}
+            />
+          </div>
+        )}
+      </TableCell>
+    ),
+    inflow: () => (
+      <TableCell className="text-right font-mono text-xs">
+        {renderAmountCell('inflow', inflow, setInflow, { cellKey: 'inflow' })}
+      </TableCell>
+    ),
+    outflow: () => (
+      <TableCell className="text-right font-mono text-xs">
+        {renderAmountCell('outflow', outflow, setOutflow, { cellKey: 'outflow' })}
+      </TableCell>
+    ),
+    exchangeRate: () => (
+      // Live budget rate: the estimate, or the rate implied by a typed budget amount.
+      <TableCell
+        className="text-right font-mono text-xs text-muted-foreground"
+        data-testid="inline-budget-rate"
+      >
+        {!transferAccount && needsBudgetConversion && resolvedRate
+          ? formatExchangeRate(resolvedRate)
+          : null}
+      </TableCell>
+    ),
+    balance: () => <TableCell />,
+  };
+
+  // Account, label, rate and balance belong to the whole transaction: empty on a line.
+  const splitLineCells: Partial<Record<TransactionColumnId, (line: SplitLine) => React.ReactNode>> =
+    {
+      date: () => (
+        <TableCell className="py-1 text-right text-muted-foreground">
+          <CornerDownRight className="ml-auto h-4 w-4" />
+        </TableCell>
+      ),
+      memo: (line) => (
+        <TableCell className="max-w-[220px] py-1">
+          <Input
+            value={line.memo ?? ''}
+            onChange={(e) => updateSplitLine(line.id, { memo: e.target.value })}
+            placeholder={t`Memo`}
+            aria-label={t`Split memo`}
+            className="h-8 text-xs xl:text-sm"
+          />
+        </TableCell>
+      ),
+      payee: (line) => (
+        <TableCell className="max-w-[200px] py-1">
+          <PayeeSelectCell
+            budgetId={budgetId}
+            value={line.payee ?? ''}
+            payees={editorDirectories.payees}
+            onCommit={(payee) => updateSplitLine(line.id, splitPayeeUpdate(payee, transferTargets))}
+            transferAccounts={transferTargets}
+            onSelectTransfer={(id) => updateSplitLine(line.id, splitTransferUpdate(id))}
+            selectedTransferAccountId={line.transferAccountId ?? null}
+            displayValue={
+              line.transferAccountId
+                ? t`Transfer: ${accountById(String(line.transferAccountId))?.Name ?? ''}`
+                : undefined
+            }
+            triggerClassName={cellTrigger}
+          />
+        </TableCell>
+      ),
+      category: (line) => (
+        <TableCell className="max-w-[240px] overflow-hidden py-1">
+          <div className="min-w-0 text-xs [&>div]:w-full xl:text-sm">
+            {splitCategoryMode(line) === 'transfer-locked' ? (
+              <SplitTransferCategoryLocked className="text-xs xl:text-sm" />
+            ) : (
+              <CategorySelectCell
+                budgetId={budgetId}
+                categoryID={line.categoryId ?? 0}
+                categories={editorDirectories.categories}
+                categoryGroups={editorDirectories.categoryGroups}
+                monthlyRows={editorDirectories.monthlyRows}
+                readyToAssignAmount={editorDirectories.readyToAssignAmount}
+                // A line to an off-budget account keeps its transfer (spending).
+                onCommit={(categoryId) =>
+                  updateSplitLine(
+                    line.id,
+                    splitCategoryMode(line) === 'transfer-optional'
+                      ? { categoryId }
+                      : { categoryId, transferAccountId: undefined }
+                  )
+                }
+                includeTransfers={splitCategoryMode(line) === 'transfer-optional'}
+                triggerClassName={cellTrigger}
+              />
+            )}
+          </div>
+        </TableCell>
+      ),
+      inflow: (line) => (
+        <TableCell className="py-1 text-right font-mono text-xs">
+          {renderAmountCell(
+            'inflow',
+            line.inflow,
+            (val) =>
+              updateSplitLine(line.id, {
+                inflow: asMilli(Math.abs(val)),
+                ...(val ? { outflow: ZERO_MILLI } : {}),
+              }),
+            { cellKey: `${line.id}-inflow-${line.outflow}` }
+          )}
+        </TableCell>
+      ),
+      outflow: (line) => (
+        <TableCell className="py-1 text-right font-mono text-xs">
+          {renderAmountCell(
+            'outflow',
+            line.outflow,
+            (val) =>
+              updateSplitLine(line.id, {
+                outflow: asMilli(Math.abs(val)),
+                ...(val ? { inflow: ZERO_MILLI } : {}),
+              }),
+            { cellKey: `${line.id}-outflow-${line.inflow}` }
+          )}
+        </TableCell>
+      ),
+    };
+
   return (
     <>
       <TableRow
@@ -493,140 +742,9 @@ export function InlineTransactionRow({
       >
         <TableCell />
 
-        <TableCell>
-          <DatePickerCell
-            value={form.transactionDate ? format(form.transactionDate, 'yyyy-MM-dd') : null}
-            onCommit={(next) => form.setDate(next ? parseISO(next) : null)}
-          />
-          {/* The register shows times (Appearance setting): enter one here too. */}
-          {showTime && (
-            <TimeInput
-              value={form.transactionTime}
-              onValueChange={form.setTime}
-              aria-label={t`Time (optional)`}
-              title={t`Time (optional)`}
-              className="mt-1 h-7 w-full px-2 text-xs"
-            />
-          )}
-        </TableCell>
-
-        {showMemoColumn && (
-          <TableCell className="max-w-[220px]">
-            <Input
-              value={form.memo}
-              onChange={(e) => form.setMemo(e.target.value)}
-              placeholder={t`Memo`}
-              aria-label={t`Memo`}
-              className="h-8 text-xs xl:text-sm"
-            />
-          </TableCell>
-        )}
-
-        {!hideAccountColumn && (
-          <TableCell className="max-w-[200px]">
-            <AccountSelectCell
-              accountName={rowAccountRecord?.Name ?? ''}
-              accounts={accounts}
-              onCommit={(id) => {
-                setRowAccount(String(id));
-                setOtherAmount(null);
-              }}
-              triggerClassName={cellTrigger}
-            />
-          </TableCell>
-        )}
-
-        {showPayeeColumn && (
-          <TableCell className="max-w-[200px]">
-            <PayeeCombobox
-              budgetId={budgetId}
-              value={form.payee}
-              payees={editorDirectories.payees}
-              onChange={(payee) => {
-                form.setPayee(payee);
-                // Leaving a transfer drops its other-account amount; a typed
-                // budget-currency amount on a plain transaction stays.
-                if (transferAccount) setOtherAmount(null);
-                setTransferAccount('');
-              }}
-              transferAccounts={isSplit ? undefined : transferTargets}
-              onSelectTransfer={(id) => {
-                form.setPayee('');
-                setTransferAccount(String(id));
-                setOtherAmount(null);
-              }}
-              displayValue={
-                transferAccountRecord ? t`Transfer: ${transferAccountRecord.Name}` : undefined
-              }
-              placeholder={t`Payee`}
-              triggerClassName={cellTrigger}
-            />
-          </TableCell>
-        )}
-
-        {showLabelColumn && (
-          <TableCell className="max-w-[180px]">
-            <LabelSelectCell
-              budgetId={budgetId}
-              value={form.selectedLabelId}
-              labels={editorDirectories.labels}
-              onCommit={form.setLabelId}
-              triggerClassName={cellTrigger}
-            />
-          </TableCell>
-        )}
-
-        <TableCell className="max-w-[240px] overflow-hidden">
-          {isSplit ? (
-            <Badge variant="secondary">
-              <Trans>Split</Trans>
-            </Badge>
-          ) : categoryIsAutomatic ? (
-            <div
-              className="h-8 truncate rounded-md bg-muted/30 px-2 py-1.5 text-xs text-muted-foreground xl:text-sm"
-              title={t`Category is set automatically for on-budget transfers`}
-            >
-              <Trans>Transfers</Trans>
-            </div>
-          ) : (
-            <div className="min-w-0 text-xs [&>div]:w-full xl:text-sm">
-              <CategorySelectCell
-                budgetId={budgetId}
-                categoryID={selectedCategoryId}
-                categories={editorDirectories.categories}
-                categoryGroups={editorDirectories.categoryGroups}
-                monthlyRows={editorDirectories.monthlyRows}
-                readyToAssignAmount={editorDirectories.readyToAssignAmount}
-                onCommit={(id) => {
-                  const category = categories.find((c) => c.ID === id);
-                  form.setCategory(category?.Name ?? '', category?.ID ?? null);
-                }}
-                triggerClassName={cellTrigger}
-                includeTransfers={transferInvolvesOffBudget}
-              />
-            </div>
-          )}
-        </TableCell>
-
-        <TableCell className="text-right font-mono text-xs">
-          {renderAmountCell('inflow', inflow, setInflow, { cellKey: 'inflow' })}
-        </TableCell>
-        <TableCell className="text-right font-mono text-xs">
-          {renderAmountCell('outflow', outflow, setOutflow, { cellKey: 'outflow' })}
-        </TableCell>
-
-        {showExchangeRateColumn && (
-          // Live budget rate: the estimate, or the rate implied by a typed budget amount.
-          <TableCell
-            className="text-right font-mono text-xs text-muted-foreground"
-            data-testid="inline-budget-rate"
-          >
-            {!transferAccount && needsBudgetConversion && resolvedRate
-              ? formatExchangeRate(resolvedRate)
-              : null}
-          </TableCell>
-        )}
-        {showBalanceColumn && <TableCell />}
+        {columns.map((column) => (
+          <React.Fragment key={column}>{entryCells[column]()}</React.Fragment>
+        ))}
         <TableCell className="px-1 text-center">
           <ClearedButton cleared={form.cleared} onToggle={form.setCleared} />
         </TableCell>
@@ -634,11 +752,8 @@ export function InlineTransactionRow({
 
       {isCrossCurrency && transferAccountRecord && (
         <TableRow className={rowTint} onKeyDown={handleKeyDown} data-inline-entry>
-          <TableCell
-            colSpan={leadingColumns}
-            className="py-1 text-right text-xs text-muted-foreground"
-          >
-            {isInflow ? (
+          {renderDetailCells(
+            isInflow ? (
               <Trans>
                 Sent from {transferAccountRecord.Name} ({transferAccountRecord.Currency})
               </Trans>
@@ -646,49 +761,42 @@ export function InlineTransactionRow({
               <Trans>
                 Received in {transferAccountRecord.Name} ({transferAccountRecord.Currency})
               </Trans>
-            )}
-          </TableCell>
-          {(['inflow', 'outflow'] as const).map((column) => (
-            <TableCell key={column} className="py-1 text-right font-mono text-xs">
-              {(column === 'inflow') === isInflow &&
-                renderAmountCell('other', otherAmountValue, setOtherAmount, {
-                  cellKey: `other-${transferAccount}`,
-                  currency: transferAccountRecord.Currency,
-                  localizer: otherLocalizer,
-                })}
-            </TableCell>
-          ))}
-          {trailingCells}
-          <TableCell />
+            ),
+            (column) => (
+              <TableCell className="py-1 text-right font-mono text-xs">
+                {(column === 'inflow') === isInflow &&
+                  renderAmountCell('other', otherAmountValue, setOtherAmount, {
+                    cellKey: `other-${transferAccount}`,
+                    currency: transferAccountRecord.Currency,
+                    localizer: otherLocalizer,
+                  })}
+              </TableCell>
+            )
+          )}
         </TableRow>
       )}
 
       {!transferAccount && needsBudgetConversion && conversionTargetCurrency && (
         <TableRow className={rowTint} onKeyDown={handleKeyDown} data-inline-entry>
-          <TableCell
-            colSpan={leadingColumns}
-            className="py-1 text-right text-xs text-muted-foreground"
-          >
-            <Trans>In budget ({conversionTargetCurrency}), edit to use your own rate</Trans>
-          </TableCell>
-          {(['inflow', 'outflow'] as const).map((column) => (
-            <TableCell key={column} className="py-1 text-right font-mono text-xs">
-              {(column === 'inflow') === isInflow &&
-                renderAmountCell(
-                  'other',
-                  otherAmountValue,
-                  // Empty or zero means "use the estimate", never a 0 rate.
-                  (value) => setOtherAmount(value > 0 ? value : null),
-                  {
-                    cellKey: `budget-${rowAccount}`,
-                    currency: conversionTargetCurrency,
-                    localizer: otherLocalizer,
-                  }
-                )}
-            </TableCell>
-          ))}
-          {trailingCells}
-          <TableCell />
+          {renderDetailCells(
+            <Trans>In budget ({conversionTargetCurrency}), edit to use your own rate</Trans>,
+            (column) => (
+              <TableCell className="py-1 text-right font-mono text-xs">
+                {(column === 'inflow') === isInflow &&
+                  renderAmountCell(
+                    'other',
+                    otherAmountValue,
+                    // Empty or zero means "use the estimate", never a 0 rate.
+                    (value) => setOtherAmount(value > 0 ? value : null),
+                    {
+                      cellKey: `budget-${rowAccount}`,
+                      currency: conversionTargetCurrency,
+                      localizer: otherLocalizer,
+                    }
+                  )}
+              </TableCell>
+            )
+          )}
         </TableRow>
       )}
 
@@ -702,95 +810,11 @@ export function InlineTransactionRow({
               data-testid="inline-split-line"
             >
               <TableCell />
-              <TableCell className="py-1 text-right text-muted-foreground">
-                <CornerDownRight className="ml-auto h-4 w-4" />
-              </TableCell>
-              {showMemoColumn && (
-                <TableCell className="max-w-[220px] py-1">
-                  <Input
-                    value={line.memo ?? ''}
-                    onChange={(e) => updateSplitLine(line.id, { memo: e.target.value })}
-                    placeholder={t`Memo`}
-                    aria-label={t`Split memo`}
-                    className="h-8 text-xs xl:text-sm"
-                  />
-                </TableCell>
-              )}
-              {!hideAccountColumn && <TableCell />}
-              {showPayeeColumn && (
-                <TableCell className="max-w-[200px] py-1">
-                  <PayeeSelectCell
-                    budgetId={budgetId}
-                    value={line.payee ?? ''}
-                    payees={editorDirectories.payees}
-                    onCommit={(payee) =>
-                      updateSplitLine(line.id, splitPayeeUpdate(payee, transferTargets))
-                    }
-                    transferAccounts={transferTargets}
-                    onSelectTransfer={(id) => updateSplitLine(line.id, splitTransferUpdate(id))}
-                    selectedTransferAccountId={line.transferAccountId ?? null}
-                    displayValue={
-                      line.transferAccountId
-                        ? t`Transfer: ${accountById(String(line.transferAccountId))?.Name ?? ''}`
-                        : undefined
-                    }
-                    triggerClassName={cellTrigger}
-                  />
-                </TableCell>
-              )}
-              {showLabelColumn && <TableCell />}
-              <TableCell className="max-w-[240px] overflow-hidden py-1">
-                <div className="min-w-0 text-xs [&>div]:w-full xl:text-sm">
-                  {splitCategoryMode(line) === 'transfer-locked' ? (
-                    <SplitTransferCategoryLocked className="text-xs xl:text-sm" />
-                  ) : (
-                    <CategorySelectCell
-                      budgetId={budgetId}
-                      categoryID={line.categoryId ?? 0}
-                      categories={editorDirectories.categories}
-                      categoryGroups={editorDirectories.categoryGroups}
-                      monthlyRows={editorDirectories.monthlyRows}
-                      readyToAssignAmount={editorDirectories.readyToAssignAmount}
-                      // A line to an off-budget account keeps its transfer (spending).
-                      onCommit={(categoryId) =>
-                        updateSplitLine(
-                          line.id,
-                          splitCategoryMode(line) === 'transfer-optional'
-                            ? { categoryId }
-                            : { categoryId, transferAccountId: undefined }
-                        )
-                      }
-                      includeTransfers={splitCategoryMode(line) === 'transfer-optional'}
-                      triggerClassName={cellTrigger}
-                    />
-                  )}
-                </div>
-              </TableCell>
-              <TableCell className="py-1 text-right font-mono text-xs">
-                {renderAmountCell(
-                  'inflow',
-                  line.inflow,
-                  (val) =>
-                    updateSplitLine(line.id, {
-                      inflow: asMilli(Math.abs(val)),
-                      ...(val ? { outflow: ZERO_MILLI } : {}),
-                    }),
-                  { cellKey: `${line.id}-inflow-${line.outflow}` }
-                )}
-              </TableCell>
-              <TableCell className="py-1 text-right font-mono text-xs">
-                {renderAmountCell(
-                  'outflow',
-                  line.outflow,
-                  (val) =>
-                    updateSplitLine(line.id, {
-                      outflow: asMilli(Math.abs(val)),
-                      ...(val ? { inflow: ZERO_MILLI } : {}),
-                    }),
-                  { cellKey: `${line.id}-outflow-${line.inflow}` }
-                )}
-              </TableCell>
-              {trailingCells}
+              {columns.map((column) => (
+                <React.Fragment key={column}>
+                  {splitLineCells[column]?.(line) ?? <TableCell />}
+                </React.Fragment>
+              ))}
               <TableCell className="py-1">
                 <Button
                   type="button"
@@ -806,7 +830,7 @@ export function InlineTransactionRow({
             </TableRow>
             {splitReceivedTarget(line) && (
               <TableRow className={rowTint} onKeyDown={handleKeyDown} data-inline-entry>
-                <TableCell colSpan={leadingColumns + 2} className="py-1">
+                <TableCell colSpan={receivedSpan} className="py-1">
                   <SplitReceivedAmount
                     target={splitReceivedTarget(line)!}
                     lineIsInflow={line.inflow > 0}
@@ -819,8 +843,7 @@ export function InlineTransactionRow({
                     }
                   />
                 </TableCell>
-                {trailingCells}
-                <TableCell />
+                {receivedSpan < columnCount && <TableCell colSpan={columnCount - receivedSpan} />}
               </TableRow>
             )}
           </React.Fragment>
@@ -828,8 +851,8 @@ export function InlineTransactionRow({
 
       {isSplit && (
         <TableRow className={rowTint} onKeyDown={handleKeyDown} data-inline-entry>
-          <TableCell colSpan={leadingColumns} className="py-1">
-            <div className="flex items-center gap-2">
+          {renderDetailCells(
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
                 variant="ghost"
@@ -860,22 +883,19 @@ export function InlineTransactionRow({
               <span className="ml-auto text-xs text-muted-foreground">
                 <Trans>Remaining to assign</Trans>
               </span>
-            </div>
-          </TableCell>
-          {(['inflow', 'outflow'] as const).map((column) => (
-            <TableCell
-              key={column}
-              className={`py-1 pr-4 text-right font-mono text-xs ${
-                column === 'inflow' ? 'text-success' : 'text-destructive'
-              }`}
-              data-testid={`inline-split-remaining-${column}`}
-            >
-              {(column === 'inflow' ? remaining > 0 : remaining < 0) &&
-                formatMilli(amountLocalizer, asMilli(Math.abs(remaining)))}
-            </TableCell>
-          ))}
-          {trailingCells}
-          <TableCell />
+            </div>,
+            (column) => (
+              <TableCell
+                className={`py-1 pr-4 text-right font-mono text-xs ${
+                  column === 'inflow' ? 'text-success' : 'text-destructive'
+                }`}
+                data-testid={`inline-split-remaining-${column}`}
+              >
+                {(column === 'inflow' ? remaining > 0 : remaining < 0) &&
+                  formatMilli(amountLocalizer, asMilli(Math.abs(remaining)))}
+              </TableCell>
+            )
+          )}
         </TableRow>
       )}
 

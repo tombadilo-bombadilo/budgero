@@ -9137,9 +9137,17 @@ msgstr "Herunterladen…"
 msgid "Drag {0} to reorder"
 msgstr "{0} ziehen, um die Reihenfolge zu ändern"
 
+#: src/features/transactions/ui/TransactionColumnsMenu.tsx
+msgid "Drag a column header in the table to move it."
+msgstr "Ziehe eine Spaltenüberschrift in der Tabelle, um sie zu verschieben."
+
 #: src/features/account-management/ui/AccountOrderCard.tsx
 msgid "Drag accounts to set their order in the sidebar and the mobile navigation, or sort them by name. On-budget and off-budget accounts are ordered separately."
 msgstr "Ziehe Konten, um ihre Reihenfolge in der Seitenleiste und der mobilen Navigation festzulegen, oder sortiere sie nach Name. Konten im Budget und außerhalb des Budgets werden getrennt sortiert."
+
+#: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
+msgid "Drag to move the column, or press Shift+Left or Shift+Right."
+msgstr "Ziehen, um die Spalte zu verschieben, oder Umschalt+Links bzw. Umschalt+Rechts drücken."
 
 #. placeholder {0}: t(SUPPORTED_IMPORT_FORMATS_LABEL)
 #: src/features/import/ui/GlobalImportDropHandler.tsx
@@ -14855,6 +14863,7 @@ msgstr "Nächstes Datum"
 #: src/pages/budgeting/BudgetingPage.mobile.tsx
 #: src/pages/settlement/components/SettlementPeriodPicker.tsx
 #: src/shared/lib/search-query-parser.ts
+#: src/shared/ui/MonthYearCalendar.tsx
 msgid "Next month"
 msgstr "Nächster Monat"
 
@@ -17685,6 +17694,7 @@ msgstr "Zurück"
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 #: src/pages/budgeting/BudgetingPage.mobile.tsx
 #: src/pages/settlement/components/SettlementPeriodPicker.tsx
+#: src/shared/ui/MonthYearCalendar.tsx
 msgid "Previous month"
 msgstr "Vorheriger Monat"
 
@@ -18984,6 +18994,10 @@ msgstr "Budgero zurücksetzen"
 #: src/app/startup/screens.tsx
 msgid "Reset Budgero?"
 msgstr "Budgero zurücksetzen?"
+
+#: src/features/transactions/ui/TransactionColumnsMenu.tsx
+msgid "Reset column order"
+msgstr "Spaltenreihenfolge zurücksetzen"
 
 #: src/pages/admin/admin-users/ActionDialog.tsx
 msgid "Reset Data"
