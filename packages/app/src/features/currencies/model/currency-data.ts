@@ -354,6 +354,7 @@ export const cryptoCurrencies: CurrencyOption[] = [
   { value: 'LINK', label: 'Chainlink (LINK)', countryCode: '', region: 'Crypto' },
   { value: 'XLM', label: 'Stellar (XLM)', countryCode: '', region: 'Crypto' },
   { value: 'XMR', label: 'Monero (XMR)', countryCode: '', region: 'Crypto' },
+  { value: 'XNO', label: 'Nano (XNO)', countryCode: '', region: 'Crypto' },
   { value: 'ATOM', label: 'Cosmos (ATOM)', countryCode: '', region: 'Crypto' },
   { value: 'UNI', label: 'Uniswap (UNI)', countryCode: '', region: 'Crypto' },
   { value: 'BCH', label: 'Bitcoin Cash (BCH)', countryCode: '', region: 'Crypto' },

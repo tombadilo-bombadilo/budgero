@@ -12,7 +12,7 @@ const DECIMAL = /^(\d+)(?:[.,](\d{1,8}))?$/;
 
 // Mirrors packages/core/src/currencies/index.ts (the CLI ships without core).
 const CRYPTO = new Set(
-  'BTC ETH USDT USDC BNB XRP SOL ADA DOGE TRX DOT LTC AVAX LINK XLM XMR ATOM UNI BCH ETC FIL NEAR ARB OP DAI'.split(
+  'BTC ETH USDT USDC BNB XRP SOL ADA DOGE TRX DOT LTC AVAX LINK XLM XMR XNO ATOM UNI BCH ETC FIL NEAR ARB OP DAI'.split(
     ' '
   )
 );

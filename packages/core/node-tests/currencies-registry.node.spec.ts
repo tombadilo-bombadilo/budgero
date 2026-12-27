@@ -13,6 +13,8 @@ describe('currency registry', () => {
   it('classifies codes and assigns scales', () => {
     expect(isCryptoCurrency('BTC')).toBe(true);
     expect(isCryptoCurrency('btc')).toBe(true);
+    expect(isCryptoCurrency('XNO')).toBe(true);
+    expect(getCurrencyInfo('XNO').name).toBe('Nano');
     expect(isCryptoCurrency('USD')).toBe(false);
     expect(isCryptoCurrency('RSD')).toBe(false);
 

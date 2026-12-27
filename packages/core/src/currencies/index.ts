@@ -64,6 +64,7 @@ const CRYPTO_CURRENCIES: Readonly<Record<string, string>> = {
   LINK: 'Chainlink',
   XLM: 'Stellar',
   XMR: 'Monero',
+  XNO: 'Nano',
   ATOM: 'Cosmos',
   UNI: 'Uniswap',
   BCH: 'Bitcoin Cash',
