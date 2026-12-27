@@ -9,6 +9,7 @@ import {
   BAR_MAX_WIDTH,
   type TooltipRow,
 } from '@shared/lib/charts/echarts-chrome';
+import { formatLiabilityBalance } from '@entities/account/lib/liability-balance';
 import type { MonthlyAssetPoint } from '@entities/account/api/useMonthlyAssetHistory';
 import { asMilli, fromDecimal, toDecimal } from '@shared/lib/currency/milli';
 
@@ -34,7 +35,9 @@ const SERIES_LABELS = {
 
 type SeriesKey = keyof typeof SERIES_LABELS;
 
-/** Assets stacked above zero, then liabilities stacked below (negative values). */
+const LIABILITY_SERIES: ReadonlySet<SeriesKey> = new Set(['loans', 'credit']);
+
+/** Assets stacked above zero, then liabilities below (above when overpaid). */
 const SERIES_ORDER: SeriesKey[] = [
   'cash',
   'investments',
@@ -73,7 +76,8 @@ export function AssetLiabilityHistoryChart({
   const option = useMemo<EChartsCoreOption>(() => {
     const { chrome } = palette;
     // Transform data: decimal currency units for axes/tooltips, and liabilities
-    // become negative for display below the X axis.
+    // become negative for display below the X axis (an overpaid card or loan
+    // is money in your favour and stacks above it).
     const chartData = monthlyAssetHistory.map((point) => ({
       label: point.label,
       cash: toDecimal(asMilli(point.cash)),
@@ -121,7 +125,9 @@ export function AssetLiabilityHistoryChart({
           const rows: TooltipRow[] = SERIES_ORDER.map((key) => ({
             color: seriesColors[key],
             name: SERIES_LABELS[key],
-            value: formatCurrency(fromDecimal(Math.abs(point[key]))),
+            value: LIABILITY_SERIES.has(key)
+              ? formatLiabilityBalance(fromDecimal(point[key]), formatCurrency)
+              : formatCurrency(fromDecimal(Math.abs(point[key]))),
           }));
           return tooltipHtml(point.label, rows);
         },
