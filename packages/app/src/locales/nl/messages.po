@@ -17083,6 +17083,10 @@ msgstr "Betalingen"
 msgid "Payments made:"
 msgstr "Gedane betalingen:"
 
+#: src/features/transactions/ui/split-transfer/SplitTransferFields.tsx
+msgid "Payments on this loan are always spent from its category"
+msgstr "Betalingen op deze lening worden altijd uit de bijbehorende categorie uitgegeven"
+
 #: src/pages/admin/RevenueSection.tsx
 msgid "Payments, MRR, subscriptions and trial to paid"
 msgstr "Betalingen, MRR, abonnementen en proef naar betaald"

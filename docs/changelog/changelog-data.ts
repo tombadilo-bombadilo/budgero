@@ -100,6 +100,12 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: 'fixed',
+        title: 'A split loan payment counts as spending',
+        description:
+          'When you split a payment into principal and interest, the part that goes to an on-budget loan or mortgage had no category, so it was missing from your budget. It now counts in the loan’s category, up to what you still owe. Budgero does not change the splits you already have: open an old loan split and save it again to correct it.',
+      },
+      {
+        type: 'fixed',
         title: 'Repeating goals start in the month you are looking at',
         description:
           'A new goal that repeats every few months always started today, even when you set it up in another month.',

@@ -59,6 +59,10 @@ export interface SplitTransferAccount {
   Name: string;
   Currency?: string;
   OnBudget?: boolean | number;
+  Type?: string;
+  BalanceNative?: number;
+  /** A loan's linked category lives here (linked_category_id). */
+  Metadata?: unknown;
 }
 
 const onBudget = (account: { OnBudget?: boolean | number } | null | undefined) =>
@@ -67,7 +71,8 @@ const onBudget = (account: { OnBudget?: boolean | number } | null | undefined) =
 /**
  * How a split line's category behaves: a normal line picks one; a transfer
  * between on-budget accounts is always Transfers (locked, like a non-split
- * on-budget transfer); a transfer from an on-budget parent to an off-budget
+ * on-budget transfer), or the loan's linked category when it pays an on-budget
+ * loan (locked too, see loan-lines.ts); a transfer from an on-budget parent to an off-budget
  * (tracking) account may pick a category (spending, e.g. a mortgage payment)
  * or none (the money leaves Ready to Assign), like a non-split off-budget leg.
  */

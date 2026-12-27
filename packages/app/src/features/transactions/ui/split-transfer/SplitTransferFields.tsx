@@ -4,13 +4,24 @@ import { asMilli } from '@shared/lib/currency/milli';
 import { buildCurrencyLocalizer, useUiStore } from '@shared/store/useUiStore';
 import { CalculatorCell } from '@shared/ui/calculator-cell';
 import { cn } from '@shared/lib/utils';
+import { useCategories } from '@entities/category/api/useCategories';
+import { loanCategoryName } from '@features/transactions/lib/loan-lines';
 import type { SplitTransferAccount } from '@features/transactions/lib/split-transfer';
 
 /**
  * The category of a split transfer line between on-budget accounts: always
- * Transfers, shown like a non-split on-budget transfer's locked category.
+ * Transfers, shown like a non-split on-budget transfer's locked category, or
+ * the linked category of the `loan` the line pays off.
  */
-export function SplitTransferCategoryLocked({ className }: { className?: string }) {
+export function SplitTransferCategoryLocked({
+  budgetId,
+  loan,
+  className,
+}: {
+  budgetId: number;
+  loan?: SplitTransferAccount;
+  className?: string;
+}) {
   const { t } = useLingui();
   return (
     <div
@@ -18,12 +29,21 @@ export function SplitTransferCategoryLocked({ className }: { className?: string 
         'h-8 w-full truncate rounded-md bg-muted/30 px-2 py-1.5 text-sm text-muted-foreground',
         className
       )}
-      title={t`Category is set automatically for on-budget transfers`}
+      title={
+        loan
+          ? t`Payments on this loan are always spent from its category`
+          : t`Category is set automatically for on-budget transfers`
+      }
       data-testid="split-transfer-category-locked"
     >
-      {t`Transfers`}
+      {loan ? <LoanCategoryName budgetId={budgetId} loan={loan} /> : t`Transfers`}
     </div>
   );
+}
+
+function LoanCategoryName({ budgetId, loan }: { budgetId: number; loan: SplitTransferAccount }) {
+  const { data: categories = [] } = useCategories(budgetId);
+  return <>{loanCategoryName(loan, categories)}</>;
 }
 
 interface SplitReceivedAmountProps {

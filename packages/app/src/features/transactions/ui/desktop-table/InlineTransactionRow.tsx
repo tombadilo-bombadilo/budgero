@@ -33,6 +33,7 @@ import {
   splitPayeeUpdate,
   splitTransferUpdate,
 } from '@features/transactions/lib/split-transfer';
+import { loansPaidByLines } from '@features/transactions/lib/loan-lines';
 import { useAutoReceivedAmounts } from '@features/transactions/ui/split-transfer/useAutoReceivedAmounts';
 import {
   SplitReceivedAmount,
@@ -456,6 +457,7 @@ export function InlineTransactionRow({
     line.transferAccountId ? accountById(String(line.transferAccountId)) : undefined;
   const splitCategoryMode = (line: SplitLine) =>
     splitLineCategoryMode(rowAccountRecord, splitTarget(line));
+  const splitLoans = loansPaidByLines(splitLines, rowAccountRecord, accounts);
   const splitReceivedTarget = (line: SplitLine) => {
     const target = splitTarget(line);
     return target && needsReceivedAmount(rowAccountRecord?.Currency, target) ? target : undefined;
@@ -676,7 +678,11 @@ export function InlineTransactionRow({
         <TableCell className="max-w-[240px] overflow-hidden py-1">
           <div className="min-w-0 text-xs [&>div]:w-full xl:text-sm">
             {splitCategoryMode(line) === 'transfer-locked' ? (
-              <SplitTransferCategoryLocked className="text-xs xl:text-sm" />
+              <SplitTransferCategoryLocked
+                budgetId={budgetId}
+                loan={splitLoans[splitLines.indexOf(line)]}
+                className="text-xs xl:text-sm"
+              />
             ) : (
               <CategorySelectCell
                 budgetId={budgetId}

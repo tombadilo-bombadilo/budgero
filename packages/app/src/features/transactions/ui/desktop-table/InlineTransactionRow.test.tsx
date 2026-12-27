@@ -15,9 +15,21 @@ const accounts = [
   { ID: 2, Name: 'Savings', Currency: 'USD' },
   { ID: 3, Name: 'Euro Card', Currency: 'EUR' },
   { ID: 4, Name: 'Old Card', Currency: 'USD', Archived: true },
+  {
+    ID: 5,
+    Name: 'Car Loan',
+    Currency: 'USD',
+    OnBudget: true,
+    Type: 'loan',
+    BalanceNative: -90_000,
+    Metadata: '{"linked_category_id":40}',
+  },
 ];
 
 vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn() } }));
+vi.mock('@entities/category/api/useCategories', () => ({
+  useCategories: () => ({ data: [{ ID: 40, Name: 'Car payments' }] }),
+}));
 vi.mock('@features/transactions/api/useAddTransactionHandler', () => ({
   useAddTransactionHandler: () => ({ handleAddTransaction: vi.fn(), handleAddTransfer: vi.fn() }),
 }));
@@ -245,6 +257,19 @@ describe('InlineTransactionRow', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Remove split line' })[0]);
     row.rerender();
     expect(screen.getAllByTestId('inline-split-line')).toHaveLength(2);
+  });
+
+  it('shows the loan category read-only on a split line that pays a loan', () => {
+    const to = (id: number, transferAccountId: number) => ({
+      id: String(id),
+      inflow: 0,
+      outflow: 10_000,
+      transferAccountId,
+    });
+    form.state = { ...form.state, isSplit: true, splitLines: [to(1, 5), to(2, 2)] };
+    renderRow();
+    const locked = screen.getAllByTestId('split-transfer-category-locked');
+    expect(locked.map((cell) => cell.textContent)).toEqual(['Car payments', 'Transfers']);
   });
 
   it('keeps every row aligned with Memo and Payee hidden', () => {

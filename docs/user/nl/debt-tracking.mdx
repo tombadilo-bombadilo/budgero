@@ -186,6 +186,25 @@ Bij leningen en hypotheken beperkt Budgero de uitgaven tot het werkelijke schuld
 
 Hierdoor blijven je uitgavenrapporten accuraat wanneer je schulden vervroegd aflost.
 
+### Aflossing en rente splitsen
+
+De meeste leningtermijnen bestaan uit twee delen: de aflossing, die je schuld verlaagt, en de rente, de kosten van het lenen. Leg beide vast in één transactie:
+
+1. Voeg op je betaalrekening een uitgave voor het volledige bedrag toe en zet **splitsen** aan
+2. Kies op de eerste regel **Transfer: Autolening** als begunstigde en vul de aflossing in
+3. Kies op de tweede regel je rentecategorie en vul de rente in
+
+**Voorbeeld:** Je betaalt $300, waarvan $250 aflossing en $50 rente.
+- De betaalrekening daalt met $300
+- De schuld van de lening daalt met $250
+- "Autolening" toont $250 aan uitgaven en "Rente" $50
+
+Bij een lening of hypotheek binnen het budget zet Budgero de categorie van de aflossingsregel op de gekoppelde categorie van de lening; daar kun je die niet wijzigen. Ook de uitgavenlimiet geldt: is de regel hoger dan wat je nog schuldig bent, dan wordt het deel daarboven een aparte overboekingsregel zonder categorie.
+
+<Callout variant="note" title="Splitsingen van vóór versie 1.30">
+Oudere versies bewaarden de aflossingsregel zonder categorie, waardoor de betaling in je budget ontbrak. Budgero wijzigt die splitsingen niet uit zichzelf. Open de splitsing om te bewerken en sla die opnieuw op om dit te corrigeren.
+</Callout>
+
 ## Rente en aflossingsramingen
 
 Creditcards, leningen en hypotheken kunnen een jaarlijkse rente (APR) opslaan. Budgero gebruikt die op de rekeningpagina voor de **Aflossingssimulator** en het **Betalingsplan**, en om een maandbedrag voor te stellen als je een streefdatum voor aflossing instelt. Ramingen gaan uit van het saldo van vandaag. Rente die je al betaald hebt, zit in je transacties en wordt nooit opnieuw berekend.

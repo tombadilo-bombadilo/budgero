@@ -186,6 +186,25 @@ Pour les prêts et hypothèques, Budgero plafonne les dépenses au montant réel
 
 Cela permet à vos rapports de dépenses de rester exacts lorsque vous remboursez vos dettes par anticipation.
 
+### Répartir capital et intérêts
+
+La plupart des échéances de prêt couvrent deux choses : le capital, qui réduit votre dette, et les intérêts, qui sont le coût du prêt. Enregistrez les deux dans une seule transaction :
+
+1. Ajoutez une sortie du montant total de l'échéance sur votre compte courant et activez la **répartition**
+2. Sur la première ligne, choisissez **Transfer: Prêt automobile** comme bénéficiaire et saisissez le capital
+3. Sur la deuxième ligne, choisissez votre catégorie d'intérêts et saisissez les intérêts
+
+**Exemple :** Vous payez 300 $, dont 250 $ de capital et 50 $ d'intérêts.
+- Le compte courant baisse de 300 $
+- La dette du prêt baisse de 250 $
+- « Prêt automobile » affiche 250 $ de dépenses et « Intérêts » 50 $
+
+Pour un prêt ou une hypothèque inclus dans le budget, Budgero attribue à la ligne de capital la catégorie liée au prêt, et vous ne pouvez pas la changer à cet endroit. Le plafond de dépenses s'applique aussi : si la ligne dépasse ce que vous devez encore, la partie en trop devient une ligne de virement distincte, sans catégorie.
+
+<Callout variant="note" title="Répartitions enregistrées avant la version 1.30">
+Les anciennes versions enregistraient la ligne de capital sans catégorie, et le paiement manquait donc dans votre budget. Budgero ne modifie pas ces répartitions tout seul. Ouvrez la répartition pour la modifier, puis enregistrez-la de nouveau pour la corriger.
+</Callout>
+
 ## Taux d'intérêt et estimations de remboursement
 
 Les cartes de crédit, les prêts et les prêts immobiliers peuvent enregistrer un taux d'intérêt annuel (TAEG). Budgero l'utilise sur la page du compte pour le **Simulateur de remboursement** et le **Plan de paiement**, et pour suggérer une mensualité lorsque vous définissez une date de remboursement cible. Les estimations partent du solde d'aujourd'hui. Les intérêts déjà payés font partie de vos transactions et ne sont jamais recalculés.

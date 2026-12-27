@@ -186,6 +186,25 @@ Bei Krediten und Hypotheken begrenzt Budgero die Ausgaben auf den tatsächlichen
 
 Dadurch bleiben deine Ausgabenberichte korrekt, wenn du Schulden vorzeitig abbezahlst.
 
+### Tilgung und Zinsen aufteilen
+
+Die meisten Kreditraten bestehen aus zwei Teilen: der Tilgung, die deine Schulden senkt, und den Zinsen, also den Kosten des Kredits. Erfasse beides in einer Transaktion:
+
+1. Füge auf deinem Girokonto einen Abfluss über die ganze Rate hinzu und schalte die **Aufteilung** ein
+2. Wähle in der ersten Zeile **Transfer: Autokredit** als Empfänger und gib die Tilgung ein
+3. Wähle in der zweiten Zeile deine Zinskategorie und gib die Zinsen ein
+
+**Beispiel:** Du zahlst 300 $, davon 250 $ Tilgung und 50 $ Zinsen.
+- Das Girokonto sinkt um 300 $
+- Die Kreditschuld sinkt um 250 $
+- „Autokredit“ zeigt 250 $ Ausgaben und „Zinsen“ 50 $
+
+Bei einem Kredit oder einer Hypothek im Budget setzt Budgero die Kategorie der Tilgungszeile auf die verknüpfte Kategorie des Kredits; dort lässt sie sich nicht ändern. Auch die Ausgabengrenze gilt: Ist die Zeile höher als deine Restschuld, wird der Teil darüber zu einer eigenen Umbuchungszeile ohne Kategorie.
+
+<Callout variant="note" title="Aufteilungen aus Versionen vor 1.30">
+Ältere Versionen haben die Tilgungszeile ohne Kategorie gespeichert, deshalb fehlte die Zahlung im Budget. Budgero ändert diese Aufteilungen nicht von selbst. Öffne die Aufteilung zum Bearbeiten und speichere sie noch einmal, um sie zu korrigieren.
+</Callout>
+
 ## Zinssätze und Tilgungsprognosen
 
 Kreditkarten, Kredite und Hypotheken können einen Jahreszins speichern. Budgero nutzt ihn auf der Kontoseite für den **Tilgungssimulator** und den **Zahlungsplan** und schlägt damit eine Monatsrate vor, wenn du ein geplantes Tilgungsdatum festlegst. Prognosen gehen vom heutigen Saldo aus. Bereits gezahlte Zinsen stecken in deinen Transaktionen und werden nie neu berechnet.

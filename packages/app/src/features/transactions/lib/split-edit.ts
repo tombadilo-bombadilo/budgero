@@ -99,7 +99,8 @@ export function prepareSplitLines<L extends EditedSplitLine>(
   }
 ) {
   return lines.map((line, idx) => ({
-    // A transfer between on-budget accounts never keeps a category.
+    // A transfer between on-budget accounts sends no category: the core sets a
+    // loan payment's, any other one has none.
     category_id: rules.categoryMode(line) === 'transfer-locked' ? null : (line.category_id ?? null),
     transfer_account_id: line.transfer_account_id ?? null,
     memo: line.memo ?? '',
