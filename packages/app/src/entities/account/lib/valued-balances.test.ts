@@ -114,6 +114,19 @@ describe('periodStart', () => {
     expect(periodStart(1, now)).toEqual(parseISO('2026-11-11'));
     expect(periodStart(3, now)).toEqual(parseISO('2026-09-11'));
   });
+
+  it.each([
+    // Opened on, months back, first day.
+    ['2027-05-31', 3, '2027-02-28'],
+    ['2027-03-29', 1, '2027-02-28'],
+    ['2028-05-31', 3, '2028-02-29'],
+    ['2027-12-31', 6, '2027-06-30'],
+    ['2028-02-29', 12, '2027-02-28'],
+    ['2027-01-31', 1, '2026-12-31'],
+  ])('from %s, %i months back is %s', async (opened, months, first) => {
+    const { netWorthWindowStart } = await import('@entities/account/lib/net-worth-series');
+    expect(netWorthWindowStart(months, parseISO(opened))).toBe(first);
+  });
 });
 
 describe('own rates', () => {

@@ -40,7 +40,7 @@ import {
 } from 'lucide-react';
 import { Input } from '@shared/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
-import { format } from 'date-fns';
+import { addMonths, format } from 'date-fns';
 import { cn } from '@shared/lib/utils';
 import { CurrencySelector } from '@features/currencies/ui/CurrencySelector';
 import { describeLocalizedGoalCycle } from '../lib/goal-cycle-label';
@@ -267,9 +267,7 @@ export function GoalForm({
   const [target, setTarget] = useState(goal?.Target ?? ZERO_MILLI);
   const [targetDate, setTargetDate] = useState<Date>(() => {
     if (goal?.TargetDate) return new Date(goal.TargetDate);
-    const date = new Date();
-    date.setMonth(date.getMonth() + 6);
-    return date;
+    return addMonths(new Date(), 6);
   });
   const [dateOpen, setDateOpen] = useState(false);
   const initialCycle = goal ? getCycleMonths(goal) : null;
