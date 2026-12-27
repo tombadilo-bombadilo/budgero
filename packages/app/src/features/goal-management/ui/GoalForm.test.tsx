@@ -78,6 +78,26 @@ describe('GoalForm — yearly presets', () => {
   });
 });
 
+describe('GoalForm — default target date', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([
+    [new Date(2027, 7, 31, 12), 'February 29th, 2028'],
+    [new Date(2026, 7, 31, 12), 'February 28th, 2027'],
+    [new Date(2027, 2, 31, 12), 'September 30th, 2027'],
+    [new Date(2027, 0, 15, 12), 'July 15th, 2027'],
+  ])('from %s is six months later: %s', async (now, expected) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(now);
+    const user = userEvent.setup();
+    renderForm(null);
+    await user.click(screen.getByText('Yearly Available Target'));
+    expect(screen.getByRole('button', { name: expected })).toBeInTheDocument();
+  });
+});
+
 describe('GoalForm — periodic presets', () => {
   it('a quarterly goal opens on the periodic preset with its start date and cadence', () => {
     renderForm(quarterlyGoal);

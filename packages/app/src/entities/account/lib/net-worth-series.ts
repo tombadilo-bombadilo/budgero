@@ -99,14 +99,13 @@ export function monthlyAssetMonthKeys(months: number, now = new Date()): string[
 }
 
 /**
- * `now` minus `periodMonths`. Whole months step by calendar month; a
- * fraction (1W = 7/30) steps by days, since setMonth drops fractions and
- * turned one week into a month.
+ * `now` minus `periodMonths`. Whole months step by calendar month (the
+ * last day of a shorter month: 3 months before 31 May is 28 February); a
+ * fraction (1W = 7/30) steps by days, since subMonths drops fractions.
  */
 export function periodStart(periodMonths: number, now = new Date()): Date {
-  const start = new Date(now);
   const whole = Math.trunc(periodMonths);
-  if (whole > 0) start.setMonth(start.getMonth() - whole);
+  const start = subMonths(now, whole);
   const days = Math.round((periodMonths - whole) * 30);
   if (days > 0) start.setDate(start.getDate() - days);
   return start;
