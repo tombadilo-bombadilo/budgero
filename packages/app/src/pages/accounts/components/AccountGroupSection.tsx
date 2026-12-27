@@ -11,6 +11,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@shared/ui/
 import { ChevronDown, ChevronRight, TrendingUp, TrendingDown } from 'lucide-react';
 import { cn } from '@shared/lib/utils';
 import { trendTextClass } from '@shared/lib/amount-color';
+import { formatLiabilityBalance } from '@entities/account/lib/liability-balance';
 import { AccountGlyph } from '@entities/account/ui/AccountGlyph';
 import { AccountTypeEnum, getAccountTypeDefinition } from '@entities/account/model/accountTypes';
 import { AccountSparkline } from './AccountSparkline';
@@ -78,6 +79,8 @@ export function AccountGroupSection({
     (sum, acc) => sum + (acc.BalanceConverted ?? acc.BalanceNative ?? 0),
     0
   );
+  const formatBalance = (value: number, format: (amount: number) => string) =>
+    isLiability ? formatLiabilityBalance(value, format) : format(value);
 
   return (
     <Collapsible open={isOpen} onOpenChange={onToggle}>
@@ -121,7 +124,7 @@ export function AccountGroupSection({
               className="shrink-0 text-xs font-bold tabular-nums text-foreground sm:text-sm"
               data-testid="account-group-total"
             >
-              {formatCurrency(isLiability ? Math.abs(total) : total)}
+              {formatBalance(total, formatCurrency)}
             </div>
           </button>
         </CollapsibleTrigger>
@@ -176,21 +179,20 @@ export function AccountGroupSection({
                             className="text-[0.8125rem] font-semibold text-foreground sm:text-sm"
                             data-testid="account-native-balance"
                           >
-                            {formatInCurrency(
-                              account.Currency!,
-                              isLiability ? Math.abs(nativeBalance) : nativeBalance
+                            {formatBalance(nativeBalance, (value) =>
+                              formatInCurrency(account.Currency!, value)
                             )}
                           </div>
                           <div
                             className="text-[0.6875rem] text-muted-foreground sm:text-xs"
                             data-testid="account-converted-balance"
                           >
-                            ≈ {formatCurrency(isLiability ? Math.abs(balance) : balance)}
+                            ≈ {formatBalance(balance, formatCurrency)}
                           </div>
                         </>
                       ) : (
                         <div className="text-[0.8125rem] font-semibold text-foreground sm:text-sm">
-                          {formatCurrency(isLiability ? Math.abs(balance) : balance)}
+                          {formatBalance(balance, formatCurrency)}
                         </div>
                       )}
                     </div>

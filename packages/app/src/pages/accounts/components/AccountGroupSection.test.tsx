@@ -119,6 +119,51 @@ describe('AccountGroupSection balances', () => {
     );
   });
 
+  it('marks a liability in credit with a plus, in both currencies and in the total', () => {
+    renderGroup(
+      [
+        {
+          ID: 5,
+          Name: 'Overpaid',
+          Currency: 'USD',
+          Balance: 250_000,
+          BalanceNative: 250_000,
+          BalanceConverted: 230_000,
+        },
+        { ID: 6, Name: 'Owed', Currency: 'EUR', BalanceNative: -50_000, BalanceConverted: -50_000 },
+      ],
+      { isLiability: true }
+    );
+    const row = within(rowOf('Overpaid'));
+    expect(row.getByTestId('account-native-balance').textContent).toBe(
+      `+${formatInCurrency('USD', 250_000)}`
+    );
+    expect(row.getByTestId('account-converted-balance').textContent).toBe(
+      `≈ +${formatCurrency(230_000)}`
+    );
+    expect(rowOf('Owed').textContent).toContain(formatCurrency(50_000));
+    expect(rowOf('Owed').textContent).not.toContain('+');
+    // 230 in credit and 50 owed: 180 in credit together.
+    expect(screen.getByTestId('account-group-total').textContent).toBe(
+      `+${formatCurrency(180_000)}`
+    );
+  });
+
+  it('shows no plus on a paid-off card, nor on an asset', () => {
+    renderGroup(
+      [
+        // Rounding of exchange rates can leave a fraction of a cent.
+        { ID: 7, Name: 'Paid off', Currency: 'EUR', BalanceNative: 3, BalanceConverted: 3 },
+      ],
+      { isLiability: true }
+    );
+    expect(rowOf('Paid off').textContent).not.toContain('+');
+    renderGroup([
+      { ID: 8, Name: 'Savings', Currency: 'EUR', BalanceNative: 9_000, BalanceConverted: 9_000 },
+    ]);
+    expect(rowOf('Savings').textContent).not.toContain('+');
+  });
+
   it('formats crypto accounts with the coin format', () => {
     renderGroup([
       {

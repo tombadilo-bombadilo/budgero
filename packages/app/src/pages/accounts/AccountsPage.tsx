@@ -30,6 +30,7 @@ import { DateRange } from 'react-day-picker';
 import { differenceInMonths, differenceInDays } from 'date-fns';
 import { useUncategorizedTransactions } from '@entities/transaction/api/useUncategorizedTransactions';
 import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
+import { sumLiabilityBalances } from '@entities/account/lib/liability-balance';
 import { isLiabilityType } from '@entities/account/model/accountTypes';
 import {
   AccountGroupSection,
@@ -176,12 +177,12 @@ export default function AccountsPage() {
       const assets = accounts.filter((a) => !isLiabilityType(a.Type));
       const liabilities = accounts.filter((a) => isLiabilityType(a.Type));
 
+      const { owed: liabilitiesTotal, credit: overpaid } = sumLiabilityBalances(
+        liabilities.map((a) => a.BalanceConverted ?? a.BalanceNative ?? 0)
+      );
       const assetsTotal = assets.reduce(
         (sum, a) => sum + (a.BalanceConverted ?? a.BalanceNative ?? 0),
-        0
-      );
-      const liabilitiesTotal = Math.abs(
-        liabilities.reduce((sum, a) => sum + (a.BalanceConverted ?? a.BalanceNative ?? 0), 0)
+        overpaid
       );
       const netWorth = assetsTotal - liabilitiesTotal;
 
@@ -598,13 +599,10 @@ function SidebarContent({
 }: SidebarContentProps) {
   const { t } = useLingui();
 
-  const getGroupTotal = (
-    group: { BalanceConverted?: number; Balance?: number }[],
-    absolute = false
-  ) => {
-    const total = group.reduce((sum, acc) => sum + (acc.BalanceConverted ?? acc.Balance ?? 0), 0);
-    return absolute ? Math.abs(total) : total;
-  };
+  const getGroupTotal = (group: { BalanceConverted?: number; Balance?: number }[]) =>
+    group.reduce((sum, acc) => sum + (acc.BalanceConverted ?? acc.Balance ?? 0), 0);
+  const getLiabilityTotals = (group: { BalanceConverted?: number; Balance?: number }[]) =>
+    sumLiabilityBalances(group.map((acc) => acc.BalanceConverted ?? acc.Balance ?? 0));
 
   const cashTotal = getGroupTotal(accountGroups.cash);
   const investmentsTotal = getGroupTotal(accountGroups.investments);
@@ -612,8 +610,8 @@ function SidebarContent({
   const retirementTotal = getGroupTotal(accountGroups.retirement);
   const realEstateTotal = getGroupTotal(accountGroups.realEstate);
   const otherAssetsTotal = getGroupTotal(accountGroups.otherAssets);
-  const loansTotal = getGroupTotal(accountGroups.loans, true);
-  const creditTotal = getGroupTotal(accountGroups.credit, true);
+  const loans = getLiabilityTotals(accountGroups.loans);
+  const creditCards = getLiabilityTotals(accountGroups.credit);
 
   const showPercent = activeTab === 'percent';
   const showNetWorth = activeTab === 'totals';
@@ -657,14 +655,22 @@ function SidebarContent({
       show: accountGroups.otherAssets.length > 0,
     },
     { label: t`Cash`, color: '#06b6d4', value: cashTotal, show: true },
-  ].filter((c) => c.show);
-
-  const liabilityCategories = [
-    { label: t`Loans`, color: '#eab308', value: loansTotal, show: accountGroups.loans.length > 0 },
+    // Overpaid cards and loans: what the bank owes you is an asset.
+    { label: t`Loans`, color: '#eab308', value: loans.credit, show: loans.credit > 0 },
     {
       label: t`Credit Cards`,
       color: '#ef4444',
-      value: creditTotal,
+      value: creditCards.credit,
+      show: creditCards.credit > 0,
+    },
+  ].filter((c) => c.show);
+
+  const liabilityCategories = [
+    { label: t`Loans`, color: '#eab308', value: loans.owed, show: accountGroups.loans.length > 0 },
+    {
+      label: t`Credit Cards`,
+      color: '#ef4444',
+      value: creditCards.owed,
       show: accountGroups.credit.length > 0,
     },
   ].filter((c) => c.show);

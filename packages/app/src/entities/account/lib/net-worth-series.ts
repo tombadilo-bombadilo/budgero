@@ -9,6 +9,7 @@ import {
 } from 'date-fns';
 import { formatDate as format } from '@shared/lib/date-format';
 import { LIABILITY_ACCOUNT_TYPES } from '@entities/account/model/accountTypes';
+import { splitLiabilityBalance } from '@entities/account/lib/liability-balance';
 import { groupTransactionsByAccount, type HistoryTransaction } from '@entities/account/lib/history';
 import { valueAtMonthEnd, type MonthEndRates } from '@entities/currency/lib/month-end-rates';
 import {
@@ -36,7 +37,7 @@ export interface NetWorthPoint {
   netWorth: number;
   totalAssets: number;
   totalLiabilities: number;
-  /** Value per account Type (liabilities as absolute values). */
+  /** Value per account Type (liabilities as the amount owed, negative when in credit). */
   byType?: Record<string, number>;
 }
 
@@ -51,7 +52,7 @@ export interface MonthlyAssetPoint {
   retirement: number;
   realEstate: number;
   otherAssets: number;
-  // Liabilities (stored as positive values for stacking)
+  // Liabilities (the amount owed is positive for stacking, a credit negative)
   credit: number;
   loans: number;
   // Totals
@@ -124,7 +125,8 @@ export function monthlyAssetWindowStart(months: number, now = new Date()): strin
 /**
  * Daily net worth over the last `periodMonths` months, each account valued
  * by `valueDailyBalances` (booked balance plus rate changes; foreign and
- * crypto accounts at the day's rate where known). Liabilities are absolute.
+ * crypto accounts at the day's rate where known). An overpaid card or loan
+ * counts as an asset.
  */
 export function buildNetWorthHistory(
   accounts: SeriesAccount[],
@@ -157,8 +159,10 @@ export function buildNetWorthHistory(
       const balance = byAccount.get(account.ID)?.[index] ?? 0;
       const type = account.Type || '';
       if (LIABILITY_ACCOUNT_TYPES.has(type)) {
-        totalLiabilities += Math.abs(balance);
-        byType[type] = (byType[type] ?? 0) + Math.abs(balance);
+        const { owed, credit } = splitLiabilityBalance(balance);
+        totalLiabilities += owed;
+        totalAssets += credit;
+        byType[type] = (byType[type] ?? 0) + owed - credit;
       } else {
         totalAssets += balance;
         byType[type] = (byType[type] ?? 0) + balance;
@@ -173,7 +177,7 @@ export function buildNetWorthHistory(
     };
   });
 
-  return points.filter((point) => point.totalAssets > 0 || point.totalLiabilities > 0);
+  return points.filter((point) => point.totalAssets !== 0 || point.totalLiabilities !== 0);
 }
 
 /** Closing-rate valuation of foreign-currency and crypto accounts. */
@@ -265,13 +269,18 @@ export function buildMonthlyAssetHistory(
       loans: 0,
     };
 
+    let totalLiabilities = 0;
+    let overpaid = 0;
     for (const account of accounts) {
       const category = ACCOUNT_TYPE_CATEGORY[account.Type || ''] || 'otherAssets';
       const balance = getAccountBalanceAtEndOfMonth(account.ID, nextMonth);
 
-      // For liabilities, store as positive for chart stacking
+      // For liabilities, store the amount owed as positive for chart stacking
       if (LIABILITY_ACCOUNT_TYPES.has(account.Type || '')) {
-        categoryTotals[category] += Math.abs(balance);
+        const { owed, credit } = splitLiabilityBalance(balance);
+        totalLiabilities += owed;
+        overpaid += credit;
+        categoryTotals[category] += owed - credit;
       } else {
         categoryTotals[category] += balance;
       }
@@ -283,9 +292,8 @@ export function buildMonthlyAssetHistory(
       categoryTotals.crypto +
       categoryTotals.retirement +
       categoryTotals.realEstate +
-      categoryTotals.otherAssets;
-
-    const totalLiabilities = categoryTotals.credit + categoryTotals.loans;
+      categoryTotals.otherAssets +
+      overpaid;
 
     return {
       month: monthStr,
@@ -304,5 +312,5 @@ export function buildMonthlyAssetHistory(
     };
   });
 
-  return monthlyData.filter((point) => point.totalAssets > 0 || point.totalLiabilities > 0);
+  return monthlyData.filter((point) => point.totalAssets !== 0 || point.totalLiabilities !== 0);
 }
