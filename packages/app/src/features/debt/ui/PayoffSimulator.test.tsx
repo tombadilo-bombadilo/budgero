@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PayoffSimulator } from './PayoffSimulator';
@@ -47,6 +47,28 @@ describe('PayoffSimulator', () => {
     await user.click(screen.getByRole('button', { name: /payoff plan/i }));
     expect(await screen.findByText('Payment Plan')).toBeInTheDocument();
     expect(screen.getByText(/Estimates assume fixed payments/)).toBeInTheDocument();
+  });
+
+  it('shows every month once when opened on the 31st', async () => {
+    vi.setSystemTime(new Date(2027, 0, 31, 12));
+    const user = userEvent.setup();
+    // $13,000 at 0% paid $1,000 a month: 13 months, from January 2027.
+    render(
+      <PayoffSimulator outstanding={13_000_000} apr={0} formatter={usd} initial={1_000_000} />
+    );
+
+    const row = screen.getByRole('button', { name: /payoff plan/i });
+    expect(row).toHaveTextContent('Feb 2028 · 13 months');
+    await user.click(row);
+    const table = await screen.findByRole('table');
+    const months = within(table)
+      .getAllByRole('row')
+      .slice(1)
+      .map((tr) => within(tr).getAllByRole('cell')[1].textContent);
+    const everyMonth = Array.from({ length: 13 }, (_, i) =>
+      new Date(2027, i, 15).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })
+    );
+    expect(months).toEqual(everyMonth);
   });
 
   it('says the payment is too low when it never pays the debt off', () => {

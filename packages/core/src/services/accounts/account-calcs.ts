@@ -7,6 +7,7 @@ import { getLocalDateString, parseDateOnlyLocal } from '../../utils/date.js';
 import { isCreditAccountType, isLiabilityAccountType } from './types.js';
 import { clock } from '../../utils/clock.js';
 import {
+  addMonthsToDate,
   hasInterestFrom,
   isConstantFrom,
   levelPayment,
@@ -218,12 +219,7 @@ export function computeLiabilityInfo(
     estimatedTotalInterest = Math.max(0, estimatedTotalPaid - outstanding);
   }
 
-  const estimatedPayoffDate = (() => {
-    if (!payoffMonths) return undefined;
-    const d = clock.date();
-    d.setMonth(d.getMonth() + payoffMonths);
-    return getLocalDateString(d);
-  })();
+  const estimatedPayoffDate = payoffMonths ? addMonthsToDate(today, payoffMonths) : undefined;
 
   return {
     originalDebt,

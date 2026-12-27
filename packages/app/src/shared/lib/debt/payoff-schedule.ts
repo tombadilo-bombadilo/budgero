@@ -1,4 +1,5 @@
-import { formatDateISO } from '@shared/lib/date-utils';
+import { addMonthsToDate } from '@budgero/core/browser';
+import { getTodayISO, parseDateKey } from '@shared/lib/date-utils';
 
 /**
  * A monthly interest rate (fraction): one rate for the whole plan, or a
@@ -105,12 +106,12 @@ export function buildPayoffSchedule(
     return { rows, months: null };
   }
 
-  const start = new Date();
+  // Same dates as the rates (monthlyRateFn): a short month uses its last day.
+  const start = getTodayISO();
   let months = 0;
   let totalPaid = 0;
   while (L > 0 && months < MAX_PAYOFF_MONTHS) {
-    const d = new Date(start);
-    d.setMonth(d.getMonth() + months);
+    const dateISO = addMonthsToDate(start, months);
     const interest = Math.max(0, L * rate(months));
     const planned = basePayment + extraMonthly + (months === 0 ? oneTimeExtra : 0);
     const due = L + interest;
@@ -121,8 +122,12 @@ export function buildPayoffSchedule(
     totalPaid += pay;
     rows.push({
       i: months + 1,
-      dateISO: formatDateISO(d),
-      label: d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }),
+      dateISO,
+      label:
+        parseDateKey(dateISO)?.toLocaleDateString(undefined, {
+          month: 'short',
+          year: 'numeric',
+        }) ?? dateISO,
       payment: pay,
       interest,
       principal,
