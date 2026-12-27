@@ -129,7 +129,9 @@ export const CASH_ADVANCE_SPLIT = (s: string, t: string) => `(CASE
 // split line transferring to such an account (its mirror sits off budget), and
 // a mirror on an on-budget account whose split parent is off budget. A line
 // with a category (spending, e.g. a mortgage payment) counts in that category
-// instead, like a categorized non-split transfer leg. Off = the
+// instead, like a categorized non-split transfer leg. (A line to an on-budget
+// loan is spending in its own category too; its mirror is in Transfers on the
+// loan, so it counts once and none of these sums see it.) Off = the
 // money that left the budget, Inb = what came in. `bound(alias)` adds the
 // month / date filter on the on-budget row.
 export const SPLIT_OFF_BUDGET_LEGS = (bound: (alias: string) => string) => `

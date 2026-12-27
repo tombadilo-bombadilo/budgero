@@ -2,6 +2,7 @@ import { DatabaseAdapter } from '../../database/interface.js';
 import { allRows, atomically, run } from '../../database/sql.js';
 import { ValidationError } from '../../types';
 import { TransactionQueries } from './queries.js';
+import { appliesFormat, LOAN_SPLIT_FORMAT } from '../../utils/mutation-format.js';
 
 type Row = Record<string, unknown>;
 
@@ -178,7 +179,11 @@ export function restoreTransactionSnapshot(
 
     // A restored transfer line keeps a category only while it still goes from
     // an on-budget parent to an off-budget account (the target may have
-    // joined the budget since the rows were captured), as a save would.
+    // joined the budget since the rows were captured), as a save would. A
+    // payment to an on-budget loan or mortgage keeps the one it was saved with.
+    const loanPayment = appliesFormat(LOAN_SPLIT_FORMAT)
+      ? "OR (LOWER(ta.Type) IN ('loan', 'mortgage') AND LOWER(pa.Type) NOT IN ('loan', 'mortgage'))"
+      : '';
     for (const chunk of chunked(ids)) {
       run(
         db,
@@ -190,7 +195,7 @@ export function restoreTransactionSnapshot(
               JOIN accounts pa ON pa.ID = p.AccountID
               JOIN accounts ta ON ta.ID = transaction_splits.TransferAccountID
               WHERE p.ID = transaction_splits.TransactionID
-                AND pa.OnBudget = TRUE AND ta.OnBudget = FALSE)`,
+                AND pa.OnBudget = TRUE AND (ta.OnBudget = FALSE ${loanPayment}))`,
         ...chunk
       );
     }

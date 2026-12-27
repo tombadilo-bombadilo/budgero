@@ -341,6 +341,21 @@ describe('the Transfers category only where the app offers it (finding 4)', () =
     );
   });
 
+  it('a split line paying an on-budget loan takes any category: core puts it in the linked one', async () => {
+    const loan = (
+      await s.accounts.createAccount('Loan', budgetId, 'loan', 'USD', asMilli(-100_000))
+    ).ID;
+    for (const categoryId of [transfers, groceries]) {
+      await passes(
+        send(
+          'POST',
+          '/v1/transactions',
+          tx1({ outflow: 5000, splits: [{ categoryId, transferAccountId: loan, outflow: 5000 }] })
+        )
+      );
+    }
+  });
+
   it('transfers: no category between two budget accounts; the on-budget leg of an off-budget transfer may pick one', async () => {
     const t = (dst: number, src: Record<string, unknown>, d: Record<string, unknown> = {}) => ({
       source: { accountId: usd, date: '2026-11-06', outflow: 1000, ...src },

@@ -18,6 +18,7 @@ import { AccountQueries } from './queries.js';
 import { isCryptoCurrency } from '../../currencies/index.js';
 import { TransactionService, type TransactionConversion } from '../transactions/index.js';
 import { isAccountOnBudget } from '../transactions/transfer-payee.js';
+import { appliesFormat, LOAN_SPLIT_FORMAT } from '../../utils/mutation-format.js';
 import { BankSyncQueries } from '../bank-sync/queries.js';
 import type { BankLinkInput } from '../bank-sync/types.js';
 import {
@@ -508,7 +509,10 @@ export class AccountService {
 
     // An account that joins the budget can no longer take spending from split
     // lines transferring to it: their category goes (they become transfers).
-    if (onBudget === true && !isAccountOnBudget(originalAccount)) {
+    // Payments to a loan or mortgage stay spending on budget too, so they
+    // keep it (like non-split payments; a new save sets the linked one).
+    const keepsSpending = appliesFormat(LOAN_SPLIT_FORMAT) && isDebtAccountType(finalAccType);
+    if (onBudget === true && !isAccountOnBudget(originalAccount) && !keepsSpending) {
       run(
         this.db,
         `UPDATE transaction_splits SET CategoryID = NULL

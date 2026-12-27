@@ -34,7 +34,7 @@ import { CurrencyService } from '../currency/index.js';
 import { CategoryService } from '../categories/index.js';
 import { isDebtAccountType } from '../accounts/types.js';
 import {
-  ensureCategoryGroup,
+  ensureDebtAccountCategory,
   ensureTransferCategory,
   ensureUncategorizedCategory,
 } from './category-helpers.js';
@@ -542,7 +542,12 @@ export class TransactionService {
 
           // Lazy creation: if no linked category exists, create one for the debt account
           if (!linkedCategoryId && partner) {
-            linkedCategoryId = this.ensureDebtAccountCategory(partner.AccountID, budgetId);
+            linkedCategoryId = ensureDebtAccountCategory(
+              this.db,
+              this.categoryService,
+              partner.AccountID,
+              budgetId
+            );
             debugLog('🆕 Created linked category for debt account:', linkedCategoryId);
           }
 
@@ -594,7 +599,12 @@ export class TransactionService {
 
           // Lazy creation: if no linked category exists, create one for this debt account
           if (!linkedCategoryId) {
-            linkedCategoryId = this.ensureDebtAccountCategory(accountId, budgetId);
+            linkedCategoryId = ensureDebtAccountCategory(
+              this.db,
+              this.categoryService,
+              accountId,
+              budgetId
+            );
             debugLog('🆕 Created linked category for this debt account:', linkedCategoryId);
           }
 
@@ -2830,57 +2840,6 @@ export class TransactionService {
       changed = this.queries.setTransactionsCleared(ids, cleared);
     });
     return changed;
-  }
-
-  /**
-   * ensureDebtAccountCategory - Ensures a per-account linked category exists for a debt account
-   * Creates the category under the "Liabilities" group with the account's name
-   * Updates the account's metadata with the linked_category_id
-   * Returns the category ID
-   */
-  private ensureDebtAccountCategory(debtAccountId: number, budgetId: number): number {
-    const account = getRow<{ ID: number; Name: string; Metadata: string }>(
-      this.db,
-      'SELECT ID, Name, Metadata FROM accounts WHERE ID = ?',
-      debtAccountId
-    );
-
-    if (!account) {
-      throw new NotFoundError(`Debt account ${debtAccountId} not found`);
-    }
-
-    let metadata: Record<string, unknown> = {};
-    try {
-      metadata = JSON.parse(account.Metadata || '{}');
-      if (metadata.linked_category_id) {
-        return metadata.linked_category_id as number;
-      }
-    } catch {
-      // Metadata parsing failed, continue to create category
-    }
-
-    // Ensure the "Liabilities" group exists, then create the category with the
-    // account name (e.g., "Chase CC")
-    const categoryId = this.categoryService.addCategory(
-      ensureCategoryGroup(this.categoryService, budgetId, 'Liabilities'),
-      budgetId,
-      account.Name,
-      `Linked category for ${account.Name} debt payments`
-    );
-
-    const updatedMetadata = { ...metadata, linked_category_id: categoryId };
-    run(
-      this.db,
-      'UPDATE accounts SET Metadata = ? WHERE ID = ?',
-      JSON.stringify(updatedMetadata),
-      debtAccountId
-    );
-
-    debugLog(
-      `✅ Created linked category "${account.Name}" (ID: ${categoryId}) for debt account ${debtAccountId}`
-    );
-
-    return categoryId;
   }
 
   /**

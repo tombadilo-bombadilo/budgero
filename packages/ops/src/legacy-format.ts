@@ -17,6 +17,8 @@
  *   concurrent op from another device that the server orders first can change
  *   the answer (e.g. a row added to a category this device deletes), so a
  *   v1.18 device may still get a format-2 call it applies differently.
+ *   (From format 11 on the call replays by its own format on every device
+ *   instead: rules newer than it do not apply, see core mutation-format.ts.)
  * - Old -> new: calls a v1.18 device sends are format 2 and this build
  *   applies them with its current behaviour (e.g. deleting a split mirror,
  *   rules.undoRun, transactions.upsertLiabilityStarts). The v1.18 device keeps
@@ -31,6 +33,8 @@ import {
   effectiveFromForStartDate,
   goalEffectiveFrom,
   goalEffectiveTo,
+  isDebtAccountType,
+  LOAN_SPLIT_FORMAT,
   type LegacyReplayService,
 } from '@budgero/core/browser';
 import { getRuntime } from './runtime';
@@ -847,6 +851,110 @@ const TRANSFER_VALUE_RULES: Readonly<Record<string, TransferValueRule>> = {
   },
 };
 
+/** Outflow split lines' transfer targets in op args (any spelling). */
+const outflowTargets = (splits: unknown): number[] =>
+  Array.isArray(splits)
+    ? transferTargets(
+        splits.filter((line) => {
+          const value = (line ?? {}) as Args;
+          const amount = (...keys: string[]) =>
+            keys.reduce((sum, key) => sum + (Number(value[key]) || 0), 0);
+          return (
+            amount('outflow', 'OutflowConverted', 'Outflow', 'OutflowNative', 'outflow_original') >
+            0
+          );
+        })
+      )
+    : [];
+
+type LoanSplitRule = (args: Args, checks: LegacyReplayService) => boolean;
+
+/** Lines saved on an existing parent. */
+const savesLoanLines: LoanSplitRule = (args, checks) => {
+  const rowId = id(args.transactionId);
+  const parent = rowId ? services()?.transactions?.getTransactionByID(rowId) : undefined;
+  return Boolean(parent && checks.paysOnBudgetLoans(parent.AccountID, outflowTargets(args.splits)));
+};
+
+/**
+ * Calls that count a split line paying an on-budget loan or mortgage as
+ * spending (format LOAN_SPLIT_FORMAT). Older builds keep such a line a plain
+ * transfer, or keep its category while the amount follows the parent. The
+ * core applies the rule only to calls that carry the format, so a call missing
+ * here has the old result on every device.
+ */
+const LOAN_SPLIT_RULES: Readonly<Record<string, LoanSplitRule>> = {
+  'transactions.add': (args, checks) =>
+    checks.paysOnBudgetLoans(Number(args.accountId), outflowTargets(args.splits)),
+  'transactions.upsertSplits': savesLoanLines,
+  'transactions.saveSplits': savesLoanLines,
+  'transactions.duplicate': (args, checks) => checks.splitsPayOnBudgetLoans(rowIds(args.ids)),
+  'recurring.markReady': (args, checks) => {
+    const recurring = services()?.recurring;
+    if (!recurring) return false;
+    const options = (args.options ?? {}) as Args;
+    const { template } = recurring.getOccurrenceWithTemplate(
+      recurring.resolveOccurrenceId(options)
+    );
+    return checks.paysOnBudgetLoans(template.accountId, outflowTargets(template.splits));
+  },
+  // Put-back lines keep a loan's category.
+  'transactions.restore': (args) => {
+    const accounts = services()?.accounts;
+    const { dependents } = (args.snapshot ?? {}) as {
+      dependents?: { table?: string; rows?: Args[] }[];
+    };
+    return (dependents ?? []).some(
+      (dependent) =>
+        dependent.table === 'transaction_splits' &&
+        (dependent.rows ?? []).some((row) => {
+          if (row.CategoryID == null || row.TransferAccountID == null) return false;
+          const target = accounts?.getAccount(Number(row.TransferAccountID));
+          return Boolean(target && Number(target.OnBudget) !== 0 && isDebtAccountType(target.Type));
+        })
+    );
+  },
+  // Edits of a parent: its loan lines are measured against the debt again.
+  'transactions.update': (args, checks) => checks.loanLinesFollow([args.id], true),
+  'transactions.updateColumn': (args, checks) => {
+    const column =
+      typeof args.columnName === 'string' ? args.columnName.toLowerCase().replace(/_/g, '') : '';
+    return (
+      SPLIT_FOLLOW_COLUMNS.has(column) && checks.loanLinesFollow([args.id], column === 'accountid')
+    );
+  },
+  'transactions.restoreAmounts': (args, checks) => checks.loanLinesFollow([args.id]),
+  'transactions.moveToNewAccount': (args, checks) =>
+    checks.loanLinesFollow([args.transactionId ?? args.id], true),
+  'transactions.batchEdit': (args, checks) =>
+    checks.loanLinesFollow(
+      (Array.isArray(args.edits) ? (args.edits as Args[]) : [])
+        .filter((edit) => edit?.accountId !== undefined)
+        .map((edit) => edit.id),
+      true
+    ),
+  'rules.execute': (args, checks) => {
+    const rule = services()?.rules?.getRule(Number(args.ruleId));
+    if (!rule) return false;
+    const options = (args.options ?? {}) as { transactionIds?: number[] };
+    return checks.loanLinesFollow(
+      services()?.rules?.matchingTransactionIds?.(rule.id, options.transactionIds) ?? [],
+      true
+    );
+  },
+  'rules.undoRun': (args, checks) => checks.loanLinesFollow(runTransactionIds(args.runId), true),
+  'rules.redoRun': (args, checks) => checks.loanLinesFollow(runTransactionIds(args.runId), true),
+  // A loan joining the budget: payments in split lines keep their category.
+  'accounts.update': (args, checks) => {
+    const accountId = id(args.id);
+    if (!accountId || args.onBudget !== true) return false;
+    const account = services()?.accounts?.getAccount(accountId);
+    if (!account || Number(account.OnBudget) !== 0) return false;
+    const type = typeof args.type === 'string' && args.type ? args.type : account.Type;
+    return isDebtAccountType(type) && checks.accountHasCategorizedTransferLines(accountId);
+  },
+};
+
 /**
  * `args` with REQUIRES_FORMAT_ARG set when older builds would apply this call
  * differently (and without it otherwise: a redo copies the first run's args,
@@ -870,6 +978,7 @@ export function withLegacyFormat(op: string, args: Args): Args {
   const rule = LEGACY_FORMAT_RULES[op] as LegacyRule | undefined;
   const timeRule = TIME_FORMAT_RULES[op];
   const transferValueRule = TRANSFER_VALUE_RULES[op] as TransferValueRule | undefined;
+  const loanSplitRule = LOAN_SPLIT_RULES[op] as LoanSplitRule | undefined;
   const goalCurrency = needsGoalCurrencyFormat(op, rest);
   const goalPauses = carriesGoalPauses(rest);
   const clearCash = rest[CLEAR_CASH_ARG] === true;
@@ -877,6 +986,7 @@ export function withLegacyFormat(op: string, args: Args): Args {
     !rule &&
     !timeRule &&
     !transferValueRule &&
+    !loanSplitRule &&
     !carriesGoalTimeframeColumns(rest) &&
     !goalCurrency &&
     !goalPauses &&
@@ -903,6 +1013,12 @@ export function withLegacyFormat(op: string, args: Args): Args {
   try {
     const checks = services()?.legacyReplay ?? null;
     if (checks && transferValueRule?.(rest, checks)) wanted = Math.max(wanted, TRANSFER_VALUES);
+  } catch {
+    // Leave the call at the format its other rules chose.
+  }
+  try {
+    const checks = services()?.legacyReplay ?? null;
+    if (checks && loanSplitRule?.(rest, checks)) wanted = Math.max(wanted, LOAN_SPLIT_FORMAT);
   } catch {
     // Leave the call at the format its other rules chose.
   }

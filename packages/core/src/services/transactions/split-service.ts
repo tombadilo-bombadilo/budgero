@@ -11,11 +11,13 @@ import {
   type SplitMirrorAmounts,
   type TransactionSplitWithMirror,
 } from './types.js';
-import { ensureTransferCategory } from './category-helpers.js';
+import { ensureDebtAccountCategory, ensureTransferCategory } from './category-helpers.js';
 import { TransactionWriteBatch, isBatchRowRef, type BatchRowRef } from './write-batch.js';
 import { linesOutOfStep } from './split-amounts.js';
 import { convertScaled, getCurrencyScale } from '../../currencies/index.js';
 import { isAccountOnBudget } from './transfer-payee.js';
+import { isDebtAccountType } from '../accounts/types.js';
+import { appliesFormat, LOAN_SPLIT_FORMAT } from '../../utils/mutation-format.js';
 
 /** The parent fields split handling reads (an existing row or a queued one). */
 export interface SplitParent {
@@ -48,6 +50,8 @@ export type SplitInput = Omit<TransactionSplit, 'ID' | 'TransactionID'> & {
 
 /** A mirror row for one transfer split line, converted ahead of the write. */
 interface PreparedMirror {
+  /** Index of its line in the lines it was prepared from. */
+  lineIndex: number;
   targetAccountId: number;
   memo: string;
   payee: string;
@@ -183,6 +187,34 @@ function pinnedMirrorAmounts(
   return mirrorAmountsFor(-nativeNet, native, converted);
 }
 
+/** The account fields the split rules read. */
+interface SplitAccount {
+  ID: number;
+  Name: string;
+  Currency: string;
+  Type: string;
+  OnBudget: boolean | number;
+  BalanceNative: number;
+}
+
+const isOnBudgetLoan = (account: SplitAccount | undefined) =>
+  Boolean(account && isAccountOnBudget(account) && isDebtAccountType(account.Type));
+
+/** Accounts whose transfers to an on-budget loan are spending (as for non-split transfers). */
+const paysLoans = (account: SplitAccount | undefined) =>
+  Boolean(account && isAccountOnBudget(account) && !isDebtAccountType(account.Type));
+
+const flowsOf = (net: number) => ({
+  inflow: asMilli(net > 0 ? net : 0),
+  outflow: asMilli(net < 0 ? -net : 0),
+});
+
+/** `net` cut in two at `part` / `whole` of it; the two pieces sum to it exactly. */
+function cutNet(net: number, whole: number, part: number) {
+  const first = Math.sign(net) * scaleMagnitude(Math.abs(net), whole, part);
+  return { first: flowsOf(first), rest: flowsOf(net - first), firstNet: first };
+}
+
 /** Mirror rows are keyed by their parent and its current date. */
 export const splitMirrorTransferId = (parentId: number, date: string) =>
   `split_transfer_${parentId}_${date}`;
@@ -250,13 +282,14 @@ export class SplitService {
 
     const preparedSplits = this.prepareLines(parent, splits);
     const preparedMirrors = await this.prepareMirrors(parent, preparedSplits);
+    const loanRule = appliesFormat(LOAN_SPLIT_FORMAT);
     const write = (results: unknown[]) =>
       this.writeSplits(
         TransactionWriteBatch.idOf(results, transactionId),
         parent,
         preparedSplits,
         preparedMirrors,
-        mirrorIds
+        { mirrorIds, loanRule }
       );
     if (batch) {
       batch.queue(write);
@@ -278,7 +311,14 @@ export class SplitService {
   ): Promise<number[]> {
     const existing = this.queries.getSplitMirrorTransactions(parentId);
     if (!existing.some((mirror) => mirror.Reconciled)) return [];
-    const prepared = await this.prepareMirrors(parent, this.prepareLines(parent, splits));
+    const lines = this.prepareLines(parent, splits);
+    const { mirrors: prepared } = this.applyLoanLines(
+      parentId,
+      parent,
+      lines,
+      await this.prepareMirrors(parent, lines),
+      { dryRun: true }
+    );
     const matched = matchMirrors(existing, prepared);
     const kept = new Set(matched.flatMap((mirror) => (mirror ? [mirror.ID] : [])));
     // Reconciled mirrors of removed or retargeted lines are deleted.
@@ -355,9 +395,9 @@ export class SplitService {
   }
 
   private accountOf(accountId: number) {
-    return getRow<{ ID: number; Name: string; Currency: string; OnBudget: boolean | number }>(
+    return getRow<SplitAccount>(
       this.db,
-      'SELECT ID, Name, Currency, OnBudget FROM accounts WHERE ID = ?',
+      'SELECT ID, Name, Currency, Type, OnBudget, BalanceNative FROM accounts WHERE ID = ?',
       accountId
     );
   }
@@ -367,12 +407,143 @@ export class SplitService {
    * also carry a budget category: money leaving the budget for an off-budget
    * (tracking) account, like a non-split transfer's on-budget leg, can be
    * spending in a category (e.g. a mortgage payment) instead of leaving Ready
-   * to Assign. Transfers between on-budget accounts never have one.
+   * to Assign. Transfers between on-budget accounts never have one, except
+   * loan payments, whose category is set for them (see isLoanPayment).
    */
   transferLineTakesCategory(parentAccountId: number, targetAccountId: number): boolean {
     const parent = this.accountOf(parentAccountId);
     const target = this.accountOf(targetAccountId);
     return Boolean(parent && target && isAccountOnBudget(parent) && !isAccountOnBudget(target));
+  }
+
+  /**
+   * Whether an outflow line from `parentAccountId` to `targetAccountId` pays
+   * an on-budget loan or mortgage: its category is always the loan's linked
+   * category, set on save (see applyLoanLines).
+   */
+  isLoanPayment(parentAccountId: number, targetAccountId: number): boolean {
+    return (
+      paysLoans(this.accountOf(parentAccountId)) && isOnBudgetLoan(this.accountOf(targetAccountId))
+    );
+  }
+
+  /**
+   * Outflow lines to an on-budget loan or mortgage, like a non-split transfer
+   * there: what pays off debt is spending in the loan's linked category
+   * (created when missing), whatever category the line came with; what goes
+   * beyond the debt is a plain transfer without one, as its own line with its
+   * own mirror row. The debt is the loan's balance without this transaction,
+   * in the loan's currency, and lines to one loan use it up in order. From an
+   * account that can't pay loans the lines are plain transfers.
+   *
+   * Runs inside the write, so the balance includes everything saved before
+   * (earlier copies of one batch too). `dryRun` writes nothing.
+   */
+  private applyLoanLines<L extends SplitInput>(
+    parentId: number,
+    parent: SplitParent,
+    lines: L[],
+    mirrors: PreparedMirror[],
+    { dryRun = false }: { dryRun?: boolean } = {}
+  ): { lines: (L | Omit<L, 'ID'>)[]; mirrors: PreparedMirror[] } {
+    const pays = paysLoans(this.accountOf(parent.AccountID));
+    const mirrorOf = new Map(mirrors.map((mirror) => [mirror.lineIndex, mirror]));
+    const owed = new Map<number, number>();
+    const debtOf = (loan: SplitAccount): number => {
+      let debt = owed.get(loan.ID);
+      if (debt === undefined) {
+        const own = this.queries
+          .getSplitMirrorTransactions(parentId)
+          .filter((mirror) => mirror.AccountID === loan.ID)
+          .reduce(
+            (sum, mirror) =>
+              sum +
+              netOf(
+                mirror.InflowNative ?? mirror.InflowConverted,
+                mirror.OutflowNative ?? mirror.OutflowConverted
+              ),
+            0
+          );
+        debt = Math.max(0, own - Number(loan.BalanceNative));
+      }
+      return debt;
+    };
+    const linkedCategory = (loan: SplitAccount) =>
+      dryRun
+        ? null
+        : ensureDebtAccountCategory(this.db, this.categoryService, loan.ID, parent.BudgetID, {
+            verify: true,
+          });
+
+    const outLines: (L | Omit<L, 'ID'>)[] = [];
+    const outMirrors: PreparedMirror[] = [];
+    const push = (line: L | Omit<L, 'ID'>, mirror?: PreparedMirror) => {
+      if (mirror) outMirrors.push({ ...mirror, lineIndex: outLines.length });
+      outLines.push(line);
+    };
+    let cut = false;
+
+    lines.forEach((line, index) => {
+      const mirror = mirrorOf.get(index);
+      const target = line.TransferAccountID
+        ? this.accountOf(Number(line.TransferAccountID))
+        : undefined;
+      const lineNet = lineNativeNet(line);
+      if (!mirror || !target || !isOnBudgetLoan(target) || lineNet >= 0) {
+        push(line, mirror);
+        return;
+      }
+      const debt = pays ? debtOf(target) : 0;
+      const paid = Number(mirror.inflowOriginal) - Number(mirror.outflowOriginal);
+      const spent = Math.min(paid, debt);
+      owed.set(target.ID, debt - spent);
+      if (debt === 0) {
+        push({ ...line, CategoryID: null }, mirror);
+        return;
+      }
+      const native = cutNet(lineNet, paid, spent);
+      if (spent === paid || native.firstNet === lineNet) {
+        push({ ...line, CategoryID: linkedCategory(target) }, mirror);
+        return;
+      }
+      if (native.firstNet === 0) {
+        push({ ...line, CategoryID: null }, mirror);
+        return;
+      }
+      cut = true;
+      const converted = cutNet(netOf(line.InflowConverted, line.OutflowConverted), paid, spent);
+      const mirrorConverted = cutNet(
+        netOf(mirror.inflowConverted, mirror.outflowConverted),
+        paid,
+        spent
+      );
+      const lineAmounts = (part: 'first' | 'rest') => ({
+        InflowNative: native[part].inflow,
+        OutflowNative: native[part].outflow,
+        InflowConverted: converted[part].inflow,
+        OutflowConverted: converted[part].outflow,
+      });
+      const mirrorAmounts = (part: 'first' | 'rest', amount: number) => ({
+        inflowOriginal: asMilli(amount),
+        outflowOriginal: ZERO_MILLI,
+        inflowConverted: mirrorConverted[part].inflow,
+        outflowConverted: mirrorConverted[part].outflow,
+      });
+      push(
+        { ...line, ...lineAmounts('first'), CategoryID: linkedCategory(target) },
+        { ...mirror, ...mirrorAmounts('first', spent) }
+      );
+      const { ID: _id, ...rest } = line as L & { ID?: number };
+      push({ ...rest, ...lineAmounts('rest'), CategoryID: null } as Omit<L, 'ID'>, {
+        ...mirror,
+        ...mirrorAmounts('rest', paid - spent),
+      });
+    });
+    // A cut adds a line: every line then takes its place in the new order.
+    return {
+      lines: cut ? outLines.map((line, index) => ({ ...line, OrderIndex: index })) : outLines,
+      mirrors: outMirrors,
+    };
   }
 
   private isTransfersCategory(categoryId: number): boolean {
@@ -413,6 +584,7 @@ export class SplitService {
       const line = { ...split, Payee: (split.Payee ?? '').trim() };
       // A transfer line keeps a category only while it goes from an on-budget
       // parent to an off-budget account; the Transfers category means none.
+      // (Loan payments get theirs when written: applyLoanLines.)
       // Anything else drops it instead of failing: the op's prepare checked
       // it on the originating device, and an account that changed since
       // (e.g. a concurrent on-budget switch) must not make devices disagree.
@@ -587,7 +759,7 @@ export class SplitService {
     const preparedMirrors: PreparedMirror[] = [];
     if (!sourceAcc || !budget) return preparedMirrors;
 
-    for (const s of lines) {
+    for (const [lineIndex, s] of lines.entries()) {
       if (!s.TransferAccountID) continue;
 
       const targetAccount = getRow<{ ID: number; Currency: string }>(
@@ -612,6 +784,7 @@ export class SplitService {
           budget.DisplayCurrency
         );
         preparedMirrors.push({
+          lineIndex,
           targetAccountId: targetAccount.ID,
           memo: s.Memo ?? parent.Memo ?? '',
           payee: s.Payee || parent.Payee || '',
@@ -656,6 +829,7 @@ export class SplitService {
       );
 
       preparedMirrors.push({
+        lineIndex,
         targetAccountId: targetAccount.ID,
         memo: s.Memo ?? parent.Memo ?? '',
         payee: s.Payee || parent.Payee || '',
@@ -683,10 +857,15 @@ export class SplitService {
   private writeSplits(
     transactionId: number,
     parent: SplitParent,
-    preparedSplits: SplitInput[],
-    preparedMirrors: PreparedMirror[],
-    mirrorIds?: readonly number[]
+    linesBefore: SplitInput[],
+    mirrorsBefore: PreparedMirror[],
+    options: { mirrorIds?: readonly number[]; loanRule: boolean }
   ): void {
+    // 0) Payments to on-budget loans (reads the loan's balance as it is now)
+    const { lines: preparedSplits, mirrors: preparedMirrors } = options.loanRule
+      ? this.applyLoanLines(transactionId, parent, linesBefore, mirrorsBefore)
+      : { lines: linesBefore, mirrors: mirrorsBefore };
+
     // 1) Replace existing splits
     this.queries.deleteSplitsForTransaction(transactionId);
     let orderIndex = 0;
@@ -710,7 +889,10 @@ export class SplitService {
     }
 
     // 2) Mirror rows for the transfer lines
-    this.reconcileMirrors(transactionId, parent, preparedMirrors, { mirrorIds, withText: true });
+    this.reconcileMirrors(transactionId, parent, preparedMirrors, {
+      mirrorIds: options.mirrorIds,
+      withText: true,
+    });
   }
 
   /**
@@ -874,6 +1056,8 @@ export class SplitService {
    * at the parent's date and re-keyed to it. Conversions run now; the returned
    * step writes everything and must run in the same DB transaction as the
    * parent's own update. Null when the parent has no split lines.
+   * Lines that count as loan payments are measured against the debt again
+   * (see loanLinesFollow); lines saved before that rule stay as they are.
    */
   async prepareParentChange(parentId: number, after: SplitParent): Promise<(() => void) | null> {
     const lines = this.queries.getSplitsForTransaction(parentId);
@@ -888,11 +1072,93 @@ export class SplitService {
           this.keepPinnedMirrors(parentId, after, mirrorLines, lines)
         )
       : [];
+    const loanLines =
+      appliesFormat(LOAN_SPLIT_FORMAT) &&
+      this.loanLinesFollow(parentId, after, mirrorLines, preparedMirrors);
 
     return () => {
+      if (loanLines) {
+        const next = this.applyLoanLines(parentId, after, mirrorLines, preparedMirrors);
+        this.writeFollowedLines(parentId, after, next);
+        return;
+      }
       for (const line of rescaled) this.queries.updateSplitLineAmounts(line);
       if (hasTransferLines) this.refreshMirrors(parentId, after, preparedMirrors);
     };
+  }
+
+  /**
+   * Whether a change of the parent changes how its lines to on-budget loans
+   * count: lines already in a loan's category whose payment changes, or a move
+   * to or from an account that pays loans.
+   */
+  private loanLinesFollow(
+    parentId: number,
+    after: SplitParent,
+    lines: readonly TransactionSplit[],
+    prepared: readonly PreparedMirror[]
+  ): boolean {
+    const loanLines = lines.filter(
+      (line) =>
+        line.TransferAccountID &&
+        lineNativeNet(line) < 0 &&
+        isOnBudgetLoan(this.accountOf(Number(line.TransferAccountID)))
+    );
+    if (!loanLines.length) return false;
+    const before = this.queries.getTransactionByID(parentId);
+    const pays = paysLoans(this.accountOf(after.AccountID));
+    const paidBefore = before ? paysLoans(this.accountOf(before.AccountID)) : pays;
+    if (pays !== paidBefore) return true;
+    if (!pays || !loanLines.some((line) => line.CategoryID != null)) return false;
+    const loans = new Set(loanLines.map((line) => Number(line.TransferAccountID)));
+    const paidNow = prepared
+      .filter((mirror) => loans.has(mirror.targetAccountId))
+      .reduce((sum, mirror) => sum + netOf(mirror.inflowOriginal, mirror.outflowOriginal), 0);
+    const paidThen = this.queries
+      .getSplitMirrorTransactions(parentId)
+      .filter((mirror) => loans.has(mirror.AccountID))
+      .reduce(
+        (sum, mirror) =>
+          sum +
+          netOf(
+            mirror.InflowNative ?? mirror.InflowConverted,
+            mirror.OutflowNative ?? mirror.OutflowConverted
+          ),
+        0
+      );
+    return paidNow !== paidThen;
+  }
+
+  /**
+   * Write a parent's followed lines in place, adding the ones a loan payment
+   * was cut into. Added lines get the highest IDs, so their mirrors come last
+   * too: lines and mirrors match in ID order (see matchMirrors).
+   */
+  private writeFollowedLines(
+    parentId: number,
+    parent: SplitParent,
+    next: {
+      lines: (TransactionSplit | Omit<TransactionSplit, 'ID'>)[];
+      mirrors: PreparedMirror[];
+    }
+  ): void {
+    const isAdded = (index: number) => !('ID' in next.lines[index]);
+    for (const line of next.lines) {
+      if (!('ID' in line)) continue;
+      this.queries.updateSplitLineAmounts(line);
+      run(
+        this.db,
+        'UPDATE transaction_splits SET CategoryID = ?, OrderIndex = ? WHERE ID = ?',
+        line.CategoryID ?? null,
+        line.OrderIndex ?? 0,
+        line.ID
+      );
+    }
+    for (const line of next.lines) if (!('ID' in line)) this.queries.insertSplitLine(line);
+    this.refreshMirrors(parentId, parent, [
+      ...next.mirrors.filter((mirror) => !isAdded(mirror.lineIndex)),
+      ...next.mirrors.filter((mirror) => isAdded(mirror.lineIndex)),
+    ]);
   }
 
   /**

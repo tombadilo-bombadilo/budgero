@@ -50,8 +50,7 @@ describe('per-op mutation formats', () => {
     expect(mutationFormatVersion('goals.update', { categoryId: 1 })).toBe(2);
   });
 
-  it('stamps goals.setPaused with format 10, the newest this build reads', () => {
-    expect(MUTATION_FORMAT_VERSION).toBe(10);
+  it('stamps goals.setPaused with format 10', () => {
     expect(mutationFormatVersion('goals.setPaused', { goalId: 1 })).toBe(10);
   });
 
@@ -63,6 +62,12 @@ describe('per-op mutation formats', () => {
         requiresFormat: 9,
       })
     ).toBe(9);
+  });
+
+  it('asks for format 11 (split lines paying an on-budget loan), the newest this build reads', () => {
+    expect(MUTATION_FORMAT_VERSION).toBe(11);
+    expect(mutationFormatVersion('transactions.saveSplits', { requiresFormat: 11 })).toBe(11);
+    expect(mutationFormatVersion('transactions.saveSplits', {})).toBeLessThan(11);
   });
 
   it('never stamps a format this build cannot read', () => {

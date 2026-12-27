@@ -198,17 +198,32 @@ function guardExistingParentLines(args: Record<string, unknown>): Record<string,
 /**
  * `prepare` guard: a split line keeps a category next to its transfer
  * account only when it goes from an on-budget parent to an off-budget
- * account (spending, e.g. a mortgage payment). Checked here, on the
+ * account (spending, e.g. a mortgage payment). An outflow line that pays an
+ * on-budget loan may name one too: the save replaces it with the loan's
+ * linked category. Checked here, on the
  * originating device only: execution drops such a category instead of
  * failing, so an account switched on budget meanwhile can't split devices.
  */
 function rejectCategorizedTransferLines(
   parentAccountId: number,
-  lines: readonly { CategoryID?: number | null; TransferAccountID?: number | null }[]
+  lines: readonly Pick<
+    NormalizedSplit,
+    | 'CategoryID'
+    | 'TransferAccountID'
+    | 'InflowNative'
+    | 'OutflowNative'
+    | 'InflowConverted'
+    | 'OutflowConverted'
+  >[]
 ): void {
   const splits = S().splits as Partial<Services['splits']>;
   for (const line of lines) {
     if (line.CategoryID == null || line.TransferAccountID == null) continue;
+    const net =
+      Number(line.InflowNative ?? line.InflowConverted ?? 0) -
+      Number(line.OutflowNative ?? line.OutflowConverted ?? 0);
+    if (net < 0 && splits.isLoanPayment?.(parentAccountId, Number(line.TransferAccountID)))
+      continue;
     if (!splits.transferLineTakesCategory?.(parentAccountId, Number(line.TransferAccountID))) {
       throw new Error(t`A split line can have a category or a transfer account, not both.`);
     }
@@ -468,6 +483,12 @@ function crossCurrencyMove(fromAccountId: unknown, toAccountId: unknown): boolea
   }
 }
 
+/** Whether an edit of this split parent counts its loan payments again. */
+function loanLinesFollow(transactionId: number, moved = false): boolean {
+  const checks = S().legacyReplay as Partial<Services['legacyReplay']> | undefined;
+  return Boolean(checks?.loanLinesFollow?.([transactionId], moved));
+}
+
 /**
  * Before-state for column edits whose inverse edit would not land exactly on
  * it, so undo puts the captured rows back instead (transactions.restore):
@@ -478,7 +499,9 @@ function crossCurrencyMove(fromAccountId: unknown, toAccountId: unknown): boolea
  * - a move between accounts of different currencies converts the native
  *   amount, and converting it back does not round-trip;
  * - a date edit on a foreign row re-converts it at the new date's rate;
- * - a payee edit on a row whose payee was '' (the edit back writes NULL).
+ * - a payee edit on a row whose payee was '' (the edit back writes NULL);
+ * - an account or date edit that counts a split's loan payments again (the
+ *   edit back counts them once more instead of restoring them).
  */
 function exactColumnRestore(
   tx: TransactionRowWithColumns,
@@ -487,12 +510,14 @@ function exactColumnRestore(
   newValue: unknown
 ): TransactionRestoreSnapshot | null {
   if (column === 'accountid') {
-    return crossCurrencyMove(tx.AccountID, newValue) ? captureRestore([tx.ID]) : null;
+    return crossCurrencyMove(tx.AccountID, newValue) || loanLinesFollow(tx.ID, true)
+      ? captureRestore([tx.ID])
+      : null;
   }
   // A date edit on a foreign row re-converts it at the new date's rate;
   // editing the date back converts again instead of restoring the amounts.
   if (column === 'date') {
-    return tx.ExchangeRate != null || Boolean(tx.ConversionPending)
+    return tx.ExchangeRate != null || Boolean(tx.ConversionPending) || loanLinesFollow(tx.ID)
       ? captureRestore([tx.ID])
       : null;
   }
@@ -661,8 +686,8 @@ function normalizePushSplits(raw: unknown): NormalizedSplit[] | undefined {
     }
     const categoryId = entry.categoryId ?? null;
     const transferAccountId = entry.transferAccountId ?? null;
-    // Both only on a transfer line to an off-budget account (the core checks
-    // that): money leaving the budget as spending in a category.
+    // Both only on a transfer line to an off-budget account or an on-budget
+    // loan (the core checks that): spending in a category.
     if (categoryId === null && transferAccountId === null) {
       throw new Error('Each split must have either categoryId or transferAccountId exclusively.');
     }
@@ -1491,9 +1516,12 @@ export const transactionOps = {
         const tx = (await S().transactions!.getTransactionByID(
           args.transactionId as number
         )) as unknown as TransactionRowWithColumns | undefined;
-        // Across currencies the move converts the native amount: put the row back exactly.
+        // Across currencies the move converts the native amount, and a split's loan
+        // payments can be counted again: put the row back exactly.
         const restore =
-          tx && crossCurrencyMove(tx.AccountID, args.newAccountId) ? captureRestore([tx.ID]) : null;
+          tx && (crossCurrencyMove(tx.AccountID, args.newAccountId) || loanLinesFollow(tx.ID, true))
+            ? captureRestore([tx.ID])
+            : null;
         return restore ? { oldAccountId: tx?.AccountID, restore } : { oldAccountId: tx?.AccountID };
       },
       build: (args, _result, before) =>

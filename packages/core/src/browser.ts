@@ -270,6 +270,8 @@ export { computeAutofillSuggestions, groupRuleConditions } from './services/rule
 // Chat budget-context builder (pure computation over services)
 export { buildBudgetContext, type BudgetContext } from './services/chat/context-builder.js';
 
+export { linkedCategoryOf } from './services/transactions/category-helpers.js';
+
 // Canonical account-type vocabulary (single source of truth for accounts.Type)
 export {
   AccountTypeEnum,
@@ -380,6 +382,7 @@ export {
 
 // Clock seam (tests move "today")
 export { clock, runAtClock, setClock } from './utils/clock.js';
+export { LOAN_SPLIT_FORMAT, runAtFormat } from './utils/mutation-format.js';
 export {
   dateStringInTimeZone,
   getTodayDateString,

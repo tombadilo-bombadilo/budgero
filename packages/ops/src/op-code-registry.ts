@@ -1,5 +1,5 @@
 import type { Services } from '@budgero/core/browser';
-import { UnknownOpCodeError } from '@budgero/runtime';
+import { requestedFormat, UnknownOpCodeError } from '@budgero/runtime';
 import { getRuntime } from './runtime';
 import { withLegacyFormat } from './legacy-format';
 import {
@@ -241,6 +241,15 @@ function servicesClock(): Partial<Services['clock']> | undefined {
   }
 }
 
+/** The services' format pin (unit-test mocks may not have one). */
+function servicesMutationFormat(): Partial<Services['mutationFormat']> | undefined {
+  try {
+    return S().mutationFormat as Partial<Services['mutationFormat']> | undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function pinnedToOriginClock(entry: OpCodeEntry): OpCodeEntry {
   return {
     ...entry,
@@ -367,7 +376,12 @@ export async function executeMutationOp(
   }
 
   try {
-    return await entry.execute(runArgs, context);
+    // Rules that came with a newer format apply only to calls sent with it, so
+    // a change saved by an older build gives the result it gave there.
+    const atFormat = servicesMutationFormat()?.runAt;
+    return await (atFormat
+      ? atFormat(requestedFormat(runArgs), () => entry.execute(runArgs, context))
+      : entry.execute(runArgs, context));
   } catch (error) {
     console.error(`[OpCodeRegistry] Failed to apply mutation: ${op}`, error);
     throw error;
