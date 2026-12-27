@@ -11065,7 +11065,7 @@ msgstr "Prognose"
 msgid "Forecast (95% interval shaded)"
 msgstr "Prognose (95%-Intervall schattiert)"
 
-#. placeholder {0}: points.length
+#. placeholder {0}: trendPoints.length
 #. placeholder {1}: money.amount(Math.round(forecast.slope))
 #. placeholder {2}: money.amount(Math.round(forecast.slopeSE))
 #. placeholder {3}: forecast.pValue < 0.001 ? '< 0.001' : `= ${forecast.pValue.toFixed(3)}`
@@ -23609,6 +23609,10 @@ msgstr "Morgen"
 #: src/pages/settings/subscription/subscription.constants.ts
 msgid "Too expensive"
 msgstr "Zu teuer"
+
+#: src/pages/analytics/reports/WealthReport.tsx
+msgid "Too little history for a trend or forecast: at least {MIN_LINEAR_MONTHS} months are needed, this period has {trendMonths}."
+msgstr "Zu wenig Verlauf für einen Trend oder eine Prognose: Mindestens {MIN_LINEAR_MONTHS} Monate sind nötig, dieser Zeitraum hat {trendMonths}."
 
 #: src/pages/onboarding/steps/PasswordStep.tsx
 msgid "TOO SHORT"
