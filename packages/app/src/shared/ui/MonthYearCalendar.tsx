@@ -1,5 +1,8 @@
-import { DropdownNavProps, DropdownProps, type Matcher } from 'react-day-picker';
+import { useLingui } from '@lingui/react/macro';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { DropdownNavProps, DropdownProps, useDayPicker, type Matcher } from 'react-day-picker';
 
+import { Button } from '@shared/ui/button';
 import { Calendar } from '@shared/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
 import { today } from '@shared/lib/date-preferences';
@@ -12,6 +15,39 @@ interface MonthYearCalendarProps {
   endMonth?: Date;
   defaultMonth?: Date;
   disabled?: Matcher | Matcher[];
+}
+
+/** Month and year pickers between previous and next month buttons. */
+function MonthNav({ children }: DropdownNavProps) {
+  const { t } = useLingui();
+  const { previousMonth, nextMonth, goToMonth } = useDayPicker();
+  return (
+    <div className="flex w-full items-center gap-1">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 shrink-0"
+        aria-label={t`Previous month`}
+        disabled={!previousMonth}
+        onClick={() => previousMonth && goToMonth(previousMonth)}
+      >
+        <ChevronLeft className="h-4 w-4" />
+      </Button>
+      <div className="flex min-w-0 flex-1 items-center gap-1">{children}</div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 shrink-0"
+        aria-label={t`Next month`}
+        disabled={!nextMonth}
+        onClick={() => nextMonth && goToMonth(nextMonth)}
+      >
+        <ChevronRight className="h-4 w-4" />
+      </Button>
+    </div>
+  );
 }
 
 export function MonthYearCalendar({
@@ -51,9 +87,7 @@ export function MonthYearCalendar({
       disabled={disabled}
       hideNavigation
       components={{
-        DropdownNav: (props: DropdownNavProps) => {
-          return <div className="flex w-full items-center gap-2">{props.children}</div>;
-        },
+        DropdownNav: MonthNav,
         Dropdown: (props: DropdownProps) => {
           return (
             <Select
@@ -64,7 +98,7 @@ export function MonthYearCalendar({
                 }
               }}
             >
-              <SelectTrigger className="h-8 w-fit font-medium first:grow">
+              <SelectTrigger className="h-8 w-fit min-w-0 px-2 font-medium first:grow">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="max-h-[min(26rem,var(--radix-select-content-available-height))]">

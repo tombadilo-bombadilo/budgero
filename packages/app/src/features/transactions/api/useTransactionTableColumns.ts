@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useProfile } from '@entities/user/api/useAuth';
 import { userScope, useSyncedState } from '@shared/lib/synced-state';
 import {
@@ -22,7 +22,8 @@ export function useTransactionTableColumns() {
     TRANSACTION_TABLE_COLUMNS_KEY,
     { cache: true }
   );
-  const stored = parseTransactionTableColumns(synced.value);
+  // One object per stored value: the table's rows are memoized on the order.
+  const stored = useMemo(() => parseTransactionTableColumns(synced.value), [synced.value]);
 
   // A change shows until the store moves off what it held when the change was
   // made (our write landed, or another device's); refused writes keep it.

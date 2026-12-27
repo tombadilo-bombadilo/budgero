@@ -2,6 +2,10 @@ import { Trans } from '@lingui/react/macro';
 import React, { useCallback, useRef } from 'react';
 import type { GetTransactionsByAccountRow } from '@budgero/core/browser';
 import { TableBody } from '@shared/ui/table';
+import {
+  FIXED_COLUMN_COUNT,
+  type TransactionColumnId,
+} from '@features/transactions/lib/table-columns';
 import { TransactionRow } from './TransactionRow';
 import type {
   TransactionEditableColumn,
@@ -14,20 +18,15 @@ interface TransactionTableBodyProps {
   rowOffset?: number;
   topSpacerHeight?: number;
   bottomSpacerHeight?: number;
-  columnCount?: number;
   rowSelection: Record<string, boolean>;
   isPending: boolean;
   pendingId?: number;
   budgetId: number;
-  hideAccountColumn: boolean;
+  /** The movable columns to show, in order. */
+  columns: readonly TransactionColumnId[];
   hideSecondaryAmounts?: boolean;
-  showBalanceColumn?: boolean;
   /** A column sort is active: running balances read as nonsense out of date order. */
   hideRunningBalance?: boolean;
-  showLabelColumn?: boolean;
-  showExchangeRateColumn?: boolean;
-  showMemoColumn?: boolean;
-  showPayeeColumn?: boolean;
   /** Memos wrap onto several lines instead of being cut off. */
   wrapMemo?: boolean;
   editorDirectories: TransactionEditorDirectories;
@@ -68,19 +67,13 @@ export const TransactionTableBody = React.memo(function TransactionTableBody({
   rowOffset = 0,
   topSpacerHeight = 0,
   bottomSpacerHeight = 0,
-  columnCount = 1,
   rowSelection,
   isPending,
   pendingId,
   budgetId,
-  hideAccountColumn,
+  columns,
   hideSecondaryAmounts = false,
-  showBalanceColumn = false,
   hideRunningBalance = false,
-  showLabelColumn = true,
-  showExchangeRateColumn = false,
-  showMemoColumn = true,
-  showPayeeColumn = true,
   wrapMemo = false,
   editorDirectories,
   editingCell,
@@ -102,6 +95,7 @@ export const TransactionTableBody = React.memo(function TransactionTableBody({
   compact = false,
   cursorId = null,
 }: TransactionTableBodyProps) {
+  const columnCount = columns.length + FIXED_COLUMN_COUNT;
   const lastSelectedIndexRef = useRef<number | null>(null);
   const shiftPressedRef = useRef(false);
 
@@ -160,14 +154,9 @@ export const TransactionTableBody = React.memo(function TransactionTableBody({
             isSelected={isSelected}
             isRowPending={isRowPending}
             budgetId={budgetId}
-            hideAccountColumn={hideAccountColumn}
+            columns={columns}
             hideSecondaryAmounts={hideSecondaryAmounts}
-            showBalanceColumn={showBalanceColumn}
             hideRunningBalance={hideRunningBalance}
-            showLabelColumn={showLabelColumn}
-            showExchangeRateColumn={showExchangeRateColumn}
-            showMemoColumn={showMemoColumn}
-            showPayeeColumn={showPayeeColumn}
             wrapMemo={wrapMemo}
             editorDirectories={editorDirectories}
             editingColumn={

@@ -126,6 +126,13 @@ function parseGoalDate(value: string | undefined): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+/** Where a new repeating goal starts: today, or the 1st when another month is on screen. */
+function defaultPeriodStart(viewedMonth: string): Date {
+  const today = new Date();
+  if (format(today, 'yyyy-MM') === viewedMonth) return today;
+  return new Date(Number(viewedMonth.slice(0, 4)), Number(viewedMonth.slice(5, 7)) - 1, 1);
+}
+
 /** Last day of the month that is `months - 1` months after `start`'s month. */
 function endOfPeriod(start: Date, months: number): Date {
   return new Date(start.getFullYear(), start.getMonth() + months, 0);
@@ -270,7 +277,7 @@ export function GoalForm({
   const [repeatsYearly, setRepeatsYearly] = useState(initialCycle === 12);
   // Periodic presets: start date + cadence (quarterly | 6 months | custom N).
   const [periodStart, setPeriodStart] = useState<Date>(
-    () => parseGoalDate(goal?.StartDate) ?? new Date()
+    () => parseGoalDate(goal?.StartDate) ?? defaultPeriodStart(currentMonth)
   );
   const [periodStartOpen, setPeriodStartOpen] = useState(false);
   const [periodMode, setPeriodMode] = useState<PeriodMode>(() => {

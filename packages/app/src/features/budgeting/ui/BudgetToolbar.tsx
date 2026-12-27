@@ -4,6 +4,7 @@ import { AssignDropdown } from '@features/budget-planning/ui/assign-dropdown';
 import { SearchAndFilterControls } from '@features/budget-planning/ui/SearchAndFilterControls';
 import type { BudgetTableToolbarControls } from '@features/budget-planning/ui/BudgetTable';
 import type { Goal, GetMonthlyBudgetRow } from '@budgero/core/browser';
+import { FixReadyToAssign } from '@features/budgeting/ui/FixReadyToAssignDialog';
 import { ReadyToAssignHelpPopover } from '@features/budgeting/ui/ReadyToAssignHelpPopover';
 import { Button } from '@shared/ui/button';
 import { cn } from '@shared/lib/utils';
@@ -154,7 +155,16 @@ export function BudgetToolbar({
                   data-testid="ready-to-assign-value"
                 />
               </div>
-              <div className={cn('flex items-center border-l pl-1.5 pr-1', rtaTone.divider)}>
+              <div className={cn('flex items-center gap-1 border-l pl-1.5 pr-1', rtaTone.divider)}>
+                {readyToAssignSettled && (
+                  <FixReadyToAssign
+                    readyToAssign={readyToAssign}
+                    rows={budgetRows}
+                    month={currentMonth}
+                    budgetId={budgetId}
+                    localizer={globalLocalizer}
+                  />
+                )}
                 <AssignDropdown
                   readyToAssign={readyToAssign}
                   currentMonth={currentMonth}

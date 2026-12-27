@@ -149,7 +149,8 @@ function refuseTransfersCategory(field: string, s: Services, categoryId: unknown
 
 /**
  * Split lines (SplitEditor.tsx categoryMode / split-transfer.ts splitLineCategoryMode): Transfers is offered only
- * on a line that transfers from an on-budget parent to an off-budget account.
+ * on a line that transfers from an on-budget parent to an off-budget account. A line paying an on-budget loan takes
+ * any: core replaces it with the loan's linked category.
  */
 function splitLineCategories(
   path: string,
@@ -162,7 +163,9 @@ function splitLineCategories(
   lines.forEach((l: Args, i) => {
     const target = l?.[keys.transfer];
     const optional =
-      typeof target === 'number' && onBudget(s, parentAccountId) && !onBudget(s, target);
+      typeof target === 'number' &&
+      ((onBudget(s, parentAccountId) && !onBudget(s, target)) ||
+        (Number(l.outflow) > 0 && s.splits.isLoanPayment(parentAccountId, target)));
     if (!optional) refuseTransfersCategory(`${path}.${i}.${keys.category}`, s, l?.[keys.category]);
   });
 }

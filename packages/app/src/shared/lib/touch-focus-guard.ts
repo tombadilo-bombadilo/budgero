@@ -74,7 +74,9 @@ export function useTouchFocusGuard(): void {
     const onKeyDown = (event: KeyboardEvent) => {
       // Keys typed on the on-screen keyboard come from a field that is already focused.
       if (opensKeyboard(document.activeElement)) return;
-      if (event.key === 'Tab' || event.key === 'Enter' || event.key.startsWith('Arrow')) {
+      // Autofill and some keyboards send keydown events without a key.
+      const key = event.key ?? '';
+      if (key === 'Tab' || key === 'Enter' || key.startsWith('Arrow')) {
         state.keyAt = Date.now();
       }
     };

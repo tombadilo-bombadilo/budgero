@@ -65,7 +65,7 @@ function renderRow(overrides: Partial<GetTransactionsByAccountRow> = {}) {
           isSelected={false}
           isRowPending={false}
           budgetId={1}
-          hideAccountColumn
+          columns={['date', 'memo', 'payee', 'label', 'category', 'inflow', 'outflow']}
           editorDirectories={emptyDirectories}
           editingColumn={null}
           currentFormatter={formatter}

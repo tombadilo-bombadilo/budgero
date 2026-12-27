@@ -38,6 +38,7 @@ import { SyncedStateService } from './synced-state/index.js';
 import { SettlementService } from './settlement/index.js';
 import { RowJournalService } from './row-journal/index.js';
 import { serviceClock } from '../utils/clock.js';
+import { serviceMutationFormat } from '../utils/mutation-format.js';
 import { LegacyReplayService } from './legacy-replay/index.js';
 
 import { createLogger } from '../logger.js';
@@ -83,6 +84,8 @@ export interface Services {
   rowJournal: RowJournalService;
   /** The clock these services read (see utils/clock.ts). */
   clock: typeof serviceClock;
+  /** The sync format ops run at (see utils/mutation-format.ts). */
+  mutationFormat: typeof serviceMutationFormat;
   legacyReplay: LegacyReplayService;
 }
 
@@ -185,6 +188,7 @@ export class ServiceManager {
       settlement: new SettlementService(this.db),
       rowJournal: new RowJournalService(this.db),
       clock: serviceClock,
+      mutationFormat: serviceMutationFormat,
       legacyReplay: new LegacyReplayService(this.db),
     };
   }

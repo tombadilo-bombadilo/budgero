@@ -118,6 +118,8 @@ interface TransactionCardDetailsProps {
   /** Cross-currency transfer lines: the account whose received amount the line asks for. */
   splitReceivedTarget?: (line: SplitLine) => SplitTransferAccount | undefined;
   splitCategoryMode?: (line: SplitLine) => SplitLineCategoryMode;
+  /** Per edited line, the on-budget loan whose category it is spent in. */
+  splitLoans?: (SplitTransferAccount | undefined)[];
   /** Why Save is disabled (a missing received amount), shown under the lines. */
   splitSaveHint?: string | null;
 }
@@ -159,6 +161,7 @@ export const TransactionCardDetails = React.memo(function TransactionCardDetails
   onSaveSplits,
   splitReceivedTarget,
   splitCategoryMode,
+  splitLoans,
   splitSaveHint,
 }: TransactionCardDetailsProps) {
   const { t } = useLingui();
@@ -430,7 +433,10 @@ export const TransactionCardDetails = React.memo(function TransactionCardDetails
                         <div className="flex-1">
                           {editSplits &&
                           splitCategoryMode?.(s as SplitLine) === 'transfer-locked' ? (
-                            <SplitTransferCategoryLocked />
+                            <SplitTransferCategoryLocked
+                              budgetId={selectedBudgetId || 0}
+                              loan={splitLoans?.[idx]}
+                            />
                           ) : editSplits ? (
                             <SearchableCategorySelect
                               budgetId={selectedBudgetId || 0}

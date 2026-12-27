@@ -64,13 +64,14 @@ Two kinds of goal repeat, and they're set up differently because they answer dif
 
 **Yearly goals** (Yearly spending / Target date savings) are about a specific date: car registration on March 31st, the holiday in August. Pick the target date, and switch **Repeats** to *Every year* if the same thing comes around annually — the next cycle starts automatically the month after the target date, ending on the same date a year later.
 
-**Periodic goals** (Periodic Allocation Target / Periodic Available Target) are about a rhythm rather than a date: a quarterly tax instalment, insurance every six months, a subscription billed every four months. You choose the cadence — **Quarter**, **6 months**, or **any N months** (2–120) — and a **start date** (today by default). The first cycle starts in the start month and runs for the cadence length; the target date is derived for you (the last day of that cycle) and every following cycle simply continues the rhythm.
+**Periodic goals** (Periodic Allocation Target / Periodic Available Target) are about a rhythm rather than a date: a quarterly tax instalment, insurance every six months, a subscription billed every four months. You choose the cadence — **Quarter**, **6 months**, or **any N months** (2–120) — and a **start date** (today by default, or the 1st of the month you're viewing when that's another month). The first cycle starts in the start month and runs for the cadence length; the target date is derived for you (the last day of that cycle) and every following cycle simply continues the rhythm.
 
 How the cycles behave:
 
 - The **goal amount is per cycle**: a quarterly goal of €300 asks for €300 every quarter, spread evenly across the months of that quarter — creating a quarterly goal today asks for a third of it this month, not the whole amount.
 - The editor shows the **current cycle and its target date** while you set the goal up, using the exact same maths as the goal card.
 - **Available targets** carry the balance across cycles — money you didn't spend last quarter still counts. **Allocation targets** count only what you assign inside the current cycle, so each cycle starts from zero.
+- If a category holds more than its allocation target counts, the goal card says so. **Count all available money instead** switches the goal to the matching available target, from the month you're viewing.
 - Cycle end dates keep the day of the month, clamped in shorter months (an anchor on the 31st gives Apr 30, Jun 30, and so on).
 
 ## Reading goal status

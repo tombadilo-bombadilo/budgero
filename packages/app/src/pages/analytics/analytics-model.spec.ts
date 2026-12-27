@@ -10,6 +10,7 @@ import {
   buildRunway,
   buildTrendSeries,
   filterTransactions,
+  firstMonthKey,
   foldTopN,
   monthKeysInRange,
   projectScenario,
@@ -526,6 +527,91 @@ describe('buildRunway', () => {
     const noSpend = buildRunway(balances, [], 24);
     expect(noSpend.runwayMonths).toBeNull();
     expect(noSpend.projection).toHaveLength(1);
+  });
+
+  describe('average over the months that count', () => {
+    /** 12,000 in the bank and this spending per month, in whole units. */
+    const runwayOf = (
+      spending: Record<string, number>,
+      window: { firstMonth: string | null; currentMonth: string }
+    ) => {
+      const months = Object.keys(spending);
+      return buildRunway(
+        months.map((monthKey) => ({
+          monthKey,
+          assets: 12_000_000,
+          debt: 0,
+          netWorth: 12_000_000,
+        })),
+        months.map((monthKey) => ({
+          monthKey,
+          income: 0,
+          spending: spending[monthKey] * 1000,
+          net: -spending[monthKey] * 1000,
+        })),
+        36,
+        window
+      );
+    };
+
+    it('leaves out the months before the first transaction', () => {
+      const runway = runwayOf(
+        { '2026-07': 0, '2026-08': 0, '2026-09': 0, '2026-10': 3000, '2026-11': 3000 },
+        { firstMonth: '2026-10', currentMonth: '2026-12' }
+      );
+      expect(runway.avgMonthlySpend).toBe(3_000_000);
+      expect(runway.runwayMonths).toBe(4);
+      // 12,000 → 9,000 → 6,000 → 3,000 → 0, four months after November.
+      expect(runway.projection.at(-1)).toEqual({ monthKey: '2027-03', balance: 0 });
+    });
+
+    it('leaves out the month in progress, whatever was spent in it so far', () => {
+      const window = { firstMonth: '2026-01', currentMonth: '2027-01' };
+      const nothingYet = runwayOf({ '2026-11': 3000, '2026-12': 3000, '2027-01': 0 }, window);
+      const rentPaid = runwayOf({ '2026-11': 3000, '2026-12': 3000, '2027-01': 1500 }, window);
+      expect(nothingYet.runwayMonths).toBe(4);
+      expect(rentPaid.runwayMonths).toBe(4);
+    });
+
+    it('counts a month without spending once there is data', () => {
+      const window = { currentMonth: '2027-01' };
+      const gap = { '2026-10': 3000, '2026-11': 0, '2026-12': 3000 };
+      // 6,000 over three months is 2,000 a month.
+      expect(runwayOf(gap, { firstMonth: '2026-10', ...window }).runwayMonths).toBe(6);
+      // Same when the first month holds only income: 6,000 over three months.
+      const incomeFirst = { '2026-10': 0, '2026-11': 3000, '2026-12': 3000 };
+      expect(runwayOf(incomeFirst, { firstMonth: '2026-10', ...window }).runwayMonths).toBe(6);
+    });
+
+    it('counts every month of a range that ended before this month', () => {
+      const past = { '2026-01': 1000, '2026-02': 2000, '2026-03': 3000 };
+      const runway = runwayOf(past, { firstMonth: '2025-06', currentMonth: '2026-12' });
+      expect(runway.avgMonthlySpend).toBe(2_000_000);
+      expect(runway.runwayMonths).toBe(6);
+    });
+
+    it('uses the month in progress when there is no complete month', () => {
+      const window = { firstMonth: '2026-12', currentMonth: '2026-12' };
+      expect(runwayOf({ '2026-12': 2000 }, window).runwayMonths).toBe(6);
+      // The empty months before it do not dilute it, nor do months ahead.
+      const wider = { '2026-10': 0, '2026-11': 0, '2026-12': 2000, '2027-01': 0 };
+      expect(runwayOf(wider, window).runwayMonths).toBe(6);
+    });
+
+    it('has no limit without spending or without any transaction', () => {
+      const quiet = { '2026-10': 0, '2026-11': 0, '2026-12': 0 };
+      const window = { firstMonth: '2026-10', currentMonth: '2026-12' };
+      expect(runwayOf(quiet, window).runwayMonths).toBeNull();
+      expect(runwayOf(quiet, { ...window, firstMonth: null }).runwayMonths).toBeNull();
+    });
+  });
+});
+
+describe('firstMonthKey', () => {
+  it('finds the earliest month in any order', () => {
+    const dates = ['2026-11-02', '2026-10-31', '2027-01-01'];
+    expect(firstMonthKey(dates.map((date) => txn({ date })))).toBe('2026-10');
+    expect(firstMonthKey([])).toBeNull();
   });
 });
 

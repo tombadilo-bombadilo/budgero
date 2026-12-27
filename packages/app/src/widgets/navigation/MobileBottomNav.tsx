@@ -45,7 +45,7 @@ import { useUncategorizedTransactions } from '@entities/transaction/api/useUncat
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@shared/ui/collapsible';
 import { useLogout } from '@entities/user/api/useAuth';
 import { AccountGlyph } from '@entities/account/ui/AccountGlyph';
-import { getAccountTypeDefinition } from '@entities/account/model/accountTypes';
+import { isOnBudgetAccount } from '@entities/account/lib/on-budget-account';
 import { NAV_MAIN_TOOLS, NAV_REPORTS, settingsGroupsFor } from '@shared/model/nav-registry';
 
 const SETTINGS_GROUPS = settingsGroupsFor(IS_SELF_HOSTABLE_BUILD);
@@ -80,9 +80,8 @@ export function MobileBottomNav() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const skipCloseAutoFocusRef = useRef(false);
   const navRef = useRef<HTMLElement | null>(null);
-  const [openSettingsSections, setOpenSettingsSections] = useState<Record<string, boolean>>({
-    budget: true,
-  });
+  // One section at a time, so the menu fits without scrolling.
+  const [openSettingsSection, setOpenSettingsSection] = useState<string | null>('budget');
   const [isStandaloneMode, setIsStandaloneMode] = useState(() => {
     if (typeof window === 'undefined') return false;
     const iosStandalone =
@@ -93,10 +92,6 @@ export function MobileBottomNav() {
   const safeAreaInsetBottom = isStandaloneMode
     ? t`max(calc(env(safe-area-inset-bottom, 0px) - 12px), 0px)`
     : t`env(safe-area-inset-bottom, 0px)`;
-
-  const toggleSettingsSection = (section: string) => {
-    setOpenSettingsSections((prev) => ({ ...prev, [section]: !prev[section] }));
-  };
 
   const [rememberedAccount, setRememberedAccount] = useState(() => ({
     storageKey: lastUsedStorageKey,
@@ -177,21 +172,9 @@ export function MobileBottomNav() {
   // Ensure we have arrays even if data is null/undefined; hide archived accounts from nav.
   const safeAccountsData = (accountsData || []).filter((a) => !a.Archived);
 
-  const onBudgetAccounts = safeAccountsData.filter((account) => {
-    if (typeof account.OnBudget === 'boolean') {
-      return account.OnBudget;
-    }
-    const accountTypeDef = getAccountTypeDefinition(account.Type);
-    return accountTypeDef?.budgetType !== 'always-off';
-  });
+  const onBudgetAccounts = safeAccountsData.filter(isOnBudgetAccount);
 
-  const offBudgetAccounts = safeAccountsData.filter((account) => {
-    if (typeof account.OnBudget === 'boolean') {
-      return !account.OnBudget;
-    }
-    const accountTypeDef = getAccountTypeDefinition(account.Type);
-    return accountTypeDef?.budgetType === 'always-off';
-  });
+  const offBudgetAccounts = safeAccountsData.filter((account) => !isOnBudgetAccount(account));
 
   // The mobile accounts dropdown is a quick-jump, not a browser: cap each section
   // and point to the searchable All Accounts page when there are more than fit.
@@ -427,8 +410,8 @@ export function MobileBottomNav() {
                     {SETTINGS_GROUPS.map((group) => (
                       <Collapsible
                         key={group.id}
-                        open={Boolean(openSettingsSections[group.id])}
-                        onOpenChange={() => toggleSettingsSection(group.id)}
+                        open={openSettingsSection === group.id}
+                        onOpenChange={(open) => setOpenSettingsSection(open ? group.id : null)}
                       >
                         <CollapsibleTrigger asChild>
                           <button className="flex w-full items-center justify-between px-2 py-1.5 text-sm font-medium hover:bg-accent rounded-sm">
@@ -436,7 +419,7 @@ export function MobileBottomNav() {
                             <ChevronDown
                               className={cn(
                                 'h-4 w-4 transition-transform',
-                                openSettingsSections[group.id] && 'rotate-180'
+                                openSettingsSection === group.id && 'rotate-180'
                               )}
                             />
                           </button>

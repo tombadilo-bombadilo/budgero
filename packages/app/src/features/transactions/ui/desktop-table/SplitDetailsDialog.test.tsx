@@ -47,6 +47,15 @@ const accounts = [
   { ID: 4, Name: 'Old', Currency: 'USD', OnBudget: true, Archived: true },
   { ID: 5, Name: 'Euro', Currency: 'EUR', OnBudget: true },
   { ID: 6, Name: 'Mortgage', Currency: 'USD', OnBudget: false },
+  {
+    ID: 7,
+    Name: 'Car Loan',
+    Currency: 'USD',
+    OnBudget: true,
+    Type: 'loan',
+    BalanceNative: -90_000,
+    Metadata: '{"linked_category_id":40}',
+  },
 ];
 
 vi.mock('@entities/transaction/api/useTransactions', () => ({
@@ -56,6 +65,9 @@ vi.mock('@entities/transaction/api/useTransactions', () => ({
 }));
 vi.mock('@entities/account/api/useAccounts', () => ({
   useAccounts: () => ({ data: accounts, isLoading: false }),
+}));
+vi.mock('@entities/category/api/useCategories', () => ({
+  useCategories: () => ({ data: [{ ID: 40, Name: 'Car payments' }] }),
 }));
 vi.mock('@shared/ui/calculator-cell', () => ({
   CalculatorCell: ({
@@ -185,6 +197,24 @@ describe('SplitDetailsDialog transfer lines', () => {
     fireEvent.blur(screen.getByLabelText('payee'), { target: { value: 'Shop' } });
     fireEvent.click(screen.getByRole('button', { name: 'Pick category' }));
     expect(await save()).toMatchObject({ transfer_account_id: null, category_id: 9 });
+  });
+
+  it('shows the loan category read-only; another target clears it', async () => {
+    state.splits = [line({ TransferAccountID: 7, CategoryID: 40 })];
+    open();
+    const locked = () => screen.getByTestId('split-transfer-category-locked');
+    expect(locked()).toHaveTextContent('Car payments');
+    expect(screen.queryByRole('button', { name: 'Pick category' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Transfer: Savings' }));
+    expect(locked()).toHaveTextContent('Transfers');
+    expect(await save()).toMatchObject({ transfer_account_id: 2, category_id: null });
+
+    state.save.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit splits' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Transfer: Savings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Transfer: Car Loan' }));
+    expect(locked()).toHaveTextContent('Car payments');
+    expect(await save()).toMatchObject({ transfer_account_id: 7 });
   });
 
   it('a line to an off-budget account keeps its transfer when it gets a category', async () => {

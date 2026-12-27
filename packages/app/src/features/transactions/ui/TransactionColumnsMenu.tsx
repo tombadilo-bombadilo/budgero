@@ -5,11 +5,16 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@shared/ui/dropdown-menu';
-import type { TransactionTableColumns } from '@features/transactions/lib/table-columns';
+import {
+  sameColumnOrder,
+  TRANSACTION_COLUMNS,
+  type TransactionTableColumns,
+} from '@features/transactions/lib/table-columns';
 
 interface TransactionColumnsMenuProps {
   columns: TransactionTableColumns;
@@ -24,7 +29,7 @@ interface TransactionColumnsMenuProps {
 
 /**
  * Desktop register "Columns" menu: show or hide Payee, Memo, Label and the
- * running Balance, and wrap long memos. Stays open between choices so several can be changed in one go.
+ * running Balance, wrap long memos, and put moved columns back. Stays open between choices so several can be changed in one go.
  */
 export function TransactionColumnsMenu({
   columns,
@@ -36,7 +41,9 @@ export function TransactionColumnsMenu({
 }: TransactionColumnsMenuProps) {
   const { t } = useLingui();
   const keepOpen = (event: Event) => event.preventDefault();
+  const reordered = !sameColumnOrder(columns.order, TRANSACTION_COLUMNS);
   const changed =
+    reordered ||
     !columns.showMemo ||
     !columns.showPayee ||
     columns.wrapMemo ||
@@ -97,6 +104,17 @@ export function TransactionColumnsMenu({
         >
           <Trans>Wrap long memos</Trans>
         </DropdownMenuCheckboxItem>
+        <DropdownMenuSeparator />
+        <p className="px-2 py-1.5 text-xs text-muted-foreground">
+          <Trans>Drag a column header in the table to move it.</Trans>
+        </p>
+        <DropdownMenuItem
+          disabled={!reordered}
+          onClick={() => onChange({ order: TRANSACTION_COLUMNS })}
+          onSelect={keepOpen}
+        >
+          <Trans>Reset column order</Trans>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

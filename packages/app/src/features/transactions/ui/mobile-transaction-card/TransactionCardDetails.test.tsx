@@ -13,6 +13,9 @@ const accounts = [
 vi.mock('@entities/account/api/useAccounts', () => ({
   useAccounts: () => ({ data: accounts, isLoading: false }),
 }));
+vi.mock('@entities/category/api/useCategories', () => ({
+  useCategories: () => ({ data: [{ ID: 40, Name: 'Car payments' }] }),
+}));
 vi.mock('@shared/ui/calculator-cell', () => ({ CalculatorCell: () => null }));
 vi.mock('@features/transactions/ui/cells/DatePickerCell', () => ({ DatePickerCell: () => null }));
 vi.mock('@features/transactions/ui/cells/CategorySelectCell', () => ({
@@ -164,6 +167,16 @@ describe('TransactionCardDetails split lines', () => {
     expect(screen.getByTestId('split-transfer-category-locked')).toHaveTextContent('Transfers');
     expect(screen.queryByRole('button', { name: 'Pick category' })).toBeNull();
     expect(screen.getByText('Received in Euro (EUR)')).toBeInTheDocument();
+  });
+
+  it('shows the linked category of the loan a line pays, read-only', () => {
+    const loan = { ID: 6, Name: 'Car Loan', OnBudget: true, Metadata: '{"linked_category_id":40}' };
+    renderCard([{ ...plainLine, category_id: null, transfer_account_id: 6 }], {
+      splitCategoryMode: () => 'transfer-locked',
+      splitLoans: [loan],
+    });
+    expect(screen.getByTestId('split-transfer-category-locked')).toHaveTextContent('Car payments');
+    expect(screen.queryByRole('button', { name: 'Pick category' })).toBeNull();
   });
 
   it('a line to an off-budget account keeps its transfer when it gets a category', () => {

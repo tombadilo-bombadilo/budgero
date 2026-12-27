@@ -59,6 +59,8 @@ export interface DesktopBudgetCategoryRowProps {
   /** Compact row density (Settings → Appearance → Budget table). */
   compact?: boolean;
   showTarget?: boolean;
+  /** Goal progress bar under the name (Settings → Appearance → Tables). */
+  showGoalBar?: boolean;
 }
 
 export interface DesktopBudgetTableViewProps {

@@ -2,7 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 /**
  * Group Name Edit Popover
  *
- * Popover for renaming or deleting a category group, shared by the mobile
+ * Popover for renaming, sorting or deleting a category group, shared by the mobile
  * group-row layouts and the desktop table's group row. The trigger is passed
  * as children since its styling differs per layout.
  */
@@ -12,8 +12,11 @@ import { Trash } from 'lucide-react';
 import { Button } from '@shared/ui/button';
 import { Input } from '@shared/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
+import { SortCategoriesButton } from './SortCategoriesButton';
 
 export interface GroupNameEditPopoverProps {
+  /** Null for a row that is not a stored group. */
+  groupId: number | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The name currently being edited. */
@@ -29,6 +32,7 @@ export interface GroupNameEditPopoverProps {
 }
 
 export function GroupNameEditPopover({
+  groupId,
   open,
   onOpenChange,
   name,
@@ -58,6 +62,9 @@ export function GroupNameEditPopover({
               }
             }}
           />
+          {groupId !== null && (
+            <SortCategoriesButton groupId={groupId} onSorted={() => onOpenChange(false)} />
+          )}
           <div className="flex items-center justify-between">
             <Button
               variant="destructive"

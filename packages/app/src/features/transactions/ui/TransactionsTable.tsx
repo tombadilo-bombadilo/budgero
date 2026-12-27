@@ -36,7 +36,10 @@ import {
 } from '@features/transactions/lib/transaction-sort';
 import { useTransactionSort } from '@features/transactions/api/useTransactionSort';
 import { useTransactionTableColumns } from '@features/transactions/api/useTransactionTableColumns';
-import { visibleColumnSort } from '@features/transactions/lib/table-columns';
+import {
+  visibleColumnSort,
+  type TransactionColumnId,
+} from '@features/transactions/lib/table-columns';
 import { MobileTransactionSortControl } from '@features/transactions/ui/MobileTransactionSortControl';
 import { MobileTransactionList } from '@features/transactions/ui/MobileTransactionList';
 import { DesktopTransactionTable } from '@features/transactions/ui/desktop-table';
@@ -364,6 +367,10 @@ export function TransactionsTable({
   // Desktop column options (synced per user). A sort on a column the desktop
   // table hides falls back to date order there; mobile cards show every field.
   const { columns: tableColumns, update: updateTableColumns } = useTransactionTableColumns();
+  const handleColumnOrderChange = React.useCallback(
+    (order: TransactionColumnId[]) => updateTableColumns({ order }),
+    [updateTableColumns]
+  );
   const sort = isMobile ? storedSort : visibleColumnSort(storedSort, tableColumns);
   const handleSortChange = React.useCallback(
     (next: TransactionSortState) => {
@@ -739,6 +746,8 @@ export function TransactionsTable({
               showMemoColumn={tableColumns.showMemo}
               showPayeeColumn={tableColumns.showPayee}
               wrapMemo={tableColumns.wrapMemo}
+              columnOrder={tableColumns.order}
+              onColumnOrderChange={handleColumnOrderChange}
               showExchangeRateColumn={
                 hideAccountColumn &&
                 !!selectedAccount?.Currency &&

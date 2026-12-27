@@ -105,6 +105,15 @@ Loans and mortgages work differently from credit cards because the payment itsel
    - The source transaction is categorized under the linked category
    - This creates actual spending in your budget
 
+### Split Payments
+
+A split line that moves money from an on-budget, non-debt account to an on-budget loan or mortgage follows the same rule (`SplitService.applyLoanLines`, mutation format 11):
+
+- The line gets the loan's `linked_category_id` (created when missing), whatever category was sent.
+- Only the part up to the debt is spending. The debt is the loan's balance without this transaction, in the loan's currency; several lines to one loan use it up in order. A line that goes beyond it is saved as two lines, the second without a category.
+- The mirror row in the loan account stays in "Transfers".
+- Splits saved by older versions keep their lines until they are saved again, and mutations stamped below format 11 replay with the old result.
+
 ### On-Budget vs Off-Budget
 
 - **On-budget debt accounts:** Payments affect your budget categories

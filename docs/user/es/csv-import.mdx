@@ -41,6 +41,10 @@ Las exportaciones bancarias nunca se ponen de acuerdo en los nombres de las colu
 
 Si el archivo no incluye una columna de cuenta, eliges la cuenta de destino de antemano —lo habitual, dado que la mayoría de los bancos exportan una cuenta por archivo.
 
+Mientras asignas las columnas, los encabezados de la vista previa muestran en qué se convierte cada una, y las fechas y los importes aparecen tal como se importarán. Un valor en rojo no se puede leer con el formato actual: cambia el formato antes de continuar.
+
+**Usar siempre una plantilla.** Guarda tu asignación como plantilla y haz clic en la estrella que hay junto a ella en **Plantillas guardadas**. Budgero aplica esa plantilla a todos los archivos CSV o PDF que tengan sus columnas y lo indica encima de la vista previa. Vuelve a hacer clic en la estrella para dejar de usarla.
+
 ## Evitar duplicados
 
 Antes de guardar, la vista previa compara las filas con datos ya importados, transacciones existentes y otras filas del archivo. Muestra **Nuevo**, **Ya importado**, **Necesita revisión** o **No válido/omitido**.
@@ -60,6 +64,14 @@ Si una fila no trae categoría en el archivo, Budgero mira cómo clasificaste an
 Las categorías sugeridas aparecen marcadas en la vista previa, donde puedes cambiar o quitar cada una antes de importar. Una categoría del archivo siempre va primero, y una regla continua del [motor de reglas](/docs/rules-engine) sigue teniendo la última palabra. Para desactivar las sugerencias, apaga antes de la vista previa el interruptor de sugerencias de categorías según transacciones anteriores; Budgero recuerda tu elección.
 
 Las transacciones importadas sin categoría ni sugerencia van a **Sin categorizar** — el cajón de sastre del sistema. Reduce la lista a cero poco después de cada importación; un presupuesto preciso con un saldo abultado en Sin categorizar es una contradicción. Si la exportación de tu banco incluye una columna de categoría que coincide aproximadamente con tu estructura, mapeala durante la importación y solo tendrás que corregir los rezagados.
+
+## Limpiar los nombres de beneficiarios
+
+Los bancos suelen añadir un código de transacción o un número de tienda al nombre, y un solo comercio acaba siendo muchos beneficiarios. En **Ajustes → Beneficiarios**, la tarjeta **Beneficiarios similares** muestra nombres que parecen el mismo beneficiario; solo aparece cuando los hay. Haz clic en **Revisar y combinar**, marca los grupos que van juntos, cambia el nombre si quieres y deja fuera los que no correspondan. Todas sus transacciones reciben el nuevo nombre, y un solo Deshacer recupera los anteriores.
+
+También puedes combinar tú los beneficiarios que quieras: selecciona dos o más en la lista de esa página, haz clic en **Combinar** y escribe el nuevo nombre.
+
+Nada se combina por sí solo, y la próxima importación puede traer variantes nuevas. Para renombrarlas según llegan, crea una regla en el [motor de reglas](/docs/rules-engine).
 
 ## Exportar tus datos
 

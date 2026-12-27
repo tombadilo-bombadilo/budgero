@@ -43,6 +43,12 @@ export function templatesOf(stored: unknown): ImportTemplate[] {
     );
 }
 
+/** Whether the file has every column the template maps, so it can be applied unasked. */
+export function templateFitsHeaders(template: ImportTemplate, headers: readonly string[]): boolean {
+  const columns = Object.values(template.columnMapping).filter(Boolean);
+  return columns.length > 0 && columns.every((column) => headers.includes(column!));
+}
+
 /** Workspaces whose migration this session has run (or is running). */
 const migrated = new Set<string>();
 
@@ -93,6 +99,11 @@ export interface UseImportTemplatesResult {
   templateName: string;
   setTemplateName: (name: string) => void;
   applyTemplate: () => void;
+  /** The template applied on its own to files that fit it. */
+  defaultTemplate: ImportTemplate | undefined;
+  /** Makes one template the default, or none. */
+  setDefaultTemplate: (id: string | null) => void;
+  loadTemplate: (template: ImportTemplate) => void;
   deleteTemplate: (id: string) => void;
   /** Resolves the saved template, or null when it wasn't saved (demo, too large, write failed). */
   saveTemplate: (
@@ -150,9 +161,23 @@ export function useImportTemplates(
     [merge]
   );
 
-  const applyTemplate = useCallback(() => {
-    const template = templates.find((t) => t.id === selectedTemplate);
-    if (template) {
+  const defaultTemplate = useMemo(() => templates.find((t) => t.isDefault), [templates]);
+
+  const setDefaultTemplate = useCallback(
+    (id: string | null) => {
+      // Clears every other one too: two devices can each have picked a default.
+      const changed = templates.filter((t) => Boolean(t.isDefault) !== (t.id === id));
+      if (changed.length === 0) return;
+      merge({
+        set: Object.fromEntries(changed.map((t) => [t.id, { ...t, isDefault: t.id === id }])),
+      }).catch((err: unknown) => console.warn('Failed to set the default template:', err));
+    },
+    [templates, merge]
+  );
+
+  const loadTemplate = useCallback(
+    (template: ImportTemplate) => {
+      setSelectedTemplate(template.id);
       setColumnMapping(template.columnMapping);
       setImportConfig((prev) => ({
         ...prev,
@@ -163,8 +188,14 @@ export function useImportTemplates(
         skipRows: template.skipRows || 0,
         accountCurrency: template.accountCurrency || 'USD',
       }));
-    }
-  }, [templates, selectedTemplate, setColumnMapping, setImportConfig]);
+    },
+    [setColumnMapping, setImportConfig]
+  );
+
+  const applyTemplate = useCallback(() => {
+    const template = templates.find((t) => t.id === selectedTemplate);
+    if (template) loadTemplate(template);
+  }, [templates, selectedTemplate, loadTemplate]);
 
   return {
     templates,
@@ -176,6 +207,9 @@ export function useImportTemplates(
     templateName,
     setTemplateName,
     applyTemplate,
+    defaultTemplate,
+    setDefaultTemplate,
+    loadTemplate,
     deleteTemplate,
     saveTemplate,
   };

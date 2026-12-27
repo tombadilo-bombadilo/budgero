@@ -98,3 +98,20 @@ export function goalRecommendationAddsInfo(progress: GoalProgress): boolean {
   }
   return true;
 }
+
+/**
+ * What a yearly or periodic allocation goal counts as saved, when the category
+ * already holds the whole target but the goal still asks for more: the balance
+ * came from before the cycle or from inflows, which this goal type leaves out.
+ * Null when there is nothing to explain.
+ */
+export function goalSavedWhileAvailable(
+  goal: Goal,
+  progress: GoalProgress,
+  finances: Pick<CategoryFinancials, 'available'>
+): number | null {
+  if (goal.Type !== GoalType.TARGET_DATE || progress.isFunded) return null;
+  const target = goalTargetInBudgetCurrency(goal);
+  if (target <= 0 || finances.available < target || progress.amountSaved >= target) return null;
+  return progress.amountSaved;
+}

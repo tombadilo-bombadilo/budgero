@@ -178,3 +178,24 @@ describe('MobileBottomNav add button', () => {
     expect(await screen.findByTestId('form-account')).toHaveTextContent(account);
   });
 });
+
+describe('MobileBottomNav settings menu', () => {
+  it('keeps one section open at a time', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/budgeting']}>
+        <MobileBottomNav />
+      </MemoryRouter>
+    );
+    await user.click(screen.getByText('Settings'));
+    const connections = await screen.findByRole('button', { name: 'Connections' });
+    expect(screen.getByText('Payees')).toBeVisible();
+
+    await user.click(connections);
+    expect(screen.getByText('Bank sync')).toBeVisible();
+    await waitFor(() => expect(screen.queryByText('Payees')).toBeNull());
+
+    await user.click(connections);
+    await waitFor(() => expect(screen.queryByText('Bank sync')).toBeNull());
+  });
+});

@@ -246,6 +246,31 @@ describe('import templates across devices', () => {
     );
   });
 
+  it('keeps one default template and syncs it', async () => {
+    const [a, b] = [await openDevice(), await openDevice()];
+    const { result } = renderTemplates(a);
+    await waitFor(() => expect(result.current.canEditTemplates).toBe(true));
+    await act(async () => {
+      await result.current.saveTemplate(template('Bank A'));
+      await result.current.saveTemplate(template('Bank B'));
+    });
+    await waitFor(() => expect(result.current.templates).toHaveLength(2));
+    const idOf = (name: string) => result.current.templates.find((t) => t.name === name)!.id;
+    act(() => result.current.setDefaultTemplate(idOf('Bank A')));
+    await waitFor(() => expect(result.current.defaultTemplate?.name).toBe('Bank A'));
+    act(() => result.current.setDefaultTemplate(idOf('Bank B')));
+    await waitFor(() => expect(result.current.defaultTemplate?.name).toBe('Bank B'));
+    expect(result.current.templates.filter((t) => t.isDefault)).toHaveLength(1);
+    cleanup();
+
+    await sync(a, b);
+    const onB = renderTemplates(b);
+    await waitFor(() => expect(onB.result.current.defaultTemplate?.name).toBe('Bank B'));
+    act(() => onB.result.current.setDefaultTemplate(null));
+    await waitFor(() => expect(onB.result.current.defaultTemplate).toBeUndefined());
+    expect(onB.result.current.templates).toHaveLength(2);
+  });
+
   it("moves the device's templates into the open workspace once and clears the old key", async () => {
     const [a, b] = [await openDevice('space-a'), await openDevice('space-b')];
     const saved = (id: string, name: string): ImportTemplate => ({

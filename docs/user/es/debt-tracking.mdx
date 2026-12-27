@@ -186,6 +186,25 @@ Para préstamos e hipotecas, Budgero limita el gasto al importe real de la deuda
 
 Esto mantiene tus informes de gasto precisos cuando pagas la deuda por adelantado.
 
+### Dividir capital e intereses
+
+La mayoría de las cuotas de un préstamo cubren dos cosas: el capital, que reduce tu deuda, y los intereses, que son el coste del préstamo. Registra ambos en una sola transacción:
+
+1. Añade en tu cuenta corriente una salida por la cuota completa y activa la **división**
+2. En la primera línea, elige **Transfer: Préstamo del coche** como beneficiario e introduce el capital
+3. En la segunda línea, elige tu categoría de intereses e introduce los intereses
+
+**Ejemplo:** Pagas 300 $, de los que 250 $ son capital y 50 $ son intereses.
+- La cuenta corriente baja 300 $
+- La deuda del préstamo baja 250 $
+- "Préstamo del coche" muestra 250 $ de gasto e "Intereses" muestra 50 $
+
+En un préstamo o una hipoteca dentro del presupuesto, Budgero pone en la línea del capital la categoría vinculada al préstamo, y ahí no se puede cambiar. El límite de gasto también se aplica: si la línea supera lo que aún debes, la parte sobrante pasa a ser una línea de transferencia aparte, sin categoría.
+
+<Callout variant="note" title="Divisiones guardadas antes de la versión 1.30">
+Las versiones anteriores guardaban la línea del capital sin categoría, así que el pago faltaba en tu presupuesto. Budgero no cambia esas divisiones por su cuenta. Abre la división para editarla y guárdala de nuevo para corregirla.
+</Callout>
+
 ## Tipos de interés y estimaciones de liquidación
 
 Las tarjetas de crédito, los préstamos y las hipotecas pueden guardar un tipo de interés anual (TAE). Budgero lo usa en la página de la cuenta para el **Simulador de liquidación** y el **Plan de pago**, y para sugerir una cuota mensual cuando defines una fecha objetivo de amortización. Las estimaciones parten del saldo de hoy. Los intereses que ya pagaste forman parte de tus transacciones y nunca se recalculan.

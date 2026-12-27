@@ -53,6 +53,7 @@ export function DesktopBudgetTableView({
 }: DesktopBudgetTableViewProps) {
   const { data: compact = true } = useCompactBudgetRows();
   const showTarget = useUiStore((state) => state.showBudgetTargetColumn);
+  const showGoalBar = useUiStore((state) => state.showBudgetGoalBars);
   const filteredData = useMemo(
     () =>
       data.filter((row) => {
@@ -155,6 +156,7 @@ export function DesktopBudgetTableView({
               selectable: !disableSelection,
               compact,
               showTarget,
+              showGoalBar,
             };
             return sortable ? (
               <SortableDesktopBudgetCategoryRow key={item.id} {...categoryProps} overId={overId} />

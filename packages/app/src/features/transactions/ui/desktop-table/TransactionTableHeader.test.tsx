@@ -2,9 +2,12 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { TransactionSortState } from '@features/transactions/lib/transaction-sort';
+import { TRANSACTION_COLUMNS } from '@features/transactions/lib/table-columns';
 import { TransactionTableHeader } from './TransactionTableHeader';
 import type { ColumnWidths } from './useColumnResize';
 
+const ALL = TRANSACTION_COLUMNS;
+const without = (hidden: string) => ALL.filter((column) => column !== hidden);
 const widths = new Proxy({} as ColumnWidths, { get: () => 100 });
 
 function renderHeader(sort: TransactionSortState = null, extra = {}) {
@@ -20,7 +23,7 @@ function renderHeader(sort: TransactionSortState = null, extra = {}) {
         onResize={onResize}
         sort={sort}
         onSortChange={onSortChange}
-        showBalanceColumn
+        columns={ALL}
         {...extra}
       />
     </table>
@@ -72,7 +75,7 @@ describe('TransactionTableHeader sorting', () => {
   });
 
   it('shows the account column sort only when the column is shown', () => {
-    renderHeader(null, { hideAccountColumn: true });
+    renderHeader(null, { columns: without('account') });
     expect(screen.queryByRole('button', { name: /^Account/ })).toBeNull();
     cleanup();
     const { onSortChange } = renderHeader();
@@ -94,12 +97,37 @@ describe('TransactionTableHeader sorting', () => {
   });
 
   it('hides the Memo and Payee columns when they are switched off', () => {
-    renderHeader(null, { showMemoColumn: false });
+    renderHeader(null, { columns: without('memo') });
     expect(screen.queryByRole('button', { name: /^Memo/ })).toBeNull();
     expect(sortButton('Payee')).toBeInTheDocument();
     cleanup();
-    renderHeader(null, { showPayeeColumn: false });
+    renderHeader(null, { columns: without('payee') });
     expect(screen.queryByRole('button', { name: /^Payee/ })).toBeNull();
     expect(sortButton('Memo')).toBeInTheDocument();
+  });
+});
+
+describe('TransactionTableHeader column order', () => {
+  afterEach(cleanup);
+  const shown = () => screen.getAllByRole('columnheader').map((el) => el.textContent);
+
+  it('shows the columns in the given order, between the checkbox and Status', () => {
+    renderHeader(null, { columns: ['category', 'date', 'outflow'] });
+    expect(shown()).toEqual(['', 'Category', 'Date', 'Outflow', 'Status']);
+  });
+
+  it('moves a column with Shift and an arrow key, without sorting', () => {
+    const onMoveColumn = vi.fn();
+    const { onSortChange } = renderHeader(null, { onMoveColumn });
+    fireEvent.keyDown(sortButton('Payee'), { key: 'ArrowLeft', shiftKey: true });
+    expect(onMoveColumn).toHaveBeenLastCalledWith('payee', 'account');
+    fireEvent.keyDown(sortButton('Payee'), { key: 'ArrowRight', shiftKey: true });
+    expect(onMoveColumn).toHaveBeenLastCalledWith('payee', 'label');
+    // Already first; Status does not move.
+    fireEvent.keyDown(sortButton('Date'), { key: 'ArrowLeft', shiftKey: true });
+    fireEvent.keyDown(sortButton('Status'), { key: 'ArrowLeft', shiftKey: true });
+    fireEvent.keyDown(sortButton('Payee'), { key: 'ArrowLeft' });
+    expect(onMoveColumn).toHaveBeenCalledTimes(2);
+    expect(onSortChange).not.toHaveBeenCalled();
   });
 });

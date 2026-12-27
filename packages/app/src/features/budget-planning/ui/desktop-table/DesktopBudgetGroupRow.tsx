@@ -90,6 +90,7 @@ export function DesktopBudgetGroupRow({
       <TableCell>
         <div className="flex items-center gap-2">
           <GroupNameEditPopover
+            groupId={groupId}
             open={editingOpen}
             onOpenChange={(open) => {
               setEditingOpen(open);

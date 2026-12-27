@@ -44,6 +44,7 @@ import { TransactionLabelBadge } from '@features/transactions/ui/TransactionLabe
 import { validateTransactionExchangeRate } from '@features/transactions/lib/exchange-rate-validation';
 import { hasUnsafeTransactionMoney } from '@entities/transaction/lib/money-integrity';
 import { formatDateKey } from '@shared/lib/date-format';
+import type { TransactionColumnId } from '@features/transactions/lib/table-columns';
 import type {
   TransactionEditableColumn,
   TransactionEditorDirectories,
@@ -87,15 +88,11 @@ interface TransactionRowProps {
   isSelected: boolean;
   isRowPending: boolean;
   budgetId: number;
-  hideAccountColumn: boolean;
+  /** The movable columns to show, in order. */
+  columns: readonly TransactionColumnId[];
   hideSecondaryAmounts?: boolean;
-  showBalanceColumn?: boolean;
   /** A column sort is active: show a dash instead of the running balance. */
   hideRunningBalance?: boolean;
-  showLabelColumn?: boolean;
-  showExchangeRateColumn?: boolean;
-  showMemoColumn?: boolean;
-  showPayeeColumn?: boolean;
   /** Memos wrap onto several lines instead of being cut off. */
   wrapMemo?: boolean;
   editorDirectories: TransactionEditorDirectories;
@@ -133,14 +130,9 @@ export const TransactionRow = React.memo(function TransactionRow({
   isSelected,
   isRowPending,
   budgetId,
-  hideAccountColumn,
+  columns,
   hideSecondaryAmounts = false,
-  showBalanceColumn = false,
   hideRunningBalance = false,
-  showLabelColumn = true,
-  showExchangeRateColumn = false,
-  showMemoColumn = true,
-  showPayeeColumn = true,
   wrapMemo = false,
   editorDirectories,
   editingColumn,
@@ -316,26 +308,8 @@ export const TransactionRow = React.memo(function TransactionRow({
   if (transaction.IsProjected) {
     const inflowValue = getPrimaryInflow(transaction) || 0;
     const outflowValue = getPrimaryOutflow(transaction) || 0;
-    return (
-      <TableRow
-        id={`transaction-${transaction.ID}`}
-        data-row-key={transaction.ID}
-        data-cursor={isCursor || undefined}
-        className={cn(
-          compact ? 'h-10 [&>td]:py-0.5' : 'h-16',
-          'bg-primary/[0.04]',
-          isCursor && 'outline outline-2 -outline-offset-2 outline-primary/60'
-        )}
-      >
-        <TableCell className="relative px-0 text-center select-none">
-          <div className="flex items-center justify-center">
-            <TransactionSelectionCheckbox
-              fillCell
-              disabled
-              aria-label={t`Projected transactions cannot be selected`}
-            />
-          </div>
-        </TableCell>
+    const cells: Record<TransactionColumnId, () => React.ReactNode> = {
+      date: () => (
         <TableCell>
           {/* The badge sits under the date: on one line it overflows the narrow
               date column into the next cell. */}
@@ -356,39 +330,43 @@ export const TransactionRow = React.memo(function TransactionRow({
             )}
           </div>
         </TableCell>
-        {showMemoColumn && (
-          <TableCell className="max-w-[220px] overflow-hidden">
-            <span
-              className={cn(
-                'block w-full px-2 text-xs xl:text-sm',
-                wrapMemo ? WRAPPED_TEXT : 'truncate'
-              )}
-              title={transaction.Memo || undefined}
-            >
-              {transaction.Memo}
-            </span>
-          </TableCell>
-        )}
-        {!hideAccountColumn && (
-          <TableCell className="max-w-[200px]">
-            <span className="px-2 text-xs xl:text-sm">{transaction.Account}</span>
-          </TableCell>
-        )}
-        {showPayeeColumn && (
-          <TableCell className="max-w-[200px]">
-            <span className="px-2 text-xs xl:text-sm">{transaction.Payee || transferLabel}</span>
-          </TableCell>
-        )}
-        {showLabelColumn && (
-          <TableCell className="max-w-[180px]">
-            <span className="px-2 text-xs text-muted-foreground">—</span>
-          </TableCell>
-        )}
+      ),
+      memo: () => (
+        <TableCell className="max-w-[220px] overflow-hidden">
+          <span
+            className={cn(
+              'block w-full px-2 text-xs xl:text-sm',
+              wrapMemo ? WRAPPED_TEXT : 'truncate'
+            )}
+            title={transaction.Memo || undefined}
+          >
+            {transaction.Memo}
+          </span>
+        </TableCell>
+      ),
+      account: () => (
+        <TableCell className="max-w-[200px]">
+          <span className="px-2 text-xs xl:text-sm">{transaction.Account}</span>
+        </TableCell>
+      ),
+      payee: () => (
+        <TableCell className="max-w-[200px]">
+          <span className="px-2 text-xs xl:text-sm">{transaction.Payee || transferLabel}</span>
+        </TableCell>
+      ),
+      label: () => (
+        <TableCell className="max-w-[180px]">
+          <span className="px-2 text-xs text-muted-foreground">—</span>
+        </TableCell>
+      ),
+      category: () => (
         <TableCell className="max-w-[240px]">
           <span className="px-2 text-xs xl:text-sm">
             {isSplitCategory ? <Trans>Split</Trans> : transaction.Category}
           </span>
         </TableCell>
+      ),
+      inflow: () => (
         <TableCell className="text-right font-mono text-xs">
           {inflowValue !== 0 && (
             <span className="px-2 py-1 font-medium text-success/80">
@@ -396,6 +374,8 @@ export const TransactionRow = React.memo(function TransactionRow({
             </span>
           )}
         </TableCell>
+      ),
+      outflow: () => (
         <TableCell className="text-right font-mono text-xs">
           {outflowValue !== 0 && (
             <span className="px-2 py-1 font-medium text-destructive/80">
@@ -403,10 +383,35 @@ export const TransactionRow = React.memo(function TransactionRow({
             </span>
           )}
         </TableCell>
-        {showExchangeRateColumn && <TableCell />}
-        {showBalanceColumn && (
-          <TableCell className="text-right font-mono text-xs">{renderBalanceCell()}</TableCell>
+      ),
+      exchangeRate: () => <TableCell />,
+      balance: () => (
+        <TableCell className="text-right font-mono text-xs">{renderBalanceCell()}</TableCell>
+      ),
+    };
+    return (
+      <TableRow
+        id={`transaction-${transaction.ID}`}
+        data-row-key={transaction.ID}
+        data-cursor={isCursor || undefined}
+        className={cn(
+          compact ? 'h-10 [&>td]:py-0.5' : 'h-16',
+          'bg-primary/[0.04]',
+          isCursor && 'outline outline-2 -outline-offset-2 outline-primary/60'
         )}
+      >
+        <TableCell className="relative px-0 text-center select-none">
+          <div className="flex items-center justify-center">
+            <TransactionSelectionCheckbox
+              fillCell
+              disabled
+              aria-label={t`Projected transactions cannot be selected`}
+            />
+          </div>
+        </TableCell>
+        {columns.map((column) => (
+          <React.Fragment key={column}>{cells[column]()}</React.Fragment>
+        ))}
         <TableCell className="px-1">
           <div className="flex items-center justify-center gap-2">
             {transaction.OccurrenceID ? (
@@ -423,33 +428,9 @@ export const TransactionRow = React.memo(function TransactionRow({
     );
   }
 
-  return (
-    <TableRow
-      id={`transaction-${transaction.ID}`}
-      data-row-key={transaction.ID}
-      data-cursor={isCursor || undefined}
-      className={cn(
-        compact ? 'h-10 [&>td]:py-0.5' : 'h-16',
-        isCursor && 'outline outline-2 -outline-offset-2 outline-primary/60',
-        hasUnsafeMoney && 'bg-destructive/10 ring-1 ring-inset ring-destructive/30',
-        isRowPending && 'opacity-70',
-        isSelected && 'bg-primary/5 data-[state=selected]:bg-primary/5'
-      )}
-    >
-      {/* Checkbox */}
-      <TableCell className="relative px-0 text-center select-none">
-        <div className="flex items-center justify-center">
-          <TransactionSelectionCheckbox
-            fillCell
-            checked={isSelected}
-            onPointerDown={onCheckboxPointerDown}
-            onCheckedChange={(checked) => onCheckboxChange(transaction, rowIndex, checked === true)}
-            aria-label={`Select transaction ${transaction.Memo || transaction.ID}`}
-          />
-        </div>
-      </TableCell>
-
-      {/* Date (and the optional time of day under it) */}
+  const cells: Record<TransactionColumnId, () => React.ReactNode> = {
+    // The date, with the optional time of day under it.
+    date: () => (
       <TableCell>
         {editingColumn === 'date' ? (
           <DatePickerCell
@@ -495,118 +476,110 @@ export const TransactionRow = React.memo(function TransactionRow({
           />
         )}
       </TableCell>
-
-      {/* Memo (optional) */}
-      {showMemoColumn && (
-        <TableCell className="max-w-[220px]">
-          {editingColumn === 'memo' ? (
-            <EditableCell
-              value={transaction.Memo || ''}
-              onCommit={(newVal) => onCellCommit(transaction.ID, 'Memo', newVal)}
-              inputClassName="h-8 text-xs xl:text-sm"
-              autoFocus
-              onEditingChange={(editing) => {
-                if (!editing) onDeactivateCell();
-              }}
-            />
-          ) : (
-            <CellDisplayButton
-              value={transaction.Memo || '—'}
-              title={transaction.Memo || t`Edit memo`}
-              onClick={() => activateCell('memo')}
-              wrap={wrapMemo}
-            />
-          )}
-        </TableCell>
-      )}
-
-      {/* Account (optional) */}
-      {!hideAccountColumn && (
-        <TableCell className="max-w-[200px]">
-          {editingColumn === 'account' ? (
-            <AccountSelectCell
-              accountName={transaction.Account}
-              accounts={editorDirectories.accounts}
-              onCommit={(newVal) => onCellCommit(transaction.ID, 'AccountID', newVal)}
-              triggerClassName="h-8 w-full truncate px-2 text-xs xl:text-sm"
-              defaultOpen
-              onOpenChange={(open) => {
-                if (!open) onDeactivateCell();
-              }}
-            />
-          ) : (
-            <CellDisplayButton
-              value={transaction.Account || '—'}
-              title={transaction.Account || t`Edit account`}
-              onClick={() => activateCell('account')}
-            />
-          )}
-        </TableCell>
-      )}
-
-      {/* Payee (optional) */}
-      {showPayeeColumn && (
-        <TableCell className="max-w-[200px]">
-          {editingColumn === 'payee' ? (
-            <TransactionPayeeCell
-              budgetId={budgetId}
-              transaction={transaction}
-              accounts={editorDirectories.accounts}
-              payees={editorDirectories.payees}
-              onCommit={(newVal) => onCellCommit(transaction.ID, 'Payee', newVal)}
-              triggerClassName="h-8 text-xs xl:text-sm px-2 truncate"
-              defaultOpen
-              onOpenChange={(open) => {
-                if (!open) onDeactivateCell();
-              }}
-            />
-          ) : (
-            <CellDisplayButton
-              value={transaction.Payee || transferLabel || '—'}
-              title={transaction.Payee || transferLabel || t`Edit payee`}
-              onClick={() => activateCell('payee')}
-              className={transferLabel ? 'text-muted-foreground' : undefined}
-            />
-          )}
-        </TableCell>
-      )}
-
-      {/* Label */}
-      {showLabelColumn && (
-        <TableCell className="max-w-[180px]">
-          {editingColumn === 'label' ? (
-            <LabelSelectCell
-              budgetId={budgetId}
-              value={transaction.LabelID ?? null}
-              labels={editorDirectories.labels}
-              onCommit={(newVal) => onCellCommit(transaction.ID, 'LabelID', newVal)}
-              triggerClassName="h-8 text-xs xl:text-sm px-2.5 truncate w-full rounded-full border-border/70 bg-muted/25 hover:bg-muted/45"
-              defaultOpen
-              onOpenChange={(open) => {
-                if (!open) onDeactivateCell();
-              }}
-            />
-          ) : (
-            <CellDisplayButton
-              value={
-                transaction.Label ? (
-                  <TransactionLabelBadge label={transaction.Label} color={transaction.LabelColor} />
-                ) : (
-                  'No label'
-                )
-              }
-              title={transaction.Label || t`Edit label`}
-              onClick={() => activateCell('label')}
-              className={cn(
-                transaction.Label && 'flex items-center',
-                !transaction.Label && 'text-muted-foreground'
-              )}
-            />
-          )}
-        </TableCell>
-      )}
-
-      {/* Category */}
+    ),
+    memo: () => (
+      <TableCell className="max-w-[220px]">
+        {editingColumn === 'memo' ? (
+          <EditableCell
+            value={transaction.Memo || ''}
+            onCommit={(newVal) => onCellCommit(transaction.ID, 'Memo', newVal)}
+            inputClassName="h-8 text-xs xl:text-sm"
+            autoFocus
+            onEditingChange={(editing) => {
+              if (!editing) onDeactivateCell();
+            }}
+          />
+        ) : (
+          <CellDisplayButton
+            value={transaction.Memo || '—'}
+            title={transaction.Memo || t`Edit memo`}
+            onClick={() => activateCell('memo')}
+            wrap={wrapMemo}
+          />
+        )}
+      </TableCell>
+    ),
+    account: () => (
+      <TableCell className="max-w-[200px]">
+        {editingColumn === 'account' ? (
+          <AccountSelectCell
+            accountName={transaction.Account}
+            accounts={editorDirectories.accounts}
+            onCommit={(newVal) => onCellCommit(transaction.ID, 'AccountID', newVal)}
+            triggerClassName="h-8 w-full truncate px-2 text-xs xl:text-sm"
+            defaultOpen
+            onOpenChange={(open) => {
+              if (!open) onDeactivateCell();
+            }}
+          />
+        ) : (
+          <CellDisplayButton
+            value={transaction.Account || '—'}
+            title={transaction.Account || t`Edit account`}
+            onClick={() => activateCell('account')}
+          />
+        )}
+      </TableCell>
+    ),
+    payee: () => (
+      <TableCell className="max-w-[200px]">
+        {editingColumn === 'payee' ? (
+          <TransactionPayeeCell
+            budgetId={budgetId}
+            transaction={transaction}
+            accounts={editorDirectories.accounts}
+            payees={editorDirectories.payees}
+            onCommit={(newVal) => onCellCommit(transaction.ID, 'Payee', newVal)}
+            triggerClassName="h-8 text-xs xl:text-sm px-2 truncate"
+            defaultOpen
+            onOpenChange={(open) => {
+              if (!open) onDeactivateCell();
+            }}
+          />
+        ) : (
+          <CellDisplayButton
+            value={transaction.Payee || transferLabel || '—'}
+            title={transaction.Payee || transferLabel || t`Edit payee`}
+            onClick={() => activateCell('payee')}
+            className={transferLabel ? 'text-muted-foreground' : undefined}
+          />
+        )}
+      </TableCell>
+    ),
+    label: () => (
+      <TableCell className="max-w-[180px]">
+        {editingColumn === 'label' ? (
+          <LabelSelectCell
+            budgetId={budgetId}
+            value={transaction.LabelID ?? null}
+            labels={editorDirectories.labels}
+            onCommit={(newVal) => onCellCommit(transaction.ID, 'LabelID', newVal)}
+            triggerClassName="h-8 text-xs xl:text-sm px-2.5 truncate w-full rounded-full border-border/70 bg-muted/25 hover:bg-muted/45"
+            defaultOpen
+            onOpenChange={(open) => {
+              if (!open) onDeactivateCell();
+            }}
+          />
+        ) : (
+          <CellDisplayButton
+            value={
+              transaction.Label ? (
+                <TransactionLabelBadge label={transaction.Label} color={transaction.LabelColor} />
+              ) : (
+                'No label'
+              )
+            }
+            title={transaction.Label || t`Edit label`}
+            onClick={() => activateCell('label')}
+            className={cn(
+              transaction.Label && 'flex items-center',
+              !transaction.Label && 'text-muted-foreground'
+            )}
+          />
+        )}
+      </TableCell>
+    ),
+    category: () => (
       <TableCell className="max-w-[240px] overflow-hidden">
         {isSplitCategory ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -678,57 +651,81 @@ export const TransactionRow = React.memo(function TransactionRow({
           </div>
         )}
       </TableCell>
+    ),
+    inflow: () => renderAmountCell('inflow'),
+    outflow: () => renderAmountCell('outflow'),
+    exchangeRate: () => (
+      <TableCell className="text-right font-mono text-xs">
+        <div className="flex items-center justify-end gap-1">
+          {/* Rates are dimensionless decimals — edited outside the milliunit CalculatorCell */}
+          {editingColumn === 'exchangeRate' ? (
+            <ExchangeRateCell
+              value={transaction.ExchangeRate || 0}
+              onCommit={(val) => onCellCommit(transaction.ID, 'ExchangeRate', val)}
+              validateRate={(rate) =>
+                selectedAccount?.Currency && selectedBudget?.DisplayCurrency
+                  ? validateTransactionExchangeRate(
+                      rate,
+                      transaction,
+                      selectedAccount.Currency,
+                      selectedBudget.DisplayCurrency
+                    )
+                  : null
+              }
+              inputClassName="h-8 text-right text-xs"
+              autoFocus
+              onEditingChange={(editing) => {
+                if (!editing) onDeactivateCell();
+              }}
+            />
+          ) : (
+            <CellDisplayButton
+              value={formatExchangeRate(transaction.ExchangeRate || 0)}
+              title={t`Edit budget rate${selectedAccount?.Currency && selectedBudget?.DisplayCurrency ? `: 1 ${selectedAccount.Currency} in ${selectedBudget.DisplayCurrency}` : ''}`}
+              onClick={() => activateCell('exchangeRate')}
+              className="text-right font-mono text-muted-foreground"
+            />
+          )}
+          {!!transaction.ExchangeRateOverride && (
+            <ArrowLeftRight className="h-3 w-3 text-primary shrink-0" />
+          )}
+        </div>
+      </TableCell>
+    ),
+    balance: () => (
+      <TableCell className="text-right font-mono text-xs">{renderBalanceCell()}</TableCell>
+    ),
+  };
 
-      {/* Inflow */}
-      {renderAmountCell('inflow')}
-
-      {/* Outflow */}
-      {renderAmountCell('outflow')}
-
-      {/* Exchange Rate (optional) */}
-      {showExchangeRateColumn && (
-        <TableCell className="text-right font-mono text-xs">
-          <div className="flex items-center justify-end gap-1">
-            {/* Rates are dimensionless decimals — edited outside the milliunit CalculatorCell */}
-            {editingColumn === 'exchangeRate' ? (
-              <ExchangeRateCell
-                value={transaction.ExchangeRate || 0}
-                onCommit={(val) => onCellCommit(transaction.ID, 'ExchangeRate', val)}
-                validateRate={(rate) =>
-                  selectedAccount?.Currency && selectedBudget?.DisplayCurrency
-                    ? validateTransactionExchangeRate(
-                        rate,
-                        transaction,
-                        selectedAccount.Currency,
-                        selectedBudget.DisplayCurrency
-                      )
-                    : null
-                }
-                inputClassName="h-8 text-right text-xs"
-                autoFocus
-                onEditingChange={(editing) => {
-                  if (!editing) onDeactivateCell();
-                }}
-              />
-            ) : (
-              <CellDisplayButton
-                value={formatExchangeRate(transaction.ExchangeRate || 0)}
-                title={t`Edit budget rate${selectedAccount?.Currency && selectedBudget?.DisplayCurrency ? `: 1 ${selectedAccount.Currency} in ${selectedBudget.DisplayCurrency}` : ''}`}
-                onClick={() => activateCell('exchangeRate')}
-                className="text-right font-mono text-muted-foreground"
-              />
-            )}
-            {!!transaction.ExchangeRateOverride && (
-              <ArrowLeftRight className="h-3 w-3 text-primary shrink-0" />
-            )}
-          </div>
-        </TableCell>
+  return (
+    <TableRow
+      id={`transaction-${transaction.ID}`}
+      data-row-key={transaction.ID}
+      data-cursor={isCursor || undefined}
+      className={cn(
+        compact ? 'h-10 [&>td]:py-0.5' : 'h-16',
+        isCursor && 'outline outline-2 -outline-offset-2 outline-primary/60',
+        hasUnsafeMoney && 'bg-destructive/10 ring-1 ring-inset ring-destructive/30',
+        isRowPending && 'opacity-70',
+        isSelected && 'bg-primary/5 data-[state=selected]:bg-primary/5'
       )}
+    >
+      {/* Checkbox */}
+      <TableCell className="relative px-0 text-center select-none">
+        <div className="flex items-center justify-center">
+          <TransactionSelectionCheckbox
+            fillCell
+            checked={isSelected}
+            onPointerDown={onCheckboxPointerDown}
+            onCheckedChange={(checked) => onCheckboxChange(transaction, rowIndex, checked === true)}
+            aria-label={`Select transaction ${transaction.Memo || transaction.ID}`}
+          />
+        </div>
+      </TableCell>
 
-      {/* Balance (optional) */}
-      {showBalanceColumn && (
-        <TableCell className="text-right font-mono text-xs">{renderBalanceCell()}</TableCell>
-      )}
+      {columns.map((column) => (
+        <React.Fragment key={column}>{cells[column]()}</React.Fragment>
+      ))}
 
       {/* Status */}
       <TableCell className="px-1">

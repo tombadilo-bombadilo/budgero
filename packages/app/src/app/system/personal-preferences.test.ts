@@ -1,5 +1,6 @@
 import { useUiStore } from '@shared/store/useUiStore';
 import {
+  budgetGoalBarsPreference,
   budgetTargetColumnPreference,
   dateFormatPreference,
   keypadLayoutPreference,
@@ -35,6 +36,14 @@ it('tells a default target column from one the user set, and syncs only user tog
   expect(useUiStore.getState().showBudgetTargetColumn).toBe(true);
   expect(localStorage.getItem('budgero:budget-target-column')).toBe('1');
   expect(saved).toHaveLength(2);
+});
+
+it('goal bars are off until the user turns them on; a synced value is cached', () => {
+  expect(budgetGoalBarsPreference.readLocal()).toEqual({ value: false, explicit: false });
+  void budgetGoalBarsPreference.apply(true);
+  expect(useUiStore.getState().showBudgetGoalBars).toBe(true);
+  expect(budgetGoalBarsPreference.readLocal()).toEqual({ value: true, explicit: true });
+  expect(saved).toHaveLength(0);
 });
 
 it('treats only a language picked in settings as explicit', () => {

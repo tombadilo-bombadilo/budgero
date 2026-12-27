@@ -10,6 +10,8 @@ import {
 import { useUiStore } from '@shared/store/useUiStore';
 import { DirectoryManagerPage } from '@features/settings/directory-manager';
 import type { DirectoryManagerConfig } from '@features/settings/directory-manager';
+import { MergePayeesButton } from '@features/payees/ui/MergePayeesButton';
+import { PayeeCleanupCard } from '@features/payees/ui/PayeeCleanupCard';
 import { SettingsPageHeader } from '@pages/settings/SettingsPageHeader';
 import type { PayeeListItem } from '@budgero/core/browser';
 
@@ -19,6 +21,10 @@ interface PayeeDraft {
 
 export default function PayeesPage() {
   const { t } = useLingui();
+  const { selectedBudget } = useUiStore();
+  const budgetId = selectedBudget?.ID ?? null;
+
+  const { data: payees = [], isLoading, isFetching } = usePayeeDirectory(budgetId);
 
   const payeeDirectoryConfig: DirectoryManagerConfig<PayeeListItem, string, PayeeDraft> = {
     header: (
@@ -33,7 +39,7 @@ export default function PayeesPage() {
     addCardDescription: 'Keep your list tidy by creating common payees up front.',
     addButtonLabel: 'Add payee',
     namePlaceholder: 'e.g. Local Grocery',
-    listDescription: 'Rename to merge duplicates or remove unused payees.',
+    listDescription: t`Rename, merge or remove payees.`,
     countLabel: (count) => t`Payees (${count})`,
     loadingLabel: 'Loading payees...',
     emptyStateText: 'No payees yet. Add one to get started.',
@@ -60,6 +66,16 @@ export default function PayeesPage() {
       </>
     ),
     bulkDelete: {
+      selectHint: t`Select rows to merge or remove several at once.`,
+      renderActions: (items, clearSelection) =>
+        budgetId && (
+          <MergePayeesButton
+            budgetId={budgetId}
+            selected={items}
+            payees={payees}
+            onMerged={clearSelection}
+          />
+        ),
       selectRowLabel: (item) => t`Select ${item.Name}`,
       deleteSelectedLabel: (count) =>
         plural(count, {
@@ -118,10 +134,6 @@ export default function PayeesPage() {
     },
   };
 
-  const { selectedBudget } = useUiStore();
-  const budgetId = selectedBudget?.ID ?? null;
-
-  const { data: payees = [], isLoading, isFetching } = usePayeeDirectory(budgetId);
   const addPayee = useAddPayee();
   const renamePayee = useRenamePayee();
   const deletePayee = useDeletePayee();
@@ -146,6 +158,7 @@ export default function PayeesPage() {
         deletePayees.mutateAsync({ budgetId: budgetId!, names: items.map((item) => item.Name) })
       }
       isDeletingMany={deletePayees.isPending}
+      beforeList={budgetId ? <PayeeCleanupCard budgetId={budgetId} payees={payees} /> : null}
     />
   );
 }

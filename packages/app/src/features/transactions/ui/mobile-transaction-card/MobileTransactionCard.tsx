@@ -114,6 +114,7 @@ export const MobileTransactionCard = React.memo(function MobileTransactionCard({
     saveSplits,
     splitReceivedTarget,
     splitCategoryMode,
+    splitLoans,
     splitSaveHint,
   } = useMobileTransactionCardState({
     transaction,
@@ -277,6 +278,7 @@ export const MobileTransactionCard = React.memo(function MobileTransactionCard({
             onSaveSplits={saveSplits}
             splitReceivedTarget={splitReceivedTarget}
             splitCategoryMode={splitCategoryMode}
+            splitLoans={splitLoans}
             splitSaveHint={splitSaveHint}
           />
         </div>

@@ -105,6 +105,9 @@ interface ConfigureStepProps {
   onSaveAsTemplateChange: (save: boolean) => void;
   onTemplateNameChange: (name: string) => void;
   onDeleteTemplate: (id: string) => void;
+  onDefaultTemplateChange: (id: string | null) => void;
+  /** Name of the default template the file was opened with, if one fitted. */
+  appliedDefaultTemplate: string | null;
   onHeaderSelect: (index: number, headers: string[], rows: Record<string, string>[]) => void;
   onBack: () => void;
   onNext: () => void;
@@ -137,6 +140,8 @@ export function ConfigureStep({
   onSaveAsTemplateChange,
   onTemplateNameChange,
   onDeleteTemplate,
+  onDefaultTemplateChange,
+  appliedDefaultTemplate,
   onHeaderSelect,
   onBack,
   onNext,
@@ -195,6 +200,11 @@ export function ConfigureStep({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6 overflow-x-hidden">
+        {appliedDefaultTemplate && (
+          <p className="text-sm text-muted-foreground" data-testid="default-template-applied">
+            <Trans>Your default template “{appliedDefaultTemplate}” is applied to this file.</Trans>
+          </p>
+        )}
         <Tabs defaultValue="mapping" className="w-full">
           <TabsList className="grid h-auto w-full grid-cols-3">
             <TabsTrigger
@@ -257,6 +267,7 @@ export function ConfigureStep({
               onSaveAsTemplateChange={onSaveAsTemplateChange}
               onTemplateNameChange={onTemplateNameChange}
               onDeleteTemplate={onDeleteTemplate}
+              onDefaultTemplateChange={onDefaultTemplateChange}
             />
           </TabsContent>
         </Tabs>

@@ -581,10 +581,23 @@ export class CategoryService {
    * A journal that removes the categories and groups created since `mark`
    * (restoreDeletedCategories skips any that are in use by then) and puts the
    * ID counters back, so a redo creates them under the same IDs. Null when
-   * nothing was created.
+   * nothing was created. A category an account links to (a loan's, created by
+   * its first payment) stays, with its group: the link would point nowhere.
    */
   createdSinceJournal(mark: CategoryCreationMark): RowJournal | null {
     const inserted: RowJournal['inserted'] = [];
+    const linked = allRows<{ ID: number; CategoryGroupID: number }>(
+      this.db,
+      `SELECT c.ID, c.CategoryGroupID FROM categories c
+        WHERE c.ID > ? AND EXISTS (
+          SELECT 1 FROM accounts a WHERE json_valid(a.Metadata)
+             AND json_extract(a.Metadata, '$.linked_category_id') = c.ID)`,
+      mark.categories.maxKey
+    );
+    const kept = {
+      categories: new Set(linked.map((row) => Number(row.ID))),
+      category_groups: new Set(linked.map((row) => Number(row.CategoryGroupID))),
+    };
     // Groups first: restore removes inserted rows newest entry first.
     for (const [table, before] of [
       ['category_groups', mark.groups],
@@ -594,13 +607,15 @@ export class CategoryService {
         this.db,
         `SELECT ID FROM ${table} WHERE ID > ? ORDER BY ID`,
         before.maxKey
-      ).map((row) => Number(row.ID));
+      )
+        .map((row) => Number(row.ID))
+        .filter((id) => !kept[table].has(id));
       if (!created.length) continue;
       const after = idCounter(this.db, table).seq;
       inserted.push({
         table,
         ids: created,
-        ...(after !== null ? { seq: { before: before.seq, after } } : {}),
+        ...(after !== null && !kept[table].size ? { seq: { before: before.seq, after } } : {}),
       });
     }
     return inserted.length ? { v: 1, deleted: [], changed: [], inserted } : null;

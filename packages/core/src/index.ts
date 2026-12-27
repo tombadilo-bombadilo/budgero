@@ -13,6 +13,7 @@ export {
   type BudgetSnapshotOptions,
 } from './services/monthly-budgets/snapshot/store.js';
 export { clock, runAtClock, setClock } from './utils/clock.js';
+export { LOAN_SPLIT_FORMAT, runAtFormat } from './utils/mutation-format.js';
 export {
   dateStringInTimeZone,
   getTodayDateString,

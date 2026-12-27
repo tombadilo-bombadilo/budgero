@@ -26,6 +26,7 @@ import { SearchableCategorySelect } from '@features/category-management/ui/Searc
 import { GoalCalculations, type CategoryFinancials } from '@budgero/core/browser';
 import { CCPaymentCoverPopover } from '@features/budget-planning/ui/category-row/CCPaymentCoverPopover';
 import { CoverOverspendingPopover } from '@features/budget-planning/ui/category-row/CoverOverspendingPopover';
+import { GoalProgressBar } from '@features/budget-planning/ui/category-row/GoalProgressBar';
 import { overspendTone } from '@features/budget-planning/ui/category-row/category-row.utils';
 import { AvailableInfoPopover } from '@features/budget-planning/ui/AvailableInfoPopover';
 import {
@@ -56,6 +57,7 @@ export function DesktopBudgetCategoryRow({
   selectable,
   compact = false,
   showTarget = false,
+  showGoalBar = false,
 }: DesktopBudgetCategoryRowProps) {
   const { t } = useLingui();
 
@@ -280,6 +282,9 @@ export function DesktopBudgetCategoryRow({
             </PopoverContent>
           </Popover>
         </div>
+        {showGoalBar && goalProgress && !row.goalPaused && (
+          <GoalProgressBar row={row} percent={getTargetFundedPercent(row)} className="pb-0.5" />
+        )}
       </TableCell>
       <TableCell className="align-middle text-right py-1.5" data-budget-prevent-row-select="true">
         <div className={`inline-flex ${rowMinH} w-full items-center justify-end`}>

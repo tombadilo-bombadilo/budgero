@@ -44,6 +44,13 @@
  * Format 10 (after v1.28): a goal can be paused for one month (table
  * goal_pauses, migration 086): adds the op code goals.setPaused. Undo data
  * that carries goal pauses asks for it per call.
+ * Format 11 (app v1.30): a split line that pays an on-budget loan or mortgage
+ * counts as spending in the loan's linked category, up to the debt. Split
+ * saves with such a line (new ones, copies, recurring postings, restores),
+ * edits of a split's amount or account that count one again, and such a loan
+ * joining the budget ask for it per call; no new op codes. Unlike earlier
+ * formats, a call without it is replayed with the old result (core
+ * utils/mutation-format.ts), so changes saved by older builds match them.
  *
  * Each outgoing mutation is stamped with the LOWEST format that can express
  * it ({@link mutationFormatVersion}): ops every format-2 build knows stay
@@ -68,7 +75,7 @@
 export const MILLIUNIT_FORMAT_VERSION = 2;
 
 /** Highest mutation format this build reads (and the highest it writes). */
-export const MUTATION_FORMAT_VERSION = 10;
+export const MUTATION_FORMAT_VERSION = 11;
 
 /** Format of mutations whose op codes every milliunit build knows. */
 export const BASE_MUTATION_FORMAT_VERSION = MILLIUNIT_FORMAT_VERSION;
@@ -138,7 +145,7 @@ export function opCodeFormatVersion(op: string): number {
 export const REQUIRES_FORMAT_ARG = 'requiresFormat';
 
 /** The format a call asks for via REQUIRES_FORMAT_ARG, clamped to what this build writes. */
-function requestedFormat(args?: Record<string, unknown>): number {
+export function requestedFormat(args?: Record<string, unknown>): number {
   const value = args?.[REQUIRES_FORMAT_ARG];
   if (typeof value !== 'number' || !Number.isInteger(value)) return BASE_MUTATION_FORMAT_VERSION;
   return Math.min(Math.max(value, BASE_MUTATION_FORMAT_VERSION), MUTATION_FORMAT_VERSION);

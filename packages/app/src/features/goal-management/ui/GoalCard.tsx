@@ -26,7 +26,7 @@ import {
   Play,
 } from 'lucide-react';
 import { cn } from '@shared/lib/utils';
-import { formatMilli, toDecimal } from '@shared/lib/currency/milli';
+import { asMilli, formatMilli, toDecimal } from '@shared/lib/currency/milli';
 import { roundMilli } from '@shared/lib/currency/round-amount';
 import {
   type Goal,
@@ -54,6 +54,7 @@ import {
   goalCardDetailItems,
   goalCardHeadline,
   goalRecommendationAddsInfo,
+  goalSavedWhileAvailable,
 } from '../lib/goal-card-view';
 
 function getStatusColor(status: string) {
@@ -296,6 +297,50 @@ function GoalPauseButton({ paused, month, onToggle, disabled, className }: GoalP
   );
 }
 
+interface GoalOtherMoneyNoteProps {
+  available: number;
+  saved: number;
+  formatter: Intl.NumberFormat;
+  onSwitch?: () => void;
+  disabled?: boolean;
+}
+
+/** Why an allocation goal asks for more while the category already holds enough. */
+function GoalOtherMoneyNote({
+  available,
+  saved,
+  formatter,
+  onSwitch,
+  disabled,
+}: GoalOtherMoneyNoteProps) {
+  const availableText = formatMilli(formatter, asMilli(available));
+  const savedText = formatMilli(formatter, asMilli(saved));
+  return (
+    <div
+      className="space-y-1 rounded-md bg-muted/60 px-2.5 py-1.5 text-xs text-muted-foreground"
+      data-testid="goal-card-other-money"
+    >
+      <p>
+        <Trans>
+          {availableText} is available, but this goal only counts the {savedText} you assigned in
+          its cycle.
+        </Trans>
+      </p>
+      {onSwitch && (
+        <Button
+          variant="link"
+          size="sm"
+          className="h-auto p-0 text-xs whitespace-normal text-left"
+          onClick={onSwitch}
+          disabled={disabled}
+        >
+          <Trans>Count all available money instead</Trans>
+        </Button>
+      )}
+    </div>
+  );
+}
+
 interface GoalCardProps {
   goal: Goal | null;
   categoryName: string;
@@ -308,6 +353,9 @@ interface GoalCardProps {
   /** Pauses or resumes the goal for currentMonth; omitted when it can't be (past months). */
   onTogglePause?: () => void;
   isPauseSaving?: boolean;
+  /** Turns an allocation goal into the matching available goal. */
+  onCountAvailable?: () => void;
+  isSaving?: boolean;
   compact?: boolean;
   className?: string;
   highlightCreate?: boolean;
@@ -330,6 +378,8 @@ export function GoalCard({
   onCreate,
   onTogglePause,
   isPauseSaving = false,
+  onCountAvailable,
+  isSaving = false,
   compact = false,
   className,
   highlightCreate = false,
@@ -519,6 +569,18 @@ export function GoalCard({
     );
   }
 
+  const savedInCycle = goalSavedWhileAvailable(goal, progress, finances);
+  const otherMoneyNote =
+    savedInCycle === null ? null : (
+      <GoalOtherMoneyNote
+        available={finances.available}
+        saved={savedInCycle}
+        formatter={formatter}
+        onSwitch={onCountAvailable}
+        disabled={isSaving}
+      />
+    );
+
   // Compact view for embedded use (like in budget table)
   if (compact && !localExpanded) {
     return (
@@ -584,6 +646,7 @@ export function GoalCard({
             />
           </div>
         </div>
+        {otherMoneyNote && <div className="pt-1.5">{otherMoneyNote}</div>}
         {pauseButton && <div className="-ml-2 pt-1">{pauseButton}</div>}
       </div>
     );
@@ -772,6 +835,8 @@ export function GoalCard({
             </div>
           </div>
         </div>
+
+        {otherMoneyNote}
 
         {/* Details: only rows the headline and status line don't already show. */}
         {(detailItems.length > 0 || hasTimeline) && (

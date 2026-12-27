@@ -133,6 +133,7 @@ export {
   OP_CODE_FORMAT_VERSIONS,
   opCodeFormatVersion,
   REQUIRES_FORMAT_ARG,
+  requestedFormat,
   SNAPSHOT_DATA_FORMAT_VERSION,
   SYNC_PROTOCOL_VERSION,
   UnknownOpCodeError,

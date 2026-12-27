@@ -135,6 +135,59 @@ export class LegacyReplayService {
   }
 
   /**
+   * Outflow split lines from `accountId` that pay an on-budget loan or
+   * mortgage (`targets`: the outflow lines' transfer accounts): from format 11
+   * they count as spending in the loan's linked category; older builds save
+   * them as plain transfers.
+   */
+  paysOnBudgetLoans(accountId: number, targets: readonly unknown[]): boolean {
+    const ids = validIds(targets);
+    if (!ids.length) return false;
+    return Boolean(
+      getRow(
+        this.db,
+        `SELECT 1 AS Found FROM accounts pa JOIN accounts ta ON ta.ID IN (${placeholders(ids)})
+          WHERE pa.ID = ? AND pa.OnBudget = TRUE AND LOWER(pa.Type) NOT IN ('loan', 'mortgage')
+            AND ta.OnBudget = TRUE AND LOWER(ta.Type) IN ('loan', 'mortgage') LIMIT 1`,
+        ...ids,
+        Number(accountId)
+      )
+    );
+  }
+
+  /** Saved split parents among `transactionIds` with such payments (their copies follow the rule). */
+  splitsPayOnBudgetLoans(transactionIds: readonly unknown[]): boolean {
+    return validIds(transactionIds).some((id) => {
+      const parent = this.queries.getTransactionByID(id);
+      const targets = this.queries
+        .getSplitsForTransaction(id)
+        .filter((line) => line.OutflowConverted > 0 || (line.OutflowNative ?? 0) > 0)
+        .map((line) => line.TransferAccountID);
+      return Boolean(parent && this.paysOnBudgetLoans(parent.AccountID, targets));
+    });
+  }
+
+  /**
+   * Split parents with a line to an on-budget loan or mortgage that an edit
+   * of theirs (amount, date, rate) counts again: lines in a category
+   * (format 11). A move to another account (`moved`) can also start or end
+   * the rule, so there any line to one counts.
+   */
+  loanLinesFollow(transactionIds: readonly unknown[], moved = false): boolean {
+    return validIds(transactionIds).some((id) =>
+      Boolean(
+        getRow(
+          this.db,
+          `SELECT 1 AS Found FROM transaction_splits s JOIN accounts a ON a.ID = s.TransferAccountID
+            WHERE s.TransactionID = ? ${moved ? '' : 'AND s.CategoryID IS NOT NULL'}
+              AND a.OnBudget = TRUE AND LOWER(a.Type) IN ('loan', 'mortgage') LIMIT 1`,
+          id
+        )
+      )
+    );
+  }
+
+  /**
    * Saving a split parent's lines now keeps the existing mirror row of each
    * transfer line whose target account is unchanged (same ID, status,
    * provenance) and updates it in place; v1.20 and older delete and re-insert

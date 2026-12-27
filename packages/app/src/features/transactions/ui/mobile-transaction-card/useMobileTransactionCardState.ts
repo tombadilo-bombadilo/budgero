@@ -27,6 +27,7 @@ import {
   splitParentTotalChange,
   type EditedSplitLine,
 } from '../../lib/split-edit';
+import { loanLineOf, loansPaidByLines } from '../../lib/loan-lines';
 import { useSplitParentAccount } from '../split-transfer/useSplitParentAccount';
 import { useAutoReceivedSplitAmounts } from '../split-transfer/useAutoReceivedAmounts';
 
@@ -152,22 +153,31 @@ export function useMobileTransactionCardState({
     setEditSplits(null);
   };
 
+  const savedSplitLines = () =>
+    splits.map((s: TransactionSplitWithMirror): SplitLine => {
+      const flows = extractSplitFlows(s, amountCurrency);
+      return {
+        id: s.ID,
+        category_id: s.CategoryID ?? null,
+        transfer_account_id: s.TransferAccountID ?? null,
+        memo: s.Memo ?? '',
+        payee: s.Payee ?? '',
+        ...flows,
+        ...receivedFromMirror(s, flows.inflow + flows.outflow),
+      };
+    });
+  const splitLoans = editSplits
+    ? loansPaidByLines(
+        editSplits.map(loanLineOf),
+        ownAccount,
+        accounts,
+        savedSplitLines().map(loanLineOf)
+      )
+    : [];
+
   const initEditSplitsFromExisting = () => {
     setEditTotal(null);
-    setEditSplits(
-      splits.map((s: TransactionSplitWithMirror) => {
-        const flows = extractSplitFlows(s, amountCurrency);
-        return {
-          id: s.ID,
-          category_id: s.CategoryID ?? null,
-          transfer_account_id: s.TransferAccountID ?? null,
-          memo: s.Memo ?? '',
-          payee: s.Payee ?? '',
-          ...flows,
-          ...receivedFromMirror(s, flows.inflow + flows.outflow),
-        };
-      })
-    );
+    setEditSplits(savedSplitLines());
   };
 
   const addSplitLine = () => {
@@ -310,5 +320,6 @@ export function useMobileTransactionCardState({
     splitReceivedTarget,
     splitSaveHint,
     splitCategoryMode,
+    splitLoans,
   };
 }

@@ -22,7 +22,13 @@ import { Button } from '@shared/ui/button';
 import { usePWA } from '@shared/hooks/usePWA';
 import { isNativeApp } from '@shared/lib/native/capacitor';
 import { RadioGroup, RadioGroupItem } from '@shared/ui/radio-group';
-import { useUiStore, type HomePageOption, type ClassicFontId } from '@shared/store/useUiStore';
+import { saveSyncedPreference } from '@shared/lib/synced-state/synced-preferences';
+import {
+  BUDGET_GOAL_BARS_PREFERENCE,
+  useUiStore,
+  type HomePageOption,
+  type ClassicFontId,
+} from '@shared/store/useUiStore';
 import { Switch } from '@shared/ui/switch';
 import {
   sidebarPinMinWidth,
@@ -54,6 +60,8 @@ export default function AppearancePage() {
   const setHomePage = useUiStore((state) => state.setHomePage);
   const classicFont = useUiStore((state) => state.classicFont);
   const setClassicFont = useUiStore((state) => state.setClassicFont);
+  const showBudgetGoalBars = useUiStore((state) => state.showBudgetGoalBars);
+  const setShowBudgetGoalBars = useUiStore((state) => state.setShowBudgetGoalBars);
   const { themeId } = useThemePreset();
   const textSize = useUiStore((state) => state.textSize);
   const setTextSize = useUiStore((state) => state.setTextSize);
@@ -607,6 +615,28 @@ export default function AppearancePage() {
                 </SelectItem>
               </SelectContent>
             </Select>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <Label htmlFor="budget-goal-bars">
+                <Trans>Goal progress bars</Trans>
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                <Trans>
+                  Show a thin bar under each category with a goal in the Planning table. Phones
+                  always show it.
+                </Trans>
+              </p>
+            </div>
+            <Switch
+              id="budget-goal-bars"
+              checked={showBudgetGoalBars}
+              onCheckedChange={(checked) => {
+                trackSettingChanged('budget_goal_bars', checked ? 'on' : 'off');
+                setShowBudgetGoalBars(checked);
+                saveSyncedPreference(BUDGET_GOAL_BARS_PREFERENCE, checked);
+              }}
+            />
           </div>
         </CardContent>
       </Card>

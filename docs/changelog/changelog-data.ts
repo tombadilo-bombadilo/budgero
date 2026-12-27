@@ -21,11 +21,149 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.30.0',
+    date: 'December 27, 2026',
+    summary:
+      'Fix a negative Ready to Assign in one place, merge payees that are the same, and set a default import template.',
+    isLatest: true,
+    items: [
+      {
+        type: 'new',
+        title: 'Fix a negative Ready to Assign in one place',
+        description:
+          'When you have assigned more than you have, a Fix it button appears next to Ready to Assign. It lists the categories you can take money back from, shows what Ready to Assign will be, and warns you if a later month would go negative. One Undo reverses it.',
+      },
+      {
+        type: 'new',
+        title: 'Merge payees that are really the same',
+        description:
+          'Banks add codes and store numbers to names, so one shop turns into many payees. Settings → Payees now shows the ones that look alike. Tick the groups you want, check the name and merge them all at once. Or select any payees in the list, click Merge and type the new name. Nothing is merged without you, and one Undo brings the old names back.',
+      },
+      {
+        type: 'new',
+        title: 'A default template for imports',
+        description:
+          'Star a saved template and Budgero uses it for every CSV or PDF file that has its columns, so you no longer set up the same mapping each time.',
+      },
+      {
+        type: 'new',
+        title: 'Goal progress bars on desktop',
+        description:
+          'Settings → Appearance → Tables has a new switch that shows a thin progress bar under each category with a goal. It is off until you turn it on.',
+      },
+      {
+        type: 'new',
+        title: 'Sort categories A–Z',
+        description:
+          'Click a group’s name to sort its categories by name. It sorts once, so you can still drag them afterwards.',
+      },
+      {
+        type: 'new',
+        title: 'Put transaction columns in your own order',
+        description:
+          'Drag a column header in a transaction table to move it. The order applies to all your accounts and devices, and Columns → Reset column order brings the standard order back.',
+      },
+      {
+        type: 'improved',
+        title: 'The import preview shows your real mapping',
+        description:
+          'Column headers now say what each column becomes, and dates and amounts look the way they will be imported. Anything that can’t be read with the current format is red.',
+      },
+      {
+        type: 'improved',
+        title: 'Goals explain why they ignore money you already have',
+        description:
+          'If a repeating or target date goal counts only what you assigned in its cycle, the goal card now says so, and one click makes it count all the money available in the category.',
+      },
+      {
+        type: 'improved',
+        title: 'Find categories by their group',
+        description: 'Typing a group’s name in a category picker now lists the categories in it.',
+      },
+      {
+        type: 'improved',
+        title: 'Category pickers follow your Planning order',
+        description:
+          'Categories and groups are now listed in the order you gave them in Planning, instead of by name.',
+      },
+      {
+        type: 'improved',
+        title: 'Previous and next month in the date picker',
+        description:
+          'Two arrows step through the months, so January no longer takes a month and a year change.',
+      },
+      {
+        type: 'improved',
+        title: 'A shorter settings menu on phones',
+        description:
+          'Opening a section now closes the one that was open, so there is less to scroll.',
+      },
+      {
+        type: 'fixed',
+        title: 'A split loan payment counts as spending',
+        description:
+          'When you split a payment into principal and interest, the part that goes to an on-budget loan or mortgage had no category, so it was missing from your budget. It now counts in the loan’s category, up to what you still owe. Budgero does not change the splits you already have: open an old loan split and save it again to correct it.',
+      },
+      {
+        type: 'fixed',
+        title: 'Repeating goals start in the month you are looking at',
+        description:
+          'A new goal that repeats every few months always started today, even when you set it up in another month.',
+      },
+      {
+        type: 'fixed',
+        title: 'Off-budget loans and credit cards are listed as off-budget',
+        description:
+          'The accounts menu kept them, and their balances, under On Budget. Ready to Assign was not affected.',
+      },
+      {
+        type: 'fixed',
+        title: 'A loan’s payment plan no longer shows another loan’s payment',
+        description:
+          'Trying a payment on one loan and then opening another kept the first loan’s amount on screen.',
+      },
+      {
+        type: 'fixed',
+        title: 'Runway is no longer too long',
+        description:
+          'The Wealth report counted months before your first transaction and the month still in progress, which made your money seem to last longer than it would. The end date is now also right when the money lasts more than three years.',
+      },
+      {
+        type: 'fixed',
+        title: 'Answers to our email questions are saved reliably',
+        description: 'Some answers given from an email were not saved. They are now.',
+      },
+      {
+        type: 'fixed',
+        title: 'No more crashes when the browser translates the app',
+        description:
+          'Chrome could translate Budgero by itself, which made the app crash, often during setup. The browser now leaves it alone. Budgero has its own languages: English, German, Spanish, French and Dutch.',
+      },
+      {
+        type: 'fixed',
+        title: 'Clearer messages',
+        description:
+          'A dashboard name that is already taken and a recurring transaction that was deleted on another device now get a clear explanation instead of a technical error.',
+      },
+    ],
+    acknowledgements: [
+      {
+        githubUsername: 'ysfce',
+        pullRequest: 229,
+        contribution: 'off-budget loans and credit cards in the accounts menu',
+      },
+      {
+        githubUsername: 'davidcelekli',
+        pullRequest: 225,
+        contribution: 'the runway calculation in the Wealth report',
+      },
+    ],
+  },
+  {
     version: 'v1.29.0',
     date: 'December 21, 2026',
     summary:
       'Convert many transactions to transfers at once, pause a goal for a month, and get category suggestions when you import.',
-    isLatest: true,
     items: [
       {
         type: 'new',

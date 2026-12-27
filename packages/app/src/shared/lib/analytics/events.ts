@@ -427,6 +427,7 @@ export const SETTING_VALUES = {
   show_transaction_time: ['on', 'off'],
   hide_zero_amounts: ['on', 'off'],
   number_animations: ['on', 'off'],
+  budget_goal_bars: ['on', 'off'],
   dialog_blur: ['on', 'off'],
   sidebar_pinned: ['on', 'off'],
   text_size: ['default', 'large', 'larger'],

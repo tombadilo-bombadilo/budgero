@@ -85,6 +85,10 @@ export function DirectoryTable<
                 <span className="text-sm font-medium">
                   <Trans>{selectedCount} selected</Trans>
                 </span>
+                {bulk.renderActions?.(
+                  items.filter((item) => selectedKeys.has(config.getKey(item))),
+                  onClearSelection
+                )}
                 <Button
                   size="sm"
                   variant="destructive"
@@ -100,7 +104,7 @@ export function DirectoryTable<
               </>
             ) : (
               <span className="text-sm text-muted-foreground">
-                <Trans>Select rows to remove several at once.</Trans>
+                {bulk.selectHint ?? <Trans>Select rows to remove several at once.</Trans>}
               </span>
             )}
             {bulk.selectUnusedLabel && unusedItems.length > 0 && (

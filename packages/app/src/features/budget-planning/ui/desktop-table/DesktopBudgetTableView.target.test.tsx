@@ -168,3 +168,31 @@ describe('DesktopBudgetTableView target column', () => {
     expect(within(group).getByText('$50.00')).toBeInTheDocument();
   });
 });
+
+describe('Goal progress bars', () => {
+  afterEach(() => useUiStore.getState().setShowBudgetGoalBars(false));
+
+  it('are off by default', () => {
+    renderTable();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+
+  it('show how much of each goal is funded, only for categories with an active goal', () => {
+    useUiStore.getState().setShowBudgetGoalBars(true);
+    renderTable(
+      transformBudgetRows(
+        [budgetRow(1, 'Rent', 1_000_000), budgetRow(2, 'Phone', 30_000), budgetRow(3, 'Misc', 0)],
+        [
+          goal(1, 1_200_000, GoalType.MONTHLY),
+          { ...goal(2, 50_000, GoalType.MONTHLY), PausedMonths: [MONTH] },
+        ],
+        MONTH
+      )
+    );
+    expect(screen.getAllByRole('progressbar')).toHaveLength(1);
+    expect(screen.getByRole('progressbar', { name: 'Rent' })).toHaveAttribute(
+      'aria-valuenow',
+      '83'
+    );
+  });
+});

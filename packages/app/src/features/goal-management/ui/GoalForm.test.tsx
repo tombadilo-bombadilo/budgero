@@ -34,14 +34,18 @@ const quarterlyGoal: Goal = {
   CycleMonths: 3,
 };
 
-function renderForm(goal: Goal | null, onSave = vi.fn().mockResolvedValue(undefined)) {
+function renderForm(
+  goal: Goal | null,
+  onSave = vi.fn().mockResolvedValue(undefined),
+  currentMonth = '2026-08'
+) {
   render(
     <GoalForm
       goal={goal}
       categoryId={3}
       categoryName="Insurance"
       budgetId={1}
-      currentMonth="2026-08"
+      currentMonth={currentMonth}
       formatter={formatter}
       onSave={onSave}
       onCancel={() => {}}
@@ -104,12 +108,22 @@ describe('GoalForm — periodic presets', () => {
       Type: GoalType.TARGET_DATE,
       Recurring: true,
       CycleMonths: 6,
-      StartDate: localToday(),
+      // The month on screen, not today.
+      StartDate: '2026-08-01',
     });
     // Target date = last day of (start month + 5)
-    const start = new Date();
-    const expectedEnd = new Date(start.getFullYear(), start.getMonth() + 6, 0);
-    expect(new Date(saved.TargetDate as string).getTime()).toBe(expectedEnd.getTime());
+    expect(new Date(saved.TargetDate as string).getTime()).toBe(new Date(2027, 0, 31).getTime());
+  });
+
+  it('a new periodic goal starts today when this month is on screen', async () => {
+    const user = userEvent.setup();
+    const onSave = renderForm(null, undefined, localToday().slice(0, 7));
+    await user.click(screen.getByText('Periodic Allocation Target'));
+    await user.click(screen.getByText('Enter amount'));
+    await user.keyboard('300{Enter}');
+    await submit(user);
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0]).toMatchObject({ StartDate: localToday() });
   });
 
   it('custom cadence: native validation blocks < 2, valid value is saved', async () => {

@@ -94,7 +94,9 @@ export function PayoffSimulator({
   const maxPayment = Math.max(maxBound ?? 0, outstanding); // cap upper bound sensibly (one-shot payment)
 
   const initialPayment = Math.min(Math.max(initial ?? suggestedMin, paymentMin), maxPayment);
-  const [payment, setPayment] = React.useState<number>(initialPayment);
+  // Null until a payment is tried in the drawer, so the row follows the account's own payment.
+  const [triedPayment, setTriedPayment] = React.useState<number | null>(null);
+  const payment = triedPayment ?? initialPayment;
 
   const sim = React.useMemo(
     () => simulatePayoffSummary(outstanding, projectionRate, payment),
@@ -177,7 +179,7 @@ export function PayoffSimulator({
       nextAprChange={nextAprChange}
       formatter={formatter}
       initialPayment={payment}
-      onPaymentChange={setPayment}
+      onPaymentChange={setTriedPayment}
       suggestedMin={suggestedMin}
       maxPayment={maxPayment}
     />

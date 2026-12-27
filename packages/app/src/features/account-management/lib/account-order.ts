@@ -11,12 +11,3 @@ export function applyAccountOrder<T extends Pick<Account, 'ID'>>(
     (a, b) => (position.get(a.ID) ?? ids.length) - (position.get(b.ID) ?? ids.length)
   );
 }
-
-/** By name as people read it: "2 Savings" before "10 Cash", upper and lower case together. */
-export function sortAccountsByName<T extends Pick<Account, 'Name'>>(
-  accounts: readonly T[],
-  locale: string
-): T[] {
-  const collator = new Intl.Collator(locale, { sensitivity: 'base', numeric: true });
-  return [...accounts].sort((a, b) => collator.compare(a.Name, b.Name));
-}

@@ -15,9 +15,21 @@ const accounts = [
   { ID: 2, Name: 'Savings', Currency: 'USD' },
   { ID: 3, Name: 'Euro Card', Currency: 'EUR' },
   { ID: 4, Name: 'Old Card', Currency: 'USD', Archived: true },
+  {
+    ID: 5,
+    Name: 'Car Loan',
+    Currency: 'USD',
+    OnBudget: true,
+    Type: 'loan',
+    BalanceNative: -90_000,
+    Metadata: '{"linked_category_id":40}',
+  },
 ];
 
 vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn() } }));
+vi.mock('@entities/category/api/useCategories', () => ({
+  useCategories: () => ({ data: [{ ID: 40, Name: 'Car payments' }] }),
+}));
 vi.mock('@features/transactions/api/useAddTransactionHandler', () => ({
   useAddTransactionHandler: () => ({ handleAddTransaction: vi.fn(), handleAddTransfer: vi.fn() }),
 }));
@@ -135,11 +147,7 @@ function renderRow(overrides: Partial<React.ComponentProps<typeof InlineTransact
   const props = {
     budgetId: 1,
     accountId: 1,
-    hideAccountColumn: true,
-    showLabelColumn: false,
-    showExchangeRateColumn: false,
-    showBalanceColumn: false,
-    columnCount: 8,
+    columns: ['date', 'memo', 'payee', 'category', 'inflow', 'outflow'] as const,
     editorDirectories: directories,
     onClose: vi.fn(),
     ...overrides,
@@ -251,8 +259,21 @@ describe('InlineTransactionRow', () => {
     expect(screen.getAllByTestId('inline-split-line')).toHaveLength(2);
   });
 
+  it('shows the loan category read-only on a split line that pays a loan', () => {
+    const to = (id: number, transferAccountId: number) => ({
+      id: String(id),
+      inflow: 0,
+      outflow: 10_000,
+      transferAccountId,
+    });
+    form.state = { ...form.state, isSplit: true, splitLines: [to(1, 5), to(2, 2)] };
+    renderRow();
+    const locked = screen.getAllByTestId('split-transfer-category-locked');
+    expect(locked.map((cell) => cell.textContent)).toEqual(['Car payments', 'Transfers']);
+  });
+
   it('keeps every row aligned with Memo and Payee hidden', () => {
-    const row = renderRow({ showMemoColumn: false, showPayeeColumn: false, columnCount: 6 });
+    const row = renderRow({ columns: ['date', 'category', 'inflow', 'outflow'] });
     expect(screen.queryByLabelText('Memo')).toBeNull();
     expect(screen.queryByPlaceholderText('Payee')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Split' }));
@@ -263,6 +284,22 @@ describe('InlineTransactionRow', () => {
     for (const tr of rows) {
       const span = Array.from(tr.querySelectorAll('td')).reduce((sum, td) => sum + td.colSpan, 0);
       expect(span).toBe(6);
+    }
+  });
+
+  it('keeps the other amount under its column when the columns are moved', () => {
+    const row = renderRow({
+      columns: ['outflow', 'inflow', 'date', 'memo', 'payee', 'category', 'balance'],
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Transfer: Euro Card' }));
+    fireEvent.change(screen.getByLabelText('outflow'), { target: { value: '5000' } });
+    // Checkbox, Outflow, Inflow, then the caption in the wide gap after them.
+    expect(screen.getByLabelText('other').closest('td')!.cellIndex).toBe(1);
+    expect(screen.getByText(/Received in Euro Card/).closest('td')!.cellIndex).toBe(3);
+    row.rerender();
+    for (const tr of document.querySelectorAll('tbody tr')) {
+      const span = Array.from(tr.querySelectorAll('td')).reduce((sum, td) => sum + td.colSpan, 0);
+      expect(span).toBe(9);
     }
   });
 
@@ -324,7 +361,10 @@ describe('InlineTransactionRow', () => {
     form.state.needsBudgetConversion = true;
     form.state.conversionTargetCurrency = 'HUF';
     form.state.resolvedRate = 400;
-    const row = renderRow({ accountId: 3, showExchangeRateColumn: true });
+    const row = renderRow({
+      accountId: 3,
+      columns: ['date', 'memo', 'payee', 'category', 'inflow', 'outflow', 'exchangeRate'],
+    });
     expect(screen.getByTestId('inline-budget-rate')).toHaveTextContent('400');
     fireEvent.change(screen.getByLabelText('outflow'), { target: { value: '5000' } });
     expect(screen.getByText(/In budget \(HUF\)/)).toBeInTheDocument();
@@ -351,11 +391,7 @@ describe('InlineTransactionRow', () => {
             <InlineTransactionRow
               budgetId={1}
               accountId={1}
-              hideAccountColumn
-              showLabelColumn={false}
-              showExchangeRateColumn={false}
-              showBalanceColumn={false}
-              columnCount={8}
+              columns={['date', 'memo', 'payee', 'category', 'inflow', 'outflow']}
               editorDirectories={directories}
               onClose={vi.fn()}
             />

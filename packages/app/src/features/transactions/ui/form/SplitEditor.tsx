@@ -23,6 +23,7 @@ import {
   splitTransferUpdate,
   type SplitTransferAccount,
 } from '../../lib/split-transfer';
+import { loansPaidByLines } from '../../lib/loan-lines';
 import { useAutoReceivedAmounts } from '../split-transfer/useAutoReceivedAmounts';
 import {
   SplitReceivedAmount,
@@ -97,6 +98,8 @@ export function SplitEditor({
       ? 'transfer-locked'
       : splitLineCategoryMode(parentAccount, transferTarget(line.transferAccountId));
 
+  const loans = loansPaidByLines(splitLines, parentAccount, transferAccounts);
+
   useAutoReceivedAmounts({
     lines: isSplit && !templateLines ? splitLines : null,
     access: {
@@ -169,11 +172,15 @@ export function SplitEditor({
             <span className="font-mono">{formatMilli(formatter, asMilli(remaining))}</span>
           </div>
 
-          {splitLines.map((line) => (
+          {splitLines.map((line, index) => (
             <div key={line.id} className="grid grid-cols-1 gap-2 items-center">
               <div>
                 {categoryMode(line) === 'transfer-locked' ? (
-                  <SplitTransferCategoryLocked className="sm:h-9" />
+                  <SplitTransferCategoryLocked
+                    budgetId={budgetId}
+                    loan={loans[index]}
+                    className="sm:h-9"
+                  />
                 ) : (
                   <SearchableCategorySelect
                     budgetId={budgetId}

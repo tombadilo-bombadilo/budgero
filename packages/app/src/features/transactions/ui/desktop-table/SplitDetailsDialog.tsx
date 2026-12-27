@@ -26,6 +26,7 @@ import { asMilli, formatMilli } from '@shared/lib/currency/milli';
 import { withEditPrecision } from '@shared/lib/number-format';
 import { getRuntime } from '@shared/runtime/global';
 import { toastError } from '@shared/lib/errors';
+import { loanLineOf, loansPaidByLines } from '@features/transactions/lib/loan-lines';
 import {
   type SplitLike,
   type EditableSplit,
@@ -155,6 +156,16 @@ export function SplitDetailsDialog({
   const isIncome = parentNet > 0;
 
   const displayedSplits = editSplits ?? splits;
+  const loans = editSplits
+    ? loansPaidByLines(
+        editSplits.map(loanLineOf),
+        ownAccount,
+        accounts,
+        splits.map((split, idx) =>
+          loanLineOf(toEditableSplit(split as SplitLike, idx, amountCurrency))
+        )
+      )
+    : [];
 
   useAutoReceivedSplitAmounts({
     lines: editSplits,
@@ -439,7 +450,10 @@ export function SplitDetailsDialog({
                           <TableRow>
                             <TableCell className="text-sm">
                               {editSplits && categoryMode(editable) === 'transfer-locked' ? (
-                                <SplitTransferCategoryLocked />
+                                <SplitTransferCategoryLocked
+                                  budgetId={budgetId}
+                                  loan={loans[idx]}
+                                />
                               ) : editSplits ? (
                                 <SearchableCategorySelect
                                   budgetId={budgetId}

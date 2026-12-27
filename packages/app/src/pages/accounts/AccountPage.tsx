@@ -447,6 +447,7 @@ export default function AccountPage() {
                 </div>
               ) : (
                 <PayoffSimulator
+                  key={numericId}
                   outstanding={displayLiabilityInfo.outstanding}
                   apr={displayLiabilityInfo.apr}
                   aprSchedule={displayLiabilityInfo.aprSchedule}
@@ -504,6 +505,7 @@ export default function AccountPage() {
             </div>
           </div>
           <AccountSummaryCards
+            accountId={numericId}
             displayBalanceToday={displayBalanceToday}
             displayClearedBalance={displayClearedBalance}
             transactionStats={transactionStats}

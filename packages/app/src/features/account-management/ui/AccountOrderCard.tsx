@@ -25,17 +25,12 @@ import { cn } from '@shared/lib/utils';
 import type { Account } from '@budgero/core/browser';
 import { useReorderAccounts } from '@entities/account/api/useAccounts';
 import { useActiveAccounts } from '@entities/account/api/useActiveAccounts';
+import { isOnBudgetAccount } from '@entities/account/lib/on-budget-account';
 import { AccountGlyph } from '@entities/account/ui/AccountGlyph';
-import { getAccountTypeDefinition } from '@entities/account/model/accountTypes';
 import { useUiStore } from '@shared/store/useUiStore';
-import { applyAccountOrder, sortAccountsByName } from '../lib/account-order';
+import { sortByName } from '@shared/lib/sort-by-name';
+import { applyAccountOrder } from '../lib/account-order';
 import { useAccountShortList } from '../model/useAccountShortList';
-
-function isOnBudget(account: Account): boolean {
-  if (typeof account.OnBudget === 'boolean') return account.OnBudget;
-  const def = getAccountTypeDefinition(account.Type);
-  return def?.budgetType !== 'always-off';
-}
 
 interface AccountRowProps {
   account: Account;
@@ -155,7 +150,7 @@ function ReorderList({ title, accounts, onReorder, pinnedIds, onTogglePinned }: 
 
   const shown = applyAccountOrder(accounts, pendingIds);
   const ids = shown.map((account) => account.ID);
-  const byName = sortAccountsByName(shown, i18n.locale).map((account) => account.ID);
+  const byName = sortByName(shown, i18n.locale).map((account) => account.ID);
   const isSorted = byName.every((id, index) => id === ids[index]);
 
   const save = async (next: number[]) => {
@@ -231,8 +226,8 @@ export function AccountOrderCard() {
 
   const { onBudget, offBudget } = React.useMemo(
     () => ({
-      onBudget: accounts.filter(isOnBudget),
-      offBudget: accounts.filter((a) => !isOnBudget(a)),
+      onBudget: accounts.filter(isOnBudgetAccount),
+      offBudget: accounts.filter((a) => !isOnBudgetAccount(a)),
     }),
     [accounts]
   );

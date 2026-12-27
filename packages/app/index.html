@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -10,6 +10,11 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <title>Budgero Web App</title>
+    <!-- No browser translation: it rewrites the text nodes React owns, which
+         crashes the app on the next change and can leave old amounts on screen.
+         The app has its own languages. The attribute stops the translators,
+         the meta tag stops Chrome from offering. -->
+    <meta name="google" content="notranslate" />
     <meta name="robots" content="noindex, follow" />
     <meta
       name="description"

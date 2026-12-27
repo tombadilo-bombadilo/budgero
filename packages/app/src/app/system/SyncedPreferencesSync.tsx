@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useProfile } from '@entities/user/api/useAuth';
 import { setSyncedPreferencesUser, useSyncedPreference } from '@shared/lib/synced-state';
 import {
+  budgetGoalBarsPreference,
   budgetTargetColumnPreference,
   dateFormatPreference,
   keypadLayoutPreference,
@@ -26,6 +27,7 @@ export function SyncedPreferencesSync() {
 
   useSyncedPreference(userId, languagePreference);
   useSyncedPreference(userId, budgetTargetColumnPreference);
+  useSyncedPreference(userId, budgetGoalBarsPreference);
   useSyncedPreference(userId, dateFormatPreference);
   useSyncedPreference(userId, timeZonePreference);
   useSyncedPreference(userId, keypadLayoutPreference);

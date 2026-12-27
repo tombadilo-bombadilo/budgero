@@ -46,7 +46,21 @@ vi.mock('@features/category-management/ui/SearchableCategorySelect', () => ({
   ),
 }));
 vi.mock('@features/transactions/ui/cells/PayeeSelectCell', () => ({
-  PayeeSelectCell: () => null,
+  PayeeSelectCell: ({
+    transferAccounts,
+    onSelectTransfer,
+  }: {
+    transferAccounts: { ID: number; Name: string }[];
+    onSelectTransfer: (id: number) => void;
+  }) =>
+    transferAccounts.map((account) => (
+      <button key={account.ID} type="button" onClick={() => onSelectTransfer(account.ID)}>
+        To {account.Name}
+      </button>
+    )),
+}));
+vi.mock('@entities/category/api/useCategories', () => ({
+  useCategories: () => ({ data: [{ ID: 40, Name: 'Car payments' }] }),
 }));
 
 const parent = { ID: 1, Name: 'Checking', Currency: 'USD', OnBudget: true };
@@ -54,6 +68,15 @@ const accounts = [
   { ID: 2, Name: 'Savings', Currency: 'USD', OnBudget: true },
   { ID: 3, Name: 'Euro', Currency: 'EUR', OnBudget: true },
   { ID: 4, Name: 'Mortgage', Currency: 'USD', OnBudget: false },
+  {
+    ID: 5,
+    Name: 'Car Loan',
+    Currency: 'USD',
+    OnBudget: true,
+    Type: 'loan',
+    BalanceNative: -10_000_000,
+    Metadata: '{"linked_category_id":40}',
+  },
 ];
 
 const line = (fields: Partial<SplitLine>): SplitLine => ({
@@ -102,6 +125,30 @@ describe('SplitEditor transfer lines', () => {
     expect(screen.getByTestId('split-transfer-category-locked')).toHaveTextContent('Transfers');
     expect(screen.queryByText('Pick category')).toBeNull();
     expect(screen.queryByTestId('split-received-amount')).toBeNull();
+  });
+
+  it('shows the loan category read-only, and follows a change of target and back', () => {
+    const onChange = vi.fn();
+    render(<Harness initial={[line({ categoryId: 9 })]} onChange={onChange} />);
+    const locked = () => screen.getByTestId('split-transfer-category-locked');
+
+    fireEvent.click(screen.getByText('To Car Loan'));
+    expect(locked()).toHaveTextContent('Car payments');
+    expect(screen.queryByText('Pick category')).toBeNull();
+    expect(onChange.mock.lastCall?.[0][0]).toMatchObject({
+      transferAccountId: 5,
+      categoryId: null,
+    });
+
+    fireEvent.click(screen.getByText('To Savings'));
+    expect(locked()).toHaveTextContent('Transfers');
+    expect(onChange.mock.lastCall?.[0][0]).toMatchObject({
+      transferAccountId: 2,
+      categoryId: null,
+    });
+
+    fireEvent.click(screen.getByText('To Car Loan'));
+    expect(locked()).toHaveTextContent('Car payments');
   });
 
   it('lets a line to an off-budget account pick a category and stay a transfer', () => {

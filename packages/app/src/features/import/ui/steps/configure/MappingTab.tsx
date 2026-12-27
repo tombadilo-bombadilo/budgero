@@ -22,6 +22,13 @@ import type {
   RawTableData,
 } from '@features/import/model/types';
 import { dateStringLacksYear } from '@budgero/core/browser';
+import {
+  fieldsByColumn,
+  readPreviewCell,
+  type MappedField,
+} from '@features/import/lib/preview-cell';
+import { parseDateKey } from '@shared/lib/date-utils';
+import { cn } from '@shared/lib/utils';
 import { rowsFromHeader } from '@features/import/lib/pdf-header-rows';
 import { useRegisterDisplay } from '@shared/contexts/RegisterDisplayContext';
 
@@ -42,6 +49,39 @@ function SkipRowCheckbox({ skipped, onClick, onCheckedChange }: SkipRowCheckboxP
       onClick={onClick}
       onCheckedChange={onCheckedChange}
     />
+  );
+}
+
+interface PreviewValueProps {
+  raw: string;
+  /** What the column is imported as; undefined when it is not mapped. */
+  fields: readonly MappedField[] | undefined;
+  config: ImportConfig;
+  numberFormat: Intl.NumberFormat;
+  dateFormat: Intl.DateTimeFormat;
+}
+
+function PreviewValue({ raw, fields, config, numberFormat, dateFormat }: PreviewValueProps) {
+  const { t } = useLingui();
+  const cell = fields ? readPreviewCell(raw, fields, config) : null;
+  const unreadable = cell?.kind === 'unreadable';
+  return (
+    <td
+      className={cn(
+        'max-w-32 truncate px-3 py-2',
+        !cell && 'text-muted-foreground',
+        cell?.kind === 'amount' && 'tabular-nums',
+        unreadable && 'text-red-600 dark:text-red-400'
+      )}
+      title={unreadable ? t`Can't be read: ${raw}` : raw || undefined}
+      data-unreadable={unreadable || undefined}
+    >
+      {cell?.kind === 'date'
+        ? dateFormat.format(parseDateKey(cell.iso) ?? undefined)
+        : cell?.kind === 'amount'
+          ? numberFormat.format(cell.value)
+          : raw || '—'}
+    </td>
   );
 }
 
@@ -72,13 +112,13 @@ export function MappingTab({
   onSetSkippedRowsInRange,
   onHeaderSelect,
 }: MappingTabProps) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   // Times are imported only while the register shows them (Settings →
   // Appearance), so the Time column is offered only then.
   const { showTime } = useRegisterDisplay();
-  const mappingFields = [
+  const mappingFields: MappedField[] = [
     'date',
-    ...(showTime ? ['time'] : []),
+    ...(showTime ? (['time'] as const) : []),
     'amount',
     'inflow',
     'outflow',
@@ -87,6 +127,29 @@ export function MappingTab({
     'account',
     'category',
   ];
+
+  const fieldLabels: Record<MappedField, string> = {
+    date: t`Date`,
+    time: t`Time`,
+    amount: t`Amount`,
+    inflow: t`Inflow`,
+    outflow: t`Outflow`,
+    payee: t`Payee`,
+    memo: t`Memo`,
+    account: t`Account`,
+    category: t`Category`,
+  };
+  const columnFields = React.useMemo(
+    () => fieldsByColumn(showTime ? columnMapping : { ...columnMapping, time: undefined }),
+    [columnMapping, showTime]
+  );
+  const numberFormat = new Intl.NumberFormat(i18n.locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 8,
+  });
+
+  // The month by name, so 03/04 read the wrong way round is easy to spot.
+  const dateFormat = new Intl.DateTimeFormat(i18n.locale, { dateStyle: 'medium' });
 
   const handleColumnChange = (field: keyof ColumnMapping, value: string) => {
     onColumnMappingChange({
@@ -215,8 +278,8 @@ export function MappingTab({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {mappingFields.map((field) => (
           <div key={field} className="space-y-2">
-            <Label htmlFor={field} className="capitalize">
-              {field}{' '}
+            <Label htmlFor={field}>
+              {fieldLabels[field]}{' '}
               {field === 'date'
                 ? t`(Required)`
                 : field === 'amount'
@@ -228,7 +291,7 @@ export function MappingTab({
               onValueChange={(value) => handleColumnChange(field as keyof ColumnMapping, value)}
             >
               <SelectTrigger className="w-full min-w-0">
-                <SelectValue placeholder={t`Select ${field} column`} />
+                <SelectValue placeholder={t`Select a column`} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">
@@ -413,6 +476,10 @@ export function MappingTab({
               {skipRows > 0 ? ` (first ${skipRows} skipped)` : ''}
               {skippedRowIndices.size > 0 ? `, ${skippedRowIndices.size} excluded` : ''}. Uncheck
               the box to exclude a row from import. Hold Shift and click to toggle a range.
+            </Trans>{' '}
+            <Trans>
+              Dates and amounts are shown the way they will be imported. Red ones can&apos;t be read
+              with the current formatting.
             </Trans>
           </p>
           <div className="border rounded-lg overflow-hidden">
@@ -426,6 +493,17 @@ export function MappingTab({
                       .map((header) => (
                         <th key={header} className="px-3 py-2 text-left font-medium bg-muted">
                           {header}
+                          <span
+                            className={cn(
+                              'block text-xs font-normal',
+                              columnFields.has(header) ? 'text-primary' : 'text-muted-foreground'
+                            )}
+                          >
+                            {columnFields
+                              .get(header)
+                              ?.map((field) => fieldLabels[field])
+                              .join(' + ') ?? t`Not imported`}
+                          </span>
                         </th>
                       ))}
                   </tr>
@@ -451,9 +529,14 @@ export function MappingTab({
                         {parsedData.headers
                           .filter((header) => header && header.trim())
                           .map((header) => (
-                            <td key={header} className="px-3 py-2 max-w-32 truncate">
-                              {row[header] || '—'}
-                            </td>
+                            <PreviewValue
+                              key={header}
+                              raw={row[header] ?? ''}
+                              fields={columnFields.get(header)}
+                              config={importConfig}
+                              numberFormat={numberFormat}
+                              dateFormat={dateFormat}
+                            />
                           ))}
                       </tr>
                     );

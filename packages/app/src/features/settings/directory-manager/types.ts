@@ -40,6 +40,10 @@ export interface DirectoryBulkDeleteConfig<TItem> {
    * the "delete all unused in one go" flow. Omit to hide the shortcut.
    */
   selectUnusedLabel?: (count: number) => string;
+  /** Shown while nothing is selected; defaults to a hint about removing. */
+  selectHint?: string;
+  /** More buttons for the selected items, before the delete button. */
+  renderActions?: (items: TItem[], clearSelection: () => void) => ReactNode;
 }
 
 export interface DirectoryManagerConfig<
