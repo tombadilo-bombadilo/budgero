@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { addMonthsToDate } from '@budgero/core/browser';
 import { parseISO, isValid, isAfter, endOfDay } from 'date-fns';
 import { getLocaleTag } from '@shared/i18n';
 import { getWrittenDateLocaleTag } from '@shared/lib/date-format';
@@ -75,16 +76,15 @@ export function formatDateISO(date: Date): string {
 
 /**
  * Compute the projected payoff date as an ISO string (YYYY-MM-DD) by advancing
- * today's date forward by the given number of months.
+ * today's date forward by the given number of months (the last day of a
+ * shorter month).
  *
  * @param months - Number of months until payoff, or null if unreachable
  * @returns ISO date string, or null when months is null
  */
 export function computePayoffDate(months: number | null): string | null {
   if (months === null) return null;
-  const d = today();
-  d.setMonth(d.getMonth() + (months || 0));
-  return formatDateISO(d);
+  return addMonthsToDate(todayKey(), months);
 }
 
 /**

@@ -1,4 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
+import { setClock } from '../src/utils/clock.js';
+import { parseDateOnlyLocal } from '../src/utils/date.js';
 import {
   computeLiabilityInfo,
   convertLiabilityInfoToBudgetCurrency,
@@ -68,6 +70,25 @@ describe('computeLiabilityInfo', () => {
     expect(result).not.toBeNull();
     expect(result?.originalDebt).toBe(1_500_000);
     expect(result?.paidSoFar).toBe(500_000);
+  });
+});
+
+describe('estimatedPayoffDate', () => {
+  afterEach(() => setClock(null));
+
+  it.each([
+    // Today, term in months, payoff date.
+    ['2027-01-31', 1, '2027-02-28'],
+    ['2028-02-29', 12, '2029-02-28'],
+    ['2027-12-31', 2, '2028-02-29'],
+    ['2027-01-15', 1, '2027-02-15'],
+  ])('from %s over %i months is %s', (now, months, payoff) => {
+    setClock(parseDateOnlyLocal(now));
+    const result = computeLiabilityInfo(
+      { Type: 'loan', Metadata: { interest_rate_annual: 6, term_years: months / 12 } },
+      -10_000_000
+    );
+    expect(result?.estimatedPayoffDate).toBe(payoff);
   });
 });
 

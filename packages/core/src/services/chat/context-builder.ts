@@ -1,6 +1,7 @@
 import type { Services } from '../service-manager.js';
 import type { GetMonthlyBudgetRow } from '../monthly-budgets/types.js';
-import { getLocalDateString } from '../../utils/date.js';
+import { getLocalDateString, parseDateOnlyLocal } from '../../utils/date.js';
+import { addMonthsToDate } from '../accounts/interest-rate-schedule.js';
 import { AccountTypeEnum } from '../accounts/types.js';
 import { clock } from '../../utils/clock.js';
 
@@ -60,9 +61,8 @@ function formatYearMonth(date: Date): string {
 }
 
 function subMonths(date: Date, months: number): Date {
-  const result = new Date(date);
-  result.setMonth(result.getMonth() - months);
-  return result;
+  // Not setMonth: a month back from 31 December would be 1 December.
+  return parseDateOnlyLocal(addMonthsToDate(getLocalDateString(date), -months)) ?? date;
 }
 
 function getMonthName(date: Date): string {
