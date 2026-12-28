@@ -103,13 +103,16 @@ export function tCritical95(df: number): number {
   return (lo + hi) / 2;
 }
 
+/** Fewest months a straight line and its error can be read from. */
+export const MIN_LINEAR_MONTHS = 4;
+
 /**
  * Fit y = a + b·x over x = 0..n−1 and project `horizon` steps ahead.
- * Returns null when there are fewer than 4 points or no variance to fit.
+ * Returns null when there are fewer than MIN_LINEAR_MONTHS points or no variance to fit.
  */
 export function linearForecast(values: number[], horizon: number): LinearForecast | null {
   const n = values.length;
-  if (n < 4) return null;
+  if (n < MIN_LINEAR_MONTHS) return null;
   const xMean = (n - 1) / 2;
   const yMean = values.reduce((sum, v) => sum + v, 0) / n;
   let sxx = 0;

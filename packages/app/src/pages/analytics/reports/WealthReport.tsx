@@ -14,7 +14,7 @@ import {
   firstMonthKey,
   shiftMonthKey,
 } from '../analytics-model';
-import { linearForecast } from '../forecast';
+import { linearForecast, MIN_LINEAR_MONTHS } from '../forecast';
 import { wealthInsights } from '../insights';
 import type { AnalyticsData } from '../useAnalyticsData';
 import {
@@ -75,7 +75,7 @@ export function WealthReport({ data, months, accountIds }: WealthReportProps) {
 
   const { valuation, isLoading: ratesLoading } = useNetWorthValuation(data, months);
 
-  const { points, runway } = useMemo(() => {
+  const { points, trendPoints, runway } = useMemo(() => {
     const accountSet = accountIds.length ? new Set(accountIds) : null;
     const accounts = accountSet
       ? data.accounts.filter((account) => accountSet.has(account.id))
@@ -84,6 +84,10 @@ export function WealthReport({ data, months, accountIds }: WealthReportProps) {
       ? data.allTxns.filter((txn) => accountSet.has(txn.accountId))
       : data.allTxns;
     const series = buildNetWorthSeries(accounts, txns, months, valuation);
+    // Before the first transaction the net worth is unknown, not zero: growth,
+    // trend and forecast start with that month. Later months at zero are real.
+    const firstMonth = firstMonthKey(txns);
+    const known = firstMonth ? series.filter((point) => point.monthKey >= firstMonth) : series;
 
     const spendable = accountSet ? accounts : data.accounts.filter((account) => account.onBudget);
     const spendableIds = new Set(spendable.map((account) => account.id));
@@ -96,19 +100,20 @@ export function WealthReport({ data, months, accountIds }: WealthReportProps) {
       firstMonth: firstMonthKey(spendableTxns),
       currentMonth: valuation.currentMonth,
     });
-    return { points: series, runway: runwayResult };
+    return { points: series, trendPoints: known, runway: runwayResult };
   }, [data.accounts, data.allTxns, data.txns, months, accountIds, valuation]);
 
   const forecast = useMemo(
     () =>
       linearForecast(
-        points.map((point) => point.netWorth),
+        trendPoints.map((point) => point.netWorth),
         FORECAST_HORIZON
       ),
-    [points]
+    [trendPoints]
   );
 
   const current = points.at(-1);
+  const trendMonths = trendPoints.length;
   const isEmpty = points.every((point) => point.assets === 0 && point.debt === 0);
 
   const assetColor = palette.series[0];
@@ -116,7 +121,7 @@ export function WealthReport({ data, months, accountIds }: WealthReportProps) {
   const lineColor = palette.chrome.inkPrimary;
 
   // Resolve copy on every locale render; the three summaries are inexpensive.
-  const insights = wealthInsights(points, forecast, {
+  const insights = wealthInsights(trendPoints, forecast, {
     money: (milli) => money.amount(milli),
     monthLabel: longMonthLabel,
   });
@@ -124,7 +129,8 @@ export function WealthReport({ data, months, accountIds }: WealthReportProps) {
   const option = useMemo<EChartsCoreOption>(() => {
     const { chrome } = palette;
     if (mode === 'forecast') {
-      const futureKeys = Array.from({ length: FORECAST_HORIZON }, (_, index) =>
+      // Without a forecast there are no future months to draw.
+      const futureKeys = Array.from({ length: forecast ? FORECAST_HORIZON : 0 }, (_, index) =>
         months.length ? shiftMonthKey(months[months.length - 1], index + 1) : ''
       );
       const axisKeys = [...months, ...futureKeys];
@@ -344,7 +350,7 @@ export function WealthReport({ data, months, accountIds }: WealthReportProps) {
   return (
     <ReportLayout
       question={reportMeta('wealth').question}
-      answer={wealthAnswer(points, fmt)}
+      answer={wealthAnswer(trendPoints, fmt)}
       toolbar={
         <ViewSwitch
           label={t`Show`}
@@ -372,7 +378,9 @@ export function WealthReport({ data, months, accountIds }: WealthReportProps) {
           <LegendChips
             items={[
               { color: lineColor, label: t`Net worth` },
-              { color: assetColor, label: t`Forecast (95% interval shaded)` },
+              ...(forecast
+                ? [{ color: assetColor, label: t`Forecast (95% interval shaded)` }]
+                : []),
             ]}
           />
         ) : null
@@ -425,14 +433,21 @@ export function WealthReport({ data, months, accountIds }: WealthReportProps) {
           {forecast ? (
             <p className="mt-2 text-xs text-muted-foreground">
               <Trans>
-                Forecast: OLS over {points.length} months, slope{' '}
+                Forecast: OLS over {trendPoints.length} months, slope{' '}
                 {money.amount(Math.round(forecast.slope))}/mo ±{' '}
                 {money.amount(Math.round(forecast.slopeSE))}, p{' '}
                 {forecast.pValue < 0.001 ? '< 0.001' : `= ${forecast.pValue.toFixed(3)}`}, R²{' '}
                 {forecast.rSquared.toFixed(2)}. Shaded band is the 95% prediction interval.
               </Trans>
             </p>
-          ) : null}
+          ) : (
+            <p className="mt-2 text-xs text-muted-foreground">
+              <Trans>
+                Too little history for a trend or forecast: at least {MIN_LINEAR_MONTHS} months are
+                needed, this period has {trendMonths}.
+              </Trans>
+            </p>
+          )}
         </>
       }
     >
