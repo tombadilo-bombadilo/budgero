@@ -18,6 +18,8 @@ import { useUiStore } from '@shared/store/useUiStore';
 import {
   buildMonthlyFlow,
   buildNetWorthSeries,
+  firstMonthKey,
+  openingBalanceIds,
   projectScenario,
   shiftMonthKey,
   type ScenarioOneOff,
@@ -105,12 +107,20 @@ export function ScenarioReport({ data, months, accountIds }: ScenarioReportProps
   // The current in-progress month is structurally incomplete data — a few
   // days of spending masquerading as a collapsed month — and poisons every
   // model (recency-weighted ones worst). It never enters the fitting sample.
+  // Neither do months before the first transaction (unknown, not zero), nor
+  // opening balances (money you already had, not monthly income).
   const flows = useMemo(() => {
     const currentMonth = getTodayISO().slice(0, 7);
-    return buildMonthlyFlow(data.txns, months, scopedIds).filter(
-      (point) => point.monthKey < currentMonth
+    const firstMonth = firstMonthKey(data.allTxns.filter((txn) => scopedIds.has(txn.accountId)));
+    const openings = openingBalanceIds(data.allTxns);
+    return buildMonthlyFlow(
+      data.txns.filter((txn) => !openings.has(txn.id)),
+      months,
+      scopedIds
+    ).filter(
+      ({ monthKey }) => firstMonth !== null && monthKey >= firstMonth && monthKey < currentMonth
     );
-  }, [data.txns, months, scopedIds]);
+  }, [data.allTxns, data.txns, months, scopedIds]);
 
   const startBalance = useMemo(() => {
     const scoped = data.accounts.filter((account) => scopedIds.has(account.id));
