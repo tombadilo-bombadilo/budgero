@@ -15,17 +15,21 @@ import {
 } from './number-format';
 
 describe('currencyDisplayFor', () => {
-  it('shows Hungarian forints as Ft and leaves other currencies alone', () => {
+  it('shows forints as Ft and Swedish kronor as kr and leaves other currencies alone', () => {
     expect(currencyDisplayFor('HUF')).toBe('narrowSymbol');
+    expect(currencyDisplayFor('SEK')).toBe('narrowSymbol');
     expect(currencyDisplayFor('USD')).toBe('symbol');
     expect(currencyDisplayFor(undefined)).toBe('symbol');
   });
 
-  it('formats HUF with Ft in every budget number format', () => {
+  it.each([
+    ['HUF', 'Ft'],
+    ['SEK', 'kr'],
+  ])('formats %s with %s in every budget number format', (currency, sign) => {
     for (const option of formatOptions) {
-      const formatted = buildCurrencyLocalizer('HUF', option.key)!.format(1096.56);
-      expect(formatted).toContain('Ft');
-      expect(formatted).not.toContain('HUF');
+      const formatted = buildCurrencyLocalizer(currency, option.key)!.format(1096.56);
+      expect(formatted).toContain(sign);
+      expect(formatted).not.toContain(currency);
     }
     expect(buildCurrencyLocalizer('EUR', '$1,096.56')!.format(1)).toBe('€1.00');
   });

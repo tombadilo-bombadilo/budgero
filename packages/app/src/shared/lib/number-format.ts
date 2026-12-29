@@ -111,8 +111,8 @@ export function numberFormatForSettings(
 
 const editPrecisionCache = new WeakMap<Intl.NumberFormat, Intl.NumberFormat>();
 
-/** Currencies shown with their local sign instead of the ISO code (HUF → "Ft"). */
-const LOCAL_SIGN_CURRENCIES = new Set(['HUF']);
+/** Currencies shown with their local sign instead of the ISO code (HUF → "Ft", SEK → "kr"). */
+const LOCAL_SIGN_CURRENCIES = new Set(['HUF', 'SEK']);
 
 /** `currencyDisplay` for an Intl currency formatter of this currency. */
 export function currencyDisplayFor(
