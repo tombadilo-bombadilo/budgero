@@ -2,12 +2,7 @@
   "$schema": "./glossary.schema.json",
   "version": 1,
   "sourceLocale": "en",
-  "targetLocales": [
-    "de",
-    "fr",
-    "es",
-    "nl"
-  ],
+  "targetLocales": ["de", "fr", "es", "nl", "sv"],
   "statusLegend": {
     "proposed": "LLM-proposed, NOT verified by a native speaker. Do not ship.",
     "reviewed": "A native speaker has read and corrected it.",
@@ -62,6 +57,11 @@
           "value": "Te verdelen",
           "status": "locked",
           "note": "'Klaar om toe te wijzen' is literal but far too long. Confirm 'Te verdelen' vs 'Nog toe te wijzen'."
+        },
+        "sv": {
+          "value": "Att fördela",
+          "status": "reviewed",
+          "note": "Pairs with the verb Fördela. Actual Budget's Swedish uses 'Att budgetera'."
         }
       }
     },
@@ -93,6 +93,10 @@
           "value": "Toewijzen",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Fördela",
+          "status": "reviewed"
         }
       }
     },
@@ -124,6 +128,10 @@
           "value": "Toegewezen",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Fördelat",
+          "status": "reviewed"
         }
       }
     },
@@ -155,6 +163,11 @@
           "value": "Activiteit",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Utfall",
+          "status": "reviewed",
+          "note": "'Utfall' is the Swedish budgeting word for actual movement against a budget; elsewhere (an account's history) use 'Händelser'."
         }
       }
     },
@@ -186,6 +199,11 @@
           "value": "Beschikbaar",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Kvar",
+          "status": "reviewed",
+          "note": "Short and natural for what is left to spend. Only in the budget sense; 'available on all plans' is 'tillgänglig'."
         }
       }
     },
@@ -217,6 +235,10 @@
           "value": "Categorie",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Kategori",
+          "status": "reviewed"
         }
       }
     },
@@ -248,6 +270,10 @@
           "value": "Categoriegroep",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Kategorigrupp",
+          "status": "reviewed"
         }
       }
     },
@@ -279,6 +305,10 @@
           "value": "Budget",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Budget",
+          "status": "reviewed"
         }
       }
     },
@@ -310,6 +340,10 @@
           "value": "Zero-based budgetteren",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Nollbasbudgetering",
+          "status": "reviewed"
         }
       }
     },
@@ -341,6 +375,11 @@
           "value": "Enveloppemethode",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Kuvertmetoden",
+          "status": "reviewed",
+          "note": "The established Swedish name, with the definite article."
         }
       }
     },
@@ -372,6 +411,11 @@
           "value": "Overschreden",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Överskriden",
+          "status": "reviewed",
+          "note": "Agrees with 'kategori'/'budget' (common gender): 'Överskriden'."
         }
       }
     },
@@ -403,6 +447,10 @@
           "value": "Rekening",
           "status": "locked",
           "note": "Login account is 'Account' in Dutch — keep distinct."
+        },
+        "sv": {
+          "value": "Konto",
+          "status": "reviewed"
         }
       }
     },
@@ -434,6 +482,10 @@
           "value": "In budget",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "I budgeten",
+          "status": "reviewed"
         }
       }
     },
@@ -465,6 +517,10 @@
           "value": "Buiten budget",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Utanför budgeten",
+          "status": "reviewed"
         }
       }
     },
@@ -496,6 +552,10 @@
           "value": "Transactie",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Transaktion",
+          "status": "reviewed"
         }
       }
     },
@@ -527,6 +587,11 @@
           "value": "Begunstigde",
           "status": "locked",
           "note": "'Tegenpartij' is the alternative and may be more neutral for both directions."
+        },
+        "sv": {
+          "value": "Mottagare",
+          "status": "reviewed",
+          "note": "Shorter than 'Betalningsmottagare'; the sense covers a payer too, as Swedish bank statements do."
         }
       }
     },
@@ -558,6 +623,11 @@
           "value": "Inkomsten",
           "status": "locked",
           "note": "Chose over banking shorthand \"Bij\" — idiomatic on a statement, cryptic as a form label."
+        },
+        "sv": {
+          "value": "Inbetalning",
+          "status": "reviewed",
+          "note": "Bank wording for money in."
         }
       }
     },
@@ -589,6 +659,11 @@
           "value": "Uitgaven",
           "status": "locked",
           "note": "Mirrors the inflow decision."
+        },
+        "sv": {
+          "value": "Utbetalning",
+          "status": "reviewed",
+          "note": "Bank wording for money out."
         }
       }
     },
@@ -620,6 +695,11 @@
           "value": "Bevestigd",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Bokförd",
+          "status": "reviewed",
+          "note": "Swedish banks show 'bokförd' against 'reserverad'."
         }
       }
     },
@@ -651,6 +731,10 @@
           "value": "Niet bevestigd",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Ej bokförd",
+          "status": "reviewed"
         }
       }
     },
@@ -682,6 +766,11 @@
           "value": "Afstemmen",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Stämma av",
+          "status": "reviewed",
+          "note": "Imperative on a button: 'Stäm av'."
         }
       }
     },
@@ -713,6 +802,10 @@
           "value": "Overboeking",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Överföring",
+          "status": "reviewed"
         }
       }
     },
@@ -744,6 +837,10 @@
           "value": "Gesplitste transactie",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Delad transaktion",
+          "status": "reviewed"
         }
       }
     },
@@ -775,6 +872,10 @@
           "value": "Doel",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Mål",
+          "status": "reviewed"
         }
       }
     },
@@ -806,6 +907,10 @@
           "value": "Doelbedrag",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Målbelopp",
+          "status": "reviewed"
         }
       }
     },
@@ -837,6 +942,10 @@
           "value": "Streefdatum",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Måldatum",
+          "status": "reviewed"
         }
       }
     },
@@ -868,6 +977,10 @@
           "value": "Deze maand nodig",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Behövs denna månad",
+          "status": "reviewed"
         }
       }
     },
@@ -899,6 +1012,10 @@
           "value": "Regel",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Regel",
+          "status": "reviewed"
         }
       }
     },
@@ -930,6 +1047,10 @@
           "value": "Regel-engine",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Regelmotor",
+          "status": "reviewed"
         }
       }
     },
@@ -961,6 +1082,10 @@
           "value": "Terugkerende transactie",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Återkommande transaktion",
+          "status": "reviewed"
         }
       }
     },
@@ -992,6 +1117,10 @@
           "value": "Nettovermogen",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Nettoförmögenhet",
+          "status": "reviewed"
         }
       }
     },
@@ -1023,6 +1152,10 @@
           "value": "Schuldenoverzicht",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Skuldöversikt",
+          "status": "reviewed"
         }
       }
     },
@@ -1054,6 +1187,10 @@
           "value": "Werkruimte",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Arbetsyta",
+          "status": "reviewed"
         }
       }
     },
@@ -1085,6 +1222,11 @@
           "value": "Hoofdwachtwoord",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Huvudlösenord",
+          "status": "reviewed",
+          "note": "Distinct from 'lösenord' for the login."
         }
       }
     },
@@ -1116,6 +1258,11 @@
           "value": "Zero-knowledge",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Zero-knowledge",
+          "status": "reviewed",
+          "note": "Swedish has no established term."
         }
       }
     },
@@ -1147,6 +1294,11 @@
           "value": "End-to-end-versleuteling",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "End-to-end-kryptering",
+          "status": "reviewed",
+          "note": "Språkrådet's 'totalsträckskryptering' is correct but little known."
         }
       }
     },
@@ -1178,6 +1330,11 @@
           "value": "Zelf hosten",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Egen drift",
+          "status": "reviewed",
+          "note": "'Kör Budgero i egen drift'."
         }
       }
     },
@@ -1209,6 +1366,10 @@
           "value": "Offlinemodus",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Offlineläge",
+          "status": "reviewed"
         }
       }
     },
@@ -1240,6 +1401,10 @@
           "value": "CSV-import",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "CSV-import",
+          "status": "reviewed"
         }
       }
     },
@@ -1271,6 +1436,10 @@
           "value": "Rapport",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Rapport",
+          "status": "reviewed"
         }
       }
     },
@@ -1302,6 +1471,10 @@
           "value": "Scenario",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Scenario",
+          "status": "reviewed"
         }
       }
     },
@@ -1333,6 +1506,10 @@
           "value": "Garantie",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Garanti",
+          "status": "reviewed"
         }
       }
     },
@@ -1364,6 +1541,10 @@
           "value": "Delen",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Delning",
+          "status": "reviewed"
         }
       }
     },
@@ -1395,6 +1576,10 @@
           "value": "Multivaluta",
           "status": "locked",
           "note": ""
+        },
+        "sv": {
+          "value": "Flera valutor",
+          "status": "reviewed"
         }
       }
     },
@@ -1426,6 +1611,10 @@
           "value": "Auditlog",
           "status": "locked",
           "note": "Standard Dutch software term; kept deliberately."
+        },
+        "sv": {
+          "value": "Ändringslogg",
+          "status": "reviewed"
         }
       }
     },
@@ -1457,6 +1646,11 @@
           "value": "Dashboard",
           "status": "locked",
           "note": "Standard Dutch software term."
+        },
+        "sv": {
+          "value": "Översikt",
+          "status": "reviewed",
+          "note": "As a product noun; a custom dashboard's fallback name is 'Översikt' too."
         }
       }
     }
