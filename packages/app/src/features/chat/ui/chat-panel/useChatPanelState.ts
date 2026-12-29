@@ -31,6 +31,7 @@ import {
   loadAnalyticsSchema,
   prepareConfirmedTool,
   type ChatChartSpec,
+  type ToolExecutionResult,
 } from '@features/ai/lib/tools';
 import { buildBudgetContext } from '@budgero/core/browser';
 import { executeReportQuery, type SqlDatabase } from '@shared/lib/sql/report-query-executor';
@@ -299,37 +300,20 @@ export function useChatPanelState() {
             }
           : undefined;
 
-      // Handle pending confirmation tool (add/edit transaction). A call that
-      // can't be carried out gets no Confirm card: its error is saved to the
-      // conversation, where the user reads it and the model sees it next turn.
-      const prepared = result.pendingTool
-        ? prepareConfirmedTool(result.pendingTool.toolName, result.pendingTool.args, toolContext)
-        : undefined;
-      if (result.pendingTool && prepared && !prepared.ok) {
-        if (result.text || chartToolResult) {
-          await addMessage.mutateAsync({
-            conversationId: activeConversationId,
-            budgetId,
-            role: 'assistant',
-            content: result.text,
-            toolResult: chartToolResult,
-          });
+      // Handle pending confirmation tools (add/edit transaction), one card each.
+      // A call that can't be carried out gets no Confirm card: its error is saved to
+      // the conversation, where the user reads it and the model sees it next turn.
+      const failures: { toolCallId: string; result: ToolExecutionResult }[] = [];
+      let cards = 0;
+      let isEdit = false;
+      for (const { toolCallId, toolName, args } of result.pendingTools) {
+        const prepared = prepareConfirmedTool(toolName, args, toolContext);
+        if (!prepared.ok) {
+          failures.push({ toolCallId, result: prepared.result });
+          continue;
         }
-        await addMessage.mutateAsync({
-          conversationId: activeConversationId,
-          budgetId,
-          role: 'tool',
-          content: failureText(prepared.result),
-          toolResult: {
-            toolCallId: result.pendingTool.toolCallId,
-            success: false,
-            error: prepared.result.error,
-          },
-        });
-      } else if (result.pendingTool && prepared?.ok) {
-        const { toolCallId, toolName } = result.pendingTool;
-        const isEdit = toolName === 'edit_transaction';
-
+        cards += 1;
+        isEdit = toolName === 'edit_transaction';
         addPendingTool({
           id: toolCallId,
           toolName,
@@ -337,13 +321,19 @@ export function useChatPanelState() {
           preview: prepared.preview,
           status: 'pending',
         });
+      }
 
-        // Save the text response (LLM's explanation of what it wants to do)
-        const responseContent =
-          result.text ||
-          (isEdit
-            ? t`I'll update that transaction. Please confirm the changes above.`
-            : t`I'll add that transaction for you. Please confirm the details above.`);
+      // Save the text response, or a stand-in when the model wrote none. With only
+      // failures there is nothing to stand in for: they are saved below.
+      let responseContent = result.text;
+      if (!responseContent && cards > 0) {
+        responseContent = isEdit
+          ? t`I'll update that transaction. Please confirm the changes above.`
+          : t`I'll add that transaction for you. Please confirm the details above.`;
+      } else if (!responseContent && failures.length === 0) {
+        responseContent = t`Sorry, I encountered an error generating a response.`;
+      }
+      if (responseContent || chartToolResult) {
         await addMessage.mutateAsync({
           conversationId: activeConversationId,
           budgetId,
@@ -351,17 +341,15 @@ export function useChatPanelState() {
           content: responseContent,
           toolResult: chartToolResult,
         });
-      } else {
-        // No pending tool — save the final text response
-        const responseContent =
-          result.text || t`Sorry, I encountered an error generating a response.`;
+      }
 
+      for (const { toolCallId, result: failure } of failures) {
         await addMessage.mutateAsync({
           conversationId: activeConversationId,
           budgetId,
-          role: 'assistant',
-          content: responseContent,
-          toolResult: chartToolResult,
+          role: 'tool',
+          content: failureText(failure),
+          toolResult: { toolCallId, success: false, error: failure.error },
         });
       }
 
