@@ -67,4 +67,18 @@ describe('touch focus guard', () => {
     window.removeEventListener('error', onError);
     expect(onError).not.toHaveBeenCalled();
   });
+
+  it('hides a refused focus from the field, so it cannot take the focus back', () => {
+    const $ = html('<div role="dialog" tabindex="-1"><input id="date"></div>');
+    vi.stubGlobal('innerWidth', 476);
+    const onFocus = vi.fn();
+    document.body.addEventListener('focusin', onFocus);
+    const { unmount } = renderHook(() => useTouchFocusGuard());
+    $('#date').focus();
+    expect(document.activeElement).toBe($('[role=dialog]'));
+    expect(onFocus.mock.calls.map(([event]) => event.target)).not.toContain($('#date'));
+    unmount();
+    document.body.removeEventListener('focusin', onFocus);
+    vi.unstubAllGlobals();
+  });
 });
