@@ -140,10 +140,11 @@ export function DatePickerQuick({
     (date: Date | undefined) => {
       // Picking the day that is already selected deselects it (undefined). A
       // transaction always has a date, so that only closes the calendar.
-      if (date) setDate(date);
+      if (date) onChange(date);
+      setDraft(null);
       onOpenChange(false);
     },
-    [setDate, onOpenChange]
+    [onChange, onOpenChange]
   );
 
   const setDateRelative = (days: number) => {

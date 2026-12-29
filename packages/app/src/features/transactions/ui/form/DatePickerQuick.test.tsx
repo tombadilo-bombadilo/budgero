@@ -118,3 +118,15 @@ it('shows and reads dates in the chosen date format', async () => {
     setDateFormatPreference('auto');
   }
 });
+
+it('drops unreadable typed text when the selected day is picked again', async () => {
+  const { onChange, input } = renderPicker({ open: true });
+  fireEvent.change(input, { target: { value: '31/31' } });
+  expect(input).toHaveAttribute('aria-invalid', 'true');
+
+  fireEvent.click(screen.getByRole('button', { name: /September 16th/, hidden: true }));
+
+  expect(onChange).not.toHaveBeenCalled();
+  expect(input).not.toHaveAttribute('aria-invalid');
+  expect(input).toHaveValue('09/16/2026');
+});
