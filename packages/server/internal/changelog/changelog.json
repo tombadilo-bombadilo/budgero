@@ -1,9 +1,69 @@
 [
   {
+    "version": "v1.30.1",
+    "date": "December 29, 2026",
+    "summary": "The date field no longer opens the keyboard on phones, and net worth, debt payoff and scenario reports are more accurate.",
+    "isLatest": true,
+    "items": [
+      {
+        "type": "fixed",
+        "title": "Picking a date on a phone",
+        "description": "On phones, foldables and tablets, the date in the transaction form is now a button that opens the calendar. Before, the keyboard opened after you picked a date and got in the way. Tapping the day that is already selected now keeps it instead of clearing the date."
+      },
+      {
+        "type": "fixed",
+        "title": "An overpaid credit card counts as money you have",
+        "description": "When you paid a card or loan too much, the Accounts page and its charts counted the credit as debt, so your net worth was too low."
+      },
+      {
+        "type": "fixed",
+        "title": "Net worth reports start with your first data",
+        "description": "The Wealth report counted the months before your first transaction as zero, which showed growth that never happened and a forecast based on it."
+      },
+      {
+        "type": "fixed",
+        "title": "The scenario planner uses your real income and spending",
+        "description": "Its monthly averages counted the months before your first transaction as zero, and an account’s opening balance as income. Both are now left out."
+      },
+      {
+        "type": "fixed",
+        "title": "Month-end dates in the debt payoff plan",
+        "description": "On the 29th, 30th or 31st, the plan could skip some months, show others twice and give a payoff date one month late. The net worth chart and the suggested goal date had the same problem."
+      },
+      {
+        "type": "fixed",
+        "title": "Several transactions in one message to the assistant",
+        "description": "When you asked the assistant to add or edit several transactions at once, only the last one could be confirmed. Now each one gets its own card."
+      }
+    ],
+    "acknowledgements": [
+      {
+        "githubUsername": "davidcelekli",
+        "pullRequest": 231,
+        "contribution": "month-end dates in the debt payoff plan"
+      },
+      {
+        "githubUsername": "davidcelekli",
+        "pullRequest": 234,
+        "contribution": "overpaid cards and loans in net worth"
+      },
+      {
+        "githubUsername": "davidcelekli",
+        "pullRequest": 235,
+        "contribution": "the start of the net worth trend"
+      },
+      {
+        "githubUsername": "nithinpeter",
+        "pullRequest": 236,
+        "contribution": "a confirm card for every transaction in the assistant"
+      }
+    ]
+  },
+  {
     "version": "v1.30.0",
     "date": "December 27, 2026",
     "summary": "Fix a negative Ready to Assign in one place, merge payees that are the same, and set a default import template.",
-    "isLatest": true,
+    "isLatest": false,
     "items": [
       {
         "type": "new",

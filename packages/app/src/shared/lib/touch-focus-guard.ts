@@ -85,6 +85,9 @@ export function useTouchFocusGuard(): void {
       if (!(field instanceof HTMLElement) || !opensKeyboard(field)) return;
       if (!prefersSheets(window)) return;
       if (allowFieldFocus(field, state, Date.now())) return;
+      // The field must not see this focus: one that selects its text on focus
+      // (select() focuses the field in Chrome) would take it straight back.
+      event.stopImmediatePropagation();
       const panel = field.closest<HTMLElement>(PANEL_SELECTOR);
       field.blur();
       panel?.focus({ preventScroll: true });

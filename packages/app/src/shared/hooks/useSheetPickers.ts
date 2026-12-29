@@ -23,6 +23,11 @@ export function prefersSheets(win: SheetWindow): boolean {
   return touch && win.screen.height < SHORT_TOUCH_SCREEN;
 }
 
+/** Phones, plus every device used mainly by touch, whatever its size (unfolded foldables, tablets). */
+export function prefersTouchFields(win: SheetWindow): boolean {
+  return prefersSheets(win) || win.matchMedia('(pointer: coarse)').matches;
+}
+
 function subscribe(onChange: () => void) {
   window.addEventListener('resize', onChange);
   window.addEventListener('orientationchange', onChange);
@@ -36,8 +41,14 @@ function subscribe(onChange: () => void) {
 }
 
 const snapshot = () => prefersSheets(window);
+const touchFieldsSnapshot = () => prefersTouchFields(window);
 const serverSnapshot = () => false;
 
 export function useSheetPickers(): boolean {
   return React.useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+}
+
+/** True where a field should be a button that opens a picker, so no on-screen keyboard appears. */
+export function useTouchFields(): boolean {
+  return React.useSyncExternalStore(subscribe, touchFieldsSnapshot, serverSnapshot);
 }

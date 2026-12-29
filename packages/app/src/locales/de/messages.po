@@ -17234,6 +17234,7 @@ msgstr "Spalte zum Sortieren wählen"
 #: src/app/system/UndatedTransactionsCheck.tsx
 #: src/features/transactions/ui/add-transaction/RecurringOptionsSection.tsx
 #: src/features/transactions/ui/cells/DatePickerCell.tsx
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
 #: src/shared/ui/date-range-picker.tsx
 msgid "Pick a date"
 msgstr "Datum auswählen"
