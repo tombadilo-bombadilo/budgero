@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { prefersSheets } from './useSheetPickers';
+import { prefersSheets, prefersTouchFields } from './useSheetPickers';
 
 function win(width: number, screenHeight: number, coarse: boolean) {
   return {
@@ -25,5 +25,13 @@ describe('prefersSheets', () => {
     expect(prefersSheets(win(820, 1180, true))).toBe(false);
     expect(prefersSheets(win(1440, 900, false))).toBe(false);
     expect(prefersSheets(win(800, 600, false))).toBe(false);
+  });
+});
+
+describe('prefersTouchFields', () => {
+  it('covers phones and touch screens of any height, not computers', () => {
+    expect(prefersTouchFields(win(476, 752, true))).toBe(true);
+    expect(prefersTouchFields(win(850, 1040, true))).toBe(true);
+    expect(prefersTouchFields(win(1440, 900, false))).toBe(false);
   });
 });

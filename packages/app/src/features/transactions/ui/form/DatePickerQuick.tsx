@@ -6,7 +6,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
  * takes it and moves on past the optional time, ↑/↓ shift it by a day, Page↑/Page↓ by a month and
  * Alt+↓ opens the calendar. The buttons stay for the mouse, out of the tab order.
  *
- * On phones and short touch screens the date is a button that opens the calendar:
+ * On phones and touch screens the date is a button that opens the calendar:
  * a text field there brings up the on-screen keyboard.
  */
 
@@ -18,7 +18,7 @@ import { TimeInput } from '@shared/ui/time-input';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
 import { MonthYearCalendar } from '@shared/ui/MonthYearCalendar';
 import { FOCUS_DIRECTION, focusAdjacentField } from '@shared/lib/focus-navigation';
-import { useSheetPickers } from '@shared/hooks/useSheetPickers';
+import { useTouchFields } from '@shared/hooks/useSheetPickers';
 import { cn } from '@shared/lib/utils';
 import { formatNumericDate, getWrittenDateLocaleTag } from '@shared/lib/date-format';
 import { chosenDateFieldOrder, today, useDatePreferences } from '@shared/lib/date-preferences';
@@ -53,7 +53,7 @@ export function DatePickerQuick({
 }: DatePickerQuickProps) {
   const { t, i18n } = useLingui();
   const hintId = useId();
-  const touch = useSheetPickers();
+  const touch = useTouchFields();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   // The date and the optional time: Enter on the date moves past both.

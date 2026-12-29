@@ -3,7 +3,10 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DatePickerQuick } from './DatePickerQuick';
 
-vi.mock('@shared/hooks/useSheetPickers', () => ({ useSheetPickers: () => true }));
+vi.mock('@shared/hooks/useSheetPickers', () => ({
+  useSheetPickers: () => true,
+  useTouchFields: () => true,
+}));
 
 beforeAll(() => {
   class ResizeObserverStub {
