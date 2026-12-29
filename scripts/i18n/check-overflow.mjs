@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CATALOGS = join(ROOT, 'packages', 'app', 'src', 'locales');
-const TARGETS = ['de', 'fr', 'es', 'nl'];
+const TARGETS = ['de', 'fr', 'es', 'nl', 'sv'];
 
 const args = process.argv.slice(2);
 const num = (flag, fallback) => {

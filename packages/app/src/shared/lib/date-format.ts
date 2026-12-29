@@ -33,7 +33,7 @@ function isEnglish(tag: string): boolean {
  * Locale tag for written-out dates ("15 Dec 2026"). English is the one app
  * language whose default (en-US) puts the month first, so a day-first date
  * format switches it to British order and a month-first one keeps US order.
- * German, French, Spanish and Dutch already write the day first. ISO
+ * German, French, Spanish, Dutch and Swedish already write the day first. ISO
  * (year-first) keeps the language's order.
  */
 export function getWrittenDateLocaleTag(): string {

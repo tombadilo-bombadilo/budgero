@@ -417,7 +417,7 @@ export const SETTING_VALUES = {
   transaction_row_density: ['compact', 'comfortable'],
   inline_entry: ['inline', 'dialog'],
   theme: ['default', 'phosphor', 'mesa', 'obsidian', 'paper'],
-  language: ['en', 'de', 'fr', 'es', 'nl'],
+  language: ['en', 'de', 'fr', 'es', 'nl', 'sv'],
   week_start: ['sunday', 'monday'],
   date_format: ['auto', 'dmy', 'mdy', 'ymd', 'dmy_dot'],
   /** Only whether a zone was picked: never the zone itself. */

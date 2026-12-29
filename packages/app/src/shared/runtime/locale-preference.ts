@@ -2,7 +2,7 @@ const LOCALE_KEY = 'budgero_locale_v1';
 /** Synced state key (user scope) the language follows the user through; this file's key is its cache. */
 export const LANGUAGE_PREFERENCE_KEY = 'language';
 
-export const SUPPORTED_LOCALES = ['en', 'de', 'fr', 'es', 'nl'] as const;
+export const SUPPORTED_LOCALES = ['en', 'de', 'fr', 'es', 'nl', 'sv'] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 export const DEFAULT_LOCALE: SupportedLocale = 'en';
 
@@ -12,6 +12,7 @@ export const LOCALE_LABELS: Record<SupportedLocale, string> = {
   fr: 'Français',
   es: 'Español',
   nl: 'Nederlands',
+  sv: 'Svenska',
 };
 
 export const LOCALE_FLAGS: Record<SupportedLocale, string> = {
@@ -20,6 +21,7 @@ export const LOCALE_FLAGS: Record<SupportedLocale, string> = {
   fr: '🇫🇷',
   es: '🇪🇸',
   nl: '🇳🇱',
+  sv: '🇸🇪',
 };
 
 export function isSupportedLocale(value: unknown): value is SupportedLocale {

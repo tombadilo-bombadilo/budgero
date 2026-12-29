@@ -1,6 +1,6 @@
 # Budgero i18n
 
-Target locales: German, French, Spanish, Dutch, alongside English.
+Target locales: German, French, Spanish, Dutch, Swedish, alongside English.
 
 `glossary.json` is the source of truth for Budgero's terms of art. Every translated
 string in the app, the landers, and the docs must use these exact terms. Inconsistent
@@ -29,7 +29,7 @@ node i18n/scripts/glossary.mjs import <locale> <file.csv>
 | `reviewed` | A native speaker read and corrected it. |
 | `locked` | Final. The translation pipeline must reproduce it exactly. |
 
-The review branch locked all 46 translatable glossary terms in German, French, Spanish, and Dutch. Keep those terms consistent when adding copy.
+The review branch locked all 46 translatable glossary terms in German, French, Spanish, and Dutch. The Swedish terms are `reviewed`. Keep those terms consistent when adding copy.
 
 ## Instructions to send with a review sheet
 
@@ -54,7 +54,7 @@ The review branch locked all 46 translatable glossary terms in German, French, S
 
 ## Coverage
 
-App strings and all documentation guides in `docs/user` have German, French, Spanish, and Dutch versions (`docs/user/<locale>/`). Historical changelog entries stay in English. The website's own catalogs and checks live in the website repository.
+App strings and all documentation guides in `docs/user` have German, French, Spanish, and Dutch versions (`docs/user/<locale>/`). Swedish covers the app strings only, so its documentation links open the English guides. Historical changelog entries stay in English. The website's own catalogs and checks live in the website repository.
 
 The new translations have automated coverage, placeholder, and rendering checks. They have not received a new native-speaker review.
 
@@ -70,4 +70,4 @@ pnpm run test:app
 
 Translate complete messages and use ICU plurals for counts. Never translate storage keys, identifiers, source data, or analytics event names. Module-level Lingui `msg` values are descriptors: resolve them with `t(descriptor)` or `i18n._(descriptor)` before passing them to libraries that require strings. React components must subscribe with `useLingui()` when using translated values in memoized data.
 
-`i18n:check` covers the app catalogs and checks that every English guide in `docs/user` has a counterpart with the same `topicId` in each locale. `i18n:sweep` is a conservative source audit; a clean report does not replace rendered-page checks.
+`i18n:check` covers the app catalogs and checks that every English guide in `docs/user` has a counterpart with the same `topicId` in each locale that has guides (`DOC_TARGETS`). `i18n:sweep` is a conservative source audit; a clean report does not replace rendered-page checks.
