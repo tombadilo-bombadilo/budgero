@@ -16,6 +16,7 @@ import type { DesktopBudgetGroupRowProps } from './types';
 import { GroupShareBadge } from '../GroupShareBadge';
 import { PlanningAnimatedNumber } from '../PlanningNumberAnimation';
 import { TargetPill } from './TargetPill';
+import { getAmountInsets } from './utils';
 
 export function DesktopBudgetGroupRow({
   row,
@@ -46,6 +47,7 @@ export function DesktopBudgetGroupRow({
     }
   };
 
+  const amountInsets = getAmountInsets(showTarget);
   const totalsAssigned = totals?.assigned ?? 0;
   const totalsActivity = totals?.activity ?? 0;
   const totalsAvailable = totals?.available ?? 0;
@@ -134,7 +136,9 @@ export function DesktopBudgetGroupRow({
           )}
         </div>
       </TableCell>
-      <TableCell className="text-right font-mono text-sm font-semibold">
+      <TableCell
+        className={cn('text-right font-mono text-sm font-semibold', amountInsets.assigned)}
+      >
         <PlanningAnimatedNumber
           value={totalsAssigned}
           formatter={formatAmount}
@@ -144,6 +148,7 @@ export function DesktopBudgetGroupRow({
       <TableCell
         className={cn(
           'hidden text-right font-mono text-sm font-semibold @[700px]/budget-table:table-cell',
+          amountInsets.activity,
           totalsActivity < 0
             ? 'text-red-600'
             : totalsActivity > 0
@@ -160,7 +165,7 @@ export function DesktopBudgetGroupRow({
       <TableCell
         className={cn(
           'text-right font-mono text-sm font-semibold',
-          !showTarget && 'pr-6',
+          amountInsets.available,
           totalsAvailable < 0 ? 'text-red-600' : 'text-foreground'
         )}
       >
