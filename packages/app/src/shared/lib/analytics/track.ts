@@ -28,6 +28,7 @@
 import { i18n } from '@lingui/core';
 import type { PostHog, CaptureResult } from 'posthog-js';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
+import { isNativeApp } from '@shared/lib/native/capacitor';
 import {
   EVENT_SCHEMA,
   sanitizeEvent,
@@ -254,8 +255,10 @@ function appVersion(): string {
   return raw.split('+')[0];
 }
 
-function platform(): 'web' | 'pwa' {
+function platform(): 'web' | 'pwa' | 'android_app' {
   try {
+    // The Android app shows the website in a WebView, so ask it first.
+    if (isNativeApp()) return 'android_app';
     if (window.matchMedia?.('(display-mode: standalone)').matches) return 'pwa';
     if ((navigator as Navigator & { standalone?: boolean }).standalone) return 'pwa';
   } catch {

@@ -318,6 +318,22 @@ describe('sending', () => {
     );
   });
 
+  it('labels the Android app as its own platform', async () => {
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
+    try {
+      const a = await loadTrack();
+      a.setAnalyticsSubject({ kind: 'user', id: 'user_1', optedOut: false });
+      a.track('workspace_switched');
+      await settle();
+      expect(posthog.capture).toHaveBeenCalledWith(
+        'workspace_switched',
+        expect.objectContaining({ platform: 'android_app' })
+      );
+    } finally {
+      vi.stubGlobal('Capacitor', undefined);
+    }
+  });
+
   it('sends the cancel reason, has_note and the note', async () => {
     const a = await loadTrack();
     a.setAnalyticsSubject({ kind: 'user', id: 'user_1', optedOut: false });
