@@ -14,7 +14,7 @@ import { queryBudgetSchema } from './query-budget';
 import { queryTransactionsSchema } from './query-transactions';
 import { renderChartSchema } from './query-chart';
 import { resolveEntity } from './resolve-entity';
-import { pickPendingTool } from '../chat-client';
+import { pickPendingTools } from '../chat-client';
 import type { ToolContext } from './types';
 
 function context(overrides: Partial<ToolContext> = {}) {
@@ -453,9 +453,21 @@ describe('invalid calls', () => {
     };
     const valid = { toolCallId: 'b', toolName: 'add_transaction', input: add() };
     const query = { toolCallId: 'c', toolName: 'query_budget', input: {} };
-    expect(pickPendingTool([{ toolCalls: [invalid] }, { toolCalls: [query] }])).toBeUndefined();
-    expect(pickPendingTool([{ toolCalls: [invalid] }, { toolCalls: [valid] }])).toMatchObject({
-      toolCallId: 'b',
-    });
+    expect(pickPendingTools([{ toolCalls: [invalid] }, { toolCalls: [query] }])).toEqual([]);
+    expect(pickPendingTools([{ toolCalls: [invalid] }, { toolCalls: [valid] }])).toMatchObject([
+      { toolCallId: 'b' },
+    ]);
+  });
+
+  it('offers every add and edit of a turn for confirmation, in order', () => {
+    const calls = [
+      { toolCallId: 'a', toolName: 'add_transaction', input: add() },
+      { toolCallId: 'b', toolName: 'query_budget', input: {} },
+      { toolCallId: 'c', toolName: 'edit_transaction', input: { transactionId: 5 } },
+    ];
+    expect(pickPendingTools([{ toolCalls: calls }]).map((tool) => tool.toolCallId)).toEqual([
+      'a',
+      'c',
+    ]);
   });
 });
