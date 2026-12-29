@@ -107,6 +107,27 @@ export function firstMonthKey(txns: AnalyticsTxn[]): string | null {
   return first;
 }
 
+/** Payee core and the YNAB import write on an account's opening balance. */
+const SYSTEM_PAYEE = 'Budgero';
+
+/**
+ * IDs of each account's opening balance: it is booked as income, but it is money
+ * you already had. Reconciliation adjustments carry the same payee, so only the
+ * first such row of an account is its opening. Pass unfiltered rows, or a later
+ * adjustment can look like the first.
+ */
+export function openingBalanceIds(allTxns: AnalyticsTxn[]): Set<number> {
+  const firstByAccount = new Map<number, AnalyticsTxn>();
+  for (const txn of allTxns) {
+    if (txn.payee !== SYSTEM_PAYEE || !txn.isIncome) continue;
+    const first = firstByAccount.get(txn.accountId);
+    if (!first || txn.date < first.date || (txn.date === first.date && txn.id < first.id)) {
+      firstByAccount.set(txn.accountId, txn);
+    }
+  }
+  return new Set([...firstByAccount.values()].map((txn) => txn.id));
+}
+
 /** Shift a yyyy-MM key by a number of months (negative = back). */
 export function shiftMonthKey(monthKey: string, delta: number): string {
   const [year, month] = monthKey.split('-').map(Number);
