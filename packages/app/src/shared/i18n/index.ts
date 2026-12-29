@@ -28,6 +28,8 @@ async function loadDateFnsLocale(locale: SupportedLocale): Promise<DateFnsLocale
       return (await import('date-fns/locale/es')).es;
     case 'nl':
       return (await import('date-fns/locale/nl')).nl;
+    case 'sv':
+      return (await import('date-fns/locale/sv')).sv;
     default:
       return undefined;
   }
@@ -53,6 +55,8 @@ async function loadMessages(locale: SupportedLocale) {
       return (await import('@/locales/es/messages.mjs')).messages;
     case 'nl':
       return (await import('@/locales/nl/messages.mjs')).messages;
+    case 'sv':
+      return (await import('@/locales/sv/messages.mjs')).messages;
     default:
       return (await import('@/locales/en/messages.mjs')).messages;
   }

@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 GLOSSARY = os.path.join(ROOT, "i18n", "glossary.json")
 CATALOGS = os.path.join(ROOT, "packages", "app", "src", "locales")
 
-LANG = {"de": "German", "fr": "French", "es": "Spanish", "nl": "Dutch"}
+LANG = {"de": "German", "fr": "French", "es": "Spanish", "nl": "Dutch", "sv": "Swedish"}
 
 # Address register, pinned so 1500+ messages don't drift between formal and informal.
 # Matches the prevailing convention for consumer finance apps in each market.
@@ -32,6 +32,8 @@ REGISTER = {
     "de": 'Address the user informally with "du" (dein/deine), never "Sie". This is the norm '
           "for consumer finance apps in Germany. Prefer impersonal phrasing where it reads better.",
     "nl": 'Address the user informally with "je" (jouw), never "u".',
+    "sv": 'Address the user informally with "du" (din/ditt), the norm in Swedish consumer software. '
+          "Use Swedish sentence case: capitalise only the first word and proper nouns, even where English uses Title Case.",
     "fr": 'Address the user formally with "vous", never "tu". French consumer software stays formal.',
     "es": 'Address the user informally with "tú", never "usted". Use peninsular Spanish (Spain).',
 }

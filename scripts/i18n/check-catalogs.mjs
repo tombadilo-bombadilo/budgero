@@ -13,7 +13,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CATALOGS = join(ROOT, 'packages', 'app', 'src', 'locales');
 const SOURCE = 'en';
-const TARGETS = ['de', 'fr', 'es', 'nl'];
+const TARGETS = ['de', 'fr', 'es', 'nl', 'sv'];
+// Locales with translated user guides in docs/user/<locale>/.
+const DOC_TARGETS = ['de', 'fr', 'es', 'nl'];
 
 function parse(path) {
   const entries = new Map();
@@ -98,7 +100,7 @@ const DOCS = join(ROOT, 'docs', 'user');
 for (const name of readdirSync(DOCS).filter((name) => name.endsWith('.mdx'))) {
   const source = readFileSync(join(DOCS, name), 'utf8');
   const topic = source.match(/^topicId:\s*(.+)$/m)?.[1];
-  for (const locale of TARGETS) {
+  for (const locale of DOC_TARGETS) {
     const path = join(DOCS, locale, name);
     if (
       !existsSync(path) ||
