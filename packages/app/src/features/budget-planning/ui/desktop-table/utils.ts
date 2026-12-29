@@ -42,3 +42,15 @@ export const shouldPreventRowSelection = (target: EventTarget | null) => {
     target instanceof HTMLElement && target.closest('[data-budget-prevent-row-select]') !== null
   );
 };
+
+/**
+ * Right padding that lines header labels and group totals up with the category
+ * amounts, which sit left of their button padding and icons.
+ */
+export function getAmountInsets(showTarget: boolean) {
+  return {
+    assigned: 'pr-4',
+    activity: 'pr-8',
+    available: showTarget ? 'pr-10' : 'pr-14',
+  };
+}

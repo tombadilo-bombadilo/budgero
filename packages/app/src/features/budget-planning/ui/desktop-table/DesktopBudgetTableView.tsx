@@ -20,6 +20,7 @@ import {
   SortableDesktopBudgetCategoryRow,
 } from './DesktopBudgetCategoryRow';
 import type { DesktopBudgetTableViewProps } from './types';
+import { getAmountInsets } from './utils';
 
 export function DesktopBudgetTableView({
   data,
@@ -64,6 +65,7 @@ export function DesktopBudgetTableView({
     [data, collapsedGroups]
   );
 
+  const amountInsets = getAmountInsets(showTarget);
   const headClass = 'h-8 text-xs font-medium uppercase tracking-wide text-muted-foreground';
   // Sticks right below the sticky toolbar (offset set by BudgetTable).
   const tableHeader = (
@@ -76,15 +78,19 @@ export function DesktopBudgetTableView({
         <TableHead className={cn(headClass, 'w-auto')}>
           <Trans>Category</Trans>
         </TableHead>
-        <TableHead className={cn(headClass, 'w-[140px] text-right')}>
+        <TableHead className={cn(headClass, 'w-[140px] text-right', amountInsets.assigned)}>
           <Trans>Assigned</Trans>
         </TableHead>
         <TableHead
-          className={cn(headClass, 'hidden w-[140px] text-right @[700px]/budget-table:table-cell')}
+          className={cn(
+            headClass,
+            'hidden w-[140px] text-right @[700px]/budget-table:table-cell',
+            amountInsets.activity
+          )}
         >
           <Trans>Activity</Trans>
         </TableHead>
-        <TableHead className={cn(headClass, 'w-[160px] text-right', !showTarget && 'pr-6')}>
+        <TableHead className={cn(headClass, 'w-[160px] text-right', amountInsets.available)}>
           <Trans>Available</Trans>
         </TableHead>
         {showTarget && (
