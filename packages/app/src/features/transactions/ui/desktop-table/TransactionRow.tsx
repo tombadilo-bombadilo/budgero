@@ -316,7 +316,10 @@ export const TransactionRow = React.memo(function TransactionRow({
               date column into the next cell. */}
           <div className="flex min-w-0 flex-col items-start gap-0.5 px-2">
             <div className="flex items-center gap-1.5">
-              <RecurringIndicator />
+              <RecurringIndicator
+                recurringTransactionId={transaction.RecurringTransactionID}
+                budgetId={budgetId}
+              />
               <span className="whitespace-nowrap text-xs xl:text-sm text-muted-foreground">
                 {formatDateKey(transaction.Date)}
               </span>
@@ -736,7 +739,12 @@ export const TransactionRow = React.memo(function TransactionRow({
       <TableCell className="px-1">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
           <div className="flex justify-end">
-            {transaction.RecurringTransactionID !== undefined && <RecurringIndicator />}
+            {transaction.RecurringTransactionID !== undefined && (
+              <RecurringIndicator
+                recurringTransactionId={transaction.RecurringTransactionID}
+                budgetId={budgetId}
+              />
+            )}
           </div>
           <div className="flex justify-center">
             {transaction.Reconciled == true ? (
