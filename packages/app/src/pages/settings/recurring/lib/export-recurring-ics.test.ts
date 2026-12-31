@@ -51,7 +51,7 @@ describe('buildRecurringIcs', () => {
     expect(ics).toContain('DTSTART;VALUE=DATE:20260831\r\n');
     expect(ics).toContain('DTEND;VALUE=DATE:20260901\r\n');
     expect(ics).toContain('RRULE:FREQ=MONTHLY\r\n');
-    expect(ics).toContain('SUMMARY:Rent\\, Apartment (-$1\\,500.00)\r\n');
+    expect(ics).toContain('SUMMARY:Payment: Rent\\, Apartment (-$1\\,500.00)\r\n');
     expect(ics).toContain(
       'DESCRIPTION:Amount: -$1\\,500.00\\nAccount: Checking -> Housing\\nMemo: Monthly lease\\; unit 4B\r\n'
     );
