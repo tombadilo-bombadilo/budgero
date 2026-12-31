@@ -259,6 +259,27 @@ describe('DatabaseSync', () => {
     expect(sync.getBlobVersion()).toBe(13);
   });
 
+  it('does not replace a newer snapshot when the content can be derived again', async () => {
+    const { deps } = createDeps();
+    const sync = new DatabaseSync('s1', deps as never);
+    sync.setBlobVersion(5);
+    vi.spyOn(crypto, 'compressAndEncryptDatabase').mockResolvedValue({
+      encrypted: new Uint8Array([7]),
+      compressed: new Uint8Array([6]),
+    });
+    deps.uploadBlob.mockRejectedValueOnce({
+      status: 409,
+      response: JSON.stringify({ error: 'version_conflict', server_version: 12 }),
+    });
+
+    await expect(sync.upload({ outOfBand: true, failOnConflict: true })).rejects.toBeInstanceOf(
+      UploadDeferredError
+    );
+    expect(deps.uploadBlob).toHaveBeenCalledTimes(1);
+    // Still the version this device has seen, so the newer one is downloaded.
+    expect(sync.getBlobVersion()).toBe(5);
+  });
+
   it('defers the conflict-retry upload while unacked mutations are pending', async () => {
     const { db, deps } = createDeps();
     // The first capture is clean; the restore after the conflict re-applies

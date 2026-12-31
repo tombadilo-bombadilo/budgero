@@ -203,6 +203,9 @@ export function TransactionsBatchToolbar({
     );
   };
 
+  const nothingChosen =
+    newCategoryID === -1 && newAccountID === '-1' && !newPayee && newLabelId === undefined;
+
   // Shortcut picks apply right away and pass their value in, since the state
   // update from the same pick hasn't landed yet.
   async function handleBatchEdits(
@@ -575,7 +578,7 @@ export function TransactionsBatchToolbar({
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => void handleBatchEdits()}
-              disabled={working || batchEditMutation.isPending}
+              disabled={working || batchEditMutation.isPending || nothingChosen}
             >
               {working || batchEditMutation.isPending ? (
                 <Trans>

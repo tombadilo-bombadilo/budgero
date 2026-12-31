@@ -470,6 +470,84 @@ describe('RuntimeCoordinator', () => {
     coordinator.destroy();
   });
 
+  describe('prepareDerivedUpload', () => {
+    async function setup(state: () => Promise<unknown>) {
+      vi.stubGlobal('localStorage', localStorageMock as unknown as Storage);
+      vi.stubGlobal('sessionStorage', sessionStorageMock as unknown as Storage);
+      const getDatabaseState = vi.fn(async () => null as never);
+      const { coordinator, queryClient } = createCoordinator({ getDatabaseState });
+      await coordinator.init({ masterPassword: 'master', queryClient });
+      const ctx = (
+        coordinator as unknown as {
+          activeContext: {
+            dbSync: { setBlobVersion(v: number): void; getBlobVersion(): number | undefined };
+            sync: {
+              setLocalVersion(v: number): void;
+              getLocalVersion(): number;
+              requestCatchUp(): boolean;
+            };
+          };
+        }
+      ).activeContext;
+      ctx.dbSync.setBlobVersion(5);
+      ctx.sync.setLocalVersion(17);
+      const catchUp = vi.spyOn(ctx.sync, 'requestCatchUp').mockReturnValue(true);
+      const download = vi.spyOn(coordinator, 'downloadLatest').mockImplementation(async () => {
+        ctx.dbSync.setBlobVersion(99);
+      });
+      getDatabaseState.mockImplementation(state as never);
+      return { coordinator, ctx, catchUp, download };
+    }
+
+    it('refuses while the log has changes this device has not applied', async () => {
+      const { coordinator, ctx, catchUp } = await setup(async () => ({
+        version: 5,
+        mutation_version: 40,
+        out_of_band_version: 5,
+      }));
+      expect(await coordinator.prepareDerivedUpload()).toBe(false);
+      expect(catchUp).toHaveBeenCalledTimes(1);
+      // The changes 18-40 must still be fetched.
+      expect(ctx.sync.getLocalVersion()).toBe(17);
+      coordinator.destroy();
+    });
+
+    it("downloads another device's newer out-of-band snapshot instead", async () => {
+      const { coordinator, download } = await setup(async () => ({
+        version: 7,
+        mutation_version: 17,
+        out_of_band_version: 6,
+      }));
+      expect(await coordinator.prepareDerivedUpload()).toBe(false);
+      expect(download).toHaveBeenCalledTimes(1);
+      coordinator.destroy();
+    });
+
+    it('allows a device that has everything, and notes a newer in-band snapshot', async () => {
+      const { coordinator, ctx, download } = await setup(async () => ({
+        version: 7,
+        mutation_version: 17,
+        out_of_band_version: 4,
+      }));
+      expect(await coordinator.prepareDerivedUpload()).toBe(true);
+      expect(ctx.dbSync.getBlobVersion()).toBe(7);
+      expect(download).not.toHaveBeenCalled();
+      coordinator.destroy();
+    });
+
+    it('refuses when the server state is unknown, allows when there is no snapshot yet', async () => {
+      const failing = await setup(async () => {
+        throw new Error('network');
+      });
+      expect(await failing.coordinator.prepareDerivedUpload()).toBe(false);
+      failing.coordinator.destroy();
+
+      const empty = await setup(async () => null);
+      expect(await empty.coordinator.prepareDerivedUpload()).toBe(true);
+      empty.coordinator.destroy();
+    });
+  });
+
   it('skips the reconnect download when the server blob is already known', async () => {
     vi.stubGlobal('localStorage', localStorageMock as unknown as Storage);
     vi.stubGlobal('sessionStorage', sessionStorageMock as unknown as Storage);

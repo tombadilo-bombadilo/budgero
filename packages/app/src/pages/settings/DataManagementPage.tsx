@@ -249,7 +249,10 @@ export default function DataManagementPage() {
 
       // Finalize restore as out-of-band snapshot replacement.
       try {
-        await runtime.finalizeOutOfBandMutation({ uploadSnapshot: true });
+        await runtime.finalizeOutOfBandMutation({
+          uploadSnapshot: true,
+          replacesDatabase: true,
+        });
       } catch (uploadError) {
         console.warn('Failed to finalize out-of-band restore sync:', uploadError);
         // Continue anyway - local restore was successful
