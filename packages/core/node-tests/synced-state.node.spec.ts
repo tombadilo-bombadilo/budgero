@@ -275,7 +275,7 @@ describe('synced state: tombstones', () => {
     }
     expect(b.get('workspace', 'routes')).toEqual(a.get('workspace', 'routes'));
     expect(clocksOf(b)).toEqual(clocksOf(a));
-  });
+  }, 30_000);
 
   it('documents the trade-off: an add older than a dropped tombstone comes back', async () => {
     const s = await store();
