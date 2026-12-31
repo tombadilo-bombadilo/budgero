@@ -21,11 +21,30 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.30.2',
+    date: 'December 31, 2026',
+    summary: 'Fixes changes that could go missing on a device that had been asleep.',
+    isLatest: true,
+    items: [
+      {
+        type: 'fixed',
+        title: 'Changes missing on a device that was asleep',
+        description:
+          'If you use Budgero on two devices and one of them slept for a while, its daily exchange rate update could run before it had received your newer changes. Some of those changes could then stay missing on it. The app now always fetches the newer changes first.',
+      },
+      {
+        type: 'fixed',
+        title: 'Apply Changes in the batch menu',
+        description:
+          'When you edit several transactions at once, Apply Changes is now off until you choose something to change. Before, it did nothing.',
+      },
+    ],
+  },
+  {
     version: 'v1.30.1',
     date: 'December 29, 2026',
     summary:
       'The date field no longer opens the keyboard on phones, and net worth, debt payoff and scenario reports are more accurate.',
-    isLatest: true,
     items: [
       {
         type: 'fixed',
