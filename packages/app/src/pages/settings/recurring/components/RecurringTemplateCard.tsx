@@ -18,6 +18,7 @@ import {
 } from '@shared/ui/alert-dialog';
 import {
   Bell,
+  CalendarPlus,
   ChevronRight,
   Clock,
   Flag,
@@ -71,6 +72,7 @@ interface RecurringTemplateCardProps {
   isTogglePending: boolean;
   onToggleActive: (nextActive: boolean) => void;
   onEdit: () => void;
+  onExport?: () => void;
   onDelete: () => void;
   processingOccurrenceId: number | null;
   isMarkReadyPending: boolean;
@@ -95,6 +97,7 @@ export function RecurringTemplateCard({
   isTogglePending,
   onToggleActive,
   onEdit,
+  onExport,
   onDelete,
   processingOccurrenceId,
   isMarkReadyPending,
@@ -224,6 +227,19 @@ export function RecurringTemplateCard({
               >
                 <Pencil className="size-3.5" />
               </Button>
+              {onExport && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-7"
+                  onClick={onExport}
+                  disabled={isProcessing}
+                  title={t`Export to calendar`}
+                  aria-label={t`Export to calendar`}
+                >
+                  <CalendarPlus className="size-3.5" />
+                </Button>
+              )}
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button
