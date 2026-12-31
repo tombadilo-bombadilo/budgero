@@ -27,8 +27,8 @@ const DEFAULT_WIDTHS: ColumnWidths = {
   inflow: 100,
   outflow: 100,
   exchangeRate: 90,
-  balance: 110,
-  status: 100,
+  balance: 130,
+  status: 112,
 };
 
 const MIN_WIDTHS: ColumnWidths = {
@@ -42,8 +42,8 @@ const MIN_WIDTHS: ColumnWidths = {
   inflow: 70,
   outflow: 70,
   exchangeRate: 60,
-  balance: 80,
-  status: 70,
+  balance: 110,
+  status: 104,
 };
 
 const STORAGE_KEY = 'transaction-table-column-widths';
@@ -54,15 +54,18 @@ export function useColumnResize(columns: readonly TransactionColumnId[]) {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        // Older saved widths can be too narrow for the enlarged selection target.
-        const checkboxWidth = parsed.checkbox;
+        // Older saved widths can be too narrow for the enlarged selection target,
+        // projected balance labels, or the inline recurring action buttons.
+        const clampSaved = (key: keyof ColumnWidths) =>
+          typeof parsed[key] === 'number' && Number.isFinite(parsed[key])
+            ? Math.max(MIN_WIDTHS[key], parsed[key])
+            : DEFAULT_WIDTHS[key];
         return {
           ...DEFAULT_WIDTHS,
           ...parsed,
-          checkbox:
-            typeof checkboxWidth === 'number' && Number.isFinite(checkboxWidth)
-              ? Math.max(MIN_WIDTHS.checkbox, checkboxWidth)
-              : DEFAULT_WIDTHS.checkbox,
+          checkbox: clampSaved('checkbox'),
+          balance: clampSaved('balance'),
+          status: clampSaved('status'),
         };
       }
     } catch {

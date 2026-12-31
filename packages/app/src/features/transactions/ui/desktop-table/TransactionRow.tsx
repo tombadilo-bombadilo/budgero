@@ -200,6 +200,7 @@ export const TransactionRow = React.memo(function TransactionRow({
     return (
       <span
         className={cn(
+          'block truncate',
           numValue < 0 ? 'text-destructive' : 'text-foreground',
           isProjectedBalance && 'italic opacity-70'
         )}
@@ -386,7 +387,9 @@ export const TransactionRow = React.memo(function TransactionRow({
       ),
       exchangeRate: () => <TableCell />,
       balance: () => (
-        <TableCell className="text-right font-mono text-xs">{renderBalanceCell()}</TableCell>
+        <TableCell className="overflow-hidden text-right font-mono text-xs">
+          {renderBalanceCell()}
+        </TableCell>
       ),
     };
     return (
@@ -693,7 +696,9 @@ export const TransactionRow = React.memo(function TransactionRow({
       </TableCell>
     ),
     balance: () => (
-      <TableCell className="text-right font-mono text-xs">{renderBalanceCell()}</TableCell>
+      <TableCell className="overflow-hidden text-right font-mono text-xs">
+        {renderBalanceCell()}
+      </TableCell>
     ),
   };
 
