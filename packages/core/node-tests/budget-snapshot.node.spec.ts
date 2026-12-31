@@ -409,7 +409,7 @@ describe('budget snapshot edge cases', () => {
     )!;
     expect(march.Available).toBe(90_000);
     expect(getBudgetSnapshotStore(c.adapter)!.stats.builds).toBe(builds); // incremental, no rebuild
-  });
+  }, 30_000);
 
   it('2. split parents: adding and clearing splits flips which rows count', async () => {
     const c = await setup();

@@ -406,7 +406,7 @@ export const TransactionRow = React.memo(function TransactionRow({
           isCursor && 'outline outline-2 -outline-offset-2 outline-primary/60'
         )}
       >
-        <TableCell className="relative px-0 text-center select-none">
+        <TableCell className="sticky left-0 z-10 bg-background px-0 text-center select-none">
           <div className="flex items-center justify-center">
             <TransactionSelectionCheckbox
               fillCell
@@ -719,7 +719,12 @@ export const TransactionRow = React.memo(function TransactionRow({
       )}
     >
       {/* Checkbox */}
-      <TableCell className="relative px-0 text-center select-none">
+      <TableCell
+        className={cn(
+          'sticky left-0 z-10 bg-background px-0 text-center select-none',
+          isSelected && 'bg-primary/5'
+        )}
+      >
         <div className="flex items-center justify-center">
           <TransactionSelectionCheckbox
             fillCell

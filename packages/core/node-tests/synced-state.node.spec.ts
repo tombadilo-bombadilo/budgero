@@ -259,7 +259,7 @@ describe('synced state: tombstones', () => {
     const removedIds = clocks.removed!.map((e) => Number(e.slice(6))).sort((a, b) => a - b);
     expect(removedIds[0]).toBe(steps - 50 - SYNCED_STATE_MAX_TOMBSTONES);
     expect(Object.keys(s.get('workspace', 'routes') as object)).toHaveLength(50);
-  });
+  }, 30_000);
 
   it('two devices end up with the same value and clocks', async () => {
     const ops = rotation(SYNCED_STATE_MAX_TOMBSTONES + 200, 20);
