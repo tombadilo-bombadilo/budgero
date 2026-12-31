@@ -143,7 +143,10 @@ export const MobileTransactionCard = React.memo(function MobileTransactionCard({
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0 space-y-0.5">
               <div className="flex items-center gap-1.5">
-                <RecurringIndicator className="h-3 w-3" />
+                <RecurringIndicator
+                  className="h-3 w-3"
+                  recurringTransactionId={transaction.RecurringTransactionID}
+                />
                 <span className="truncate text-sm font-medium">
                   {transaction.Memo || transaction.Payee}
                 </span>
