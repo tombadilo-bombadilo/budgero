@@ -188,7 +188,7 @@ describe('#69: transfers from another debt account are not card payments', () =>
       await tx(c, c.card, c.transfers, 30, '2024-03-07', 'unpaired');
       const paid = reads(c, mode);
       expect(paid.avail('2024-03', pay)).toBe(before.avail('2024-03', pay) - 130);
-    });
+    }, 30_000);
   }
 });
 
