@@ -250,7 +250,7 @@ export const TransactionTableHeader = React.memo(function TransactionTableHeader
         <TableRow ref={rowRef} onKeyDown={handleKeyDown}>
           <TableHead
             style={{ width: columnWidths.checkbox }}
-            className="relative group px-0 select-none"
+            className="sticky left-0 z-30 group bg-background px-0 select-none"
           >
             <div className="flex items-center justify-center">
               <TransactionSelectionCheckbox
