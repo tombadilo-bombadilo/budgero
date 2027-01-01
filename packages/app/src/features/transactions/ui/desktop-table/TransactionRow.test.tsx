@@ -7,6 +7,11 @@ import type { TransactionEditorDirectories } from './transaction-editor-types';
 vi.mock('@entities/transaction/api/useTransactions', () => ({
   useSetTransactionsCleared: () => ({ mutate: vi.fn(), isPending: false }),
 }));
+vi.mock('@entities/recurring/api/useRecurringTransactions', () => ({
+  useMarkRecurringOccurrenceReady: () => ({ mutate: vi.fn(), isPending: false }),
+  useSkipRecurringOccurrence: () => ({ mutate: vi.fn(), isPending: false }),
+  useRecurringTemplates: () => ({ data: [] }),
+}));
 vi.mock('@shared/contexts/HideZeroAmountsContext', () => ({
   useHideZeroAmountsEnabled: () => false,
 }));

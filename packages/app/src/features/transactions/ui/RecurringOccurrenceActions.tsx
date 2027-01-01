@@ -5,9 +5,12 @@ import type React from 'react';
 import { toast } from 'sonner';
 import {
   useMarkRecurringOccurrenceReady,
+  useRecurringTemplates,
   useSkipRecurringOccurrence,
 } from '@entities/recurring/api/useRecurringTransactions';
+import { frequencyLabel } from '@features/transactions/ui/add-transaction/recurring-form';
 import { getTodayISO } from '@shared/lib/date-utils';
+import { useUiStore } from '@shared/store/useUiStore';
 import { recurringErrorMessage } from '@entities/recurring/lib/error-message';
 import { cn } from '@shared/lib/utils';
 import { Button } from '@shared/ui/button';
@@ -161,13 +164,44 @@ function ActionButton({
 }
 
 /** Small recurring icon marking a row as projected from, or posted by, a recurring transaction. */
-export function RecurringIndicator({ className }: { className?: string }) {
+export function RecurringIndicator({
+  className,
+  recurringTransactionId,
+  budgetId: budgetIdProp,
+}: {
+  className?: string;
+  recurringTransactionId?: number;
+  budgetId?: number;
+}) {
   const { t } = useLingui();
+  const selectedBudgetId = useUiStore((state) => state.selectedBudget?.ID ?? 0);
+  const budgetId = budgetIdProp ?? selectedBudgetId;
+  const { data: templates } = useRecurringTemplates(
+    recurringTransactionId != null ? budgetId : 0,
+    true
+  );
+  const template =
+    recurringTransactionId != null
+      ? templates?.find((item) => item.id === recurringTransactionId)
+      : undefined;
+  const recurrenceLabel = template
+    ? frequencyLabel(`${template.schedule.intervalUnit}:${template.schedule.intervalCount ?? 1}`)
+    : null;
+  const label = recurrenceLabel
+    ? t`Recurring transaction · ${recurrenceLabel}`
+    : t`Recurring transaction`;
+
   return (
-    <RefreshCw
-      className={cn('h-3.5 w-3.5 shrink-0 text-primary', className)}
-      aria-label={t`Recurring transaction`}
-      role="img"
-    />
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="inline-flex shrink-0 items-center" role="img" aria-label={label}>
+          <RefreshCw
+            className={cn('h-3.5 w-3.5 shrink-0 text-primary', className)}
+            aria-hidden="true"
+          />
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{recurrenceLabel ?? t`Recurring transaction`}</TooltipContent>
+    </Tooltip>
   );
 }
