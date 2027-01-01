@@ -2261,19 +2261,24 @@ export class TransactionQueries {
       OutflowNative?: number | null;
       InflowConverted?: number | null;
       OutflowConverted?: number | null;
+      Date?: string | null;
     }
   ): boolean {
     const inflow = Number(before.InflowNative ?? before.InflowConverted ?? 0);
     const outflow = Number(before.OutflowNative ?? before.OutflowConverted ?? 0);
+    const beforeDay = before.Date != null ? String(before.Date).slice(0, 10) : null;
     const result = run(
       this.db,
       `UPDATE transactions SET Reconciled = FALSE, Cleared = FALSE
         WHERE ID = ? AND Reconciled = TRUE
           AND (COALESCE(InflowNative, InflowConverted, 0) != ?
-            OR COALESCE(OutflowNative, OutflowConverted, 0) != ?)`,
+            OR COALESCE(OutflowNative, OutflowConverted, 0) != ?
+            OR (? IS NOT NULL AND substr(Date, 1, 10) != ?))`,
       id,
       inflow,
-      outflow
+      outflow,
+      beforeDay,
+      beforeDay
     );
     return result.changes > 0;
   }

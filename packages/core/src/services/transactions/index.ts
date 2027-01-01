@@ -1836,6 +1836,21 @@ export class TransactionService {
     const tx = this.queries.getTransactionByID(transactionId);
     if (!tx) return [];
     const column = columnName.toLowerCase().replace(/_/g, '');
+    if (column === 'date') {
+      const nextDay = typeof newValue === 'string' ? newValue.slice(0, 10) : '';
+      const prevDay = String(tx.Date ?? '').slice(0, 10);
+      if (!nextDay || nextDay === prevDay) return [];
+      const unlocked = tx.Reconciled ? [tx.ID] : [];
+      if (tx.TransferID) {
+        const legs = this.queries.getTransactionsByTransferID(tx.TransferID);
+        const partner = legs.length === 2 ? legs.find((leg) => leg.ID !== tx.ID) : undefined;
+        if (partner?.Reconciled) unlocked.push(partner.ID);
+      }
+      for (const mirror of this.queries.getSplitMirrorTransactions(tx.ID)) {
+        if (mirror.Reconciled) unlocked.push(mirror.ID);
+      }
+      return unlocked;
+    }
     const value = Number(newValue);
     if (!Number.isFinite(value)) return [];
     const stored: Record<string, number | null | undefined> = {

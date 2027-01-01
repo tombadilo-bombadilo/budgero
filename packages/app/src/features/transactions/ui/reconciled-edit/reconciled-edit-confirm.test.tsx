@@ -59,7 +59,7 @@ describe('reconciled edit confirm', () => {
     act(() => {
       answer = confirmReconciledEdit('row');
     });
-    expect(await screen.findByText('Change a reconciled amount?')).toBeInTheDocument();
+    expect(await screen.findByText('Change a reconciled transaction?')).toBeInTheDocument();
     expect(screen.getByText(/marks it as uncleared/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     await expect(answer!).resolves.toBe(false);
