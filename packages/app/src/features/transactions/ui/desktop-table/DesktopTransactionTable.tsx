@@ -16,7 +16,6 @@ import {
 } from '@features/transactions/lib/table-columns';
 import { TransactionTableHeader } from './TransactionTableHeader';
 import { TransactionTableBody } from './TransactionTableBody';
-import { SplitDetailsDialog } from './SplitDetailsDialog';
 import { useColumnResize } from './useColumnResize';
 import type {
   TransactionEditableColumn,
@@ -132,10 +131,8 @@ export function DesktopTransactionTable({
   onSortChange,
 }: DesktopTransactionTableProps) {
   const textSize = useUiStore((state) => state.textSize);
-  const [splitDialogState, setSplitDialogState] = useState<{
-    transaction: GetTransactionsByAccountRow;
-    startEditing?: boolean;
-  } | null>(null);
+  const [expandedSplitIds, setExpandedSplitIds] = useState<Set<number>>(() => new Set());
+  const [editingSplitIds, setEditingSplitIds] = useState<Set<number>>(() => new Set());
   const [editingCell, setEditingCell] = useState<{
     transactionId: number;
     column: TransactionEditableColumn;
@@ -189,8 +186,8 @@ export function DesktopTransactionTable({
     transactions,
     // Rows are h-16 / h-10 (rem), so they grow with the text size setting.
     (compact ? COMPACT_TRANSACTION_ROW_HEIGHT : TRANSACTION_ROW_HEIGHT) * TEXT_SIZE_SCALE[textSize],
-    // Wrapped memos make rows taller than the base height: measure them.
-    { dynamic: wrapMemo && showMemoColumn, getKey: transactionKey }
+    // Wrapped memos and expanded inline split rows make rows taller than base height: measure them.
+    { dynamic: (wrapMemo && showMemoColumn) || expandedSplitIds.size > 0, getKey: transactionKey }
   );
 
   useTransactionViewportHeight(viewportRef, transactions.length > 0);
@@ -276,21 +273,59 @@ export function DesktopTransactionTable({
     return () => cancelAnimationFrame(frame);
   }, [isInlineAddOpen, scrollToIndex]);
 
-  // The dialog shows the row as it is now, not as it was when the dialog
-  // opened: a save that changes the total would otherwise keep the old total
-  // on screen, and the next edit would demand the splits match it.
-  const splitDialogTransaction = useMemo(() => {
-    const opened = splitDialogState?.transaction;
-    if (!opened) return null;
-    return transactions.find((row) => row.ID === opened.ID) ?? opened;
-  }, [splitDialogState, transactions]);
-
   const handleSplitView = useCallback((transaction: GetTransactionsByAccountRow) => {
-    setSplitDialogState({ transaction });
+    setExpandedSplitIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(transaction.ID)) {
+        next.delete(transaction.ID);
+        setEditingSplitIds((editPrev) => {
+          if (!editPrev.has(transaction.ID)) return editPrev;
+          const editNext = new Set(editPrev);
+          editNext.delete(transaction.ID);
+          return editNext;
+        });
+      } else {
+        next.add(transaction.ID);
+      }
+      return next;
+    });
   }, []);
 
   const handleSplitCreate = useCallback((transaction: GetTransactionsByAccountRow) => {
-    setSplitDialogState({ transaction, startEditing: true });
+    setExpandedSplitIds((prev) => {
+      const next = new Set(prev);
+      next.add(transaction.ID);
+      return next;
+    });
+    setEditingSplitIds((prev) => {
+      const next = new Set(prev);
+      next.add(transaction.ID);
+      return next;
+    });
+  }, []);
+
+  const handleSplitCollapse = useCallback((transactionId: number) => {
+    setExpandedSplitIds((prev) => {
+      if (!prev.has(transactionId)) return prev;
+      const next = new Set(prev);
+      next.delete(transactionId);
+      return next;
+    });
+    setEditingSplitIds((prev) => {
+      if (!prev.has(transactionId)) return prev;
+      const next = new Set(prev);
+      next.delete(transactionId);
+      return next;
+    });
+  }, []);
+
+  const handleSplitExitEdit = useCallback((transactionId: number) => {
+    setEditingSplitIds((prev) => {
+      if (!prev.has(transactionId)) return prev;
+      const next = new Set(prev);
+      next.delete(transactionId);
+      return next;
+    });
   }, []);
 
   // Empty state
@@ -308,84 +343,75 @@ export function DesktopTransactionTable({
   }
 
   return (
-    <>
-      <div className="hidden sm:flex flex-col gap-3">
-        <div className="overflow-hidden rounded-md border bg-background">
-          <Table
-            containerRef={viewportRef}
-            containerClassName="overflow-auto overscroll-contain"
-            containerProps={{ onScroll: handleScroll }}
-            style={{ minWidth: totalWidth, tableLayout: 'fixed' }}
-          >
-            <TransactionTableHeader
-              columns={columns}
-              onMoveColumn={onColumnOrderChange && handleMoveColumn}
-              allPageRowsSelected={allRowsSelected}
-              somePageRowsSelected={someRowsSelected}
-              onToggleSelectPage={handleToggleSelectAll}
-              columnWidths={columnWidths}
-              onResize={handleResize}
-              sort={sort}
-              onSortChange={onSortChange}
-            />
-            <TransactionTableBody
-              transactions={visibleItems}
-              selectionTransactions={transactions}
-              rowOffset={startIndex}
-              topSpacerHeight={topSpacerHeight}
-              bottomSpacerHeight={bottomSpacerHeight}
-              rowSelection={rowSelection}
-              isPending={isPending}
-              pendingId={pendingId}
-              budgetId={budgetId}
-              columns={columns}
-              hideSecondaryAmounts={hideSecondaryAmounts}
-              hideRunningBalance={sort !== null}
-              wrapMemo={wrapMemo}
-              editorDirectories={editorDirectories}
-              editingCell={editingCell}
-              currentFormatter={currentFormatter}
-              accountLocalizer={accountLocalizer}
-              globalLocalizer={globalLocalizer}
-              transactionCurrencyDisplay={transactionCurrencyDisplay}
-              getPrimaryInflow={getPrimaryInflow}
-              getPrimaryOutflow={getPrimaryOutflow}
-              getSecondaryInflow={getSecondaryInflow}
-              getSecondaryOutflow={getSecondaryOutflow}
-              onCellCommit={onCellCommit}
-              onSelectionChange={onSelectionChange}
-              onSplitView={handleSplitView}
-              onSplitCreate={handleSplitCreate}
-              onActivateCell={handleActivateCell}
-              onDeactivateCell={handleDeactivateCell}
-              compact={compact}
-              cursorId={cursorId}
-              leadingRows={
-                inlineAdd && (
-                  <InlineTransactionRow
-                    budgetId={budgetId}
-                    accountId={inlineAdd.accountId}
-                    columns={columns}
-                    editorDirectories={editorDirectories}
-                    onClose={inlineAdd.onClose}
-                  />
-                )
-              }
-            />
-          </Table>
-        </div>
+    <div className="hidden sm:flex flex-col gap-3">
+      <div className="overflow-hidden rounded-md border bg-background">
+        <Table
+          containerRef={viewportRef}
+          containerClassName="overflow-auto overscroll-contain"
+          containerProps={{ onScroll: handleScroll }}
+          style={{ minWidth: totalWidth, tableLayout: 'fixed' }}
+        >
+          <TransactionTableHeader
+            columns={columns}
+            onMoveColumn={onColumnOrderChange && handleMoveColumn}
+            allPageRowsSelected={allRowsSelected}
+            somePageRowsSelected={someRowsSelected}
+            onToggleSelectPage={handleToggleSelectAll}
+            columnWidths={columnWidths}
+            onResize={handleResize}
+            sort={sort}
+            onSortChange={onSortChange}
+          />
+          <TransactionTableBody
+            transactions={visibleItems}
+            selectionTransactions={transactions}
+            rowOffset={startIndex}
+            topSpacerHeight={topSpacerHeight}
+            bottomSpacerHeight={bottomSpacerHeight}
+            rowSelection={rowSelection}
+            isPending={isPending}
+            pendingId={pendingId}
+            budgetId={budgetId}
+            columns={columns}
+            hideSecondaryAmounts={hideSecondaryAmounts}
+            hideRunningBalance={sort !== null}
+            wrapMemo={wrapMemo}
+            editorDirectories={editorDirectories}
+            editingCell={editingCell}
+            currentFormatter={currentFormatter}
+            accountLocalizer={accountLocalizer}
+            globalLocalizer={globalLocalizer}
+            transactionCurrencyDisplay={transactionCurrencyDisplay}
+            getPrimaryInflow={getPrimaryInflow}
+            getPrimaryOutflow={getPrimaryOutflow}
+            getSecondaryInflow={getSecondaryInflow}
+            getSecondaryOutflow={getSecondaryOutflow}
+            onCellCommit={onCellCommit}
+            onSelectionChange={onSelectionChange}
+            expandedSplitIds={expandedSplitIds}
+            editingSplitIds={editingSplitIds}
+            onSplitView={handleSplitView}
+            onSplitCreate={handleSplitCreate}
+            onSplitCollapse={handleSplitCollapse}
+            onSplitExitEdit={handleSplitExitEdit}
+            onActivateCell={handleActivateCell}
+            onDeactivateCell={handleDeactivateCell}
+            compact={compact}
+            cursorId={cursorId}
+            leadingRows={
+              inlineAdd && (
+                <InlineTransactionRow
+                  budgetId={budgetId}
+                  accountId={inlineAdd.accountId}
+                  columns={columns}
+                  editorDirectories={editorDirectories}
+                  onClose={inlineAdd.onClose}
+                />
+              )
+            }
+          />
+        </Table>
       </div>
-
-      <SplitDetailsDialog
-        transaction={splitDialogTransaction}
-        startInEditMode={Boolean(splitDialogState?.startEditing)}
-        onClose={() => setSplitDialogState(null)}
-        currentFormatter={currentFormatter}
-        transactionCurrencyDisplay={transactionCurrencyDisplay}
-        getPrimaryInflow={getPrimaryInflow}
-        getPrimaryOutflow={getPrimaryOutflow}
-        budgetId={budgetId}
-      />
-    </>
+    </div>
   );
 }

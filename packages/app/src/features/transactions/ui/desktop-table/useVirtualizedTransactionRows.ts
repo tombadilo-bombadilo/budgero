@@ -82,13 +82,23 @@ export function useVirtualizedTransactionRows<T>(
     if (!measuring) return;
     const observed = observedRowsRef.current;
     const observer = new ResizeObserver((entries) => {
-      const updates: [string, number][] = [];
+      // Collect keys affected by this resize batch, then sum all connected
+      // rows sharing each key (e.g. a split parent row + its inline split rows).
+      const touchedKeys = new Set<string>();
       for (const entry of entries) {
         const key = entry.target.getAttribute(ROW_KEY_ATTRIBUTE);
-        if (key === null || !entry.target.isConnected) continue;
-        const { height } = entry.target.getBoundingClientRect();
-        if (height > 0) updates.push([key, height]);
+        if (key !== null) touchedKeys.add(key);
       }
+      if (touchedKeys.size === 0) return;
+      const totals = new Map<string, number>();
+      for (const row of observed) {
+        if (!row.isConnected) continue;
+        const key = row.getAttribute(ROW_KEY_ATTRIBUTE);
+        if (key === null || !touchedKeys.has(key)) continue;
+        const { height } = row.getBoundingClientRect();
+        if (height > 0) totals.set(key, (totals.get(key) ?? 0) + height);
+      }
+      const updates: [string, number][] = Array.from(totals.entries());
       if (updates.length > 0) {
         setMeasured((previous) => mergeHeights(previous, basisRef.current, updates));
       }
@@ -109,8 +119,11 @@ export function useVirtualizedTransactionRows<T>(
     const observed = observedRowsRef.current;
     const rows = viewport.querySelectorAll(`[${ROW_KEY_ATTRIBUTE}]`);
     const current = new Set<Element>(rows);
+    const removedKeys = new Set<string>();
     for (const row of observed) {
       if (!current.has(row)) {
+        const key = row.getAttribute(ROW_KEY_ATTRIBUTE);
+        if (key !== null) removedKeys.add(key);
         observer.unobserve(row);
         observed.delete(row);
       }
@@ -120,6 +133,23 @@ export function useVirtualizedTransactionRows<T>(
         observer.observe(row);
         observed.add(row);
       }
+    }
+    if (removedKeys.size > 0) {
+      requestAnimationFrame(() => {
+        const totals = new Map<string, number>();
+        for (const row of observed) {
+          if (!row.isConnected) continue;
+          const key = row.getAttribute(ROW_KEY_ATTRIBUTE);
+          if (key === null || !removedKeys.has(key)) continue;
+          const { height } = row.getBoundingClientRect();
+          if (height > 0) totals.set(key, (totals.get(key) ?? 0) + height);
+        }
+        if (totals.size > 0) {
+          setMeasured((previous) =>
+            mergeHeights(previous, basisRef.current, Array.from(totals.entries()))
+          );
+        }
+      });
     }
   });
 

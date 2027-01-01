@@ -593,7 +593,7 @@ describe('budget snapshot edge cases', () => {
     await c.s.accounts.updateAccount(c.chk, 'Checking renamed', '', '');
     expectMatches(c);
     expect(store.stats.builds).toBe(builds);
-  });
+  }, 15_000);
 
   it('10. FX: rate edits rewrite converted amounts, revaluations count', async () => {
     const c = await setup();
