@@ -700,7 +700,10 @@ const CreateBudgetForm: React.FC<CreateBudgetFormProps> = ({
       }
 
       try {
-        await runtime.finalizeOutOfBandMutation({ uploadSnapshot: true });
+        await runtime.finalizeOutOfBandMutation({
+          uploadSnapshot: true,
+          replacesDatabase: true,
+        });
       } catch (saveError) {
         console.warn('[CreateBudgetForm] Failed to finalize sync after Core restore', saveError);
       }

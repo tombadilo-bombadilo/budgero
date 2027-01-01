@@ -510,15 +510,19 @@ export class AppRuntime {
   }
 
   /**
-   * Finalize a bulk/out-of-band DB mutation path (restore/import/direct SQL):
-   * upload a fresh snapshot and reseed the mutation cursor from authoritative
-   * server state. When the server state is unavailable (transient failure),
-   * the cursor is left untouched — never cleared, which would trigger a
-   * full-log replay onto a populated DB.
+   * Publish a DB change that is not in the mutation log (import, receipt,
+   * restore, rate refresh) as an out-of-band snapshot.
+   *
+   * The snapshot is bound to this device's log position, so changes it has not
+   * applied yet still arrive afterwards. `replacesDatabase` is for a restored
+   * backup only: it moves the position to the end of the log, because the
+   * older changes must not run on top of the restored data. For anything else
+   * that would skip changes made on other devices.
    */
   async finalizeOutOfBandMutation(options?: {
     uploadSnapshot?: boolean;
-  }): Promise<{ blobVersion?: number; mutationVersion?: number }> {
+    replacesDatabase?: boolean;
+  }): Promise<void> {
     if (options?.uploadSnapshot !== false) {
       try {
         // Flagged out-of-band: this blob's content is NOT in the mutation
@@ -530,12 +534,26 @@ export class AppRuntime {
         console.warn('[AppRuntime] Failed snapshot upload during out-of-band finalization', error);
       }
     }
+    if (options?.replacesDatabase) await this.coordinator.reseedSyncStateFromServer();
+  }
 
-    return await (
-      this.coordinator as unknown as {
-        reseedSyncStateFromServer(): Promise<{ blobVersion?: number; mutationVersion?: number }>;
-      }
-    ).reseedSyncStateFromServer();
+  /** See RuntimeCoordinator.prepareDerivedUpload. */
+  async prepareDerivedUpload(): Promise<boolean> {
+    return this.coordinator.prepareDerivedUpload();
+  }
+
+  /**
+   * Publish data derived from the ledger (rate refresh). False when the server
+   * got a newer snapshot meanwhile: nothing was replaced, derive it again.
+   */
+  async publishDerivedData(): Promise<boolean> {
+    try {
+      await this.coordinator.save({ outOfBand: true, failOnConflict: true });
+      return true;
+    } catch (error) {
+      console.info('[AppRuntime] Derived data not published; it will be tried again', error);
+      return false;
+    }
   }
 
   getQueryClient(): QueryClient | undefined {

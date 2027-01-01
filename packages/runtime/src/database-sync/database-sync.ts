@@ -180,8 +180,11 @@ export class DatabaseSync {
    * (imports, restores, direct SQL). The server relays the flag to other
    * connected clients so they download the blob instead of just recording
    * its version — the log will never deliver this data to them.
+   *
+   * `failOnConflict`: throw UploadDeferredError instead of replacing a newer
+   * server snapshot. For content the caller can derive again.
    */
-  async upload(options?: { outOfBand?: boolean }): Promise<void> {
+  async upload(options?: { outOfBand?: boolean; failOnConflict?: boolean }): Promise<void> {
     this.uploadsInFlight += 1;
     try {
       await this.runUpload(options);
@@ -193,7 +196,10 @@ export class DatabaseSync {
     }
   }
 
-  private async runUpload(options?: { outOfBand?: boolean }): Promise<void> {
+  private async runUpload(options?: {
+    outOfBand?: boolean;
+    failOnConflict?: boolean;
+  }): Promise<void> {
     if (this.deps.isHalted?.()) return;
     const db = this.deps.getDatabase();
     if (!db) return;
@@ -231,6 +237,11 @@ export class DatabaseSync {
     } catch (error) {
       const conflict = getConflictDetails(error);
       if (!conflict.isVersionConflict) throw error;
+      if (options?.failOnConflict) {
+        // The caller can make its content again, so the newer server copy
+        // wins. Our blob version stays: it still says what we have not seen.
+        throw new UploadDeferredError('Upload not taken: the server has a newer snapshot');
+      }
       if (typeof conflict.serverVersion === 'number' && conflict.serverVersion > 0) {
         this.setBlobVersion(conflict.serverVersion);
       }
