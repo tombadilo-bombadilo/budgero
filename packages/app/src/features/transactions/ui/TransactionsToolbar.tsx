@@ -18,6 +18,8 @@ import {
   Filter,
   SlidersHorizontal,
   Check,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Tag,
   Folder,
   Store,
@@ -108,6 +110,10 @@ interface TransactionsToolbarProps {
   /** Desktop column options (Memo, Payee, memo wrapping). */
   tableColumns: TransactionTableColumns;
   onTableColumnsChange: (patch: Partial<TransactionTableColumns>) => void;
+  /** Desktop split expand/collapse all toggle (rendered beside Columns). */
+  hasSplitRows?: boolean;
+  allSplitsExpanded?: boolean;
+  onToggleAllSplits?: () => void;
   // Page size
   pageSize: number;
   handlePageSizeChange: (value: string) => void;
@@ -154,6 +160,9 @@ export function TransactionsToolbar({
   handleToggleLabelColumn,
   tableColumns,
   onTableColumnsChange,
+  hasSplitRows = false,
+  allSplitsExpanded = false,
+  onToggleAllSplits,
   pageSize,
   handlePageSizeChange,
   mobileSortControl,
@@ -473,6 +482,25 @@ export function TransactionsToolbar({
               showBalanceColumn={showBalanceColumn}
               onToggleBalanceColumn={handleToggleBalanceColumn}
             />
+            {hasSplitRows && onToggleAllSplits && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 gap-1.5 text-xs"
+                onClick={onToggleAllSplits}
+              >
+                {allSplitsExpanded ? (
+                  <ChevronsDownUp className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <ChevronsUpDown className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                {allSplitsExpanded ? (
+                  <Trans>Collapse all splits</Trans>
+                ) : (
+                  <Trans>Expand all splits</Trans>
+                )}
+              </Button>
+            )}
           </>
         )}
         {/* Quick filter toggles: shown on both account and all-transactions pages
