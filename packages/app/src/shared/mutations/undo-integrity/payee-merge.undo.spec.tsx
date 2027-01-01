@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useMergePayees } from '@entities/payee/api/payee-directory';
 import { useUndoStore } from '@shared/mutations/UndoStore';
-import { createUndoHarness, resetUndoStore, type UndoHarness } from './harness';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createUndoHarness, resetUndoStore, withoutTimestamps, type UndoHarness } from './harness';
 
 const holder = vi.hoisted(() => ({ runtime: undefined as unknown }));
 vi.mock('@shared/runtime/global', () => ({ getRuntime: () => holder.runtime }));
@@ -74,6 +74,12 @@ describe('merging similar payees', () => {
     await useUndoStore.getState().undo();
     expect(h.dump(TABLES)).toEqual(before);
     await useUndoStore.getState().redo();
-    expect(h.dump(TABLES)).toEqual(after);
+    // redo() re-creates the merged payee entries under the same IDs (their timestamps are
+    // different, because the redo is at a later time).
+    const redone = h.dump(TABLES);
+    expect({ ...redone, payees: withoutTimestamps(redone.payees) }).toEqual({
+      ...after,
+      payees: withoutTimestamps(after.payees),
+    });
   });
 });

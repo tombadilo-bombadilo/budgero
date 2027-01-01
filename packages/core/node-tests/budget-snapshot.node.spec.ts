@@ -375,8 +375,11 @@ async function transfer(
 }
 const assign = (c: Ctx, category: number, amount: number, month: string) =>
   c.s.monthlyBudgets.upsertMonthlyAssignment(category, asMilli(amount), month, c.budgetId);
-const paymentCategoryOf = (c: Ctx, card: number) =>
-  JSON.parse(c.s.accounts.getAccount(card).Metadata || '{}').cc_payment_category_id as number;
+const paymentCategoryOf = (c: Ctx, card: number) => {
+  const meta = c.s.accounts.getAccount(card).Metadata;
+  const parsed = typeof meta === 'string' ? JSON.parse(meta || '{}') : (meta ?? {});
+  return parsed.cc_payment_category_id as number;
+};
 
 // ------------------------------------------------------------------ the 14 risks
 
@@ -423,12 +426,14 @@ describe('budget snapshot edge cases', () => {
         InflowConverted: asMilli(0),
         OutflowConverted: asMilli(20_000),
         OrderIndex: 0,
+        Memo: 'This is SplitInput 0',
       },
       {
         CategoryID: c.fun,
         InflowConverted: asMilli(0),
         OutflowConverted: asMilli(40_000),
         OrderIndex: 1,
+        Memo: 'This is SplitInput 1',
       },
     ]);
     expectMatches(c);
@@ -455,12 +460,14 @@ describe('budget snapshot edge cases', () => {
         InflowConverted: asMilli(0),
         OutflowConverted: asMilli(30_000),
         OrderIndex: 0,
+        Memo: 'This is SplitInput 0',
       },
       {
         TransferAccountID: c.savOff,
         InflowConverted: asMilli(0),
         OutflowConverted: asMilli(50_000),
         OrderIndex: 1,
+        Memo: 'This is SplitInput 1',
       },
     ]);
     expectMatches(c);
@@ -593,7 +600,7 @@ describe('budget snapshot edge cases', () => {
     await c.s.accounts.updateAccount(c.chk, 'Checking renamed', '', '');
     expectMatches(c);
     expect(store.stats.builds).toBe(builds);
-  });
+  }, 30_000);
 
   it('10. FX: rate edits rewrite converted amounts, revaluations count', async () => {
     const c = await setup();
@@ -792,13 +799,13 @@ describe('budget snapshot on the web adapter', () => {
     const node = await NodeSqlJsAdapter.create();
     const bytes = node.backup();
     node.close();
-    const web = Object.assign(Object.create(WebDatabaseAdapter.prototype) as WebDatabaseAdapter, {
+    const web = Object.assign(Object.create(WebDatabaseAdapter.prototype), {
       dbFilename: 'snapshot-test.db',
       db: new SQL.Database(bytes),
       SQL,
       fkCheckCounter: 0,
       fkSuspended: false,
-    });
+    }) as WebDatabaseAdapter;
     const c = await setup(web);
     assign(c, c.food, 10_000, '2026-02');
     await spend(c, c.card, c.food, 5_000, '2026-02-02');

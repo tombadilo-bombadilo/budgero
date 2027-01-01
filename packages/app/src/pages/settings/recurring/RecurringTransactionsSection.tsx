@@ -2,7 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { track } from '@shared/lib/analytics/track';
 import { useMemo, useState } from 'react';
 import { Button } from '@shared/ui/button';
-import { Plus } from 'lucide-react';
+import { CalendarPlus, Plus } from 'lucide-react';
 import { buildCurrencyLocalizer, useUiStore } from '@shared/store/useUiStore';
 import {
   useCreateRecurringTransaction,
@@ -31,6 +31,13 @@ import {
   validateRecurringSubmit,
 } from '@features/recurring/lib/recurring-submit';
 import { RecurringTemplateCard } from './components';
+import {
+  buildRecurringIcs,
+  buildRecurringIcsFiles,
+  downloadIcsFile,
+  slugifyIcsFilename,
+  type RecurringIcsItem,
+} from './lib/export-recurring-ics';
 
 export function RecurringTransactionsSection() {
   const { t } = useLingui();
@@ -282,6 +289,41 @@ export function RecurringTransactionsSection() {
     }
   };
 
+  const toIcsItem = (template: RecurringTransaction): RecurringIcsItem => ({
+    template,
+    accountName: accountsById.get(template.accountId)?.Name ?? 'Unknown account',
+    toAccountName:
+      template.toAccountId != null ? accountsById.get(template.toAccountId)?.Name : undefined,
+    categoryName: template.splits
+      ? t`Split`
+      : template.categoryId
+        ? categoriesById.get(template.categoryId)
+        : 'Unassigned category',
+    accountLocalizer: accountLocalizersById.get(template.accountId) ?? globalLocalizer,
+  });
+
+  const handleExportTemplate = (template: RecurringTransaction) => {
+    const ics = buildRecurringIcs([toIcsItem(template)], { calendarName: template.name });
+    downloadIcsFile(ics, slugifyIcsFilename(template.name));
+    toast.success(t`Calendar event exported`, {
+      description: t`Import the .ics file into Google Calendar.`,
+    });
+  };
+
+  const handleExportAll = () => {
+    if (!templates.length) return;
+    const files = buildRecurringIcsFiles(templates.map(toIcsItem));
+    for (const file of files) {
+      downloadIcsFile(file.content, file.filename);
+    }
+    toast.success(t`Calendar file exported`, {
+      description:
+        files.length > 1
+          ? t`Exported ${files.length} .ics files (up to 30 events each). Import each into Google Calendar.`
+          : t`Import the .ics file into Google Calendar.`,
+    });
+  };
+
   const renderTemplates = () => {
     if (templatesLoading) {
       return <SkeletonRows count={2} />;
@@ -335,6 +377,7 @@ export function RecurringTransactionsSection() {
             isTogglePending={updateRecurring.isPending}
             onToggleActive={(nextActive) => handleToggleActive(template, nextActive)}
             onEdit={() => openEditDialog(template)}
+            onExport={() => handleExportTemplate(template)}
             onDelete={() => handleDelete(template)}
             processingOccurrenceId={processingOccurrenceId}
             isMarkReadyPending={markReady.isPending}
@@ -363,12 +406,27 @@ export function RecurringTransactionsSection() {
               </Trans>
             </p>
           </div>
-          <Button onClick={openCreateDialog} size="sm" className="w-full sm:w-auto">
-            <Trans>
-              <Plus className="mr-1 h-4 w-4" />
-              New recurring transaction
-            </Trans>
-          </Button>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            {templates.length > 0 && (
+              <Button
+                onClick={handleExportAll}
+                variant="outline"
+                size="sm"
+                className="w-full sm:w-auto"
+              >
+                <Trans>
+                  <CalendarPlus className="mr-1 h-4 w-4" />
+                  Export all to calendar
+                </Trans>
+              </Button>
+            )}
+            <Button onClick={openCreateDialog} size="sm" className="w-full sm:w-auto">
+              <Trans>
+                <Plus className="mr-1 h-4 w-4" />
+                New recurring transaction
+              </Trans>
+            </Button>
+          </div>
         </div>
         {permission !== 'granted' && permission !== 'unsupported' ? (
           <div className="flex flex-col gap-3 rounded-lg border border-dashed border-primary/30 bg-primary/5 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
