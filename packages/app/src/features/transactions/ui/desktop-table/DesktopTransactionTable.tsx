@@ -91,6 +91,9 @@ export interface DesktopTransactionTableProps {
   /** Active column sort; null = default (date) order. */
   sort?: TransactionSortState;
   onSortChange?: (column: TransactionSortColumn) => void;
+  /** Controlled expanded split row IDs (used so the toolbar can expand/collapse all). */
+  expandedSplitIds?: Set<number>;
+  onExpandedSplitIdsChange?: React.Dispatch<React.SetStateAction<Set<number>>>;
 }
 
 export function DesktopTransactionTable({
@@ -129,9 +132,15 @@ export function DesktopTransactionTable({
   inlineAdd,
   sort = null,
   onSortChange,
+  expandedSplitIds: controlledExpandedSplitIds,
+  onExpandedSplitIdsChange,
 }: DesktopTransactionTableProps) {
   const textSize = useUiStore((state) => state.textSize);
-  const [expandedSplitIds, setExpandedSplitIds] = useState<Set<number>>(() => new Set());
+  const [internalExpandedSplitIds, setInternalExpandedSplitIds] = useState<Set<number>>(
+    () => new Set()
+  );
+  const expandedSplitIds = controlledExpandedSplitIds ?? internalExpandedSplitIds;
+  const setExpandedSplitIds = onExpandedSplitIdsChange ?? setInternalExpandedSplitIds;
   const [editingSplitIds, setEditingSplitIds] = useState<Set<number>>(() => new Set());
   const [editingCell, setEditingCell] = useState<{
     transactionId: number;
@@ -273,51 +282,60 @@ export function DesktopTransactionTable({
     return () => cancelAnimationFrame(frame);
   }, [isInlineAddOpen, scrollToIndex]);
 
-  const handleSplitView = useCallback((transaction: GetTransactionsByAccountRow) => {
-    setExpandedSplitIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(transaction.ID)) {
-        next.delete(transaction.ID);
-        setEditingSplitIds((editPrev) => {
-          if (!editPrev.has(transaction.ID)) return editPrev;
-          const editNext = new Set(editPrev);
-          editNext.delete(transaction.ID);
-          return editNext;
-        });
-      } else {
+  const handleSplitView = useCallback(
+    (transaction: GetTransactionsByAccountRow) => {
+      setExpandedSplitIds((prev) => {
+        const next = new Set(prev);
+        if (next.has(transaction.ID)) {
+          next.delete(transaction.ID);
+          setEditingSplitIds((editPrev) => {
+            if (!editPrev.has(transaction.ID)) return editPrev;
+            const editNext = new Set(editPrev);
+            editNext.delete(transaction.ID);
+            return editNext;
+          });
+        } else {
+          next.add(transaction.ID);
+        }
+        return next;
+      });
+    },
+    [setExpandedSplitIds]
+  );
+
+  const handleSplitCreate = useCallback(
+    (transaction: GetTransactionsByAccountRow) => {
+      setExpandedSplitIds((prev) => {
+        const next = new Set(prev);
         next.add(transaction.ID);
-      }
-      return next;
-    });
-  }, []);
+        return next;
+      });
+      setEditingSplitIds((prev) => {
+        const next = new Set(prev);
+        next.add(transaction.ID);
+        return next;
+      });
+    },
+    [setExpandedSplitIds]
+  );
 
-  const handleSplitCreate = useCallback((transaction: GetTransactionsByAccountRow) => {
-    setExpandedSplitIds((prev) => {
-      const next = new Set(prev);
-      next.add(transaction.ID);
-      return next;
-    });
-    setEditingSplitIds((prev) => {
-      const next = new Set(prev);
-      next.add(transaction.ID);
-      return next;
-    });
-  }, []);
-
-  const handleSplitCollapse = useCallback((transactionId: number) => {
-    setExpandedSplitIds((prev) => {
-      if (!prev.has(transactionId)) return prev;
-      const next = new Set(prev);
-      next.delete(transactionId);
-      return next;
-    });
-    setEditingSplitIds((prev) => {
-      if (!prev.has(transactionId)) return prev;
-      const next = new Set(prev);
-      next.delete(transactionId);
-      return next;
-    });
-  }, []);
+  const handleSplitCollapse = useCallback(
+    (transactionId: number) => {
+      setExpandedSplitIds((prev) => {
+        if (!prev.has(transactionId)) return prev;
+        const next = new Set(prev);
+        next.delete(transactionId);
+        return next;
+      });
+      setEditingSplitIds((prev) => {
+        if (!prev.has(transactionId)) return prev;
+        const next = new Set(prev);
+        next.delete(transactionId);
+        return next;
+      });
+    },
+    [setExpandedSplitIds]
+  );
 
   const handleSplitExitEdit = useCallback((transactionId: number) => {
     setEditingSplitIds((prev) => {
