@@ -1,44 +1,44 @@
-import { Trans, useLingui } from '@lingui/react/macro';
-import React from 'react';
-import { Button } from '@shared/ui/button';
-import { cn } from '@shared/lib/utils';
-import { getKeyboardShortcutLabels } from '@shared/lib/keyboard-shortcuts';
+import type { Account, Budget } from '@budgero/core/browser';
+import { isCryptoCurrency } from '@budgero/core/browser';
+import { CryptoIcon } from '@entities/currency/ui/CryptoIcon';
+import { currencies } from '@features/currencies/model/currency-data';
 import {
   UNCATEGORIZED_FILTER_KEY,
   UNCLEARED_FILTER_KEY,
 } from '@features/transactions/api/useQuickFilterShortcuts';
-import { DialogTrigger } from '@shared/ui/dialog';
-import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
-import { Input } from '@shared/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
-import {
-  PlusCircle,
-  Plus,
-  Search,
-  Filter,
-  SlidersHorizontal,
-  Check,
-  Tag,
-  Folder,
-  Store,
-  Wallet,
-} from 'lucide-react';
-import { CountryFlag } from '@shared/ui/country-flag';
-import { CryptoIcon } from '@entities/currency/ui/CryptoIcon';
-import { isCryptoCurrency } from '@budgero/core/browser';
+import type { TransactionTableColumns } from '@features/transactions/lib/table-columns';
+import { SavedSearchesBar } from '@features/transactions/ui/SavedSearchesBar';
 import { SearchActiveFilters } from '@features/transactions/ui/SearchActiveFilters';
 import { SearchHelpPopover } from '@features/transactions/ui/SearchHelpPopover';
-import { SavedSearchesBar } from '@features/transactions/ui/SavedSearchesBar';
-import { currencies } from '@features/currencies/model/currency-data';
+import { TransactionColumnsMenu } from '@features/transactions/ui/TransactionColumnsMenu';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { getKeyboardShortcutLabels } from '@shared/lib/keyboard-shortcuts';
 import type {
-  ParsedSearchQuery,
   MatchedToken,
+  ParsedSearchQuery,
   SearchSuggestion,
   SearchSuggestionKind,
 } from '@shared/lib/search-query-parser';
-import type { Account, Budget } from '@budgero/core/browser';
-import type { TransactionTableColumns } from '@features/transactions/lib/table-columns';
-import { TransactionColumnsMenu } from '@features/transactions/ui/TransactionColumnsMenu';
+import { cn } from '@shared/lib/utils';
+import { Button } from '@shared/ui/button';
+import { CountryFlag } from '@shared/ui/country-flag';
+import { DialogTrigger } from '@shared/ui/dialog';
+import { Input } from '@shared/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
+import {
+  Check,
+  Filter,
+  Folder,
+  Plus,
+  PlusCircle,
+  Search,
+  SlidersHorizontal,
+  Store,
+  Tag,
+  Wallet,
+} from 'lucide-react';
+import React from 'react';
 
 // Currency → flag country code, derived from the canonical currency list.
 const currencyCountryMap: Record<string, string> = Object.fromEntries(
@@ -351,10 +351,15 @@ export function TransactionsToolbar({
                       </SelectTrigger>
                       <SelectContent className="bg-popover">
                         <SelectItem value="account" className="text-xs">
-                          <Trans>Account Currency</Trans> · {selectedAccount?.Currency}
+                          <Trans>
+                            Showing Account Currency: {selectedAccount?.Currency ?? currencyLabel}
+                          </Trans>
                         </SelectItem>
                         <SelectItem value="budget" className="text-xs">
-                          <Trans>Budget Currency</Trans> · {selectedBudget?.DisplayCurrency}
+                          <Trans>
+                            Showing Budget Currency:{' '}
+                            {selectedBudget?.DisplayCurrency ?? currencyLabel}
+                          </Trans>
                         </SelectItem>
                       </SelectContent>
                     </Select>
@@ -447,7 +452,7 @@ export function TransactionsToolbar({
                     storeCurrencyDisplay === 'budget' ? 'account' : 'budget'
                   )
                 }
-                className="flex items-center gap-1.5 text-xs"
+                className="flex w-60 shrink-0 items-center gap-1.5 text-xs"
               >
                 <CurrencyFlagLabel
                   currency={
@@ -456,12 +461,11 @@ export function TransactionsToolbar({
                       : selectedAccount?.Currency
                   }
                 />
-                {transactionCurrencyDisplay === 'budget' ? t`Budget Currency` : t`Account Currency`}
+                {transactionCurrencyDisplay === 'budget'
+                  ? t`Showing Budget Currency: ${selectedBudget?.DisplayCurrency ?? currencyLabel}`
+                  : t`Showing Account Currency: ${selectedAccount?.Currency ?? currencyLabel}`}
               </Button>
             )}
-            <span className="text-xs text-muted-foreground">
-              <Trans>Showing amounts in {currencyLabel}</Trans>
-            </span>
 
             {/* Column visibility and memo wrapping - desktop only */}
 
