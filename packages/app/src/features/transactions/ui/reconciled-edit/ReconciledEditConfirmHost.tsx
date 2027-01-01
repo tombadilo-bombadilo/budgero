@@ -39,11 +39,11 @@ export function ReconciledEditConfirmHost() {
   const text = history
     ? historyText(history, pending?.action)
     : {
-        title: t`Change a reconciled amount?`,
+        title: t`Change a reconciled transaction?`,
         description:
           pending?.kind === 'transfer'
             ? t`This transfer has a reconciled side. Saving marks each side whose amount changes as uncleared, so you'll need to reconcile that account again.`
-            : t`This changes an amount that is already reconciled. Saving marks it as uncleared, so you'll need to reconcile the account again.`,
+            : t`This changes a transaction that is already reconciled. Saving marks it as uncleared, so you'll need to reconcile the account again.`,
         confirmText: t`Save and mark uncleared`,
       };
 
