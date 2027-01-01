@@ -33,6 +33,7 @@ import {
 import { RecurringTemplateCard } from './components';
 import {
   buildRecurringIcs,
+  buildRecurringIcsFiles,
   downloadIcsFile,
   slugifyIcsFilename,
   type RecurringIcsItem,
@@ -311,10 +312,15 @@ export function RecurringTransactionsSection() {
 
   const handleExportAll = () => {
     if (!templates.length) return;
-    const ics = buildRecurringIcs(templates.map(toIcsItem));
-    downloadIcsFile(ics, 'budgero-recurring-transactions.ics');
+    const files = buildRecurringIcsFiles(templates.map(toIcsItem));
+    for (const file of files) {
+      downloadIcsFile(file.content, file.filename);
+    }
     toast.success(t`Calendar file exported`, {
-      description: t`Import the .ics file into Google Calendar.`,
+      description:
+        files.length > 1
+          ? t`Exported ${files.length} .ics files (up to 30 events each). Import each into Google Calendar.`
+          : t`Import the .ics file into Google Calendar.`,
     });
   };
 
