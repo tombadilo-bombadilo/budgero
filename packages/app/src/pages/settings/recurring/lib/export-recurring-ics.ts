@@ -9,6 +9,7 @@ const FREQ_BY_UNIT: Record<RecurringIntervalUnit, string> = {
 };
 
 const ICS_WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'] as const;
+const utf8Encoder = new TextEncoder();
 
 export interface RecurringIcsItem {
   template: RecurringTransaction;
@@ -18,12 +19,91 @@ export interface RecurringIcsItem {
   accountLocalizer: { format: (n: number) => string };
 }
 
+function removeNonWidthInvisibleCharsFromIcsText(value: string): string {
+  // Keep \u200D (ZWJ) and \uFE0F (VS16) so compound/emoji sequences stay intact.
+  const ZERO_WIDTH_RE = /[\u200B\u200C\u2060\u180E]/g;
+  return value.replace(ZERO_WIDTH_RE, '');
+}
+
+/// Collapses runs of horizontal whitespace (spaces, tabs, etc)
+///  except \r and \n) into a single space.
+function replaceWhiteSpacesFromIcsText(value: string): string {
+  return value.replace(/[^\S\r\n]+/g, ' ');
+}
+
+function trimsLeadingAndTrailingIcsText(value: string): string {
+  return value.replace(/^ +| +$/gm, '');
+}
+
+const sanitizers = [
+  removeNonWidthInvisibleCharsFromIcsText,
+  replaceWhiteSpacesFromIcsText,
+  trimsLeadingAndTrailingIcsText,
+];
+
+function sanitizeIcsText(value: string): string {
+  return sanitizers.reduce((acc, fn) => fn(acc), value);
+}
+
+/// Escapes RFC 5545 reserved syntax characters.
+/// It turns \, ;, ,, and real newlines into \\, \;, \,, and \n
+/// so the .ics parser treats them as literal text inside a
+/// field instead of delimiters or line breaks.
 function escapeIcsText(value: string): string {
-  return value
+  return sanitizeIcsText(value)
     .replace(/\\/g, '\\\\')
     .replace(/;/g, '\\;')
     .replace(/,/g, '\\,')
-    .replace(/\r?\n/g, '\\n');
+    .replace(/\r\n|\r|\n/g, '\\n');
+}
+
+/**
+ * Folds an iCalendar content line to at most 75 UTF-8 octets per RFC 5545 §3.1
+ * without splitting multi-byte characters or backslash escape sequences (\n, \,, \;, \\).
+ */
+function foldIcsLine(line: string): string {
+  const MAX_LINE_OCTETS = 75;
+
+  if (utf8Encoder.encode(line).length <= MAX_LINE_OCTETS) {
+    return line;
+  }
+
+  // Group backslash escape pairs as indivisible tokens so a fold never leaves
+  // a dangling '\' at the end of a physical line.
+  const chars = Array.from(line);
+  const tokens: string[] = [];
+  for (let i = 0; i < chars.length; i++) {
+    if (chars[i] === '\\' && i + 1 < chars.length) {
+      tokens.push(chars[i] + chars[i + 1]);
+      i++;
+    } else {
+      tokens.push(chars[i]);
+    }
+  }
+
+  const folded: string[] = [];
+  let current = '';
+  let currentBytes = 0;
+  let limit = MAX_LINE_OCTETS;
+
+  for (const token of tokens) {
+    const tokenBytes = utf8Encoder.encode(token).length;
+    if (current.length > 0 && currentBytes + tokenBytes > limit) {
+      folded.push(current);
+      current = token;
+      currentBytes = tokenBytes;
+      limit = MAX_LINE_OCTETS - 1; // Leading space on continuation lines takes 1 octet.
+    } else {
+      current += token;
+      currentBytes += tokenBytes;
+    }
+  }
+
+  if (current.length > 0) {
+    folded.push(current);
+  }
+
+  return folded.join('\r\n ');
 }
 
 /** Converts YYYY-MM-DD (or ISO timestamp starting with it) to YYYYMMDD. */
@@ -43,20 +123,35 @@ function nextIcsDate(dateKey: string): string {
 
 function buildRRule(schedule: RecurringTransaction['schedule']): string {
   const parts: string[] = [`FREQ=${FREQ_BY_UNIT[schedule.intervalUnit]}`];
-  const interval = schedule.intervalCount ?? 1;
-  if (interval > 1) parts.push(`INTERVAL=${interval}`);
+  const interval = schedule.intervalCount;
+  if (interval != null && Number.isInteger(interval) && interval > 1) {
+    parts.push(`INTERVAL=${interval}`);
+  }
 
   if (schedule.intervalUnit === 'week' && schedule.metadata?.weekdays?.length) {
-    const byDay = schedule.metadata.weekdays
-      .filter((day) => day >= 0 && day <= 6)
-      .map((day) => ICS_WEEKDAYS[day]);
+    const seen = new Set<number>();
+    const byDay: string[] = [];
+    for (const day of schedule.metadata.weekdays) {
+      if (Number.isInteger(day) && day >= 0 && day <= 6 && !seen.has(day)) {
+        seen.add(day);
+        byDay.push(ICS_WEEKDAYS[day]);
+      }
+    }
     if (byDay.length) parts.push(`BYDAY=${byDay.join(',')}`);
   }
 
   // RFC 5545 forbids combining UNTIL and COUNT in the same RRULE.
+  const startDate = toIcsDate(schedule.startDate);
   if (schedule.endDate) {
-    parts.push(`UNTIL=${toIcsDate(schedule.endDate)}`);
-  } else if (schedule.occurrenceCount != null && schedule.occurrenceCount > 0) {
+    const untilDate = toIcsDate(schedule.endDate);
+    if (/^\d{8}$/.test(untilDate) && untilDate >= startDate) {
+      parts.push(`UNTIL=${untilDate}`);
+    }
+  } else if (
+    schedule.occurrenceCount != null &&
+    Number.isInteger(schedule.occurrenceCount) &&
+    schedule.occurrenceCount > 0
+  ) {
     parts.push(`COUNT=${schedule.occurrenceCount}`);
   }
 
@@ -92,20 +187,9 @@ function buildEventLines(item: RecurringIcsItem, dtstamp: string): string[] {
     `SUMMARY:Payment: ${escapeIcsText(summary)}`,
     `DESCRIPTION:${escapeIcsText(descriptionParts.join('\n'))}`,
     'TRANSP:TRANSPARENT',
+    'END:VEVENT',
   ];
 
-  const notifyDays = template.notifyDaysBefore ?? 0;
-  if (notifyDays > 0) {
-    lines.push(
-      'BEGIN:VALARM',
-      'ACTION:DISPLAY',
-      `DESCRIPTION:${escapeIcsText(summary)}`,
-      `TRIGGER:-P${notifyDays}D`,
-      'END:VALARM'
-    );
-  }
-
-  lines.push('END:VEVENT');
   return lines;
 }
 
@@ -137,8 +221,50 @@ export function buildRecurringIcs(
     lines.push(...buildEventLines(item, dtstamp));
   }
 
-  lines.push('END:VCALENDAR', '');
-  return lines.join('\r\n');
+  lines.push('END:VCALENDAR');
+  return `${lines.map(foldIcsLine).join('\r\n')}\r\n`;
+}
+
+/// Google Calendar fails to import files with more than ~29 events
+/// Configuring 25 here to be on the safe side
+export const MAX_ICS_EVENTS_PER_FILE = 25;
+
+export interface RecurringIcsFile {
+  filename: string;
+  content: string;
+}
+
+/**
+ * Splits recurring items into one or more .ics files with at most
+ * MAX_ICS_EVENTS_PER_FILE events each (Google Calendar's import limit).
+ */
+export function buildRecurringIcsFiles(
+  items: RecurringIcsItem[],
+  options: {
+    baseFilename?: string;
+    maxEventsPerFile?: number;
+    calendarName?: string;
+    now?: Date;
+  } = {}
+): RecurringIcsFile[] {
+  const maxEvents = options.maxEventsPerFile ?? MAX_ICS_EVENTS_PER_FILE;
+  const baseFilename = (options.baseFilename ?? 'budgero-recurring-transactions').replace(
+    /\.ics$/i,
+    ''
+  );
+  const files: RecurringIcsFile[] = [];
+
+  for (let i = 0; i < items.length; i += maxEvents) {
+    const chunk = items.slice(i, i + maxEvents);
+    const part = files.length + 1;
+    const isSingleFile = items.length <= maxEvents;
+    files.push({
+      filename: isSingleFile ? `${baseFilename}.ics` : `${baseFilename}-${part}.ics`,
+      content: buildRecurringIcs(chunk, options),
+    });
+  }
+
+  return files;
 }
 
 export function slugifyIcsFilename(name: string): string {
