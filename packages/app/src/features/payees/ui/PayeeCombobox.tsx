@@ -164,12 +164,12 @@ export function PayeeCombobox({
           disabled={disabled}
           onKeyDown={entry.onTriggerKeyDown}
           className={cn(
-            'w-full justify-between text-left font-normal',
+            'w-full min-w-0 overflow-hidden justify-between text-left font-normal',
             !normalizedValue && !displayValue && 'text-muted-foreground',
             triggerClassName
           )}
         >
-          <span className="truncate">
+          <span className="min-w-0 flex-1 truncate">
             {displayValue || (normalizedValue.length > 0 ? normalizedValue : placeholder)}
           </span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />

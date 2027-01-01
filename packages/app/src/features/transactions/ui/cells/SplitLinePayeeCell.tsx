@@ -22,6 +22,8 @@ interface SplitLinePayeeCellProps {
   transferAccountId: number | null | undefined;
   onChange: (patch: SplitLinePayeePatch) => void;
   triggerClassName?: string;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -38,6 +40,8 @@ export function SplitLinePayeeCell({
   transferAccountId,
   onChange,
   triggerClassName,
+  defaultOpen,
+  onOpenChange,
 }: SplitLinePayeeCellProps) {
   const { t } = useLingui();
   const { accounts, ownAccount } = useSplitParentAccount(budgetId, parent);
@@ -68,6 +72,8 @@ export function SplitLinePayeeCell({
       selectedTransferAccountId={transferAccountId ?? null}
       displayValue={transferAccountId ? t`Transfer: ${transferName ?? ''}` : undefined}
       triggerClassName={triggerClassName}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
     />
   );
 }

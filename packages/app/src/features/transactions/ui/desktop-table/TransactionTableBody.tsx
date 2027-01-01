@@ -6,7 +6,9 @@ import {
   FIXED_COLUMN_COUNT,
   type TransactionColumnId,
 } from '@features/transactions/lib/table-columns';
+import { isFutureDate } from '@shared/lib/date-utils';
 import { TransactionRow } from './TransactionRow';
+import { InlineSplitRows, ProjectedSplitRows } from './InlineSplitRows';
 import type {
   TransactionEditableColumn,
   TransactionEditorDirectories,
@@ -50,8 +52,12 @@ interface TransactionTableBodyProps {
     rangeIds?: string[],
     replaceSelection?: boolean
   ) => void;
+  expandedSplitIds?: ReadonlySet<number>;
+  editingSplitIds?: ReadonlySet<number>;
   onSplitView: (transaction: GetTransactionsByAccountRow) => void;
   onSplitCreate: (transaction: GetTransactionsByAccountRow) => void;
+  onSplitCollapse?: (transactionId: number) => void;
+  onSplitExitEdit?: (transactionId: number) => void;
   onActivateCell: (transactionId: number, column: TransactionEditableColumn) => void;
   onDeactivateCell: () => void;
   /** Rendered above the transactions, e.g. the inline add row. */
@@ -87,8 +93,12 @@ export const TransactionTableBody = React.memo(function TransactionTableBody({
   getSecondaryOutflow,
   onCellCommit,
   onSelectionChange,
+  expandedSplitIds,
+  editingSplitIds,
   onSplitView,
   onSplitCreate,
+  onSplitCollapse,
+  onSplitExitEdit,
   onActivateCell,
   onDeactivateCell,
   leadingRows,
@@ -145,40 +155,71 @@ export const TransactionTableBody = React.memo(function TransactionTableBody({
         const isSelected = Boolean(rowSelection[idStr]);
         const isRowPending = isPending && pendingId === transaction.ID;
 
+        const isSplitExpanded = Boolean(expandedSplitIds?.has(transaction.ID));
+        const isSplitEditing = Boolean(editingSplitIds?.has(transaction.ID));
+
         return (
-          <TransactionRow
-            key={transaction.ID}
-            transaction={transaction}
-            compact={compact}
-            isCursor={cursorId === transaction.ID}
-            isSelected={isSelected}
-            isRowPending={isRowPending}
-            budgetId={budgetId}
-            columns={columns}
-            hideSecondaryAmounts={hideSecondaryAmounts}
-            hideRunningBalance={hideRunningBalance}
-            wrapMemo={wrapMemo}
-            editorDirectories={editorDirectories}
-            editingColumn={
-              editingCell?.transactionId === transaction.ID ? editingCell.column : null
-            }
-            currentFormatter={currentFormatter}
-            accountLocalizer={accountLocalizer}
-            globalLocalizer={globalLocalizer}
-            transactionCurrencyDisplay={transactionCurrencyDisplay}
-            getPrimaryInflow={getPrimaryInflow}
-            getPrimaryOutflow={getPrimaryOutflow}
-            getSecondaryInflow={getSecondaryInflow}
-            getSecondaryOutflow={getSecondaryOutflow}
-            onCellCommit={onCellCommit}
-            onCheckboxPointerDown={handleCheckboxPointerDown}
-            rowIndex={rowOffset + rowIndex}
-            onCheckboxChange={handleCheckboxChange}
-            onSplitView={onSplitView}
-            onSplitCreate={onSplitCreate}
-            onActivateCell={onActivateCell}
-            onDeactivateCell={onDeactivateCell}
-          />
+          <React.Fragment key={transaction.ID}>
+            <TransactionRow
+              transaction={transaction}
+              compact={compact}
+              isCursor={cursorId === transaction.ID}
+              isSelected={isSelected}
+              isRowPending={isRowPending}
+              budgetId={budgetId}
+              columns={columns}
+              hideSecondaryAmounts={hideSecondaryAmounts}
+              hideRunningBalance={hideRunningBalance}
+              wrapMemo={wrapMemo}
+              editorDirectories={editorDirectories}
+              editingColumn={
+                editingCell?.transactionId === transaction.ID ? editingCell.column : null
+              }
+              currentFormatter={currentFormatter}
+              accountLocalizer={accountLocalizer}
+              globalLocalizer={globalLocalizer}
+              transactionCurrencyDisplay={transactionCurrencyDisplay}
+              getPrimaryInflow={getPrimaryInflow}
+              getPrimaryOutflow={getPrimaryOutflow}
+              getSecondaryInflow={getSecondaryInflow}
+              getSecondaryOutflow={getSecondaryOutflow}
+              onCellCommit={onCellCommit}
+              onCheckboxPointerDown={handleCheckboxPointerDown}
+              rowIndex={rowOffset + rowIndex}
+              onCheckboxChange={handleCheckboxChange}
+              isSplitExpanded={isSplitExpanded}
+              onSplitView={onSplitView}
+              onSplitCreate={onSplitCreate}
+              onActivateCell={onActivateCell}
+              onDeactivateCell={onDeactivateCell}
+            />
+            {isSplitExpanded &&
+              (transaction.IsProjected ? (
+                <ProjectedSplitRows
+                  transaction={transaction}
+                  columns={columns}
+                  editorDirectories={editorDirectories}
+                  accountLocalizer={accountLocalizer}
+                  budgetId={budgetId}
+                  compact={compact}
+                />
+              ) : (
+                <InlineSplitRows
+                  transaction={transaction}
+                  columns={columns}
+                  startInEditMode={isSplitEditing}
+                  readOnly={isFutureDate(transaction.Date)}
+                  onCollapse={() => onSplitCollapse?.(transaction.ID)}
+                  onExitEditMode={() => onSplitExitEdit?.(transaction.ID)}
+                  currentFormatter={currentFormatter}
+                  transactionCurrencyDisplay={transactionCurrencyDisplay}
+                  getPrimaryInflow={getPrimaryInflow}
+                  getPrimaryOutflow={getPrimaryOutflow}
+                  budgetId={budgetId}
+                  compact={compact}
+                />
+              ))}
+          </React.Fragment>
         );
       })}
       {bottomSpacerHeight > 0 && (
