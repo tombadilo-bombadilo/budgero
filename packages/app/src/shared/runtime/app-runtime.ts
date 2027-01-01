@@ -516,13 +516,17 @@ export class AppRuntime {
    * The snapshot is bound to this device's log position, so changes it has not
    * applied yet still arrive afterwards. `replacesDatabase` is for a restored
    * backup only: it moves the position to the end of the log, because the
-   * older changes must not run on top of the restored data. For anything else
-   * that would skip changes made on other devices.
+   * older changes must not run on top of the restored data, here or on a device
+   * that loads the snapshot. For anything else that would skip changes made on
+   * other devices.
    */
   async finalizeOutOfBandMutation(options?: {
     uploadSnapshot?: boolean;
     replacesDatabase?: boolean;
   }): Promise<void> {
+    // Before the upload, so the snapshot itself is bound to the new position:
+    // the server refuses one that is older than what it has.
+    if (options?.replacesDatabase) await this.coordinator.reseedSyncStateFromServer();
     if (options?.uploadSnapshot !== false) {
       try {
         // Flagged out-of-band: this blob's content is NOT in the mutation
@@ -534,7 +538,6 @@ export class AppRuntime {
         console.warn('[AppRuntime] Failed snapshot upload during out-of-band finalization', error);
       }
     }
-    if (options?.replacesDatabase) await this.coordinator.reseedSyncStateFromServer();
   }
 
   /** See RuntimeCoordinator.prepareDerivedUpload. */

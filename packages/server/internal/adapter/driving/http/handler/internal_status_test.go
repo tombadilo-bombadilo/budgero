@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -13,6 +14,9 @@ import (
 
 	"github.com/labstack/echo/v4"
 )
+
+// statusIDs are the user and space of the last statusServer.
+var statusIDs struct{ user, space string }
 
 func statusServer(t *testing.T, token string, selfHost bool) (e *echo.Echo, addPending func(id, createdAt string)) {
 	t.Helper()
@@ -25,12 +29,17 @@ func statusServer(t *testing.T, token string, selfHost bool) (e *echo.Echo, addP
 	e = echo.New()
 	e.Use(appmw.OpsStats(ops))
 	e.GET("/api/v1/internal/status", h.GetInternalStatus)
+	e.POST("/api/v1/database/blob", func(c echo.Context) error {
+		c.Set("user_id", c.Request().Header.Get(testUserHeader))
+		return h.PostDatabaseBlob(c)
+	})
 	e.GET("/api/v1/profile", func(echo.Context) error {
 		return echo.NewHTTPError(http.StatusUnauthorized, "missing authorization header")
 	})
 
 	user := testkit.SeedUser(t, queries, "status-owner@example.com")
 	space := testkit.SeedSpace(t, sqlDB, queries, user, "Status Space")
+	statusIDs.user, statusIDs.space = user, space
 	addPending = func(id, createdAt string) {
 		t.Helper()
 		if _, err := sqlDB.Exec(`INSERT INTO push_queue (id, user_id, space_id, encrypted_payload, status, created_at)
@@ -118,5 +127,25 @@ func TestInternalStatus_EmptyQueue(t *testing.T) {
 	}
 	if got.PushQueue == nil || got.PushQueue.Pending != 0 || got.PushQueue.OldestAgeSeconds != nil {
 		t.Fatalf("push_queue = %+v", got.PushQueue)
+	}
+}
+
+func TestInternalStatus_CountsRefusedOldSnapshots(t *testing.T) {
+	e, _ := statusServer(t, "s3cret-status-token", false)
+	user, space := statusIDs.user, statusIDs.space
+	for _, upload := range [][2]string{{"0", "40"}, {"1", "37"}, {"1", "41"}} {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/database/blob?space_id="+space, strings.NewReader("copy"))
+		req.Header.Set(testUserHeader, user)
+		req.Header.Set("X-Database-Version", upload[0])
+		req.Header.Set("X-Mutation-Version", upload[1])
+		req.Header.Set("X-Out-Of-Band", "1")
+		e.ServeHTTP(httptest.NewRecorder(), req)
+	}
+	var got handler.InternalStatus
+	if err := json.Unmarshal(getStatus(e, "Bearer s3cret-status-token").Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if r := got.Requests60m; r.SnapshotUploadsOK != 2 || r.SnapshotsRefusedOld != 1 || r.SnapshotsWentBack != 0 {
+		t.Fatalf("requests_60m = %+v", r)
 	}
 }

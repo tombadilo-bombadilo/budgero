@@ -182,6 +182,9 @@ export class RuntimeContextFactory {
       downloadBlob: (spaceId) => this.deps.downloadBlob(spaceId),
       checkApiHealth: () => this.deps.checkApiHealth(),
       getMutationCursor: () => syncRef?.getLocalVersion() ?? 0,
+      requestCatchUp: () => {
+        syncRef?.requestCatchUp();
+      },
       hasUnackedMutations: () => (offlineQueueRef?.peekQueueLength() ?? 0) > 0,
       isCursorBehindAcks: () => syncRef?.isCursorBehindAcks() ?? false,
       isReplayingLog: () => syncRef?.isReplayingLog() ?? false,

@@ -21,6 +21,11 @@ type OpsCounters struct {
 	UnauthorizedOther   int64 `json:"unauthorized_other"`
 	SnapshotUploadsOK   int64 `json:"snapshot_uploads_ok"`
 	SnapshotUploadsFail int64 `json:"snapshot_uploads_failed"`
+	// SnapshotsRefusedOld counts uploads refused because they were older than
+	// the stored snapshot. SnapshotsWentBack counts the ones that replaced a
+	// newer snapshot anyway: that loses changes and must stay 0.
+	SnapshotsRefusedOld int64 `json:"snapshots_refused_old"`
+	SnapshotsWentBack   int64 `json:"snapshots_went_back"`
 }
 
 func (c *OpsCounters) add(o OpsCounters) {
@@ -30,6 +35,8 @@ func (c *OpsCounters) add(o OpsCounters) {
 	c.UnauthorizedOther += o.UnauthorizedOther
 	c.SnapshotUploadsOK += o.SnapshotUploadsOK
 	c.SnapshotUploadsFail += o.SnapshotUploadsFail
+	c.SnapshotsRefusedOld += o.SnapshotsRefusedOld
+	c.SnapshotsWentBack += o.SnapshotsWentBack
 }
 
 const opsWindowMinutes = 60
@@ -61,6 +68,22 @@ func (w *OpsWindow) record(o OpsCounters) {
 		*b = opsBucket{minute: minute}
 	}
 	b.c.add(o)
+}
+
+// SnapshotRefusedOld counts an upload refused for being older than the stored
+// snapshot. Safe on a nil window.
+func (w *OpsWindow) SnapshotRefusedOld() {
+	if w != nil {
+		w.record(OpsCounters{SnapshotsRefusedOld: 1})
+	}
+}
+
+// SnapshotWentBack counts an upload that replaced a newer snapshot. Safe on a
+// nil window.
+func (w *OpsWindow) SnapshotWentBack() {
+	if w != nil {
+		w.record(OpsCounters{SnapshotsWentBack: 1})
+	}
 }
 
 // Sum returns the counters of the last `minutes` minutes (1..60), the

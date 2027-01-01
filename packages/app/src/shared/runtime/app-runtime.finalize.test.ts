@@ -24,6 +24,10 @@ it('moves the log position only when a backup replaced the database', async () =
   const { runtime, coordinator } = setup();
   await runtime.finalizeOutOfBandMutation({ uploadSnapshot: true, replacesDatabase: true });
   expect(coordinator.reseedSyncStateFromServer).toHaveBeenCalledOnce();
+  // First the position, then the upload: the server refuses an older one.
+  expect(coordinator.reseedSyncStateFromServer.mock.invocationCallOrder[0]).toBeLessThan(
+    coordinator.save.mock.invocationCallOrder[0]
+  );
 });
 
 it('reports derived data that was not published', async () => {

@@ -73,6 +73,7 @@ type Handlers struct {
 	email                *email.Service
 	bankRelay            *bankrelay.Relay
 	blobLocks            spaceBlobLocks
+	behind               behindSessions
 	telemetry            external.SyncTelemetry
 	ops                  *middleware.OpsWindow
 	accessKeyAuth        *middleware.AccessKeyAuth

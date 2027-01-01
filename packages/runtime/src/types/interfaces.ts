@@ -260,6 +260,8 @@ export interface DatabaseSyncDeps {
   checkApiHealth(): Promise<boolean>;
   /** Current mutation-log cursor; bound to each uploaded blob. */
   getMutationCursor?(): number;
+  /** Start fetching the log changes after the cursor, if connected. */
+  requestCatchUp?(): void;
   /**
    * True while locally-applied mutations await their server ack. Uploads are
    * deferred then: the cursor wouldn't match the blob's contents, and a

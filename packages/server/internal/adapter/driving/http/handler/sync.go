@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -54,6 +55,16 @@ func (h *Handlers) GetDatabaseState(c echo.Context) error {
 			Str("space_id", spaceParam).
 			Msg("Failed to get sync state")
 		return mapServiceError(err)
+	}
+
+	if h.behind.marked(behindKey(c, state.SpaceID)) {
+		log.Info().
+			Str("space_id", state.SpaceID).
+			Msg("Sync state withheld: this session has to catch up with the mutation log first")
+		return c.JSON(http.StatusConflict, map[string]any{
+			"error":   "catch_up_required",
+			"message": "This device is behind. It has to apply the latest changes first.",
+		})
 	}
 
 	log.Info().
@@ -360,6 +371,15 @@ func (h *Handlers) reportRefusal(c echo.Context, r middleware.Refusal) {
 	middleware.ReportRefusal(c, h.services.Analytics, appmeta.BuildVersion(), r)
 }
 
+// behindLog reports whether position is before the end of the space's log.
+func (h *Handlers) behindLog(ctx context.Context, spaceID string, position int64) bool {
+	if h.services == nil || h.services.Sync == nil {
+		return false
+	}
+	latest, err := h.services.Sync.GetLatestVersion(ctx, spaceID)
+	return err == nil && position < latest
+}
+
 func (h *Handlers) postDatabaseBlob(c echo.Context, rec *blobUploadRecord) error {
 	userID := middleware.GetUserIDFromContext(c)
 	if userID == "" {
@@ -437,16 +457,30 @@ func (h *Handlers) postDatabaseBlob(c echo.Context, rec *blobUploadRecord) error
 	// replace a complete budget with a partial one (seen in production: a
 	// device that reset its local DB uploaded a near-empty snapshot bound to
 	// mutation 25 over one bound to 19369, eight seconds after the reset).
-	// Out-of-band uploads (imports, restores) legitimately rewrite history and
-	// are exempt; the catch-up path handles every other case by downloading.
+	// Out-of-band uploads were exempt until 1.30.3, and the daily rate refresh
+	// of a tab that had slept used that to lose changes (2026-12-21). An
+	// import catches up with the log and uploads again; a restored backup is
+	// bound to the end of the log.
 	outOfBand := c.Request().Header.Get("X-Out-Of-Band") == "1"
-	if stateErr == nil && !outOfBand && mutationVersion < currentState.SnapshotMutationVersion {
+	if stateErr != nil {
+		// Without the stored position nothing can be compared: do not replace
+		// a snapshot blindly. The client tries again.
+		logger.Error().Err(stateErr).Str("space_id", blob.SpaceID).
+			Msg("Blob upload not taken: could not read the stored snapshot state")
+		return mapServiceError(stateErr)
+	}
+	if outOfBand && c.Request().Header.Get(headerKeepsLogPosition) != "1" && h.behindLog(ctx, blob.SpaceID, mutationVersion) {
+		h.behind.mark(behindKey(c, blob.SpaceID))
+	}
+	if mutationVersion < currentState.SnapshotMutationVersion {
 		logger.Warn().
 			Str("space_id", blob.SpaceID).
+			Bool("out_of_band", outOfBand).
 			Int64("client_mutation_version", mutationVersion).
 			Int64("server_mutation_version", currentState.SnapshotMutationVersion).
 			Msg("Blob upload rejected: snapshot would regress the mutation log position")
 		rec.regressed = true
+		h.ops.SnapshotRefusedOld()
 		h.reportRefusal(c, refusalSnapshotRegression)
 		return c.JSON(http.StatusConflict, map[string]any{
 			"error":                   "mutation_version_regression",
@@ -471,7 +505,7 @@ func (h *Handlers) postDatabaseBlob(c echo.Context, rec *blobUploadRecord) error
 		}
 	}
 
-	if clientVersion >= 0 && stateErr == nil {
+	if clientVersion >= 0 {
 		if clientVersion != 0 && clientVersion < currentState.Version {
 			logger.Warn().
 				Str("space_id", blob.SpaceID).
@@ -505,7 +539,7 @@ func (h *Handlers) postDatabaseBlob(c echo.Context, rec *blobUploadRecord) error
 
 	// Check encryption key version to prevent stale key uploads
 	clientKeyVersionStr := c.Request().Header.Get("X-Encryption-Key-Version")
-	if clientKeyVersionStr != "" && stateErr == nil {
+	if clientKeyVersionStr != "" {
 		var clientKeyVersion int64
 		if _, scanErr := fmt.Sscanf(clientKeyVersionStr, "%d", &clientKeyVersion); scanErr == nil {
 			if clientKeyVersion < currentState.EncryptionKeyVersion {
@@ -547,9 +581,19 @@ func (h *Handlers) postDatabaseBlob(c echo.Context, rec *blobUploadRecord) error
 	// concurrent upload that raced past the pre-checks above loses here and its
 	// temp file is discarded instead of overwriting the blob. Downloads take the
 	// same lock, so they see old metadata with old bytes or new with new.
+	var replacedPosition int64
 	newVersion, err := h.commitBlob(ctx, blob.SpaceID, tempPath, blob.BlobPath, uploadOrigin(outOfBand), mutationVersion, func() (int64, error) {
+		replaced, replacedErr := h.services.Space.GetSyncState(ctx, userID, blob.SpaceID)
+		if replacedErr != nil {
+			return 0, replacedErr
+		}
+		replacedPosition = replaced.SnapshotMutationVersion
 		if clientVersion >= 0 {
 			return h.services.Space.UpdateSyncStateCAS(ctx, userID, blob.SpaceID, hash, int64(len(data)), mutationVersion, clientVersion)
+		}
+		// No compare-and-swap without a base version: repeat the guard here.
+		if mutationVersion < replacedPosition {
+			return 0, domain.ErrSyncVersionConflict
 		}
 		logger.Warn().
 			Str("space_id", blob.SpaceID).
@@ -614,7 +658,8 @@ func (h *Handlers) postDatabaseBlob(c echo.Context, rec *blobUploadRecord) error
 			Msg("Space blob data format raised")
 	}
 
-	if !outOfBand && stateErr == nil {
+	h.checkSnapshotWentBack(c, blob.SpaceID, replacedPosition, mutationVersion, newVersion)
+	if !outOfBand {
 		h.checkSnapshotShrink(c, blob.SpaceID, currentState.SnapshotSizeBytes, int64(len(data)), newVersion)
 	}
 

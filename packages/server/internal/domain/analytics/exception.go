@@ -30,6 +30,7 @@ var (
 	// explicit restore from the server-side history.
 	ErrCodeSnapshotShrink   = ErrorCode{"snapshot_shrink"}
 	ErrCodeSnapshotRestored = ErrorCode{"snapshot_restored"}
+	ErrCodeSnapshotWentBack = ErrorCode{"snapshot_went_back"}
 )
 
 // String returns the wire value.
