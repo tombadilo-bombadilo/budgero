@@ -8,9 +8,9 @@
  * is also recomputed fully and compared), asserts that the snapshot was used,
  * and compares against a read with the snapshot switched off.
  */
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import initSqlJs from 'sql.js';
 import path from 'node:path';
+import initSqlJs from 'sql.js';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   NodeSqlJsAdapter,
   ServiceManager,
@@ -21,6 +21,7 @@ import {
   type Services,
 } from '../src';
 import { WebDatabaseAdapter } from '../src/database/web-adapter.js';
+import { firstDifference } from '../src/services/monthly-budgets/snapshot/compare.js';
 import {
   addCreditLine,
   availableThrough,
@@ -32,7 +33,6 @@ import {
   toMonthIndex,
   type BudgetData,
 } from '../src/services/monthly-budgets/snapshot/model.js';
-import { firstDifference } from '../src/services/monthly-budgets/snapshot/compare.js';
 
 // ------------------------------------------------------------------ pure model
 
