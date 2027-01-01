@@ -9,6 +9,10 @@ const OFFICIAL_RATE_REFRESH_PREFIX = 'budgero:official-rate-refresh:';
 /** Wait this long after the last ledger change before the accounts are trued up. */
 const TRUE_UP_SETTLE_MS = 150;
 
+/** This device is behind the server: look again after this long, then twice as long. */
+const BEHIND_RETRY_MS = 3_000;
+const BEHIND_RETRY_MAX_MS = 5 * 60_000;
+
 /** Everything that shows a converted amount or a balance. */
 const REVALUED_QUERY_KEYS = [
   ['transactions'],
@@ -60,6 +64,16 @@ export function RateResync() {
     let dailyRunDone = false;
     let trueUpTimer: ReturnType<typeof setTimeout> | undefined;
     let trueUpWaiting = false;
+    let behindTimer: ReturnType<typeof setTimeout> | undefined;
+    let behindRetryMs = BEHIND_RETRY_MS;
+
+    // The missing changes are on their way (or the server can't be reached).
+    const retryWhenCaughtUp = () => {
+      if (cancelled) return;
+      if (behindTimer) clearTimeout(behindTimer);
+      behindTimer = setTimeout(() => void resync(), behindRetryMs);
+      behindRetryMs = Math.min(behindRetryMs * 2, BEHIND_RETRY_MAX_MS);
+    };
 
     const scheduleTrueUp = () => {
       if (cancelled) return;
@@ -112,6 +126,13 @@ export function RateResync() {
         !cancelled && runtime.getActiveSpaceId() === spaceId && runtime.services() === services;
       running = true;
       try {
+        // Never publish from an old copy: a tab that slept is behind the
+        // server until it has caught up.
+        if (!(await runtime.prepareDerivedUpload())) {
+          retryWhenCaughtUp();
+          return;
+        }
+        if (!isCurrent()) return;
         let changed = 0;
         let refreshedOfficialRates = false;
         const refreshKey = `${spaceId}:${budgetId}:${getTodayISO()}`;
@@ -145,9 +166,11 @@ export function RateResync() {
         if (refreshedOfficialRates || changed > 0) {
           // These service calls bypass the mutation executor and therefore
           // have no mutation-log entry or automatic local/snapshot persist.
-          await runtime.finalizeOutOfBandMutation({ uploadSnapshot: true });
+          const published = await runtime.publishDerivedData();
           if (!isCurrent()) return;
-          if (refreshedOfficialRates) {
+          if (published) behindRetryMs = BEHIND_RETRY_MS;
+          else retryWhenCaughtUp();
+          if (published && refreshedOfficialRates) {
             lastOfficialRefreshKey.current = refreshKey;
             try {
               window.localStorage.setItem(refreshStorageKey, refreshKey);
@@ -177,6 +200,7 @@ export function RateResync() {
     return () => {
       cancelled = true;
       if (trueUpTimer) clearTimeout(trueUpTimer);
+      if (behindTimer) clearTimeout(behindTimer);
       unsubscribe();
       window.removeEventListener('online', resync);
     };

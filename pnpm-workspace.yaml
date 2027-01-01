@@ -23,7 +23,7 @@ overrides:
   postcss-selector-parser@<6.1.5: ^6.1.5
   terser@<5.51.3: ^5.51.3
   js-yaml@^3.0.0: ^3.15.2
-  js-yaml@^4.0.0: ^4.3.2
+  js-yaml@^4.0.0: ^4.3.3
   '@babel/plugin-transform-modules-systemjs@<7.29.4': ^7.29.4
   '@clerk/clerk-react@<5.61.6': ^5.61.7
   '@clerk/shared@<3.47.5': ^3.47.7
@@ -43,6 +43,7 @@ overrides:
   semver@^7.0.0: ^7.8.6
   fast-uri@<3.1.6: ^3.1.6
   flatted@<3.4.2: ^3.4.2
+  glob@^14.0.0: ^15.0.14
   handlebars@<4.7.10: ^4.7.10
   hono@<4.13.26: ^4.13.26
   js-cookie@<3.0.6: ^3.0.6
@@ -52,6 +53,7 @@ overrides:
   minimatch@<3.1.4: ^3.1.4
   minimatch@^5.0.0: ^5.1.8
   minimatch@^9.0.0: ^9.0.7
+  minimatch@^11.0.0: ^11.0.25
   parse5@<8.1.1: ^8.1.1
   picomatch@<2.3.2: ^2.3.2
   picomatch@<4.0.4: ^4.0.4
@@ -71,6 +73,7 @@ overrides:
   uuid@<11.1.1: ^11.1.1
   vite@<5.4.20: ^5.4.21
   vite@<6.4.6: ^6.4.6
+  ws@^8.0.0: ^8.23.4
   yaml@<1.10.3: ^1.10.3
   yaml@<2.8.3: ^2.8.3
 

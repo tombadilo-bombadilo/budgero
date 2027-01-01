@@ -491,6 +491,12 @@ export class RuntimeCoordinator {
   /**
    * Reseed in-memory sync cursor and blob version from authoritative server state.
    *
+   * ONLY after the whole local database was replaced (a restored backup). It
+   * moves the cursor to the end of the log, so every change this device has
+   * not applied yet is skipped for good. Until 1.30.1 the daily rate refresh
+   * did that too: a tab that woke up behind the log lost the changes made
+   * elsewhere (2026-12-21).
+   *
    * When the state is unavailable (missing dep, null response, absent
    * mutation_version, or a thrown error — all of which a transient server
    * hiccup can produce), the cursor is LEFT UNTOUCHED. It used to be cleared
@@ -550,6 +556,47 @@ export class RuntimeCoordinator {
     }
   }
 
+  /**
+   * May this device publish data it derived from the ledger (the daily rate
+   * refresh)? Only from the newest state: a tab that slept through changes
+   * would publish an old copy, and could replace an import or a receipt that
+   * another device put in a newer out-of-band snapshot.
+   *
+   * Asks the server, because after a sleep the socket can still look open.
+   * When this device is behind, it starts what is missing (log catch-up or
+   * snapshot download) and returns false; the caller tries again later.
+   */
+  async prepareDerivedUpload(): Promise<boolean> {
+    const ctx = this.activeContext;
+    const spaceId = this.getActiveSpaceId();
+    if (!ctx || !spaceId) return false;
+    if (!this.deps.getDatabaseState) return true;
+
+    let state: Awaited<ReturnType<NonNullable<typeof this.deps.getDatabaseState>>>;
+    try {
+      state = await this.deps.getDatabaseState(spaceId);
+    } catch {
+      return false;
+    }
+    if (ctx !== this.activeContext) return false;
+    if (!state) return true; // no snapshot on the server yet: nothing to be behind of
+    if (typeof state.mutation_version !== 'number') return false;
+
+    const localBlob = ctx.dbSync.getBlobVersion() ?? 0;
+    if ((state.out_of_band_version ?? 0) > localBlob) {
+      this.handleRemoteBlobVersion(spaceId, state.out_of_band_version!);
+      return false;
+    }
+    if (state.mutation_version > ctx.sync.getLocalVersion()) {
+      ctx.sync.requestCatchUp();
+      return false;
+    }
+    // A newer snapshot whose content is all in the log we already applied:
+    // only its version is news. Without it the upload would conflict.
+    if (state.version > localBlob) ctx.dbSync.setBlobVersion(state.version);
+    return true;
+  }
+
   addToSyncQueue(mutation: MutationPayload): void {
     void this.activeContext?.offlineQueue.add(mutation).catch((error) => {
       this.log('warn', 'Failed to enqueue mutation', {
@@ -578,7 +625,7 @@ export class RuntimeCoordinator {
     return this.activeContext?.offlineQueue.peekQueueLength() ?? 0;
   }
 
-  async save(options?: { outOfBand?: boolean }): Promise<void> {
+  async save(options?: { outOfBand?: boolean; failOnConflict?: boolean }): Promise<void> {
     await this.activeContext?.dbSync.upload(options);
     this.hasLocalChangesSinceLastDownload = false;
   }
