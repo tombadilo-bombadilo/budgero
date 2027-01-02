@@ -146,7 +146,11 @@ export function DraggableBudgetTable({
       if (row.isGroup) return row;
       const delta = activityDeltaByCategory.get(row.categoryId);
       if (!delta) return row;
-      return { ...row, displayActivity: asMilli(row.activity + delta) };
+      return {
+        ...row,
+        displayActivity: asMilli(row.activity + delta),
+        displayAvailable: asMilli(row.available + delta),
+      };
     });
   }, [data, activityDeltaByCategory]);
   const adjustedTotalsData = useMemo(() => {
@@ -156,7 +160,11 @@ export function DraggableBudgetTable({
       if (row.isGroup) return row;
       const delta = activityDeltaByCategory.get(row.categoryId);
       if (!delta) return row;
-      return { ...row, displayActivity: asMilli(row.activity + delta) };
+      return {
+        ...row,
+        displayActivity: asMilli(row.activity + delta),
+        displayAvailable: asMilli(row.available + delta),
+      };
     });
   }, [totalsData, unfilteredData, data, activityDeltaByCategory]);
   const isTableLayout = layoutVariant === 'mobile-table';
@@ -390,7 +398,7 @@ export function DraggableBudgetTable({
         const current = totals.get(row.parentId) || { assigned: 0, activity: 0, available: 0 };
         current.assigned += row.assigned;
         current.activity += row.displayActivity ?? row.activity;
-        current.available += row.available;
+        current.available += row.displayAvailable ?? row.available;
         const target = getMonthlyTarget(row);
         if (target !== null) {
           current.target = (current.target ?? 0) + target;

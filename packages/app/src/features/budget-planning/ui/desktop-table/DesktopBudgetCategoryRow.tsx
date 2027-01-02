@@ -105,9 +105,11 @@ export function DesktopBudgetCategoryRow({
     currentMonth,
   ]);
 
+  const shownAvailable = row.displayAvailable ?? row.available;
+
   const availableSignClass = useMemo(() => {
     // Negative always takes precedence - always red
-    if (row.available < 0) {
+    if (shownAvailable < 0) {
       return 'text-red-600 dark:text-red-300';
     }
 
@@ -116,8 +118,8 @@ export function DesktopBudgetCategoryRow({
       if (goalColor) return goalColor;
     }
 
-    return row.available > 0 ? 'text-foreground' : 'text-muted-foreground';
-  }, [goalProgress, row.available]);
+    return shownAvailable > 0 ? 'text-foreground' : 'text-muted-foreground';
+  }, [goalProgress, shownAvailable]);
 
   const handleMove = async () => {
     if (!onMoveMoney) return;
@@ -352,15 +354,15 @@ export function DesktopBudgetCategoryRow({
       </TableCell>
       <TableCell className={cn('align-middle text-right py-1.5', !showTarget && 'pr-6')}>
         <div className={`flex ${rowMinH} items-center justify-end gap-2`}>
-          {row.available > 0 && row.fundingBreakdown !== undefined ? (
+          {shownAvailable > 0 && row.fundingBreakdown !== undefined ? (
             <CCPaymentCoverPopover
-              available={row.available}
+              available={shownAvailable}
               ccCategoryId={row.categoryId}
               budgetId={selectedBudgetId}
               globalLocalizer={globalLocalizer}
               triggerClassName={`inline-flex ${rowMinH} items-center rounded-md px-2 font-mono text-sm`}
             />
-          ) : row.available > 0 && onMoveMoney ? (
+          ) : shownAvailable > 0 && onMoveMoney ? (
             <Popover
               open={movePopoverOpen}
               onOpenChange={(open) => {
@@ -381,7 +383,7 @@ export function DesktopBudgetCategoryRow({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <PlanningAnimatedNumber
-                    value={row.available}
+                    value={shownAvailable}
                     formatter={formatAmount}
                     className="tabular-nums"
                   />
@@ -438,9 +440,9 @@ export function DesktopBudgetCategoryRow({
                 </div>
               </PopoverContent>
             </Popover>
-          ) : row.available < 0 && onMoveMoney ? (
+          ) : shownAvailable < 0 && onMoveMoney ? (
             <CoverOverspendingPopover
-              available={row.available}
+              available={shownAvailable}
               categoryId={row.categoryId}
               budgetId={selectedBudgetId}
               month={currentMonth}
@@ -451,7 +453,7 @@ export function DesktopBudgetCategoryRow({
             />
           ) : (
             <PlanningAnimatedNumber
-              value={row.available}
+              value={shownAvailable}
               formatter={formatAmount}
               className={cn(
                 `inline-flex ${rowMinH} items-center rounded-md px-2 font-mono text-sm tabular-nums`,

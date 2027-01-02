@@ -94,7 +94,11 @@ export function DesktopBudgetTableView({
       if (row.isGroup) return row;
       const delta = activityDeltaByCategory.get(row.categoryId);
       if (!delta) return row;
-      return { ...row, displayActivity: asMilli(row.activity + delta) };
+      return {
+        ...row,
+        displayActivity: asMilli(row.activity + delta),
+        displayAvailable: asMilli(row.available + delta),
+      };
     });
   }, [data, activityDeltaByCategory]);
 
@@ -111,6 +115,7 @@ export function DesktopBudgetTableView({
       const current = next.get(row.parentId);
       if (current) {
         current.activity += delta;
+        current.available += delta;
       }
     }
     return next;
