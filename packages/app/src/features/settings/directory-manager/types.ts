@@ -72,6 +72,8 @@ export interface DirectoryManagerConfig<
   getKey: (item: TItem) => TKey;
   getName: (item: TItem) => string;
   getUsageCount: (item: TItem) => number;
+  /** Optional handler making non-zero usage counts clickable (e.g. inspect transactions). */
+  onUsageClick?: (item: TItem) => void;
   emptyDraft: TDraft;
   draftFromItem: (item: TItem) => TDraft;
   prepareDraft: (draft: TDraft) => DirectoryDraftResult<TDraft>;

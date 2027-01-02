@@ -6,7 +6,7 @@ import { Input } from '@shared/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@shared/ui/table';
 import { Spinner } from '@shared/ui/spinner';
 import { InlineLoadingRow } from '@shared/ui/InlineLoadingRow';
-import { Pencil, Save, Trash2, X } from 'lucide-react';
+import { ExternalLink, Pencil, Save, Trash2, X } from 'lucide-react';
 import type { DirectoryManagerConfig } from './types';
 
 interface DirectoryTableProps<
@@ -202,7 +202,22 @@ export function DirectoryTable<
                         </span>
                       )}
                     </TableCell>
-                    <TableCell>{usageCount === 0 ? t`Not used yet` : usageLabel}</TableCell>
+                    <TableCell>
+                      {usageCount === 0 ? (
+                        t`Not used yet`
+                      ) : config.onUsageClick ? (
+                        <button
+                          type="button"
+                          onClick={() => config.onUsageClick?.(item)}
+                          className="inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline text-foreground cursor-pointer"
+                        >
+                          <span>{usageLabel}</span>
+                          <ExternalLink className="h-3 w-3 text-muted-foreground" />
+                        </button>
+                      ) : (
+                        usageLabel
+                      )}
+                    </TableCell>
                     <TableCell className="text-right">
                       {isEditing ? (
                         <div className="flex justify-end gap-2">
