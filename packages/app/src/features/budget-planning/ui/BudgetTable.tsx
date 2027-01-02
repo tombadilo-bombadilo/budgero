@@ -1,40 +1,38 @@
-import { Trans, useLingui } from '@lingui/react/macro';
-import { toast } from 'sonner';
 import type { CategoryDeleteBlock, CategoryDeletionImpact } from '@budgero/core/browser';
 import { useAccounts } from '@entities/account/api/useAccounts';
+import { useBudgetTableState } from '@features/budget-planning/api/useBudgetTableState';
+import { useBudgetViews } from '@features/budget-views/api/useBudgetViews';
+import type { BudgetViewGroupOption } from '@features/budget-views/ui/BudgetViewDialog';
+import { BudgetViewMenu } from '@features/budget-views/ui/BudgetViewMenu';
+import { HIDDEN_CATEGORIES_GROUP_NAME } from '@features/category-management/api/useHideCategory';
 import { describeDeleteBlock } from '@features/category-management/lib/delete-block';
+import { useLingui } from '@lingui/react/macro';
+import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
+import { cn } from '@shared/lib/utils';
+import { useRuntime } from '@shared/runtime/runtime-provider';
+import { useUiStore } from '@shared/store/useUiStore';
 import {
-  useState,
+  useCallback,
   useEffect,
   useMemo,
-  useCallback,
   useRef,
+  useState,
   type CSSProperties,
   type MouseEvent,
 } from 'react';
-import { cn } from '@shared/lib/utils';
-import { Plus } from 'lucide-react';
-import { Button } from '@shared/ui/button';
-import { useUiStore } from '@shared/store/useUiStore';
-import { useRuntime } from '@shared/runtime/runtime-provider';
-import { useBudgetTableState } from '@features/budget-planning/api/useBudgetTableState';
-import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
-import { useBudgetViews } from '@features/budget-views/api/useBudgetViews';
-import { BudgetViewMenu } from '@features/budget-views/ui/BudgetViewMenu';
-import type { BudgetViewGroupOption } from '@features/budget-views/ui/BudgetViewDialog';
-import { HIDDEN_CATEGORIES_GROUP_NAME } from '@features/category-management/api/useHideCategory';
-import { SearchAndFilterControls } from './SearchAndFilterControls';
-import { EmptyStateDisplay } from './EmptyStateDisplay';
-import { DraggableBudgetTable } from './DraggableBudgetTable';
+import { toast } from 'sonner';
 import type { BudgetRow } from '../lib/budget-transforms';
 import { CCPaymentActivityDialog } from './CCPaymentActivityDialog';
+import { DraggableBudgetTable } from './DraggableBudgetTable';
+import { EmptyStateDisplay } from './EmptyStateDisplay';
+import { SearchAndFilterControls } from './SearchAndFilterControls';
 import {
   BudgetModals,
-  useCategorySelection,
   useCategoryOperations,
-  useSwipeMonth,
+  useCategorySelection,
   useStickyHeaderHeight,
   useStickyToolbarOffset,
+  useSwipeMonth,
   type BudgetTableProps,
   type BudgetTableToolbarControls,
   type CategoryModalState,
@@ -592,21 +590,6 @@ export function BudgetTable({
           />
         )}
       </div>
-
-      {/* Add Category Group Button (mobile-table places a round + next to the filter) */}
-      {!hideAddCategoryGroup && layoutVariant !== 'mobile-table' && (
-        <Button
-          onClick={handleAddCategoryGroup}
-          variant="ghost"
-          size="sm"
-          className="mb-1.5 mt-0.5 h-7 justify-start gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
-        >
-          <Trans>
-            <Plus className="h-3.5 w-3.5" />
-            Add Category Group
-          </Trans>
-        </Button>
-      )}
 
       {/* Budget Table Card Wrapper (swipe to change month) */}
       <div
