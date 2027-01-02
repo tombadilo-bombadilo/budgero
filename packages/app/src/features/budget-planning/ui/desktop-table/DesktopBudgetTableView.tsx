@@ -1,4 +1,4 @@
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 /**
  * Desktop Budget Table View Component
  *
@@ -8,18 +8,30 @@ import { Trans } from '@lingui/react/macro';
 import { useMemo, type MouseEvent } from 'react';
 import { DndContext, closestCenter } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { ChevronDown } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@shared/ui/dropdown-menu';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@shared/ui/table';
+import { asMilli } from '@shared/lib/currency/milli';
 import { cn } from '@shared/lib/utils';
 import { useCompactBudgetRows } from '@shared/hooks/useUserPreferences';
 import { useUiStore } from '@shared/store/useUiStore';
 import { restrictToVerticalAxis } from '@shared/lib/dnd-modifiers';
 import type { BudgetRow } from '../../lib/budget-transforms';
+import {
+  useActivityDeltas,
+  useActivityVisibilityOptions,
+} from '../../lib/useActivityVisibilityOptions';
 import { DesktopBudgetGroupRow, SortableDesktopBudgetGroupRow } from './DesktopBudgetGroupRow';
 import {
   DesktopBudgetCategoryRow,
   SortableDesktopBudgetCategoryRow,
 } from './DesktopBudgetCategoryRow';
-import type { DesktopBudgetTableViewProps } from './types';
+import type { BudgetGroupTotals, DesktopBudgetTableViewProps } from './types';
 import { getAmountInsets } from './utils';
 
 export function DesktopBudgetTableView({
@@ -51,18 +63,72 @@ export function DesktopBudgetTableView({
   overId,
   isUpdatingGroup = false,
   isDeletingGroup = false,
+  activityManaged = false,
 }: DesktopBudgetTableViewProps) {
+  const { t } = useLingui();
   const { data: compact = true } = useCompactBudgetRows();
   const showTarget = useUiStore((state) => state.showBudgetTargetColumn);
   const showGoalBar = useUiStore((state) => state.showBudgetGoalBars);
+
+  const {
+    includeScheduledTransactions,
+    setIncludeScheduledTransactions,
+    includeRecurrentTransactions,
+    setIncludeRecurrentTransactions,
+  } = useActivityVisibilityOptions();
+
+  const rawDeltas = useActivityDeltas(
+    selectedBudgetId,
+    currentMonth,
+    includeScheduledTransactions,
+    includeRecurrentTransactions
+  );
+  const activityDeltaByCategory = useMemo(
+    () => (activityManaged ? new Map<number, number>() : rawDeltas),
+    [activityManaged, rawDeltas]
+  );
+
+  const adjustedData = useMemo(() => {
+    if (activityDeltaByCategory.size === 0) return data;
+    return data.map((row) => {
+      if (row.isGroup) return row;
+      const delta = activityDeltaByCategory.get(row.categoryId);
+      if (!delta) return row;
+      return {
+        ...row,
+        displayActivity: asMilli(row.activity + delta),
+        displayAvailable: asMilli(row.available + delta),
+      };
+    });
+  }, [data, activityDeltaByCategory]);
+
+  const adjustedGroupTotals = useMemo(() => {
+    if (activityDeltaByCategory.size === 0) return groupTotals;
+    const next = new Map<string, BudgetGroupTotals>();
+    for (const [groupId, totals] of groupTotals) {
+      next.set(groupId, { ...totals });
+    }
+    for (const row of data) {
+      if (row.isGroup || !row.parentId) continue;
+      const delta = activityDeltaByCategory.get(row.categoryId);
+      if (!delta) continue;
+      const current = next.get(row.parentId);
+      if (current) {
+        current.activity += delta;
+        current.available += delta;
+      }
+    }
+    return next;
+  }, [data, groupTotals, activityDeltaByCategory]);
+
   const filteredData = useMemo(
     () =>
-      data.filter((row) => {
+      adjustedData.filter((row) => {
         if (row.isGroup) return true;
         if (!row.parentId) return true;
         return !collapsedGroups.has(row.parentId);
       }),
-    [data, collapsedGroups]
+    [adjustedData, collapsedGroups]
   );
 
   const amountInsets = getAmountInsets(showTarget);
@@ -88,7 +154,34 @@ export function DesktopBudgetTableView({
             amountInsets.activity
           )}
         >
-          <Trans>Activity</Trans>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label={t`Activity display options`}
+                className="inline-flex items-center justify-end gap-1 rounded-sm uppercase tracking-wide hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Trans>Activity</Trans>
+                <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72">
+              <DropdownMenuCheckboxItem
+                checked={includeScheduledTransactions}
+                onCheckedChange={(checked) => setIncludeScheduledTransactions(checked === true)}
+                onSelect={(e) => e.preventDefault()}
+              >
+                <Trans>Include Scheduled transactions</Trans>
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={includeRecurrentTransactions}
+                onCheckedChange={(checked) => setIncludeRecurrentTransactions(checked === true)}
+                onSelect={(e) => e.preventDefault()}
+              >
+                <Trans>Include Recurrent transactions</Trans>
+              </DropdownMenuCheckboxItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </TableHead>
         <TableHead className={cn(headClass, 'w-[160px] text-right', amountInsets.available)}>
           <Trans>Available</Trans>
@@ -127,7 +220,7 @@ export function DesktopBudgetTableView({
             if (item.isGroup) {
               const groupProps = {
                 row: item,
-                totals: groupTotals.get(item.id),
+                totals: adjustedGroupTotals.get(item.id),
                 showGroupPercent,
                 isCollapsed: collapsedGroups.has(item.id),
                 onToggle: () => onToggleGroup(item.id),

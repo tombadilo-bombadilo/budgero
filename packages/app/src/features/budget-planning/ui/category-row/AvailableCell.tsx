@@ -67,19 +67,20 @@ export function AvailableCell({
   amountWrapperClassName,
 }: AvailableCellProps) {
   const formatAmount = useFormatMaskedMilli(globalLocalizer);
+  const shownAvailable = item.displayAvailable ?? item.available;
 
   const amount =
-    item.available > 0 && item.fundingBreakdown !== undefined ? (
+    shownAvailable > 0 && item.fundingBreakdown !== undefined ? (
       <CCPaymentCoverPopover
-        available={item.available}
+        available={shownAvailable}
         ccCategoryId={item.categoryId}
         budgetId={selectedBudgetId}
         globalLocalizer={globalLocalizer}
         triggerClassName={triggerClassName}
       />
-    ) : item.available > 0 && onMoveMoney ? (
+    ) : shownAvailable > 0 && onMoveMoney ? (
       <MoveMoneyPopover
-        available={item.available}
+        available={shownAvailable}
         categoryId={item.categoryId}
         selectedBudgetId={selectedBudgetId}
         currentMonth={currentMonth}
@@ -94,9 +95,9 @@ export function AvailableCell({
         initMovePopover={initMovePopover}
         triggerClassName={triggerClassName}
       />
-    ) : item.available < 0 && onMoveMoney ? (
+    ) : shownAvailable < 0 && onMoveMoney ? (
       <CoverOverspendingPopover
-        available={item.available}
+        available={shownAvailable}
         categoryId={item.categoryId}
         budgetId={selectedBudgetId}
         month={currentMonth}
@@ -107,7 +108,7 @@ export function AvailableCell({
       />
     ) : (
       <PlanningAnimatedNumber
-        value={item.available}
+        value={shownAvailable}
         formatter={formatAmount}
         className={fallbackClassName}
       />

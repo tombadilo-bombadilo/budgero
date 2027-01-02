@@ -21,6 +21,10 @@ vi.mock('@entities/transaction/api/useTransactions', () => ({
   useTransactionsByCategoryAndMonth: () => ({ data: mock.transactions, isLoading: false }),
   useDeleteTransaction: () => ({ mutateAsync: vi.fn() }),
 }));
+vi.mock('@entities/recurring/api/useRecurringTransactions', () => ({
+  useProjectedTransactions: () => ({ data: [] }),
+  useRecurringTemplates: () => ({ data: [] }),
+}));
 vi.mock('@features/transactions/api/useTransactionCellCommit', () => ({
   useTransactionCellCommit: () => ({ mutate: vi.fn() }),
 }));

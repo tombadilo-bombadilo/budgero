@@ -105,9 +105,11 @@ export function DesktopBudgetCategoryRow({
     currentMonth,
   ]);
 
+  const shownAvailable = row.displayAvailable ?? row.available;
+
   const availableSignClass = useMemo(() => {
     // Negative always takes precedence - always red
-    if (row.available < 0) {
+    if (shownAvailable < 0) {
       return 'text-red-600 dark:text-red-300';
     }
 
@@ -116,8 +118,8 @@ export function DesktopBudgetCategoryRow({
       if (goalColor) return goalColor;
     }
 
-    return row.available > 0 ? 'text-foreground' : 'text-muted-foreground';
-  }, [goalProgress, row.available]);
+    return shownAvailable > 0 ? 'text-foreground' : 'text-muted-foreground';
+  }, [goalProgress, shownAvailable]);
 
   const handleMove = async () => {
     if (!onMoveMoney) return;
@@ -321,41 +323,46 @@ export function DesktopBudgetCategoryRow({
         </div>
       </TableCell>
       <TableCell className="hidden align-middle text-right py-1.5 @[700px]/budget-table:table-cell">
-        <button
-          type="button"
-          data-testid={`activity-${row.name.toLowerCase().replace(/\s+/g, '-')}`}
-          className={cn(
-            `inline-flex ${rowMinH} items-center justify-end gap-1 rounded-md px-2 font-mono text-sm transition-colors hover:bg-muted/40 hover:text-primary`,
-            row.activity < 0
-              ? 'text-red-600'
-              : row.activity > 0
-                ? 'text-green-600'
-                : 'text-muted-foreground'
-          )}
-          onClick={(e) => {
-            e.stopPropagation();
-            onActivityClick(row.categoryId, row.name);
-          }}
-        >
-          <PlanningAnimatedNumber
-            value={Math.abs(row.activity)}
-            formatter={formatAmount}
-            className="tabular-nums"
-          />
-          <ExternalLink className="h-3 w-3 text-muted-foreground" />
-        </button>
+        {(() => {
+          const shownActivity = row.displayActivity ?? row.activity;
+          return (
+            <button
+              type="button"
+              data-testid={`activity-${row.name.toLowerCase().replace(/\s+/g, '-')}`}
+              className={cn(
+                `inline-flex ${rowMinH} items-center justify-end gap-1 rounded-md px-2 font-mono text-sm transition-colors hover:bg-muted/40 hover:text-primary`,
+                shownActivity < 0
+                  ? 'text-red-600'
+                  : shownActivity > 0
+                    ? 'text-green-600'
+                    : 'text-muted-foreground'
+              )}
+              onClick={(e) => {
+                e.stopPropagation();
+                onActivityClick(row.categoryId, row.name);
+              }}
+            >
+              <PlanningAnimatedNumber
+                value={Math.abs(shownActivity)}
+                formatter={formatAmount}
+                className="tabular-nums"
+              />
+              <ExternalLink className="h-3 w-3 text-muted-foreground" />
+            </button>
+          );
+        })()}
       </TableCell>
       <TableCell className={cn('align-middle text-right py-1.5', !showTarget && 'pr-6')}>
         <div className={`flex ${rowMinH} items-center justify-end gap-2`}>
-          {row.available > 0 && row.fundingBreakdown !== undefined ? (
+          {shownAvailable > 0 && row.fundingBreakdown !== undefined ? (
             <CCPaymentCoverPopover
-              available={row.available}
+              available={shownAvailable}
               ccCategoryId={row.categoryId}
               budgetId={selectedBudgetId}
               globalLocalizer={globalLocalizer}
               triggerClassName={`inline-flex ${rowMinH} items-center rounded-md px-2 font-mono text-sm`}
             />
-          ) : row.available > 0 && onMoveMoney ? (
+          ) : shownAvailable > 0 && onMoveMoney ? (
             <Popover
               open={movePopoverOpen}
               onOpenChange={(open) => {
@@ -376,7 +383,7 @@ export function DesktopBudgetCategoryRow({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <PlanningAnimatedNumber
-                    value={row.available}
+                    value={shownAvailable}
                     formatter={formatAmount}
                     className="tabular-nums"
                   />
@@ -433,9 +440,9 @@ export function DesktopBudgetCategoryRow({
                 </div>
               </PopoverContent>
             </Popover>
-          ) : row.available < 0 && onMoveMoney ? (
+          ) : shownAvailable < 0 && onMoveMoney ? (
             <CoverOverspendingPopover
-              available={row.available}
+              available={shownAvailable}
               categoryId={row.categoryId}
               budgetId={selectedBudgetId}
               month={currentMonth}
@@ -446,7 +453,7 @@ export function DesktopBudgetCategoryRow({
             />
           ) : (
             <PlanningAnimatedNumber
-              value={row.available}
+              value={shownAvailable}
               formatter={formatAmount}
               className={cn(
                 `inline-flex ${rowMinH} items-center rounded-md px-2 font-mono text-sm tabular-nums`,
