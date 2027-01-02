@@ -92,4 +92,6 @@ export interface DesktopBudgetTableViewProps {
   overId: string | null;
   isUpdatingGroup?: boolean;
   isDeletingGroup?: boolean;
+  /** True when the parent already adjusted row.activity for scheduled/recurrent toggles. */
+  activityManaged?: boolean;
 }

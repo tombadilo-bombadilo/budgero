@@ -74,6 +74,12 @@ export interface BudgetRow {
   creditActivity?: MilliUnits;
   /** For CC Payment categories: credit-overspend events that created the debt. */
   debtBreakdown?: DebtSource[];
+  /**
+   * Display-only activity after applying the Activity visibility toggles
+   * (future scheduled / recurrent). `activity` always holds the real budget
+   * value so goal progress and available calculations are never distorted.
+   */
+  displayActivity?: MilliUnits;
 }
 
 /**

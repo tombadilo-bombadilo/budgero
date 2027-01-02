@@ -1,10 +1,21 @@
-import React from 'react';
-import { render, screen, within } from '@testing-library/react';
-import { GoalPurpose, GoalType, type Goal, type GetMonthlyBudgetRow } from '@budgero/core/browser';
+import { GoalPurpose, GoalType, type GetMonthlyBudgetRow, type Goal } from '@budgero/core/browser';
 import { useUiStore } from '@shared/store/useUiStore';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { getMonthlyTarget, getTargetFundedPercent, type BudgetGroupTotals, type Sensors } from '.';
 import { transformBudgetRows, type BudgetRow } from '../../lib/budget-transforms';
 import { DesktopBudgetTableView } from './DesktopBudgetTableView';
-import { getMonthlyTarget, getTargetFundedPercent, type BudgetGroupTotals, type Sensors } from '.';
+
+const mocks = vi.hoisted(() => ({
+  allTransactions: [] as Record<string, unknown>[],
+  projectedTransactions: [] as Record<string, unknown>[],
+  recurringTemplates: [] as Record<string, unknown>[],
+}));
+
+vi.mock('@shared/lib/date-utils', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@shared/lib/date-utils')>();
+  return { ...actual, getTodayISO: () => '2026-10-15' };
+});
 
 vi.mock('@features/budget-planning/ui/AvailableInfoPopover', () => ({
   AvailableInfoPopover: () => null,
@@ -20,6 +31,15 @@ vi.mock('@entities/budget/api/useGoalFundingSettings', () => ({
 
 vi.mock('@shared/hooks/useUserPreferences', () => ({
   useCompactBudgetRows: () => ({ data: false }),
+}));
+
+vi.mock('@entities/transaction/api/queries', () => ({
+  useAllTransactionsAnalytics: () => ({ data: mocks.allTransactions }),
+}));
+
+vi.mock('@entities/recurring/api/useRecurringTransactions', () => ({
+  useProjectedTransactions: () => ({ data: mocks.projectedTransactions }),
+  useRecurringTemplates: () => ({ data: mocks.recurringTemplates }),
 }));
 
 const MONTH = '2026-10';
@@ -194,5 +214,168 @@ describe('Goal progress bars', () => {
       'aria-valuenow',
       '83'
     );
+  });
+});
+
+describe('DesktopBudgetTableView Activity options', () => {
+  // Base budget rows: Rent activity includes -$200 past + -$100 future scheduled = -$300;
+  // Phone activity is -$10 past; Misc is 0.
+  const activityRows = transformBudgetRows(
+    [
+      { ...budgetRow(1, 'Rent', 1_000_000), Activity: -300_000 as GetMonthlyBudgetRow['Activity'] },
+      { ...budgetRow(2, 'Phone', 50_000), Activity: -10_000 as GetMonthlyBudgetRow['Activity'] },
+      budgetRow(3, 'Misc', 0),
+    ],
+    [],
+    MONTH
+  );
+
+  beforeEach(() => {
+    localStorage.removeItem('budget-activity-include-scheduled-transactions');
+    localStorage.removeItem('budget-activity-include-recurrent-transactions');
+    mocks.allTransactions = [
+      // Past transaction (must never be subtracted).
+      { Date: '2026-10-10', CategoryID: 1, InflowConverted: 0, OutflowConverted: 200_000 },
+      // Scheduled transaction within current month.
+      { Date: '2026-10-20', CategoryID: 1, InflowConverted: 0, OutflowConverted: 100_000 },
+      // Scheduled transaction in a different month (ignored).
+      { Date: '2026-11-05', CategoryID: 1, InflowConverted: 0, OutflowConverted: 999_000 },
+    ];
+    mocks.projectedTransactions = [
+      // Past/today projected occurrence (ignored — only future > 2026-10-15).
+      {
+        Date: '2026-10-15',
+        CategoryID: 1,
+        Category: 'Rent',
+        RecurringTransactionID: 10,
+        InflowConverted: 0,
+        OutflowConverted: 500_000,
+      },
+      // Future regular projected occurrence for Rent (-$50).
+      {
+        Date: '2026-10-25',
+        CategoryID: 1,
+        Category: 'Rent',
+        RecurringTransactionID: 11,
+        InflowConverted: 0,
+        OutflowConverted: 50_000,
+      },
+      // Future split projected occurrence contributing -$20 to Phone and -$15 to Misc.
+      {
+        Date: '2026-10-28',
+        CategoryID: null,
+        Category: 'Split',
+        RecurringTransactionID: 12,
+        InflowConverted: 0,
+        OutflowConverted: 35_000,
+      },
+    ];
+    mocks.recurringTemplates = [
+      {
+        id: 12,
+        splits: [
+          {
+            categoryId: 2,
+            transferAccountId: null,
+            memo: '',
+            payee: '',
+            inflow: 0,
+            outflow: 20_000,
+          },
+          {
+            categoryId: 3,
+            transferAccountId: null,
+            memo: '',
+            payee: '',
+            inflow: 0,
+            outflow: 15_000,
+          },
+        ],
+      },
+    ];
+  });
+
+  afterEach(() => {
+    mocks.allTransactions = [];
+    mocks.projectedTransactions = [];
+    mocks.recurringTemplates = [];
+    localStorage.removeItem('budget-activity-include-scheduled-transactions');
+    localStorage.removeItem('budget-activity-include-recurrent-transactions');
+  });
+
+  it('includes both scheduled and recurrent transactions by default', () => {
+    renderTable(activityRows);
+
+    // Rent: -$300 (base) + -$50 (recurrent) = -$350
+    expect(screen.getByTestId('activity-rent')).toHaveTextContent('$350.00');
+    // Phone: -$10 (base) + -$20 (split recurrent) = -$30
+    expect(screen.getByTestId('activity-phone')).toHaveTextContent('$30.00');
+    // Misc: $0 (base) + -$15 (split recurrent) = -$15
+    expect(screen.getByTestId('activity-misc')).toHaveTextContent('$15.00');
+  });
+
+  it('toggles "Include Scheduled transactions" off and on while persisting the choice', async () => {
+    const user = userEvent.setup();
+    renderTable(activityRows);
+
+    await user.click(screen.getByRole('button', { name: 'Activity display options' }));
+    const scheduledItem = await screen.findByRole('menuitemcheckbox', {
+      name: 'Include Scheduled transactions',
+    });
+    expect(scheduledItem).toHaveAttribute('data-state', 'checked');
+
+    await user.click(scheduledItem);
+    expect(localStorage.getItem('budget-activity-include-scheduled-transactions')).toBe('false');
+    // Rent drops the -$100 future scheduled tx: -$200 (past) + -$50 (recurrent) = -$250
+    expect(screen.getByTestId('activity-rent')).toHaveTextContent('$250.00');
+    // Phone & Misc keep their recurrent amounts.
+    expect(screen.getByTestId('activity-phone')).toHaveTextContent('$30.00');
+    expect(screen.getByTestId('activity-misc')).toHaveTextContent('$15.00');
+
+    await user.click(scheduledItem);
+    expect(localStorage.getItem('budget-activity-include-scheduled-transactions')).toBe('true');
+    expect(screen.getByTestId('activity-rent')).toHaveTextContent('$350.00');
+  });
+
+  it('toggles "Include Recurrent transactions" off and on while persisting the choice', async () => {
+    const user = userEvent.setup();
+    renderTable(activityRows);
+
+    await user.click(screen.getByRole('button', { name: 'Activity display options' }));
+    const recurrentItem = await screen.findByRole('menuitemcheckbox', {
+      name: 'Include Recurrent transactions',
+    });
+    expect(recurrentItem).toHaveAttribute('data-state', 'checked');
+
+    await user.click(recurrentItem);
+    expect(localStorage.getItem('budget-activity-include-recurrent-transactions')).toBe('false');
+    // Only base (past + scheduled) amounts remain.
+    expect(screen.getByTestId('activity-rent')).toHaveTextContent('$300.00');
+    expect(screen.getByTestId('activity-phone')).toHaveTextContent('$10.00');
+    expect(screen.getByTestId('activity-misc')).toHaveTextContent('$0.00');
+
+    await user.click(recurrentItem);
+    expect(localStorage.getItem('budget-activity-include-recurrent-transactions')).toBe('true');
+    expect(screen.getByTestId('activity-rent')).toHaveTextContent('$350.00');
+    expect(screen.getByTestId('activity-phone')).toHaveTextContent('$30.00');
+    expect(screen.getByTestId('activity-misc')).toHaveTextContent('$15.00');
+  });
+
+  it('excludes both future scheduled and recurrent transactions when both are disabled', async () => {
+    const user = userEvent.setup();
+    renderTable(activityRows);
+
+    await user.click(screen.getByRole('button', { name: 'Activity display options' }));
+    await user.click(
+      await screen.findByRole('menuitemcheckbox', { name: 'Include Scheduled transactions' })
+    );
+    await user.click(
+      await screen.findByRole('menuitemcheckbox', { name: 'Include Recurrent transactions' })
+    );
+
+    // Only past Rent (-$200) and past Phone (-$10) remain.
+    expect(screen.getByTestId('activity-rent')).toHaveTextContent('$200.00');
+    expect(screen.getByTestId('activity-phone')).toHaveTextContent('$10.00');
+    expect(screen.getByTestId('activity-misc')).toHaveTextContent('$0.00');
   });
 });

@@ -321,29 +321,34 @@ export function DesktopBudgetCategoryRow({
         </div>
       </TableCell>
       <TableCell className="hidden align-middle text-right py-1.5 @[700px]/budget-table:table-cell">
-        <button
-          type="button"
-          data-testid={`activity-${row.name.toLowerCase().replace(/\s+/g, '-')}`}
-          className={cn(
-            `inline-flex ${rowMinH} items-center justify-end gap-1 rounded-md px-2 font-mono text-sm transition-colors hover:bg-muted/40 hover:text-primary`,
-            row.activity < 0
-              ? 'text-red-600'
-              : row.activity > 0
-                ? 'text-green-600'
-                : 'text-muted-foreground'
-          )}
-          onClick={(e) => {
-            e.stopPropagation();
-            onActivityClick(row.categoryId, row.name);
-          }}
-        >
-          <PlanningAnimatedNumber
-            value={Math.abs(row.activity)}
-            formatter={formatAmount}
-            className="tabular-nums"
-          />
-          <ExternalLink className="h-3 w-3 text-muted-foreground" />
-        </button>
+        {(() => {
+          const shownActivity = row.displayActivity ?? row.activity;
+          return (
+            <button
+              type="button"
+              data-testid={`activity-${row.name.toLowerCase().replace(/\s+/g, '-')}`}
+              className={cn(
+                `inline-flex ${rowMinH} items-center justify-end gap-1 rounded-md px-2 font-mono text-sm transition-colors hover:bg-muted/40 hover:text-primary`,
+                shownActivity < 0
+                  ? 'text-red-600'
+                  : shownActivity > 0
+                    ? 'text-green-600'
+                    : 'text-muted-foreground'
+              )}
+              onClick={(e) => {
+                e.stopPropagation();
+                onActivityClick(row.categoryId, row.name);
+              }}
+            >
+              <PlanningAnimatedNumber
+                value={Math.abs(shownActivity)}
+                formatter={formatAmount}
+                className="tabular-nums"
+              />
+              <ExternalLink className="h-3 w-3 text-muted-foreground" />
+            </button>
+          );
+        })()}
       </TableCell>
       <TableCell className={cn('align-middle text-right py-1.5', !showTarget && 'pr-6')}>
         <div className={`flex ${rowMinH} items-center justify-end gap-2`}>
