@@ -7,6 +7,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
  */
 
 import { useState, useMemo, useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
+import { asMilli } from '@shared/lib/currency/milli';
 import {
   DndContext,
   DragEndEvent,
@@ -28,6 +29,10 @@ import {
 import { restrictToVerticalAxis } from '@shared/lib/dnd-modifiers';
 import { cn } from '@shared/lib/utils';
 import { useShowGroupPercent } from '@shared/hooks/useUserPreferences';
+import {
+  useActivityDeltas,
+  useActivityVisibilityOptions,
+} from '../lib/useActivityVisibilityOptions';
 import { useFormatMaskedMilli } from '../lib/useFormatMaskedMilli';
 import { BudgetRow } from '../lib/budget-transforms';
 import { DraggableCategoryGroupRow } from './DraggableCategoryGroupRow';
@@ -127,6 +132,33 @@ export function DraggableBudgetTable({
   const { t } = useLingui();
   const { data: showGroupPercent = false } = useShowGroupPercent();
   const formatAmount = useFormatMaskedMilli(globalLocalizer);
+  const { includeScheduledTransactions, includeRecurrentTransactions } =
+    useActivityVisibilityOptions();
+  const activityDeltaByCategory = useActivityDeltas(
+    selectedBudgetId,
+    currentMonth,
+    includeScheduledTransactions,
+    includeRecurrentTransactions
+  );
+  const adjustedData = useMemo(() => {
+    if (activityDeltaByCategory.size === 0) return data;
+    return data.map((row) => {
+      if (row.isGroup) return row;
+      const delta = activityDeltaByCategory.get(row.categoryId);
+      if (!delta) return row;
+      return { ...row, displayActivity: asMilli(row.activity + delta) };
+    });
+  }, [data, activityDeltaByCategory]);
+  const adjustedTotalsData = useMemo(() => {
+    const source = totalsData || unfilteredData || data;
+    if (activityDeltaByCategory.size === 0) return source;
+    return source.map((row) => {
+      if (row.isGroup) return row;
+      const delta = activityDeltaByCategory.get(row.categoryId);
+      if (!delta) return row;
+      return { ...row, displayActivity: asMilli(row.activity + delta) };
+    });
+  }, [totalsData, unfilteredData, data, activityDeltaByCategory]);
   const isTableLayout = layoutVariant === 'mobile-table';
   const [activeId, setActiveId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
@@ -352,12 +384,12 @@ export function DraggableBudgetTable({
 
   const groupTotals = useMemo(() => {
     const totals = new Map<string, BudgetGroupTotals>();
-    const dataForTotals = totalsData || unfilteredData || data;
+    const dataForTotals = adjustedTotalsData;
     dataForTotals.forEach((row) => {
       if (!row.isGroup && row.parentId) {
         const current = totals.get(row.parentId) || { assigned: 0, activity: 0, available: 0 };
         current.assigned += row.assigned;
-        current.activity += row.activity;
+        current.activity += row.displayActivity ?? row.activity;
         current.available += row.available;
         const target = getMonthlyTarget(row);
         if (target !== null) {
@@ -369,7 +401,7 @@ export function DraggableBudgetTable({
       }
     });
     return totals;
-  }, [data, unfilteredData, totalsData]);
+  }, [adjustedTotalsData]);
 
   // Same width for a column in every row and the header (mobile table only).
   const columnRows = unfilteredData || data;
@@ -430,7 +462,8 @@ export function DraggableBudgetTable({
   if (layoutVariant === 'desktop-table') {
     return (
       <DesktopBudgetTableView
-        data={data}
+        data={adjustedData}
+        activityManaged
         collapsedGroups={collapsedGroups}
         groupTotals={groupTotals}
         showGroupPercent={showGroupPercent}
@@ -466,7 +499,7 @@ export function DraggableBudgetTable({
   // draggable wrappers call useSortable, which requires a surrounding
   // DndContext — that is why the fork exists at the component level.
   const renderRows = (sortable: boolean) =>
-    data.map((item) => {
+    adjustedData.map((item) => {
       if (item.isGroup) {
         const groupProps = {
           item,
