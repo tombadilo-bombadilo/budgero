@@ -1,17 +1,17 @@
-import { Trans, useLingui } from '@lingui/react/macro';
-import { Eye, EyeOff, Target, Plus, ArrowUpDown, Check } from 'lucide-react';
+import type { GetMonthlyBudgetRow, Goal } from '@budgero/core/browser';
+import { useFormatMaskedMilli } from '@features/budget-planning/lib/useFormatMaskedMilli';
 import { AssignDropdown } from '@features/budget-planning/ui/assign-dropdown';
-import { SearchAndFilterControls } from '@features/budget-planning/ui/SearchAndFilterControls';
 import type { BudgetTableToolbarControls } from '@features/budget-planning/ui/BudgetTable';
-import type { Goal, GetMonthlyBudgetRow } from '@budgero/core/browser';
+import { PlanningAnimatedNumber } from '@features/budget-planning/ui/PlanningNumberAnimation';
+import { SearchAndFilterControls } from '@features/budget-planning/ui/SearchAndFilterControls';
 import { FixReadyToAssign } from '@features/budgeting/ui/FixReadyToAssignDialog';
 import { ReadyToAssignHelpPopover } from '@features/budgeting/ui/ReadyToAssignHelpPopover';
-import { Button } from '@shared/ui/button';
-import { cn } from '@shared/lib/utils';
-import { useEffect, type ReactNode } from 'react';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { noteReadyToAssign } from '@shared/lib/analytics/first-month';
-import { useFormatMaskedMilli } from '@features/budget-planning/lib/useFormatMaskedMilli';
-import { PlanningAnimatedNumber } from '@features/budget-planning/ui/PlanningNumberAnimation';
+import { cn } from '@shared/lib/utils';
+import { Button } from '@shared/ui/button';
+import { ArrowUpDown, Check, Eye, EyeOff, Plus, Target } from 'lucide-react';
+import { useEffect, type ReactNode } from 'react';
 
 interface BudgetToolbarProps {
   readyToAssign: number;
@@ -113,7 +113,7 @@ export function BudgetToolbar({
 
   return (
     <div className={cn('sticky z-30', className)} style={{ top: stickyOffset }} data-budget-toolbar>
-      <div className="bg-background/70 px-3 py-2 backdrop-blur-md supports-[backdrop-filter]:bg-background/55 sm:px-4 lg:px-5">
+      <div className="bg-background px-3 py-2 sm:px-4 lg:px-5">
         <div className="flex flex-col gap-2">
           {/* Top zone — Ready to Assign hero + period controls */}
           <div

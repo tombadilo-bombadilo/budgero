@@ -1,9 +1,9 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import type { ReactNode } from 'react';
-import { Search, ChevronUp, ChevronDown, RotateCcw } from 'lucide-react';
+import { cn } from '@shared/lib/utils';
 import { Button } from '@shared/ui/button';
 import { Input } from '@shared/ui/input';
-import { cn } from '@shared/lib/utils';
+import { ChevronDown, ChevronUp, RotateCcw, Search } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 interface SearchAndFilterControlsProps {
   searchTerm: string;
@@ -75,8 +75,7 @@ export function SearchAndFilterControls({
         <div
           className={cn(
             'pb-2',
-            !disableSticky &&
-              'sticky top-0 z-10 border-b border-border/50 bg-card/80 backdrop-blur-md',
+            !disableSticky && 'sticky top-0 z-10 border-b border-border/50 bg-background',
             inlineFilterOnDesktop && 'lg:pb-0'
           )}
         >
