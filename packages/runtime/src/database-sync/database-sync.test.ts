@@ -259,6 +259,64 @@ describe('DatabaseSync', () => {
     expect(sync.getBlobVersion()).toBe(13);
   });
 
+  it('applies missing changes before an import from a device that is behind', async () => {
+    const { db, deps } = createDeps();
+    let cursor = 37;
+    const requestCatchUp = vi.fn(() => {
+      setTimeout(() => (cursor = 42), 5);
+    });
+    const sync = new DatabaseSync('s1', {
+      ...deps,
+      getMutationCursor: () => cursor,
+      requestCatchUp,
+      uploadPolicy: { outOfBandPollMs: 1, outOfBandWaitMs: 1_000 },
+    } as never);
+    sync.setBlobVersion(5);
+    vi.spyOn(crypto, 'compressAndEncryptDatabase').mockResolvedValue({
+      encrypted: new Uint8Array([7]),
+      compressed: new Uint8Array([6]),
+    });
+    const refusal = {
+      status: 409,
+      response: JSON.stringify({
+        error: 'mutation_version_regression',
+        server_version: 12,
+        server_mutation_version: 40,
+      }),
+    };
+    deps.uploadBlob.mockRejectedValueOnce(refusal).mockResolvedValueOnce({ version: 13 });
+
+    await sync.upload({ outOfBand: true });
+
+    expect(requestCatchUp).toHaveBeenCalledTimes(1);
+    expect(db.restore).not.toHaveBeenCalled(); // the import is still there
+    expect(deps.uploadBlob).toHaveBeenCalledTimes(2);
+    expect(deps.uploadBlob.mock.calls[1].slice(2)).toEqual([12, 2, 42, true]);
+  });
+
+  it('never sends an older import again when the missing changes do not arrive', async () => {
+    const { deps } = createDeps();
+    const sync = new DatabaseSync('s1', {
+      ...deps,
+      getMutationCursor: () => 37,
+      uploadPolicy: { outOfBandPollMs: 1, outOfBandWaitMs: 10 },
+    } as never);
+    vi.spyOn(crypto, 'compressAndEncryptDatabase').mockResolvedValue({
+      encrypted: new Uint8Array([7]),
+      compressed: new Uint8Array([6]),
+    });
+    deps.uploadBlob.mockRejectedValueOnce({
+      status: 409,
+      response: {
+        error: 'mutation_version_regression',
+        server_version: 12,
+        server_mutation_version: 40,
+      },
+    });
+    await expect(sync.upload({ outOfBand: true })).rejects.toThrow(/behind the change log/);
+    expect(deps.uploadBlob).toHaveBeenCalledTimes(1);
+  });
+
   it('does not replace a newer snapshot when the content can be derived again', async () => {
     const { deps } = createDeps();
     const sync = new DatabaseSync('s1', deps as never);

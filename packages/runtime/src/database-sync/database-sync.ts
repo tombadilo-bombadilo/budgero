@@ -255,7 +255,14 @@ export class DatabaseSync {
           clientVersion: this.blobVersion,
           serverVersion: conflict.serverVersion,
         });
-        await this.doUpload(db, passphrase, keyVersion, true);
+        // The server never takes a snapshot from before its own log position:
+        // apply the missing changes on top of the import first.
+        if (conflict.serverMutationVersion !== undefined) {
+          await this.catchUpTo(conflict.serverMutationVersion);
+          await this.uploadOutOfBandWhenSafe(db, passphrase, keyVersion);
+        } else {
+          await this.doUpload(db, passphrase, keyVersion, true);
+        }
         this.settlePending(pendingAtStart);
         return;
       }
@@ -290,6 +297,20 @@ export class DatabaseSync {
     // re-applied queued mutations, all of which the log covers.
     await this.doUpload(db, passphrase, keyVersion);
     this.settlePending(pendingAtStart);
+  }
+
+  /** Wait until the log is applied up to `position`; throws when it takes too long. */
+  private async catchUpTo(position: number): Promise<void> {
+    const deadline = Date.now() + this.getOutOfBandWaitMs();
+    this.deps.requestCatchUp?.();
+    while ((this.deps.getMutationCursor?.() ?? 0) < position) {
+      if (Date.now() >= deadline) {
+        throw new Error('Out-of-band upload not taken: this device is behind the change log');
+      }
+      await new Promise<void>((resolve) => {
+        this.scheduleTimer(resolve, this.getOutOfBandPollMs());
+      });
+    }
   }
 
   private settlePending(uploadedCount: number): void {
@@ -673,6 +694,8 @@ export class DatabaseSync {
 function getConflictDetails(error: unknown): {
   isVersionConflict: boolean;
   serverVersion?: number;
+  /** Set when the snapshot was refused for being behind this log position. */
+  serverMutationVersion?: number;
 } {
   if (!error || typeof error !== 'object') return { isVersionConflict: false };
 
@@ -696,6 +719,10 @@ function getConflictDetails(error: unknown): {
       isVersionConflict:
         errorCode === 'version_conflict' || errorCode === 'mutation_version_regression',
       serverVersion,
+      serverMutationVersion:
+        errorCode === 'mutation_version_regression'
+          ? (responseDetails.serverMutationVersion ?? messageDetails.serverMutationVersion)
+          : undefined,
     };
   }
 
@@ -710,6 +737,7 @@ function getConflictDetails(error: unknown): {
 function parseConflictPayload(payload: unknown): {
   errorCode?: string;
   serverVersion?: number;
+  serverMutationVersion?: number;
 } {
   if (typeof payload === 'string') {
     const raw = payload.trim();
@@ -726,11 +754,12 @@ function parseConflictPayload(payload: unknown): {
   if (!payload || typeof payload !== 'object') return {};
 
   const record = payload as Record<string, unknown>;
-  const errorCode = typeof record.error === 'string' ? record.error : undefined;
-  const serverVersion =
-    typeof record.server_version === 'number' && Number.isFinite(record.server_version)
-      ? record.server_version
-      : undefined;
+  const finite = (value: unknown) =>
+    typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 
-  return { errorCode, serverVersion };
+  return {
+    errorCode: typeof record.error === 'string' ? record.error : undefined,
+    serverVersion: finite(record.server_version),
+    serverMutationVersion: finite(record.server_mutation_version),
+  };
 }

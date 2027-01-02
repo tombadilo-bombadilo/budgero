@@ -376,10 +376,11 @@ func TestPostDatabaseBlob_MutationVersionRegression_Returns409AndKeepsFile(t *te
 		t.Fatalf("stored blob = %q, want the full snapshot", string(content))
 	}
 
-	// Out-of-band uploads (imports, restores) rewrite history on purpose.
+	// An import that first applied the missing changes, or a restored backup
+	// bound to the end of the log, is not older and is taken.
 	rec, err = postBlob(t, h, e, userID, spaceID, "blob-restored", map[string]string{
 		"X-Database-Version": "1",
-		"X-Mutation-Version": "25",
+		"X-Mutation-Version": "19369",
 		"X-Out-Of-Band":      "1",
 	})
 	if err != nil || rec.Code != http.StatusOK {

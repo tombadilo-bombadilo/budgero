@@ -631,6 +631,9 @@ export const blobApi = {
       // Content not covered by the mutation log (import/restore): the server
       // relays this to other connected clients so they download the blob.
       headers['X-Out-Of-Band'] = '1';
+      // Apps up to 1.30.1 skipped to the end of the log after such an upload;
+      // the server holds those back when they are behind, but not this one.
+      headers['X-Keeps-Log-Position'] = '1';
     }
     return apiClient.uploadBinary<{ version: number; hash: string }>(
       `/database/blob?space_id=${encodeURIComponent(spaceId)}`,

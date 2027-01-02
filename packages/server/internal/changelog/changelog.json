@@ -1,9 +1,28 @@
 [
   {
+    "version": "v1.30.3",
+    "date": "January 2, 2027",
+    "summary": "The server now never replaces your budget with an older copy.",
+    "isLatest": true,
+    "items": [
+      {
+        "type": "fixed",
+        "title": "Older copies are refused",
+        "description": "Version 1.30.2 fixed a problem in the app where a device that had been asleep could send an older copy of your budget and newer changes went missing. The server now refuses older copies too, so a device that still runs an older version of the app cannot cause it either."
+      },
+      {
+        "type": "improved",
+        "title": "Imports and restored backups on a device that is behind",
+        "description": "When you import data on a device that has not received your latest changes yet, the app gets those changes first and then saves the import. When you restore a backup on such a device, your other devices now show exactly that backup."
+      }
+    ],
+    "acknowledgements": []
+  },
+  {
     "version": "v1.30.2",
     "date": "December 31, 2026",
     "summary": "Fixes changes that could go missing on a device that had been asleep.",
-    "isLatest": true,
+    "isLatest": false,
     "items": [
       {
         "type": "fixed",

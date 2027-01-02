@@ -27,6 +27,9 @@ var (
 	refusalSnapshotShrink = middleware.Refusal{
 		Type: "SnapshotShrink", Code: analytics.ErrCodeSnapshotShrink, Status: http.StatusOK,
 	}
+	refusalSnapshotWentBack = middleware.Refusal{
+		Type: "SnapshotWentBack", Code: analytics.ErrCodeSnapshotWentBack, Status: http.StatusOK,
+	}
 	refusalSnapshotRestored = middleware.Refusal{
 		Type: "SnapshotRestored", Code: analytics.ErrCodeSnapshotRestored, Status: http.StatusOK,
 	}
@@ -56,6 +59,25 @@ func (h *Handlers) checkSnapshotShrink(c echo.Context, spaceID string, oldSize, 
 		Int64("version", newVersion).
 		Msg("Snapshot shrank below 20% of the one it replaced; previous snapshot kept in history")
 	h.reportRefusal(c, refusalSnapshotShrink)
+}
+
+// checkSnapshotWentBack is the alarm behind the regression guard: an accepted
+// upload replaced a snapshot with a later log position. The guard makes that
+// impossible, so any hit is a bug that loses changes; the replaced snapshot is
+// in history.
+func (h *Handlers) checkSnapshotWentBack(c echo.Context, spaceID string, replacedPosition, position, newVersion int64) {
+	if position >= replacedPosition {
+		return
+	}
+	logger := middleware.Logger(c)
+	logger.Error().
+		Str("space_id", spaceID).
+		Int64("previous_mutation_version", replacedPosition).
+		Int64("mutation_version", position).
+		Int64("version", newVersion).
+		Msg("Snapshot went back: an older snapshot replaced a newer one; previous snapshot kept in history")
+	h.ops.SnapshotWentBack()
+	h.reportRefusal(c, refusalSnapshotWentBack)
 }
 
 // snapshotCurrentJSON is the "current" object of a history listing.
