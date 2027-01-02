@@ -1,25 +1,33 @@
-import { Trans, useLingui } from '@lingui/react/macro';
-import {
-  useEffect,
-  useMemo,
-  useState,
-  useCallback,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
-import { Card, CardContent } from '@shared/ui/card';
-import { ScrollArea } from '@shared/ui/scroll-area';
-import { BudgetTable } from '@features/budget-planning/ui/BudgetTable';
-import { BudgetToolbar } from '@features/budgeting/ui/BudgetToolbar';
-import { BudgetContextPanel } from '@features/budgeting/ui/BudgetContextPanel';
-import { useUiStore } from '@shared/store/useUiStore';
 import { useMonthlyBudget, useReadyToAssign } from '@entities/budget/api/useMonthlyBudget';
 import { useGoalsForMonth } from '@entities/goal/api/useGoals';
 import { transformBudgetRows } from '@features/budget-planning/lib/budget-transforms';
+import { PLANNING_PANEL_DOCK_BREAKPOINT } from '@features/budget-planning/lib/layout-breakpoint';
+import { BudgetTable } from '@features/budget-planning/ui/BudgetTable';
+import { PlanningAnimatedNumber } from '@features/budget-planning/ui/PlanningNumberAnimation';
+import { BudgetContextPanel } from '@features/budgeting/ui/BudgetContextPanel';
+import { BudgetToolbar } from '@features/budgeting/ui/BudgetToolbar';
+import { ReadyToAssignHelpPopover } from '@features/budgeting/ui/ReadyToAssignHelpPopover';
 import { useHideCategory } from '@features/category-management/api/useHideCategory';
-import { addMonths, parse } from 'date-fns';
+import { FirstStepsCard } from '@features/first-steps/ui/FirstStepsCard';
+import { GoalWalkthroughHost } from '@features/first-steps/ui/GoalWalkthroughHost';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { useClearCategorySelectionOnMount } from '@shared/hooks/useClearCategorySelectionOnMount';
+import { useFocusCategoryFromNavState } from '@shared/hooks/useFocusCategoryFromNavState';
+import { useIsMobile } from '@shared/hooks/useIsMobile';
+import { useNavigateMonth } from '@shared/hooks/useNavigateMonth';
 import { formatDate as format } from '@shared/lib/date-format';
+import { today } from '@shared/lib/date-preferences';
+import { useFormatMaskedAmount } from '@shared/lib/privacy/useMaskedLocalizer';
+import { cn } from '@shared/lib/utils';
+import { useUiStore } from '@shared/store/useUiStore';
 import { Button } from '@shared/ui/button';
+import { Card, CardContent } from '@shared/ui/card';
+import { Drawer, DrawerContent } from '@shared/ui/drawer';
+import { Input } from '@shared/ui/input';
+import MonthPickerPopover from '@shared/ui/MonthPickerPopover';
+import { ScrollArea } from '@shared/ui/scroll-area';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
+import { addMonths, parse } from 'date-fns';
 import {
   Calendar,
   ChevronDown,
@@ -31,22 +39,14 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { Drawer, DrawerContent } from '@shared/ui/drawer';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select';
-import { Input } from '@shared/ui/input';
-import { ReadyToAssignHelpPopover } from '@features/budgeting/ui/ReadyToAssignHelpPopover';
-import { useFormatMaskedAmount } from '@shared/lib/privacy/useMaskedLocalizer';
-import { PlanningAnimatedNumber } from '@features/budget-planning/ui/PlanningNumberAnimation';
-import MonthPickerPopover from '@shared/ui/MonthPickerPopover';
-import { useFocusCategoryFromNavState } from '@shared/hooks/useFocusCategoryFromNavState';
-import { useClearCategorySelectionOnMount } from '@shared/hooks/useClearCategorySelectionOnMount';
-import { useNavigateMonth } from '@shared/hooks/useNavigateMonth';
-import { FirstStepsCard } from '@features/first-steps/ui/FirstStepsCard';
-import { GoalWalkthroughHost } from '@features/first-steps/ui/GoalWalkthroughHost';
-import { PLANNING_PANEL_DOCK_BREAKPOINT } from '@features/budget-planning/lib/layout-breakpoint';
-import { useIsMobile } from '@shared/hooks/useIsMobile';
-import { cn } from '@shared/lib/utils';
-import { today } from '@shared/lib/date-preferences';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 
 export function BudgetingPageDesktop() {
   const { t } = useLingui();
@@ -347,6 +347,7 @@ export function BudgetingPageDesktop() {
                       hasHiddenCategories={hasHiddenCategories}
                       showTargetColumn={showTargetColumn}
                       onToggleTargetColumn={toggleTargetColumn}
+                      showAddCategoryGroupButton
                     />
                   )}
                 />
