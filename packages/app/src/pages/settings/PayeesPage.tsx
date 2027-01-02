@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { plural } from '@lingui/core/macro';
 import {
@@ -12,6 +13,7 @@ import { DirectoryManagerPage } from '@features/settings/directory-manager';
 import type { DirectoryManagerConfig } from '@features/settings/directory-manager';
 import { MergePayeesButton } from '@features/payees/ui/MergePayeesButton';
 import { PayeeCleanupCard } from '@features/payees/ui/PayeeCleanupCard';
+import { PayeeTransactionsDrawer } from '@features/payees/ui/PayeeTransactionsDrawer';
 import { SettingsPageHeader } from '@pages/settings/SettingsPageHeader';
 import type { PayeeListItem } from '@budgero/core/browser';
 
@@ -25,6 +27,7 @@ export default function PayeesPage() {
   const budgetId = selectedBudget?.ID ?? null;
 
   const { data: payees = [], isLoading, isFetching } = usePayeeDirectory(budgetId);
+  const [inspectedPayee, setInspectedPayee] = useState<string | null>(null);
 
   const payeeDirectoryConfig: DirectoryManagerConfig<PayeeListItem, string, PayeeDraft> = {
     header: (
@@ -47,6 +50,7 @@ export default function PayeesPage() {
     getKey: (item) => item.Name,
     getName: (item) => item.Name,
     getUsageCount: (item) => item.UsageCount,
+    onUsageClick: (item) => setInspectedPayee(item.Name),
     emptyDraft: { name: '' },
     draftFromItem: (item) => ({ name: item.Name }),
     prepareDraft: (draft) => {
@@ -140,25 +144,33 @@ export default function PayeesPage() {
   const deletePayees = useDeletePayees();
 
   return (
-    <DirectoryManagerPage
-      config={payeeDirectoryConfig}
-      budgetId={budgetId}
-      items={payees}
-      isLoading={isLoading}
-      isFetching={isFetching}
-      onAdd={(draft) => addPayee.mutateAsync({ budgetId: budgetId!, name: draft.name })}
-      isAdding={addPayee.isPending}
-      onEdit={(key, draft) =>
-        renamePayee.mutateAsync({ budgetId: budgetId!, oldName: key, newName: draft.name })
-      }
-      isSaving={renamePayee.isPending}
-      onDelete={(item) => deletePayee.mutateAsync({ budgetId: budgetId!, name: item.Name })}
-      isDeleting={deletePayee.isPending}
-      onDeleteMany={(items) =>
-        deletePayees.mutateAsync({ budgetId: budgetId!, names: items.map((item) => item.Name) })
-      }
-      isDeletingMany={deletePayees.isPending}
-      beforeList={budgetId ? <PayeeCleanupCard budgetId={budgetId} payees={payees} /> : null}
-    />
+    <>
+      <DirectoryManagerPage
+        config={payeeDirectoryConfig}
+        budgetId={budgetId}
+        items={payees}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        onAdd={(draft) => addPayee.mutateAsync({ budgetId: budgetId!, name: draft.name })}
+        isAdding={addPayee.isPending}
+        onEdit={(key, draft) =>
+          renamePayee.mutateAsync({ budgetId: budgetId!, oldName: key, newName: draft.name })
+        }
+        isSaving={renamePayee.isPending}
+        onDelete={(item) => deletePayee.mutateAsync({ budgetId: budgetId!, name: item.Name })}
+        isDeleting={deletePayee.isPending}
+        onDeleteMany={(items) =>
+          deletePayees.mutateAsync({ budgetId: budgetId!, names: items.map((item) => item.Name) })
+        }
+        isDeletingMany={deletePayees.isPending}
+        beforeList={budgetId ? <PayeeCleanupCard budgetId={budgetId} payees={payees} /> : null}
+      />
+      <PayeeTransactionsDrawer
+        open={inspectedPayee !== null}
+        onClose={() => setInspectedPayee(null)}
+        budgetId={budgetId}
+        payeeName={inspectedPayee}
+      />
+    </>
   );
 }
