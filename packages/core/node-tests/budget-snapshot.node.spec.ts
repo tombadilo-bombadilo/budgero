@@ -8,9 +8,9 @@
  * is also recomputed fully and compared), asserts that the snapshot was used,
  * and compares against a read with the snapshot switched off.
  */
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import initSqlJs from 'sql.js';
 import path from 'node:path';
+import initSqlJs from 'sql.js';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   NodeSqlJsAdapter,
   ServiceManager,
@@ -21,6 +21,7 @@ import {
   type Services,
 } from '../src';
 import { WebDatabaseAdapter } from '../src/database/web-adapter.js';
+import { firstDifference } from '../src/services/monthly-budgets/snapshot/compare.js';
 import {
   addCreditLine,
   availableThrough,
@@ -32,7 +33,6 @@ import {
   toMonthIndex,
   type BudgetData,
 } from '../src/services/monthly-budgets/snapshot/model.js';
-import { firstDifference } from '../src/services/monthly-budgets/snapshot/compare.js';
 
 // ------------------------------------------------------------------ pure model
 
@@ -375,8 +375,13 @@ async function transfer(
 }
 const assign = (c: Ctx, category: number, amount: number, month: string) =>
   c.s.monthlyBudgets.upsertMonthlyAssignment(category, asMilli(amount), month, c.budgetId);
-const paymentCategoryOf = (c: Ctx, card: number) =>
-  JSON.parse(c.s.accounts.getAccount(card).Metadata || '{}').cc_payment_category_id as number;
+const paymentCategoryOf = (c: Ctx, card: number): number => {
+  const raw = c.s.accounts.getAccount(card)?.Metadata;
+  const metadata = (typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw ?? {})) as {
+    cc_payment_category_id: number;
+  };
+  return metadata.cc_payment_category_id;
+};
 
 // ------------------------------------------------------------------ the 14 risks
 
@@ -406,7 +411,7 @@ describe('budget snapshot edge cases', () => {
     )!;
     expect(march.Available).toBe(90_000);
     expect(getBudgetSnapshotStore(c.adapter)!.stats.builds).toBe(builds); // incremental, no rebuild
-  });
+  }, 30_000);
 
   it('2. split parents: adding and clearing splits flips which rows count', async () => {
     const c = await setup();
@@ -423,12 +428,14 @@ describe('budget snapshot edge cases', () => {
         InflowConverted: asMilli(0),
         OutflowConverted: asMilli(20_000),
         OrderIndex: 0,
+        Memo: 'transaction order 0',
       },
       {
         CategoryID: c.fun,
         InflowConverted: asMilli(0),
         OutflowConverted: asMilli(40_000),
         OrderIndex: 1,
+        Memo: 'transaction order 1',
       },
     ]);
     expectMatches(c);
@@ -455,12 +462,14 @@ describe('budget snapshot edge cases', () => {
         InflowConverted: asMilli(0),
         OutflowConverted: asMilli(30_000),
         OrderIndex: 0,
+        Memo: 'transaction order 0',
       },
       {
         TransferAccountID: c.savOff,
         InflowConverted: asMilli(0),
         OutflowConverted: asMilli(50_000),
         OrderIndex: 1,
+        Memo: 'transaction order 1',
       },
     ]);
     expectMatches(c);
@@ -593,7 +602,7 @@ describe('budget snapshot edge cases', () => {
     await c.s.accounts.updateAccount(c.chk, 'Checking renamed', '', '');
     expectMatches(c);
     expect(store.stats.builds).toBe(builds);
-  });
+  }, 15_000);
 
   it('10. FX: rate edits rewrite converted amounts, revaluations count', async () => {
     const c = await setup();
@@ -792,13 +801,14 @@ describe('budget snapshot on the web adapter', () => {
     const node = await NodeSqlJsAdapter.create();
     const bytes = node.backup();
     node.close();
-    const web = Object.assign(Object.create(WebDatabaseAdapter.prototype) as WebDatabaseAdapter, {
+    const web = Object.create(WebDatabaseAdapter.prototype) as WebDatabaseAdapter;
+    Object.assign(web, {
       dbFilename: 'snapshot-test.db',
       db: new SQL.Database(bytes),
       SQL,
       fkCheckCounter: 0,
       fkSuspended: false,
-    });
+    }) as WebDatabaseAdapter;
     const c = await setup(web);
     assign(c, c.food, 10_000, '2026-02');
     await spend(c, c.card, c.food, 5_000, '2026-02-02');

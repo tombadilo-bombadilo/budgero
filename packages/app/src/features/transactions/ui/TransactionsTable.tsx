@@ -156,6 +156,7 @@ export function TransactionsTable({
     }
   }, [initialShowOnlyUncategorized]);
   const [showOnlyUncleared, setShowOnlyUncleared] = React.useState(false);
+  const [expandedSplitIds, setExpandedSplitIds] = React.useState<Set<number>>(() => new Set());
   const toggleUncleared = React.useCallback(() => setShowOnlyUncleared((v) => !v), []);
   const toggleUncategorized = React.useCallback(() => setShowOnlyUncategorized((v) => !v), []);
   useQuickFilterShortcuts(true, toggleUncleared, toggleUncategorized);
@@ -442,6 +443,20 @@ export function TransactionsTable({
     [filteredData, sort, sortContext]
   );
 
+  const splitRowIds = React.useMemo(
+    () => sortedData.filter((row) => row.Category === 'Split').map((row) => row.ID),
+    [sortedData]
+  );
+  const allSplitsExpanded =
+    splitRowIds.length > 0 && splitRowIds.every((id) => expandedSplitIds.has(id));
+  const handleToggleAllSplits = React.useCallback(() => {
+    setExpandedSplitIds((prev) =>
+      splitRowIds.length > 0 && splitRowIds.every((id) => prev.has(id))
+        ? new Set()
+        : new Set(splitRowIds)
+    );
+  }, [splitRowIds]);
+
   // An empty register, not one a search or quick filter emptied.
   useEmptyStateViewed(
     'transactions',
@@ -634,6 +649,9 @@ export function TransactionsTable({
             handleToggleLabelColumn={handleToggleLabelColumn}
             tableColumns={tableColumns}
             onTableColumnsChange={updateTableColumns}
+            hasSplitRows={splitRowIds.length > 0}
+            allSplitsExpanded={allSplitsExpanded}
+            onToggleAllSplits={handleToggleAllSplits}
             pageSize={pageSize}
             handlePageSizeChange={handlePageSizeChange}
             mobileSortControl={
@@ -767,6 +785,8 @@ export function TransactionsTable({
               onLoadMore={onLoadMoreTransactions}
               compact={compactRows}
               onClearSelection={() => setRowSelection({})}
+              expandedSplitIds={expandedSplitIds}
+              onExpandedSplitIdsChange={setExpandedSplitIds}
             />
           )}
         </div>
@@ -790,6 +810,10 @@ export function TransactionsTable({
                 }
                 onCreateRecurring={onCreateRecurringFromSelection}
                 rows={rawData}
+                formatter={currentFormatter}
+                getAmount={(transaction) =>
+                  (getPrimaryInflow(transaction) || 0) - (getPrimaryOutflow(transaction) || 0)
+                }
               />
             </div>
           </div>

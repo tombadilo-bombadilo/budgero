@@ -1,50 +1,50 @@
-import { Trans, useLingui } from '@lingui/react/macro';
-import React from 'react';
 import type { GetTransactionsByAccountRow } from '@budgero/core/browser';
-import { getTodayISO, isFutureDate } from '@shared/lib/date-utils';
-import { TableCell, TableRow } from '@shared/ui/table';
-import { TransactionSelectionCheckbox } from '@features/transactions/ui/TransactionSelectionCheckbox';
-import { Button } from '@shared/ui/button';
-import { CalculatorCell } from '@shared/ui/calculator-cell';
-import { DatePickerCell } from '@features/transactions/ui/cells/DatePickerCell';
-import { CategorySelectCell } from '@features/transactions/ui/cells/CategorySelectCell';
+import { formatExchangeRate } from '@entities/currency/lib/exchange-rate-format';
+import { hasUnsafeTransactionMoney } from '@entities/transaction/lib/money-integrity';
+import { validateTransactionExchangeRate } from '@features/transactions/lib/exchange-rate-validation';
+import { getRunningBalance } from '@features/transactions/lib/running-balance';
+import { hasTransferRate } from '@features/transactions/lib/split-transfer';
+import type { TransactionColumnId } from '@features/transactions/lib/table-columns';
+import {
+  hasReadOnlyTransferCategory,
+  splitPayeesLabel,
+  transferHasOffBudgetLeg,
+  transferPayeeLabel,
+} from '@features/transactions/lib/transfer-category';
 import { AccountSelectCell } from '@features/transactions/ui/cells/AccountSelectCell';
+import { CategorySelectCell } from '@features/transactions/ui/cells/CategorySelectCell';
+import { DatePickerCell } from '@features/transactions/ui/cells/DatePickerCell';
 import { EditableCell } from '@features/transactions/ui/cells/EditableCell';
-import { TimeInputCell } from '@features/transactions/ui/cells/TimeInputCell';
 import { ExchangeRateCell } from '@features/transactions/ui/cells/ExchangeRateCell';
-import { TransactionPayeeCell } from '@features/transactions/ui/cells/TransactionPayeeCell';
 import { LabelSelectCell } from '@features/transactions/ui/cells/LabelSelectCell';
-import { Badge } from '@shared/ui/badge';
-import { useHideZeroAmountsEnabled } from '@shared/contexts/HideZeroAmountsContext';
-import { useRegisterDisplay } from '@shared/contexts/RegisterDisplayContext';
-import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
-import { ArrowLeftRight } from 'lucide-react';
-import { cn } from '@shared/lib/utils';
-import { SecondaryAmount } from '@features/transactions/ui/SecondaryAmount';
-import { StatusIndicatorPopover } from '@features/transactions/ui/StatusIndicatorPopover';
+import { TimeInputCell } from '@features/transactions/ui/cells/TimeInputCell';
+import { TransactionPayeeCell } from '@features/transactions/ui/cells/TransactionPayeeCell';
 import { ClearedToggle } from '@features/transactions/ui/ClearedToggle';
 import {
   RecurringIndicator,
   RecurringOccurrenceActions,
 } from '@features/transactions/ui/RecurringOccurrenceActions';
-import { useUiStore } from '@shared/store/useUiStore';
-import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
-import { asMilli } from '@shared/lib/currency/milli';
-import { getRunningBalance } from '@features/transactions/lib/running-balance';
-import {
-  hasReadOnlyTransferCategory,
-  transferHasOffBudgetLeg,
-  splitPayeesLabel,
-  transferPayeeLabel,
-} from '@features/transactions/lib/transfer-category';
-import { formatExchangeRate } from '@entities/currency/lib/exchange-rate-format';
-import { TransferRateDialog } from '@features/transactions/ui/transfer-rate/TransferRateDialog';
-import { hasTransferRate } from '@features/transactions/lib/split-transfer';
+import { SecondaryAmount } from '@features/transactions/ui/SecondaryAmount';
+import { StatusIndicatorPopover } from '@features/transactions/ui/StatusIndicatorPopover';
 import { TransactionLabelBadge } from '@features/transactions/ui/TransactionLabelBadge';
-import { validateTransactionExchangeRate } from '@features/transactions/lib/exchange-rate-validation';
-import { hasUnsafeTransactionMoney } from '@entities/transaction/lib/money-integrity';
+import { TransactionSelectionCheckbox } from '@features/transactions/ui/TransactionSelectionCheckbox';
+import { TransferRateDialog } from '@features/transactions/ui/transfer-rate/TransferRateDialog';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { useHideZeroAmountsEnabled } from '@shared/contexts/HideZeroAmountsContext';
+import { useRegisterDisplay } from '@shared/contexts/RegisterDisplayContext';
+import { asMilli } from '@shared/lib/currency/milli';
 import { formatDateKey } from '@shared/lib/date-format';
-import type { TransactionColumnId } from '@features/transactions/lib/table-columns';
+import { getTodayISO, isFutureDate } from '@shared/lib/date-utils';
+import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
+import { cn } from '@shared/lib/utils';
+import { useUiStore } from '@shared/store/useUiStore';
+import { Badge } from '@shared/ui/badge';
+import { Button } from '@shared/ui/button';
+import { CalculatorCell } from '@shared/ui/calculator-cell';
+import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover';
+import { TableCell, TableRow } from '@shared/ui/table';
+import { ArrowLeftRight, ChevronDown, ChevronRight } from 'lucide-react';
+import React from 'react';
 import type {
   TransactionEditableColumn,
   TransactionEditorDirectories,
@@ -117,6 +117,7 @@ interface TransactionRowProps {
     rowIndex: number,
     checked: boolean
   ) => void;
+  isSplitExpanded?: boolean;
   onSplitView: (transaction: GetTransactionsByAccountRow) => void;
   onSplitCreate: (transaction: GetTransactionsByAccountRow) => void;
   onActivateCell: (transactionId: number, column: TransactionEditableColumn) => void;
@@ -148,6 +149,7 @@ export const TransactionRow = React.memo(function TransactionRow({
   onCheckboxPointerDown,
   rowIndex,
   onCheckboxChange,
+  isSplitExpanded = false,
   onSplitView,
   onSplitCreate,
   onActivateCell,
@@ -200,6 +202,7 @@ export const TransactionRow = React.memo(function TransactionRow({
     return (
       <span
         className={cn(
+          'block truncate',
           numValue < 0 ? 'text-destructive' : 'text-foreground',
           isProjectedBalance && 'italic opacity-70'
         )}
@@ -315,7 +318,10 @@ export const TransactionRow = React.memo(function TransactionRow({
               date column into the next cell. */}
           <div className="flex min-w-0 flex-col items-start gap-0.5 px-2">
             <div className="flex items-center gap-1.5">
-              <RecurringIndicator />
+              <RecurringIndicator
+                recurringTransactionId={transaction.RecurringTransactionID}
+                budgetId={budgetId}
+              />
               <span className="whitespace-nowrap text-xs xl:text-sm text-muted-foreground">
                 {formatDateKey(transaction.Date)}
               </span>
@@ -345,25 +351,66 @@ export const TransactionRow = React.memo(function TransactionRow({
         </TableCell>
       ),
       account: () => (
-        <TableCell className="max-w-[200px]">
-          <span className="px-2 text-xs xl:text-sm">{transaction.Account}</span>
+        <TableCell className="max-w-[200px] overflow-hidden">
+          <span
+            className="block w-full truncate px-2 text-xs xl:text-sm"
+            title={transaction.Account || undefined}
+          >
+            {transaction.Account}
+          </span>
         </TableCell>
       ),
-      payee: () => (
-        <TableCell className="max-w-[200px]">
-          <span className="px-2 text-xs xl:text-sm">{transaction.Payee || transferLabel}</span>
-        </TableCell>
-      ),
+      payee: () => {
+        const payeeText = transaction.Payee || transferLabel;
+        return (
+          <TableCell className="max-w-[200px] overflow-hidden">
+            <span
+              className="block w-full truncate px-2 text-xs xl:text-sm"
+              title={payeeText || undefined}
+            >
+              {payeeText}
+            </span>
+          </TableCell>
+        );
+      },
       label: () => (
-        <TableCell className="max-w-[180px]">
-          <span className="px-2 text-xs text-muted-foreground">—</span>
+        <TableCell className="max-w-[180px] overflow-hidden">
+          <span className="block w-full truncate px-2 text-xs text-muted-foreground">—</span>
         </TableCell>
       ),
       category: () => (
-        <TableCell className="max-w-[240px]">
-          <span className="px-2 text-xs xl:text-sm">
-            {isSplitCategory ? <Trans>Split</Trans> : transaction.Category}
-          </span>
+        <TableCell className="max-w-[240px] overflow-hidden">
+          {isSplitCategory ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="secondary">
+                <Trans>Split</Trans>
+              </Badge>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 gap-1 px-2 text-xs"
+                aria-expanded={isSplitExpanded}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSplitView(transaction);
+                }}
+              >
+                {isSplitExpanded ? (
+                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                {isSplitExpanded ? <Trans>Hide splits</Trans> : <Trans>Show splits</Trans>}
+              </Button>
+            </div>
+          ) : (
+            <span
+              className="block w-full truncate px-2 text-xs xl:text-sm"
+              title={transaction.Category || undefined}
+            >
+              {transaction.Category}
+            </span>
+          )}
         </TableCell>
       ),
       inflow: () => (
@@ -386,7 +433,9 @@ export const TransactionRow = React.memo(function TransactionRow({
       ),
       exchangeRate: () => <TableCell />,
       balance: () => (
-        <TableCell className="text-right font-mono text-xs">{renderBalanceCell()}</TableCell>
+        <TableCell className="overflow-hidden text-right font-mono text-xs">
+          {renderBalanceCell()}
+        </TableCell>
       ),
     };
     return (
@@ -400,7 +449,7 @@ export const TransactionRow = React.memo(function TransactionRow({
           isCursor && 'outline outline-2 -outline-offset-2 outline-primary/60'
         )}
       >
-        <TableCell className="relative px-0 text-center select-none">
+        <TableCell className="sticky left-0 z-10 bg-background px-0 text-center select-none">
           <div className="flex items-center justify-center">
             <TransactionSelectionCheckbox
               fillCell
@@ -589,13 +638,19 @@ export const TransactionRow = React.memo(function TransactionRow({
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-xs"
+              className="h-7 gap-1 px-2 text-xs"
+              aria-expanded={isSplitExpanded}
               onClick={(e) => {
                 e.stopPropagation();
                 onSplitView(transaction);
               }}
             >
-              <Trans>View splits</Trans>
+              {isSplitExpanded ? (
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {isSplitExpanded ? <Trans>Hide splits</Trans> : <Trans>Show splits</Trans>}
             </Button>
           </div>
         ) : (
@@ -693,7 +748,9 @@ export const TransactionRow = React.memo(function TransactionRow({
       </TableCell>
     ),
     balance: () => (
-      <TableCell className="text-right font-mono text-xs">{renderBalanceCell()}</TableCell>
+      <TableCell className="overflow-hidden text-right font-mono text-xs">
+        {renderBalanceCell()}
+      </TableCell>
     ),
   };
 
@@ -711,7 +768,12 @@ export const TransactionRow = React.memo(function TransactionRow({
       )}
     >
       {/* Checkbox */}
-      <TableCell className="relative px-0 text-center select-none">
+      <TableCell
+        className={cn(
+          'sticky left-0 z-10 bg-background px-0 text-center select-none',
+          isSelected && 'bg-primary/5'
+        )}
+      >
         <div className="flex items-center justify-center">
           <TransactionSelectionCheckbox
             fillCell
@@ -731,7 +793,12 @@ export const TransactionRow = React.memo(function TransactionRow({
       <TableCell className="px-1">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
           <div className="flex justify-end">
-            {transaction.RecurringTransactionID !== undefined && <RecurringIndicator />}
+            {transaction.RecurringTransactionID !== undefined && (
+              <RecurringIndicator
+                recurringTransactionId={transaction.RecurringTransactionID}
+                budgetId={budgetId}
+              />
+            )}
           </div>
           <div className="flex justify-center">
             {transaction.Reconciled == true ? (

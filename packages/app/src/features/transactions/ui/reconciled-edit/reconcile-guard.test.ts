@@ -42,11 +42,13 @@ describe('which edits change a reconciled balance', () => {
     expect(affected({ kind: 'remove', row: { ...open, Date: '2026-06-01' } })).toEqual([]);
   });
 
-  it('a date move counts when it crosses the reconcile day', () => {
+  it('a date move counts for any day change on a reconciled row, or an open row moved before the reconcile day', () => {
     // A reconciled row moved after the reconcile day.
     expect(affected({ kind: 'date', row: locked, date: '2026-06-11' })).toEqual([1]);
-    // Inside the reconciled period: the balance stays the same.
-    expect(affected({ kind: 'date', row: locked, date: '2026-06-02' })).toEqual([]);
+    // A reconciled row moved to another day within the reconciled period.
+    expect(affected({ kind: 'date', row: locked, date: '2026-06-02' })).toEqual([1]);
+    // Same day (e.g. time change only): no confirmation.
+    expect(affected({ kind: 'date', row: locked, date: '2026-06-05T18:00:00' })).toEqual([]);
     // An open row moved before the reconcile day.
     expect(affected({ kind: 'date', row: open, date: '2026-06-03' })).toEqual([1]);
     expect(affected({ kind: 'date', row: open, date: '2026-06-20' })).toEqual([]);

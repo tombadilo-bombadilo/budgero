@@ -81,9 +81,8 @@ export function accountsChangedByEdits(
         const { row } = change;
         if (day(change.date) === day(row.Date)) break;
         if (row.Reconciled) {
-          // A locked row moved past the reconcile day leaves the reconciled history.
-          const through = cutoff(row.AccountID);
-          if (through !== null && day(change.date) > through) affected.add(row.AccountID);
+          // Any day change on a reconciled row asks for confirmation.
+          affected.add(row.AccountID);
         } else if (
           !beforeReconcile(row.AccountID, row.Date) &&
           beforeReconcile(row.AccountID, change.date)

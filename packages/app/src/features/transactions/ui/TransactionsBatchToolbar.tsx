@@ -50,6 +50,7 @@ import { useConnectivity } from '@shared/hooks/useConnectivity';
 import { ManualRatePrompt } from '@features/currencies/ui/ManualRatePrompt';
 import { getLocalOrManualRate, saveManualRate } from '@entities/currency/lib/currency-utils';
 import { getTodayISO } from '@shared/lib/date-utils';
+import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
 import { toastError } from '@shared/lib/errors';
 import { cn } from '@shared/lib/utils';
 import { splitExistingSelection } from '@features/transactions/lib/selection';
@@ -67,6 +68,10 @@ interface TransactionsBatchToolbarProps {
   onCreateRecurring?: (transaction: GetTransactionsByAccountRow) => void;
   /** Register rows the selection refers to. */
   rows: GetTransactionsByAccountRow[];
+  /** Active display currency formatter for the selection sum. */
+  formatter?: Intl.NumberFormat;
+  /** Signed amount accessor matching the active display currency. */
+  getAmount?: (transaction: GetTransactionsByAccountRow) => number;
 }
 
 export function TransactionsBatchToolbar({
@@ -75,6 +80,8 @@ export function TransactionsBatchToolbar({
   deselectRows,
   onCreateRecurring,
   rows,
+  formatter,
+  getAmount,
 }: TransactionsBatchToolbarProps) {
   const { t } = useLingui();
 
@@ -96,6 +103,9 @@ export function TransactionsBatchToolbar({
 
   const selectedAccount = useUiStore((state) => state.selectedAccount);
   const selectedBudget = useUiStore((state) => state.selectedBudget);
+  const globalLocalizer = useUiStore((state) => state.globalLocalizer);
+  const privacyMaskNumbers = useUiStore((state) => state.privacyMaskNumbers);
+  const activeFormatter = formatter ?? globalLocalizer;
 
   // Fetch accounts using the account hook (archived accounts are excluded from batch move targets).
   const { data: accountsData } = useActiveAccounts(selectedBudget?.ID || 0);
@@ -110,6 +120,18 @@ export function TransactionsBatchToolbar({
   const selectedTransactions = React.useMemo(
     () => rows.filter((transaction) => selectedRowIdSet.has(transaction.ID)),
     [rows, selectedRowIdSet]
+  );
+  const selectedTotal = React.useMemo(
+    () =>
+      selectedTransactions.reduce(
+        (sum, transaction) =>
+          sum +
+          (getAmount
+            ? getAmount(transaction)
+            : (transaction.InflowConverted ?? 0) - (transaction.OutflowConverted ?? 0)),
+        0
+      ),
+    [selectedTransactions, getAmount]
   );
   const singleSelectedTransaction =
     selectedTransactions.length === 1 ? selectedTransactions[0] : null;
@@ -328,6 +350,21 @@ export function TransactionsBatchToolbar({
         <span className="whitespace-nowrap text-sm font-medium tabular-nums">
           <Trans>{numSelected} selected</Trans>
         </span>
+        {numSelected > 1 && (
+          <span
+            data-testid="batch-selected-total"
+            className={cn(
+              'whitespace-nowrap font-mono text-sm font-medium tabular-nums',
+              selectedTotal > 0
+                ? 'text-success'
+                : selectedTotal < 0
+                  ? 'text-destructive'
+                  : 'text-muted-foreground'
+            )}
+          >
+            {formatMaskedMilli(activeFormatter, selectedTotal, privacyMaskNumbers)}
+          </span>
+        )}
         {hasUncategorized && (
           <div className="flex items-center gap-1 whitespace-nowrap text-destructive">
             <AlertCircle className="h-3 w-3 shrink-0" />

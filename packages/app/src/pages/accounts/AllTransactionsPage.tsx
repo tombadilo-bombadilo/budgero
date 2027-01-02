@@ -8,6 +8,10 @@ import { List, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { TooltipProvider } from '@shared/ui/tooltip';
 import { TransactionsTable } from '@features/transactions';
 import { useAllTransactionsDetailed } from '@entities/transaction/api/useTransactions';
+import {
+  useProjectedTransactions,
+  useRecurringOccurrences,
+} from '@entities/recurring/api/useRecurringTransactions';
 import { useCategories } from '@entities/category/api/useCategories';
 import { useAccounts } from '@entities/account/api/useAccounts';
 import { RecurringTransactionEditor } from '@features/recurring/ui/RecurringTransactionEditor';
@@ -21,6 +25,7 @@ import { useAccountDateRange } from './hooks/useAccountDateRange';
 import { useJumpToTransaction } from './hooks/useJumpToTransaction';
 import { useRecurringEditorFromTransaction } from './hooks/useRecurringEditorFromTransaction';
 import { useTransactionStatsCallbacks } from './hooks/useTransactionStatsCallbacks';
+import { mergeProjectedTransactions } from './hooks/projected-register';
 
 export default function AllTransactionsPage() {
   const { t } = useLingui();
@@ -41,36 +46,81 @@ export default function AllTransactionsPage() {
   } = useAccountDateRange({ defaultAllTime: initialUncategorized });
 
   const { selectedBudget } = useUiStore();
+  const budgetId = selectedBudget?.ID || 0;
   const formatDecimalAmount = useFormatMaskedAmount();
   // Stats below are integer milliunit sums; convert at this display boundary.
   const formatAmount = (m: number) => formatDecimalAmount(toDecimal(asMilli(m)));
 
-  const { data, isLoading: isTransactionsLoading } = useAllTransactionsDetailed(
-    selectedBudget?.ID || 0
-  );
+  const { data, isLoading: isTransactionsLoading } = useAllTransactionsDetailed(budgetId);
   const allTransactionsData = useMemo(() => data ?? [], [data]);
 
   // Fetch categories for semantic search
-  const { data: categories = [] } = useCategories(selectedBudget?.ID || 0);
-  const { data: accounts = [] } = useAccounts(selectedBudget?.ID || 0);
+  const { data: categories = [] } = useCategories(budgetId);
+  const { data: accounts = [] } = useAccounts(budgetId);
+
+  const registerRange = useMemo(() => {
+    const from = dateRange?.from ? formatDateISO(dateRange.from) : undefined;
+    const toSource = dateRange?.to ?? dateRange?.from;
+    return { from, to: toSource ? formatDateISO(toSource) : undefined };
+  }, [dateRange]);
+
+  // Posted occurrences link a real transaction back to its recurring series.
+  const { data: postedOccurrences = [] } = useRecurringOccurrences(budgetId, {
+    status: ['ready'],
+  });
+
+  // Scheduled occurrences projected into the register, with inline mark
+  // ready / skip actions. They follow the selected range, matching AccountPage.
+  const projectedOptions = useMemo(
+    () => ({
+      fromDate: registerRange.from,
+      toDate: registerRange.to,
+    }),
+    [registerRange]
+  );
+  const { data: projectedTransactions = [] } = useProjectedTransactions(budgetId, projectedOptions);
+
+  const recurringIdByTransactionId = useMemo(() => {
+    const map = new Map<number, number>();
+    for (const occurrence of postedOccurrences) {
+      if (occurrence.transactionId != null) {
+        map.set(occurrence.transactionId, occurrence.recurringTransactionId);
+      }
+    }
+    return map;
+  }, [postedOccurrences]);
 
   const recurringEditor = useRecurringEditorFromTransaction({
-    budgetId: selectedBudget?.ID || 0,
+    budgetId,
   });
 
   const transactionsData = useMemo(() => {
-    if (!dateRange?.from || !dateRange?.to) return allTransactionsData;
+    const filteredReal =
+      !dateRange?.from || !dateRange?.to
+        ? allTransactionsData
+        : (() => {
+            // Compare YYYY-MM-DD keys as strings — parsing t.Date with new Date()
+            // anchors it to UTC and excludes range-edge days west of UTC.
+            const fromKey = formatDateISO(dateRange.from);
+            const toKey = formatDateISO(dateRange.to);
 
-    // Compare YYYY-MM-DD keys as strings — parsing t.Date with new Date()
-    // anchors it to UTC and excludes range-edge days west of UTC.
-    const fromKey = formatDateISO(dateRange.from);
-    const toKey = formatDateISO(dateRange.to);
+            return allTransactionsData.filter((t) => {
+              const dayKey = extractDateKey(t.Date);
+              return dayKey >= fromKey && dayKey <= toKey;
+            });
+          })();
 
-    return allTransactionsData.filter((t) => {
-      const dayKey = extractDateKey(t.Date);
-      return dayKey >= fromKey && dayKey <= toKey;
+    const merged = mergeProjectedTransactions(
+      filteredReal,
+      allTransactionsData,
+      projectedTransactions
+    );
+    if (!recurringIdByTransactionId.size) return merged;
+    return merged.map((row) => {
+      const recurringId = row.IsProjected ? undefined : recurringIdByTransactionId.get(row.ID);
+      return recurringId === undefined ? row : { ...row, RecurringTransactionID: recurringId };
     });
-  }, [allTransactionsData, dateRange]);
+  }, [allTransactionsData, dateRange, projectedTransactions, recurringIdByTransactionId]);
 
   const transactionStats = useMemo(() => {
     // If we have filtered stats from TransactionsTable (which includes semantic search filters), use those

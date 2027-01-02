@@ -1,11 +1,18 @@
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { FundingPriorityBadge } from '@features/category-management/ui/FundingPriorityBadge';
 import { GoalPausedLabel } from '@features/goal-management/ui/GoalPausedLabel';
 import { FundingPriorityEditor } from '@features/category-management/ui/FundingPriorityEditor';
-import { Edit3, Trash, ChevronRight, EyeOff } from 'lucide-react';
+import { useActivityVisibilityOptions } from '@features/budget-planning/lib/useActivityVisibilityOptions';
+import { Edit3, Trash, ChevronDown, ChevronRight, EyeOff } from 'lucide-react';
 import type { PointerEvent, MouseEvent } from 'react';
 import { cn } from '@shared/lib/utils';
 import { Button } from '@shared/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@shared/ui/dropdown-menu';
 import type { BudgetRow } from '@features/budget-planning/lib/budget-transforms';
 import type { MilliUnits } from '@shared/lib/currency/milli';
 import { AvailableCell } from './AvailableCell';
@@ -84,6 +91,13 @@ export function CategoryRowTableLayout({
   handlePointerCancel,
   handleClick,
 }: CategoryRowTableLayoutProps) {
+  const { t } = useLingui();
+  const {
+    includeScheduledTransactions,
+    setIncludeScheduledTransactions,
+    includeRecurrentTransactions,
+    setIncludeRecurrentTransactions,
+  } = useActivityVisibilityOptions();
   return (
     // Presentation wrapper: pointer/click handlers implement long-press +
     // select-handle delegation; the interactive controls live inside the row.
@@ -191,9 +205,34 @@ export function CategoryRowTableLayout({
         >
           {/* Activity */}
           <div className="flex items-center justify-between gap-2 py-2.5">
-            <span className="text-muted-foreground">
-              <Trans>Activity</Trans>
-            </span>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={t`Activity display options`}
+                  className="inline-flex items-center gap-1 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Trans>Activity</Trans>
+                  <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-64">
+                <DropdownMenuCheckboxItem
+                  checked={includeScheduledTransactions}
+                  onCheckedChange={(checked) => setIncludeScheduledTransactions(checked === true)}
+                  onSelect={(e) => e.preventDefault()}
+                >
+                  <Trans>Include Scheduled transactions</Trans>
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={includeRecurrentTransactions}
+                  onCheckedChange={(checked) => setIncludeRecurrentTransactions(checked === true)}
+                  onSelect={(e) => e.preventDefault()}
+                >
+                  <Trans>Include Recurrent transactions</Trans>
+                </DropdownMenuCheckboxItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <ActivityButton
               item={item}
               globalLocalizer={globalLocalizer}
@@ -201,9 +240,9 @@ export function CategoryRowTableLayout({
               withTestId
               className={cn(
                 'flex items-center gap-1 font-medium tabular-nums transition-colors hover:text-primary',
-                item.activity < 0
+                (item.displayActivity ?? item.activity) < 0
                   ? 'text-red-600 dark:text-red-400'
-                  : item.activity > 0
+                  : (item.displayActivity ?? item.activity) > 0
                     ? 'text-green-600 dark:text-green-400'
                     : 'text-foreground'
               )}

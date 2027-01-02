@@ -18,6 +18,7 @@ import {
 } from '@shared/ui/alert-dialog';
 import {
   Bell,
+  CalendarPlus,
   ChevronRight,
   Clock,
   Flag,
@@ -71,6 +72,7 @@ interface RecurringTemplateCardProps {
   isTogglePending: boolean;
   onToggleActive: (nextActive: boolean) => void;
   onEdit: () => void;
+  onExport?: () => void;
   onDelete: () => void;
   processingOccurrenceId: number | null;
   isMarkReadyPending: boolean;
@@ -95,6 +97,7 @@ export function RecurringTemplateCard({
   isTogglePending,
   onToggleActive,
   onEdit,
+  onExport,
   onDelete,
   processingOccurrenceId,
   isMarkReadyPending,
@@ -126,7 +129,7 @@ export function RecurringTemplateCard({
   const startDate = formatDateKey(template.schedule.startDate);
 
   return (
-    <Collapsible open={expanded} onOpenChange={setExpanded} className="relative">
+    <Collapsible open={expanded} onOpenChange={setExpanded} className="@container relative">
       <div className={cn('flex items-start gap-2 px-3 py-2', !template.active && 'opacity-60')}>
         <CollapsibleTrigger asChild disabled={!upcomingCount}>
           <Button
@@ -138,10 +141,10 @@ export function RecurringTemplateCard({
             <ChevronRight className={cn('size-4 transition-transform', expanded && 'rotate-90')} />
           </Button>
         </CollapsibleTrigger>
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5 @xl:flex-row @xl:items-center @xl:gap-4">
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-sm font-medium">{template.name}</span>
+              <span className="min-w-0 truncate text-sm font-medium">{template.name}</span>
               <RecurringKindBadge template={template} />
               {!template.active && (
                 <Badge variant="outline" className="px-1.5 py-0 text-[0.625rem]">
@@ -165,35 +168,38 @@ export function RecurringTemplateCard({
                 </Tooltip>
               ) : null}
             </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
               <span className="flex items-center gap-1" title={t`Started ${startDate}`}>
-                <RefreshCw className="h-3 w-3" /> {frequencyLabel}
+                <RefreshCw className="h-3 w-3 shrink-0" /> {frequencyLabel}
               </span>
               <span className="flex items-center gap-1">
                 <Trans>
-                  <Clock className="h-3 w-3" />
+                  <Clock className="h-3 w-3 shrink-0" />
                   Next due {dueLabel}
                 </Trans>
                 {upcomingCount > 1 && <span>· {t`${upcomingCount} upcoming`}</span>}
               </span>
               {endLabel && (
                 <span className="flex items-center gap-1">
-                  <Flag className="h-3 w-3" /> {endLabel}
+                  <Flag className="h-3 w-3 shrink-0" /> {endLabel}
                 </span>
               )}
-              <span className="truncate">
+              <span className="max-w-full truncate">
                 {accountName} → {destination}
               </span>
               <span className="flex items-center gap-1">
-                <Bell className="h-3 w-3" /> {reminderLabelFor(template.notifyDaysBefore || 0)}
+                <Bell className="h-3 w-3 shrink-0" />{' '}
+                {reminderLabelFor(template.notifyDaysBefore || 0)}
               </span>
             </div>
           </div>
-          <div className="flex items-center justify-between gap-3 sm:justify-end">
+          <div className="flex shrink-0 items-center justify-between gap-3 @xl:justify-end">
             <div className="text-right leading-tight">
-              <div className="text-sm font-medium tabular-nums">{amountDisplay}</div>
+              <div className="whitespace-nowrap text-sm font-medium tabular-nums">
+                {amountDisplay}
+              </div>
               {budgetAmountDisplay ? (
-                <div className="text-xs text-muted-foreground tabular-nums">
+                <div className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
                   {budgetAmountDisplay}
                 </div>
               ) : null}
@@ -221,6 +227,19 @@ export function RecurringTemplateCard({
               >
                 <Pencil className="size-3.5" />
               </Button>
+              {onExport && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-7"
+                  onClick={onExport}
+                  disabled={isProcessing}
+                  title={t`Export to calendar`}
+                  aria-label={t`Export to calendar`}
+                >
+                  <CalendarPlus className="size-3.5" />
+                </Button>
+              )}
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button
