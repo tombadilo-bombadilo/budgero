@@ -1,26 +1,32 @@
-import { useLingui } from '@lingui/react/macro';
-import { useMemo, useState, useEffect, useCallback } from 'react';
-import { useUiStore } from '@shared/store/useUiStore';
+import { goalTargetInBudgetCurrency, isGoalPaused } from '@budgero/core/browser';
+import { useAccounts } from '@entities/account/api/useAccounts';
+import { useCategories } from '@entities/category/api/useCategories';
+import { useGoalsByCategories } from '@entities/goal/api/useGoals';
 import {
-  useTransactionsByCategoryAndMonth,
+  useProjectedTransactions,
+  useRecurringTemplates,
+} from '@entities/recurring/api/useRecurringTransactions';
+import { type TransactionColumnName as DbTransactionColumn } from '@entities/transaction/api/mutations';
+import {
   useDeleteTransaction,
+  useTransactionsByCategoryAndMonth,
 } from '@entities/transaction/api/useTransactions';
 import { useTransactionCellCommit } from '@features/transactions/api/useTransactionCellCommit';
-import { type TransactionColumnName as DbTransactionColumn } from '@entities/transaction/api/mutations';
-import { useAccounts } from '@entities/account/api/useAccounts';
-import { useGoalsByCategories } from '@entities/goal/api/useGoals';
-import { useCategories } from '@entities/category/api/useCategories';
-import { toast } from 'sonner';
-import { ZERO_MILLI } from '@shared/lib/currency/milli';
-import { calculateDailyAllowance } from '@shared/lib/budget-pacing';
-import { goalTargetInBudgetCurrency, isGoalPaused } from '@budgero/core/browser';
 import { confirmReconciledDelete } from '@features/transactions/ui/reconciled-edit';
+import { useLingui } from '@lingui/react/macro';
+import { calculateDailyAllowance } from '@shared/lib/budget-pacing';
+import { asMilli, ZERO_MILLI } from '@shared/lib/currency/milli';
+import { getTodayISO } from '@shared/lib/date-utils';
+import { useUiStore } from '@shared/store/useUiStore';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
+import { monthBounds, useActivityVisibilityOptions } from '../../lib/useActivityVisibilityOptions';
+import { ROWS_PER_PAGE } from './constants';
 import {
   calculateCumulativeData,
   calculateGoalStatus,
   resolveAccountIdForTx,
 } from './spending-drawer.utils';
-import { ROWS_PER_PAGE } from './constants';
 import type { SelectedCategory, Transaction } from './types';
 
 export function useSpendingDrawerState(
@@ -34,6 +40,15 @@ export function useSpendingDrawerState(
   const selectedBudget = useUiStore((state) => state.selectedBudget);
   const globalLocalizer = useUiStore((state) => state.globalLocalizer);
 
+  const {
+    includeScheduledTransactions,
+    setIncludeScheduledTransactions,
+    includeRecurrentTransactions,
+    setIncludeRecurrentTransactions,
+  } = useActivityVisibilityOptions();
+  const { fromDate, toDate } = useMemo(() => monthBounds(currentMonth), [currentMonth]);
+  const today = getTodayISO();
+
   const { data: accounts } = useAccounts(selectedBudget?.ID || 0);
   const { data: categories } = useCategories(selectedBudget?.ID || 0);
   const { data: goalsData } = useGoalsByCategories(
@@ -45,6 +60,11 @@ export function useSpendingDrawerState(
     selectedCategory?.name || '',
     currentMonth
   );
+  const { data: projectedTransactions = [] } = useProjectedTransactions(selectedBudget?.ID || 0, {
+    fromDate,
+    toDate,
+  });
+  const { data: recurringTemplates = [] } = useRecurringTemplates(selectedBudget?.ID || 0, true);
 
   // A goal paused this month sets no pace or allowance.
   const monthlyGoalRow = goalsData?.find(
@@ -81,11 +101,67 @@ export function useSpendingDrawerState(
     }));
   }, [transactions, selectedCategory]);
 
-  // Whole month, future-dated rows included, so the total matches the category's Activity.
-  const filteredTransactions = useMemo(
-    () => (deferCalculations ? [] : normalizedTransactions),
-    [normalizedTransactions, deferCalculations]
-  );
+  // Whole month filtered by the Activity visibility toggles (future scheduled / recurrent).
+  const filteredTransactions = useMemo(() => {
+    if (deferCalculations) return [];
+    const base = includeScheduledTransactions
+      ? normalizedTransactions
+      : normalizedTransactions.filter((tx) => String(tx.Date ?? '').slice(0, 10) <= today);
+
+    if (!includeRecurrentTransactions || !selectedCategory) return base;
+
+    const templatesById = new Map(recurringTemplates.map((tpl) => [tpl.id, tpl]));
+    const extra: Transaction[] = [];
+    for (const tx of projectedTransactions) {
+      const day = String(tx.Date ?? '').slice(0, 10);
+      if (day < fromDate || day > toDate || day <= today) continue;
+      if (tx.Category === 'Split') {
+        const tpl = templatesById.get(tx.RecurringTransactionID);
+        if (!tpl?.splits) continue;
+        tpl.splits.forEach((line, idx) => {
+          if (line.categoryId !== selectedCategory.id) return;
+          extra.push({
+            ID: tx.ID * 1000 - idx,
+            Date: tx.Date,
+            Memo: line.memo || tx.Memo,
+            Account: tx.Account,
+            AccountID: tx.AccountID,
+            CategoryID: selectedCategory.id,
+            Category: selectedCategory.name,
+            Payee: line.payee || tx.Payee,
+            InflowConverted: asMilli(line.inflow ?? 0),
+            OutflowConverted: asMilli(line.outflow ?? 0),
+          });
+        });
+      } else if (tx.CategoryID === selectedCategory.id) {
+        extra.push({
+          ID: tx.ID,
+          Date: tx.Date,
+          Memo: tx.Memo,
+          Account: tx.Account,
+          AccountID: tx.AccountID,
+          CategoryID: tx.CategoryID,
+          Category: tx.Category ?? selectedCategory.name,
+          Payee: tx.Payee,
+          InflowConverted: tx.InflowConverted,
+          OutflowConverted: tx.OutflowConverted,
+        });
+      }
+    }
+
+    return extra.length > 0 ? [...base, ...extra] : base;
+  }, [
+    deferCalculations,
+    normalizedTransactions,
+    includeScheduledTransactions,
+    includeRecurrentTransactions,
+    selectedCategory,
+    projectedTransactions,
+    recurringTemplates,
+    fromDate,
+    toDate,
+    today,
+  ]);
 
   const { cumulativeData, totalSpent } = useMemo(() => {
     if (deferCalculations) {
@@ -205,6 +281,10 @@ export function useSpendingDrawerState(
     dailyAllowance,
     maxValue,
     shouldShowBudgetPace,
+    includeScheduledTransactions,
+    setIncludeScheduledTransactions,
+    includeRecurrentTransactions,
+    setIncludeRecurrentTransactions,
     loading,
 
     page,

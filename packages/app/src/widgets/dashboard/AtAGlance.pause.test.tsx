@@ -31,6 +31,14 @@ vi.mock('@entities/goal/api/useGoals', () => ({
 }));
 vi.mock('@entities/recurring/api/useRecurringTransactions', () => ({
   useRecurringOccurrences: () => ({ data: [] }),
+  useProjectedTransactions: () => ({ data: [] }),
+  useRecurringTemplates: () => ({ data: [] }),
+}));
+vi.mock('@entities/account/api/useAccounts', () => ({
+  useAccounts: () => ({ data: [] }),
+}));
+vi.mock('@entities/category/api/useCategories', () => ({
+  useCategories: () => ({ data: [] }),
 }));
 
 const thisMonth = format(new Date(), 'yyyy-MM');

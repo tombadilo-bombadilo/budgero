@@ -9,6 +9,13 @@ import {
 } from '@shared/lib/charts/echarts-chrome';
 import { ChartEmptyState } from '@shared/ui/ChartEmptyState';
 import { useSpendingByDates } from '@features/analytics/api/useAnalyticsQueries';
+import { useActivityVisibilityOptions } from '@features/budget-planning/lib/useActivityVisibilityOptions';
+import { useAllTransactionsAnalytics } from '@entities/transaction/api/queries';
+import {
+  useProjectedTransactions,
+  useRecurringTemplates,
+} from '@entities/recurring/api/useRecurringTransactions';
+import { getTodayISO } from '@shared/lib/date-utils';
 import { useUiStore } from '@shared/store/useUiStore';
 import { useMemo } from 'react';
 import { eachDayOfInterval, differenceInDays, subDays } from 'date-fns';
@@ -24,12 +31,72 @@ export function SpendingOverviewContent() {
   const palette = useChartPalette();
 
   const budgetId = selectedBudget?.ID || 0;
+  const fromDate = dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : '';
+  const toDate = dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : '';
+  const today = getTodayISO();
+
+  const { includeScheduledTransactions, includeRecurrentTransactions } =
+    useActivityVisibilityOptions();
 
   const { data: spendingData, isLoading: isLoadingSpending } = useSpendingByDates(
-    dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : '',
-    dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : '',
+    fromDate,
+    toDate,
     budgetId
   );
+
+  const { data: allTransactions = [] } = useAllTransactionsAnalytics(budgetId);
+  const { data: projectedTransactions = [] } = useProjectedTransactions(budgetId, {
+    fromDate,
+    toDate,
+  });
+  const { data: recurringTemplates = [] } = useRecurringTemplates(budgetId, true);
+
+  const dailyDeltas = useMemo(() => {
+    const deltas = new Map<string, number>();
+    if (!fromDate || !toDate) return deltas;
+    const add = (day: string, amount: number) => {
+      if (!day || amount === 0) return;
+      deltas.set(day, (deltas.get(day) ?? 0) + amount);
+    };
+
+    if (!includeScheduledTransactions) {
+      for (const tx of allTransactions) {
+        const day = String(tx.Date ?? '').slice(0, 10);
+        if (day < fromDate || day > toDate || day <= today) continue;
+        if (tx.TransferID || !tx.CategoryID) continue;
+        add(day, -((tx.OutflowConverted ?? 0) - (tx.InflowConverted ?? 0)));
+      }
+    }
+
+    if (includeRecurrentTransactions) {
+      const templatesById = new Map(recurringTemplates.map((tpl) => [tpl.id, tpl]));
+      for (const tx of projectedTransactions) {
+        const day = String(tx.Date ?? '').slice(0, 10);
+        if (day < fromDate || day > toDate || day <= today) continue;
+        if (tx.Category === 'Split') {
+          const tpl = templatesById.get(tx.RecurringTransactionID);
+          if (!tpl?.splits) continue;
+          for (const line of tpl.splits) {
+            if (line.transferAccountId != null || !line.categoryId) continue;
+            add(day, (line.outflow ?? 0) - (line.inflow ?? 0));
+          }
+        } else if (tx.CategoryID && tx.Category !== 'Transfers') {
+          add(day, (tx.OutflowConverted ?? 0) - (tx.InflowConverted ?? 0));
+        }
+      }
+    }
+
+    return deltas;
+  }, [
+    fromDate,
+    toDate,
+    today,
+    includeScheduledTransactions,
+    includeRecurrentTransactions,
+    allTransactions,
+    projectedTransactions,
+    recurringTemplates,
+  ]);
 
   const previousPeriodRange = useMemo(() => {
     if (!dateRange?.from || !dateRange?.to) return null;
@@ -51,12 +118,18 @@ export function SpendingOverviewContent() {
   );
 
   const formattedData = useMemo(() => {
-    if (!spendingData || spendingData.length === 0 || !dateRange?.from || !dateRange?.to) return [];
+    if ((!spendingData || spendingData.length === 0) && dailyDeltas.size === 0) {
+      return [];
+    }
+    if (!dateRange?.from || !dateRange?.to) return [];
 
-    const spendingMap = new Map();
-    spendingData.forEach((item) => {
+    const spendingMap = new Map<string, number>();
+    (spendingData ?? []).forEach((item) => {
       spendingMap.set(item.Date, item.Spending);
     });
+    for (const [day, delta] of dailyDeltas) {
+      spendingMap.set(day, (spendingMap.get(day) ?? 0) + delta);
+    }
 
     // Create a map of previous period spending data by date index
     const previousSpendingMap = new Map();
@@ -99,7 +172,7 @@ export function SpendingOverviewContent() {
         dailySpending: toDecimal(asMilli(dailySpending)),
       };
     });
-  }, [spendingData, previousSpendingData, dateRange, previousPeriodRange]);
+  }, [spendingData, dailyDeltas, previousSpendingData, dateRange, previousPeriodRange]);
 
   const option = useMemo<EChartsCoreOption>(() => {
     const { chrome } = palette;

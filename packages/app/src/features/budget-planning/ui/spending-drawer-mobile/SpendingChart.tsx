@@ -1,15 +1,17 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { memo, useMemo } from 'react';
-import { parseISO } from 'date-fns';
-import { formatDate as format } from '@shared/lib/date-format';
-import type { EChartsCoreOption } from 'echarts/core';
-import { EChart } from '@shared/ui/echart';
 import {
-  useChartPalette,
   tooltipBase,
   tooltipHtml,
+  useChartPalette,
   type TooltipRow,
 } from '@shared/lib/charts/echarts-chrome';
+import { formatDate as format } from '@shared/lib/date-format';
+import { Checkbox } from '@shared/ui/checkbox';
+import { EChart } from '@shared/ui/echart';
+import { Label } from '@shared/ui/label';
+import { parseISO } from 'date-fns';
+import type { EChartsCoreOption } from 'echarts/core';
+import { memo, useMemo } from 'react';
 import type { SpendingChartProps } from './types';
 
 export const SpendingChart = memo(function SpendingChart({
@@ -17,6 +19,10 @@ export const SpendingChart = memo(function SpendingChart({
   maxValue,
   shouldShowBudgetPace,
   globalLocalizer,
+  includeScheduledTransactions = true,
+  onToggleScheduledTransactions,
+  includeRecurrentTransactions = true,
+  onToggleRecurrentTransactions,
 }: SpendingChartProps) {
   const { t } = useLingui();
 
@@ -123,9 +129,33 @@ export const SpendingChart = memo(function SpendingChart({
 
   return (
     <section className="overflow-hidden rounded-xl border border-border/60 bg-card p-3">
-      <h3 className="mb-2.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">
-        <Trans>Spending Pattern</Trans>
-      </h3>
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">
+          <Trans>Spending Pattern</Trans>
+        </h3>
+        {(onToggleScheduledTransactions || onToggleRecurrentTransactions) && (
+          <div className="flex flex-wrap items-center gap-3">
+            {onToggleScheduledTransactions && (
+              <Label className="flex cursor-pointer items-center gap-1.5 text-xs font-normal text-muted-foreground">
+                <Checkbox
+                  checked={includeScheduledTransactions}
+                  onCheckedChange={(checked) => onToggleScheduledTransactions(checked === true)}
+                />
+                <Trans>Include Scheduled transactions</Trans>
+              </Label>
+            )}
+            {onToggleRecurrentTransactions && (
+              <Label className="flex cursor-pointer items-center gap-1.5 text-xs font-normal text-muted-foreground">
+                <Checkbox
+                  checked={includeRecurrentTransactions}
+                  onCheckedChange={(checked) => onToggleRecurrentTransactions(checked === true)}
+                />
+                <Trans>Include Recurrent transactions</Trans>
+              </Label>
+            )}
+          </div>
+        )}
+      </div>
       {cumulativeData.length > 0 ? (
         <EChart option={option} ariaLabel="Spending pattern chart" className="h-32 w-full" />
       ) : (

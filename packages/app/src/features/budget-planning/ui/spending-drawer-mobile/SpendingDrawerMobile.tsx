@@ -1,13 +1,13 @@
 import { Trans } from '@lingui/react/macro';
-import React from 'react';
-import { Drawer, DrawerContent } from '@shared/ui/drawer';
 import { useMaskedLocalizer } from '@shared/lib/privacy/useMaskedLocalizer';
-import { useSpendingDrawerState } from './useSpendingDrawerState';
+import { Drawer, DrawerContent } from '@shared/ui/drawer';
+import React from 'react';
 import { CategoryHeader } from './CategoryHeader';
 import { SpendingChart } from './SpendingChart';
-import { TransactionList } from './TransactionList';
 import { TransactionDialogs } from './TransactionDialogs';
+import { TransactionList } from './TransactionList';
 import type { SpendingDrawerMobileProps } from './types';
+import { useSpendingDrawerState } from './useSpendingDrawerState';
 
 export const SpendingDrawerMobile = React.memo(function SpendingDrawerMobile({
   open,
@@ -70,6 +70,10 @@ export const SpendingDrawerMobile = React.memo(function SpendingDrawerMobile({
     dailyAllowance,
     maxValue,
     shouldShowBudgetPace,
+    includeScheduledTransactions,
+    setIncludeScheduledTransactions,
+    includeRecurrentTransactions,
+    setIncludeRecurrentTransactions,
     loading,
 
     page,
@@ -143,6 +147,10 @@ export const SpendingDrawerMobile = React.memo(function SpendingDrawerMobile({
                   maxValue={maxValue}
                   shouldShowBudgetPace={shouldShowBudgetPace}
                   globalLocalizer={maskedLocalizer}
+                  includeScheduledTransactions={includeScheduledTransactions}
+                  onToggleScheduledTransactions={setIncludeScheduledTransactions}
+                  includeRecurrentTransactions={includeRecurrentTransactions}
+                  onToggleRecurrentTransactions={setIncludeRecurrentTransactions}
                 />
 
                 {/* Transaction List */}

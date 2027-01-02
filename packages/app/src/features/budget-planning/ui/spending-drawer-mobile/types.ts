@@ -69,6 +69,10 @@ export interface SpendingChartProps {
   maxValue: number;
   shouldShowBudgetPace: boolean;
   globalLocalizer: Intl.NumberFormat;
+  includeScheduledTransactions?: boolean;
+  onToggleScheduledTransactions?: (next: boolean) => void;
+  includeRecurrentTransactions?: boolean;
+  onToggleRecurrentTransactions?: (next: boolean) => void;
 }
 
 export interface TransactionListProps {

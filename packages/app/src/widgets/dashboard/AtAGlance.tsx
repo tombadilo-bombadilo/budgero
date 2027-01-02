@@ -15,7 +15,15 @@ import {
   useReadyToAssign,
 } from '@entities/budget/api/useMonthlyBudget';
 import { useGoalsForMonth, useCycleFinancialsForGoals } from '@entities/goal/api/useGoals';
-import { useRecurringOccurrences } from '@entities/recurring/api/useRecurringTransactions';
+import {
+  useProjectedTransactions,
+  useRecurringOccurrences,
+  useRecurringTemplates,
+} from '@entities/recurring/api/useRecurringTransactions';
+import { useActivityVisibilityOptions } from '@features/budget-planning/lib/useActivityVisibilityOptions';
+import { ActivityVisibilityCheckboxes } from '@features/budget-planning/ui/ActivityVisibilityCheckboxes';
+import { useAccounts } from '@entities/account/api/useAccounts';
+import { useCategories } from '@entities/category/api/useCategories';
 import { format, parseISO, startOfMonth, endOfMonth, subMonths, differenceInDays } from 'date-fns';
 import { Progress } from '@shared/ui/progress';
 import {
@@ -65,7 +73,90 @@ export function AtAGlance() {
   const trailingStartISO = format(startOfMonth(subMonths(today, 3)), 'yyyy-MM-dd');
   const trailingEndISO = format(endOfMonth(subMonths(today, 1)), 'yyyy-MM-dd');
 
-  const { data: monthTx = [] } = useAllAccountsMonthlyTransactions(budgetId, currentMonthString);
+  const { data: rawMonthTx = [] } = useAllAccountsMonthlyTransactions(budgetId, currentMonthString);
+  const { data: accounts = [] } = useAccounts(budgetId);
+  const { data: categories = [] } = useCategories(budgetId);
+  const { includeScheduledTransactions, includeRecurrentTransactions } =
+    useActivityVisibilityOptions();
+  const { data: projectedTransactions = [] } = useProjectedTransactions(budgetId, {
+    fromDate: format(startOfMonth(today), 'yyyy-MM-dd'),
+    toDate: endOfMonthISO,
+  });
+  const { data: recurringTemplates = [] } = useRecurringTemplates(budgetId, true);
+
+  const monthTx = useMemo(() => {
+    const base = includeScheduledTransactions
+      ? rawMonthTx
+      : rawMonthTx.filter((tx) => String(tx.Date ?? '').slice(0, 10) <= todayISO);
+
+    if (!includeRecurrentTransactions) return base;
+
+    const accountsById = new Map(accounts.map((acc) => [acc.ID, acc]));
+    const categoriesById = new Map(categories.map((cat) => [cat.ID, cat.Name]));
+    const templatesById = new Map(recurringTemplates.map((tpl) => [tpl.id, tpl]));
+    const extra: typeof rawMonthTx = [];
+
+    for (const tx of projectedTransactions) {
+      const day = String(tx.Date ?? '').slice(0, 10);
+      if (day <= todayISO || day > endOfMonthISO) continue;
+      const account = accountsById.get(tx.AccountID);
+      const onBudget = Boolean(account?.OnBudget ?? true);
+      if (!onBudget) continue;
+
+      if (tx.Category === 'Split') {
+        const tpl = templatesById.get(tx.RecurringTransactionID);
+        if (!tpl?.splits) continue;
+        tpl.splits.forEach((line, idx) => {
+          if (line.transferAccountId != null) return;
+          extra.push({
+            ID: tx.ID * 1000 - idx,
+            Date: tx.Date,
+            CategoryID: line.categoryId ?? 0,
+            Category: (line.categoryId != null ? categoriesById.get(line.categoryId) : '') ?? '',
+            Memo: line.memo || tx.Memo,
+            Payee: line.payee || tx.Payee,
+            InflowConverted: line.inflow,
+            OutflowConverted: line.outflow,
+            InflowNative: line.inflow,
+            OutflowNative: line.outflow,
+            AccountID: tx.AccountID,
+            Account: tx.Account,
+            OnBudget: 1,
+            IsProjected: true,
+          } as (typeof rawMonthTx)[number]);
+        });
+      } else {
+        extra.push({
+          ID: tx.ID,
+          Date: tx.Date,
+          CategoryID: tx.CategoryID ?? 0,
+          Category: tx.Category ?? '',
+          Memo: tx.Memo,
+          Payee: tx.Payee,
+          InflowConverted: tx.InflowConverted,
+          OutflowConverted: tx.OutflowConverted,
+          InflowNative: tx.InflowNative,
+          OutflowNative: tx.OutflowNative,
+          AccountID: tx.AccountID,
+          Account: tx.Account,
+          OnBudget: 1,
+          IsProjected: true,
+        } as (typeof rawMonthTx)[number]);
+      }
+    }
+
+    return extra.length > 0 ? [...base, ...extra] : base;
+  }, [
+    rawMonthTx,
+    accounts,
+    categories,
+    recurringTemplates,
+    projectedTransactions,
+    includeScheduledTransactions,
+    includeRecurrentTransactions,
+    todayISO,
+    endOfMonthISO,
+  ]);
   const { data: budgetRows = [] } = useMonthlyBudget(currentMonthString, budgetId);
   const { data: monthGoals } = useGoalsForMonth(budgetId, currentMonthString);
   // Goals paused this month are not listed or counted.
@@ -205,13 +296,14 @@ export function AtAGlance() {
 
   return (
     <Card className="relative overflow-hidden">
-      <CardHeader className="pb-3">
+      <CardHeader className="space-y-2 pb-3">
         <CardTitle className="text-lg sm:text-xl font-semibold flex items-center gap-2">
           <Trans>
             <Calendar className="h-5 w-5 text-muted-foreground" />
             {monthLabel} At a Glance
           </Trans>
         </CardTitle>
+        <ActivityVisibilityCheckboxes />
       </CardHeader>
       <CardContent className="pt-0">
         {/* Top Row: Biggest Transactions, Goals Progress, Budget Pacing, Financial Stats */}

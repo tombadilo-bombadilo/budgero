@@ -36,6 +36,7 @@ export function ActivityButton({
   animated = true,
 }: ActivityButtonProps) {
   const formatAmount = useFormatMaskedMilli(globalLocalizer);
+  const shownActivity = item.displayActivity ?? item.activity;
 
   return (
     <button
@@ -47,12 +48,12 @@ export function ActivityButton({
     >
       {animated ? (
         <PlanningAnimatedNumber
-          value={Math.abs(item.activity)}
+          value={Math.abs(shownActivity)}
           formatter={formatAmount}
           className="tabular-nums"
         />
       ) : (
-        formatAmount(Math.abs(item.activity))
+        formatAmount(Math.abs(shownActivity))
       )}
       <ExternalLink className={`${iconClassName} text-muted-foreground`} />
     </button>
