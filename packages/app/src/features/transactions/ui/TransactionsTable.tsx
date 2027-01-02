@@ -810,6 +810,10 @@ export function TransactionsTable({
                 }
                 onCreateRecurring={onCreateRecurringFromSelection}
                 rows={rawData}
+                formatter={currentFormatter}
+                getAmount={(transaction) =>
+                  (getPrimaryInflow(transaction) || 0) - (getPrimaryOutflow(transaction) || 0)
+                }
               />
             </div>
           </div>
