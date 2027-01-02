@@ -10,6 +10,14 @@ import { isLiabilityType } from '@entities/account/model/accountTypes';
 import { useDashboardMetrics } from '@features/analytics/api/useDashboardMetrics';
 import { SpendingBreakdownContent } from '@features/analytics/ui/SpendingBreakdownContent';
 import { SpendingOverviewContent } from '@features/analytics/ui/SpendingOverviewContent';
+import { ActivityVisibilityCheckboxes } from '@features/budget-planning/ui/ActivityVisibilityCheckboxes';
+import { useActivityVisibilityOptions } from '@features/budget-planning/lib/useActivityVisibilityOptions';
+import { useAllTransactionsAnalytics } from '@entities/transaction/api/queries';
+import {
+  useProjectedTransactions,
+  useRecurringTemplates,
+} from '@entities/recurring/api/useRecurringTransactions';
+import { getTodayISO } from '@shared/lib/date-utils';
 import { useFormatMaskedAmount } from '@shared/lib/privacy/useMaskedLocalizer';
 import { formatMaskedMilli } from '@shared/lib/privacy/mask-numbers';
 import { asMilli, toDecimal } from '@shared/lib/currency/milli';
@@ -43,6 +51,75 @@ function usePeriodMetrics() {
   }, [dateRange, platform]);
 
   const metrics = useDashboardMetrics(budgetId, from, to);
+  const { includeScheduledTransactions, includeRecurrentTransactions } =
+    useActivityVisibilityOptions();
+  const today = getTodayISO();
+  const { data: allTransactions = [] } = useAllTransactionsAnalytics(budgetId);
+  const { data: projectedTransactions = [] } = useProjectedTransactions(budgetId, {
+    fromDate: metrics.startDateISO,
+    toDate: metrics.endDateISO,
+  });
+  const { data: recurringTemplates = [] } = useRecurringTemplates(budgetId, true);
+
+  // Delta in positive "spending" units for the active date range:
+  // subtract future scheduled outflows when disabled; add future projected recurring outflows when enabled.
+  const spendingDelta = useMemo(() => {
+    let delta = 0;
+    const fromDate = metrics.startDateISO;
+    const toDate = metrics.endDateISO;
+    if (!fromDate || !toDate) return 0;
+
+    if (!includeScheduledTransactions) {
+      for (const tx of allTransactions) {
+        const day = String(tx.Date ?? '').slice(0, 10);
+        if (day < fromDate || day > toDate || day <= today) continue;
+        if (tx.TransferID || !tx.CategoryID) continue;
+        delta -= (tx.OutflowConverted ?? 0) - (tx.InflowConverted ?? 0);
+      }
+    }
+
+    if (includeRecurrentTransactions) {
+      const templatesById = new Map(recurringTemplates.map((tpl) => [tpl.id, tpl]));
+      for (const tx of projectedTransactions) {
+        const day = String(tx.Date ?? '').slice(0, 10);
+        if (day < fromDate || day > toDate || day <= today) continue;
+        if (tx.Category === 'Split') {
+          const tpl = templatesById.get(tx.RecurringTransactionID);
+          if (!tpl?.splits) continue;
+          for (const line of tpl.splits) {
+            if (line.transferAccountId != null || !line.categoryId) continue;
+            delta += (line.outflow ?? 0) - (line.inflow ?? 0);
+          }
+        } else if (tx.CategoryID && tx.Category !== 'Transfers') {
+          delta += (tx.OutflowConverted ?? 0) - (tx.InflowConverted ?? 0);
+        }
+      }
+    }
+
+    return delta;
+  }, [
+    metrics.startDateISO,
+    metrics.endDateISO,
+    includeScheduledTransactions,
+    includeRecurrentTransactions,
+    allTransactions,
+    projectedTransactions,
+    recurringTemplates,
+    today,
+  ]);
+
+  const adjustedMetrics = useMemo(
+    () =>
+      spendingDelta === 0
+        ? metrics
+        : {
+            ...metrics,
+            totalSpending: asMilli(metrics.totalSpending + spendingDelta),
+            budgetRemaining: asMilli(metrics.budgetRemaining - spendingDelta),
+          },
+    [metrics, spendingDelta]
+  );
+
   // Decimal-in formatter for chart values (chart data is converted below).
   const formatAmount = useFormatMaskedAmount(globalLocalizer);
   // Milli-in formatter for stored amounts coming out of the metrics hook.
@@ -50,7 +127,14 @@ function usePeriodMetrics() {
     () => (m: number) => formatMaskedMilli(globalLocalizer, m, privacyMaskNumbers),
     [globalLocalizer, privacyMaskNumbers]
   );
-  return { budgetId, globalLocalizer, metrics, formatAmount, formatMilliAmount, platform };
+  return {
+    budgetId,
+    globalLocalizer,
+    metrics: adjustedMetrics,
+    formatAmount,
+    formatMilliAmount,
+    platform,
+  };
 }
 
 function CashBalanceCard() {
@@ -147,10 +231,11 @@ function SpendingBreakdownCard() {
   const { totalSpending, spendingTrend } = metrics;
   return (
     <Card>
-      <CardHeader className="pb-2">
+      <CardHeader className="space-y-2 pb-2">
         <CardTitle className="text-base font-semibold">
           <Trans>Spending Breakdown</Trans>
         </CardTitle>
+        <ActivityVisibilityCheckboxes />
       </CardHeader>
       <CardContent>
         <div className="mb-4">
@@ -180,10 +265,11 @@ function SpendingOverviewCard() {
   const { budgetRemaining, totalAssignedAmount } = metrics;
   return (
     <Card>
-      <CardHeader className="pb-2">
+      <CardHeader className="space-y-2 pb-2">
         <CardTitle className="text-base font-semibold">
           <Trans>Spending Overview</Trans>
         </CardTitle>
+        <ActivityVisibilityCheckboxes />
       </CardHeader>
       <CardContent>
         <div className="mb-4">
@@ -210,10 +296,11 @@ function SpendingTabsCard() {
   const [activeTab, setActiveTab] = useState<'breakdown' | 'timeseries'>('breakdown');
   return (
     <Card>
-      <CardHeader className="pb-0 text-center">
+      <CardHeader className="space-y-2 pb-0 text-center">
         <CardTitle className="text-base font-medium">
           <Trans>Spending Analysis</Trans>
         </CardTitle>
+        <ActivityVisibilityCheckboxes className="justify-center" />
       </CardHeader>
       <CardContent>
         <Tabs
